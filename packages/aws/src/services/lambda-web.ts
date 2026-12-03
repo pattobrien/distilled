@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -167,7 +169,7 @@ export type KmsKeyArn = string;
 export interface S3Object {
   bucket: string;
   key: string;
-  versionId?: string;
+  versionId?: string | undefined;
 }
 export interface CodeConfig {
   s3Object: S3Object;
@@ -191,24 +193,24 @@ export type ApplicationLogLevel =
   | (string & {});
 export type SystemLogLevel = "DEBUG" | "INFO" | "WARN" | (string & {});
 export interface LoggingConfig {
-  logGroup?: string;
-  applicationLogLevel?: ApplicationLogLevel;
-  systemLogLevel?: SystemLogLevel;
+  logGroup?: string | undefined;
+  applicationLogLevel?: ApplicationLogLevel | undefined;
+  systemLogLevel?: SystemLogLevel | undefined;
 }
 export interface TelemetryConfig {
-  loggingConfig?: LoggingConfig;
+  loggingConfig?: LoggingConfig | undefined;
 }
 export interface ServiceConfig {
   executionRoleArn: string;
-  timeoutSeconds?: number;
-  egressNetworkConnectorArn?: string;
-  maxConcurrencyPerEnvironment?: number;
-  environmentVariables?: { [key: string]: string | undefined };
-  telemetryConfig?: TelemetryConfig;
+  timeoutSeconds?: number | undefined;
+  egressNetworkConnectorArn?: string | undefined;
+  maxConcurrencyPerEnvironment?: number | undefined;
+  environmentVariables?: { [key: string]: string | undefined } | undefined;
+  telemetryConfig?: TelemetryConfig | undefined;
 }
 export interface RevisionConfig {
-  description?: string;
-  kmsKeyArn?: string;
+  description?: string | undefined;
+  kmsKeyArn?: string | undefined;
   buildConfig: BuildConfig;
   serviceConfig: ServiceConfig;
 }
@@ -219,28 +221,28 @@ export type AutoDeploymentMode = "LatestRevision" | "Disabled" | (string & {});
 export type Region = string;
 export type RegionList = string[];
 export interface ScalingConfig {
-  maxEnvironments?: number;
+  maxEnvironments?: number | undefined;
 }
 export interface ThrottleConfig {
-  rateLimit?: number;
+  rateLimit?: number | undefined;
 }
 export interface EndpointConfig {
   endpointName: string;
-  description?: string;
+  description?: string | undefined;
   endpointType: EndpointType;
   authType: AuthType;
-  autoDeploymentMode?: AutoDeploymentMode;
-  regions?: string[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  autoDeploymentMode?: AutoDeploymentMode | undefined;
+  regions?: string[] | undefined;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
 }
 export type TagKey = string;
 export type Tags = { [key: string]: string | undefined };
 export interface CreateWebFunctionRequest {
   functionName: string;
-  revisionConfig?: RevisionConfig;
-  endpointConfig?: EndpointConfig;
-  tags?: { [key: string]: string | undefined };
+  revisionConfig?: RevisionConfig | undefined;
+  endpointConfig?: EndpointConfig | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type FunctionArn = string;
 export type FunctionState = "Pending" | "Active" | "Failed" | "Deleting" | (string & {});
@@ -250,7 +252,7 @@ export type RevisionState = "Pending" | "Active" | "Failed" | (string & {});
 export interface FunctionRevisionSummary {
   revisionArn: string;
   revisionId: string;
-  description?: string;
+  description?: string | undefined;
   state: RevisionState;
   stateReason: string;
   createdAt: Date;
@@ -267,19 +269,19 @@ export type EndpointUpdateStatus = "InProgress" | "Successful" | "Failed" | (str
 export interface FunctionEndpointSummary {
   endpointArn: string;
   endpointName: string;
-  description?: string;
+  description?: string | undefined;
   endpointType: EndpointType;
   domainName: string;
   authType: AuthType;
   autoDeploymentMode: AutoDeploymentMode;
   revisionWeights: RevisionWeight[];
   regions: string[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
   state: EndpointState;
   stateReason: string;
-  updateStatus?: EndpointUpdateStatus;
-  updateStatusReason?: string;
+  updateStatus?: EndpointUpdateStatus | undefined;
+  updateStatusReason?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -290,59 +292,59 @@ export interface CreateWebFunctionResponse {
   stateReason: string;
   createdAt: Date;
   updatedAt: Date;
-  revision?: FunctionRevisionSummary;
-  endpoint?: FunctionEndpointSummary;
-  tags?: { [key: string]: string | undefined };
+  revision?: FunctionRevisionSummary | undefined;
+  endpoint?: FunctionEndpointSummary | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateWebFunctionEndpointRequest {
   functionName: string;
   endpointName: string;
-  description?: string;
+  description?: string | undefined;
   endpointType: EndpointType;
   authType: AuthType;
-  autoDeploymentMode?: AutoDeploymentMode;
-  revisionWeights?: RevisionWeight[];
-  regions?: string[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  autoDeploymentMode?: AutoDeploymentMode | undefined;
+  revisionWeights?: RevisionWeight[] | undefined;
+  regions?: string[] | undefined;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
 }
 export interface RegionalEndpoint {
-  domainName?: string;
+  domainName?: string | undefined;
   authType: AuthType;
   revisionWeights: RevisionWeight[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
   state: EndpointState;
   stateReason: string;
-  updateStatus?: EndpointUpdateStatus;
-  updateStatusReason?: string;
+  updateStatus?: EndpointUpdateStatus | undefined;
+  updateStatusReason?: string | undefined;
 }
 export type RegionalEndpoints = { [key: string]: RegionalEndpoint | undefined };
 export interface CreateWebFunctionEndpointResponse {
   functionArn: string;
   endpointArn: string;
   endpointName: string;
-  description?: string;
+  description?: string | undefined;
   endpointType: EndpointType;
   domainName: string;
   authType: AuthType;
   autoDeploymentMode: AutoDeploymentMode;
   revisionWeights: RevisionWeight[];
   regions: string[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
   state: EndpointState;
   stateReason: string;
-  updateStatus?: EndpointUpdateStatus;
-  updateStatusReason?: string;
+  updateStatus?: EndpointUpdateStatus | undefined;
+  updateStatusReason?: string | undefined;
   regionalEndpoints: { [key: string]: RegionalEndpoint | undefined };
   createdAt: Date;
   updatedAt: Date;
 }
 export interface CreateWebFunctionRevisionRequest {
   functionName: string;
-  description?: string;
-  kmsKeyArn?: string;
+  description?: string | undefined;
+  kmsKeyArn?: string | undefined;
   buildConfig: BuildConfig;
   serviceConfig: ServiceConfig;
 }
@@ -356,20 +358,20 @@ export interface CreateWebFunctionRevisionResponse {
   functionArn: string;
   revisionArn: string;
   revisionId: string;
-  description?: string;
-  kmsKeyArn?: string;
+  description?: string | undefined;
+  kmsKeyArn?: string | undefined;
   buildConfig: BuildConfig;
   serviceConfig: ServiceConfig;
   state: RevisionState;
   stateReason: string;
-  errors?: RevisionError[];
+  errors?: RevisionError[] | undefined;
   createdAt: Date;
 }
 export type ResourceArn = string;
 export type PolicyRevisionId = string;
 export interface DeleteResourcePolicyRequest {
   resourceArn: string;
-  revisionId?: string;
+  revisionId?: string | undefined;
 }
 export interface DeleteResourcePolicyResponse {}
 export interface DeleteWebFunctionRequest {
@@ -427,19 +429,19 @@ export interface GetWebFunctionEndpointResponse {
   functionArn: string;
   endpointArn: string;
   endpointName: string;
-  description?: string;
+  description?: string | undefined;
   endpointType: EndpointType;
   domainName: string;
   authType: AuthType;
   autoDeploymentMode: AutoDeploymentMode;
   revisionWeights: RevisionWeight[];
   regions: string[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
   state: EndpointState;
   stateReason: string;
-  updateStatus?: EndpointUpdateStatus;
-  updateStatusReason?: string;
+  updateStatus?: EndpointUpdateStatus | undefined;
+  updateStatusReason?: string | undefined;
   regionalEndpoints: { [key: string]: RegionalEndpoint | undefined };
   createdAt: Date;
   updatedAt: Date;
@@ -452,20 +454,20 @@ export interface GetWebFunctionRevisionResponse {
   functionArn: string;
   revisionArn: string;
   revisionId: string;
-  description?: string;
-  kmsKeyArn?: string;
+  description?: string | undefined;
+  kmsKeyArn?: string | undefined;
   buildConfig: BuildConfig;
   serviceConfig: ServiceConfig;
   state: RevisionState;
   stateReason: string;
-  errors?: RevisionError[];
+  errors?: RevisionError[] | undefined;
   createdAt: Date;
 }
 export interface ListTagsRequest {
   resource: string;
 }
 export interface ListTagsResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type FilterValueList = string[];
 export interface Filter {
@@ -477,30 +479,30 @@ export type MaxResults = number;
 export type NextToken = string;
 export interface ListWebFunctionEndpointsRequest {
   functionName: string;
-  filters?: Filter[];
-  maxResults?: number;
-  nextToken?: string;
+  filters?: Filter[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type FunctionEndpointSummaryList = FunctionEndpointSummary[];
 export interface ListWebFunctionEndpointsResponse {
   endpoints: FunctionEndpointSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListWebFunctionRevisionsRequest {
   functionName: string;
-  filters?: Filter[];
-  maxResults?: number;
-  nextToken?: string;
+  filters?: Filter[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type FunctionRevisionSummaryList = FunctionRevisionSummary[];
 export interface ListWebFunctionRevisionsResponse {
   revisions: FunctionRevisionSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListWebFunctionsRequest {
-  filters?: Filter[];
-  maxResults?: number;
-  nextToken?: string;
+  filters?: Filter[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface FunctionSummary {
   functionName: string;
@@ -513,12 +515,12 @@ export interface FunctionSummary {
 export type FunctionSummaryList = FunctionSummary[];
 export interface ListWebFunctionsResponse {
   functions: FunctionSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface PutResourcePolicyRequest {
   resourceArn: string;
   policy: string;
-  revisionId?: string;
+  revisionId?: string | undefined;
 }
 export interface PutResourcePolicyResponse {
   policy: string;
@@ -538,30 +540,30 @@ export interface UntagResourceResponse {}
 export interface UpdateWebFunctionEndpointRequest {
   functionName: string;
   endpointName: string;
-  description?: string;
-  authType?: AuthType;
-  autoDeploymentMode?: AutoDeploymentMode;
-  revisionWeights?: RevisionWeight[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  description?: string | undefined;
+  authType?: AuthType | undefined;
+  autoDeploymentMode?: AutoDeploymentMode | undefined;
+  revisionWeights?: RevisionWeight[] | undefined;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
 }
 export interface UpdateWebFunctionEndpointResponse {
   functionArn: string;
   endpointArn: string;
   endpointName: string;
-  description?: string;
+  description?: string | undefined;
   endpointType: EndpointType;
   domainName: string;
   authType: AuthType;
   autoDeploymentMode: AutoDeploymentMode;
   revisionWeights: RevisionWeight[];
   regions: string[];
-  scalingConfig?: ScalingConfig;
-  throttleConfig?: ThrottleConfig;
+  scalingConfig?: ScalingConfig | undefined;
+  throttleConfig?: ThrottleConfig | undefined;
   state: EndpointState;
   stateReason: string;
-  updateStatus?: EndpointUpdateStatus;
-  updateStatusReason?: string;
+  updateStatus?: EndpointUpdateStatus | undefined;
+  updateStatusReason?: string | undefined;
   regionalEndpoints: { [key: string]: RegionalEndpoint | undefined };
   createdAt: Date;
   updatedAt: Date;
@@ -582,7 +584,7 @@ export type CreateWebFunctionError =
  * To use this operation, you must have the `CreateWebFunction` permission on the web function. You don't need separate permissions for the initial revision or endpoint.
  */
 export const createWebFunction: API.OperationMethod<
-  CreateWebFunctionRequest,
+  CreateWebFunctionRequest & RegionInput,
   CreateWebFunctionResponse,
   CreateWebFunctionError,
   Credentials | HttpClient.HttpClient
@@ -599,6 +601,7 @@ export const createWebFunction: API.OperationMethod<
     ValidationException,
     ExecutionRoleNotAssumable,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWebFunction",
@@ -621,7 +624,7 @@ export type CreateWebFunctionEndpointError =
  * To use this operation, you must have the `CreateWebFunctionEndpoint` permission on the web function, not on the endpoint being created.
  */
 export const createWebFunctionEndpoint: API.OperationMethod<
-  CreateWebFunctionEndpointRequest,
+  CreateWebFunctionEndpointRequest & RegionInput,
   CreateWebFunctionEndpointResponse,
   CreateWebFunctionEndpointError,
   Credentials | HttpClient.HttpClient
@@ -637,6 +640,7 @@ export const createWebFunctionEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWebFunctionEndpoint",
@@ -660,7 +664,7 @@ export type CreateWebFunctionRevisionError =
  * To use this operation, you must have the `CreateWebFunctionRevision` permission on the web function, not on the revision being created.
  */
 export const createWebFunctionRevision: API.OperationMethod<
-  CreateWebFunctionRevisionRequest,
+  CreateWebFunctionRevisionRequest & RegionInput,
   CreateWebFunctionRevisionResponse,
   CreateWebFunctionRevisionError,
   Credentials | HttpClient.HttpClient
@@ -677,6 +681,7 @@ export const createWebFunctionRevision: API.OperationMethod<
     ValidationException,
     ExecutionRoleNotAssumable,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWebFunctionRevision",
@@ -696,7 +701,7 @@ export type DeleteResourcePolicyError =
  * Removes the resource-based policy from a web function.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyRequest,
+  DeleteResourcePolicyRequest & RegionInput,
   DeleteResourcePolicyResponse,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
@@ -711,6 +716,7 @@ export const deleteResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
@@ -732,7 +738,7 @@ export type DeleteWebFunctionError =
  * To use this operation, you must have the `DeleteWebFunction` permission on the web function. You don't need the `DeleteWebFunctionRevision` or `DeleteWebFunctionEndpoint` permission.
  */
 export const deleteWebFunction: API.OperationMethod<
-  DeleteWebFunctionRequest,
+  DeleteWebFunctionRequest & RegionInput,
   DeleteWebFunctionResponse,
   DeleteWebFunctionError,
   Credentials | HttpClient.HttpClient
@@ -747,6 +753,7 @@ export const deleteWebFunction: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWebFunction",
@@ -766,7 +773,7 @@ export type DeleteWebFunctionEndpointError =
  * Deletes a web function endpoint.
  */
 export const deleteWebFunctionEndpoint: API.OperationMethod<
-  DeleteWebFunctionEndpointRequest,
+  DeleteWebFunctionEndpointRequest & RegionInput,
   DeleteWebFunctionEndpointResponse,
   DeleteWebFunctionEndpointError,
   Credentials | HttpClient.HttpClient
@@ -781,6 +788,7 @@ export const deleteWebFunctionEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWebFunctionEndpoint",
@@ -800,7 +808,7 @@ export type DeleteWebFunctionRevisionError =
  * Deletes a web function revision. You cannot delete a revision that is currently serving traffic on an endpoint.
  */
 export const deleteWebFunctionRevision: API.OperationMethod<
-  DeleteWebFunctionRevisionRequest,
+  DeleteWebFunctionRevisionRequest & RegionInput,
   DeleteWebFunctionRevisionResponse,
   DeleteWebFunctionRevisionError,
   Credentials | HttpClient.HttpClient
@@ -815,6 +823,7 @@ export const deleteWebFunctionRevision: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWebFunctionRevision",
@@ -833,7 +842,7 @@ export type GetResourcePolicyError =
  * Retrieves the resource-based policy attached to a web function.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyRequest,
+  GetResourcePolicyRequest & RegionInput,
   GetResourcePolicyResponse,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
@@ -847,6 +856,7 @@ export const getResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -863,7 +873,7 @@ export type GetWebAccountSettingsError =
  * Retrieves details about your AWS Lambda Web Functions account settings for the current AWS Region, including the quotas that apply to web functions and your current usage.
  */
 export const getWebAccountSettings: API.OperationMethod<
-  GetWebAccountSettingsRequest,
+  GetWebAccountSettingsRequest & RegionInput,
   GetWebAccountSettingsResponse,
   GetWebAccountSettingsError,
   Credentials | HttpClient.HttpClient
@@ -871,6 +881,7 @@ export const getWebAccountSettings: API.OperationMethod<
   input: __S(72, __c9, 0) as any as S.Schema<GetWebAccountSettingsRequest>,
   output: __S(75, __c9, 3) as any as S.Schema<GetWebAccountSettingsResponse>,
   errors: [AccessDeniedException, InternalServerException, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWebAccountSettings",
@@ -889,7 +900,7 @@ export type GetWebFunctionError =
  * Retrieves details about a web function, including its current state and configuration.
  */
 export const getWebFunction: API.OperationMethod<
-  GetWebFunctionRequest,
+  GetWebFunctionRequest & RegionInput,
   GetWebFunctionResponse,
   GetWebFunctionError,
   Credentials | HttpClient.HttpClient
@@ -903,6 +914,7 @@ export const getWebFunction: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWebFunction",
@@ -921,7 +933,7 @@ export type GetWebFunctionEndpointError =
  * Retrieves details about a web function endpoint, including its current state, configuration, and domain name.
  */
 export const getWebFunctionEndpoint: API.OperationMethod<
-  GetWebFunctionEndpointRequest,
+  GetWebFunctionEndpointRequest & RegionInput,
   GetWebFunctionEndpointResponse,
   GetWebFunctionEndpointError,
   Credentials | HttpClient.HttpClient
@@ -935,6 +947,7 @@ export const getWebFunctionEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWebFunctionEndpoint",
@@ -953,7 +966,7 @@ export type GetWebFunctionRevisionError =
  * Retrieves details about a web function revision, including its state and configuration.
  */
 export const getWebFunctionRevision: API.OperationMethod<
-  GetWebFunctionRevisionRequest,
+  GetWebFunctionRevisionRequest & RegionInput,
   GetWebFunctionRevisionResponse,
   GetWebFunctionRevisionError,
   Credentials | HttpClient.HttpClient
@@ -967,6 +980,7 @@ export const getWebFunctionRevision: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWebFunctionRevision",
@@ -985,7 +999,7 @@ export type ListTagsError =
  * Returns a list of tags applied to a web function.
  */
 export const listTags: API.OperationMethod<
-  ListTagsRequest,
+  ListTagsRequest & RegionInput,
   ListTagsResponse,
   ListTagsError,
   Credentials | HttpClient.HttpClient
@@ -999,6 +1013,7 @@ export const listTags: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTags",
@@ -1017,7 +1032,7 @@ export type ListWebFunctionEndpointsError =
  * Lists endpoints for a web function. Use pagination to ensure that the operation returns quickly and successfully.
  */
 export const listWebFunctionEndpoints: API.PaginatedOperationMethod<
-  ListWebFunctionEndpointsRequest,
+  ListWebFunctionEndpointsRequest & RegionInput,
   ListWebFunctionEndpointsResponse,
   ListWebFunctionEndpointsError,
   Credentials | HttpClient.HttpClient,
@@ -1032,6 +1047,7 @@ export const listWebFunctionEndpoints: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWebFunctionEndpoints",
@@ -1056,7 +1072,7 @@ export type ListWebFunctionRevisionsError =
  * Lists revisions for a web function. Use pagination to ensure that the operation returns quickly and successfully.
  */
 export const listWebFunctionRevisions: API.PaginatedOperationMethod<
-  ListWebFunctionRevisionsRequest,
+  ListWebFunctionRevisionsRequest & RegionInput,
   ListWebFunctionRevisionsResponse,
   ListWebFunctionRevisionsError,
   Credentials | HttpClient.HttpClient,
@@ -1071,6 +1087,7 @@ export const listWebFunctionRevisions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWebFunctionRevisions",
@@ -1094,7 +1111,7 @@ export type ListWebFunctionsError =
  * Lists web functions in your account. Use pagination to ensure that the operation returns quickly and successfully.
  */
 export const listWebFunctions: API.PaginatedOperationMethod<
-  ListWebFunctionsRequest,
+  ListWebFunctionsRequest & RegionInput,
   ListWebFunctionsResponse,
   ListWebFunctionsError,
   Credentials | HttpClient.HttpClient,
@@ -1108,6 +1125,7 @@ export const listWebFunctions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWebFunctions",
@@ -1134,7 +1152,7 @@ export type PutResourcePolicyError =
  * Adds or updates a resource-based policy on a web function. A resource-based policy grants permissions to other AWS accounts or services to perform actions on the web function.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyRequest,
+  PutResourcePolicyRequest & RegionInput,
   PutResourcePolicyResponse,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
@@ -1150,6 +1168,7 @@ export const putResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
@@ -1170,7 +1189,7 @@ export type TagResourceError =
  * Adds tags to a web function. If a tag key already exists, the existing value is overwritten with the new value.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1186,6 +1205,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1205,7 +1225,7 @@ export type UntagResourceError =
  * Removes tags from a web function.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1220,6 +1240,7 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1240,7 +1261,7 @@ export type UpdateWebFunctionEndpointError =
  * Updates the configuration of a web function endpoint. You can modify the authorization type, auto-deployment mode, revision weights, scaling, and throttling settings.
  */
 export const updateWebFunctionEndpoint: API.OperationMethod<
-  UpdateWebFunctionEndpointRequest,
+  UpdateWebFunctionEndpointRequest & RegionInput,
   UpdateWebFunctionEndpointResponse,
   UpdateWebFunctionEndpointError,
   Credentials | HttpClient.HttpClient
@@ -1256,6 +1277,7 @@ export const updateWebFunctionEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateWebFunctionEndpoint",

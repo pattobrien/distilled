@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -98,7 +100,7 @@ export class InternalServiceErrorException
       /*@__PURE__*/ T.AwsQueryError({ code: "InternalServiceError", httpResponseCode: 500 }),
       /*@__PURE__*/ T.HttpError(500),
     ),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidRequestException
   extends /*@__PURE__*/ S.TaggedError<InvalidRequestException>()(
     "InvalidRequestException",
@@ -140,7 +142,7 @@ export type DomainName = string;
 export interface AssociateCustomDomainRequest {
   ServiceArn: string;
   DomainName: string;
-  EnableWWWSubdomain?: boolean;
+  EnableWWWSubdomain?: boolean | undefined;
 }
 export type CertificateValidationRecordStatus =
   | "PENDING_VALIDATION"
@@ -148,10 +150,10 @@ export type CertificateValidationRecordStatus =
   | "FAILED"
   | (string & {});
 export interface CertificateValidationRecord {
-  Name?: string;
-  Type?: string;
-  Value?: string;
-  Status?: CertificateValidationRecordStatus;
+  Name?: string | undefined;
+  Type?: string | undefined;
+  Value?: string | undefined;
+  Status?: CertificateValidationRecordStatus | undefined;
 }
 export type CertificateValidationRecordList = CertificateValidationRecord[];
 export type CustomDomainAssociationStatus =
@@ -166,13 +168,13 @@ export type CustomDomainAssociationStatus =
 export interface CustomDomain {
   DomainName: string;
   EnableWWWSubdomain: boolean;
-  CertificateValidationRecords?: CertificateValidationRecord[];
+  CertificateValidationRecords?: CertificateValidationRecord[] | undefined;
   Status: CustomDomainAssociationStatus;
 }
 export interface VpcDNSTarget {
-  VpcIngressConnectionArn?: string;
-  VpcId?: string;
-  DomainName?: string;
+  VpcIngressConnectionArn?: string | undefined;
+  VpcId?: string | undefined;
+  DomainName?: string | undefined;
 }
 export type VpcDNSTargetList = VpcDNSTarget[];
 export interface AssociateCustomDomainResponse {
@@ -188,16 +190,16 @@ export type ASConfigMaxSize = number;
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface CreateAutoScalingConfigurationRequest {
   AutoScalingConfigurationName: string;
-  MaxConcurrency?: number;
-  MinSize?: number;
-  MaxSize?: number;
-  Tags?: Tag[];
+  MaxConcurrency?: number | undefined;
+  MinSize?: number | undefined;
+  MaxSize?: number | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type AutoScalingConfigurationRevision = number;
 export type Latest = boolean;
@@ -213,18 +215,18 @@ export type MaxSize = number;
 export type HasAssociatedService = boolean;
 export type IsDefault = boolean;
 export interface AutoScalingConfiguration {
-  AutoScalingConfigurationArn?: string;
-  AutoScalingConfigurationName?: string;
-  AutoScalingConfigurationRevision?: number;
-  Latest?: boolean;
-  Status?: AutoScalingConfigurationStatus;
-  MaxConcurrency?: number;
-  MinSize?: number;
-  MaxSize?: number;
-  CreatedAt?: Date;
-  DeletedAt?: Date;
-  HasAssociatedService?: boolean;
-  IsDefault?: boolean;
+  AutoScalingConfigurationArn?: string | undefined;
+  AutoScalingConfigurationName?: string | undefined;
+  AutoScalingConfigurationRevision?: number | undefined;
+  Latest?: boolean | undefined;
+  Status?: AutoScalingConfigurationStatus | undefined;
+  MaxConcurrency?: number | undefined;
+  MinSize?: number | undefined;
+  MaxSize?: number | undefined;
+  CreatedAt?: Date | undefined;
+  DeletedAt?: Date | undefined;
+  HasAssociatedService?: boolean | undefined;
+  IsDefault?: boolean | undefined;
 }
 export interface CreateAutoScalingConfigurationResponse {
   AutoScalingConfiguration: AutoScalingConfiguration;
@@ -234,7 +236,7 @@ export type ProviderType = "GITHUB" | "BITBUCKET" | (string & {});
 export interface CreateConnectionRequest {
   ConnectionName: string;
   ProviderType: ProviderType;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type ConnectionStatus =
   | "PENDING_HANDSHAKE"
@@ -243,11 +245,11 @@ export type ConnectionStatus =
   | "DELETED"
   | (string & {});
 export interface Connection {
-  ConnectionName?: string;
-  ConnectionArn?: string;
-  ProviderType?: ProviderType;
-  Status?: ConnectionStatus;
-  CreatedAt?: Date;
+  ConnectionName?: string | undefined;
+  ConnectionArn?: string | undefined;
+  ProviderType?: ProviderType | undefined;
+  Status?: ConnectionStatus | undefined;
+  CreatedAt?: Date | undefined;
 }
 export interface CreateConnectionResponse {
   Connection: Connection;
@@ -259,19 +261,19 @@ export interface TraceConfiguration {
 }
 export interface CreateObservabilityConfigurationRequest {
   ObservabilityConfigurationName: string;
-  TraceConfiguration?: TraceConfiguration;
-  Tags?: Tag[];
+  TraceConfiguration?: TraceConfiguration | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type ObservabilityConfigurationStatus = "ACTIVE" | "INACTIVE" | (string & {});
 export interface ObservabilityConfiguration {
-  ObservabilityConfigurationArn?: string;
-  ObservabilityConfigurationName?: string;
-  TraceConfiguration?: TraceConfiguration;
-  ObservabilityConfigurationRevision?: number;
-  Latest?: boolean;
-  Status?: ObservabilityConfigurationStatus;
-  CreatedAt?: Date;
-  DeletedAt?: Date;
+  ObservabilityConfigurationArn?: string | undefined;
+  ObservabilityConfigurationName?: string | undefined;
+  TraceConfiguration?: TraceConfiguration | undefined;
+  ObservabilityConfigurationRevision?: number | undefined;
+  Latest?: boolean | undefined;
+  Status?: ObservabilityConfigurationStatus | undefined;
+  CreatedAt?: Date | undefined;
+  DeletedAt?: Date | undefined;
 }
 export interface CreateObservabilityConfigurationResponse {
   ObservabilityConfiguration: ObservabilityConfiguration;
@@ -312,53 +314,61 @@ export type RuntimeEnvironmentSecrets = {
 };
 export interface CodeConfigurationValues {
   Runtime: Runtime;
-  BuildCommand?: string | redacted.Redacted<string>;
-  StartCommand?: string | redacted.Redacted<string>;
-  Port?: string;
-  RuntimeEnvironmentVariables?: { [key: string]: string | redacted.Redacted<string> | undefined };
-  RuntimeEnvironmentSecrets?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  BuildCommand?: string | redacted.Redacted<string> | undefined;
+  StartCommand?: string | redacted.Redacted<string> | undefined;
+  Port?: string | undefined;
+  RuntimeEnvironmentVariables?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
+  RuntimeEnvironmentSecrets?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
 }
 export interface CodeConfiguration {
   ConfigurationSource: ConfigurationSource;
-  CodeConfigurationValues?: CodeConfigurationValues;
+  CodeConfigurationValues?: CodeConfigurationValues | undefined;
 }
 export type SourceDirectory = string;
 export interface CodeRepository {
   RepositoryUrl: string;
   SourceCodeVersion: SourceCodeVersion;
-  CodeConfiguration?: CodeConfiguration;
-  SourceDirectory?: string;
+  CodeConfiguration?: CodeConfiguration | undefined;
+  SourceDirectory?: string | undefined;
 }
 export type ImageIdentifier = string;
 export interface ImageConfiguration {
-  RuntimeEnvironmentVariables?: { [key: string]: string | redacted.Redacted<string> | undefined };
-  StartCommand?: string | redacted.Redacted<string>;
-  Port?: string;
-  RuntimeEnvironmentSecrets?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  RuntimeEnvironmentVariables?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
+  StartCommand?: string | redacted.Redacted<string> | undefined;
+  Port?: string | undefined;
+  RuntimeEnvironmentSecrets?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
 }
 export type ImageRepositoryType = "ECR" | "ECR_PUBLIC" | (string & {});
 export interface ImageRepository {
   ImageIdentifier: string;
-  ImageConfiguration?: ImageConfiguration;
+  ImageConfiguration?: ImageConfiguration | undefined;
   ImageRepositoryType: ImageRepositoryType;
 }
 export type RoleArn = string;
 export interface AuthenticationConfiguration {
-  ConnectionArn?: string;
-  AccessRoleArn?: string;
+  ConnectionArn?: string | undefined;
+  AccessRoleArn?: string | undefined;
 }
 export interface SourceConfiguration {
-  CodeRepository?: CodeRepository;
-  ImageRepository?: ImageRepository;
-  AutoDeploymentsEnabled?: boolean;
-  AuthenticationConfiguration?: AuthenticationConfiguration;
+  CodeRepository?: CodeRepository | undefined;
+  ImageRepository?: ImageRepository | undefined;
+  AutoDeploymentsEnabled?: boolean | undefined;
+  AuthenticationConfiguration?: AuthenticationConfiguration | undefined;
 }
 export type Cpu = string;
 export type Memory = string;
 export interface InstanceConfiguration {
-  Cpu?: string;
-  Memory?: string;
-  InstanceRoleArn?: string;
+  Cpu?: string | undefined;
+  Memory?: string | undefined;
+  InstanceRoleArn?: string | undefined;
 }
 export type KmsKeyArn = string;
 export interface EncryptionConfiguration {
@@ -371,41 +381,41 @@ export type HealthCheckTimeout = number;
 export type HealthCheckHealthyThreshold = number;
 export type HealthCheckUnhealthyThreshold = number;
 export interface HealthCheckConfiguration {
-  Protocol?: HealthCheckProtocol;
-  Path?: string;
-  Interval?: number;
-  Timeout?: number;
-  HealthyThreshold?: number;
-  UnhealthyThreshold?: number;
+  Protocol?: HealthCheckProtocol | undefined;
+  Path?: string | undefined;
+  Interval?: number | undefined;
+  Timeout?: number | undefined;
+  HealthyThreshold?: number | undefined;
+  UnhealthyThreshold?: number | undefined;
 }
 export type EgressType = "DEFAULT" | "VPC" | (string & {});
 export interface EgressConfiguration {
-  EgressType?: EgressType;
-  VpcConnectorArn?: string;
+  EgressType?: EgressType | undefined;
+  VpcConnectorArn?: string | undefined;
 }
 export interface IngressConfiguration {
-  IsPubliclyAccessible?: boolean;
+  IsPubliclyAccessible?: boolean | undefined;
 }
 export type IpAddressType = "IPV4" | "DUAL_STACK" | (string & {});
 export interface NetworkConfiguration {
-  EgressConfiguration?: EgressConfiguration;
-  IngressConfiguration?: IngressConfiguration;
-  IpAddressType?: IpAddressType;
+  EgressConfiguration?: EgressConfiguration | undefined;
+  IngressConfiguration?: IngressConfiguration | undefined;
+  IpAddressType?: IpAddressType | undefined;
 }
 export interface ServiceObservabilityConfiguration {
   ObservabilityEnabled: boolean;
-  ObservabilityConfigurationArn?: string;
+  ObservabilityConfigurationArn?: string | undefined;
 }
 export interface CreateServiceRequest {
   ServiceName: string;
   SourceConfiguration: SourceConfiguration;
-  InstanceConfiguration?: InstanceConfiguration;
-  Tags?: Tag[];
-  EncryptionConfiguration?: EncryptionConfiguration;
-  HealthCheckConfiguration?: HealthCheckConfiguration;
-  AutoScalingConfigurationArn?: string;
-  NetworkConfiguration?: NetworkConfiguration;
-  ObservabilityConfiguration?: ServiceObservabilityConfiguration;
+  InstanceConfiguration?: InstanceConfiguration | undefined;
+  Tags?: Tag[] | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
+  HealthCheckConfiguration?: HealthCheckConfiguration | undefined;
+  AutoScalingConfigurationArn?: string | undefined;
+  NetworkConfiguration?: NetworkConfiguration | undefined;
+  ObservabilityConfiguration?: ServiceObservabilityConfiguration | undefined;
 }
 export type ServiceId = string;
 export type ServiceStatus =
@@ -417,30 +427,30 @@ export type ServiceStatus =
   | "OPERATION_IN_PROGRESS"
   | (string & {});
 export interface AutoScalingConfigurationSummary {
-  AutoScalingConfigurationArn?: string;
-  AutoScalingConfigurationName?: string;
-  AutoScalingConfigurationRevision?: number;
-  Status?: AutoScalingConfigurationStatus;
-  CreatedAt?: Date;
-  HasAssociatedService?: boolean;
-  IsDefault?: boolean;
+  AutoScalingConfigurationArn?: string | undefined;
+  AutoScalingConfigurationName?: string | undefined;
+  AutoScalingConfigurationRevision?: number | undefined;
+  Status?: AutoScalingConfigurationStatus | undefined;
+  CreatedAt?: Date | undefined;
+  HasAssociatedService?: boolean | undefined;
+  IsDefault?: boolean | undefined;
 }
 export interface Service {
   ServiceName: string;
   ServiceId: string;
   ServiceArn: string;
-  ServiceUrl?: string;
+  ServiceUrl?: string | undefined;
   CreatedAt: Date;
   UpdatedAt: Date;
-  DeletedAt?: Date;
+  DeletedAt?: Date | undefined;
   Status: ServiceStatus;
   SourceConfiguration: SourceConfiguration;
   InstanceConfiguration: InstanceConfiguration;
-  EncryptionConfiguration?: EncryptionConfiguration;
-  HealthCheckConfiguration?: HealthCheckConfiguration;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
+  HealthCheckConfiguration?: HealthCheckConfiguration | undefined;
   AutoScalingConfigurationSummary: AutoScalingConfigurationSummary;
   NetworkConfiguration: NetworkConfiguration;
-  ObservabilityConfiguration?: ServiceObservabilityConfiguration;
+  ObservabilityConfiguration?: ServiceObservabilityConfiguration | undefined;
 }
 export type UUID = string;
 export interface CreateServiceResponse {
@@ -452,33 +462,33 @@ export type StringList = string[];
 export interface CreateVpcConnectorRequest {
   VpcConnectorName: string;
   Subnets: string[];
-  SecurityGroups?: string[];
-  Tags?: Tag[];
+  SecurityGroups?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type VpcConnectorStatus = "ACTIVE" | "INACTIVE" | "active" | "inactive" | (string & {});
 export interface VpcConnector {
-  VpcConnectorName?: string;
-  VpcConnectorArn?: string;
-  VpcConnectorRevision?: number;
-  Subnets?: string[];
-  SecurityGroups?: string[];
-  Status?: VpcConnectorStatus;
-  CreatedAt?: Date;
-  DeletedAt?: Date;
+  VpcConnectorName?: string | undefined;
+  VpcConnectorArn?: string | undefined;
+  VpcConnectorRevision?: number | undefined;
+  Subnets?: string[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  Status?: VpcConnectorStatus | undefined;
+  CreatedAt?: Date | undefined;
+  DeletedAt?: Date | undefined;
 }
 export interface CreateVpcConnectorResponse {
   VpcConnector: VpcConnector;
 }
 export type VpcIngressConnectionName = string;
 export interface IngressVpcConfiguration {
-  VpcId?: string;
-  VpcEndpointId?: string;
+  VpcId?: string | undefined;
+  VpcEndpointId?: string | undefined;
 }
 export interface CreateVpcIngressConnectionRequest {
   ServiceArn: string;
   VpcIngressConnectionName: string;
   IngressVpcConfiguration: IngressVpcConfiguration;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type VpcIngressConnectionStatus =
   | "AVAILABLE"
@@ -492,22 +502,22 @@ export type VpcIngressConnectionStatus =
   | (string & {});
 export type CustomerAccountId = string;
 export interface VpcIngressConnection {
-  VpcIngressConnectionArn?: string;
-  VpcIngressConnectionName?: string;
-  ServiceArn?: string;
-  Status?: VpcIngressConnectionStatus;
-  AccountId?: string;
-  DomainName?: string;
-  IngressVpcConfiguration?: IngressVpcConfiguration;
-  CreatedAt?: Date;
-  DeletedAt?: Date;
+  VpcIngressConnectionArn?: string | undefined;
+  VpcIngressConnectionName?: string | undefined;
+  ServiceArn?: string | undefined;
+  Status?: VpcIngressConnectionStatus | undefined;
+  AccountId?: string | undefined;
+  DomainName?: string | undefined;
+  IngressVpcConfiguration?: IngressVpcConfiguration | undefined;
+  CreatedAt?: Date | undefined;
+  DeletedAt?: Date | undefined;
 }
 export interface CreateVpcIngressConnectionResponse {
   VpcIngressConnection: VpcIngressConnection;
 }
 export interface DeleteAutoScalingConfigurationRequest {
   AutoScalingConfigurationArn: string;
-  DeleteAllRevisions?: boolean;
+  DeleteAllRevisions?: boolean | undefined;
 }
 export interface DeleteAutoScalingConfigurationResponse {
   AutoScalingConfiguration: AutoScalingConfiguration;
@@ -516,7 +526,7 @@ export interface DeleteConnectionRequest {
   ConnectionArn: string;
 }
 export interface DeleteConnectionResponse {
-  Connection?: Connection;
+  Connection?: Connection | undefined;
 }
 export interface DeleteObservabilityConfigurationRequest {
   ObservabilityConfigurationArn: string;
@@ -552,8 +562,8 @@ export interface DescribeAutoScalingConfigurationResponse {
 export type DescribeCustomDomainsMaxResults = number;
 export interface DescribeCustomDomainsRequest {
   ServiceArn: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type CustomDomainList = CustomDomain[];
 export interface DescribeCustomDomainsResponse {
@@ -561,7 +571,7 @@ export interface DescribeCustomDomainsResponse {
   ServiceArn: string;
   CustomDomains: CustomDomain[];
   VpcDNSTargets: VpcDNSTarget[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface DescribeObservabilityConfigurationRequest {
   ObservabilityConfigurationArn: string;
@@ -600,54 +610,54 @@ export interface DisassociateCustomDomainResponse {
 export type MaxResults = number;
 export type NextToken = string;
 export interface ListAutoScalingConfigurationsRequest {
-  AutoScalingConfigurationName?: string;
-  LatestOnly?: boolean;
-  MaxResults?: number;
-  NextToken?: string;
+  AutoScalingConfigurationName?: string | undefined;
+  LatestOnly?: boolean | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type AutoScalingConfigurationSummaryList = AutoScalingConfigurationSummary[];
 export interface ListAutoScalingConfigurationsResponse {
   AutoScalingConfigurationSummaryList: AutoScalingConfigurationSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListConnectionsRequest {
-  ConnectionName?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ConnectionName?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ConnectionSummary {
-  ConnectionName?: string;
-  ConnectionArn?: string;
-  ProviderType?: ProviderType;
-  Status?: ConnectionStatus;
-  CreatedAt?: Date;
+  ConnectionName?: string | undefined;
+  ConnectionArn?: string | undefined;
+  ProviderType?: ProviderType | undefined;
+  Status?: ConnectionStatus | undefined;
+  CreatedAt?: Date | undefined;
 }
 export type ConnectionSummaryList = ConnectionSummary[];
 export interface ListConnectionsResponse {
   ConnectionSummaryList: ConnectionSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListObservabilityConfigurationsRequest {
-  ObservabilityConfigurationName?: string;
-  LatestOnly?: boolean;
-  MaxResults?: number;
-  NextToken?: string;
+  ObservabilityConfigurationName?: string | undefined;
+  LatestOnly?: boolean | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ObservabilityConfigurationSummary {
-  ObservabilityConfigurationArn?: string;
-  ObservabilityConfigurationName?: string;
-  ObservabilityConfigurationRevision?: number;
+  ObservabilityConfigurationArn?: string | undefined;
+  ObservabilityConfigurationName?: string | undefined;
+  ObservabilityConfigurationRevision?: number | undefined;
 }
 export type ObservabilityConfigurationSummaryList = ObservabilityConfigurationSummary[];
 export interface ListObservabilityConfigurationsResponse {
   ObservabilityConfigurationSummaryList: ObservabilityConfigurationSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ListOperationsMaxResults = number;
 export interface ListOperationsRequest {
   ServiceArn: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type OperationType =
   | "START_DEPLOYMENT"
@@ -667,94 +677,94 @@ export type OperationStatus =
   | "ROLLBACK_SUCCEEDED"
   | (string & {});
 export interface OperationSummary {
-  Id?: string;
-  Type?: OperationType;
-  Status?: OperationStatus;
-  TargetArn?: string;
-  StartedAt?: Date;
-  EndedAt?: Date;
-  UpdatedAt?: Date;
+  Id?: string | undefined;
+  Type?: OperationType | undefined;
+  Status?: OperationStatus | undefined;
+  TargetArn?: string | undefined;
+  StartedAt?: Date | undefined;
+  EndedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
 }
 export type OperationSummaryList = OperationSummary[];
 export interface ListOperationsResponse {
-  OperationSummaryList?: OperationSummary[];
-  NextToken?: string;
+  OperationSummaryList?: OperationSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ServiceMaxResults = number;
 export interface ListServicesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ServiceSummary {
-  ServiceName?: string;
-  ServiceId?: string;
-  ServiceArn?: string;
-  ServiceUrl?: string;
-  CreatedAt?: Date;
-  UpdatedAt?: Date;
-  Status?: ServiceStatus;
+  ServiceName?: string | undefined;
+  ServiceId?: string | undefined;
+  ServiceArn?: string | undefined;
+  ServiceUrl?: string | undefined;
+  CreatedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
+  Status?: ServiceStatus | undefined;
 }
 export type ServiceSummaryList = ServiceSummary[];
 export interface ListServicesResponse {
   ServiceSummaryList: ServiceSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListServicesForAutoScalingConfigurationRequest {
   AutoScalingConfigurationArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ServiceArnList = string[];
 export interface ListServicesForAutoScalingConfigurationResponse {
   ServiceArnList: string[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface ListVpcConnectorsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type VpcConnectors = VpcConnector[];
 export interface ListVpcConnectorsResponse {
   VpcConnectors: VpcConnector[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListVpcIngressConnectionsFilter {
-  ServiceArn?: string;
-  VpcEndpointId?: string;
+  ServiceArn?: string | undefined;
+  VpcEndpointId?: string | undefined;
 }
 export interface ListVpcIngressConnectionsRequest {
-  Filter?: ListVpcIngressConnectionsFilter;
-  MaxResults?: number;
-  NextToken?: string;
+  Filter?: ListVpcIngressConnectionsFilter | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface VpcIngressConnectionSummary {
-  VpcIngressConnectionArn?: string;
-  ServiceArn?: string;
+  VpcIngressConnectionArn?: string | undefined;
+  ServiceArn?: string | undefined;
 }
 export type VpcIngressConnectionSummaryList = VpcIngressConnectionSummary[];
 export interface ListVpcIngressConnectionsResponse {
   VpcIngressConnectionSummaryList: VpcIngressConnectionSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface PauseServiceRequest {
   ServiceArn: string;
 }
 export interface PauseServiceResponse {
   Service: Service;
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface ResumeServiceRequest {
   ServiceArn: string;
 }
 export interface ResumeServiceResponse {
   Service: Service;
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface StartDeploymentRequest {
   ServiceArn: string;
@@ -781,12 +791,12 @@ export interface UpdateDefaultAutoScalingConfigurationResponse {
 }
 export interface UpdateServiceRequest {
   ServiceArn: string;
-  SourceConfiguration?: SourceConfiguration;
-  InstanceConfiguration?: InstanceConfiguration;
-  AutoScalingConfigurationArn?: string;
-  HealthCheckConfiguration?: HealthCheckConfiguration;
-  NetworkConfiguration?: NetworkConfiguration;
-  ObservabilityConfiguration?: ServiceObservabilityConfiguration;
+  SourceConfiguration?: SourceConfiguration | undefined;
+  InstanceConfiguration?: InstanceConfiguration | undefined;
+  AutoScalingConfigurationArn?: string | undefined;
+  HealthCheckConfiguration?: HealthCheckConfiguration | undefined;
+  NetworkConfiguration?: NetworkConfiguration | undefined;
+  ObservabilityConfiguration?: ServiceObservabilityConfiguration | undefined;
 }
 export interface UpdateServiceResponse {
   Service: Service;
@@ -814,7 +824,7 @@ export type AssociateCustomDomainError =
  * domain validity in a certificate stored in AWS Certificate Manager (ACM).
  */
 export const associateCustomDomain: API.OperationMethod<
-  AssociateCustomDomainRequest,
+  AssociateCustomDomainRequest & RegionInput,
   AssociateCustomDomainResponse,
   AssociateCustomDomainError,
   Credentials | HttpClient.HttpClient
@@ -822,6 +832,7 @@ export const associateCustomDomain: API.OperationMethod<
   input: __S(1216, __c38, 0) as any as S.Schema<AssociateCustomDomainRequest>,
   output: __S(1280, __c40, 0) as any as S.Schema<AssociateCustomDomainResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, InvalidStateException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateCustomDomain",
@@ -849,7 +860,7 @@ export type CreateAutoScalingConfigurationError =
  * Configure a lower `MaxSize` to control your cost. The tradeoff is lower responsiveness during peak demand.
  */
 export const createAutoScalingConfiguration: API.OperationMethod<
-  CreateAutoScalingConfigurationRequest,
+  CreateAutoScalingConfigurationRequest & RegionInput,
   CreateAutoScalingConfigurationResponse,
   CreateAutoScalingConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -857,6 +868,7 @@ export const createAutoScalingConfiguration: API.OperationMethod<
   input: __S(1312, __c41, 0) as any as S.Schema<CreateAutoScalingConfigurationRequest>,
   output: __S(1345, __c42, 1) as any as S.Schema<CreateAutoScalingConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAutoScalingConfiguration",
@@ -878,7 +890,7 @@ export type CreateConnectionError =
  * connection.
  */
 export const createConnection: API.OperationMethod<
-  CreateConnectionRequest,
+  CreateConnectionRequest & RegionInput,
   CreateConnectionResponse,
   CreateConnectionError,
   Credentials | HttpClient.HttpClient
@@ -886,6 +898,7 @@ export const createConnection: API.OperationMethod<
   input: __S(1408, __c44, 0) as any as S.Schema<CreateConnectionRequest>,
   output: __S(1409, __c44, 1) as any as S.Schema<CreateConnectionResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnection",
@@ -912,7 +925,7 @@ export type CreateObservabilityConfigurationError =
  * parameter, App Runner doesn't enable the feature.
  */
 export const createObservabilityConfiguration: API.OperationMethod<
-  CreateObservabilityConfigurationRequest,
+  CreateObservabilityConfigurationRequest & RegionInput,
   CreateObservabilityConfigurationResponse,
   CreateObservabilityConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -920,6 +933,7 @@ export const createObservabilityConfiguration: API.OperationMethod<
   input: __S(1472, __c46, 0) as any as S.Schema<CreateObservabilityConfigurationRequest>,
   output: __S(1506, __c47, 2) as any as S.Schema<CreateObservabilityConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateObservabilityConfiguration",
@@ -938,7 +952,7 @@ export type CreateServiceError =
  * This is an asynchronous operation. On a successful call, you can use the returned `OperationId` and the ListOperations call to track the operation's progress.
  */
 export const createService: API.OperationMethod<
-  CreateServiceRequest,
+  CreateServiceRequest & RegionInput,
   CreateServiceResponse,
   CreateServiceError,
   Credentials | HttpClient.HttpClient
@@ -946,6 +960,7 @@ export const createService: API.OperationMethod<
   input: __S(1536, __c48, 0) as any as S.Schema<CreateServiceRequest>,
   output: __S(1632, __c51, 0) as any as S.Schema<CreateServiceResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateService",
@@ -963,7 +978,7 @@ export type CreateVpcConnectorError =
  * (Amazon VPC).
  */
 export const createVpcConnector: API.OperationMethod<
-  CreateVpcConnectorRequest,
+  CreateVpcConnectorRequest & RegionInput,
   CreateVpcConnectorResponse,
   CreateVpcConnectorError,
   Credentials | HttpClient.HttpClient
@@ -971,6 +986,7 @@ export const createVpcConnector: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<CreateVpcConnectorRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<CreateVpcConnectorResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVpcConnector",
@@ -988,7 +1004,7 @@ export type CreateVpcIngressConnectionError =
  * Create an App Runner VPC Ingress Connection resource. App Runner requires this resource when you want to associate your App Runner service with an Amazon VPC endpoint.
  */
 export const createVpcIngressConnection: API.OperationMethod<
-  CreateVpcIngressConnectionRequest,
+  CreateVpcIngressConnectionRequest & RegionInput,
   CreateVpcIngressConnectionResponse,
   CreateVpcIngressConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1001,6 +1017,7 @@ export const createVpcIngressConnection: API.OperationMethod<
     InvalidStateException,
     ServiceQuotaExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVpcIngressConnection",
@@ -1019,7 +1036,7 @@ export type DeleteAutoScalingConfigurationError =
  * more App Runner services.
  */
 export const deleteAutoScalingConfiguration: API.OperationMethod<
-  DeleteAutoScalingConfigurationRequest,
+  DeleteAutoScalingConfigurationRequest & RegionInput,
   DeleteAutoScalingConfigurationResponse,
   DeleteAutoScalingConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1027,6 +1044,7 @@ export const deleteAutoScalingConfiguration: API.OperationMethod<
   input: __S(192, __c6, 0) as any as S.Schema<DeleteAutoScalingConfigurationRequest>,
   output: __S(1345, __c42, 1) as any as S.Schema<DeleteAutoScalingConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAutoScalingConfiguration",
@@ -1044,7 +1062,7 @@ export type DeleteConnectionError =
  * `DeleteConnection` action fails.
  */
 export const deleteConnection: API.OperationMethod<
-  DeleteConnectionRequest,
+  DeleteConnectionRequest & RegionInput,
   DeleteConnectionResponse,
   DeleteConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1052,6 +1070,7 @@ export const deleteConnection: API.OperationMethod<
   input: __S(224, __c7, 0) as any as S.Schema<DeleteConnectionRequest>,
   output: __S(225, __c7, 1) as any as S.Schema<DeleteConnectionResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnection",
@@ -1069,7 +1088,7 @@ export type DeleteObservabilityConfigurationError =
  * configuration that's used by one or more App Runner services.
  */
 export const deleteObservabilityConfiguration: API.OperationMethod<
-  DeleteObservabilityConfigurationRequest,
+  DeleteObservabilityConfigurationRequest & RegionInput,
   DeleteObservabilityConfigurationResponse,
   DeleteObservabilityConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1077,6 +1096,7 @@ export const deleteObservabilityConfiguration: API.OperationMethod<
   input: __S(256, __c8, 0) as any as S.Schema<DeleteObservabilityConfigurationRequest>,
   output: __S(1506, __c47, 2) as any as S.Schema<DeleteObservabilityConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteObservabilityConfiguration",
@@ -1099,7 +1119,7 @@ export type DeleteServiceError =
  * Make sure that you don't have any active VPCIngressConnections associated with the service you want to delete.
  */
 export const deleteService: API.OperationMethod<
-  DeleteServiceRequest,
+  DeleteServiceRequest & RegionInput,
   DeleteServiceResponse,
   DeleteServiceError,
   Credentials | HttpClient.HttpClient
@@ -1112,6 +1132,7 @@ export const deleteService: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteService",
@@ -1129,7 +1150,7 @@ export type DeleteVpcConnectorError =
  * connector that's used by one or more App Runner services.
  */
 export const deleteVpcConnector: API.OperationMethod<
-  DeleteVpcConnectorRequest,
+  DeleteVpcConnectorRequest & RegionInput,
   DeleteVpcConnectorResponse,
   DeleteVpcConnectorError,
   Credentials | HttpClient.HttpClient
@@ -1137,6 +1158,7 @@ export const deleteVpcConnector: API.OperationMethod<
   input: __S(320, __c10, 0) as any as S.Schema<DeleteVpcConnectorRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteVpcConnectorResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVpcConnector",
@@ -1162,7 +1184,7 @@ export type DeleteVpcIngressConnectionError =
  * - `FAILED_DELETION`
  */
 export const deleteVpcIngressConnection: API.OperationMethod<
-  DeleteVpcIngressConnectionRequest,
+  DeleteVpcIngressConnectionRequest & RegionInput,
   DeleteVpcIngressConnectionResponse,
   DeleteVpcIngressConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1175,6 +1197,7 @@ export const deleteVpcIngressConnection: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVpcIngressConnection",
@@ -1191,7 +1214,7 @@ export type DescribeAutoScalingConfigurationError =
  * Return a full description of an App Runner automatic scaling configuration resource.
  */
 export const describeAutoScalingConfiguration: API.OperationMethod<
-  DescribeAutoScalingConfigurationRequest,
+  DescribeAutoScalingConfigurationRequest & RegionInput,
   DescribeAutoScalingConfigurationResponse,
   DescribeAutoScalingConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1199,6 +1222,7 @@ export const describeAutoScalingConfiguration: API.OperationMethod<
   input: __S(384, __c12, 0) as any as S.Schema<DescribeAutoScalingConfigurationRequest>,
   output: __S(1345, __c42, 1) as any as S.Schema<DescribeAutoScalingConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAutoScalingConfiguration",
@@ -1215,7 +1239,7 @@ export type DescribeCustomDomainsError =
  * Return a description of custom domain names that are associated with an App Runner service.
  */
 export const describeCustomDomains: API.PaginatedOperationMethod<
-  DescribeCustomDomainsRequest,
+  DescribeCustomDomainsRequest & RegionInput,
   DescribeCustomDomainsResponse,
   DescribeCustomDomainsError,
   Credentials | HttpClient.HttpClient,
@@ -1224,6 +1248,7 @@ export const describeCustomDomains: API.PaginatedOperationMethod<
   input: __S(416, __c13, 0) as any as S.Schema<DescribeCustomDomainsRequest>,
   output: __S(418, __c13, 2) as any as S.Schema<DescribeCustomDomainsResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCustomDomains",
@@ -1245,7 +1270,7 @@ export type DescribeObservabilityConfigurationError =
  * Return a full description of an App Runner observability configuration resource.
  */
 export const describeObservabilityConfiguration: API.OperationMethod<
-  DescribeObservabilityConfigurationRequest,
+  DescribeObservabilityConfigurationRequest & RegionInput,
   DescribeObservabilityConfigurationResponse,
   DescribeObservabilityConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1253,6 +1278,7 @@ export const describeObservabilityConfiguration: API.OperationMethod<
   input: __S(448, __c14, 0) as any as S.Schema<DescribeObservabilityConfigurationRequest>,
   output: __S(1506, __c47, 2) as any as S.Schema<DescribeObservabilityConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeObservabilityConfiguration",
@@ -1269,7 +1295,7 @@ export type DescribeServiceError =
  * Return a full description of an App Runner service.
  */
 export const describeService: API.OperationMethod<
-  DescribeServiceRequest,
+  DescribeServiceRequest & RegionInput,
   DescribeServiceResponse,
   DescribeServiceError,
   Credentials | HttpClient.HttpClient
@@ -1277,6 +1303,7 @@ export const describeService: API.OperationMethod<
   input: __S(480, __c15, 0) as any as S.Schema<DescribeServiceRequest>,
   output: __S(481, __c15, 1) as any as S.Schema<DescribeServiceResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeService",
@@ -1293,7 +1320,7 @@ export type DescribeVpcConnectorError =
  * Return a description of an App Runner VPC connector resource.
  */
 export const describeVpcConnector: API.OperationMethod<
-  DescribeVpcConnectorRequest,
+  DescribeVpcConnectorRequest & RegionInput,
   DescribeVpcConnectorResponse,
   DescribeVpcConnectorError,
   Credentials | HttpClient.HttpClient
@@ -1301,6 +1328,7 @@ export const describeVpcConnector: API.OperationMethod<
   input: __S(512, __c16, 0) as any as S.Schema<DescribeVpcConnectorRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DescribeVpcConnectorResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeVpcConnector",
@@ -1317,7 +1345,7 @@ export type DescribeVpcIngressConnectionError =
  * Return a full description of an App Runner VPC Ingress Connection resource.
  */
 export const describeVpcIngressConnection: API.OperationMethod<
-  DescribeVpcIngressConnectionRequest,
+  DescribeVpcIngressConnectionRequest & RegionInput,
   DescribeVpcIngressConnectionResponse,
   DescribeVpcIngressConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1325,6 +1353,7 @@ export const describeVpcIngressConnection: API.OperationMethod<
   input: __S(544, __c17, 0) as any as S.Schema<DescribeVpcIngressConnectionRequest>,
   output: __S(162, __c5, 2) as any as S.Schema<DescribeVpcIngressConnectionResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeVpcIngressConnection",
@@ -1346,7 +1375,7 @@ export type DisassociateCustomDomainError =
  * 30 days after a domain is disassociated from your service.
  */
 export const disassociateCustomDomain: API.OperationMethod<
-  DisassociateCustomDomainRequest,
+  DisassociateCustomDomainRequest & RegionInput,
   DisassociateCustomDomainResponse,
   DisassociateCustomDomainError,
   Credentials | HttpClient.HttpClient
@@ -1359,6 +1388,7 @@ export const disassociateCustomDomain: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateCustomDomain",
@@ -1379,7 +1409,7 @@ export type ListAutoScalingConfigurationsError =
  * the ARNs returned by `ListAutoScalingConfigurations`.
  */
 export const listAutoScalingConfigurations: API.PaginatedOperationMethod<
-  ListAutoScalingConfigurationsRequest,
+  ListAutoScalingConfigurationsRequest & RegionInput,
   ListAutoScalingConfigurationsResponse,
   ListAutoScalingConfigurationsError,
   Credentials | HttpClient.HttpClient,
@@ -1388,6 +1418,7 @@ export const listAutoScalingConfigurations: API.PaginatedOperationMethod<
   input: __S(608, __c19, 0) as any as S.Schema<ListAutoScalingConfigurationsRequest>,
   output: __S(610, __c19, 2) as any as S.Schema<ListAutoScalingConfigurationsResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAutoScalingConfigurations",
@@ -1408,7 +1439,7 @@ export type ListConnectionsError =
  * Returns a list of App Runner connections that are associated with your Amazon Web Services account.
  */
 export const listConnections: API.PaginatedOperationMethod<
-  ListConnectionsRequest,
+  ListConnectionsRequest & RegionInput,
   ListConnectionsResponse,
   ListConnectionsError,
   Credentials | HttpClient.HttpClient,
@@ -1417,6 +1448,7 @@ export const listConnections: API.PaginatedOperationMethod<
   input: __S(640, __c20, 0) as any as S.Schema<ListConnectionsRequest>,
   output: __S(642, __c20, 2) as any as S.Schema<ListConnectionsResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConnections",
@@ -1442,7 +1474,7 @@ export type ListObservabilityConfigurationsError =
  * of the ARNs returned by `ListObservabilityConfigurations`.
  */
 export const listObservabilityConfigurations: API.PaginatedOperationMethod<
-  ListObservabilityConfigurationsRequest,
+  ListObservabilityConfigurationsRequest & RegionInput,
   ListObservabilityConfigurationsResponse,
   ListObservabilityConfigurationsError,
   Credentials | HttpClient.HttpClient,
@@ -1451,6 +1483,7 @@ export const listObservabilityConfigurations: API.PaginatedOperationMethod<
   input: __S(672, __c21, 0) as any as S.Schema<ListObservabilityConfigurationsRequest>,
   output: __S(675, __c21, 3) as any as S.Schema<ListObservabilityConfigurationsResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObservabilityConfigurations",
@@ -1475,7 +1508,7 @@ export type ListOperationsError =
  * last started operation.
  */
 export const listOperations: API.PaginatedOperationMethod<
-  ListOperationsRequest,
+  ListOperationsRequest & RegionInput,
   ListOperationsResponse,
   ListOperationsError,
   Credentials | HttpClient.HttpClient,
@@ -1484,6 +1517,7 @@ export const listOperations: API.PaginatedOperationMethod<
   input: __S(704, __c22, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(707, __c22, 3) as any as S.Schema<ListOperationsResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOperations",
@@ -1504,7 +1538,7 @@ export type ListServicesError =
  * Returns a list of running App Runner services in your Amazon Web Services account.
  */
 export const listServices: API.PaginatedOperationMethod<
-  ListServicesRequest,
+  ListServicesRequest & RegionInput,
   ListServicesResponse,
   ListServicesError,
   Credentials | HttpClient.HttpClient,
@@ -1513,6 +1547,7 @@ export const listServices: API.PaginatedOperationMethod<
   input: __S(736, __c23, 0) as any as S.Schema<ListServicesRequest>,
   output: __S(739, __c23, 3) as any as S.Schema<ListServicesResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListServices",
@@ -1534,7 +1569,7 @@ export type ListServicesForAutoScalingConfigurationError =
  * Returns a list of the associated App Runner services using an auto scaling configuration.
  */
 export const listServicesForAutoScalingConfiguration: API.PaginatedOperationMethod<
-  ListServicesForAutoScalingConfigurationRequest,
+  ListServicesForAutoScalingConfigurationRequest & RegionInput,
   ListServicesForAutoScalingConfigurationResponse,
   ListServicesForAutoScalingConfigurationError,
   Credentials | HttpClient.HttpClient,
@@ -1543,6 +1578,7 @@ export const listServicesForAutoScalingConfiguration: API.PaginatedOperationMeth
   input: __S(768, __c24, 0) as any as S.Schema<ListServicesForAutoScalingConfigurationRequest>,
   output: __S(769, __c24, 1) as any as S.Schema<ListServicesForAutoScalingConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListServicesForAutoScalingConfiguration",
@@ -1565,7 +1601,7 @@ export type ListTagsForResourceError =
  * List tags that are associated with for an App Runner resource. The response contains a list of tag key-value pairs.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1578,6 +1614,7 @@ export const listTagsForResource: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1593,7 +1630,7 @@ export type ListVpcConnectorsError =
  * Returns a list of App Runner VPC connectors in your Amazon Web Services account.
  */
 export const listVpcConnectors: API.PaginatedOperationMethod<
-  ListVpcConnectorsRequest,
+  ListVpcConnectorsRequest & RegionInput,
   ListVpcConnectorsResponse,
   ListVpcConnectorsError,
   Credentials | HttpClient.HttpClient,
@@ -1602,6 +1639,7 @@ export const listVpcConnectors: API.PaginatedOperationMethod<
   input: __S(832, __c26, 0) as any as S.Schema<ListVpcConnectorsRequest>,
   output: __S(834, __c26, 2) as any as S.Schema<ListVpcConnectorsResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVpcConnectors",
@@ -1622,7 +1660,7 @@ export type ListVpcIngressConnectionsError =
  * Return a list of App Runner VPC Ingress Connections in your Amazon Web Services account.
  */
 export const listVpcIngressConnections: API.PaginatedOperationMethod<
-  ListVpcIngressConnectionsRequest,
+  ListVpcIngressConnectionsRequest & RegionInput,
   ListVpcIngressConnectionsResponse,
   ListVpcIngressConnectionsError,
   Credentials | HttpClient.HttpClient,
@@ -1631,6 +1669,7 @@ export const listVpcIngressConnections: API.PaginatedOperationMethod<
   input: __S(865, __c27, 1) as any as S.Schema<ListVpcIngressConnectionsRequest>,
   output: __S(868, __c27, 4) as any as S.Schema<ListVpcIngressConnectionsResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVpcIngressConnections",
@@ -1657,7 +1696,7 @@ export type PauseServiceError =
  * call to track the operation's progress.
  */
 export const pauseService: API.OperationMethod<
-  PauseServiceRequest,
+  PauseServiceRequest & RegionInput,
   PauseServiceResponse,
   PauseServiceError,
   Credentials | HttpClient.HttpClient
@@ -1670,6 +1709,7 @@ export const pauseService: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PauseService",
@@ -1690,7 +1730,7 @@ export type ResumeServiceError =
  * call to track the operation's progress.
  */
 export const resumeService: API.OperationMethod<
-  ResumeServiceRequest,
+  ResumeServiceRequest & RegionInput,
   ResumeServiceResponse,
   ResumeServiceError,
   Credentials | HttpClient.HttpClient
@@ -1703,6 +1743,7 @@ export const resumeService: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResumeService",
@@ -1726,7 +1767,7 @@ export type StartDeploymentError =
  * call to track the operation's progress.
  */
 export const startDeployment: API.OperationMethod<
-  StartDeploymentRequest,
+  StartDeploymentRequest & RegionInput,
   StartDeploymentResponse,
   StartDeploymentError,
   Credentials | HttpClient.HttpClient
@@ -1734,6 +1775,7 @@ export const startDeployment: API.OperationMethod<
   input: __S(992, __c31, 0) as any as S.Schema<StartDeploymentRequest>,
   output: __S(993, __c31, 1) as any as S.Schema<StartDeploymentResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartDeployment",
@@ -1751,7 +1793,7 @@ export type TagResourceError =
  * Add tags to, or update the tag values of, an App Runner resource. A tag is a key-value pair.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1764,6 +1806,7 @@ export const tagResource: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1781,7 +1824,7 @@ export type UntagResourceError =
  * Remove tags from an App Runner resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1794,6 +1837,7 @@ export const untagResource: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1811,7 +1855,7 @@ export type UpdateDefaultAutoScalingConfigurationError =
  * automatically.
  */
 export const updateDefaultAutoScalingConfiguration: API.OperationMethod<
-  UpdateDefaultAutoScalingConfigurationRequest,
+  UpdateDefaultAutoScalingConfigurationRequest & RegionInput,
   UpdateDefaultAutoScalingConfigurationResponse,
   UpdateDefaultAutoScalingConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1819,6 +1863,7 @@ export const updateDefaultAutoScalingConfiguration: API.OperationMethod<
   input: __S(1120, __c35, 0) as any as S.Schema<UpdateDefaultAutoScalingConfigurationRequest>,
   output: __S(1345, __c42, 1) as any as S.Schema<UpdateDefaultAutoScalingConfigurationResponse>,
   errors: [InternalServiceErrorException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDefaultAutoScalingConfiguration",
@@ -1843,7 +1888,7 @@ export type UpdateServiceError =
  * call to track the operation's progress.
  */
 export const updateService: API.OperationMethod<
-  UpdateServiceRequest,
+  UpdateServiceRequest & RegionInput,
   UpdateServiceResponse,
   UpdateServiceError,
   Credentials | HttpClient.HttpClient
@@ -1856,6 +1901,7 @@ export const updateService: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateService",
@@ -1879,7 +1925,7 @@ export type UpdateVpcIngressConnectionError =
  * - FAILED_UPDATE
  */
 export const updateVpcIngressConnection: API.OperationMethod<
-  UpdateVpcIngressConnectionRequest,
+  UpdateVpcIngressConnectionRequest & RegionInput,
   UpdateVpcIngressConnectionResponse,
   UpdateVpcIngressConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1892,6 +1938,7 @@ export const updateVpcIngressConnection: API.OperationMethod<
     InvalidStateException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVpcIngressConnection",

@@ -4,8 +4,10 @@
  *
  * Input:  specs/spec-mirror-google-workspace/specs/_manifest.json (drives the run)
  *         specs/spec-mirror-google-workspace/specs/{filename}     (one discovery doc per entry)
- * Output: .generated-specs/stable/<name>_<version>.json   (manifest `preferred: true`)
- *         .generated-specs/unstable/<name>_<version>.json (everything else)
+ * Output: .generated-specs/<name>_<version>.json. A version Google labels
+ *         alpha, beta or preview (AIP-185: `v1beta1`, `v1alpha`,
+ *         `2025-03-01-preview`) is marked `smithy.api#unstable`, so generate
+ *         writes its module to src/unstable-services/.
  *
  * This is the v1 port of the distilled repo's bespoke discovery→TS driver
  * (packages/gcp/scripts/generate.ts, 1439 lines): the discovery-specific
@@ -24,7 +26,8 @@
  *     default `lowerFirst` export naming reproduces the v0 function names.
  *   • inputs `ns#<Op>Request`: path params → `smithy.api#httpLabel`
  *     (+required), query params → `smithy.api#httpQuery`, request body →
- *     optional `body` member with `smithy.api#httpPayload`.
+ *     optional `body` member with `smithy.api#httpPayload` (generate.ts
+ *     flattens a structure body into top-level input fields).
  *   • outputs reference the response schema directly (none → synthesized
  *     empty `<Op>Response`).
  *   • pagination → `smithy.api#paginated { inputToken: "pageToken",
@@ -46,8 +49,10 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { clearModels, writeModel } from "@distilled.cloud/dev/codegen/models";
+import { isSensitiveMemberName } from "@distilled.cloud/dev/codegen/openapi";
 import { finalizeConvert } from "@distilled.cloud/dev/codegen/patches";
 import { resolveSpecPath } from "@distilled.cloud/dev/codegen/spec-path";
+import { markUnstable } from "@distilled.cloud/dev/codegen/stability";
 
 // =============================================================================
 // Discovery document types (the subset the converter reads)
@@ -136,6 +141,7 @@ const RESERVED_SCHEMA_NAMES = new Set([
   "Retry",
   "GoogleWorkspaceProtocol",
   "GoogleWorkspaceOpError",
+  "GoogleWorkspaceServiceErrors",
   "GoogleWorkspaceOpContext",
   "UnknownGoogleWorkspaceError",
   "KEY_DICTIONARY",
@@ -407,7 +413,14 @@ const convertDoc = (doc: DiscoveryDoc): object => {
     const members: Record<string, any> = {};
     for (const [propName, prop] of Object.entries(properties)) {
       const target = propTarget(prop, `${localName}${capitalize(safeIdentifier(propName))}`);
-      const traits = memberTraits(prop.description, required?.includes(propName) ?? false);
+      let traits = memberTraits(prop.description, required?.includes(propName) ?? false);
+      // The same name rule as the OpenAPI converter (`password`, `privateKeyData`, `clientSecret`).
+      if (
+        target === "smithy.api#String" &&
+        isSensitiveMemberName(propName, { parent: localName })
+      ) {
+        traits = { ...traits, "smithy.api#sensitive": {} };
+      }
       members[propName] = traits ? { target, traits } : { target };
     }
     return members;
@@ -568,6 +581,12 @@ const convertDoc = (doc: DiscoveryDoc): object => {
       } else {
         traits["smithy.api#httpQuery"] = paramName;
         if (param.required) traits["smithy.api#required"] = {};
+        if (
+          target === "smithy.api#String" &&
+          isSensitiveMemberName(paramName, { where: "query" })
+        ) {
+          traits["smithy.api#sensitive"] = {};
+        }
       }
       inputMembers[paramName] = { target, traits };
     }
@@ -627,7 +646,7 @@ const convertDoc = (doc: DiscoveryDoc): object => {
     };
   }
 
-  return {
+  const model = {
     smithy: "2.0",
     metadata: {
       service: doc.name,
@@ -637,6 +656,12 @@ const convertDoc = (doc: DiscoveryDoc): object => {
     },
     shapes,
   };
+  // AIP-185: a stable version never carries a stability label; alpha and
+  // beta versions append theirs (`v1beta1`), and preview versions end in
+  // `-preview`. Discovery's `preferred` flag only names one version per API
+  // name, so it says nothing about stability.
+  if (/alpha|beta|preview/i.test(doc.version)) markUnstable(model);
+  return model;
 };
 
 // =============================================================================
@@ -678,13 +703,11 @@ if (serviceFilter) {
   }
 }
 
-const STABLE_DIR = path.join(root, ".generated-specs", "stable");
-const UNSTABLE_DIR = path.join(root, ".generated-specs", "unstable");
+const OUT_DIR = path.join(root, ".generated-specs");
 // Full (unfiltered) runs rebuild the output dirs from scratch so removed
 // upstream services don't leave stale models behind.
 if (!serviceFilter) {
-  clearModels(STABLE_DIR);
-  clearModels(UNSTABLE_DIR);
+  clearModels(OUT_DIR);
 }
 
 let converted = 0;
@@ -696,8 +719,7 @@ for (const entry of entries) {
     );
     const model = convertDoc(doc);
     const outName = `${ident(entry.name)}_${ident(entry.version)}.json`;
-    const outDir = entry.preferred ? STABLE_DIR : UNSTABLE_DIR;
-    writeModel(path.join(outDir, outName), model);
+    writeModel(path.join(OUT_DIR, outName), model);
     converted++;
   } catch (err) {
     failed++;
@@ -708,6 +730,5 @@ console.log(
   `✅ Converted ${converted} discovery documents to Smithy models` +
     (failed ? ` (${failed} failed)` : ""),
 );
-await finalizeConvert({ root, outDir: ".generated-specs/stable" });
-await finalizeConvert({ root, outDir: ".generated-specs/unstable" });
+await finalizeConvert({ root });
 if (failed) process.exit(1);

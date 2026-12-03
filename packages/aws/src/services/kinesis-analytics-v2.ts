@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -119,7 +121,7 @@ export class InvalidRequestException
 export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceInUseException
   extends /*@__PURE__*/ S.TaggedError<ResourceInUseException>()("ResourceInUseException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -138,7 +140,7 @@ export class ServiceUnavailableException
     "ServiceUnavailableException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(503),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class TooManyTagsException
   extends /*@__PURE__*/ S.TaggedError<TooManyTagsException>()("TooManyTagsException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -172,25 +174,25 @@ export interface CloudWatchLoggingOption {
 export type ConditionalToken = string;
 export interface AddApplicationCloudWatchLoggingOptionRequest {
   ApplicationName: string;
-  CurrentApplicationVersionId?: number;
+  CurrentApplicationVersionId?: number | undefined;
   CloudWatchLoggingOption: CloudWatchLoggingOption;
-  ConditionalToken?: string;
+  ConditionalToken?: string | undefined;
 }
 export type ResourceARN = string;
 export type Id = string;
 export type RoleARN = string;
 export interface CloudWatchLoggingOptionDescription {
-  CloudWatchLoggingOptionId?: string;
+  CloudWatchLoggingOptionId?: string | undefined;
   LogStreamARN: string;
-  RoleARN?: string;
+  RoleARN?: string | undefined;
 }
 export type CloudWatchLoggingOptionDescriptions = CloudWatchLoggingOptionDescription[];
 export type OperationId = string;
 export interface AddApplicationCloudWatchLoggingOptionResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[];
-  OperationId?: string;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[] | undefined;
+  OperationId?: string | undefined;
 }
 export type InAppStreamName = string;
 export interface InputLambdaProcessor {
@@ -207,7 +209,7 @@ export interface KinesisFirehoseInput {
 }
 export type InputParallelismCount = number;
 export interface InputParallelism {
-  Count?: number;
+  Count?: number | undefined;
 }
 export type RecordFormatType = "JSON" | "CSV" | (string & {});
 export type RecordRowPath = string;
@@ -221,12 +223,12 @@ export interface CSVMappingParameters {
   RecordColumnDelimiter: string;
 }
 export interface MappingParameters {
-  JSONMappingParameters?: JSONMappingParameters;
-  CSVMappingParameters?: CSVMappingParameters;
+  JSONMappingParameters?: JSONMappingParameters | undefined;
+  CSVMappingParameters?: CSVMappingParameters | undefined;
 }
 export interface RecordFormat {
   RecordFormatType: RecordFormatType;
-  MappingParameters?: MappingParameters;
+  MappingParameters?: MappingParameters | undefined;
 }
 export type RecordEncoding = string;
 export type RecordColumnName = string;
@@ -234,21 +236,21 @@ export type RecordColumnMapping = string;
 export type RecordColumnSqlType = string;
 export interface RecordColumn {
   Name: string;
-  Mapping?: string;
+  Mapping?: string | undefined;
   SqlType: string;
 }
 export type RecordColumns = RecordColumn[];
 export interface SourceSchema {
   RecordFormat: RecordFormat;
-  RecordEncoding?: string;
+  RecordEncoding?: string | undefined;
   RecordColumns: RecordColumn[];
 }
 export interface Input {
   NamePrefix: string;
-  InputProcessingConfiguration?: InputProcessingConfiguration;
-  KinesisStreamsInput?: KinesisStreamsInput;
-  KinesisFirehoseInput?: KinesisFirehoseInput;
-  InputParallelism?: InputParallelism;
+  InputProcessingConfiguration?: InputProcessingConfiguration | undefined;
+  KinesisStreamsInput?: KinesisStreamsInput | undefined;
+  KinesisFirehoseInput?: KinesisFirehoseInput | undefined;
+  InputParallelism?: InputParallelism | undefined;
   InputSchema: SourceSchema;
 }
 export interface AddApplicationInputRequest {
@@ -259,39 +261,39 @@ export interface AddApplicationInputRequest {
 export type InAppStreamNames = string[];
 export interface InputLambdaProcessorDescription {
   ResourceARN: string;
-  RoleARN?: string;
+  RoleARN?: string | undefined;
 }
 export interface InputProcessingConfigurationDescription {
-  InputLambdaProcessorDescription?: InputLambdaProcessorDescription;
+  InputLambdaProcessorDescription?: InputLambdaProcessorDescription | undefined;
 }
 export interface KinesisStreamsInputDescription {
   ResourceARN: string;
-  RoleARN?: string;
+  RoleARN?: string | undefined;
 }
 export interface KinesisFirehoseInputDescription {
   ResourceARN: string;
-  RoleARN?: string;
+  RoleARN?: string | undefined;
 }
 export type InputStartingPosition = "NOW" | "TRIM_HORIZON" | "LAST_STOPPED_POINT" | (string & {});
 export interface InputStartingPositionConfiguration {
-  InputStartingPosition?: InputStartingPosition;
+  InputStartingPosition?: InputStartingPosition | undefined;
 }
 export interface InputDescription {
-  InputId?: string;
-  NamePrefix?: string;
-  InAppStreamNames?: string[];
-  InputProcessingConfigurationDescription?: InputProcessingConfigurationDescription;
-  KinesisStreamsInputDescription?: KinesisStreamsInputDescription;
-  KinesisFirehoseInputDescription?: KinesisFirehoseInputDescription;
-  InputSchema?: SourceSchema;
-  InputParallelism?: InputParallelism;
-  InputStartingPositionConfiguration?: InputStartingPositionConfiguration;
+  InputId?: string | undefined;
+  NamePrefix?: string | undefined;
+  InAppStreamNames?: string[] | undefined;
+  InputProcessingConfigurationDescription?: InputProcessingConfigurationDescription | undefined;
+  KinesisStreamsInputDescription?: KinesisStreamsInputDescription | undefined;
+  KinesisFirehoseInputDescription?: KinesisFirehoseInputDescription | undefined;
+  InputSchema?: SourceSchema | undefined;
+  InputParallelism?: InputParallelism | undefined;
+  InputStartingPositionConfiguration?: InputStartingPositionConfiguration | undefined;
 }
 export type InputDescriptions = InputDescription[];
 export interface AddApplicationInputResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  InputDescriptions?: InputDescription[];
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  InputDescriptions?: InputDescription[] | undefined;
 }
 export interface AddApplicationInputProcessingConfigurationRequest {
   ApplicationName: string;
@@ -300,10 +302,10 @@ export interface AddApplicationInputProcessingConfigurationRequest {
   InputProcessingConfiguration: InputProcessingConfiguration;
 }
 export interface AddApplicationInputProcessingConfigurationResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  InputId?: string;
-  InputProcessingConfigurationDescription?: InputProcessingConfigurationDescription;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  InputId?: string | undefined;
+  InputProcessingConfigurationDescription?: InputProcessingConfigurationDescription | undefined;
 }
 export interface KinesisStreamsOutput {
   ResourceARN: string;
@@ -319,9 +321,9 @@ export interface DestinationSchema {
 }
 export interface Output {
   Name: string;
-  KinesisStreamsOutput?: KinesisStreamsOutput;
-  KinesisFirehoseOutput?: KinesisFirehoseOutput;
-  LambdaOutput?: LambdaOutput;
+  KinesisStreamsOutput?: KinesisStreamsOutput | undefined;
+  KinesisFirehoseOutput?: KinesisFirehoseOutput | undefined;
+  LambdaOutput?: LambdaOutput | undefined;
   DestinationSchema: DestinationSchema;
 }
 export interface AddApplicationOutputRequest {
@@ -331,40 +333,40 @@ export interface AddApplicationOutputRequest {
 }
 export interface KinesisStreamsOutputDescription {
   ResourceARN: string;
-  RoleARN?: string;
+  RoleARN?: string | undefined;
 }
 export interface KinesisFirehoseOutputDescription {
   ResourceARN: string;
-  RoleARN?: string;
+  RoleARN?: string | undefined;
 }
 export interface LambdaOutputDescription {
   ResourceARN: string;
-  RoleARN?: string;
+  RoleARN?: string | undefined;
 }
 export interface OutputDescription {
-  OutputId?: string;
-  Name?: string;
-  KinesisStreamsOutputDescription?: KinesisStreamsOutputDescription;
-  KinesisFirehoseOutputDescription?: KinesisFirehoseOutputDescription;
-  LambdaOutputDescription?: LambdaOutputDescription;
-  DestinationSchema?: DestinationSchema;
+  OutputId?: string | undefined;
+  Name?: string | undefined;
+  KinesisStreamsOutputDescription?: KinesisStreamsOutputDescription | undefined;
+  KinesisFirehoseOutputDescription?: KinesisFirehoseOutputDescription | undefined;
+  LambdaOutputDescription?: LambdaOutputDescription | undefined;
+  DestinationSchema?: DestinationSchema | undefined;
 }
 export type OutputDescriptions = OutputDescription[];
 export interface AddApplicationOutputResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  OutputDescriptions?: OutputDescription[];
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  OutputDescriptions?: OutputDescription[] | undefined;
 }
 export type InAppTableName = string;
 export type BucketARN = string;
 export type FileKey = string;
 export interface S3ReferenceDataSource {
-  BucketARN?: string;
-  FileKey?: string;
+  BucketARN?: string | undefined;
+  FileKey?: string | undefined;
 }
 export interface ReferenceDataSource {
   TableName: string;
-  S3ReferenceDataSource?: S3ReferenceDataSource;
+  S3ReferenceDataSource?: S3ReferenceDataSource | undefined;
   ReferenceSchema: SourceSchema;
 }
 export interface AddApplicationReferenceDataSourceRequest {
@@ -375,19 +377,19 @@ export interface AddApplicationReferenceDataSourceRequest {
 export interface S3ReferenceDataSourceDescription {
   BucketARN: string;
   FileKey: string;
-  ReferenceRoleARN?: string;
+  ReferenceRoleARN?: string | undefined;
 }
 export interface ReferenceDataSourceDescription {
   ReferenceId: string;
   TableName: string;
   S3ReferenceDataSourceDescription: S3ReferenceDataSourceDescription;
-  ReferenceSchema?: SourceSchema;
+  ReferenceSchema?: SourceSchema | undefined;
 }
 export type ReferenceDataSourceDescriptions = ReferenceDataSourceDescription[];
 export interface AddApplicationReferenceDataSourceResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  ReferenceDataSourceDescriptions?: ReferenceDataSourceDescription[];
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  ReferenceDataSourceDescriptions?: ReferenceDataSourceDescription[] | undefined;
 }
 export type SubnetId = string;
 export type SubnetIds = string[];
@@ -399,9 +401,9 @@ export interface VpcConfiguration {
 }
 export interface AddApplicationVpcConfigurationRequest {
   ApplicationName: string;
-  CurrentApplicationVersionId?: number;
+  CurrentApplicationVersionId?: number | undefined;
   VpcConfiguration: VpcConfiguration;
-  ConditionalToken?: string;
+  ConditionalToken?: string | undefined;
 }
 export type VpcId = string;
 export interface VpcConfigurationDescription {
@@ -411,10 +413,10 @@ export interface VpcConfigurationDescription {
   SecurityGroupIds: string[];
 }
 export interface AddApplicationVpcConfigurationResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  VpcConfigurationDescription?: VpcConfigurationDescription;
-  OperationId?: string;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  VpcConfigurationDescription?: VpcConfigurationDescription | undefined;
+  OperationId?: string | undefined;
 }
 export type ApplicationDescription = string;
 export type RuntimeEnvironment =
@@ -437,38 +439,38 @@ export type Inputs = Input[];
 export type Outputs = Output[];
 export type ReferenceDataSources = ReferenceDataSource[];
 export interface SqlApplicationConfiguration {
-  Inputs?: Input[];
-  Outputs?: Output[];
-  ReferenceDataSources?: ReferenceDataSource[];
+  Inputs?: Input[] | undefined;
+  Outputs?: Output[] | undefined;
+  ReferenceDataSources?: ReferenceDataSource[] | undefined;
 }
 export type ConfigurationType = "DEFAULT" | "CUSTOM" | (string & {});
 export type CheckpointInterval = number;
 export type MinPauseBetweenCheckpoints = number;
 export interface CheckpointConfiguration {
   ConfigurationType: ConfigurationType;
-  CheckpointingEnabled?: boolean;
-  CheckpointInterval?: number;
-  MinPauseBetweenCheckpoints?: number;
+  CheckpointingEnabled?: boolean | undefined;
+  CheckpointInterval?: number | undefined;
+  MinPauseBetweenCheckpoints?: number | undefined;
 }
 export type MetricsLevel = "APPLICATION" | "TASK" | "OPERATOR" | "PARALLELISM" | (string & {});
 export type LogLevel = "INFO" | "WARN" | "ERROR" | "DEBUG" | (string & {});
 export interface MonitoringConfiguration {
   ConfigurationType: ConfigurationType;
-  MetricsLevel?: MetricsLevel;
-  LogLevel?: LogLevel;
+  MetricsLevel?: MetricsLevel | undefined;
+  LogLevel?: LogLevel | undefined;
 }
 export type Parallelism = number;
 export type ParallelismPerKPU = number;
 export interface ParallelismConfiguration {
   ConfigurationType: ConfigurationType;
-  Parallelism?: number;
-  ParallelismPerKPU?: number;
-  AutoScalingEnabled?: boolean;
+  Parallelism?: number | undefined;
+  ParallelismPerKPU?: number | undefined;
+  AutoScalingEnabled?: boolean | undefined;
 }
 export interface FlinkApplicationConfiguration {
-  CheckpointConfiguration?: CheckpointConfiguration;
-  MonitoringConfiguration?: MonitoringConfiguration;
-  ParallelismConfiguration?: ParallelismConfiguration;
+  CheckpointConfiguration?: CheckpointConfiguration | undefined;
+  MonitoringConfiguration?: MonitoringConfiguration | undefined;
+  ParallelismConfiguration?: ParallelismConfiguration | undefined;
 }
 export type PropertyKey = string;
 export type PropertyValue = string;
@@ -487,20 +489,22 @@ export type ObjectVersion = string;
 export interface S3ContentLocation {
   BucketARN: string;
   FileKey: string;
-  ObjectVersion?: string;
+  ObjectVersion?: string | undefined;
 }
 export interface CodeContent {
-  TextContent?: string;
-  ZipFileContent?: Uint8Array;
-  S3ContentLocation?: S3ContentLocation;
+  TextContent?: string | undefined;
+  ZipFileContent?: Uint8Array | undefined;
+  S3ContentLocation?: S3ContentLocation | undefined;
 }
 export type CodeContentType = "PLAINTEXT" | "ZIPFILE" | (string & {});
 export interface ApplicationCodeConfiguration {
-  CodeContent?: CodeContent;
+  CodeContent?: CodeContent | undefined;
   CodeContentType: CodeContentType;
 }
+export type SnapshotMode = "APPLICATION_SNAPSHOTS_LEGACY" | "ENHANCED_SNAPSHOTS" | (string & {});
 export interface ApplicationSnapshotConfiguration {
   SnapshotsEnabled: boolean;
+  SnapshotMode?: SnapshotMode | undefined;
 }
 export interface ApplicationSystemRollbackConfiguration {
   RollbackEnabled: boolean;
@@ -519,7 +523,7 @@ export interface CatalogConfiguration {
 export type BasePath = string;
 export interface S3ContentBaseLocation {
   BucketARN: string;
-  BasePath?: string;
+  BasePath?: string | undefined;
 }
 export interface DeployAsApplicationConfiguration {
   S3ContentLocation: S3ContentBaseLocation;
@@ -535,51 +539,51 @@ export interface MavenReference {
 }
 export interface CustomArtifactConfiguration {
   ArtifactType: ArtifactType;
-  S3ContentLocation?: S3ContentLocation;
-  MavenReference?: MavenReference;
+  S3ContentLocation?: S3ContentLocation | undefined;
+  MavenReference?: MavenReference | undefined;
 }
 export type CustomArtifactsConfigurationList = CustomArtifactConfiguration[];
 export interface ZeppelinApplicationConfiguration {
-  MonitoringConfiguration?: ZeppelinMonitoringConfiguration;
-  CatalogConfiguration?: CatalogConfiguration;
-  DeployAsApplicationConfiguration?: DeployAsApplicationConfiguration;
-  CustomArtifactsConfiguration?: CustomArtifactConfiguration[];
+  MonitoringConfiguration?: ZeppelinMonitoringConfiguration | undefined;
+  CatalogConfiguration?: CatalogConfiguration | undefined;
+  DeployAsApplicationConfiguration?: DeployAsApplicationConfiguration | undefined;
+  CustomArtifactsConfiguration?: CustomArtifactConfiguration[] | undefined;
 }
 export type KeyId = string;
 export type KeyType = "AWS_OWNED_KEY" | "CUSTOMER_MANAGED_KEY" | (string & {});
 export interface ApplicationEncryptionConfiguration {
-  KeyId?: string;
+  KeyId?: string | undefined;
   KeyType: KeyType;
 }
 export interface ApplicationConfiguration {
-  SqlApplicationConfiguration?: SqlApplicationConfiguration;
-  FlinkApplicationConfiguration?: FlinkApplicationConfiguration;
-  EnvironmentProperties?: EnvironmentProperties;
-  ApplicationCodeConfiguration?: ApplicationCodeConfiguration;
-  ApplicationSnapshotConfiguration?: ApplicationSnapshotConfiguration;
-  ApplicationSystemRollbackConfiguration?: ApplicationSystemRollbackConfiguration;
-  VpcConfigurations?: VpcConfiguration[];
-  ZeppelinApplicationConfiguration?: ZeppelinApplicationConfiguration;
-  ApplicationEncryptionConfiguration?: ApplicationEncryptionConfiguration;
+  SqlApplicationConfiguration?: SqlApplicationConfiguration | undefined;
+  FlinkApplicationConfiguration?: FlinkApplicationConfiguration | undefined;
+  EnvironmentProperties?: EnvironmentProperties | undefined;
+  ApplicationCodeConfiguration?: ApplicationCodeConfiguration | undefined;
+  ApplicationSnapshotConfiguration?: ApplicationSnapshotConfiguration | undefined;
+  ApplicationSystemRollbackConfiguration?: ApplicationSystemRollbackConfiguration | undefined;
+  VpcConfigurations?: VpcConfiguration[] | undefined;
+  ZeppelinApplicationConfiguration?: ZeppelinApplicationConfiguration | undefined;
+  ApplicationEncryptionConfiguration?: ApplicationEncryptionConfiguration | undefined;
 }
 export type CloudWatchLoggingOptions = CloudWatchLoggingOption[];
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
   Key: string;
-  Value?: string;
+  Value?: string | undefined;
 }
 export type Tags = Tag[];
 export type ApplicationMode = "STREAMING" | "INTERACTIVE" | (string & {});
 export interface CreateApplicationRequest {
   ApplicationName: string;
-  ApplicationDescription?: string;
+  ApplicationDescription?: string | undefined;
   RuntimeEnvironment: RuntimeEnvironment;
   ServiceExecutionRole: string;
-  ApplicationConfiguration?: ApplicationConfiguration;
-  CloudWatchLoggingOptions?: CloudWatchLoggingOption[];
-  Tags?: Tag[];
-  ApplicationMode?: ApplicationMode;
+  ApplicationConfiguration?: ApplicationConfiguration | undefined;
+  CloudWatchLoggingOptions?: CloudWatchLoggingOption[] | undefined;
+  Tags?: Tag[] | undefined;
+  ApplicationMode?: ApplicationMode | undefined;
 }
 export type ApplicationStatus =
   | "DELETING"
@@ -595,26 +599,26 @@ export type ApplicationStatus =
   | "ROLLED_BACK"
   | (string & {});
 export interface SqlApplicationConfigurationDescription {
-  InputDescriptions?: InputDescription[];
-  OutputDescriptions?: OutputDescription[];
-  ReferenceDataSourceDescriptions?: ReferenceDataSourceDescription[];
+  InputDescriptions?: InputDescription[] | undefined;
+  OutputDescriptions?: OutputDescription[] | undefined;
+  ReferenceDataSourceDescriptions?: ReferenceDataSourceDescription[] | undefined;
 }
 export type CodeMD5 = string;
 export type CodeSize = number;
 export interface S3ApplicationCodeLocationDescription {
   BucketARN: string;
   FileKey: string;
-  ObjectVersion?: string;
+  ObjectVersion?: string | undefined;
 }
 export interface CodeContentDescription {
-  TextContent?: string;
-  CodeMD5?: string;
-  CodeSize?: number;
-  S3ApplicationCodeLocationDescription?: S3ApplicationCodeLocationDescription;
+  TextContent?: string | undefined;
+  CodeMD5?: string | undefined;
+  CodeSize?: number | undefined;
+  S3ApplicationCodeLocationDescription?: S3ApplicationCodeLocationDescription | undefined;
 }
 export interface ApplicationCodeConfigurationDescription {
   CodeContentType: CodeContentType;
-  CodeContentDescription?: CodeContentDescription;
+  CodeContentDescription?: CodeContentDescription | undefined;
 }
 export type ApplicationRestoreType =
   | "SKIP_RESTORE_FROM_SNAPSHOT"
@@ -622,54 +626,57 @@ export type ApplicationRestoreType =
   | "RESTORE_FROM_CUSTOM_SNAPSHOT"
   | (string & {});
 export type SnapshotName = string;
+export type SnapshotArn = string;
 export interface ApplicationRestoreConfiguration {
   ApplicationRestoreType: ApplicationRestoreType;
-  SnapshotName?: string;
+  SnapshotName?: string | undefined;
+  SnapshotArn?: string | undefined;
 }
 export interface FlinkRunConfiguration {
-  AllowNonRestoredState?: boolean;
+  AllowNonRestoredState?: boolean | undefined;
 }
 export interface RunConfigurationDescription {
-  ApplicationRestoreConfigurationDescription?: ApplicationRestoreConfiguration;
-  FlinkRunConfigurationDescription?: FlinkRunConfiguration;
+  ApplicationRestoreConfigurationDescription?: ApplicationRestoreConfiguration | undefined;
+  FlinkRunConfigurationDescription?: FlinkRunConfiguration | undefined;
 }
 export interface CheckpointConfigurationDescription {
-  ConfigurationType?: ConfigurationType;
-  CheckpointingEnabled?: boolean;
-  CheckpointInterval?: number;
-  MinPauseBetweenCheckpoints?: number;
+  ConfigurationType?: ConfigurationType | undefined;
+  CheckpointingEnabled?: boolean | undefined;
+  CheckpointInterval?: number | undefined;
+  MinPauseBetweenCheckpoints?: number | undefined;
 }
 export interface MonitoringConfigurationDescription {
-  ConfigurationType?: ConfigurationType;
-  MetricsLevel?: MetricsLevel;
-  LogLevel?: LogLevel;
+  ConfigurationType?: ConfigurationType | undefined;
+  MetricsLevel?: MetricsLevel | undefined;
+  LogLevel?: LogLevel | undefined;
 }
 export interface ParallelismConfigurationDescription {
-  ConfigurationType?: ConfigurationType;
-  Parallelism?: number;
-  ParallelismPerKPU?: number;
-  CurrentParallelism?: number;
-  AutoScalingEnabled?: boolean;
+  ConfigurationType?: ConfigurationType | undefined;
+  Parallelism?: number | undefined;
+  ParallelismPerKPU?: number | undefined;
+  CurrentParallelism?: number | undefined;
+  AutoScalingEnabled?: boolean | undefined;
 }
 export type JobPlanDescription = string;
 export interface FlinkApplicationConfigurationDescription {
-  CheckpointConfigurationDescription?: CheckpointConfigurationDescription;
-  MonitoringConfigurationDescription?: MonitoringConfigurationDescription;
-  ParallelismConfigurationDescription?: ParallelismConfigurationDescription;
-  JobPlanDescription?: string;
+  CheckpointConfigurationDescription?: CheckpointConfigurationDescription | undefined;
+  MonitoringConfigurationDescription?: MonitoringConfigurationDescription | undefined;
+  ParallelismConfigurationDescription?: ParallelismConfigurationDescription | undefined;
+  JobPlanDescription?: string | undefined;
 }
 export interface EnvironmentPropertyDescriptions {
-  PropertyGroupDescriptions?: PropertyGroup[];
+  PropertyGroupDescriptions?: PropertyGroup[] | undefined;
 }
 export interface ApplicationSnapshotConfigurationDescription {
   SnapshotsEnabled: boolean;
+  SnapshotMode?: SnapshotMode | undefined;
 }
 export interface ApplicationSystemRollbackConfigurationDescription {
   RollbackEnabled: boolean;
 }
 export type VpcConfigurationDescriptions = VpcConfigurationDescription[];
 export interface ZeppelinMonitoringConfigurationDescription {
-  LogLevel?: LogLevel;
+  LogLevel?: LogLevel | undefined;
 }
 export interface GlueDataCatalogConfigurationDescription {
   DatabaseARN: string;
@@ -679,38 +686,48 @@ export interface CatalogConfigurationDescription {
 }
 export interface S3ContentBaseLocationDescription {
   BucketARN: string;
-  BasePath?: string;
+  BasePath?: string | undefined;
 }
 export interface DeployAsApplicationConfigurationDescription {
   S3ContentLocationDescription: S3ContentBaseLocationDescription;
 }
 export interface CustomArtifactConfigurationDescription {
-  ArtifactType?: ArtifactType;
-  S3ContentLocationDescription?: S3ContentLocation;
-  MavenReferenceDescription?: MavenReference;
+  ArtifactType?: ArtifactType | undefined;
+  S3ContentLocationDescription?: S3ContentLocation | undefined;
+  MavenReferenceDescription?: MavenReference | undefined;
 }
 export type CustomArtifactsConfigurationDescriptionList = CustomArtifactConfigurationDescription[];
 export interface ZeppelinApplicationConfigurationDescription {
   MonitoringConfigurationDescription: ZeppelinMonitoringConfigurationDescription;
-  CatalogConfigurationDescription?: CatalogConfigurationDescription;
-  DeployAsApplicationConfigurationDescription?: DeployAsApplicationConfigurationDescription;
-  CustomArtifactsConfigurationDescription?: CustomArtifactConfigurationDescription[];
+  CatalogConfigurationDescription?: CatalogConfigurationDescription | undefined;
+  DeployAsApplicationConfigurationDescription?:
+    | DeployAsApplicationConfigurationDescription
+    | undefined;
+  CustomArtifactsConfigurationDescription?: CustomArtifactConfigurationDescription[] | undefined;
 }
 export interface ApplicationEncryptionConfigurationDescription {
-  KeyId?: string;
+  KeyId?: string | undefined;
   KeyType: KeyType;
 }
 export interface ApplicationConfigurationDescription {
-  SqlApplicationConfigurationDescription?: SqlApplicationConfigurationDescription;
-  ApplicationCodeConfigurationDescription?: ApplicationCodeConfigurationDescription;
-  RunConfigurationDescription?: RunConfigurationDescription;
-  FlinkApplicationConfigurationDescription?: FlinkApplicationConfigurationDescription;
-  EnvironmentPropertyDescriptions?: EnvironmentPropertyDescriptions;
-  ApplicationSnapshotConfigurationDescription?: ApplicationSnapshotConfigurationDescription;
-  ApplicationSystemRollbackConfigurationDescription?: ApplicationSystemRollbackConfigurationDescription;
-  VpcConfigurationDescriptions?: VpcConfigurationDescription[];
-  ZeppelinApplicationConfigurationDescription?: ZeppelinApplicationConfigurationDescription;
-  ApplicationEncryptionConfigurationDescription?: ApplicationEncryptionConfigurationDescription;
+  SqlApplicationConfigurationDescription?: SqlApplicationConfigurationDescription | undefined;
+  ApplicationCodeConfigurationDescription?: ApplicationCodeConfigurationDescription | undefined;
+  RunConfigurationDescription?: RunConfigurationDescription | undefined;
+  FlinkApplicationConfigurationDescription?: FlinkApplicationConfigurationDescription | undefined;
+  EnvironmentPropertyDescriptions?: EnvironmentPropertyDescriptions | undefined;
+  ApplicationSnapshotConfigurationDescription?:
+    | ApplicationSnapshotConfigurationDescription
+    | undefined;
+  ApplicationSystemRollbackConfigurationDescription?:
+    | ApplicationSystemRollbackConfigurationDescription
+    | undefined;
+  VpcConfigurationDescriptions?: VpcConfigurationDescription[] | undefined;
+  ZeppelinApplicationConfigurationDescription?:
+    | ZeppelinApplicationConfigurationDescription
+    | undefined;
+  ApplicationEncryptionConfigurationDescription?:
+    | ApplicationEncryptionConfigurationDescription
+    | undefined;
 }
 export type ApplicationMaintenanceWindowStartTime = string;
 export type ApplicationMaintenanceWindowEndTime = string;
@@ -720,23 +737,25 @@ export interface ApplicationMaintenanceConfigurationDescription {
 }
 export interface ApplicationDetail {
   ApplicationARN: string;
-  ApplicationDescription?: string;
+  ApplicationDescription?: string | undefined;
   ApplicationName: string;
   RuntimeEnvironment: RuntimeEnvironment;
-  ServiceExecutionRole?: string;
+  ServiceExecutionRole?: string | undefined;
   ApplicationStatus: ApplicationStatus;
   ApplicationVersionId: number;
-  CreateTimestamp?: Date;
-  LastUpdateTimestamp?: Date;
-  ApplicationConfigurationDescription?: ApplicationConfigurationDescription;
-  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[];
-  ApplicationMaintenanceConfigurationDescription?: ApplicationMaintenanceConfigurationDescription;
-  ApplicationVersionUpdatedFrom?: number;
-  ApplicationVersionRolledBackFrom?: number;
-  ApplicationVersionCreateTimestamp?: Date;
-  ConditionalToken?: string;
-  ApplicationVersionRolledBackTo?: number;
-  ApplicationMode?: ApplicationMode;
+  CreateTimestamp?: Date | undefined;
+  LastUpdateTimestamp?: Date | undefined;
+  ApplicationConfigurationDescription?: ApplicationConfigurationDescription | undefined;
+  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[] | undefined;
+  ApplicationMaintenanceConfigurationDescription?:
+    | ApplicationMaintenanceConfigurationDescription
+    | undefined;
+  ApplicationVersionUpdatedFrom?: number | undefined;
+  ApplicationVersionRolledBackFrom?: number | undefined;
+  ApplicationVersionCreateTimestamp?: Date | undefined;
+  ConditionalToken?: string | undefined;
+  ApplicationVersionRolledBackTo?: number | undefined;
+  ApplicationMode?: ApplicationMode | undefined;
 }
 export interface CreateApplicationResponse {
   ApplicationDetail: ApplicationDetail;
@@ -746,17 +765,39 @@ export type SessionExpirationDurationInSeconds = number;
 export interface CreateApplicationPresignedUrlRequest {
   ApplicationName: string;
   UrlType: UrlType;
-  SessionExpirationDurationInSeconds?: number;
+  SessionExpirationDurationInSeconds?: number | undefined;
 }
 export type AuthorizedUrl = string;
 export interface CreateApplicationPresignedUrlResponse {
-  AuthorizedUrl?: string;
+  AuthorizedUrl?: string | undefined;
 }
 export interface CreateApplicationSnapshotRequest {
   ApplicationName: string;
   SnapshotName: string;
 }
 export interface CreateApplicationSnapshotResponse {}
+export type SnapshotV2Name = string;
+export type SnapshotV2Description = string;
+export interface CreateSnapshotRequest {
+  ApplicationName: string;
+  SnapshotName: string;
+  SnapshotDescription?: string | undefined;
+  Tags?: Tag[] | undefined;
+}
+export type SnapshotStatus = "CREATING" | "READY" | "DELETING" | "FAILED" | (string & {});
+export type SnapshotOperationId = string;
+export type SnapshotOperationStatus =
+  | "IN_PROGRESS"
+  | "SUCCESSFUL"
+  | "FAILED"
+  | "CANCELLED"
+  | (string & {});
+export interface CreateSnapshotResponse {
+  SnapshotArn: string;
+  SnapshotStatus: SnapshotStatus;
+  SnapshotOperationId: string;
+  SnapshotOperationStatus: SnapshotOperationStatus;
+}
 export interface DeleteApplicationRequest {
   ApplicationName: string;
   CreateTimestamp: Date;
@@ -764,15 +805,15 @@ export interface DeleteApplicationRequest {
 export interface DeleteApplicationResponse {}
 export interface DeleteApplicationCloudWatchLoggingOptionRequest {
   ApplicationName: string;
-  CurrentApplicationVersionId?: number;
+  CurrentApplicationVersionId?: number | undefined;
   CloudWatchLoggingOptionId: string;
-  ConditionalToken?: string;
+  ConditionalToken?: string | undefined;
 }
 export interface DeleteApplicationCloudWatchLoggingOptionResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[];
-  OperationId?: string;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[] | undefined;
+  OperationId?: string | undefined;
 }
 export interface DeleteApplicationInputProcessingConfigurationRequest {
   ApplicationName: string;
@@ -780,8 +821,8 @@ export interface DeleteApplicationInputProcessingConfigurationRequest {
   InputId: string;
 }
 export interface DeleteApplicationInputProcessingConfigurationResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
 }
 export interface DeleteApplicationOutputRequest {
   ApplicationName: string;
@@ -789,8 +830,8 @@ export interface DeleteApplicationOutputRequest {
   OutputId: string;
 }
 export interface DeleteApplicationOutputResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
 }
 export interface DeleteApplicationReferenceDataSourceRequest {
   ApplicationName: string;
@@ -798,8 +839,8 @@ export interface DeleteApplicationReferenceDataSourceRequest {
   ReferenceId: string;
 }
 export interface DeleteApplicationReferenceDataSourceResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
 }
 export interface DeleteApplicationSnapshotRequest {
   ApplicationName: string;
@@ -809,18 +850,28 @@ export interface DeleteApplicationSnapshotRequest {
 export interface DeleteApplicationSnapshotResponse {}
 export interface DeleteApplicationVpcConfigurationRequest {
   ApplicationName: string;
-  CurrentApplicationVersionId?: number;
+  CurrentApplicationVersionId?: number | undefined;
   VpcConfigurationId: string;
-  ConditionalToken?: string;
+  ConditionalToken?: string | undefined;
 }
 export interface DeleteApplicationVpcConfigurationResponse {
-  ApplicationARN?: string;
-  ApplicationVersionId?: number;
-  OperationId?: string;
+  ApplicationARN?: string | undefined;
+  ApplicationVersionId?: number | undefined;
+  OperationId?: string | undefined;
+}
+export interface DeleteSnapshotRequest {
+  SnapshotName: string;
+  SnapshotCreationTimestamp: Date;
+}
+export interface DeleteSnapshotResponse {
+  SnapshotArn: string;
+  SnapshotStatus: SnapshotStatus;
+  SnapshotOperationId: string;
+  SnapshotOperationStatus: SnapshotOperationStatus;
 }
 export interface DescribeApplicationRequest {
   ApplicationName: string;
-  IncludeAdditionalDetails?: boolean;
+  IncludeAdditionalDetails?: boolean | undefined;
 }
 export interface DescribeApplicationResponse {
   ApplicationDetail: ApplicationDetail;
@@ -837,35 +888,36 @@ export interface ApplicationVersionChangeDetails {
 }
 export type ErrorString = string;
 export interface ErrorInfo {
-  ErrorString?: string;
+  ErrorString?: string | undefined;
 }
 export interface OperationFailureDetails {
-  RollbackOperationId?: string;
-  ErrorInfo?: ErrorInfo;
+  RollbackOperationId?: string | undefined;
+  ErrorInfo?: ErrorInfo | undefined;
 }
 export interface ApplicationOperationInfoDetails {
   Operation: string;
   StartTime: Date;
   EndTime: Date;
   OperationStatus: OperationStatus;
-  ApplicationVersionChangeDetails?: ApplicationVersionChangeDetails;
-  OperationFailureDetails?: OperationFailureDetails;
+  ApplicationVersionChangeDetails?: ApplicationVersionChangeDetails | undefined;
+  OperationFailureDetails?: OperationFailureDetails | undefined;
 }
 export interface DescribeApplicationOperationResponse {
-  ApplicationOperationInfoDetails?: ApplicationOperationInfoDetails;
+  ApplicationOperationInfoDetails?: ApplicationOperationInfoDetails | undefined;
 }
 export interface DescribeApplicationSnapshotRequest {
   ApplicationName: string;
   SnapshotName: string;
 }
-export type SnapshotStatus = "CREATING" | "READY" | "DELETING" | "FAILED" | (string & {});
 export interface SnapshotDetails {
   SnapshotName: string;
   SnapshotStatus: SnapshotStatus;
   ApplicationVersionId: number;
-  SnapshotCreationTimestamp?: Date;
-  RuntimeEnvironment?: RuntimeEnvironment;
-  ApplicationEncryptionConfigurationDescription?: ApplicationEncryptionConfigurationDescription;
+  SnapshotCreationTimestamp?: Date | undefined;
+  RuntimeEnvironment?: RuntimeEnvironment | undefined;
+  ApplicationEncryptionConfigurationDescription?:
+    | ApplicationEncryptionConfigurationDescription
+    | undefined;
 }
 export interface DescribeApplicationSnapshotResponse {
   SnapshotDetails: SnapshotDetails;
@@ -875,18 +927,118 @@ export interface DescribeApplicationVersionRequest {
   ApplicationVersionId: number;
 }
 export interface DescribeApplicationVersionResponse {
-  ApplicationVersionDetail?: ApplicationDetail;
+  ApplicationVersionDetail?: ApplicationDetail | undefined;
+}
+export interface DescribeSnapshotRequest {
+  SnapshotName: string;
+}
+export type SnapshotSizeInBytes = number;
+export interface SnapshotEncryptionConfiguration {
+  KeyId?: string | undefined;
+  KeyType: KeyType;
+}
+export type SnapshotInitiator = "USER" | "SYSTEM" | (string & {});
+export type SnapshotInitiatorOperation =
+  | "CreateSnapshot"
+  | "ImportSnapshot"
+  | "SystemCreateSnapshot"
+  | (string & {});
+export type KeyPrefix = string;
+export interface S3PrefixLocation {
+  BucketARN: string;
+  KeyPrefix: string;
+}
+export interface SourceApplicationDescription {
+  ApplicationName: string;
+  ApplicationCreationTimestamp: Date;
+  ApplicationVersionId: number;
+}
+export interface SnapshotSourceDescription {
+  S3PrefixLocation?: S3PrefixLocation | undefined;
+  SourceApplicationDescription?: SourceApplicationDescription | undefined;
+}
+export type SnapshotFormat = "CANONICAL" | (string & {});
+export interface SnapshotInfoDetails {
+  SnapshotName: string;
+  SnapshotArn: string;
+  SnapshotDescription?: string | undefined;
+  SnapshotStatus: SnapshotStatus;
+  SnapshotCreationTimestamp: Date;
+  RuntimeEnvironment?: RuntimeEnvironment | undefined;
+  SnapshotSizeInBytes?: number | undefined;
+  SnapshotEncryptionConfigurationDescription?: SnapshotEncryptionConfiguration | undefined;
+  SnapshotInitiator: SnapshotInitiator;
+  SnapshotInitiatorOperation: SnapshotInitiatorOperation;
+  SnapshotSourceDescription: SnapshotSourceDescription;
+  SnapshotFormat: SnapshotFormat;
+}
+export interface DescribeSnapshotResponse {
+  SnapshotInfoDetails: SnapshotInfoDetails;
+}
+export interface DescribeSnapshotOperationRequest {
+  SnapshotName: string;
+  SnapshotOperationId: string;
+}
+export type SnapshotOperation =
+  | "CreateSnapshot"
+  | "DeleteSnapshot"
+  | "ImportSnapshot"
+  | "ExportSnapshot"
+  | "SystemCreateSnapshot"
+  | (string & {});
+export interface EncryptionConfigurationDescription {
+  KeyId?: string | undefined;
+  KeyType: KeyType;
+}
+export type StorageLocationType = "S3" | (string & {});
+export interface SnapshotOperationS3PrefixLocation {
+  BucketARN: string;
+  KeyPrefix: string;
+  ExportedPrefix?: string | undefined;
+}
+export interface SnapshotOperationLocationDescription {
+  LocationType: StorageLocationType;
+  S3PrefixLocation: SnapshotOperationS3PrefixLocation;
+}
+export interface ApplicationOperationDescription {
+  ApplicationOperationId?: string | undefined;
+  ApplicationName?: string | undefined;
+}
+export type SnapshotOperationErrorCode = string;
+export interface SnapshotErrorInfo {
+  ErrorCode?: string | undefined;
+  ErrorString?: string | undefined;
+}
+export interface SnapshotOperationFailureDetails {
+  ErrorInfo?: SnapshotErrorInfo | undefined;
+}
+export interface SnapshotOperationInfoDetails {
+  SnapshotOperationId: string;
+  SnapshotOperation: SnapshotOperation;
+  SnapshotOperationStatus: SnapshotOperationStatus;
+  SnapshotArn: string;
+  SourceEncryptionConfigurationDescription?: EncryptionConfigurationDescription | undefined;
+  DestinationEncryptionConfigurationDescription?: EncryptionConfigurationDescription | undefined;
+  SnapshotSourceLocationDescription?: SnapshotOperationLocationDescription | undefined;
+  SnapshotDestinationLocationDescription?: SnapshotOperationLocationDescription | undefined;
+  ApplicationOperationDescription?: ApplicationOperationDescription | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  SnapshotOperationFailureDetails?: SnapshotOperationFailureDetails | undefined;
+}
+export interface DescribeSnapshotOperationResponse {
+  SnapshotOperationInfoDetails: SnapshotOperationInfoDetails;
 }
 export interface S3Configuration {
   BucketARN: string;
   FileKey: string;
 }
 export interface DiscoverInputSchemaRequest {
-  ResourceARN?: string;
+  ResourceARN?: string | undefined;
   ServiceExecutionRole: string;
-  InputStartingPositionConfiguration?: InputStartingPositionConfiguration;
-  S3Configuration?: S3Configuration;
-  InputProcessingConfiguration?: InputProcessingConfiguration;
+  InputStartingPositionConfiguration?: InputStartingPositionConfiguration | undefined;
+  S3Configuration?: S3Configuration | undefined;
+  InputProcessingConfiguration?: InputProcessingConfiguration | undefined;
 }
 export type ParsedInputRecordField = string;
 export type ParsedInputRecord = string[];
@@ -896,36 +1048,70 @@ export type ProcessedInputRecords = string[];
 export type RawInputRecord = string;
 export type RawInputRecords = string[];
 export interface DiscoverInputSchemaResponse {
-  InputSchema?: SourceSchema;
-  ParsedInputRecords?: string[][];
-  ProcessedInputRecords?: string[];
-  RawInputRecords?: string[];
+  InputSchema?: SourceSchema | undefined;
+  ParsedInputRecords?: string[][] | undefined;
+  ProcessedInputRecords?: string[] | undefined;
+  RawInputRecords?: string[] | undefined;
+}
+export interface ExportDestinationConfiguration {
+  DestinationType: StorageLocationType;
+  ExportRoleArn: string;
+  DestinationEncryptionConfiguration?: SnapshotEncryptionConfiguration | undefined;
+  DestinationS3PrefixLocation: S3PrefixLocation;
+}
+export interface ExportSnapshotRequest {
+  SnapshotName: string;
+  ExportDestinationConfiguration: ExportDestinationConfiguration;
+}
+export interface ExportSnapshotResponse {
+  SnapshotOperationId: string;
+  SnapshotOperationStatus: SnapshotOperationStatus;
+}
+export interface ImportSourceConfiguration {
+  SourceType: StorageLocationType;
+  ImportRoleArn: string;
+  SourceEncryptionConfiguration?: SnapshotEncryptionConfiguration | undefined;
+  SourceS3PrefixLocation: S3PrefixLocation;
+}
+export interface ImportSnapshotRequest {
+  SnapshotName: string;
+  ImportSourceConfiguration: ImportSourceConfiguration;
+  DestinationEncryptionConfiguration?: SnapshotEncryptionConfiguration | undefined;
+  SnapshotDescription?: string | undefined;
+  SnapshotFormat?: SnapshotFormat | undefined;
+  Tags?: Tag[] | undefined;
+}
+export interface ImportSnapshotResponse {
+  SnapshotArn: string;
+  SnapshotStatus: SnapshotStatus;
+  SnapshotOperationId: string;
+  SnapshotOperationStatus: SnapshotOperationStatus;
 }
 export type ListApplicationOperationsInputLimit = number;
 export type NextToken = string;
 export interface ListApplicationOperationsRequest {
   ApplicationName: string;
-  Limit?: number;
-  NextToken?: string;
-  Operation?: string;
-  OperationStatus?: OperationStatus;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
+  Operation?: string | undefined;
+  OperationStatus?: OperationStatus | undefined;
 }
 export interface ApplicationOperationInfo {
-  Operation?: string;
-  OperationId?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  OperationStatus?: OperationStatus;
+  Operation?: string | undefined;
+  OperationId?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  OperationStatus?: OperationStatus | undefined;
 }
 export type ApplicationOperationInfoList = ApplicationOperationInfo[];
 export interface ListApplicationOperationsResponse {
-  ApplicationOperationInfoList?: ApplicationOperationInfo[];
-  NextToken?: string;
+  ApplicationOperationInfoList?: ApplicationOperationInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ListApplicationsInputLimit = number;
 export interface ListApplicationsRequest {
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ApplicationSummary {
   ApplicationName: string;
@@ -933,29 +1119,29 @@ export interface ApplicationSummary {
   ApplicationStatus: ApplicationStatus;
   ApplicationVersionId: number;
   RuntimeEnvironment: RuntimeEnvironment;
-  ApplicationMode?: ApplicationMode;
+  ApplicationMode?: ApplicationMode | undefined;
 }
 export type ApplicationSummaries = ApplicationSummary[];
 export interface ListApplicationsResponse {
   ApplicationSummaries: ApplicationSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ListSnapshotsInputLimit = number;
 export interface ListApplicationSnapshotsRequest {
   ApplicationName: string;
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SnapshotSummaries = SnapshotDetails[];
 export interface ListApplicationSnapshotsResponse {
-  SnapshotSummaries?: SnapshotDetails[];
-  NextToken?: string;
+  SnapshotSummaries?: SnapshotDetails[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ListApplicationVersionsInputLimit = number;
 export interface ListApplicationVersionsRequest {
   ApplicationName: string;
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ApplicationVersionSummary {
   ApplicationVersionId: number;
@@ -963,15 +1149,59 @@ export interface ApplicationVersionSummary {
 }
 export type ApplicationVersionSummaries = ApplicationVersionSummary[];
 export interface ListApplicationVersionsResponse {
-  ApplicationVersionSummaries?: ApplicationVersionSummary[];
-  NextToken?: string;
+  ApplicationVersionSummaries?: ApplicationVersionSummary[] | undefined;
+  NextToken?: string | undefined;
+}
+export type ListSnapshotOperationsLimit = number;
+export interface ListSnapshotOperationsRequest {
+  SnapshotName: string;
+  SnapshotOperation?: SnapshotOperation | undefined;
+  SnapshotOperationStatus?: SnapshotOperationStatus | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
+}
+export interface SnapshotOperationInfo {
+  SnapshotOperationId: string;
+  SnapshotOperation: SnapshotOperation;
+  SnapshotOperationStatus: SnapshotOperationStatus;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+}
+export type SnapshotOperationInfoList = SnapshotOperationInfo[];
+export interface ListSnapshotOperationsResponse {
+  SnapshotOperationInfoList: SnapshotOperationInfo[];
+  NextToken?: string | undefined;
+}
+export type ListSnapshotsLimit = number;
+export interface ListSnapshotsRequest {
+  SourceApplicationName?: string | undefined;
+  SnapshotInitiator?: SnapshotInitiator | undefined;
+  SnapshotInitiatorOperation?: SnapshotInitiatorOperation | undefined;
+  SnapshotStatus?: SnapshotStatus | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
+}
+export interface SnapshotInfo {
+  SnapshotName: string;
+  SnapshotArn: string;
+  SnapshotStatus: SnapshotStatus;
+  SnapshotCreationTimestamp: Date;
+  SnapshotInitiator: SnapshotInitiator;
+  SnapshotInitiatorOperation: SnapshotInitiatorOperation;
+  SourceApplicationName?: string | undefined;
+  SnapshotFormat: SnapshotFormat;
+}
+export type SnapshotInfoList = SnapshotInfo[];
+export interface ListSnapshotsResponse {
+  SnapshotInfoList: SnapshotInfo[];
+  NextToken?: string | undefined;
 }
 export type KinesisAnalyticsARN = string;
 export interface ListTagsForResourceRequest {
   ResourceARN: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface RollbackApplicationRequest {
   ApplicationName: string;
@@ -979,7 +1209,7 @@ export interface RollbackApplicationRequest {
 }
 export interface RollbackApplicationResponse {
   ApplicationDetail: ApplicationDetail;
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface SqlRunConfiguration {
   InputId: string;
@@ -987,23 +1217,23 @@ export interface SqlRunConfiguration {
 }
 export type SqlRunConfigurations = SqlRunConfiguration[];
 export interface RunConfiguration {
-  FlinkRunConfiguration?: FlinkRunConfiguration;
-  SqlRunConfigurations?: SqlRunConfiguration[];
-  ApplicationRestoreConfiguration?: ApplicationRestoreConfiguration;
+  FlinkRunConfiguration?: FlinkRunConfiguration | undefined;
+  SqlRunConfigurations?: SqlRunConfiguration[] | undefined;
+  ApplicationRestoreConfiguration?: ApplicationRestoreConfiguration | undefined;
 }
 export interface StartApplicationRequest {
   ApplicationName: string;
-  RunConfiguration?: RunConfiguration;
+  RunConfiguration?: RunConfiguration | undefined;
 }
 export interface StartApplicationResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface StopApplicationRequest {
   ApplicationName: string;
-  Force?: boolean;
+  Force?: boolean | undefined;
 }
 export interface StopApplicationResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface TagResourceRequest {
   ResourceARN: string;
@@ -1029,21 +1259,21 @@ export interface KinesisFirehoseInputUpdate {
   ResourceARNUpdate: string;
 }
 export interface InputSchemaUpdate {
-  RecordFormatUpdate?: RecordFormat;
-  RecordEncodingUpdate?: string;
-  RecordColumnUpdates?: RecordColumn[];
+  RecordFormatUpdate?: RecordFormat | undefined;
+  RecordEncodingUpdate?: string | undefined;
+  RecordColumnUpdates?: RecordColumn[] | undefined;
 }
 export interface InputParallelismUpdate {
   CountUpdate: number;
 }
 export interface InputUpdate {
   InputId: string;
-  NamePrefixUpdate?: string;
-  InputProcessingConfigurationUpdate?: InputProcessingConfigurationUpdate;
-  KinesisStreamsInputUpdate?: KinesisStreamsInputUpdate;
-  KinesisFirehoseInputUpdate?: KinesisFirehoseInputUpdate;
-  InputSchemaUpdate?: InputSchemaUpdate;
-  InputParallelismUpdate?: InputParallelismUpdate;
+  NamePrefixUpdate?: string | undefined;
+  InputProcessingConfigurationUpdate?: InputProcessingConfigurationUpdate | undefined;
+  KinesisStreamsInputUpdate?: KinesisStreamsInputUpdate | undefined;
+  KinesisFirehoseInputUpdate?: KinesisFirehoseInputUpdate | undefined;
+  InputSchemaUpdate?: InputSchemaUpdate | undefined;
+  InputParallelismUpdate?: InputParallelismUpdate | undefined;
 }
 export type InputUpdates = InputUpdate[];
 export interface KinesisStreamsOutputUpdate {
@@ -1057,78 +1287,79 @@ export interface LambdaOutputUpdate {
 }
 export interface OutputUpdate {
   OutputId: string;
-  NameUpdate?: string;
-  KinesisStreamsOutputUpdate?: KinesisStreamsOutputUpdate;
-  KinesisFirehoseOutputUpdate?: KinesisFirehoseOutputUpdate;
-  LambdaOutputUpdate?: LambdaOutputUpdate;
-  DestinationSchemaUpdate?: DestinationSchema;
+  NameUpdate?: string | undefined;
+  KinesisStreamsOutputUpdate?: KinesisStreamsOutputUpdate | undefined;
+  KinesisFirehoseOutputUpdate?: KinesisFirehoseOutputUpdate | undefined;
+  LambdaOutputUpdate?: LambdaOutputUpdate | undefined;
+  DestinationSchemaUpdate?: DestinationSchema | undefined;
 }
 export type OutputUpdates = OutputUpdate[];
 export interface S3ReferenceDataSourceUpdate {
-  BucketARNUpdate?: string;
-  FileKeyUpdate?: string;
+  BucketARNUpdate?: string | undefined;
+  FileKeyUpdate?: string | undefined;
 }
 export interface ReferenceDataSourceUpdate {
   ReferenceId: string;
-  TableNameUpdate?: string;
-  S3ReferenceDataSourceUpdate?: S3ReferenceDataSourceUpdate;
-  ReferenceSchemaUpdate?: SourceSchema;
+  TableNameUpdate?: string | undefined;
+  S3ReferenceDataSourceUpdate?: S3ReferenceDataSourceUpdate | undefined;
+  ReferenceSchemaUpdate?: SourceSchema | undefined;
 }
 export type ReferenceDataSourceUpdates = ReferenceDataSourceUpdate[];
 export interface SqlApplicationConfigurationUpdate {
-  InputUpdates?: InputUpdate[];
-  OutputUpdates?: OutputUpdate[];
-  ReferenceDataSourceUpdates?: ReferenceDataSourceUpdate[];
+  InputUpdates?: InputUpdate[] | undefined;
+  OutputUpdates?: OutputUpdate[] | undefined;
+  ReferenceDataSourceUpdates?: ReferenceDataSourceUpdate[] | undefined;
 }
 export interface S3ContentLocationUpdate {
-  BucketARNUpdate?: string;
-  FileKeyUpdate?: string;
-  ObjectVersionUpdate?: string;
+  BucketARNUpdate?: string | undefined;
+  FileKeyUpdate?: string | undefined;
+  ObjectVersionUpdate?: string | undefined;
 }
 export interface CodeContentUpdate {
-  TextContentUpdate?: string;
-  ZipFileContentUpdate?: Uint8Array;
-  S3ContentLocationUpdate?: S3ContentLocationUpdate;
+  TextContentUpdate?: string | undefined;
+  ZipFileContentUpdate?: Uint8Array | undefined;
+  S3ContentLocationUpdate?: S3ContentLocationUpdate | undefined;
 }
 export interface ApplicationCodeConfigurationUpdate {
-  CodeContentTypeUpdate?: CodeContentType;
-  CodeContentUpdate?: CodeContentUpdate;
+  CodeContentTypeUpdate?: CodeContentType | undefined;
+  CodeContentUpdate?: CodeContentUpdate | undefined;
 }
 export interface CheckpointConfigurationUpdate {
-  ConfigurationTypeUpdate?: ConfigurationType;
-  CheckpointingEnabledUpdate?: boolean;
-  CheckpointIntervalUpdate?: number;
-  MinPauseBetweenCheckpointsUpdate?: number;
+  ConfigurationTypeUpdate?: ConfigurationType | undefined;
+  CheckpointingEnabledUpdate?: boolean | undefined;
+  CheckpointIntervalUpdate?: number | undefined;
+  MinPauseBetweenCheckpointsUpdate?: number | undefined;
 }
 export interface MonitoringConfigurationUpdate {
-  ConfigurationTypeUpdate?: ConfigurationType;
-  MetricsLevelUpdate?: MetricsLevel;
-  LogLevelUpdate?: LogLevel;
+  ConfigurationTypeUpdate?: ConfigurationType | undefined;
+  MetricsLevelUpdate?: MetricsLevel | undefined;
+  LogLevelUpdate?: LogLevel | undefined;
 }
 export interface ParallelismConfigurationUpdate {
-  ConfigurationTypeUpdate?: ConfigurationType;
-  ParallelismUpdate?: number;
-  ParallelismPerKPUUpdate?: number;
-  AutoScalingEnabledUpdate?: boolean;
+  ConfigurationTypeUpdate?: ConfigurationType | undefined;
+  ParallelismUpdate?: number | undefined;
+  ParallelismPerKPUUpdate?: number | undefined;
+  AutoScalingEnabledUpdate?: boolean | undefined;
 }
 export interface FlinkApplicationConfigurationUpdate {
-  CheckpointConfigurationUpdate?: CheckpointConfigurationUpdate;
-  MonitoringConfigurationUpdate?: MonitoringConfigurationUpdate;
-  ParallelismConfigurationUpdate?: ParallelismConfigurationUpdate;
+  CheckpointConfigurationUpdate?: CheckpointConfigurationUpdate | undefined;
+  MonitoringConfigurationUpdate?: MonitoringConfigurationUpdate | undefined;
+  ParallelismConfigurationUpdate?: ParallelismConfigurationUpdate | undefined;
 }
 export interface EnvironmentPropertyUpdates {
   PropertyGroups: PropertyGroup[];
 }
 export interface ApplicationSnapshotConfigurationUpdate {
   SnapshotsEnabledUpdate: boolean;
+  SnapshotModeUpdate?: SnapshotMode | undefined;
 }
 export interface ApplicationSystemRollbackConfigurationUpdate {
   RollbackEnabledUpdate: boolean;
 }
 export interface VpcConfigurationUpdate {
   VpcConfigurationId: string;
-  SubnetIdUpdates?: string[];
-  SecurityGroupIdUpdates?: string[];
+  SubnetIdUpdates?: string[] | undefined;
+  SecurityGroupIdUpdates?: string[] | undefined;
 }
 export type VpcConfigurationUpdates = VpcConfigurationUpdate[];
 export interface ZeppelinMonitoringConfigurationUpdate {
@@ -1141,55 +1372,57 @@ export interface CatalogConfigurationUpdate {
   GlueDataCatalogConfigurationUpdate: GlueDataCatalogConfigurationUpdate;
 }
 export interface S3ContentBaseLocationUpdate {
-  BucketARNUpdate?: string;
-  BasePathUpdate?: string;
+  BucketARNUpdate?: string | undefined;
+  BasePathUpdate?: string | undefined;
 }
 export interface DeployAsApplicationConfigurationUpdate {
-  S3ContentLocationUpdate?: S3ContentBaseLocationUpdate;
+  S3ContentLocationUpdate?: S3ContentBaseLocationUpdate | undefined;
 }
 export interface ZeppelinApplicationConfigurationUpdate {
-  MonitoringConfigurationUpdate?: ZeppelinMonitoringConfigurationUpdate;
-  CatalogConfigurationUpdate?: CatalogConfigurationUpdate;
-  DeployAsApplicationConfigurationUpdate?: DeployAsApplicationConfigurationUpdate;
-  CustomArtifactsConfigurationUpdate?: CustomArtifactConfiguration[];
+  MonitoringConfigurationUpdate?: ZeppelinMonitoringConfigurationUpdate | undefined;
+  CatalogConfigurationUpdate?: CatalogConfigurationUpdate | undefined;
+  DeployAsApplicationConfigurationUpdate?: DeployAsApplicationConfigurationUpdate | undefined;
+  CustomArtifactsConfigurationUpdate?: CustomArtifactConfiguration[] | undefined;
 }
 export interface ApplicationEncryptionConfigurationUpdate {
-  KeyIdUpdate?: string;
+  KeyIdUpdate?: string | undefined;
   KeyTypeUpdate: KeyType;
 }
 export interface ApplicationConfigurationUpdate {
-  SqlApplicationConfigurationUpdate?: SqlApplicationConfigurationUpdate;
-  ApplicationCodeConfigurationUpdate?: ApplicationCodeConfigurationUpdate;
-  FlinkApplicationConfigurationUpdate?: FlinkApplicationConfigurationUpdate;
-  EnvironmentPropertyUpdates?: EnvironmentPropertyUpdates;
-  ApplicationSnapshotConfigurationUpdate?: ApplicationSnapshotConfigurationUpdate;
-  ApplicationSystemRollbackConfigurationUpdate?: ApplicationSystemRollbackConfigurationUpdate;
-  VpcConfigurationUpdates?: VpcConfigurationUpdate[];
-  ZeppelinApplicationConfigurationUpdate?: ZeppelinApplicationConfigurationUpdate;
-  ApplicationEncryptionConfigurationUpdate?: ApplicationEncryptionConfigurationUpdate;
+  SqlApplicationConfigurationUpdate?: SqlApplicationConfigurationUpdate | undefined;
+  ApplicationCodeConfigurationUpdate?: ApplicationCodeConfigurationUpdate | undefined;
+  FlinkApplicationConfigurationUpdate?: FlinkApplicationConfigurationUpdate | undefined;
+  EnvironmentPropertyUpdates?: EnvironmentPropertyUpdates | undefined;
+  ApplicationSnapshotConfigurationUpdate?: ApplicationSnapshotConfigurationUpdate | undefined;
+  ApplicationSystemRollbackConfigurationUpdate?:
+    | ApplicationSystemRollbackConfigurationUpdate
+    | undefined;
+  VpcConfigurationUpdates?: VpcConfigurationUpdate[] | undefined;
+  ZeppelinApplicationConfigurationUpdate?: ZeppelinApplicationConfigurationUpdate | undefined;
+  ApplicationEncryptionConfigurationUpdate?: ApplicationEncryptionConfigurationUpdate | undefined;
 }
 export interface RunConfigurationUpdate {
-  FlinkRunConfiguration?: FlinkRunConfiguration;
-  ApplicationRestoreConfiguration?: ApplicationRestoreConfiguration;
+  FlinkRunConfiguration?: FlinkRunConfiguration | undefined;
+  ApplicationRestoreConfiguration?: ApplicationRestoreConfiguration | undefined;
 }
 export interface CloudWatchLoggingOptionUpdate {
   CloudWatchLoggingOptionId: string;
-  LogStreamARNUpdate?: string;
+  LogStreamARNUpdate?: string | undefined;
 }
 export type CloudWatchLoggingOptionUpdates = CloudWatchLoggingOptionUpdate[];
 export interface UpdateApplicationRequest {
   ApplicationName: string;
-  CurrentApplicationVersionId?: number;
-  ApplicationConfigurationUpdate?: ApplicationConfigurationUpdate;
-  ServiceExecutionRoleUpdate?: string;
-  RunConfigurationUpdate?: RunConfigurationUpdate;
-  CloudWatchLoggingOptionUpdates?: CloudWatchLoggingOptionUpdate[];
-  ConditionalToken?: string;
-  RuntimeEnvironmentUpdate?: RuntimeEnvironment;
+  CurrentApplicationVersionId?: number | undefined;
+  ApplicationConfigurationUpdate?: ApplicationConfigurationUpdate | undefined;
+  ServiceExecutionRoleUpdate?: string | undefined;
+  RunConfigurationUpdate?: RunConfigurationUpdate | undefined;
+  CloudWatchLoggingOptionUpdates?: CloudWatchLoggingOptionUpdate[] | undefined;
+  ConditionalToken?: string | undefined;
+  RuntimeEnvironmentUpdate?: RuntimeEnvironment | undefined;
 }
 export interface UpdateApplicationResponse {
   ApplicationDetail: ApplicationDetail;
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface ApplicationMaintenanceConfigurationUpdate {
   ApplicationMaintenanceWindowStartTimeUpdate: string;
@@ -1199,8 +1432,10 @@ export interface UpdateApplicationMaintenanceConfigurationRequest {
   ApplicationMaintenanceConfigurationUpdate: ApplicationMaintenanceConfigurationUpdate;
 }
 export interface UpdateApplicationMaintenanceConfigurationResponse {
-  ApplicationARN?: string;
-  ApplicationMaintenanceConfigurationDescription?: ApplicationMaintenanceConfigurationDescription;
+  ApplicationARN?: string | undefined;
+  ApplicationMaintenanceConfigurationDescription?:
+    | ApplicationMaintenanceConfigurationDescription
+    | undefined;
 }
 export type ErrorMessage = string;
 export type AddApplicationCloudWatchLoggingOptionError =
@@ -1215,7 +1450,7 @@ export type AddApplicationCloudWatchLoggingOptionError =
  * Adds an Amazon CloudWatch log stream to monitor application configuration errors.
  */
 export const addApplicationCloudWatchLoggingOption: API.OperationMethod<
-  AddApplicationCloudWatchLoggingOptionRequest,
+  AddApplicationCloudWatchLoggingOptionRequest & RegionInput,
   AddApplicationCloudWatchLoggingOptionResponse,
   AddApplicationCloudWatchLoggingOptionError,
   Credentials | HttpClient.HttpClient
@@ -1230,6 +1465,7 @@ export const addApplicationCloudWatchLoggingOption: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationCloudWatchLoggingOption",
@@ -1257,7 +1493,7 @@ export type AddApplicationInputError =
  * to find the current application version.
  */
 export const addApplicationInput: API.OperationMethod<
-  AddApplicationInputRequest,
+  AddApplicationInputRequest & RegionInput,
   AddApplicationInputResponse,
   AddApplicationInputError,
   Credentials | HttpClient.HttpClient
@@ -1272,6 +1508,7 @@ export const addApplicationInput: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationInput",
@@ -1292,7 +1529,7 @@ export type AddApplicationInputProcessingConfigurationError =
  * application's SQL code executes. Currently, the only input processor available is Amazon Lambda.
  */
 export const addApplicationInputProcessingConfiguration: API.OperationMethod<
-  AddApplicationInputProcessingConfigurationRequest,
+  AddApplicationInputProcessingConfigurationRequest & RegionInput,
   AddApplicationInputProcessingConfigurationResponse,
   AddApplicationInputProcessingConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1306,6 +1543,7 @@ export const addApplicationInputProcessingConfiguration: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationInputProcessingConfiguration",
@@ -1339,7 +1577,7 @@ export type AddApplicationOutputError =
  * version.
  */
 export const addApplicationOutput: API.OperationMethod<
-  AddApplicationOutputRequest,
+  AddApplicationOutputRequest & RegionInput,
   AddApplicationOutputResponse,
   AddApplicationOutputError,
   Credentials | HttpClient.HttpClient
@@ -1353,6 +1591,7 @@ export const addApplicationOutput: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationOutput",
@@ -1377,7 +1616,7 @@ export type AddApplicationReferenceDataSourceError =
  * in the resulting in-application table.
  */
 export const addApplicationReferenceDataSource: API.OperationMethod<
-  AddApplicationReferenceDataSourceRequest,
+  AddApplicationReferenceDataSourceRequest & RegionInput,
   AddApplicationReferenceDataSourceResponse,
   AddApplicationReferenceDataSourceError,
   Credentials | HttpClient.HttpClient
@@ -1391,6 +1630,7 @@ export const addApplicationReferenceDataSource: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationReferenceDataSource",
@@ -1417,7 +1657,7 @@ export type AddApplicationVpcConfigurationError =
  * Internet directly. To enable Internet access to the application, add an Internet gateway to your VPC.
  */
 export const addApplicationVpcConfiguration: API.OperationMethod<
-  AddApplicationVpcConfigurationRequest,
+  AddApplicationVpcConfigurationRequest & RegionInput,
   AddApplicationVpcConfigurationResponse,
   AddApplicationVpcConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1431,6 +1671,7 @@ export const addApplicationVpcConfiguration: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationVpcConfiguration",
@@ -1454,13 +1695,13 @@ export type CreateApplicationError =
  * Application.
  */
 export const createApplication: API.OperationMethod<
-  CreateApplicationRequest,
+  CreateApplicationRequest & RegionInput,
   CreateApplicationResponse,
   CreateApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(785, __c24, 17) as any as S.Schema<CreateApplicationRequest>,
-  output: __S(800, __c25, 0) as any as S.Schema<CreateApplicationResponse>,
+  output: __S(832, __c26, 0) as any as S.Schema<CreateApplicationResponse>,
   errors: [
     CodeValidationException,
     ConcurrentModificationException,
@@ -1471,6 +1712,7 @@ export const createApplication: API.OperationMethod<
     TooManyTagsException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApplication",
@@ -1500,7 +1742,7 @@ export type CreateApplicationPresignedUrlError =
  * If you first try to use the URL after the 3-minute limit expires, the service returns an HTTP 403 Forbidden error.
  */
 export const createApplicationPresignedUrl: API.OperationMethod<
-  CreateApplicationPresignedUrlRequest,
+  CreateApplicationPresignedUrlRequest & RegionInput,
   CreateApplicationPresignedUrlResponse,
   CreateApplicationPresignedUrlError,
   Credentials | HttpClient.HttpClient
@@ -1508,6 +1750,7 @@ export const createApplicationPresignedUrl: API.OperationMethod<
   input: __S(1024, __c32, 0) as any as S.Schema<CreateApplicationPresignedUrlRequest>,
   output: __S(1025, __c32, 1) as any as S.Schema<CreateApplicationPresignedUrlResponse>,
   errors: [InvalidArgumentException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApplicationPresignedUrl",
@@ -1528,7 +1771,7 @@ export type CreateApplicationSnapshotError =
  * Creates a snapshot of the application's state data.
  */
 export const createApplicationSnapshot: API.OperationMethod<
-  CreateApplicationSnapshotRequest,
+  CreateApplicationSnapshotRequest & RegionInput,
   CreateApplicationSnapshotResponse,
   CreateApplicationSnapshotError,
   Credentials | HttpClient.HttpClient
@@ -1544,11 +1787,53 @@ export const createApplicationSnapshot: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApplicationSnapshot",
   telemetry: TELEMETRY,
   span: "CreateApplicationSnapshot",
+}));
+
+export type CreateSnapshotError =
+  | ConcurrentModificationException
+  | InvalidApplicationConfigurationException
+  | InvalidArgumentException
+  | LimitExceededException
+  | ResourceInUseException
+  | TooManyTagsException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Creates an enhanced snapshot of the state data of a running Managed Service for Apache Flink application. The application must be in the `RUNNING` status, use Apache Flink version 1.20 or later, and use the `ENHANCED_SNAPSHOTS` snapshot mode.
+ *
+ * This operation is asynchronous. The response returns the snapshot ARN with the `CREATING` status. To check the status of the snapshot, use `DescribeSnapshot`. To track the progress of the operation, use `DescribeSnapshotOperation`.
+ *
+ * An application can have only one `CreateSnapshot` operation in progress at a time. For information about limits, see Managed Service for Apache Flink Quotas. For more information about snapshots, see Enhanced Snapshots.
+ */
+export const createSnapshot: API.OperationMethod<
+  CreateSnapshotRequest & RegionInput,
+  CreateSnapshotResponse,
+  CreateSnapshotError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1120, __c35, 0) as any as S.Schema<CreateSnapshotRequest>,
+  output: __S(1152, __c36, 0) as any as S.Schema<CreateSnapshotResponse>,
+  errors: [
+    ConcurrentModificationException,
+    InvalidApplicationConfigurationException,
+    InvalidArgumentException,
+    LimitExceededException,
+    ResourceInUseException,
+    TooManyTagsException,
+    UnsupportedOperationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateSnapshot",
+  telemetry: TELEMETRY,
+  span: "CreateSnapshot",
 }));
 
 export type DeleteApplicationError =
@@ -1563,12 +1848,12 @@ export type DeleteApplicationError =
  * Deletes the specified application. Managed Service for Apache Flink halts application execution and deletes the application.
  */
 export const deleteApplication: API.OperationMethod<
-  DeleteApplicationRequest,
+  DeleteApplicationRequest & RegionInput,
   DeleteApplicationResponse,
   DeleteApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<DeleteApplicationRequest>,
+  input: __S(1184, __c37, 0) as any as S.Schema<DeleteApplicationRequest>,
   output: __S(1088, __c34, 0) as any as S.Schema<DeleteApplicationResponse>,
   errors: [
     ConcurrentModificationException,
@@ -1578,6 +1863,7 @@ export const deleteApplication: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplication",
@@ -1597,12 +1883,12 @@ export type DeleteApplicationCloudWatchLoggingOptionError =
  * Deletes an Amazon CloudWatch log stream from an SQL-based Kinesis Data Analytics application.
  */
 export const deleteApplicationCloudWatchLoggingOption: API.OperationMethod<
-  DeleteApplicationCloudWatchLoggingOptionRequest,
+  DeleteApplicationCloudWatchLoggingOptionRequest & RegionInput,
   DeleteApplicationCloudWatchLoggingOptionResponse,
   DeleteApplicationCloudWatchLoggingOptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<DeleteApplicationCloudWatchLoggingOptionRequest>,
+  input: __S(1216, __c38, 0) as any as S.Schema<DeleteApplicationCloudWatchLoggingOptionRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<DeleteApplicationCloudWatchLoggingOptionResponse>,
   errors: [
     ConcurrentModificationException,
@@ -1612,6 +1898,7 @@ export const deleteApplicationCloudWatchLoggingOption: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationCloudWatchLoggingOption",
@@ -1630,19 +1917,19 @@ export type DeleteApplicationInputProcessingConfigurationError =
  * Deletes an InputProcessingConfiguration from an input.
  */
 export const deleteApplicationInputProcessingConfiguration: API.OperationMethod<
-  DeleteApplicationInputProcessingConfigurationRequest,
+  DeleteApplicationInputProcessingConfigurationRequest & RegionInput,
   DeleteApplicationInputProcessingConfigurationResponse,
   DeleteApplicationInputProcessingConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    1184,
-    __c37,
+    1248,
+    __c39,
     0,
   ) as any as S.Schema<DeleteApplicationInputProcessingConfigurationRequest>,
   output: __S(
-    1216,
-    __c38,
+    1280,
+    __c40,
     0,
   ) as any as S.Schema<DeleteApplicationInputProcessingConfigurationResponse>,
   errors: [
@@ -1652,6 +1939,7 @@ export const deleteApplicationInputProcessingConfiguration: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationInputProcessingConfiguration",
@@ -1672,13 +1960,13 @@ export type DeleteApplicationOutputError =
  * the corresponding in-application stream to the external output destination.
  */
 export const deleteApplicationOutput: API.OperationMethod<
-  DeleteApplicationOutputRequest,
+  DeleteApplicationOutputRequest & RegionInput,
   DeleteApplicationOutputResponse,
   DeleteApplicationOutputError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<DeleteApplicationOutputRequest>,
-  output: __S(1216, __c38, 0) as any as S.Schema<DeleteApplicationOutputResponse>,
+  input: __S(1312, __c41, 0) as any as S.Schema<DeleteApplicationOutputRequest>,
+  output: __S(1280, __c40, 0) as any as S.Schema<DeleteApplicationOutputResponse>,
   errors: [
     ConcurrentModificationException,
     InvalidArgumentException,
@@ -1686,6 +1974,7 @@ export const deleteApplicationOutput: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationOutput",
@@ -1707,13 +1996,13 @@ export type DeleteApplicationReferenceDataSourceError =
  * that you created using the AddApplicationReferenceDataSource operation.
  */
 export const deleteApplicationReferenceDataSource: API.OperationMethod<
-  DeleteApplicationReferenceDataSourceRequest,
+  DeleteApplicationReferenceDataSourceRequest & RegionInput,
   DeleteApplicationReferenceDataSourceResponse,
   DeleteApplicationReferenceDataSourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<DeleteApplicationReferenceDataSourceRequest>,
-  output: __S(1216, __c38, 0) as any as S.Schema<DeleteApplicationReferenceDataSourceResponse>,
+  input: __S(1344, __c42, 0) as any as S.Schema<DeleteApplicationReferenceDataSourceRequest>,
+  output: __S(1280, __c40, 0) as any as S.Schema<DeleteApplicationReferenceDataSourceResponse>,
   errors: [
     ConcurrentModificationException,
     InvalidArgumentException,
@@ -1721,6 +2010,7 @@ export const deleteApplicationReferenceDataSource: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationReferenceDataSource",
@@ -1740,12 +2030,12 @@ export type DeleteApplicationSnapshotError =
  * Deletes a snapshot of application state.
  */
 export const deleteApplicationSnapshot: API.OperationMethod<
-  DeleteApplicationSnapshotRequest,
+  DeleteApplicationSnapshotRequest & RegionInput,
   DeleteApplicationSnapshotResponse,
   DeleteApplicationSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c41, 0) as any as S.Schema<DeleteApplicationSnapshotRequest>,
+  input: __S(1376, __c43, 0) as any as S.Schema<DeleteApplicationSnapshotRequest>,
   output: __S(1088, __c34, 0) as any as S.Schema<DeleteApplicationSnapshotResponse>,
   errors: [
     ConcurrentModificationException,
@@ -1755,6 +2045,7 @@ export const deleteApplicationSnapshot: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationSnapshot",
@@ -1773,13 +2064,13 @@ export type DeleteApplicationVpcConfigurationError =
  * Removes a VPC configuration from a Managed Service for Apache Flink application.
  */
 export const deleteApplicationVpcConfiguration: API.OperationMethod<
-  DeleteApplicationVpcConfigurationRequest,
+  DeleteApplicationVpcConfigurationRequest & RegionInput,
   DeleteApplicationVpcConfigurationResponse,
   DeleteApplicationVpcConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<DeleteApplicationVpcConfigurationRequest>,
-  output: __S(1345, __c42, 1) as any as S.Schema<DeleteApplicationVpcConfigurationResponse>,
+  input: __S(1408, __c44, 0) as any as S.Schema<DeleteApplicationVpcConfigurationRequest>,
+  output: __S(1409, __c44, 1) as any as S.Schema<DeleteApplicationVpcConfigurationResponse>,
   errors: [
     ConcurrentModificationException,
     InvalidApplicationConfigurationException,
@@ -1787,11 +2078,49 @@ export const deleteApplicationVpcConfiguration: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationVpcConfiguration",
   telemetry: TELEMETRY,
   span: "DeleteApplicationVpcConfiguration",
+}));
+
+export type DeleteSnapshotError =
+  | ConcurrentModificationException
+  | InvalidArgumentException
+  | ResourceInUseException
+  | ResourceNotFoundException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Deletes an enhanced snapshot. Snapshots are not scoped to an application, so you can delete a snapshot independently of the application that it was created from.
+ *
+ * This operation is asynchronous. The response returns the snapshot ARN with the `DELETING` status. To track the progress of the operation, use `DescribeSnapshotOperation`.
+ *
+ * You can delete a snapshot in the `READY` or `FAILED` status. If a snapshot operation, such as an export, uses the snapshot, Managed Service for Apache Flink waits for that operation to finish before it deletes the snapshot. For a snapshot in any other status, `ResourceInUseException` is returned.
+ */
+export const deleteSnapshot: API.OperationMethod<
+  DeleteSnapshotRequest & RegionInput,
+  DeleteSnapshotResponse,
+  DeleteSnapshotError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1440, __c45, 0) as any as S.Schema<DeleteSnapshotRequest>,
+  output: __S(1152, __c36, 0) as any as S.Schema<DeleteSnapshotResponse>,
+  errors: [
+    ConcurrentModificationException,
+    InvalidArgumentException,
+    ResourceInUseException,
+    ResourceNotFoundException,
+    UnsupportedOperationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteSnapshot",
+  telemetry: TELEMETRY,
+  span: "DeleteSnapshot",
 }));
 
 export type DescribeApplicationError =
@@ -1806,14 +2135,15 @@ export type DescribeApplicationError =
  * use the ListApplications operation.
  */
 export const describeApplication: API.OperationMethod<
-  DescribeApplicationRequest,
+  DescribeApplicationRequest & RegionInput,
   DescribeApplicationResponse,
   DescribeApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<DescribeApplicationRequest>,
-  output: __S(800, __c25, 0) as any as S.Schema<DescribeApplicationResponse>,
+  input: __S(1472, __c46, 0) as any as S.Schema<DescribeApplicationRequest>,
+  output: __S(832, __c26, 0) as any as S.Schema<DescribeApplicationResponse>,
   errors: [InvalidArgumentException, InvalidRequestException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplication",
@@ -1832,14 +2162,15 @@ export type DescribeApplicationOperationError =
  * This operation is supported only for Managed Service for Apache Flink.
  */
 export const describeApplicationOperation: API.OperationMethod<
-  DescribeApplicationOperationRequest,
+  DescribeApplicationOperationRequest & RegionInput,
   DescribeApplicationOperationResponse,
   DescribeApplicationOperationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<DescribeApplicationOperationRequest>,
-  output: __S(1413, __c44, 5) as any as S.Schema<DescribeApplicationOperationResponse>,
+  input: __S(1504, __c47, 0) as any as S.Schema<DescribeApplicationOperationRequest>,
+  output: __S(1509, __c47, 5) as any as S.Schema<DescribeApplicationOperationResponse>,
   errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplicationOperation",
@@ -1856,14 +2187,15 @@ export type DescribeApplicationSnapshotError =
  * Returns information about a snapshot of application state data.
  */
 export const describeApplicationSnapshot: API.OperationMethod<
-  DescribeApplicationSnapshotRequest,
+  DescribeApplicationSnapshotRequest & RegionInput,
   DescribeApplicationSnapshotResponse,
   DescribeApplicationSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<DescribeApplicationSnapshotRequest>,
-  output: __S(1441, __c45, 1) as any as S.Schema<DescribeApplicationSnapshotResponse>,
+  input: __S(1536, __c48, 0) as any as S.Schema<DescribeApplicationSnapshotRequest>,
+  output: __S(1537, __c48, 1) as any as S.Schema<DescribeApplicationSnapshotResponse>,
   errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplicationSnapshot",
@@ -1882,19 +2214,72 @@ export type DescribeApplicationVersionError =
  * This operation is supported only for Managed Service for Apache Flink.
  */
 export const describeApplicationVersion: API.OperationMethod<
-  DescribeApplicationVersionRequest,
+  DescribeApplicationVersionRequest & RegionInput,
   DescribeApplicationVersionResponse,
   DescribeApplicationVersionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<DescribeApplicationVersionRequest>,
-  output: __S(1505, __c47, 1) as any as S.Schema<DescribeApplicationVersionResponse>,
+  input: __S(1600, __c50, 0) as any as S.Schema<DescribeApplicationVersionRequest>,
+  output: __S(1601, __c50, 1) as any as S.Schema<DescribeApplicationVersionResponse>,
   errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplicationVersion",
   telemetry: TELEMETRY,
   span: "DescribeApplicationVersion",
+}));
+
+export type DescribeSnapshotError =
+  | InvalidArgumentException
+  | ResourceNotFoundException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Returns information about an enhanced snapshot. To see a list of the snapshots in your account, use `ListSnapshots`.
+ */
+export const describeSnapshot: API.OperationMethod<
+  DescribeSnapshotRequest & RegionInput,
+  DescribeSnapshotResponse,
+  DescribeSnapshotError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1632, __c51, 0) as any as S.Schema<DescribeSnapshotRequest>,
+  output: __S(1636, __c51, 4) as any as S.Schema<DescribeSnapshotResponse>,
+  errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DescribeSnapshot",
+  telemetry: TELEMETRY,
+  span: "DescribeSnapshot",
+}));
+
+export type DescribeSnapshotOperationError =
+  | InvalidArgumentException
+  | ResourceNotFoundException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Provides a detailed description of a specified operation that was performed on an enhanced snapshot. To see a list of the operations of a snapshot, use `ListSnapshotOperations`.
+ *
+ * Snapshot operations are available for 90 days after they are created.
+ */
+export const describeSnapshotOperation: API.OperationMethod<
+  DescribeSnapshotOperationRequest & RegionInput,
+  DescribeSnapshotOperationResponse,
+  DescribeSnapshotOperationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1696, __c53, 0) as any as S.Schema<DescribeSnapshotOperationRequest>,
+  output: __S(1703, __c53, 7) as any as S.Schema<DescribeSnapshotOperationResponse>,
+  errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DescribeSnapshotOperation",
+  telemetry: TELEMETRY,
+  span: "DescribeSnapshotOperation",
 }));
 
 export type DiscoverInputSchemaError =
@@ -1916,13 +2301,13 @@ export type DiscoverInputSchemaError =
  * operation to infer a schema and show it in the console user interface.
  */
 export const discoverInputSchema: API.OperationMethod<
-  DiscoverInputSchemaRequest,
+  DiscoverInputSchemaRequest & RegionInput,
   DiscoverInputSchemaResponse,
   DiscoverInputSchemaError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1537, __c48, 1) as any as S.Schema<DiscoverInputSchemaRequest>,
-  output: __S(1539, __c48, 3) as any as S.Schema<DiscoverInputSchemaResponse>,
+  input: __S(1729, __c54, 1) as any as S.Schema<DiscoverInputSchemaRequest>,
+  output: __S(1731, __c54, 3) as any as S.Schema<DiscoverInputSchemaResponse>,
   errors: [
     InvalidArgumentException,
     InvalidRequestException,
@@ -1931,11 +2316,92 @@ export const discoverInputSchema: API.OperationMethod<
     UnableToDetectSchemaException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DiscoverInputSchema",
   telemetry: TELEMETRY,
   span: "DiscoverInputSchema",
+}));
+
+export type ExportSnapshotError =
+  | ConcurrentModificationException
+  | InvalidArgumentException
+  | LimitExceededException
+  | ResourceInUseException
+  | ResourceNotFoundException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Exports the data of an enhanced snapshot to an Amazon S3 location. Managed Service for Apache Flink assumes the IAM role that you specify in `ExportDestinationConfiguration` to write the snapshot data. The snapshot must be in the `READY` status.
+ *
+ * This operation is asynchronous. To track the progress of the export, use `DescribeSnapshotOperation`.
+ *
+ * A snapshot can have only one export in progress at a time. If an export of the snapshot is already in progress, `LimitExceededException` is returned.
+ *
+ * For more information, see Import and export.
+ */
+export const exportSnapshot: API.OperationMethod<
+  ExportSnapshotRequest & RegionInput,
+  ExportSnapshotResponse,
+  ExportSnapshotError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1761, __c55, 1) as any as S.Schema<ExportSnapshotRequest>,
+  output: __S(1762, __c55, 2) as any as S.Schema<ExportSnapshotResponse>,
+  errors: [
+    ConcurrentModificationException,
+    InvalidArgumentException,
+    LimitExceededException,
+    ResourceInUseException,
+    ResourceNotFoundException,
+    UnsupportedOperationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ExportSnapshot",
+  telemetry: TELEMETRY,
+  span: "ExportSnapshot",
+}));
+
+export type ImportSnapshotError =
+  | ConcurrentModificationException
+  | InvalidArgumentException
+  | LimitExceededException
+  | ResourceInUseException
+  | TooManyTagsException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Imports an Apache Flink savepoint from an Amazon S3 location as an enhanced snapshot. Managed Service for Apache Flink assumes the IAM role that you specify in `ImportSourceConfiguration` to read the savepoint data.
+ *
+ * This operation is asynchronous. The response returns the snapshot ARN with the `CREATING` status. To track the progress of the import, use `DescribeSnapshotOperation`.
+ *
+ * For more information, see Import and export.
+ */
+export const importSnapshot: API.OperationMethod<
+  ImportSnapshotRequest & RegionInput,
+  ImportSnapshotResponse,
+  ImportSnapshotError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1793, __c56, 1) as any as S.Schema<ImportSnapshotRequest>,
+  output: __S(1152, __c36, 0) as any as S.Schema<ImportSnapshotResponse>,
+  errors: [
+    ConcurrentModificationException,
+    InvalidArgumentException,
+    LimitExceededException,
+    ResourceInUseException,
+    TooManyTagsException,
+    UnsupportedOperationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ImportSnapshot",
+  telemetry: TELEMETRY,
+  span: "ImportSnapshot",
 }));
 
 export type ListApplicationOperationsError =
@@ -1952,15 +2418,16 @@ export type ListApplicationOperationsError =
  * This operation is supported only for Managed Service for Apache Flink.
  */
 export const listApplicationOperations: API.PaginatedOperationMethod<
-  ListApplicationOperationsRequest,
+  ListApplicationOperationsRequest & RegionInput,
   ListApplicationOperationsResponse,
   ListApplicationOperationsError,
   Credentials | HttpClient.HttpClient,
   ApplicationOperationInfo
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1568, __c49, 0) as any as S.Schema<ListApplicationOperationsRequest>,
-  output: __S(1571, __c49, 3) as any as S.Schema<ListApplicationOperationsResponse>,
+  input: __S(1824, __c57, 0) as any as S.Schema<ListApplicationOperationsRequest>,
+  output: __S(1827, __c57, 3) as any as S.Schema<ListApplicationOperationsResponse>,
   errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationOperations",
@@ -1984,15 +2451,16 @@ export type ListApplicationsError = InvalidRequestException | CommonErrors;
  * DescribeApplication.
  */
 export const listApplications: API.PaginatedOperationMethod<
-  ListApplicationsRequest,
+  ListApplicationsRequest & RegionInput,
   ListApplicationsResponse,
   ListApplicationsError,
   Credentials | HttpClient.HttpClient,
   ApplicationSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<ListApplicationsRequest>,
-  output: __S(1603, __c50, 3) as any as S.Schema<ListApplicationsResponse>,
+  input: __S(1856, __c58, 0) as any as S.Schema<ListApplicationsRequest>,
+  output: __S(1859, __c58, 3) as any as S.Schema<ListApplicationsResponse>,
   errors: [InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplications",
@@ -2014,15 +2482,16 @@ export type ListApplicationSnapshotsError =
  * Lists information about the current application snapshots.
  */
 export const listApplicationSnapshots: API.PaginatedOperationMethod<
-  ListApplicationSnapshotsRequest,
+  ListApplicationSnapshotsRequest & RegionInput,
   ListApplicationSnapshotsResponse,
   ListApplicationSnapshotsError,
   Credentials | HttpClient.HttpClient,
   SnapshotDetails
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<ListApplicationSnapshotsRequest>,
-  output: __S(1634, __c51, 2) as any as S.Schema<ListApplicationSnapshotsResponse>,
+  input: __S(1888, __c59, 0) as any as S.Schema<ListApplicationSnapshotsRequest>,
+  output: __S(1890, __c59, 2) as any as S.Schema<ListApplicationSnapshotsResponse>,
   errors: [InvalidArgumentException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationSnapshots",
@@ -2050,15 +2519,16 @@ export type ListApplicationVersionsError =
  * This operation is supported only for Managed Service for Apache Flink.
  */
 export const listApplicationVersions: API.PaginatedOperationMethod<
-  ListApplicationVersionsRequest,
+  ListApplicationVersionsRequest & RegionInput,
   ListApplicationVersionsResponse,
   ListApplicationVersionsError,
   Credentials | HttpClient.HttpClient,
   ApplicationVersionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<ListApplicationVersionsRequest>,
-  output: __S(1667, __c52, 3) as any as S.Schema<ListApplicationVersionsResponse>,
+  input: __S(1920, __c60, 0) as any as S.Schema<ListApplicationVersionsRequest>,
+  output: __S(1923, __c60, 3) as any as S.Schema<ListApplicationVersionsResponse>,
   errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationVersions",
@@ -2072,6 +2542,77 @@ export const listApplicationVersions: API.PaginatedOperationMethod<
   span: "ListApplicationVersions",
 })) as any;
 
+export type ListSnapshotOperationsError =
+  | InvalidArgumentException
+  | ResourceNotFoundException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Lists the operations that were performed on the specified enhanced snapshot, such as `CreateSnapshot`, `ImportSnapshot`, and `ExportSnapshot`. The response includes a summary of each operation.
+ *
+ * You can specify only one of the `SnapshotOperation` or `SnapshotOperationStatus` filters in a request. If you specify both, `InvalidArgumentException` is returned.
+ *
+ * To get the complete description of a specific operation, use `DescribeSnapshotOperation`. Snapshot operations are available for 90 days after they are created.
+ */
+export const listSnapshotOperations: API.PaginatedOperationMethod<
+  ListSnapshotOperationsRequest & RegionInput,
+  ListSnapshotOperationsResponse,
+  ListSnapshotOperationsError,
+  Credentials | HttpClient.HttpClient,
+  SnapshotOperationInfo
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1952, __c61, 0) as any as S.Schema<ListSnapshotOperationsRequest>,
+  output: __S(1955, __c61, 3) as any as S.Schema<ListSnapshotOperationsResponse>,
+  errors: [InvalidArgumentException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListSnapshotOperations",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "SnapshotOperationInfoList",
+    pageSize: "Limit",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListSnapshotOperations",
+})) as any;
+
+export type ListSnapshotsError =
+  | InvalidArgumentException
+  | UnsupportedOperationException
+  | CommonErrors;
+/**
+ * Lists the enhanced snapshots in your account. Snapshots are not scoped to an application. To list the snapshots that were created from a specific application, use the `SourceApplicationName` parameter.
+ *
+ * You can specify only one of the following filters in a request: `SourceApplicationName`, `SnapshotInitiator`, `SnapshotInitiatorOperation`, or `SnapshotStatus`. If you specify more than one filter, `InvalidArgumentException` is returned.
+ *
+ * The results are sorted in descending order of snapshot creation timestamp. To get detailed information about a specific snapshot, use `DescribeSnapshot`.
+ */
+export const listSnapshots: API.PaginatedOperationMethod<
+  ListSnapshotsRequest & RegionInput,
+  ListSnapshotsResponse,
+  ListSnapshotsError,
+  Credentials | HttpClient.HttpClient,
+  SnapshotInfo
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1984, __c62, 0) as any as S.Schema<ListSnapshotsRequest>,
+  output: __S(1987, __c62, 3) as any as S.Schema<ListSnapshotsResponse>,
+  errors: [InvalidArgumentException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListSnapshots",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "SnapshotInfoList",
+    pageSize: "Limit",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListSnapshots",
+})) as any;
+
 export type ListTagsForResourceError =
   | ConcurrentModificationException
   | InvalidArgumentException
@@ -2082,14 +2623,15 @@ export type ListTagsForResourceError =
  * Using Tagging.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(1697, __c53, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(2016, __c63, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(2017, __c63, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [ConcurrentModificationException, InvalidArgumentException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -2116,13 +2658,13 @@ export type RollbackApplicationError =
  * If the application has no snapshots, Managed Service for Apache Flink rejects the rollback request.
  */
 export const rollbackApplication: API.OperationMethod<
-  RollbackApplicationRequest,
+  RollbackApplicationRequest & RegionInput,
   RollbackApplicationResponse,
   RollbackApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1728, __c54, 0) as any as S.Schema<RollbackApplicationRequest>,
-  output: __S(1760, __c55, 0) as any as S.Schema<RollbackApplicationResponse>,
+  input: __S(2048, __c64, 0) as any as S.Schema<RollbackApplicationRequest>,
+  output: __S(2080, __c65, 0) as any as S.Schema<RollbackApplicationResponse>,
   errors: [
     ConcurrentModificationException,
     InvalidArgumentException,
@@ -2131,6 +2673,7 @@ export const rollbackApplication: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RollbackApplication",
@@ -2144,26 +2687,29 @@ export type StartApplicationError =
   | InvalidRequestException
   | ResourceInUseException
   | ResourceNotFoundException
+  | UnsupportedOperationException
   | CommonErrors;
 /**
  * Starts the specified Managed Service for Apache Flink application. After creating an application, you must exclusively call this operation to
  * start your application.
  */
 export const startApplication: API.OperationMethod<
-  StartApplicationRequest,
+  StartApplicationRequest & RegionInput,
   StartApplicationResponse,
   StartApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1795, __c56, 3) as any as S.Schema<StartApplicationRequest>,
-  output: __S(1824, __c57, 0) as any as S.Schema<StartApplicationResponse>,
+  input: __S(2115, __c66, 3) as any as S.Schema<StartApplicationRequest>,
+  output: __S(2144, __c67, 0) as any as S.Schema<StartApplicationResponse>,
   errors: [
     InvalidApplicationConfigurationException,
     InvalidArgumentException,
     InvalidRequestException,
     ResourceInUseException,
     ResourceNotFoundException,
+    UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartApplication",
@@ -2190,13 +2736,13 @@ export type StopApplicationError =
  * to `true`.
  */
 export const stopApplication: API.OperationMethod<
-  StopApplicationRequest,
+  StopApplicationRequest & RegionInput,
   StopApplicationResponse,
   StopApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<StopApplicationRequest>,
-  output: __S(1824, __c57, 0) as any as S.Schema<StopApplicationResponse>,
+  input: __S(2176, __c68, 0) as any as S.Schema<StopApplicationRequest>,
+  output: __S(2144, __c67, 0) as any as S.Schema<StopApplicationResponse>,
   errors: [
     ConcurrentModificationException,
     InvalidApplicationConfigurationException,
@@ -2205,6 +2751,7 @@ export const stopApplication: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopApplication",
@@ -2225,12 +2772,12 @@ export type TagResourceError =
  * For more information, see Using Tagging.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<TagResourceRequest>,
+  input: __S(2208, __c69, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(1088, __c34, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     ConcurrentModificationException,
@@ -2239,6 +2786,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -2258,12 +2806,12 @@ export type UntagResourceError =
  * Using Tagging.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c60, 0) as any as S.Schema<UntagResourceRequest>,
+  input: __S(2240, __c70, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(1088, __c34, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     ConcurrentModificationException,
@@ -2272,6 +2820,7 @@ export const untagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2288,6 +2837,7 @@ export type UpdateApplicationError =
   | LimitExceededException
   | ResourceInUseException
   | ResourceNotFoundException
+  | UnsupportedOperationException
   | CommonErrors;
 /**
  * Updates an existing Managed Service for Apache Flink application. Using this operation, you
@@ -2297,13 +2847,13 @@ export type UpdateApplicationError =
  * your application.
  */
 export const updateApplication: API.OperationMethod<
-  UpdateApplicationRequest,
+  UpdateApplicationRequest & RegionInput,
   UpdateApplicationResponse,
   UpdateApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1986, __c62, 2) as any as S.Schema<UpdateApplicationRequest>,
-  output: __S(1760, __c55, 0) as any as S.Schema<UpdateApplicationResponse>,
+  input: __S(2306, __c72, 2) as any as S.Schema<UpdateApplicationRequest>,
+  output: __S(2080, __c65, 0) as any as S.Schema<UpdateApplicationResponse>,
   errors: [
     CodeValidationException,
     ConcurrentModificationException,
@@ -2313,7 +2863,9 @@ export const updateApplication: API.OperationMethod<
     LimitExceededException,
     ResourceInUseException,
     ResourceNotFoundException,
+    UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApplication",
@@ -2349,13 +2901,13 @@ export type UpdateApplicationMaintenanceConfigurationError =
  * This operation is supported only for Managed Service for Apache Flink.
  */
 export const updateApplicationMaintenanceConfiguration: API.OperationMethod<
-  UpdateApplicationMaintenanceConfigurationRequest,
+  UpdateApplicationMaintenanceConfigurationRequest & RegionInput,
   UpdateApplicationMaintenanceConfigurationResponse,
   UpdateApplicationMaintenanceConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2017, __c63, 1) as any as S.Schema<UpdateApplicationMaintenanceConfigurationRequest>,
-  output: __S(2018, __c63, 2) as any as S.Schema<UpdateApplicationMaintenanceConfigurationResponse>,
+  input: __S(2337, __c73, 1) as any as S.Schema<UpdateApplicationMaintenanceConfigurationRequest>,
+  output: __S(2338, __c73, 2) as any as S.Schema<UpdateApplicationMaintenanceConfigurationResponse>,
   errors: [
     ConcurrentModificationException,
     InvalidArgumentException,
@@ -2363,6 +2915,7 @@ export const updateApplicationMaintenanceConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApplicationMaintenanceConfiguration",
@@ -2795,7 +3348,7 @@ function __c24(j: number): any {
         S.Struct({
           TextContent: S.optional(S.String),
           ZipFileContent: S.optional(T.Blob),
-          S3ContentLocation: S.optional(__S(899, __c28, 3)),
+          S3ContentLocation: S.optional(__S(931, __c29, 3)),
         }),
       ).annotate({ identifier: "CodeContent" });
     case 9:
@@ -2810,10 +3363,10 @@ function __c24(j: number): any {
       });
     case 12:
       return S.suspend(() =>
-        S.Struct({ GlueDataCatalogConfiguration: __S(902, __c28, 6) }),
+        S.Struct({ GlueDataCatalogConfiguration: __S(934, __c29, 6) }),
       ).annotate({ identifier: "CatalogConfiguration" });
     case 13:
-      return S.suspend(() => S.Struct({ S3ContentLocation: __S(903, __c28, 7) })).annotate({
+      return S.suspend(() => S.Struct({ S3ContentLocation: __S(935, __c29, 7) })).annotate({
         identifier: "DeployAsApplicationConfiguration",
       });
     case 14:
@@ -2832,11 +3385,11 @@ function __c24(j: number): any {
           FlinkApplicationConfiguration: S.optional(__S(775, __c24, 7)),
           EnvironmentProperties: S.optional(__S(992, __c31, 0)),
           ApplicationCodeConfiguration: S.optional(__S(777, __c24, 9)),
-          ApplicationSnapshotConfiguration: S.optional(__S(900, __c28, 4)),
-          ApplicationSystemRollbackConfiguration: S.optional(__S(901, __c28, 5)),
+          ApplicationSnapshotConfiguration: S.optional(__S(932, __c29, 4)),
+          ApplicationSystemRollbackConfiguration: S.optional(__S(933, __c29, 5)),
           VpcConfigurations: S.optional(__S(778, __c24, 10)),
           ZeppelinApplicationConfiguration: S.optional(__S(782, __c24, 14)),
-          ApplicationEncryptionConfiguration: S.optional(__S(832, __c26, 0)),
+          ApplicationEncryptionConfiguration: S.optional(__S(864, __c27, 0)),
         }),
       ).annotate({ identifier: "ApplicationConfiguration" });
     case 16:
@@ -2850,7 +3403,7 @@ function __c24(j: number): any {
           ServiceExecutionRole: S.String,
           ApplicationConfiguration: S.optional(__S(783, __c24, 15)),
           CloudWatchLoggingOptions: S.optional(__S(784, __c24, 16)),
-          Tags: S.optional(__S(961, __c30, 1)),
+          Tags: S.optional(__S(801, __c25, 1)),
           ApplicationMode: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateApplicationRequest" });
@@ -2859,12 +3412,22 @@ function __c24(j: number): any {
 function __c25(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({ ApplicationDetail: __S(922, __c28, 26) }).pipe(ns),
-      ).annotate({ identifier: "CreateApplicationResponse" });
+      return S.suspend(() => S.Struct({ Key: S.String, Value: S.optional(S.String) })).annotate({
+        identifier: "Tag",
+      });
+    case 1:
+      return S.Array(__S(800, __c25, 0));
   }
 }
 function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ApplicationDetail: __S(954, __c29, 26) }).pipe(ns),
+      ).annotate({ identifier: "CreateApplicationResponse" });
+  }
+}
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ KeyId: S.optional(S.String), KeyType: S.String })).annotate(
@@ -2872,11 +3435,15 @@ function __c26(j: number): any {
       );
   }
 }
-function __c27(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ApplicationRestoreType: S.String, SnapshotName: S.optional(S.String) }),
+        S.Struct({
+          ApplicationRestoreType: S.String,
+          SnapshotName: S.optional(S.String),
+          SnapshotArn: S.optional(S.String),
+        }),
       ).annotate({ identifier: "ApplicationRestoreConfiguration" });
     case 1:
       return S.suspend(() => S.Struct({ AllowNonRestoredState: S.optional(S.Boolean) })).annotate({
@@ -2884,24 +3451,24 @@ function __c27(j: number): any {
       });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
     case 1:
       return S.suspend(() =>
-        S.Struct({ PropertyGroupId: S.String, PropertyMap: __S(896, __c28, 0) }),
+        S.Struct({ PropertyGroupId: S.String, PropertyMap: __S(928, __c29, 0) }),
       ).annotate({ identifier: "PropertyGroup" });
     case 2:
-      return S.Array(__S(897, __c28, 1));
+      return S.Array(__S(929, __c29, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({ BucketARN: S.String, FileKey: S.String, ObjectVersion: S.optional(S.String) }),
       ).annotate({ identifier: "S3ContentLocation" });
     case 4:
-      return S.suspend(() => S.Struct({ SnapshotsEnabled: S.Boolean })).annotate({
-        identifier: "ApplicationSnapshotConfiguration",
-      });
+      return S.suspend(() =>
+        S.Struct({ SnapshotsEnabled: S.Boolean, SnapshotMode: S.optional(S.String) }),
+      ).annotate({ identifier: "ApplicationSnapshotConfiguration" });
     case 5:
       return S.suspend(() => S.Struct({ RollbackEnabled: S.Boolean })).annotate({
         identifier: "ApplicationSystemRollbackConfiguration",
@@ -2932,21 +3499,21 @@ function __c28(j: number): any {
           TextContent: S.optional(S.String),
           CodeMD5: S.optional(S.String),
           CodeSize: S.optional(S.Number),
-          S3ApplicationCodeLocationDescription: S.optional(__S(899, __c28, 3)),
+          S3ApplicationCodeLocationDescription: S.optional(__S(931, __c29, 3)),
         }),
       ).annotate({ identifier: "CodeContentDescription" });
     case 11:
       return S.suspend(() =>
         S.Struct({
           CodeContentType: S.String,
-          CodeContentDescription: S.optional(__S(906, __c28, 10)),
+          CodeContentDescription: S.optional(__S(938, __c29, 10)),
         }),
       ).annotate({ identifier: "ApplicationCodeConfigurationDescription" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          ApplicationRestoreConfigurationDescription: S.optional(__S(864, __c27, 0)),
-          FlinkRunConfigurationDescription: S.optional(__S(865, __c27, 1)),
+          ApplicationRestoreConfigurationDescription: S.optional(__S(896, __c28, 0)),
+          FlinkRunConfigurationDescription: S.optional(__S(897, __c28, 1)),
         }),
       ).annotate({ identifier: "RunConfigurationDescription" });
     case 13:
@@ -2979,15 +3546,15 @@ function __c28(j: number): any {
     case 16:
       return S.suspend(() =>
         S.Struct({
-          CheckpointConfigurationDescription: S.optional(__S(909, __c28, 13)),
-          MonitoringConfigurationDescription: S.optional(__S(910, __c28, 14)),
-          ParallelismConfigurationDescription: S.optional(__S(911, __c28, 15)),
+          CheckpointConfigurationDescription: S.optional(__S(941, __c29, 13)),
+          MonitoringConfigurationDescription: S.optional(__S(942, __c29, 14)),
+          ParallelismConfigurationDescription: S.optional(__S(943, __c29, 15)),
           JobPlanDescription: S.optional(S.String),
         }),
       ).annotate({ identifier: "FlinkApplicationConfigurationDescription" });
     case 17:
       return S.suspend(() =>
-        S.Struct({ PropertyGroupDescriptions: S.optional(__S(898, __c28, 2)) }),
+        S.Struct({ PropertyGroupDescriptions: S.optional(__S(930, __c29, 2)) }),
       ).annotate({ identifier: "EnvironmentPropertyDescriptions" });
     case 18:
       return S.Array(__S(736, __c23, 0));
@@ -2997,44 +3564,44 @@ function __c28(j: number): any {
       });
     case 20:
       return S.suspend(() =>
-        S.Struct({ GlueDataCatalogConfigurationDescription: __S(902, __c28, 6) }),
+        S.Struct({ GlueDataCatalogConfigurationDescription: __S(934, __c29, 6) }),
       ).annotate({ identifier: "CatalogConfigurationDescription" });
     case 21:
       return S.suspend(() =>
-        S.Struct({ S3ContentLocationDescription: __S(903, __c28, 7) }),
+        S.Struct({ S3ContentLocationDescription: __S(935, __c29, 7) }),
       ).annotate({ identifier: "DeployAsApplicationConfigurationDescription" });
     case 22:
       return S.suspend(() =>
         S.Struct({
           ArtifactType: S.optional(S.String),
-          S3ContentLocationDescription: S.optional(__S(899, __c28, 3)),
-          MavenReferenceDescription: S.optional(__S(904, __c28, 8)),
+          S3ContentLocationDescription: S.optional(__S(931, __c29, 3)),
+          MavenReferenceDescription: S.optional(__S(936, __c29, 8)),
         }),
       ).annotate({ identifier: "CustomArtifactConfigurationDescription" });
     case 23:
-      return S.Array(__S(918, __c28, 22));
+      return S.Array(__S(950, __c29, 22));
     case 24:
       return S.suspend(() =>
         S.Struct({
-          MonitoringConfigurationDescription: __S(915, __c28, 19),
-          CatalogConfigurationDescription: S.optional(__S(916, __c28, 20)),
-          DeployAsApplicationConfigurationDescription: S.optional(__S(917, __c28, 21)),
-          CustomArtifactsConfigurationDescription: S.optional(__S(919, __c28, 23)),
+          MonitoringConfigurationDescription: __S(947, __c29, 19),
+          CatalogConfigurationDescription: S.optional(__S(948, __c29, 20)),
+          DeployAsApplicationConfigurationDescription: S.optional(__S(949, __c29, 21)),
+          CustomArtifactsConfigurationDescription: S.optional(__S(951, __c29, 23)),
         }),
       ).annotate({ identifier: "ZeppelinApplicationConfigurationDescription" });
     case 25:
       return S.suspend(() =>
         S.Struct({
-          SqlApplicationConfigurationDescription: S.optional(__S(905, __c28, 9)),
-          ApplicationCodeConfigurationDescription: S.optional(__S(907, __c28, 11)),
-          RunConfigurationDescription: S.optional(__S(908, __c28, 12)),
-          FlinkApplicationConfigurationDescription: S.optional(__S(912, __c28, 16)),
-          EnvironmentPropertyDescriptions: S.optional(__S(913, __c28, 17)),
-          ApplicationSnapshotConfigurationDescription: S.optional(__S(900, __c28, 4)),
-          ApplicationSystemRollbackConfigurationDescription: S.optional(__S(901, __c28, 5)),
-          VpcConfigurationDescriptions: S.optional(__S(914, __c28, 18)),
-          ZeppelinApplicationConfigurationDescription: S.optional(__S(920, __c28, 24)),
-          ApplicationEncryptionConfigurationDescription: S.optional(__S(832, __c26, 0)),
+          SqlApplicationConfigurationDescription: S.optional(__S(937, __c29, 9)),
+          ApplicationCodeConfigurationDescription: S.optional(__S(939, __c29, 11)),
+          RunConfigurationDescription: S.optional(__S(940, __c29, 12)),
+          FlinkApplicationConfigurationDescription: S.optional(__S(944, __c29, 16)),
+          EnvironmentPropertyDescriptions: S.optional(__S(945, __c29, 17)),
+          ApplicationSnapshotConfigurationDescription: S.optional(__S(932, __c29, 4)),
+          ApplicationSystemRollbackConfigurationDescription: S.optional(__S(933, __c29, 5)),
+          VpcConfigurationDescriptions: S.optional(__S(946, __c29, 18)),
+          ZeppelinApplicationConfigurationDescription: S.optional(__S(952, __c29, 24)),
+          ApplicationEncryptionConfigurationDescription: S.optional(__S(864, __c27, 0)),
         }),
       ).annotate({ identifier: "ApplicationConfigurationDescription" });
     case 26:
@@ -3049,9 +3616,9 @@ function __c28(j: number): any {
           ApplicationVersionId: S.Number,
           CreateTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdateTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          ApplicationConfigurationDescription: S.optional(__S(921, __c28, 25)),
+          ApplicationConfigurationDescription: S.optional(__S(953, __c29, 25)),
           CloudWatchLoggingOptionDescriptions: S.optional(__S(97, __c3, 1)),
-          ApplicationMaintenanceConfigurationDescription: S.optional(__S(928, __c29, 0)),
+          ApplicationMaintenanceConfigurationDescription: S.optional(__S(960, __c30, 0)),
           ApplicationVersionUpdatedFrom: S.optional(S.Number),
           ApplicationVersionRolledBackFrom: S.optional(S.Number),
           ApplicationVersionCreateTimestamp: S.optional(
@@ -3064,7 +3631,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "ApplicationDetail" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3075,28 +3642,18 @@ function __c29(j: number): any {
       ).annotate({ identifier: "ApplicationMaintenanceConfigurationDescription" });
   }
 }
-function __c30(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ Key: S.String, Value: S.optional(S.String) })).annotate({
-        identifier: "Tag",
-      });
-    case 1:
-      return S.Array(__S(960, __c30, 0));
-  }
-}
 function __c31(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ PropertyGroups: __S(898, __c28, 2) })).annotate({
+      return S.suspend(() => S.Struct({ PropertyGroups: __S(930, __c29, 2) })).annotate({
         identifier: "EnvironmentProperties",
       });
     case 1:
       return S.suspend(() =>
         S.Struct({
           ArtifactType: S.String,
-          S3ContentLocation: S.optional(__S(899, __c28, 3)),
-          MavenReference: S.optional(__S(904, __c28, 8)),
+          S3ContentLocation: S.optional(__S(931, __c29, 3)),
+          MavenReference: S.optional(__S(936, __c29, 8)),
         }),
       ).annotate({ identifier: "CustomArtifactConfiguration" });
     case 2:
@@ -3143,12 +3700,38 @@ function __c35(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ApplicationName: S.String,
+          SnapshotName: S.String,
+          SnapshotDescription: S.optional(S.String),
+          Tags: S.optional(__S(801, __c25, 1)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateSnapshotRequest" });
+  }
+}
+function __c36(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotArn: S.String,
+          SnapshotStatus: S.String,
+          SnapshotOperationId: S.String,
+          SnapshotOperationStatus: S.String,
+        }).pipe(ns),
+      ).annotate({ identifier: "CreateSnapshotResponse" });
+  }
+}
+function __c37(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ApplicationName: S.String,
           CreateTimestamp: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DeleteApplicationRequest" });
   }
 }
-function __c36(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3161,7 +3744,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "DeleteApplicationCloudWatchLoggingOptionRequest" });
   }
 }
-function __c37(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3173,7 +3756,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "DeleteApplicationInputProcessingConfigurationRequest" });
   }
 }
-function __c38(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3184,7 +3767,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "DeleteApplicationInputProcessingConfigurationResponse" });
   }
 }
-function __c39(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3196,7 +3779,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "DeleteApplicationOutputRequest" });
   }
 }
-function __c40(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3208,7 +3791,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "DeleteApplicationReferenceDataSourceRequest" });
   }
 }
-function __c41(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3220,7 +3803,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "DeleteApplicationSnapshotRequest" });
   }
 }
-function __c42(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3241,7 +3824,18 @@ function __c42(j: number): any {
       ).annotate({ identifier: "DeleteApplicationVpcConfigurationResponse" });
   }
 }
-function __c43(j: number): any {
+function __c45(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotName: S.String,
+          SnapshotCreationTimestamp: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "DeleteSnapshotRequest" });
+  }
+}
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3252,7 +3846,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "DescribeApplicationRequest" });
   }
 }
-function __c44(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3275,7 +3869,7 @@ function __c44(j: number): any {
       return S.suspend(() =>
         S.Struct({
           RollbackOperationId: S.optional(S.String),
-          ErrorInfo: S.optional(__S(1410, __c44, 2)),
+          ErrorInfo: S.optional(__S(1506, __c47, 2)),
         }),
       ).annotate({ identifier: "OperationFailureDetails" });
     case 4:
@@ -3285,17 +3879,17 @@ function __c44(j: number): any {
           StartTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           EndTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           OperationStatus: S.String,
-          ApplicationVersionChangeDetails: S.optional(__S(1409, __c44, 1)),
-          OperationFailureDetails: S.optional(__S(1411, __c44, 3)),
+          ApplicationVersionChangeDetails: S.optional(__S(1505, __c47, 1)),
+          OperationFailureDetails: S.optional(__S(1507, __c47, 3)),
         }),
       ).annotate({ identifier: "ApplicationOperationInfoDetails" });
     case 5:
       return S.suspend(() =>
-        S.Struct({ ApplicationOperationInfoDetails: S.optional(__S(1412, __c44, 4)) }).pipe(ns),
+        S.Struct({ ApplicationOperationInfoDetails: S.optional(__S(1508, __c47, 4)) }).pipe(ns),
       ).annotate({ identifier: "DescribeApplicationOperationResponse" });
   }
 }
-function __c45(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3304,12 +3898,12 @@ function __c45(j: number): any {
         ),
       ).annotate({ identifier: "DescribeApplicationSnapshotRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ SnapshotDetails: __S(1472, __c46, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ SnapshotDetails: __S(1568, __c49, 0) }).pipe(ns)).annotate({
         identifier: "DescribeApplicationSnapshotResponse",
       });
   }
 }
-function __c46(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3319,12 +3913,12 @@ function __c46(j: number): any {
           ApplicationVersionId: S.Number,
           SnapshotCreationTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           RuntimeEnvironment: S.optional(S.String),
-          ApplicationEncryptionConfigurationDescription: S.optional(__S(832, __c26, 0)),
+          ApplicationEncryptionConfigurationDescription: S.optional(__S(864, __c27, 0)),
         }),
       ).annotate({ identifier: "SnapshotDetails" });
   }
 }
-function __c47(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3334,11 +3928,123 @@ function __c47(j: number): any {
       ).annotate({ identifier: "DescribeApplicationVersionRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ApplicationVersionDetail: S.optional(__S(922, __c28, 26)) }).pipe(ns),
+        S.Struct({ ApplicationVersionDetail: S.optional(__S(954, __c29, 26)) }).pipe(ns),
       ).annotate({ identifier: "DescribeApplicationVersionResponse" });
   }
 }
-function __c48(j: number): any {
+function __c51(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ SnapshotName: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "DescribeSnapshotRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ApplicationName: S.String,
+          ApplicationCreationTimestamp: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          ApplicationVersionId: S.Number,
+        }),
+      ).annotate({ identifier: "SourceApplicationDescription" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          S3PrefixLocation: S.optional(__S(1664, __c52, 0)),
+          SourceApplicationDescription: S.optional(__S(1633, __c51, 1)),
+        }),
+      ).annotate({ identifier: "SnapshotSourceDescription" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotName: S.String,
+          SnapshotArn: S.String,
+          SnapshotDescription: S.optional(S.String),
+          SnapshotStatus: S.String,
+          SnapshotCreationTimestamp: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          RuntimeEnvironment: S.optional(S.String),
+          SnapshotSizeInBytes: S.optional(S.Number),
+          SnapshotEncryptionConfigurationDescription: S.optional(__S(864, __c27, 0)),
+          SnapshotInitiator: S.String,
+          SnapshotInitiatorOperation: S.String,
+          SnapshotSourceDescription: __S(1634, __c51, 2),
+          SnapshotFormat: S.String,
+        }),
+      ).annotate({ identifier: "SnapshotInfoDetails" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({ SnapshotInfoDetails: __S(1635, __c51, 3) }).pipe(ns),
+      ).annotate({ identifier: "DescribeSnapshotResponse" });
+  }
+}
+function __c52(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ BucketARN: S.String, KeyPrefix: S.String })).annotate({
+        identifier: "S3PrefixLocation",
+      });
+  }
+}
+function __c53(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ SnapshotName: S.String, SnapshotOperationId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "DescribeSnapshotOperationRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          BucketARN: S.String,
+          KeyPrefix: S.String,
+          ExportedPrefix: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SnapshotOperationS3PrefixLocation" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ LocationType: S.String, S3PrefixLocation: __S(1697, __c53, 1) }),
+      ).annotate({ identifier: "SnapshotOperationLocationDescription" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          ApplicationOperationId: S.optional(S.String),
+          ApplicationName: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ApplicationOperationDescription" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({ ErrorCode: S.optional(S.String), ErrorString: S.optional(S.String) }),
+      ).annotate({ identifier: "SnapshotErrorInfo" });
+    case 5:
+      return S.suspend(() => S.Struct({ ErrorInfo: S.optional(__S(1700, __c53, 4)) })).annotate({
+        identifier: "SnapshotOperationFailureDetails",
+      });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotOperationId: S.String,
+          SnapshotOperation: S.String,
+          SnapshotOperationStatus: S.String,
+          SnapshotArn: S.String,
+          SourceEncryptionConfigurationDescription: S.optional(__S(864, __c27, 0)),
+          DestinationEncryptionConfigurationDescription: S.optional(__S(864, __c27, 0)),
+          SnapshotSourceLocationDescription: S.optional(__S(1698, __c53, 2)),
+          SnapshotDestinationLocationDescription: S.optional(__S(1698, __c53, 2)),
+          ApplicationOperationDescription: S.optional(__S(1699, __c53, 3)),
+          StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          EndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          SnapshotOperationFailureDetails: S.optional(__S(1701, __c53, 5)),
+        }),
+      ).annotate({ identifier: "SnapshotOperationInfoDetails" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({ SnapshotOperationInfoDetails: __S(1702, __c53, 6) }).pipe(ns),
+      ).annotate({ identifier: "DescribeSnapshotOperationResponse" });
+  }
+}
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ BucketARN: S.String, FileKey: S.String })).annotate({
@@ -3350,7 +4056,7 @@ function __c48(j: number): any {
           ResourceARN: S.optional(S.String),
           ServiceExecutionRole: S.String,
           InputStartingPositionConfiguration: S.optional(__S(384, __c12, 0)),
-          S3Configuration: S.optional(__S(1536, __c48, 0)),
+          S3Configuration: S.optional(__S(1728, __c54, 0)),
           InputProcessingConfiguration: S.optional(__S(288, __c9, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DiscoverInputSchemaRequest" });
@@ -3360,14 +4066,62 @@ function __c48(j: number): any {
       return S.suspend(() =>
         S.Struct({
           InputSchema: S.optional(__S(326, __c10, 6)),
-          ParsedInputRecords: S.optional(__S(1538, __c48, 2)),
+          ParsedInputRecords: S.optional(__S(1730, __c54, 2)),
           ProcessedInputRecords: S.optional(__S(0, __c0, 0)),
           RawInputRecords: S.optional(__S(0, __c0, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "DiscoverInputSchemaResponse" });
   }
 }
-function __c49(j: number): any {
+function __c55(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DestinationType: S.String,
+          ExportRoleArn: S.String,
+          DestinationEncryptionConfiguration: S.optional(__S(864, __c27, 0)),
+          DestinationS3PrefixLocation: __S(1664, __c52, 0),
+        }),
+      ).annotate({ identifier: "ExportDestinationConfiguration" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotName: S.String,
+          ExportDestinationConfiguration: __S(1760, __c55, 0),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ExportSnapshotRequest" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ SnapshotOperationId: S.String, SnapshotOperationStatus: S.String }).pipe(ns),
+      ).annotate({ identifier: "ExportSnapshotResponse" });
+  }
+}
+function __c56(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SourceType: S.String,
+          ImportRoleArn: S.String,
+          SourceEncryptionConfiguration: S.optional(__S(864, __c27, 0)),
+          SourceS3PrefixLocation: __S(1664, __c52, 0),
+        }),
+      ).annotate({ identifier: "ImportSourceConfiguration" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotName: S.String,
+          ImportSourceConfiguration: __S(1792, __c56, 0),
+          DestinationEncryptionConfiguration: S.optional(__S(864, __c27, 0)),
+          SnapshotDescription: S.optional(S.String),
+          SnapshotFormat: S.optional(S.String),
+          Tags: S.optional(__S(801, __c25, 1)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ImportSnapshotRequest" });
+  }
+}
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3390,17 +4144,17 @@ function __c49(j: number): any {
         }),
       ).annotate({ identifier: "ApplicationOperationInfo" });
     case 2:
-      return S.Array(__S(1569, __c49, 1));
+      return S.Array(__S(1825, __c57, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ApplicationOperationInfoList: S.optional(__S(1570, __c49, 2)),
+          ApplicationOperationInfoList: S.optional(__S(1826, __c57, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListApplicationOperationsResponse" });
   }
 }
-function __c50(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3420,17 +4174,17 @@ function __c50(j: number): any {
         }),
       ).annotate({ identifier: "ApplicationSummary" });
     case 2:
-      return S.Array(__S(1601, __c50, 1));
+      return S.Array(__S(1857, __c58, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ApplicationSummaries: __S(1602, __c50, 2),
+          ApplicationSummaries: __S(1858, __c58, 2),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListApplicationsResponse" });
   }
 }
-function __c51(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3441,17 +4195,17 @@ function __c51(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListApplicationSnapshotsRequest" });
     case 1:
-      return S.Array(__S(1472, __c46, 0));
+      return S.Array(__S(1568, __c49, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          SnapshotSummaries: S.optional(__S(1633, __c51, 1)),
+          SnapshotSummaries: S.optional(__S(1889, __c59, 1)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListApplicationSnapshotsResponse" });
   }
 }
-function __c52(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3466,17 +4220,86 @@ function __c52(j: number): any {
         S.Struct({ ApplicationVersionId: S.Number, ApplicationStatus: S.String }),
       ).annotate({ identifier: "ApplicationVersionSummary" });
     case 2:
-      return S.Array(__S(1665, __c52, 1));
+      return S.Array(__S(1921, __c60, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ApplicationVersionSummaries: S.optional(__S(1666, __c52, 2)),
+          ApplicationVersionSummaries: S.optional(__S(1922, __c60, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListApplicationVersionsResponse" });
   }
 }
-function __c53(j: number): any {
+function __c61(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotName: S.String,
+          SnapshotOperation: S.optional(S.String),
+          SnapshotOperationStatus: S.optional(S.String),
+          Limit: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListSnapshotOperationsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotOperationId: S.String,
+          SnapshotOperation: S.String,
+          SnapshotOperationStatus: S.String,
+          StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          EndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "SnapshotOperationInfo" });
+    case 2:
+      return S.Array(__S(1953, __c61, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotOperationInfoList: __S(1954, __c61, 2),
+          NextToken: S.optional(S.String),
+        }).pipe(ns),
+      ).annotate({ identifier: "ListSnapshotOperationsResponse" });
+  }
+}
+function __c62(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SourceApplicationName: S.optional(S.String),
+          SnapshotInitiator: S.optional(S.String),
+          SnapshotInitiatorOperation: S.optional(S.String),
+          SnapshotStatus: S.optional(S.String),
+          Limit: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListSnapshotsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          SnapshotName: S.String,
+          SnapshotArn: S.String,
+          SnapshotStatus: S.String,
+          SnapshotCreationTimestamp: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          SnapshotInitiator: S.String,
+          SnapshotInitiatorOperation: S.String,
+          SourceApplicationName: S.optional(S.String),
+          SnapshotFormat: S.String,
+        }),
+      ).annotate({ identifier: "SnapshotInfo" });
+    case 2:
+      return S.Array(__S(1985, __c62, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ SnapshotInfoList: __S(1986, __c62, 2), NextToken: S.optional(S.String) }).pipe(
+          ns,
+        ),
+      ).annotate({ identifier: "ListSnapshotsResponse" });
+  }
+}
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3485,12 +4308,12 @@ function __c53(j: number): any {
         ),
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ Tags: S.optional(__S(961, __c30, 1)) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ Tags: S.optional(__S(801, __c25, 1)) }).pipe(ns)).annotate({
         identifier: "ListTagsForResourceResponse",
       });
   }
 }
-function __c54(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3500,43 +4323,43 @@ function __c54(j: number): any {
       ).annotate({ identifier: "RollbackApplicationRequest" });
   }
 }
-function __c55(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ApplicationDetail: __S(922, __c28, 26),
+          ApplicationDetail: __S(954, __c29, 26),
           OperationId: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "RollbackApplicationResponse" });
   }
 }
-function __c56(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ InputId: S.String, InputStartingPositionConfiguration: __S(384, __c12, 0) }),
       ).annotate({ identifier: "SqlRunConfiguration" });
     case 1:
-      return S.Array(__S(1792, __c56, 0));
+      return S.Array(__S(2112, __c66, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          FlinkRunConfiguration: S.optional(__S(865, __c27, 1)),
-          SqlRunConfigurations: S.optional(__S(1793, __c56, 1)),
-          ApplicationRestoreConfiguration: S.optional(__S(864, __c27, 0)),
+          FlinkRunConfiguration: S.optional(__S(897, __c28, 1)),
+          SqlRunConfigurations: S.optional(__S(2113, __c66, 1)),
+          ApplicationRestoreConfiguration: S.optional(__S(896, __c28, 0)),
         }),
       ).annotate({ identifier: "RunConfiguration" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           ApplicationName: S.String,
-          RunConfiguration: S.optional(__S(1794, __c56, 2)),
+          RunConfiguration: S.optional(__S(2114, __c66, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "StartApplicationRequest" });
   }
 }
-function __c57(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ OperationId: S.optional(S.String) }).pipe(ns)).annotate({
@@ -3544,7 +4367,7 @@ function __c57(j: number): any {
       });
   }
 }
-function __c58(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3554,17 +4377,17 @@ function __c58(j: number): any {
       ).annotate({ identifier: "StopApplicationRequest" });
   }
 }
-function __c59(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceARN: S.String, Tags: __S(961, __c30, 1) }).pipe(
+        S.Struct({ ResourceARN: S.String, Tags: __S(801, __c25, 1) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c60(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3574,7 +4397,7 @@ function __c60(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c61(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ ResourceARNUpdate: S.String })).annotate({
@@ -3582,7 +4405,7 @@ function __c61(j: number): any {
       });
     case 1:
       return S.suspend(() =>
-        S.Struct({ InputLambdaProcessorUpdate: __S(1952, __c61, 0) }),
+        S.Struct({ InputLambdaProcessorUpdate: __S(2272, __c71, 0) }),
       ).annotate({ identifier: "InputProcessingConfigurationUpdate" });
     case 2:
       return S.suspend(() =>
@@ -3601,28 +4424,28 @@ function __c61(j: number): any {
         S.Struct({
           InputId: S.String,
           NamePrefixUpdate: S.optional(S.String),
-          InputProcessingConfigurationUpdate: S.optional(__S(1953, __c61, 1)),
-          KinesisStreamsInputUpdate: S.optional(__S(1952, __c61, 0)),
-          KinesisFirehoseInputUpdate: S.optional(__S(1952, __c61, 0)),
-          InputSchemaUpdate: S.optional(__S(1954, __c61, 2)),
-          InputParallelismUpdate: S.optional(__S(1955, __c61, 3)),
+          InputProcessingConfigurationUpdate: S.optional(__S(2273, __c71, 1)),
+          KinesisStreamsInputUpdate: S.optional(__S(2272, __c71, 0)),
+          KinesisFirehoseInputUpdate: S.optional(__S(2272, __c71, 0)),
+          InputSchemaUpdate: S.optional(__S(2274, __c71, 2)),
+          InputParallelismUpdate: S.optional(__S(2275, __c71, 3)),
         }),
       ).annotate({ identifier: "InputUpdate" });
     case 5:
-      return S.Array(__S(1956, __c61, 4));
+      return S.Array(__S(2276, __c71, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
           OutputId: S.String,
           NameUpdate: S.optional(S.String),
-          KinesisStreamsOutputUpdate: S.optional(__S(1952, __c61, 0)),
-          KinesisFirehoseOutputUpdate: S.optional(__S(1952, __c61, 0)),
-          LambdaOutputUpdate: S.optional(__S(1952, __c61, 0)),
+          KinesisStreamsOutputUpdate: S.optional(__S(2272, __c71, 0)),
+          KinesisFirehoseOutputUpdate: S.optional(__S(2272, __c71, 0)),
+          LambdaOutputUpdate: S.optional(__S(2272, __c71, 0)),
           DestinationSchemaUpdate: S.optional(__S(544, __c17, 0)),
         }),
       ).annotate({ identifier: "OutputUpdate" });
     case 7:
-      return S.Array(__S(1958, __c61, 6));
+      return S.Array(__S(2278, __c71, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({ BucketARNUpdate: S.optional(S.String), FileKeyUpdate: S.optional(S.String) }),
@@ -3632,18 +4455,18 @@ function __c61(j: number): any {
         S.Struct({
           ReferenceId: S.String,
           TableNameUpdate: S.optional(S.String),
-          S3ReferenceDataSourceUpdate: S.optional(__S(1960, __c61, 8)),
+          S3ReferenceDataSourceUpdate: S.optional(__S(2280, __c71, 8)),
           ReferenceSchemaUpdate: S.optional(__S(326, __c10, 6)),
         }),
       ).annotate({ identifier: "ReferenceDataSourceUpdate" });
     case 10:
-      return S.Array(__S(1961, __c61, 9));
+      return S.Array(__S(2281, __c71, 9));
     case 11:
       return S.suspend(() =>
         S.Struct({
-          InputUpdates: S.optional(__S(1957, __c61, 5)),
-          OutputUpdates: S.optional(__S(1959, __c61, 7)),
-          ReferenceDataSourceUpdates: S.optional(__S(1962, __c61, 10)),
+          InputUpdates: S.optional(__S(2277, __c71, 5)),
+          OutputUpdates: S.optional(__S(2279, __c71, 7)),
+          ReferenceDataSourceUpdates: S.optional(__S(2282, __c71, 10)),
         }),
       ).annotate({ identifier: "SqlApplicationConfigurationUpdate" });
     case 12:
@@ -3659,14 +4482,14 @@ function __c61(j: number): any {
         S.Struct({
           TextContentUpdate: S.optional(S.String),
           ZipFileContentUpdate: S.optional(T.Blob),
-          S3ContentLocationUpdate: S.optional(__S(1964, __c61, 12)),
+          S3ContentLocationUpdate: S.optional(__S(2284, __c71, 12)),
         }),
       ).annotate({ identifier: "CodeContentUpdate" });
     case 14:
       return S.suspend(() =>
         S.Struct({
           CodeContentTypeUpdate: S.optional(S.String),
-          CodeContentUpdate: S.optional(__S(1965, __c61, 13)),
+          CodeContentUpdate: S.optional(__S(2285, __c71, 13)),
         }),
       ).annotate({ identifier: "ApplicationCodeConfigurationUpdate" });
     case 15:
@@ -3698,15 +4521,15 @@ function __c61(j: number): any {
     case 18:
       return S.suspend(() =>
         S.Struct({
-          CheckpointConfigurationUpdate: S.optional(__S(1967, __c61, 15)),
-          MonitoringConfigurationUpdate: S.optional(__S(1968, __c61, 16)),
-          ParallelismConfigurationUpdate: S.optional(__S(1969, __c61, 17)),
+          CheckpointConfigurationUpdate: S.optional(__S(2287, __c71, 15)),
+          MonitoringConfigurationUpdate: S.optional(__S(2288, __c71, 16)),
+          ParallelismConfigurationUpdate: S.optional(__S(2289, __c71, 17)),
         }),
       ).annotate({ identifier: "FlinkApplicationConfigurationUpdate" });
     case 19:
-      return S.suspend(() => S.Struct({ SnapshotsEnabledUpdate: S.Boolean })).annotate({
-        identifier: "ApplicationSnapshotConfigurationUpdate",
-      });
+      return S.suspend(() =>
+        S.Struct({ SnapshotsEnabledUpdate: S.Boolean, SnapshotModeUpdate: S.optional(S.String) }),
+      ).annotate({ identifier: "ApplicationSnapshotConfigurationUpdate" });
     case 20:
       return S.suspend(() => S.Struct({ RollbackEnabledUpdate: S.Boolean })).annotate({
         identifier: "ApplicationSystemRollbackConfigurationUpdate",
@@ -3720,7 +4543,7 @@ function __c61(j: number): any {
         }),
       ).annotate({ identifier: "VpcConfigurationUpdate" });
     case 22:
-      return S.Array(__S(1973, __c61, 21));
+      return S.Array(__S(2293, __c71, 21));
     case 23:
       return S.suspend(() => S.Struct({ LogLevelUpdate: S.String })).annotate({
         identifier: "ZeppelinMonitoringConfigurationUpdate",
@@ -3731,7 +4554,7 @@ function __c61(j: number): any {
       });
     case 25:
       return S.suspend(() =>
-        S.Struct({ GlueDataCatalogConfigurationUpdate: __S(1976, __c61, 24) }),
+        S.Struct({ GlueDataCatalogConfigurationUpdate: __S(2296, __c71, 24) }),
       ).annotate({ identifier: "CatalogConfigurationUpdate" });
     case 26:
       return S.suspend(() =>
@@ -3739,14 +4562,14 @@ function __c61(j: number): any {
       ).annotate({ identifier: "S3ContentBaseLocationUpdate" });
     case 27:
       return S.suspend(() =>
-        S.Struct({ S3ContentLocationUpdate: S.optional(__S(1978, __c61, 26)) }),
+        S.Struct({ S3ContentLocationUpdate: S.optional(__S(2298, __c71, 26)) }),
       ).annotate({ identifier: "DeployAsApplicationConfigurationUpdate" });
     case 28:
       return S.suspend(() =>
         S.Struct({
-          MonitoringConfigurationUpdate: S.optional(__S(1975, __c61, 23)),
-          CatalogConfigurationUpdate: S.optional(__S(1977, __c61, 25)),
-          DeployAsApplicationConfigurationUpdate: S.optional(__S(1979, __c61, 27)),
+          MonitoringConfigurationUpdate: S.optional(__S(2295, __c71, 23)),
+          CatalogConfigurationUpdate: S.optional(__S(2297, __c71, 25)),
+          DeployAsApplicationConfigurationUpdate: S.optional(__S(2299, __c71, 27)),
           CustomArtifactsConfigurationUpdate: S.optional(__S(994, __c31, 2)),
         }),
       ).annotate({ identifier: "ZeppelinApplicationConfigurationUpdate" });
@@ -3757,50 +4580,50 @@ function __c61(j: number): any {
     case 30:
       return S.suspend(() =>
         S.Struct({
-          SqlApplicationConfigurationUpdate: S.optional(__S(1963, __c61, 11)),
-          ApplicationCodeConfigurationUpdate: S.optional(__S(1966, __c61, 14)),
-          FlinkApplicationConfigurationUpdate: S.optional(__S(1970, __c61, 18)),
+          SqlApplicationConfigurationUpdate: S.optional(__S(2283, __c71, 11)),
+          ApplicationCodeConfigurationUpdate: S.optional(__S(2286, __c71, 14)),
+          FlinkApplicationConfigurationUpdate: S.optional(__S(2290, __c71, 18)),
           EnvironmentPropertyUpdates: S.optional(__S(992, __c31, 0)),
-          ApplicationSnapshotConfigurationUpdate: S.optional(__S(1971, __c61, 19)),
-          ApplicationSystemRollbackConfigurationUpdate: S.optional(__S(1972, __c61, 20)),
-          VpcConfigurationUpdates: S.optional(__S(1974, __c61, 22)),
-          ZeppelinApplicationConfigurationUpdate: S.optional(__S(1980, __c61, 28)),
-          ApplicationEncryptionConfigurationUpdate: S.optional(__S(1981, __c61, 29)),
+          ApplicationSnapshotConfigurationUpdate: S.optional(__S(2291, __c71, 19)),
+          ApplicationSystemRollbackConfigurationUpdate: S.optional(__S(2292, __c71, 20)),
+          VpcConfigurationUpdates: S.optional(__S(2294, __c71, 22)),
+          ZeppelinApplicationConfigurationUpdate: S.optional(__S(2300, __c71, 28)),
+          ApplicationEncryptionConfigurationUpdate: S.optional(__S(2301, __c71, 29)),
         }),
       ).annotate({ identifier: "ApplicationConfigurationUpdate" });
     case 31:
       return S.suspend(() =>
         S.Struct({
-          FlinkRunConfiguration: S.optional(__S(865, __c27, 1)),
-          ApplicationRestoreConfiguration: S.optional(__S(864, __c27, 0)),
+          FlinkRunConfiguration: S.optional(__S(897, __c28, 1)),
+          ApplicationRestoreConfiguration: S.optional(__S(896, __c28, 0)),
         }),
       ).annotate({ identifier: "RunConfigurationUpdate" });
   }
 }
-function __c62(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ CloudWatchLoggingOptionId: S.String, LogStreamARNUpdate: S.optional(S.String) }),
       ).annotate({ identifier: "CloudWatchLoggingOptionUpdate" });
     case 1:
-      return S.Array(__S(1984, __c62, 0));
+      return S.Array(__S(2304, __c72, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           ApplicationName: S.String,
           CurrentApplicationVersionId: S.optional(S.Number),
-          ApplicationConfigurationUpdate: S.optional(__S(1982, __c61, 30)),
+          ApplicationConfigurationUpdate: S.optional(__S(2302, __c71, 30)),
           ServiceExecutionRoleUpdate: S.optional(S.String),
-          RunConfigurationUpdate: S.optional(__S(1983, __c61, 31)),
-          CloudWatchLoggingOptionUpdates: S.optional(__S(1985, __c62, 1)),
+          RunConfigurationUpdate: S.optional(__S(2303, __c71, 31)),
+          CloudWatchLoggingOptionUpdates: S.optional(__S(2305, __c72, 1)),
           ConditionalToken: S.optional(S.String),
           RuntimeEnvironmentUpdate: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateApplicationRequest" });
   }
 }
-function __c63(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3810,14 +4633,14 @@ function __c63(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ApplicationName: S.String,
-          ApplicationMaintenanceConfigurationUpdate: __S(2016, __c63, 0),
+          ApplicationMaintenanceConfigurationUpdate: __S(2336, __c73, 0),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateApplicationMaintenanceConfigurationRequest" });
     case 2:
       return S.suspend(() =>
         S.Struct({
           ApplicationARN: S.optional(S.String),
-          ApplicationMaintenanceConfigurationDescription: S.optional(__S(928, __c29, 0)),
+          ApplicationMaintenanceConfigurationDescription: S.optional(__S(960, __c30, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "UpdateApplicationMaintenanceConfigurationResponse" });
   }

@@ -24,6 +24,7 @@ export {
 } from "@distilled.cloud/core/errors";
 import * as Category from "@distilled.cloud/core/category";
 import type { DefaultErrors as CoreDefaultErrors } from "@distilled.cloud/core/errors";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /**
@@ -31,11 +32,10 @@ import * as Schema from "@distilled.cloud/core/schema-lite-typed";
  * mapped error class. Carries the raw body for later cataloging.
  */
 export class UnknownWorkosError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownWorkosError>()("UnknownWorkosError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownWorkosError>()(
+    "UnknownWorkosError",
+    UnknownErrorFields,
+  ) {}
 
 /** Schema parse error wrapper. */
 export class WorkosParseError
@@ -55,3 +55,11 @@ export type ClientErrors = UnknownWorkosError | WorkosParseError;
  * plus the client-level fallback/decode errors.
  */
 export type DefaultErrors = CoreDefaultErrors | ClientErrors;
+
+/**
+ * The errors declared on the WorkOS service: any operation can return them,
+ * and every generated operation lists them as its `serviceErrors`. Today that
+ * is each of core's status classes (401, 403, 404, 429, the 5xx ...).
+ */
+export const WorkosServiceErrors = API_ERRORS;
+export type WorkosServiceError = InstanceType<(typeof WorkosServiceErrors)[number]>;

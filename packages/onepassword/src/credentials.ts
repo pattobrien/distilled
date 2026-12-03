@@ -1,5 +1,6 @@
 import * as EffectConfig from "@distilled.cloud/core/config";
 import { ConfigError } from "@distilled.cloud/core/errors";
+import { refreshing } from "@distilled.cloud/core/token-cache";
 /**
  * 1Password credentials -- hand-written. One credentials service per API,
  * because each authenticates differently:
@@ -11,13 +12,19 @@ import { ConfigError } from "@distilled.cloud/core/errors";
  *   Partnership  `PartnershipCredentials` partner bearer token
  *
  * Each service holds an *effect* that resolves the current credentials; the
- * protocol layer resolves it per request on the calling fiber.
+ * protocol resolves it per request on the calling fiber.
  */
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
-import * as Base64 from "effect/encoding/Base64";
+import * as Equal from "effect/Equal";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
+import * as Schema from "effect/Schema";
+import { TokenRequestFailed } from "./errors.ts";
 
 // ---------------------------------------------------------------------------
 // Connect -- access token for a self-hosted Connect server
@@ -33,10 +40,9 @@ export interface ConnectConfig {
 }
 
 export class ConnectCredentials
-  extends /*@__PURE__*/ Context.Service<
-    ConnectCredentials,
-    Effect.Effect<ConnectConfig, ConfigError>
-  >()("OnepasswordConnectCredentials") {}
+  extends /*@__PURE__*/ Context.Service<ConnectCredentials, Effect.Effect<ConnectConfig>>()(
+    "OnepasswordConnectCredentials",
+  ) {}
 
 /** `OP_CONNECT_HOST` is the server root without `/v1`; append it when missing. */
 const connectHostToBaseUrl = (host: string): string => {
@@ -61,23 +67,29 @@ export const connectCredentials = (config: {
  * Reads OP_CONNECT_TOKEN (required) and OP_CONNECT_API_BASE_URL or
  * OP_CONNECT_HOST (optional). `OP_CONNECT_HOST` is the official Connect
  * variable (no `/v1` suffix); `/v1` is appended when missing.
+ *
+ * Its configuration is read and checked once, when the layer is built: a
+ * problem there fails the layer with `ConfigError`.
  */
-export const ConnectCredentialsFromEnv: Layer.Layer<ConnectCredentials> =
-  /*@__PURE__*/ Layer.succeed(
+export const ConnectCredentialsFromEnv: Layer.Layer<ConnectCredentials, ConfigError> =
+  /*@__PURE__*/ Layer.effect(
     ConnectCredentials,
-    /*@__PURE__*/ EffectConfig.all({
-      token: /*@__PURE__*/ EffectConfig.Redacted("OP_CONNECT_TOKEN"),
-      // OP_CONNECT_API_BASE_URL is used as-is; OP_CONNECT_HOST gains `/v1`.
-      apiBaseUrl: /*@__PURE__*/ EffectConfig.String("OP_CONNECT_API_BASE_URL").pipe(
-        /*@__PURE__*/ EffectConfig.orElse(() =>
-          EffectConfig.String("OP_CONNECT_HOST").pipe(EffectConfig.map(connectHostToBaseUrl)),
+    /*@__PURE__*/ Effect.map(
+      /*@__PURE__*/ EffectConfig.all({
+        token: /*@__PURE__*/ EffectConfig.Redacted("OP_CONNECT_TOKEN"),
+        // OP_CONNECT_API_BASE_URL is used as-is; OP_CONNECT_HOST gains `/v1`.
+        apiBaseUrl: /*@__PURE__*/ EffectConfig.String("OP_CONNECT_API_BASE_URL").pipe(
+          /*@__PURE__*/ EffectConfig.orElse(() =>
+            EffectConfig.String("OP_CONNECT_HOST").pipe(EffectConfig.map(connectHostToBaseUrl)),
+          ),
+          /*@__PURE__*/ EffectConfig.withDefault(DEFAULT_CONNECT_API_BASE_URL),
         ),
-        /*@__PURE__*/ EffectConfig.withDefault(DEFAULT_CONNECT_API_BASE_URL),
+      }).pipe(
+        /*@__PURE__*/ Effect.mapError(
+          () => new ConfigError({ message: "OP_CONNECT_TOKEN environment variable is required" }),
+        ),
       ),
-    }).pipe(
-      /*@__PURE__*/ Effect.mapError(
-        () => new ConfigError({ message: "OP_CONNECT_TOKEN environment variable is required" }),
-      ),
+      (config) => Effect.succeed(config),
     ),
   );
 
@@ -99,10 +111,9 @@ export interface EventsConfig {
 }
 
 export class EventsCredentials
-  extends /*@__PURE__*/ Context.Service<
-    EventsCredentials,
-    Effect.Effect<EventsConfig, ConfigError>
-  >()("OnepasswordEventsCredentials") {}
+  extends /*@__PURE__*/ Context.Service<EventsCredentials, Effect.Effect<EventsConfig>>()(
+    "OnepasswordEventsCredentials",
+  ) {}
 
 /** Layer from an Events Reporting bearer token + optional regional host. */
 export const eventsCredentials = (config: {
@@ -117,20 +128,30 @@ export const eventsCredentials = (config: {
     }),
   );
 
-/** Reads OP_EVENTS_API_TOKEN (required) and OP_EVENTS_API_BASE_URL (optional). */
-export const EventsCredentialsFromEnv: Layer.Layer<EventsCredentials> = /*@__PURE__*/ Layer.succeed(
-  EventsCredentials,
-  /*@__PURE__*/ EffectConfig.all({
-    token: /*@__PURE__*/ EffectConfig.Redacted("OP_EVENTS_API_TOKEN"),
-    apiBaseUrl: /*@__PURE__*/ EffectConfig.String("OP_EVENTS_API_BASE_URL").pipe(
-      /*@__PURE__*/ EffectConfig.withDefault(DEFAULT_EVENTS_API_BASE_URL),
+/**
+ * Reads OP_EVENTS_API_TOKEN (required) and OP_EVENTS_API_BASE_URL (optional).
+ *
+ * Its configuration is read and checked once, when the layer is built: a
+ * problem there fails the layer with `ConfigError`.
+ */
+export const EventsCredentialsFromEnv: Layer.Layer<EventsCredentials, ConfigError> =
+  /*@__PURE__*/ Layer.effect(
+    EventsCredentials,
+    /*@__PURE__*/ Effect.map(
+      /*@__PURE__*/ EffectConfig.all({
+        token: /*@__PURE__*/ EffectConfig.Redacted("OP_EVENTS_API_TOKEN"),
+        apiBaseUrl: /*@__PURE__*/ EffectConfig.String("OP_EVENTS_API_BASE_URL").pipe(
+          /*@__PURE__*/ EffectConfig.withDefault(DEFAULT_EVENTS_API_BASE_URL),
+        ),
+      }).pipe(
+        /*@__PURE__*/ Effect.mapError(
+          () =>
+            new ConfigError({ message: "OP_EVENTS_API_TOKEN environment variable is required" }),
+        ),
+      ),
+      (config) => Effect.succeed(config),
     ),
-  }).pipe(
-    /*@__PURE__*/ Effect.mapError(
-      () => new ConfigError({ message: "OP_EVENTS_API_TOKEN environment variable is required" }),
-    ),
-  ),
-);
+  );
 
 // ---------------------------------------------------------------------------
 // OAuth API -- the Users API's OAuth application client credentials
@@ -156,10 +177,9 @@ export interface OAuthConfig {
  * `revokeAccessToken`).
  */
 export class OAuthCredentials
-  extends /*@__PURE__*/ Context.Service<
-    OAuthCredentials,
-    Effect.Effect<OAuthConfig, ConfigError>
-  >()("OnepasswordOAuthCredentials") {}
+  extends /*@__PURE__*/ Context.Service<OAuthCredentials, Effect.Effect<OAuthConfig>>()(
+    "OnepasswordOAuthCredentials",
+  ) {}
 
 /** Layer from OAuth application client credentials + optional regional host. */
 export const oauthCredentials = (config: {
@@ -195,11 +215,15 @@ const usersEnvConfig = /*@__PURE__*/ EffectConfig.all({
 /**
  * Reads OP_USERS_API_CLIENT_ID + OP_USERS_API_CLIENT_SECRET (required) and
  * OP_USERS_API_BASE_URL (optional).
+ *
+ * Its configuration is read and checked once, when the layer is built: a
+ * problem there fails the layer with `ConfigError`.
  */
-export const OAuthCredentialsFromEnv: Layer.Layer<OAuthCredentials> = /*@__PURE__*/ Layer.succeed(
-  OAuthCredentials,
-  /*@__PURE__*/ usersEnvConfig,
-);
+export const OAuthCredentialsFromEnv: Layer.Layer<OAuthCredentials, ConfigError> =
+  /*@__PURE__*/ Layer.effect(
+    OAuthCredentials,
+    /*@__PURE__*/ Effect.map(/*@__PURE__*/ usersEnvConfig, (config) => Effect.succeed(config)),
+  );
 
 // ---------------------------------------------------------------------------
 // Users API -- OAuth 2.0 access token (client credentials grant)
@@ -215,109 +239,168 @@ export interface UsersConfig {
   readonly apiBaseUrl: string;
 }
 
+/**
+ * Resolves the Users API access token. A layer reads its configuration when
+ * it is built, so the effect fails only when the token request it makes at
+ * run time fails, with {@link TokenRequestFailed}.
+ */
 export class UsersCredentials
   extends /*@__PURE__*/ Context.Service<
     UsersCredentials,
-    Effect.Effect<UsersConfig, ConfigError>
+    Effect.Effect<UsersConfig, TokenRequestFailed>
   >()("OnepasswordUsersCredentials") {}
+
+const TokenResponse = /*@__PURE__*/ Schema.Struct({
+  access_token: Schema.String,
+  expires_in: /*@__PURE__*/ Schema.optional(Schema.Number),
+});
+
+/** The OAuth error body (RFC 6749 section 5.2). */
+const decodeOAuthError = /*@__PURE__*/ Schema.decodeUnknownOption(
+  /*@__PURE__*/ Schema.fromJsonString(
+    /*@__PURE__*/ Schema.Struct({
+      error: /*@__PURE__*/ Schema.optional(Schema.String),
+      error_description: /*@__PURE__*/ Schema.optional(Schema.String),
+    }),
+  ),
+);
+
+const tokenRequestFailed = (reason: string, status?: number) =>
+  new TokenRequestFailed({ message: `1Password OAuth token request failed${reason}`, status });
 
 /**
  * Exchange OAuth application client credentials for an access token at
  * `POST {apiBaseUrl}/v1/oauth/token` (client credentials grant, HTTP Basic
- * auth). Errors carry the status and OAuth error code, never the secret.
+ * auth), through the caller's `HttpClient`. It fails with
+ * {@link TokenRequestFailed}, which carries the status and OAuth error code,
+ * never the secret.
  */
 export const exchangeAccessToken = (
   config: OAuthConfig,
 ): Effect.Effect<
   { readonly accessToken: Redacted.Redacted<string>; readonly expiresInSeconds: number },
-  ConfigError
+  TokenRequestFailed,
+  HttpClient.HttpClient
 > =>
   Effect.gen(function* () {
-    const basic = Base64.encode(`${config.clientId}:${Redacted.value(config.clientSecret)}`);
-    const res = yield* Effect.tryPromise(() =>
-      fetch(`${config.apiBaseUrl.replace(/\/+$/, "")}/v1/oauth/token`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/x-www-form-urlencoded",
-          Authorization: `Basic ${basic}`,
-        },
-        body: "grant_type=client_credentials",
-      }),
-    ).pipe(
-      Effect.mapError(
-        (cause) =>
-          new ConfigError({
-            message: `1Password OAuth token request failed: ${String(cause)}`,
-          }),
+    const client = yield* HttpClient.HttpClient;
+    const response = yield* client
+      .execute(
+        HttpClientRequest.post(`${config.apiBaseUrl.replace(/\/+$/, "")}/v1/oauth/token`).pipe(
+          HttpClientRequest.acceptJson,
+          HttpClientRequest.basicAuth(config.clientId, config.clientSecret),
+          HttpClientRequest.bodyUrlParams({ grant_type: "client_credentials" }),
+        ),
+      )
+      .pipe(Effect.mapError((error) => tokenRequestFailed(`: ${error.message}`)));
+
+    if (response.status < 200 || response.status >= 300) {
+      const body = yield* response.text.pipe(
+        Effect.mapError((error) =>
+          tokenRequestFailed(
+            ` with ${response.status}, and its body could not be read: ${error.message}`,
+            response.status,
+          ),
+        ),
+      );
+      const oauth = Option.getOrUndefined(decodeOAuthError(body));
+      const code = oauth?.error !== undefined ? ` ${oauth.error}` : "";
+      const description =
+        oauth?.error_description !== undefined ? `: ${oauth.error_description}` : "";
+      return yield* tokenRequestFailed(
+        ` with ${response.status}${code}${description}`,
+        response.status,
+      );
+    }
+
+    const token = yield* HttpClientResponse.schemaBodyJson(TokenResponse)(response).pipe(
+      Effect.mapError((error) =>
+        tokenRequestFailed(`: unexpected token response: ${error.message}`, response.status),
       ),
     );
-
-    const data = (yield* Effect.tryPromise(() => res.json()).pipe(
-      Effect.orElseSucceed(() => undefined),
-    )) as
-      | {
-          access_token?: unknown;
-          expires_in?: unknown;
-          error?: unknown;
-          error_description?: unknown;
-        }
-      | undefined;
-
-    if (!res.ok) {
-      const code = typeof data?.error === "string" ? ` ${data.error}` : "";
-      const description =
-        typeof data?.error_description === "string" ? `: ${data.error_description}` : "";
-      return yield* new ConfigError({
-        message: `1Password OAuth token request failed with ${res.status}${code}${description}`,
-      });
-    }
-
-    if (typeof data?.access_token !== "string") {
-      return yield* new ConfigError({
-        message: "1Password OAuth token response is missing access_token",
-      });
-    }
-
     return {
-      accessToken: Redacted.make(data.access_token),
+      accessToken: Redacted.make(token.access_token),
       expiresInSeconds:
-        typeof data.expires_in === "number" && data.expires_in > 0
-          ? data.expires_in
+        token.expires_in !== undefined && token.expires_in > 0
+          ? token.expires_in
           : DEFAULT_TOKEN_TTL_SECONDS,
     };
   });
 
 /**
  * A per-layer token cache: exchanges on first use, reuses the token until
- * shortly before expiry, then exchanges again.
+ * shortly before expiry, then exchanges again. The cache belongs to the
+ * layer value, so it outlives each build of the layer; each build only
+ * supplies the `HttpClient` to exchange with.
  */
 const cachedAccessToken = (
-  load: Effect.Effect<OAuthConfig, ConfigError>,
+  config: OAuthConfig,
   exchange: (config: OAuthConfig) => ReturnType<typeof exchangeAccessToken>,
-): Effect.Effect<UsersConfig, ConfigError> => {
-  let cached: UsersConfig | undefined;
-  let refreshAt = 0;
-
-  return Effect.suspend(() => {
-    if (cached !== undefined && Date.now() < refreshAt) {
-      return Effect.succeed(cached);
-    }
-    return Effect.gen(function* () {
-      const config = yield* load;
+): ((client: HttpClient.HttpClient) => Effect.Effect<UsersConfig, TokenRequestFailed>) => {
+  // Concurrent calls on a cold or stale cache share one exchange.
+  const cached = refreshing(
+    Effect.gen(function* () {
       const token = yield* exchange(config);
-      cached = { accessToken: token.accessToken, apiBaseUrl: config.apiBaseUrl };
-      refreshAt =
-        Date.now() +
-        Math.max(token.expiresInSeconds * 1000 - TOKEN_REFRESH_WINDOW_MS, TOKEN_REFRESH_WINDOW_MS);
-      return cached;
-    });
-  });
+      return {
+        config: {
+          accessToken: token.accessToken,
+          apiBaseUrl: config.apiBaseUrl,
+        } satisfies UsersConfig,
+        refreshAt:
+          Date.now() +
+          Math.max(
+            token.expiresInSeconds * 1000 - TOKEN_REFRESH_WINDOW_MS,
+            TOKEN_REFRESH_WINDOW_MS,
+          ),
+      };
+    }),
+    (token) => token.refreshAt,
+    {
+      onTimeout: (timeoutMs) =>
+        new TokenRequestFailed({
+          message: `1Password token exchange timed out after ${timeoutMs / 1000} s`,
+        }),
+    },
+  ).pipe(Effect.map((token) => token.config));
+
+  return (client) => Effect.provideService(cached, HttpClient.HttpClient, client);
+};
+
+/**
+ * A layer that loads the client credentials when it is built, and whose
+ * token cache exchanges them through the `HttpClient` it is built with. The
+ * cache belongs to the layer value: every build that loads the same
+ * credentials shares it.
+ */
+const cachedAccessTokenLayer = <E>(
+  load: Effect.Effect<OAuthConfig, E>,
+  exchange: (config: OAuthConfig) => ReturnType<typeof exchangeAccessToken>,
+): Layer.Layer<UsersCredentials, E, HttpClient.HttpClient> => {
+  let kept:
+    | { readonly config: OAuthConfig; readonly resolveWith: ReturnType<typeof cachedAccessToken> }
+    | undefined;
+  return Layer.effect(
+    UsersCredentials,
+    Effect.gen(function* () {
+      const client = yield* HttpClient.HttpClient;
+      const config = yield* load;
+      if (
+        kept === undefined ||
+        kept.config.clientId !== config.clientId ||
+        kept.config.apiBaseUrl !== config.apiBaseUrl ||
+        !Equal.equals(kept.config.clientSecret, config.clientSecret)
+      ) {
+        kept = { config, resolveWith: cachedAccessToken(config, exchange) };
+      }
+      return kept.resolveWith(client);
+    }),
+  );
 };
 
 /**
  * Layer from OAuth application client credentials. The access token is
- * requested on first use and refreshed shortly before it expires.
+ * requested on first use, through the layer's `HttpClient`, and refreshed
+ * shortly before it expires.
  */
 export const usersCredentials = (
   config: {
@@ -327,17 +410,14 @@ export const usersCredentials = (
   },
   /** Token exchange; override in tests. */
   exchange: (config: OAuthConfig) => ReturnType<typeof exchangeAccessToken> = exchangeAccessToken,
-): Layer.Layer<UsersCredentials> =>
-  Layer.succeed(
-    UsersCredentials,
-    cachedAccessToken(
-      Effect.succeed({
-        clientId: config.clientId,
-        clientSecret: config.clientSecret,
-        apiBaseUrl: config.apiBaseUrl ?? DEFAULT_USERS_API_BASE_URL,
-      }),
-      exchange,
-    ),
+): Layer.Layer<UsersCredentials, never, HttpClient.HttpClient> =>
+  cachedAccessTokenLayer(
+    Effect.succeed({
+      clientId: config.clientId,
+      clientSecret: config.clientSecret,
+      apiBaseUrl: config.apiBaseUrl ?? DEFAULT_USERS_API_BASE_URL,
+    }),
+    exchange,
   );
 
 /** Layer from an access token you already hold (no refresh). */
@@ -356,12 +436,14 @@ export const usersCredentialsFromAccessToken = (config: {
 /**
  * Reads OP_USERS_API_CLIENT_ID + OP_USERS_API_CLIENT_SECRET (required) and
  * OP_USERS_API_BASE_URL (optional), and exchanges them for a cached access
- * token on first use.
+ * token on first use. The environment is read once, when the layer is
+ * built: a missing variable fails the layer with `ConfigError`.
  */
-export const UsersCredentialsFromEnv: Layer.Layer<UsersCredentials> = /*@__PURE__*/ Layer.succeed(
+export const UsersCredentialsFromEnv: Layer.Layer<
   UsersCredentials,
-  /*@__PURE__*/ cachedAccessToken(usersEnvConfig, exchangeAccessToken),
-);
+  ConfigError,
+  HttpClient.HttpClient
+> = /*@__PURE__*/ cachedAccessTokenLayer(usersEnvConfig, exchangeAccessToken);
 
 // ---------------------------------------------------------------------------
 // Partnership API -- bearer token issued by the 1Password partnerships team
@@ -376,10 +458,9 @@ export interface PartnershipConfig {
 }
 
 export class PartnershipCredentials
-  extends /*@__PURE__*/ Context.Service<
-    PartnershipCredentials,
-    Effect.Effect<PartnershipConfig, ConfigError>
-  >()("OnepasswordPartnershipCredentials") {}
+  extends /*@__PURE__*/ Context.Service<PartnershipCredentials, Effect.Effect<PartnershipConfig>>()(
+    "OnepasswordPartnershipCredentials",
+  ) {}
 
 /** Layer from a partner bearer token + optional host. */
 export const partnershipCredentials = (config: {
@@ -394,19 +475,29 @@ export const partnershipCredentials = (config: {
     }),
   );
 
-/** Reads OP_PARTNERSHIP_API_TOKEN (required) and OP_PARTNERSHIP_API_BASE_URL (optional). */
-export const PartnershipCredentialsFromEnv: Layer.Layer<PartnershipCredentials> =
-  /*@__PURE__*/ Layer.succeed(
+/**
+ * Reads OP_PARTNERSHIP_API_TOKEN (required) and OP_PARTNERSHIP_API_BASE_URL (optional).
+ *
+ * Its configuration is read and checked once, when the layer is built: a
+ * problem there fails the layer with `ConfigError`.
+ */
+export const PartnershipCredentialsFromEnv: Layer.Layer<PartnershipCredentials, ConfigError> =
+  /*@__PURE__*/ Layer.effect(
     PartnershipCredentials,
-    /*@__PURE__*/ EffectConfig.all({
-      token: /*@__PURE__*/ EffectConfig.Redacted("OP_PARTNERSHIP_API_TOKEN"),
-      apiBaseUrl: /*@__PURE__*/ EffectConfig.String("OP_PARTNERSHIP_API_BASE_URL").pipe(
-        /*@__PURE__*/ EffectConfig.withDefault(DEFAULT_PARTNERSHIP_API_BASE_URL),
+    /*@__PURE__*/ Effect.map(
+      /*@__PURE__*/ EffectConfig.all({
+        token: /*@__PURE__*/ EffectConfig.Redacted("OP_PARTNERSHIP_API_TOKEN"),
+        apiBaseUrl: /*@__PURE__*/ EffectConfig.String("OP_PARTNERSHIP_API_BASE_URL").pipe(
+          /*@__PURE__*/ EffectConfig.withDefault(DEFAULT_PARTNERSHIP_API_BASE_URL),
+        ),
+      }).pipe(
+        /*@__PURE__*/ Effect.mapError(
+          () =>
+            new ConfigError({
+              message: "OP_PARTNERSHIP_API_TOKEN environment variable is required",
+            }),
+        ),
       ),
-    }).pipe(
-      /*@__PURE__*/ Effect.mapError(
-        () =>
-          new ConfigError({ message: "OP_PARTNERSHIP_API_TOKEN environment variable is required" }),
-      ),
+      (config) => Effect.succeed(config),
     ),
   );

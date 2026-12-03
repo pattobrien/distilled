@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -38,84 +38,90 @@ export type AppAttachPackageCreateOrUpdateRequestTagsMap = { [key: string]: stri
 /** Schema for MSIX Package Dependencies properties. */
 export interface MsixPackageDependencies {
   /** Name of package dependency. */
-  dependencyName?: string;
+  dependencyName?: string | undefined;
   /** Name of dependency publisher. */
-  publisher?: string;
+  publisher?: string | undefined;
   /** Dependency version required. */
-  minVersion?: string;
+  minVersion?: string | undefined;
 }
 /** List of package dependencies. */
 export type AppAttachPackageInfoPropertiesPackageDependenciesList = Array<MsixPackageDependencies>;
 /** Schema for MSIX Package Application properties. */
 export interface MsixPackageApplications {
   /** Package Application Id, found in appxmanifest.xml. */
-  appId?: string;
+  appId?: string | undefined;
   /** Description of Package Application. */
-  description?: string;
+  description?: string | undefined;
   /** Used to activate Package Application. Consists of Package Name and ApplicationID. Found in appxmanifest.xml. */
-  appUserModelID?: string;
+  appUserModelID?: string | undefined;
   /** User friendly name. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** User friendly name. */
-  iconImageName?: string;
+  iconImageName?: string | undefined;
   /** the icon a 64 bit string as a byte array. */
-  rawIcon?: string;
+  rawIcon?: string | undefined;
   /** the icon a 64 bit string as a byte array. */
-  rawPng?: string;
+  rawPng?: string | undefined;
 }
 /** List of package applications. */
 export type AppAttachPackageInfoPropertiesPackageApplicationsList = Array<MsixPackageApplications>;
 /** Is package timestamped so it can ignore the certificate expiry date */
-export type AppAttachPackageInfoPropertiesIsPackageTimestamped = "Timestamped" | "NotTimestamped";
+export type PackageTimestamped = "Timestamped" | "NotTimestamped";
 /** Schema for Import Package Information properties. */
 export interface AppAttachPackageInfoProperties {
   /** Alias of App Attach Package. Assigned at import time */
-  packageAlias?: string;
+  packageAlias?: string | undefined;
   /** VHD/CIM image path on Network Share. */
-  imagePath?: string;
+  imagePath?: string | undefined;
   /** Package Name from appxmanifest.xml. */
-  packageName?: string;
+  packageName?: string | undefined;
   /** Package Family Name from appxmanifest.xml. Contains Package Name and Publisher name. */
-  packageFamilyName?: string;
+  packageFamilyName?: string | undefined;
   /** Package Full Name from appxmanifest.xml. */
-  packageFullName?: string;
+  packageFullName?: string | undefined;
   /** User friendly Name to be displayed in the portal. */
-  displayName?: string | null;
+  displayName?: string | undefined;
   /** Relative Path to the package inside the image. */
-  packageRelativePath?: string;
+  packageRelativePath?: string | undefined;
   /** Specifies how to register Package in feed. */
-  isRegularRegistration?: boolean;
+  isRegularRegistration?: boolean | undefined;
   /** Make this version of the package the active one across the hostpool. */
-  isActive?: boolean;
+  isActive?: boolean | undefined;
   /** List of package dependencies. */
-  packageDependencies?: AppAttachPackageInfoPropertiesPackageDependenciesList | null;
+  packageDependencies?: AppAttachPackageInfoPropertiesPackageDependenciesList | undefined;
   /** Package version found in the appxmanifest.xml. */
-  version?: string;
+  version?: string | undefined;
   /** Date Package was last updated, found in the appxmanifest.xml. */
-  lastUpdated?: string;
+  lastUpdated?: string | undefined;
   /** List of package applications. */
-  packageApplications?: AppAttachPackageInfoPropertiesPackageApplicationsList;
+  packageApplications?: AppAttachPackageInfoPropertiesPackageApplicationsList | undefined;
   /** Certificate name found in the appxmanifest.xml. */
-  certificateName?: string | null;
+  certificateName?: string | undefined;
   /** Date certificate expires, found in the appxmanifest.xml. */
-  certificateExpiry?: string | null;
+  certificateExpiry?: string | undefined;
   /** Is package timestamped so it can ignore the certificate expiry date */
-  isPackageTimestamped?: AppAttachPackageInfoPropertiesIsPackageTimestamped | (string & {}) | null;
+  isPackageTimestamped?: PackageTimestamped | (string & {}) | undefined;
 }
 /** List of Hostpool resource Ids. */
 export type AppAttachPackagePropertiesInputHostPoolReferencesList = Array<string>;
 /** Parameter indicating how the health check should behave if this package fails staging */
-export type FailHealthCheckOnStagingFailureEnum = "Unhealthy" | "NeedsAssistance" | "DoNotFail";
+export type FailHealthCheckOnStagingFailure = "Unhealthy" | "NeedsAssistance" | "DoNotFail";
 /** Schema for App Attach Package properties. */
 export interface AppAttachPackagePropertiesInput {
   /** Detailed properties for App Attach Package */
-  image?: AppAttachPackageInfoProperties;
+  image?: AppAttachPackageInfoProperties | undefined;
   /** List of Hostpool resource Ids. */
-  hostPoolReferences?: AppAttachPackagePropertiesInputHostPoolReferencesList;
+  hostPoolReferences?: AppAttachPackagePropertiesInputHostPoolReferencesList | undefined;
   /** URL path to certificate name located in keyVault */
-  keyVaultURL?: string;
+  keyVaultURL?: string | undefined;
   /** Parameter indicating how the health check should behave if this package fails staging */
-  failHealthCheckOnStagingFailure?: FailHealthCheckOnStagingFailureEnum | (string & {});
+  failHealthCheckOnStagingFailure?: FailHealthCheckOnStagingFailure | (string & {}) | undefined;
+  /** Specific name of package owner, is "AppAttach" for native app attach packages */
+  packageOwnerName?: string | undefined;
+  /** Lookback url to third party control plane, is null for native app attach packages */
+  packageLookbackUrl?: string | undefined;
+  /** Field that can be populated with custom data and filtered on in list GET calls */
+  customData?: string | undefined;
 }
 export interface AppAttachPackageCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -125,7 +131,7 @@ export interface AppAttachPackageCreateOrUpdateRequest {
   /** The name of the App Attach package */
   appAttachPackageName: string;
   /** Resource tags. */
-  tags?: AppAttachPackageCreateOrUpdateRequestTagsMap;
+  tags?: AppAttachPackageCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Detailed properties for App Attach Package */
@@ -138,17 +144,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type AppAttachPackageCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -159,27 +165,33 @@ export type AppAttachPackagePropertiesHostPoolReferencesList = Array<string>;
 /** Schema for App Attach Package properties. */
 export interface AppAttachPackageProperties {
   /** The provisioning state of the App Attach Package. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** Detailed properties for App Attach Package */
-  image?: AppAttachPackageInfoProperties;
+  image?: AppAttachPackageInfoProperties | undefined;
   /** List of Hostpool resource Ids. */
-  hostPoolReferences?: AppAttachPackagePropertiesHostPoolReferencesList;
+  hostPoolReferences?: AppAttachPackagePropertiesHostPoolReferencesList | undefined;
   /** URL path to certificate name located in keyVault */
-  keyVaultURL?: string;
+  keyVaultURL?: string | undefined;
   /** Parameter indicating how the health check should behave if this package fails staging */
-  failHealthCheckOnStagingFailure?: FailHealthCheckOnStagingFailureEnum;
+  failHealthCheckOnStagingFailure?: FailHealthCheckOnStagingFailure | undefined;
+  /** Specific name of package owner, is "AppAttach" for native app attach packages */
+  packageOwnerName?: string | undefined;
+  /** Lookback url to third party control plane, is null for native app attach packages */
+  packageLookbackUrl?: string | undefined;
+  /** Field that can be populated with custom data and filtered on in list GET calls */
+  customData?: string | undefined;
 }
 export interface AppAttachPackageCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: AppAttachPackageCreateOrUpdateResponseTagsMap;
+  tags?: AppAttachPackageCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Detailed properties for App Attach Package */
@@ -187,25 +199,26 @@ export interface AppAttachPackageCreateOrUpdateResponse {
 }
 /** Resource tags. */
 export type ApplicationGroupsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
+/** Resource Type of ApplicationGroup. */
+export type ApplicationGroupType = "RemoteApp" | "Desktop";
+/** Schema for ApplicationGroup properties. */
+export interface ApplicationGroupPropertiesInput {
+  /** Description of ApplicationGroup. */
+  description?: string | undefined;
+  /** Friendly name of ApplicationGroup. */
+  friendlyName?: string | undefined;
+  /** HostPool arm path of ApplicationGroup. */
+  hostPoolArmPath: string;
+  /** Resource Type of ApplicationGroup. */
+  applicationGroupType: ApplicationGroupType | (string & {});
+  /** Boolean representing whether the applicationGroup is show in the feed. */
+  showInFeed?: boolean | undefined;
+}
 /** Type of managed service identity (either system assigned, or none). */
 export type SystemAssignedServiceIdentityType = "None" | "SystemAssigned";
 /** Managed service identity (either system assigned, or none) */
 export interface ApplicationGroupsCreateOrUpdateRequestIdentity {
   type: SystemAssignedServiceIdentityType | (string & {});
-}
-/** This field is required to be implemented by the Resource Provider if the service has more than one tier, but is not required on a PUT. */
-export type SkuTier = "Free" | "Basic" | "Standard" | "Premium";
-/** The resource model definition representing SKU */
-export interface ApplicationGroupsCreateOrUpdateRequestSku {
-  /** The name of the SKU. E.g. P3. It is typically a letter+number code */
-  name: string;
-  tier?: SkuTier | (string & {});
-  /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
-  /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
-  /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
 }
 /** Plan for the resource. */
 export interface ApplicationGroupsCreateOrUpdateRequestPlan {
@@ -216,24 +229,23 @@ export interface ApplicationGroupsCreateOrUpdateRequestPlan {
   /** The 3rd Party artifact that is being procured. E.g. NewRelic. Product maps to the OfferID specified for the artifact at the time of Data Market onboarding. */
   product: string;
   /** A publisher provided promotion code as provisioned in Data Market for the said product/artifact. */
-  promotionCode?: string;
+  promotionCode?: string | undefined;
   /** The version of the desired product/artifact. */
-  version?: string;
+  version?: string | undefined;
 }
-/** Resource Type of ApplicationGroup. */
-export type ApplicationGroupPropertiesInputApplicationGroupType = "RemoteApp" | "Desktop";
-/** Schema for ApplicationGroup properties. */
-export interface ApplicationGroupPropertiesInput {
-  /** Description of ApplicationGroup. */
-  description?: string;
-  /** Friendly name of ApplicationGroup. */
-  friendlyName?: string;
-  /** HostPool arm path of ApplicationGroup. */
-  hostPoolArmPath: string;
-  /** Resource Type of ApplicationGroup. */
-  applicationGroupType: ApplicationGroupPropertiesInputApplicationGroupType | (string & {});
-  /** Boolean representing whether the applicationGroup is show in the feed. */
-  showInFeed?: boolean;
+/** This field is required to be implemented by the Resource Provider if the service has more than one tier, but is not required on a PUT. */
+export type SkuTier = "Free" | "Basic" | "Standard" | "Premium";
+/** The resource model definition representing SKU */
+export interface ApplicationGroupsCreateOrUpdateRequestSku {
+  /** The name of the SKU. E.g. P3. It is typically a letter+number code */
+  name: string;
+  tier?: SkuTier | (string & {}) | undefined;
+  /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
+  size?: string | undefined;
+  /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
+  family?: string | undefined;
+  /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
+  capacity?: number | undefined;
 }
 export interface ApplicationGroupsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -243,124 +255,122 @@ export interface ApplicationGroupsCreateOrUpdateRequest {
   /** The name of the application group */
   applicationGroupName: string;
   /** Resource tags. */
-  tags?: ApplicationGroupsCreateOrUpdateRequestTagsMap;
+  tags?: ApplicationGroupsCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateRequestSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for ApplicationGroup */
   properties: ApplicationGroupPropertiesInput;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateRequestSku | undefined;
 }
 /** Resource tags. */
 export type ApplicationGroupsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
+/** Schema for ApplicationGroup properties. */
+export interface ApplicationGroupProperties {
+  /** ObjectId of ApplicationGroup. (internal use) */
+  objectId?: string | undefined;
+  /** Description of ApplicationGroup. */
+  description?: string | undefined;
+  /** Friendly name of ApplicationGroup. */
+  friendlyName?: string | undefined;
+  /** HostPool arm path of ApplicationGroup. */
+  hostPoolArmPath: string;
+  /** Workspace arm path of ApplicationGroup. */
+  workspaceArmPath?: string | undefined;
+  /** Resource Type of ApplicationGroup. */
+  applicationGroupType: ApplicationGroupType;
+  /** Is cloud pc resource. */
+  cloudPcResource?: boolean | undefined;
+  /** Boolean representing whether the applicationGroup is show in the feed. */
+  showInFeed?: boolean | undefined;
+}
 /** Managed service identity (either system assigned, or none) */
 export interface ApplicationGroupsCreateOrUpdateResponseIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: SystemAssignedServiceIdentityType;
-}
-/** The resource model definition representing SKU */
-export interface ApplicationGroupsCreateOrUpdateResponseSku {
-  /** The name of the SKU. E.g. P3. It is typically a letter+number code */
-  name: string;
-  tier?: SkuTier;
-  /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
-  /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
-  /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
 }
 /** Plan for the resource. */
 export type ApplicationGroupsCreateOrUpdateResponsePlan =
   ApplicationGroupsCreateOrUpdateRequestPlan;
-/** Resource Type of ApplicationGroup. */
-export type ApplicationGroupPropertiesApplicationGroupType = "RemoteApp" | "Desktop";
-/** Schema for ApplicationGroup properties. */
-export interface ApplicationGroupProperties {
-  /** ObjectId of ApplicationGroup. (internal use) */
-  objectId?: string;
-  /** Description of ApplicationGroup. */
-  description?: string;
-  /** Friendly name of ApplicationGroup. */
-  friendlyName?: string;
-  /** HostPool arm path of ApplicationGroup. */
-  hostPoolArmPath: string;
-  /** Workspace arm path of ApplicationGroup. */
-  workspaceArmPath?: string;
-  /** Resource Type of ApplicationGroup. */
-  applicationGroupType: ApplicationGroupPropertiesApplicationGroupType;
-  /** Is cloud pc resource. */
-  cloudPcResource?: boolean | null;
-  /** Boolean representing whether the applicationGroup is show in the feed. */
-  showInFeed?: boolean;
+/** The resource model definition representing SKU */
+export interface ApplicationGroupsCreateOrUpdateResponseSku {
+  /** The name of the SKU. E.g. P3. It is typically a letter+number code */
+  name: string;
+  tier?: SkuTier | undefined;
+  /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
+  size?: string | undefined;
+  /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
+  family?: string | undefined;
+  /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
+  capacity?: number | undefined;
 }
 export interface ApplicationGroupsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ApplicationGroupsCreateOrUpdateResponseTagsMap;
+  tags?: ApplicationGroupsCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for ApplicationGroup */
   properties: ApplicationGroupProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 /** Resource Type of Application. */
-export type ApplicationPropertiesInputApplicationType = "InBuilt" | "MsixApplication";
+export type RemoteApplicationType = "InBuilt" | "MsixApplication";
 /** Specifies whether this published application can be launched with command line arguments provided by the client, command line arguments specified at publish time, or no command line arguments at all. */
-export type ApplicationPropertiesInputCommandLineSetting = "DoNotAllow" | "Allow" | "Require";
+export type CommandLineSetting = "DoNotAllow" | "Allow" | "Require";
 /** Schema for Application properties. */
 export interface ApplicationPropertiesInput {
   /** Description of Application. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Application. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Specifies a path for the executable file for the application. */
-  filePath?: string;
+  filePath?: string | undefined;
   /** Specifies the package family name for MSIX applications */
-  msixPackageFamilyName?: string | null;
+  msixPackageFamilyName?: string | undefined;
   /** Specifies the package application Id for MSIX applications */
-  msixPackageApplicationId?: string | null;
+  msixPackageApplicationId?: string | undefined;
   /** Resource Type of Application. */
-  applicationType?: ApplicationPropertiesInputApplicationType | (string & {});
+  applicationType?: RemoteApplicationType | (string & {}) | undefined;
   /** Specifies whether this published application can be launched with command line arguments provided by the client, command line arguments specified at publish time, or no command line arguments at all. */
-  commandLineSetting: ApplicationPropertiesInputCommandLineSetting | (string & {});
+  commandLineSetting: CommandLineSetting | (string & {});
   /** Command Line Arguments for Application. */
-  commandLineArguments?: string;
+  commandLineArguments?: string | undefined;
   /** Specifies whether to show the RemoteApp program in the RD Web Access server. */
-  showInPortal?: boolean;
+  showInPortal?: boolean | undefined;
   /** Path to icon. */
-  iconPath?: string;
+  iconPath?: string | undefined;
   /** Index of the icon. */
-  iconIndex?: number;
+  iconIndex?: number | undefined;
 }
 export interface ApplicationsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -374,243 +384,55 @@ export interface ApplicationsCreateOrUpdateRequest {
   /** Detailed properties for Application */
   properties: ApplicationPropertiesInput;
 }
-/** Resource Type of Application. */
-export type ApplicationPropertiesApplicationType = "InBuilt" | "MsixApplication";
-/** Specifies whether this published application can be launched with command line arguments provided by the client, command line arguments specified at publish time, or no command line arguments at all. */
-export type ApplicationPropertiesCommandLineSetting = "DoNotAllow" | "Allow" | "Require";
 /** Schema for Application properties. */
 export interface ApplicationProperties {
   /** ObjectId of Application. (internal use) */
-  objectId?: string;
+  objectId?: string | undefined;
   /** Description of Application. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Application. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Specifies a path for the executable file for the application. */
-  filePath?: string;
+  filePath?: string | undefined;
   /** Specifies the package family name for MSIX applications */
-  msixPackageFamilyName?: string | null;
+  msixPackageFamilyName?: string | undefined;
   /** Specifies the package application Id for MSIX applications */
-  msixPackageApplicationId?: string | null;
+  msixPackageApplicationId?: string | undefined;
   /** Resource Type of Application. */
-  applicationType?: ApplicationPropertiesApplicationType;
+  applicationType?: RemoteApplicationType | undefined;
   /** Specifies whether this published application can be launched with command line arguments provided by the client, command line arguments specified at publish time, or no command line arguments at all. */
-  commandLineSetting: ApplicationPropertiesCommandLineSetting;
+  commandLineSetting: CommandLineSetting;
   /** Command Line Arguments for Application. */
-  commandLineArguments?: string;
+  commandLineArguments?: string | undefined;
   /** Specifies whether to show the RemoteApp program in the RD Web Access server. */
-  showInPortal?: boolean;
+  showInPortal?: boolean | undefined;
   /** Path to icon. */
-  iconPath?: string;
+  iconPath?: string | undefined;
   /** Index of the icon. */
-  iconIndex?: number;
+  iconIndex?: number | undefined;
   /** Hash of the icon. */
-  iconHash?: string;
+  iconHash?: string | undefined;
   /** the icon a 64 bit string as a byte array. */
-  iconContent?: string;
+  iconContent?: string | undefined;
 }
 export interface ApplicationsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for Application */
   properties: ApplicationProperties;
 }
 /** Resource tags. */
 export type CreateScalingPlanRequestTagsMap = { [key: string]: string | undefined };
-/** Managed service identity (either system assigned, or none) */
-export type CreateScalingPlanRequestIdentity = ApplicationGroupsCreateOrUpdateRequestIdentity;
-/** The resource model definition representing SKU */
-export type CreateScalingPlanRequestSku = ApplicationGroupsCreateOrUpdateRequestSku;
-/** Plan for the resource. */
-export type CreateScalingPlanRequestPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
 /** HostPool type for desktop. */
-export type ScalingPlanPropertiesInputHostPoolType = "Pooled";
-export type ScalingScheduleDaysOfWeekItem =
-  | "Sunday"
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday";
-/** Set of days of the week on which this schedule is active. */
-export type ScalingScheduleDaysOfWeekList = Array<ScalingScheduleDaysOfWeekItem | (string & {})>;
-/** The time for a scaling action to occur. */
-export interface Time {
-  /** The hour. */
-  hour: number;
-  /** The minute. */
-  minute: number;
-}
-/** Load balancing algorithm for ramp up period. */
-export type ScalingScheduleRampUpLoadBalancingAlgorithm = "BreadthFirst" | "DepthFirst";
-/** Load balancing algorithm for peak period. */
-export type ScalingSchedulePeakLoadBalancingAlgorithm = "BreadthFirst" | "DepthFirst";
-/** Load balancing algorithm for ramp down period. */
-export type ScalingScheduleRampDownLoadBalancingAlgorithm = "BreadthFirst" | "DepthFirst";
-/** Specifies when to stop hosts during ramp down period. */
-export type ScalingScheduleRampDownStopHostsWhen = "ZeroSessions" | "ZeroActiveSessions";
-/** Load balancing algorithm for off-peak period. */
-export type ScalingScheduleOffPeakLoadBalancingAlgorithm = "BreadthFirst" | "DepthFirst";
-/** A ScalingPlanPooledSchedule. */
-export interface ScalingSchedule {
-  /** Name of the ScalingPlanPooledSchedule. */
-  name?: string;
-  /** Set of days of the week on which this schedule is active. */
-  daysOfWeek?: ScalingScheduleDaysOfWeekList;
-  /** Starting time for ramp up period. */
-  rampUpStartTime?: Time;
-  /** Load balancing algorithm for ramp up period. */
-  rampUpLoadBalancingAlgorithm?: ScalingScheduleRampUpLoadBalancingAlgorithm | (string & {});
-  /** Minimum host percentage for ramp up period. */
-  rampUpMinimumHostsPct?: number;
-  /** Capacity threshold for ramp up period. */
-  rampUpCapacityThresholdPct?: number;
-  /** Starting time for peak period. */
-  peakStartTime?: Time;
-  /** Load balancing algorithm for peak period. */
-  peakLoadBalancingAlgorithm?: ScalingSchedulePeakLoadBalancingAlgorithm | (string & {});
-  /** Starting time for ramp down period. */
-  rampDownStartTime?: Time;
-  /** Load balancing algorithm for ramp down period. */
-  rampDownLoadBalancingAlgorithm?: ScalingScheduleRampDownLoadBalancingAlgorithm | (string & {});
-  /** Minimum host percentage for ramp down period. */
-  rampDownMinimumHostsPct?: number;
-  /** Capacity threshold for ramp down period. */
-  rampDownCapacityThresholdPct?: number;
-  /** Should users be logged off forcefully from hosts. */
-  rampDownForceLogoffUsers?: boolean;
-  /** Specifies when to stop hosts during ramp down period. */
-  rampDownStopHostsWhen?: ScalingScheduleRampDownStopHostsWhen | (string & {});
-  /** Number of minutes to wait to stop hosts during ramp down period. */
-  rampDownWaitTimeMinutes?: number;
-  /** Notification message for users during ramp down period. */
-  rampDownNotificationMessage?: string;
-  /** Starting time for off-peak period. */
-  offPeakStartTime?: Time;
-  /** Load balancing algorithm for off-peak period. */
-  offPeakLoadBalancingAlgorithm?: ScalingScheduleOffPeakLoadBalancingAlgorithm | (string & {});
-}
-/** List of ScalingPlanPooledSchedule definitions. */
-export type ScalingPlanPropertiesInputSchedulesList = Array<ScalingSchedule>;
-/** Scaling plan reference to hostpool. */
-export interface ScalingHostPoolReference {
-  /** Arm path of referenced hostpool. */
-  hostPoolArmPath?: string;
-  /** Is the scaling plan enabled for this hostpool. */
-  scalingPlanEnabled?: boolean;
-}
-/** List of ScalingHostPoolReference definitions. */
-export type ScalingPlanPropertiesInputHostPoolReferencesList = Array<ScalingHostPoolReference>;
-/** Scaling plan properties. */
-export interface ScalingPlanPropertiesInput {
-  /** Description of scaling plan. */
-  description?: string;
-  /** User friendly name of scaling plan. */
-  friendlyName?: string;
-  /** Timezone of the scaling plan. */
-  timeZone: string;
-  /** HostPool type for desktop. */
-  hostPoolType?: ScalingPlanPropertiesInputHostPoolType | (string & {});
-  /** Exclusion tag for scaling plan. */
-  exclusionTag?: string;
-  /** List of ScalingPlanPooledSchedule definitions. */
-  schedules?: ScalingPlanPropertiesInputSchedulesList;
-  /** List of ScalingHostPoolReference definitions. */
-  hostPoolReferences?: ScalingPlanPropertiesInputHostPoolReferencesList;
-}
-export interface CreateScalingPlanRequest {
-  /** The ID of the target subscription. The value must be an UUID. */
-  subscriptionId: string;
-  /** The name of the resource group. The name is case insensitive. */
-  resourceGroupName: string;
-  /** The name of the scaling plan. */
-  scalingPlanName: string;
-  /** Resource tags. */
-  tags?: CreateScalingPlanRequestTagsMap;
-  /** The geo-location where the resource lives */
-  location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateRequestSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
-  /** Detailed properties for scaling plan. */
-  properties: ScalingPlanPropertiesInput;
-}
-/** Resource tags. */
-export type CreateScalingPlanResponseTagsMap = { [key: string]: string | undefined };
-/** Managed service identity (either system assigned, or none) */
-export type CreateScalingPlanResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type CreateScalingPlanResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
-/** Plan for the resource. */
-export type CreateScalingPlanResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
-/** HostPool type for desktop. */
-export type ScalingPlanPropertiesHostPoolType = "Pooled";
-/** List of ScalingPlanPooledSchedule definitions. */
-export type ScalingPlanPropertiesSchedulesList = Array<ScalingSchedule>;
-/** List of ScalingHostPoolReference definitions. */
-export type ScalingPlanPropertiesHostPoolReferencesList = Array<ScalingHostPoolReference>;
-/** Scaling plan properties. */
-export interface ScalingPlanProperties {
-  /** ObjectId of scaling plan. (internal use) */
-  objectId?: string;
-  /** Description of scaling plan. */
-  description?: string;
-  /** User friendly name of scaling plan. */
-  friendlyName?: string;
-  /** Timezone of the scaling plan. */
-  timeZone: string;
-  /** HostPool type for desktop. */
-  hostPoolType?: ScalingPlanPropertiesHostPoolType;
-  /** Exclusion tag for scaling plan. */
-  exclusionTag?: string;
-  /** List of ScalingPlanPooledSchedule definitions. */
-  schedules?: ScalingPlanPropertiesSchedulesList;
-  /** List of ScalingHostPoolReference definitions. */
-  hostPoolReferences?: ScalingPlanPropertiesHostPoolReferencesList;
-}
-export interface CreateScalingPlanResponse {
-  /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
-  /** The name of the resource */
-  name?: string;
-  /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
-  /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Resource tags. */
-  tags?: CreateScalingPlanResponseTagsMap;
-  /** The geo-location where the resource lives */
-  location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
-  /** Detailed properties for scaling plan. */
-  properties: ScalingPlanProperties;
-}
-export type ScalingPlanPersonalSchedulePropertiesDaysOfWeekItem =
+export type ScalingPlanPropertiesInputHostPoolType = "Pooled" | "Personal";
+/** Day of the week. Modeled as string */
+export type DayOfWeek =
   | "Monday"
   | "Tuesday"
   | "Wednesday"
@@ -619,119 +441,256 @@ export type ScalingPlanPersonalSchedulePropertiesDaysOfWeekItem =
   | "Saturday"
   | "Sunday";
 /** Set of days of the week on which this schedule is active. */
-export type ScalingPlanPersonalSchedulePropertiesDaysOfWeekList = Array<
-  ScalingPlanPersonalSchedulePropertiesDaysOfWeekItem | (string & {})
->;
+export type ScalingScheduleDaysOfWeekList = Array<DayOfWeek | (string & {})>;
+/** The time for a scaling action to occur. */
+export interface Time {
+  /** The hour. */
+  hour: number;
+  /** The minute. */
+  minute: number;
+}
+/** Load balancing algorithm for ramp up period. */
+export type SessionHostLoadBalancingAlgorithm = "BreadthFirst" | "DepthFirst";
+/** Specifies when to stop hosts during ramp down period. */
+export type StopHostsWhen = "ZeroSessions" | "ZeroActiveSessions";
+/** A ScalingPlanPooledSchedule. */
+export interface ScalingSchedule {
+  /** Name of the ScalingPlanPooledSchedule. */
+  name?: string | undefined;
+  /** Set of days of the week on which this schedule is active. */
+  daysOfWeek?: ScalingScheduleDaysOfWeekList | undefined;
+  /** Starting time for ramp up period. */
+  rampUpStartTime?: Time | undefined;
+  /** Load balancing algorithm for ramp up period. */
+  rampUpLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
+  /** Minimum host percentage for ramp up period. */
+  rampUpMinimumHostsPct?: number | undefined;
+  /** Capacity threshold for ramp up period. */
+  rampUpCapacityThresholdPct?: number | undefined;
+  /** Starting time for peak period. */
+  peakStartTime?: Time | undefined;
+  /** Load balancing algorithm for peak period. */
+  peakLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
+  /** Starting time for ramp down period. */
+  rampDownStartTime?: Time | undefined;
+  /** Load balancing algorithm for ramp down period. */
+  rampDownLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
+  /** Minimum host percentage for ramp down period. */
+  rampDownMinimumHostsPct?: number | undefined;
+  /** Capacity threshold for ramp down period. */
+  rampDownCapacityThresholdPct?: number | undefined;
+  /** Should users be logged off forcefully from hosts. */
+  rampDownForceLogoffUsers?: boolean | undefined;
+  /** Specifies when to stop hosts during ramp down period. */
+  rampDownStopHostsWhen?: StopHostsWhen | (string & {}) | undefined;
+  /** Number of minutes to wait to stop hosts during ramp down period. */
+  rampDownWaitTimeMinutes?: number | undefined;
+  /** Notification message for users during ramp down period. */
+  rampDownNotificationMessage?: string | undefined;
+  /** Starting time for off-peak period. */
+  offPeakStartTime?: Time | undefined;
+  /** Load balancing algorithm for off-peak period. */
+  offPeakLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
+}
+/** List of ScalingPlanPooledSchedule definitions. */
+export type ScalingPlanPropertiesInputSchedulesList = Array<ScalingSchedule>;
+/** Scaling plan reference to hostpool. */
+export interface ScalingHostPoolReference {
+  /** Arm path of referenced hostpool. */
+  hostPoolArmPath?: string | undefined;
+  /** Is the scaling plan enabled for this hostpool. */
+  scalingPlanEnabled?: boolean | undefined;
+}
+/** List of ScalingHostPoolReference definitions. */
+export type ScalingPlanPropertiesInputHostPoolReferencesList = Array<ScalingHostPoolReference>;
+/** Scaling plan properties. */
+export interface ScalingPlanPropertiesInput {
+  /** Description of scaling plan. */
+  description?: string | undefined;
+  /** User friendly name of scaling plan. */
+  friendlyName?: string | undefined;
+  /** Timezone of the scaling plan. */
+  timeZone: string;
+  /** HostPool type for desktop. */
+  hostPoolType?: ScalingPlanPropertiesInputHostPoolType | (string & {}) | undefined;
+  /** Exclusion tag for scaling plan. */
+  exclusionTag?: string | undefined;
+  /** List of ScalingPlanPooledSchedule definitions. */
+  schedules?: ScalingPlanPropertiesInputSchedulesList | undefined;
+  /** List of ScalingHostPoolReference definitions. */
+  hostPoolReferences?: ScalingPlanPropertiesInputHostPoolReferencesList | undefined;
+}
+/** Managed service identity (either system assigned, or none) */
+export type CreateScalingPlanRequestIdentity = ApplicationGroupsCreateOrUpdateRequestIdentity;
+/** Plan for the resource. */
+export type CreateScalingPlanRequestPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type CreateScalingPlanRequestSku = ApplicationGroupsCreateOrUpdateRequestSku;
+export interface CreateScalingPlanRequest {
+  /** The ID of the target subscription. The value must be an UUID. */
+  subscriptionId: string;
+  /** The name of the resource group. The name is case insensitive. */
+  resourceGroupName: string;
+  /** The name of the scaling plan. */
+  scalingPlanName: string;
+  /** Resource tags. */
+  tags?: CreateScalingPlanRequestTagsMap | undefined;
+  /** The geo-location where the resource lives */
+  location: string;
+  /** Detailed properties for scaling plan. */
+  properties: ScalingPlanPropertiesInput;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateRequestSku | undefined;
+}
+/** Resource tags. */
+export type CreateScalingPlanResponseTagsMap = { [key: string]: string | undefined };
+/** HostPool type for desktop. */
+export type ScalingPlanPropertiesHostPoolType = "Pooled" | "Personal";
+/** List of ScalingPlanPooledSchedule definitions. */
+export type ScalingPlanPropertiesSchedulesList = Array<ScalingSchedule>;
+/** List of ScalingHostPoolReference definitions. */
+export type ScalingPlanPropertiesHostPoolReferencesList = Array<ScalingHostPoolReference>;
+/** Scaling plan properties. */
+export interface ScalingPlanProperties {
+  /** ObjectId of scaling plan. (internal use) */
+  objectId?: string | undefined;
+  /** Description of scaling plan. */
+  description?: string | undefined;
+  /** User friendly name of scaling plan. */
+  friendlyName?: string | undefined;
+  /** Timezone of the scaling plan. */
+  timeZone: string;
+  /** HostPool type for desktop. */
+  hostPoolType?: ScalingPlanPropertiesHostPoolType | undefined;
+  /** Exclusion tag for scaling plan. */
+  exclusionTag?: string | undefined;
+  /** List of ScalingPlanPooledSchedule definitions. */
+  schedules?: ScalingPlanPropertiesSchedulesList | undefined;
+  /** List of ScalingHostPoolReference definitions. */
+  hostPoolReferences?: ScalingPlanPropertiesHostPoolReferencesList | undefined;
+}
+/** Managed service identity (either system assigned, or none) */
+export type CreateScalingPlanResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
+/** Plan for the resource. */
+export type CreateScalingPlanResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type CreateScalingPlanResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
+export interface CreateScalingPlanResponse {
+  /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
+  id?: string | undefined;
+  /** The name of the resource */
+  name?: string | undefined;
+  /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
+  type?: string | undefined;
+  /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
+  systemData?: SystemData | undefined;
+  /** Resource tags. */
+  tags?: CreateScalingPlanResponseTagsMap | undefined;
+  /** The geo-location where the resource lives */
+  location: string;
+  /** Detailed properties for scaling plan. */
+  properties: ScalingPlanProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
+}
+/** Set of days of the week on which this schedule is active. */
+export type ScalingPlanPersonalSchedulePropertiesDaysOfWeekList = Array<DayOfWeek | (string & {})>;
 /** The desired startup behavior during the ramp up period for personal vms in the hostpool. */
-export type ScalingPlanPersonalSchedulePropertiesRampUpAutoStartHosts =
-  | "None"
-  | "WithAssignedUser"
-  | "All";
+export type StartupBehavior = "None" | "WithAssignedUser" | "All";
 /** The desired configuration of Start VM On Connect for the hostpool during the ramp up phase. If this is disabled, session hosts must be turned on using rampUpAutoStartHosts or by turning them on manually. */
 export type ScalingPlanPersonalSchedulePropertiesRampUpStartVMOnConnect = "Enable" | "Disable";
 /** Action to be taken after a user disconnect during the ramp up period. */
-export type ScalingPlanPersonalSchedulePropertiesRampUpActionOnDisconnect = "None" | "Deallocate";
-/** Action to be taken after a logoff during the ramp up period. */
-export type ScalingPlanPersonalSchedulePropertiesRampUpActionOnLogoff = "None" | "Deallocate";
+export type SessionHandlingOperation = "None" | "Deallocate" | "Hibernate";
 /** The desired configuration of Start VM On Connect for the hostpool during the peak phase. */
 export type ScalingPlanPersonalSchedulePropertiesPeakStartVMOnConnect = "Enable" | "Disable";
-/** Action to be taken after a user disconnect during the peak period. */
-export type ScalingPlanPersonalSchedulePropertiesPeakActionOnDisconnect = "None" | "Deallocate";
-/** Action to be taken after a logoff during the peak period. */
-export type ScalingPlanPersonalSchedulePropertiesPeakActionOnLogoff = "None" | "Deallocate";
 /** The desired configuration of Start VM On Connect for the hostpool during the ramp down phase. */
 export type ScalingPlanPersonalSchedulePropertiesRampDownStartVMOnConnect = "Enable" | "Disable";
-/** Action to be taken after a user disconnect during the ramp down period. */
-export type ScalingPlanPersonalSchedulePropertiesRampDownActionOnDisconnect = "None" | "Deallocate";
-/** Action to be taken after a logoff during the ramp down period. */
-export type ScalingPlanPersonalSchedulePropertiesRampDownActionOnLogoff =
-  | "None"
-  | "Deallocate"
-  | "Hibernate";
 /** The desired configuration of Start VM On Connect for the hostpool during the off-peak phase. */
 export type ScalingPlanPersonalSchedulePropertiesOffPeakStartVMOnConnect = "Enable" | "Disable";
-/** Action to be taken after a user disconnect during the off-peak period. */
-export type ScalingPlanPersonalSchedulePropertiesOffPeakActionOnDisconnect =
-  | "None"
-  | "Deallocate"
-  | "Hibernate";
-/** Action to be taken after a logoff during the off-peak period. */
-export type ScalingPlanPersonalSchedulePropertiesOffPeakActionOnLogoff =
-  | "None"
-  | "Deallocate"
-  | "Hibernate";
 /** A ScalingPlanPersonalSchedule. */
 export interface ScalingPlanPersonalScheduleProperties {
   /** Set of days of the week on which this schedule is active. */
-  daysOfWeek?: ScalingPlanPersonalSchedulePropertiesDaysOfWeekList;
+  daysOfWeek?: ScalingPlanPersonalSchedulePropertiesDaysOfWeekList | undefined;
   /** Starting time for ramp up period. */
-  rampUpStartTime?: Time;
+  rampUpStartTime?: Time | undefined;
   /** The desired startup behavior during the ramp up period for personal vms in the hostpool. */
-  rampUpAutoStartHosts?: ScalingPlanPersonalSchedulePropertiesRampUpAutoStartHosts | (string & {});
+  rampUpAutoStartHosts?: StartupBehavior | (string & {}) | undefined;
   /** The desired configuration of Start VM On Connect for the hostpool during the ramp up phase. If this is disabled, session hosts must be turned on using rampUpAutoStartHosts or by turning them on manually. */
   rampUpStartVMOnConnect?:
     | ScalingPlanPersonalSchedulePropertiesRampUpStartVMOnConnect
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Action to be taken after a user disconnect during the ramp up period. */
-  rampUpActionOnDisconnect?:
-    | ScalingPlanPersonalSchedulePropertiesRampUpActionOnDisconnect
-    | (string & {});
+  rampUpActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the ramp up period. */
-  rampUpMinutesToWaitOnDisconnect?: number;
+  rampUpMinutesToWaitOnDisconnect?: number | undefined;
   /** Action to be taken after a logoff during the ramp up period. */
-  rampUpActionOnLogoff?: ScalingPlanPersonalSchedulePropertiesRampUpActionOnLogoff | (string & {});
+  rampUpActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user logs off during the ramp up period. */
-  rampUpMinutesToWaitOnLogoff?: number;
+  rampUpMinutesToWaitOnLogoff?: number | undefined;
   /** Starting time for peak period. */
-  peakStartTime?: Time;
+  peakStartTime?: Time | undefined;
   /** The desired configuration of Start VM On Connect for the hostpool during the peak phase. */
-  peakStartVMOnConnect?: ScalingPlanPersonalSchedulePropertiesPeakStartVMOnConnect | (string & {});
+  peakStartVMOnConnect?:
+    | ScalingPlanPersonalSchedulePropertiesPeakStartVMOnConnect
+    | (string & {})
+    | undefined;
   /** Action to be taken after a user disconnect during the peak period. */
-  peakActionOnDisconnect?:
-    | ScalingPlanPersonalSchedulePropertiesPeakActionOnDisconnect
-    | (string & {});
+  peakActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the peak period. */
-  peakMinutesToWaitOnDisconnect?: number;
+  peakMinutesToWaitOnDisconnect?: number | undefined;
   /** Action to be taken after a logoff during the peak period. */
-  peakActionOnLogoff?: ScalingPlanPersonalSchedulePropertiesPeakActionOnLogoff | (string & {});
+  peakActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user logs off during the peak period. */
-  peakMinutesToWaitOnLogoff?: number;
+  peakMinutesToWaitOnLogoff?: number | undefined;
   /** Starting time for ramp down period. */
-  rampDownStartTime?: Time;
+  rampDownStartTime?: Time | undefined;
   /** The desired configuration of Start VM On Connect for the hostpool during the ramp down phase. */
   rampDownStartVMOnConnect?:
     | ScalingPlanPersonalSchedulePropertiesRampDownStartVMOnConnect
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Action to be taken after a user disconnect during the ramp down period. */
-  rampDownActionOnDisconnect?:
-    | ScalingPlanPersonalSchedulePropertiesRampDownActionOnDisconnect
-    | (string & {});
+  rampDownActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the ramp down period. */
-  rampDownMinutesToWaitOnDisconnect?: number;
+  rampDownMinutesToWaitOnDisconnect?: number | undefined;
   /** Action to be taken after a logoff during the ramp down period. */
-  rampDownActionOnLogoff?:
-    | ScalingPlanPersonalSchedulePropertiesRampDownActionOnLogoff
-    | (string & {});
+  rampDownActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user logs off during the ramp down period. */
-  rampDownMinutesToWaitOnLogoff?: number;
+  rampDownMinutesToWaitOnLogoff?: number | undefined;
   /** Starting time for off-peak period. */
-  offPeakStartTime?: Time;
+  offPeakStartTime?: Time | undefined;
   /** The desired configuration of Start VM On Connect for the hostpool during the off-peak phase. */
   offPeakStartVMOnConnect?:
     | ScalingPlanPersonalSchedulePropertiesOffPeakStartVMOnConnect
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Action to be taken after a user disconnect during the off-peak period. */
-  offPeakActionOnDisconnect?:
-    | ScalingPlanPersonalSchedulePropertiesOffPeakActionOnDisconnect
-    | (string & {});
+  offPeakActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the off-peak period. */
-  offPeakMinutesToWaitOnDisconnect?: number;
+  offPeakMinutesToWaitOnDisconnect?: number | undefined;
   /** Action to be taken after a logoff during the off-peak period. */
-  offPeakActionOnLogoff?:
-    | ScalingPlanPersonalSchedulePropertiesOffPeakActionOnLogoff
-    | (string & {});
+  offPeakActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
   /** The time in minutes to wait before performing the desired session handling action when a user logs off during the off-peak period. */
-  offPeakMinutesToWaitOnLogoff?: number;
+  offPeakMinutesToWaitOnLogoff?: number | undefined;
 }
 export interface CreateScalingPlanPersonalScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -747,92 +706,54 @@ export interface CreateScalingPlanPersonalScheduleRequest {
 }
 export interface CreateScalingPlanPersonalScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPersonalSchedule */
   properties: ScalingPlanPersonalScheduleProperties;
 }
-export type ScalingPlanPooledSchedulePropertiesDaysOfWeekItem =
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Sunday";
 /** Set of days of the week on which this schedule is active. */
-export type ScalingPlanPooledSchedulePropertiesDaysOfWeekList = Array<
-  ScalingPlanPooledSchedulePropertiesDaysOfWeekItem | (string & {})
->;
-/** Load balancing algorithm for ramp up period. */
-export type ScalingPlanPooledSchedulePropertiesRampUpLoadBalancingAlgorithm =
-  | "BreadthFirst"
-  | "DepthFirst";
-/** Load balancing algorithm for peak period. */
-export type ScalingPlanPooledSchedulePropertiesPeakLoadBalancingAlgorithm =
-  | "BreadthFirst"
-  | "DepthFirst";
-/** Load balancing algorithm for ramp down period. */
-export type ScalingPlanPooledSchedulePropertiesRampDownLoadBalancingAlgorithm =
-  | "BreadthFirst"
-  | "DepthFirst";
-/** Specifies when to stop hosts during ramp down period. */
-export type ScalingPlanPooledSchedulePropertiesRampDownStopHostsWhen =
-  | "ZeroSessions"
-  | "ZeroActiveSessions";
-/** Load balancing algorithm for off-peak period. */
-export type ScalingPlanPooledSchedulePropertiesOffPeakLoadBalancingAlgorithm =
-  | "BreadthFirst"
-  | "DepthFirst";
+export type ScalingPlanPooledSchedulePropertiesDaysOfWeekList = Array<DayOfWeek | (string & {})>;
 /** A ScalingPlanPooledSchedule. */
 export interface ScalingPlanPooledScheduleProperties {
   /** Set of days of the week on which this schedule is active. */
-  daysOfWeek?: ScalingPlanPooledSchedulePropertiesDaysOfWeekList;
+  daysOfWeek?: ScalingPlanPooledSchedulePropertiesDaysOfWeekList | undefined;
   /** Starting time for ramp up period. */
-  rampUpStartTime?: Time;
+  rampUpStartTime?: Time | undefined;
   /** Load balancing algorithm for ramp up period. */
-  rampUpLoadBalancingAlgorithm?:
-    | ScalingPlanPooledSchedulePropertiesRampUpLoadBalancingAlgorithm
-    | (string & {});
+  rampUpLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
   /** Minimum host percentage for ramp up period. */
-  rampUpMinimumHostsPct?: number;
+  rampUpMinimumHostsPct?: number | undefined;
   /** Capacity threshold for ramp up period. */
-  rampUpCapacityThresholdPct?: number;
+  rampUpCapacityThresholdPct?: number | undefined;
   /** Starting time for peak period. */
-  peakStartTime?: Time;
+  peakStartTime?: Time | undefined;
   /** Load balancing algorithm for peak period. */
-  peakLoadBalancingAlgorithm?:
-    | ScalingPlanPooledSchedulePropertiesPeakLoadBalancingAlgorithm
-    | (string & {});
+  peakLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
   /** Starting time for ramp down period. */
-  rampDownStartTime?: Time;
+  rampDownStartTime?: Time | undefined;
   /** Load balancing algorithm for ramp down period. */
-  rampDownLoadBalancingAlgorithm?:
-    | ScalingPlanPooledSchedulePropertiesRampDownLoadBalancingAlgorithm
-    | (string & {});
+  rampDownLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
   /** Minimum host percentage for ramp down period. */
-  rampDownMinimumHostsPct?: number;
+  rampDownMinimumHostsPct?: number | undefined;
   /** Capacity threshold for ramp down period. */
-  rampDownCapacityThresholdPct?: number;
+  rampDownCapacityThresholdPct?: number | undefined;
   /** Should users be logged off forcefully from hosts. */
-  rampDownForceLogoffUsers?: boolean;
+  rampDownForceLogoffUsers?: boolean | undefined;
   /** Specifies when to stop hosts during ramp down period. */
-  rampDownStopHostsWhen?: ScalingPlanPooledSchedulePropertiesRampDownStopHostsWhen | (string & {});
+  rampDownStopHostsWhen?: StopHostsWhen | (string & {}) | undefined;
   /** Number of minutes to wait to stop hosts during ramp down period. */
-  rampDownWaitTimeMinutes?: number;
+  rampDownWaitTimeMinutes?: number | undefined;
   /** Notification message for users during ramp down period. */
-  rampDownNotificationMessage?: string;
+  rampDownNotificationMessage?: string | undefined;
   /** Starting time for off-peak period. */
-  offPeakStartTime?: Time;
+  offPeakStartTime?: Time | undefined;
   /** Load balancing algorithm for off-peak period. */
-  offPeakLoadBalancingAlgorithm?:
-    | ScalingPlanPooledSchedulePropertiesOffPeakLoadBalancingAlgorithm
-    | (string & {});
+  offPeakLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
 }
 export interface CreateScalingPlanPooledScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -848,13 +769,13 @@ export interface CreateScalingPlanPooledScheduleRequest {
 }
 export interface CreateScalingPlanPooledScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPooledSchedule */
   properties: ScalingPlanPooledScheduleProperties;
 }
@@ -895,7 +816,7 @@ export interface DeleteHostPoolRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** Force flag to delete sessionHost. */
-  force?: boolean;
+  force?: boolean | undefined;
 }
 export interface DeleteHostPoolResponse {}
 export interface DeleteMSIXPackageRequest {
@@ -916,7 +837,7 @@ export interface DeletePrivateEndpointConnectionByHostPoolRequest {
   resourceGroupName: string;
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
-  /** The name of the private endpoint connection associated with the Azure resource. */
+  /** The name parameter for private endpoint */
   privateEndpointConnectionName: string;
 }
 export interface DeletePrivateEndpointConnectionByHostPoolResponse {}
@@ -927,7 +848,7 @@ export interface DeletePrivateEndpointConnectionByWorkspaceRequest {
   resourceGroupName: string;
   /** The name of the workspace */
   workspaceName: string;
-  /** The name of the private endpoint connection associated with the Azure resource. */
+  /** The name parameter for private endpoint */
   privateEndpointConnectionName: string;
 }
 export interface DeletePrivateEndpointConnectionByWorkspaceResponse {}
@@ -972,7 +893,7 @@ export interface DeleteSessionHostRequest {
   /** The name of the session host within the specified host pool */
   sessionHostName: string;
   /** Force flag to force sessionHost deletion even when userSession exists. */
-  force?: boolean;
+  force?: boolean | undefined;
 }
 export interface DeleteSessionHostResponse {}
 export interface DeleteUserSessionRequest {
@@ -987,7 +908,7 @@ export interface DeleteUserSessionRequest {
   /** The name of the user session within the specified session host */
   userSessionId: string;
   /** Force flag to login off userSession. */
-  force?: boolean;
+  force?: boolean | undefined;
 }
 export interface DeleteUserSessionResponse {}
 export interface DeleteWorkspaceRequest {
@@ -1024,15 +945,15 @@ export interface GetAppAttachPackageRequest {
 export type GetAppAttachPackageResponseTagsMap = { [key: string]: string | undefined };
 export interface GetAppAttachPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetAppAttachPackageResponseTagsMap;
+  tags?: GetAppAttachPackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Detailed properties for App Attach Package */
@@ -1050,13 +971,13 @@ export interface GetApplicationRequest {
 }
 export interface GetApplicationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for Application */
   properties: ApplicationProperties;
 }
@@ -1072,37 +993,37 @@ export interface GetApplicationGroupRequest {
 export type GetApplicationGroupResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type GetApplicationGroupResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type GetApplicationGroupResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type GetApplicationGroupResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type GetApplicationGroupResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface GetApplicationGroupResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetApplicationGroupResponseTagsMap;
+  tags?: GetApplicationGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for ApplicationGroup */
   properties: ApplicationGroupProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 export interface GetDesktopRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1117,27 +1038,27 @@ export interface GetDesktopRequest {
 /** Schema for Desktop properties. */
 export interface DesktopProperties {
   /** ObjectId of Desktop. (internal use) */
-  objectId?: string;
+  objectId?: string | undefined;
   /** Description of Desktop. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Desktop. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Hash of the icon. */
-  iconHash?: string;
+  iconHash?: string | undefined;
   /** The icon a 64 bit string as a byte array. */
-  iconContent?: string;
+  iconContent?: string | undefined;
 }
 export interface GetDesktopResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for Desktop */
-  properties?: DesktopProperties;
+  properties?: DesktopProperties | undefined;
 }
 export interface GetHostPoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1149,99 +1070,80 @@ export interface GetHostPoolRequest {
 }
 /** Resource tags. */
 export type GetHostPoolResponseTagsMap = { [key: string]: string | undefined };
-/** Managed service identity (either system assigned, or none) */
-export type GetHostPoolResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type GetHostPoolResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
-/** Plan for the resource. */
-export type GetHostPoolResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
 /** HostPool type for desktop. */
-export type HostPoolPropertiesHostPoolType = "Personal" | "Pooled" | "BYODesktop";
+export type HostPoolType = "Personal" | "Pooled" | "BYODesktop";
 /** PersonalDesktopAssignment type for HostPool. */
-export type HostPoolPropertiesPersonalDesktopAssignmentType = "Automatic" | "Direct";
+export type PersonalDesktopAssignmentType = "Automatic" | "Direct";
 /** The type of the load balancer. */
-export type HostPoolPropertiesLoadBalancerType =
-  | "BreadthFirst"
-  | "DepthFirst"
-  | "Persistent"
-  | "MultiplePersistent";
+export type LoadBalancerType = "BreadthFirst" | "DepthFirst" | "Persistent" | "MultiplePersistent";
 /** The type of resetting the token. */
-export type RegistrationInfoRegistrationTokenOperation = "Delete" | "None" | "Update";
+export type RegistrationTokenOperation = "Delete" | "None" | "Update";
 /** Represents a RegistrationInfo definition. */
 export interface RegistrationInfo {
   /** Expiration time of registration token. */
-  expirationTime?: string | null;
+  expirationTime?: string | undefined;
   /** The registration token base64 encoded string. */
-  token?: string;
+  token?: string | Redacted.Redacted<string> | undefined;
   /** The type of resetting the token. */
-  registrationTokenOperation?: RegistrationInfoRegistrationTokenOperation | (string & {});
+  registrationTokenOperation?: RegistrationTokenOperation | (string & {}) | undefined;
 }
 /** List of applicationGroup links. */
 export type HostPoolPropertiesApplicationGroupReferencesList = Array<string>;
 /** List of App Attach Package links. */
 export type HostPoolPropertiesAppAttachPackageReferencesList = Array<string>;
 /** The type of single sign on Secret Type. */
-export type HostPoolPropertiesSsoSecretType =
+export type SSOSecretType =
   | "SharedKey"
   | "Certificate"
   | "SharedKeyInKeyVault"
   | "CertificateInKeyVault";
 /** The type of preferred application group type, default to Desktop Application Group */
-export type HostPoolPropertiesPreferredAppGroupType = "None" | "Desktop" | "RailApplications";
-/** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-export type HostPoolPropertiesPublicNetworkAccess =
+export type PreferredAppGroupType = "None" | "Desktop" | "RailApplications";
+/** Enabled to allow this resource to be access from the public network */
+export type HostpoolPublicNetworkAccess =
   | "Enabled"
   | "Disabled"
   | "EnabledForSessionHostsOnly"
   | "EnabledForClientsOnly";
 /** The type of maintenance for session host components. */
-export type AgentUpdatePropertiesType = "Default" | "Scheduled";
-/** Day of the week. */
-export type MaintenanceWindowPropertiesDayOfWeek =
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Sunday";
+export type SessionHostComponentUpdateType = "Default" | "Scheduled";
 /** Maintenance window starting hour and day of week. */
 export interface MaintenanceWindowProperties {
   /** The update start hour of the day. (0 - 23) */
-  hour?: number;
+  hour?: number | undefined;
   /** Day of the week. */
-  dayOfWeek?: MaintenanceWindowPropertiesDayOfWeek | (string & {});
+  dayOfWeek?: DayOfWeek | (string & {}) | undefined;
 }
 /** List of maintenance windows. Maintenance windows are 2 hours long. */
 export type AgentUpdatePropertiesMaintenanceWindowsList = Array<MaintenanceWindowProperties>;
 /** The session host configuration for updating agent, monitoring agent, and stack component. */
 export interface AgentUpdateProperties {
   /** The type of maintenance for session host components. */
-  type?: AgentUpdatePropertiesType | (string & {});
+  type?: SessionHostComponentUpdateType | (string & {}) | undefined;
   /** Whether to use localTime of the virtual machine. */
-  useSessionHostLocalTime?: boolean;
+  useSessionHostLocalTime?: boolean | undefined;
   /** Time zone for maintenance as defined in https://docs.microsoft.com/en-us/dotnet/api/system.timezoneinfo.findsystemtimezonebyid?view=net-5.0. Must be set if useLocalTime is true. */
-  maintenanceWindowTimeZone?: string;
+  maintenanceWindowTimeZone?: string | undefined;
   /** List of maintenance windows. Maintenance windows are 2 hours long. */
-  maintenanceWindows?: AgentUpdatePropertiesMaintenanceWindowsList | null;
+  maintenanceWindows?: AgentUpdatePropertiesMaintenanceWindowsList | undefined;
 }
 /** The group ids for the private endpoint resource. */
 export type PrivateEndpointConnectionPropertiesGroupIdsList = Array<string>;
 /** The private endpoint resource. */
 export interface PrivateEndpoint {
   /** The ARM identifier for private endpoint. */
-  id?: string;
+  id?: string | undefined;
 }
 /** The private endpoint connection status. */
 export type PrivateEndpointServiceConnectionStatus = "Pending" | "Approved" | "Rejected";
 /** A collection of information about the state of the connection between service consumer and provider. */
 export interface PrivateLinkServiceConnectionState {
   /** Indicates whether the connection has been Approved/Rejected/Removed by the owner of the service. */
-  status?: PrivateEndpointServiceConnectionStatus | (string & {});
+  status?: PrivateEndpointServiceConnectionStatus | (string & {}) | undefined;
   /** The reason for approval/rejection of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** A message indicating if changes on the service provider require any updates on the consumer. */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** The current provisioning state. */
 export type PrivateEndpointConnectionProvisioningState =
@@ -1252,108 +1154,133 @@ export type PrivateEndpointConnectionProvisioningState =
 /** Properties of the private endpoint connection. */
 export interface PrivateEndpointConnectionProperties {
   /** The group ids for the private endpoint resource. */
-  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList | undefined;
   /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpoint;
+  privateEndpoint?: PrivateEndpoint | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
   /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
+  provisioningState?: PrivateEndpointConnectionProvisioningState | undefined;
 }
 /** The private endpoint connection resource. */
-export interface HostPoolPropertiesPrivateEndpointConnectionsItem {
+export interface PrivateEndpointConnection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 /** List of private endpoint connection associated with the specified resource */
-export type HostPoolPropertiesPrivateEndpointConnectionsList =
-  Array<HostPoolPropertiesPrivateEndpointConnectionsItem>;
+export type HostPoolPropertiesPrivateEndpointConnectionsList = Array<PrivateEndpointConnection>;
+/** Managed Private UDP Connection Settings */
+export type ManagedPrivateUDP = "Default" | "Enabled" | "Disabled";
+/** Direct UDP Connection Settings */
+export type DirectUDP = "Default" | "Enabled" | "Disabled";
+/** Public UDP Connection Settings */
+export type PublicUDP = "Default" | "Enabled" | "Disabled";
+/** Relay UDP Connection Settings */
+export type RelayUDP = "Default" | "Enabled" | "Disabled";
+/** Controls if the use of RDPShortPath transport is allowed, possibly bypassing Private Link routes. */
+export type AllowRDPShortPathWithPrivateLink = "Disabled" | "Enabled";
 /** Properties of HostPool. */
 export interface HostPoolProperties {
   /** ObjectId of HostPool. (internal use) */
-  objectId?: string;
+  objectId?: string | undefined;
   /** Friendly name of HostPool. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Description of HostPool. */
-  description?: string;
+  description?: string | undefined;
   /** HostPool type for desktop. */
-  hostPoolType: HostPoolPropertiesHostPoolType;
+  hostPoolType: HostPoolType;
   /** PersonalDesktopAssignment type for HostPool. */
-  personalDesktopAssignmentType?: HostPoolPropertiesPersonalDesktopAssignmentType | null;
+  personalDesktopAssignmentType?: PersonalDesktopAssignmentType | undefined;
   /** Custom rdp property of HostPool. */
-  customRdpProperty?: string;
+  customRdpProperty?: string | undefined;
   /** The max session limit of HostPool. */
-  maxSessionLimit?: number | null;
+  maxSessionLimit?: number | undefined;
   /** The type of the load balancer. */
-  loadBalancerType: HostPoolPropertiesLoadBalancerType;
+  loadBalancerType: LoadBalancerType;
   /** The ring number of HostPool. */
-  ring?: number | null;
+  ring?: number | undefined;
   /** Is validation environment. */
-  validationEnvironment?: boolean | null;
+  validationEnvironment?: boolean | undefined;
   /** The registration info of HostPool. */
-  registrationInfo?: RegistrationInfo | null;
+  registrationInfo?: RegistrationInfo | undefined;
   /** VM template for sessionhosts configuration within hostpool. */
-  vmTemplate?: string;
+  vmTemplate?: string | undefined;
   /** List of applicationGroup links. */
-  applicationGroupReferences?: HostPoolPropertiesApplicationGroupReferencesList | null;
+  applicationGroupReferences?: HostPoolPropertiesApplicationGroupReferencesList | undefined;
   /** List of App Attach Package links. */
-  appAttachPackageReferences?: HostPoolPropertiesAppAttachPackageReferencesList;
+  appAttachPackageReferences?: HostPoolPropertiesAppAttachPackageReferencesList | undefined;
   /** URL to customer ADFS server for signing WVD SSO certificates. */
-  ssoadfsAuthority?: string;
+  ssoadfsAuthority?: string | undefined;
   /** ClientId for the registered Relying Party used to issue WVD SSO certificates. */
-  ssoClientId?: string;
+  ssoClientId?: string | undefined;
   /** Path to Azure KeyVault storing the secret used for communication to ADFS. */
-  ssoClientSecretKeyVaultPath?: string | Redacted.Redacted<string>;
+  ssoClientSecretKeyVaultPath?: string | Redacted.Redacted<string> | undefined;
   /** The type of single sign on Secret Type. */
-  ssoSecretType?: HostPoolPropertiesSsoSecretType | null;
+  ssoSecretType?: SSOSecretType | undefined;
   /** The type of preferred application group type, default to Desktop Application Group */
-  preferredAppGroupType: HostPoolPropertiesPreferredAppGroupType;
+  preferredAppGroupType: PreferredAppGroupType;
   /** The flag to turn on/off StartVMOnConnect feature. */
-  startVMOnConnect?: boolean | null;
+  startVMOnConnect?: boolean | undefined;
   /** Is cloud pc resource. */
-  cloudPcResource?: boolean | null;
+  cloudPcResource?: boolean | undefined;
   /** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-  publicNetworkAccess?: HostPoolPropertiesPublicNetworkAccess | null;
+  publicNetworkAccess?: HostpoolPublicNetworkAccess | undefined;
   /** The session host configuration for updating agent, monitoring agent, and stack component. */
-  agentUpdate?: AgentUpdateProperties | null;
+  agentUpdate?: AgentUpdateProperties | undefined;
   /** List of private endpoint connection associated with the specified resource */
-  privateEndpointConnections?: HostPoolPropertiesPrivateEndpointConnectionsList | null;
+  privateEndpointConnections?: HostPoolPropertiesPrivateEndpointConnectionsList | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  managedPrivateUDP?: ManagedPrivateUDP | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  directUDP?: DirectUDP | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  publicUDP?: PublicUDP | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  relayUDP?: RelayUDP | undefined;
+  /** Controls if the use of RDPShortPath transport is allowed, possibly bypassing Private Link routes. */
+  allowRDPShortPathWithPrivateLink?: AllowRDPShortPathWithPrivateLink | undefined;
 }
+/** Managed service identity (either system assigned, or none) */
+export type GetHostPoolResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
+/** Plan for the resource. */
+export type GetHostPoolResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type GetHostPoolResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface GetHostPoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetHostPoolResponseTagsMap;
+  tags?: GetHostPoolResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for HostPool */
   properties: HostPoolProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 export interface GetHostPoolRegistrationTokenRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1380,37 +1307,37 @@ export type MSIXPackagePropertiesPackageApplicationsList = Array<MsixPackageAppl
 /** Schema for MSIX Package properties. */
 export interface MSIXPackageProperties {
   /** VHD/CIM image path on Network Share. */
-  imagePath?: string;
+  imagePath?: string | undefined;
   /** Package Name from appxmanifest.xml. */
-  packageName?: string;
+  packageName?: string | undefined;
   /** Package Family Name from appxmanifest.xml. Contains Package Name and Publisher name. */
-  packageFamilyName?: string;
+  packageFamilyName?: string | undefined;
   /** User friendly Name to be displayed in the portal. */
-  displayName?: string | null;
+  displayName?: string | undefined;
   /** Relative Path to the package inside the image. */
-  packageRelativePath?: string;
+  packageRelativePath?: string | undefined;
   /** Specifies how to register Package in feed. */
-  isRegularRegistration?: boolean;
+  isRegularRegistration?: boolean | undefined;
   /** Make this version of the package the active one across the hostpool. */
-  isActive?: boolean;
+  isActive?: boolean | undefined;
   /** List of package dependencies. */
-  packageDependencies?: MSIXPackagePropertiesPackageDependenciesList;
+  packageDependencies?: MSIXPackagePropertiesPackageDependenciesList | undefined;
   /** Package version found in the appxmanifest.xml. */
-  version?: string;
+  version?: string | undefined;
   /** Date Package was last updated, found in the appxmanifest.xml. */
-  lastUpdated?: string;
+  lastUpdated?: string | undefined;
   /** List of package applications. */
-  packageApplications?: MSIXPackagePropertiesPackageApplicationsList;
+  packageApplications?: MSIXPackagePropertiesPackageApplicationsList | undefined;
 }
 export interface GetMSIXPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for MSIX Package */
   properties: MSIXPackageProperties;
 }
@@ -1421,33 +1348,20 @@ export interface GetPrivateEndpointConnectionByHostPoolRequest {
   resourceGroupName: string;
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
-  /** The name of the private endpoint connection associated with the Azure resource. */
+  /** The name parameter for private endpoint */
   privateEndpointConnectionName: string;
-}
-/** The group ids for the private endpoint resource. */
-export type GetPrivateEndpointConnectionByHostPoolResponsePropertiesGroupIdsList = Array<string>;
-/** Properties of the private endpoint connection. */
-export interface GetPrivateEndpointConnectionByHostPoolResponseProperties {
-  /** The group ids for the private endpoint resource. */
-  groupIds?: GetPrivateEndpointConnectionByHostPoolResponsePropertiesGroupIdsList;
-  /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpoint;
-  /** A collection of information about the state of the connection between service consumer and provider. */
-  privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
-  /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
 }
 export interface GetPrivateEndpointConnectionByHostPoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Properties of the private endpoint connection. */
-  properties?: GetPrivateEndpointConnectionByHostPoolResponseProperties;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 export interface GetPrivateEndpointConnectionByWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1456,33 +1370,20 @@ export interface GetPrivateEndpointConnectionByWorkspaceRequest {
   resourceGroupName: string;
   /** The name of the workspace */
   workspaceName: string;
-  /** The name of the private endpoint connection associated with the Azure resource. */
+  /** The name parameter for private endpoint */
   privateEndpointConnectionName: string;
-}
-/** The group ids for the private endpoint resource. */
-export type GetPrivateEndpointConnectionByWorkspaceResponsePropertiesGroupIdsList = Array<string>;
-/** Properties of the private endpoint connection. */
-export interface GetPrivateEndpointConnectionByWorkspaceResponseProperties {
-  /** The group ids for the private endpoint resource. */
-  groupIds?: GetPrivateEndpointConnectionByWorkspaceResponsePropertiesGroupIdsList;
-  /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpoint;
-  /** A collection of information about the state of the connection between service consumer and provider. */
-  privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
-  /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
 }
 export interface GetPrivateEndpointConnectionByWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Properties of the private endpoint connection. */
-  properties?: GetPrivateEndpointConnectionByWorkspaceResponseProperties;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 export interface GetScalingPlanRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1496,37 +1397,37 @@ export interface GetScalingPlanRequest {
 export type GetScalingPlanResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type GetScalingPlanResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type GetScalingPlanResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type GetScalingPlanResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type GetScalingPlanResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface GetScalingPlanResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetScalingPlanResponseTagsMap;
+  tags?: GetScalingPlanResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for scaling plan. */
   properties: ScalingPlanProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 export interface GetScalingPlanPersonalScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1540,13 +1441,13 @@ export interface GetScalingPlanPersonalScheduleRequest {
 }
 export interface GetScalingPlanPersonalScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPersonalSchedule */
   properties: ScalingPlanPersonalScheduleProperties;
 }
@@ -1562,13 +1463,13 @@ export interface GetScalingPlanPooledScheduleRequest {
 }
 export interface GetScalingPlanPooledScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPooledSchedule */
   properties: ScalingPlanPooledScheduleProperties;
 }
@@ -1583,7 +1484,7 @@ export interface GetSessionHostRequest {
   sessionHostName: string;
 }
 /** Status for a SessionHost. */
-export type SessionHostPropertiesStatus =
+export type Status =
   | "Available"
   | "Unavailable"
   | "Shutdown"
@@ -1597,14 +1498,9 @@ export type SessionHostPropertiesStatus =
   | "FSLogixNotHealthy"
   | "NeedsAssistance";
 /** Update state of a SessionHost. */
-export type SessionHostPropertiesUpdateState =
-  | "Initial"
-  | "Pending"
-  | "Started"
-  | "Succeeded"
-  | "Failed";
+export type UpdateState = "Initial" | "Pending" | "Started" | "Succeeded" | "Failed";
 /** Represents the name of the health check operation performed. */
-export type SessionHostHealthCheckReportHealthCheckName =
+export type HealthCheckName =
   | "DomainJoinedCheck"
   | "DomainTrustCheck"
   | "FSLogixHealthCheck"
@@ -1617,7 +1513,7 @@ export type SessionHostHealthCheckReportHealthCheckName =
   | "MetaDataServiceCheck"
   | "AppAttachHealthCheck";
 /** Represents the Health state of the health check we performed. */
-export type SessionHostHealthCheckReportHealthCheckResult =
+export type HealthCheckResult =
   | "Unknown"
   | "HealthCheckSucceeded"
   | "HealthCheckFailed"
@@ -1625,20 +1521,20 @@ export type SessionHostHealthCheckReportHealthCheckResult =
 /** Contains details on the failure. */
 export interface SessionHostHealthCheckFailureDetails {
   /** Failure message: hints on what is wrong and how to recover. */
-  message?: string;
+  message?: string | undefined;
   /** Error code corresponding for the failure. */
-  errorCode?: number;
+  errorCode?: number | undefined;
   /** The timestamp of the last update. */
-  lastHealthCheckDateTime?: string;
+  lastHealthCheckDateTime?: string | undefined;
 }
 /** The report for session host information. */
 export interface SessionHostHealthCheckReport {
   /** Represents the name of the health check operation performed. */
-  healthCheckName?: SessionHostHealthCheckReportHealthCheckName;
+  healthCheckName?: HealthCheckName | undefined;
   /** Represents the Health state of the health check we performed. */
-  healthCheckResult?: SessionHostHealthCheckReportHealthCheckResult;
+  healthCheckResult?: HealthCheckResult | undefined;
   /** Additional detailed information on the failure. */
-  additionalFailureDetails?: SessionHostHealthCheckFailureDetails;
+  additionalFailureDetails?: SessionHostHealthCheckFailureDetails | undefined;
 }
 /** List of SessionHostHealthCheckReports */
 export type SessionHostPropertiesSessionHostHealthCheckResultsList =
@@ -1646,51 +1542,53 @@ export type SessionHostPropertiesSessionHostHealthCheckResultsList =
 /** Schema for SessionHost properties. */
 export interface SessionHostProperties {
   /** ObjectId of SessionHost. (internal use) */
-  objectId?: string;
+  objectId?: string | undefined;
   /** Last heart beat from SessionHost. */
-  lastHeartBeat?: string;
+  lastHeartBeat?: string | undefined;
   /** Number of sessions on SessionHost. */
-  sessions?: number;
+  sessions?: number | undefined;
   /** Version of agent on SessionHost. */
-  agentVersion?: string;
+  agentVersion?: string | undefined;
   /** Allow a new session. */
-  allowNewSession?: boolean;
+  allowNewSession?: boolean | undefined;
   /** Virtual Machine Id of SessionHost's underlying virtual machine. */
-  virtualMachineId?: string;
+  virtualMachineId?: string | undefined;
   /** Resource Id of SessionHost's underlying virtual machine. */
-  resourceId?: string;
+  resourceId?: string | undefined;
   /** User assigned to SessionHost. */
-  assignedUser?: string;
+  assignedUser?: string | undefined;
   /** Friendly name of SessionHost */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Status for a SessionHost. */
-  status?: SessionHostPropertiesStatus;
+  status?: Status | undefined;
   /** The timestamp of the status. */
-  statusTimestamp?: string;
+  statusTimestamp?: string | undefined;
   /** The version of the OS on the session host. */
-  osVersion?: string;
+  osVersion?: string | undefined;
   /** The version of the side by side stack on the session host. */
-  sxSStackVersion?: string;
+  sxSStackVersion?: string | undefined;
   /** Update state of a SessionHost. */
-  updateState?: SessionHostPropertiesUpdateState;
+  updateState?: UpdateState | undefined;
   /** The timestamp of the last update. */
-  lastUpdateTime?: string;
+  lastUpdateTime?: string | undefined;
   /** The error message. */
-  updateErrorMessage?: string;
+  updateErrorMessage?: string | undefined;
   /** List of SessionHostHealthCheckReports */
-  sessionHostHealthCheckResults?: SessionHostPropertiesSessionHostHealthCheckResultsList;
+  sessionHostHealthCheckResults?:
+    | SessionHostPropertiesSessionHostHealthCheckResultsList
+    | undefined;
 }
 export interface GetSessionHostResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for SessionHost */
-  properties?: SessionHostProperties;
+  properties?: SessionHostProperties | undefined;
 }
 export interface GetUserSessionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1705,9 +1603,9 @@ export interface GetUserSessionRequest {
   userSessionId: string;
 }
 /** Application type of application. */
-export type UserSessionPropertiesApplicationType = "RemoteApp" | "Desktop";
+export type ApplicationType = "RemoteApp" | "Desktop";
 /** State of user session. */
-export type UserSessionPropertiesSessionState =
+export type SessionState =
   | "Unknown"
   | "Active"
   | "Disconnected"
@@ -1717,29 +1615,29 @@ export type UserSessionPropertiesSessionState =
 /** Schema for UserSession properties. */
 export interface UserSessionProperties {
   /** ObjectId of user session. (internal use) */
-  objectId?: string;
+  objectId?: string | undefined;
   /** The user principal name. */
-  userPrincipalName?: string;
+  userPrincipalName?: string | undefined;
   /** Application type of application. */
-  applicationType?: UserSessionPropertiesApplicationType;
+  applicationType?: ApplicationType | undefined;
   /** State of user session. */
-  sessionState?: UserSessionPropertiesSessionState;
+  sessionState?: SessionState | undefined;
   /** The active directory user name. */
-  activeDirectoryUserName?: string;
+  activeDirectoryUserName?: string | undefined;
   /** The timestamp of the user session create. */
-  createTime?: string;
+  createTime?: string | undefined;
 }
 export interface GetUserSessionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for UserSession */
-  properties?: UserSessionProperties;
+  properties?: UserSessionProperties | undefined;
 }
 export interface GetWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1751,143 +1649,122 @@ export interface GetWorkspaceRequest {
 }
 /** Resource tags. */
 export type GetWorkspaceResponseTagsMap = { [key: string]: string | undefined };
-/** Managed service identity (either system assigned, or none) */
-export type GetWorkspaceResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type GetWorkspaceResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
-/** Plan for the resource. */
-export type GetWorkspaceResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
 /** List of applicationGroup resource Ids. */
 export type WorkspacePropertiesApplicationGroupReferencesList = Array<string>;
-/** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-export type WorkspacePropertiesPublicNetworkAccess = "Enabled" | "Disabled";
-/** The private endpoint connection resource. */
-export type WorkspacePropertiesPrivateEndpointConnectionsItem =
-  HostPoolPropertiesPrivateEndpointConnectionsItem;
+/** Enabled to allow this resource to be access from the public network */
+export type PublicNetworkAccess = "Enabled" | "Disabled";
 /** List of private endpoint connection associated with the specified resource */
-export type WorkspacePropertiesPrivateEndpointConnectionsList =
-  Array<HostPoolPropertiesPrivateEndpointConnectionsItem>;
+export type WorkspacePropertiesPrivateEndpointConnectionsList = Array<PrivateEndpointConnection>;
 /** Schema for Workspace properties. */
 export interface WorkspaceProperties {
   /** ObjectId of Workspace. (internal use) */
-  objectId?: string;
+  objectId?: string | undefined;
   /** Description of Workspace. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Workspace. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** List of applicationGroup resource Ids. */
-  applicationGroupReferences?: WorkspacePropertiesApplicationGroupReferencesList | null;
+  applicationGroupReferences?: WorkspacePropertiesApplicationGroupReferencesList | undefined;
   /** Is cloud pc resource. */
-  cloudPcResource?: boolean | null;
+  cloudPcResource?: boolean | undefined;
   /** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-  publicNetworkAccess?: WorkspacePropertiesPublicNetworkAccess | null;
+  publicNetworkAccess?: PublicNetworkAccess | undefined;
   /** List of private endpoint connection associated with the specified resource */
-  privateEndpointConnections?: WorkspacePropertiesPrivateEndpointConnectionsList | null;
+  privateEndpointConnections?: WorkspacePropertiesPrivateEndpointConnectionsList | undefined;
 }
+/** Managed service identity (either system assigned, or none) */
+export type GetWorkspaceResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
+/** Plan for the resource. */
+export type GetWorkspaceResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type GetWorkspaceResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface GetWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetWorkspaceResponseTagsMap;
+  tags?: GetWorkspaceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for Workspace */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 /** Resource tags. */
 export type HostPoolsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
-/** Managed service identity (either system assigned, or none) */
-export type HostPoolsCreateOrUpdateRequestIdentity = ApplicationGroupsCreateOrUpdateRequestIdentity;
-/** The resource model definition representing SKU */
-export type HostPoolsCreateOrUpdateRequestSku = ApplicationGroupsCreateOrUpdateRequestSku;
-/** Plan for the resource. */
-export type HostPoolsCreateOrUpdateRequestPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
-/** HostPool type for desktop. */
-export type HostPoolPropertiesInputHostPoolType = "Personal" | "Pooled" | "BYODesktop";
-/** PersonalDesktopAssignment type for HostPool. */
-export type HostPoolPropertiesInputPersonalDesktopAssignmentType = "Automatic" | "Direct";
-/** The type of the load balancer. */
-export type HostPoolPropertiesInputLoadBalancerType =
-  | "BreadthFirst"
-  | "DepthFirst"
-  | "Persistent"
-  | "MultiplePersistent";
-/** The type of single sign on Secret Type. */
-export type HostPoolPropertiesInputSsoSecretType =
-  | "SharedKey"
-  | "Certificate"
-  | "SharedKeyInKeyVault"
-  | "CertificateInKeyVault";
-/** The type of preferred application group type, default to Desktop Application Group */
-export type HostPoolPropertiesInputPreferredAppGroupType = "None" | "Desktop" | "RailApplications";
-/** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-export type HostPoolPropertiesInputPublicNetworkAccess =
-  | "Enabled"
-  | "Disabled"
-  | "EnabledForSessionHostsOnly"
-  | "EnabledForClientsOnly";
 /** Properties of HostPool. */
 export interface HostPoolPropertiesInput {
   /** Friendly name of HostPool. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Description of HostPool. */
-  description?: string;
+  description?: string | undefined;
   /** HostPool type for desktop. */
-  hostPoolType: HostPoolPropertiesInputHostPoolType | (string & {});
+  hostPoolType: HostPoolType | (string & {});
   /** PersonalDesktopAssignment type for HostPool. */
-  personalDesktopAssignmentType?:
-    | HostPoolPropertiesInputPersonalDesktopAssignmentType
-    | (string & {})
-    | null;
+  personalDesktopAssignmentType?: PersonalDesktopAssignmentType | (string & {}) | undefined;
   /** Custom rdp property of HostPool. */
-  customRdpProperty?: string;
+  customRdpProperty?: string | undefined;
   /** The max session limit of HostPool. */
-  maxSessionLimit?: number | null;
+  maxSessionLimit?: number | undefined;
   /** The type of the load balancer. */
-  loadBalancerType: HostPoolPropertiesInputLoadBalancerType | (string & {});
+  loadBalancerType: LoadBalancerType | (string & {});
   /** The ring number of HostPool. */
-  ring?: number | null;
+  ring?: number | undefined;
   /** Is validation environment. */
-  validationEnvironment?: boolean | null;
+  validationEnvironment?: boolean | undefined;
   /** The registration info of HostPool. */
-  registrationInfo?: RegistrationInfo | null;
+  registrationInfo?: RegistrationInfo | undefined;
   /** VM template for sessionhosts configuration within hostpool. */
-  vmTemplate?: string;
+  vmTemplate?: string | undefined;
   /** URL to customer ADFS server for signing WVD SSO certificates. */
-  ssoadfsAuthority?: string;
+  ssoadfsAuthority?: string | undefined;
   /** ClientId for the registered Relying Party used to issue WVD SSO certificates. */
-  ssoClientId?: string;
+  ssoClientId?: string | undefined;
   /** Path to Azure KeyVault storing the secret used for communication to ADFS. */
-  ssoClientSecretKeyVaultPath?: string | Redacted.Redacted<string>;
+  ssoClientSecretKeyVaultPath?: string | Redacted.Redacted<string> | undefined;
   /** The type of single sign on Secret Type. */
-  ssoSecretType?: HostPoolPropertiesInputSsoSecretType | (string & {}) | null;
+  ssoSecretType?: SSOSecretType | (string & {}) | undefined;
   /** The type of preferred application group type, default to Desktop Application Group */
-  preferredAppGroupType: HostPoolPropertiesInputPreferredAppGroupType | (string & {});
+  preferredAppGroupType: PreferredAppGroupType | (string & {});
   /** The flag to turn on/off StartVMOnConnect feature. */
-  startVMOnConnect?: boolean | null;
+  startVMOnConnect?: boolean | undefined;
   /** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-  publicNetworkAccess?: HostPoolPropertiesInputPublicNetworkAccess | (string & {}) | null;
+  publicNetworkAccess?: HostpoolPublicNetworkAccess | (string & {}) | undefined;
   /** The session host configuration for updating agent, monitoring agent, and stack component. */
-  agentUpdate?: AgentUpdateProperties | null;
+  agentUpdate?: AgentUpdateProperties | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  managedPrivateUDP?: ManagedPrivateUDP | (string & {}) | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  directUDP?: DirectUDP | (string & {}) | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  publicUDP?: PublicUDP | (string & {}) | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  relayUDP?: RelayUDP | (string & {}) | undefined;
+  /** Controls if the use of RDPShortPath transport is allowed, possibly bypassing Private Link routes. */
+  allowRDPShortPathWithPrivateLink?: AllowRDPShortPathWithPrivateLink | (string & {}) | undefined;
 }
+/** Managed service identity (either system assigned, or none) */
+export type HostPoolsCreateOrUpdateRequestIdentity = ApplicationGroupsCreateOrUpdateRequestIdentity;
+/** Plan for the resource. */
+export type HostPoolsCreateOrUpdateRequestPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type HostPoolsCreateOrUpdateRequestSku = ApplicationGroupsCreateOrUpdateRequestSku;
 export interface HostPoolsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -1896,61 +1773,61 @@ export interface HostPoolsCreateOrUpdateRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** Resource tags. */
-  tags?: HostPoolsCreateOrUpdateRequestTagsMap;
+  tags?: HostPoolsCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateRequestSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for HostPool */
   properties: HostPoolPropertiesInput;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateRequestSku | undefined;
 }
 /** Resource tags. */
 export type HostPoolsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type HostPoolsCreateOrUpdateResponseIdentity =
   ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type HostPoolsCreateOrUpdateResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type HostPoolsCreateOrUpdateResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type HostPoolsCreateOrUpdateResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface HostPoolsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: HostPoolsCreateOrUpdateResponseTagsMap;
+  tags?: HostPoolsCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for HostPool */
   properties: HostPoolProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 /** Possible device architectures that an app attach package can be configured for */
-export type ImportAppAttachPackageInfoRequestPackageArchitecture =
+export type AppAttachPackageArchitectures =
   | "ARM"
   | "ARM64"
   | "x86"
@@ -1966,37 +1843,39 @@ export interface ImportAppAttachPackageInfoRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** URI to Image */
-  path?: string;
+  path?: string | undefined;
   /** Possible device architectures that an app attach package can be configured for */
-  packageArchitecture?: ImportAppAttachPackageInfoRequestPackageArchitecture | (string & {}) | null;
+  packageArchitecture?: AppAttachPackageArchitectures | (string & {}) | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type AppAttachPackageTagsMap = { [key: string]: string | undefined };
 /** Schema for App Attach Package properties. */
 export interface AppAttachPackage {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: AppAttachPackageTagsMap;
+  tags?: AppAttachPackageTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Detailed properties for App Attach Package */
   properties: AppAttachPackageProperties;
 }
-/** List of App Attach Package definitions. */
+/** The AppAttachPackage items on this page */
 export type AppAttachPackageListValueList = Array<AppAttachPackage>;
 /** List of App Attach Package definitions. */
 export interface AppAttachPackageList {
-  /** List of App Attach Package definitions. */
-  value?: AppAttachPackageListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The AppAttachPackage items on this page */
+  value: AppAttachPackageListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListAppAttachPackageByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2004,13 +1883,17 @@ export interface ListAppAttachPackageByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** OData filter expression. Valid properties for filtering are package name and host pool. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListAppAttachPackageBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** OData filter expression. Valid properties for filtering are package name, host pool, and resource group. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListApplicationGroupByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2018,65 +1901,69 @@ export interface ListApplicationGroupByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** OData filter expression. Valid properties for filtering are applicationGroupType. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type ApplicationGroupTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type ApplicationGroupIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type ApplicationGroupSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type ApplicationGroupPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type ApplicationGroupSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Represents a ApplicationGroup definition. */
 export interface ApplicationGroup {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ApplicationGroupTagsMap;
+  tags?: ApplicationGroupTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for ApplicationGroup */
   properties: ApplicationGroupProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
-/** List of ApplicationGroup definitions. */
+/** The ApplicationGroup items on this page */
 export type ApplicationGroupListValueList = Array<ApplicationGroup>;
 /** List of ApplicationGroup definitions. */
 export interface ApplicationGroupList {
-  /** List of ApplicationGroup definitions. */
-  value?: ApplicationGroupListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The ApplicationGroup items on this page */
+  value: ApplicationGroupListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListApplicationGroupBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** OData filter expression. Valid properties for filtering are applicationGroupType. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListApplicationsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2086,33 +1973,35 @@ export interface ListApplicationsRequest {
   /** The name of the application group */
   applicationGroupName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Schema for Application properties. */
 export interface Application {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for Application */
   properties: ApplicationProperties;
 }
-/** List of Application definitions. */
+/** The Application items on this page */
 export type ApplicationListValueList = Array<Application>;
 /** List of Application definitions. */
 export interface ApplicationList {
-  /** List of Application definitions. */
-  value?: ApplicationListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The Application items on this page */
+  value: ApplicationListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListDesktopsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2122,33 +2011,35 @@ export interface ListDesktopsRequest {
   /** The name of the application group */
   applicationGroupName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Schema for Desktop properties. */
 export interface Desktop {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for Desktop */
-  properties?: DesktopProperties;
+  properties?: DesktopProperties | undefined;
 }
-/** List of Desktop definitions. */
+/** The Desktop items on this page */
 export type DesktopListValueList = Array<Desktop>;
 /** List of Desktop definitions. */
 export interface DesktopList {
-  /** List of Desktop definitions. */
-  value?: DesktopListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The Desktop items on this page */
+  value: DesktopListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListHostPoolByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2156,57 +2047,59 @@ export interface ListHostPoolByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type HostPoolTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type HostPoolIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type HostPoolSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type HostPoolPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type HostPoolSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Represents a HostPool definition. */
 export interface HostPool {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: HostPoolTagsMap;
+  tags?: HostPoolTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for HostPool */
   properties: HostPoolProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
-/** List of HostPool definitions. */
+/** The HostPool items on this page */
 export type HostPoolListValueList = Array<HostPool>;
 /** List of HostPool definitions. */
 export interface HostPoolList {
-  /** List of HostPool definitions. */
-  value?: HostPoolListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The HostPool items on this page */
+  value: HostPoolListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListHostPoolRegistrationTokensRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2215,32 +2108,36 @@ export interface ListHostPoolRegistrationTokensRequest {
   resourceGroupName: string;
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a Minimal set of properties for RegistrationToken definition. */
 export interface RegistrationTokenMinimal {
   /** Expiration time of registration token. */
-  expirationTime?: string | null;
+  expirationTime?: string | undefined;
   /** The registration token base64 encoded string. */
-  token?: string;
+  token?: string | Redacted.Redacted<string> | undefined;
 }
 /** List of RegistrationToken definitions. */
 export type RegistrationTokenListValueList = Array<RegistrationTokenMinimal>;
 /** List of RegistrationToken definitions. */
 export interface RegistrationTokenList {
   /** List of RegistrationToken definitions. */
-  value?: RegistrationTokenListValueList;
+  value: RegistrationTokenListValueList;
   /** Link to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListHostPoolsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListMSIXPackagesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2250,75 +2147,82 @@ export interface ListMSIXPackagesRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Schema for MSIX Package properties. */
 export interface MSIXPackage {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for MSIX Package */
   properties: MSIXPackageProperties;
 }
-/** List of MSIX Package definitions. */
+/** The MSIXPackage items on this page */
 export type MSIXPackageListValueList = Array<MSIXPackage>;
 /** List of MSIX Package definitions. */
 export interface MSIXPackageList {
-  /** List of MSIX Package definitions. */
-  value?: MSIXPackageListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The MSIXPackage items on this page */
+  value: MSIXPackageListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Display metadata associated with the operation. */
 export interface ResourceProviderOperationDisplay {
   /** Resource provider: Microsoft Desktop Virtualization. */
-  provider?: string;
+  provider?: string | undefined;
   /** Resource on which the operation is performed. */
-  resource?: string;
+  resource?: string | undefined;
   /** Type of operation: get, read, delete, etc. */
-  operation?: string;
+  operation?: string | undefined;
   /** Description of this operation. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Specifications of the Log for Azure Monitoring */
 export interface LogSpecification {
   /** Name of the log */
-  name?: string;
+  name?: string | undefined;
   /** Localized friendly display name of the log */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Blob duration of the log */
-  blobDuration?: string;
+  blobDuration?: string | undefined;
 }
 /** Specifications of the Log for Azure Monitoring */
 export type ServiceSpecificationLogSpecificationsList = Array<LogSpecification>;
 /** Service specification payload */
 export interface ServiceSpecification {
   /** Specifications of the Log for Azure Monitoring */
-  logSpecifications?: ServiceSpecificationLogSpecificationsList;
+  logSpecifications?: ServiceSpecificationLogSpecificationsList | undefined;
 }
 /** Properties of the operation */
 export interface OperationProperties {
-  serviceSpecification?: ServiceSpecification;
+  /** Service specification payload */
+  serviceSpecification?: ServiceSpecification | undefined;
 }
 /** Supported operation of this resource provider. */
 export interface ResourceProviderOperation {
   /** Operation name, in format of {provider}/{resource}/{operation} */
-  name?: string;
+  name?: string | undefined;
   /** Display metadata associated with the operation. */
-  display?: ResourceProviderOperationDisplay;
+  display?: ResourceProviderOperationDisplay | undefined;
   /** Is a data action. */
-  isDataAction?: boolean;
-  properties?: OperationProperties;
+  isDataAction?: boolean | undefined;
+  /** Properties of the operation */
+  properties?: OperationProperties | undefined;
 }
 /** The ResourceProviderOperation items on this page */
 export type ResourceProviderOperationListResultValueList = Array<ResourceProviderOperation>;
@@ -2327,7 +2231,7 @@ export interface ResourceProviderOperationListResult {
   /** The ResourceProviderOperation items on this page */
   value: ResourceProviderOperationListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateEndpointConnectionByHostPoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2337,47 +2241,36 @@ export interface ListPrivateEndpointConnectionByHostPoolRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
-}
-/** The group ids for the private endpoint resource. */
-export type PrivateEndpointConnectionWithSystemDataPropertiesGroupIdsList = Array<string>;
-/** Properties of the private endpoint connection. */
-export interface PrivateEndpointConnectionWithSystemDataProperties {
-  /** The group ids for the private endpoint resource. */
-  groupIds?: PrivateEndpointConnectionWithSystemDataPropertiesGroupIdsList;
-  /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpoint;
-  /** A collection of information about the state of the connection between service consumer and provider. */
-  privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
-  /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The Private Endpoint Connection resource. */
 export interface PrivateEndpointConnectionWithSystemData {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Properties of the private endpoint connection. */
-  properties?: PrivateEndpointConnectionWithSystemDataProperties;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
-/** Array of private endpoint connections */
+/** The PrivateEndpointConnectionWithSystemData items on this page */
 export type PrivateEndpointConnectionListResultWithSystemDataValueList =
   Array<PrivateEndpointConnectionWithSystemData>;
-/** List of private endpoint connection associated with the specified storage account */
+/** List of private endpoint connection associated with the specified HostPool */
 export interface PrivateEndpointConnectionListResultWithSystemData {
-  /** Array of private endpoint connections */
-  value?: PrivateEndpointConnectionListResultWithSystemDataValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The PrivateEndpointConnectionWithSystemData items on this page */
+  value: PrivateEndpointConnectionListResultWithSystemDataValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListPrivateEndpointConnectionByWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2386,6 +2279,8 @@ export interface ListPrivateEndpointConnectionByWorkspaceRequest {
   resourceGroupName: string;
   /** The name of the workspace */
   workspaceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListPrivateLinkResourceByHostPoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2395,11 +2290,13 @@ export interface ListPrivateLinkResourceByHostPoolRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The private link resource required member names. */
 export type PrivateLinkResourcePropertiesRequiredMembersList = Array<string>;
@@ -2408,33 +2305,33 @@ export type PrivateLinkResourcePropertiesRequiredZoneNamesList = Array<string>;
 /** Properties of a private link resource. */
 export interface PrivateLinkResourceProperties {
   /** The private link resource group id. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** The private link resource required member names. */
-  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList;
+  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList | undefined;
   /** The private link resource Private link DNS zone name. */
-  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList;
+  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList | undefined;
 }
 /** A private link resource */
 export interface PrivateLinkResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
 }
-/** Array of private link resources */
+/** The PrivateLinkResource items on this page */
 export type PrivateLinkResourceListResultValueList = Array<PrivateLinkResource>;
 /** A list of private link resources */
 export interface PrivateLinkResourceListResult {
-  /** Array of private link resources */
-  value?: PrivateLinkResourceListResultValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The PrivateLinkResource items on this page */
+  value: PrivateLinkResourceListResultValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListPrivateLinkResourceByWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2444,11 +2341,13 @@ export interface ListPrivateLinkResourceByWorkspaceRequest {
   /** The name of the workspace */
   workspaceName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListScalingPlanByHostPoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2458,57 +2357,59 @@ export interface ListScalingPlanByHostPoolRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type ScalingPlanTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type ScalingPlanIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type ScalingPlanSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type ScalingPlanPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type ScalingPlanSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Represents a scaling plan definition. */
 export interface ScalingPlan {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ScalingPlanTagsMap;
+  tags?: ScalingPlanTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for scaling plan. */
   properties: ScalingPlanProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
-/** List of scaling plan definitions. */
+/** The ScalingPlan items on this page */
 export type ScalingPlanListValueList = Array<ScalingPlan>;
 /** List of scaling plan definitions. */
 export interface ScalingPlanList {
-  /** List of scaling plan definitions. */
-  value?: ScalingPlanListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The ScalingPlan items on this page */
+  value: ScalingPlanListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListScalingPlanByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2516,21 +2417,25 @@ export interface ListScalingPlanByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListScalingPlanBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListScalingPlanPersonalSchedulesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2540,33 +2445,35 @@ export interface ListScalingPlanPersonalSchedulesRequest {
   /** The name of the scaling plan. */
   scalingPlanName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a ScalingPlanPersonalSchedule definition. */
 export interface ScalingPlanPersonalSchedule {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPersonalSchedule */
   properties: ScalingPlanPersonalScheduleProperties;
 }
-/** List of ScalingPlanPersonalSchedule definitions. */
+/** The ScalingPlanPersonalSchedule items on this page */
 export type ScalingPlanPersonalScheduleListValueList = Array<ScalingPlanPersonalSchedule>;
 /** List of ScalingPlanPersonalSchedule definitions. */
 export interface ScalingPlanPersonalScheduleList {
-  /** List of ScalingPlanPersonalSchedule definitions. */
-  value?: ScalingPlanPersonalScheduleListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The ScalingPlanPersonalSchedule items on this page */
+  value: ScalingPlanPersonalScheduleListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListScalingPlanPooledSchedulesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2576,33 +2483,35 @@ export interface ListScalingPlanPooledSchedulesRequest {
   /** The name of the scaling plan. */
   scalingPlanName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a ScalingPlanPooledSchedule definition. */
 export interface ScalingPlanPooledSchedule {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPooledSchedule */
   properties: ScalingPlanPooledScheduleProperties;
 }
-/** List of ScalingPlanPooledSchedule definitions. */
+/** The ScalingPlanPooledSchedule items on this page */
 export type ScalingPlanPooledScheduleListValueList = Array<ScalingPlanPooledSchedule>;
 /** List of ScalingPlanPooledSchedule definitions. */
 export interface ScalingPlanPooledScheduleList {
-  /** List of ScalingPlanPooledSchedule definitions. */
-  value?: ScalingPlanPooledScheduleListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The ScalingPlanPooledSchedule items on this page */
+  value: ScalingPlanPooledScheduleListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListSessionHostsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2612,33 +2521,35 @@ export interface ListSessionHostsRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a SessionHost definition. */
 export interface SessionHost {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for SessionHost */
-  properties?: SessionHostProperties;
+  properties?: SessionHostProperties | undefined;
 }
-/** List of SessionHost definitions. */
+/** The SessionHost items on this page */
 export type SessionHostListValueList = Array<SessionHost>;
 /** List of SessionHost definitions. */
 export interface SessionHostList {
-  /** List of SessionHost definitions. */
-  value?: SessionHostListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The SessionHost items on this page */
+  value: SessionHostListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListStartMenuItemsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2648,46 +2559,48 @@ export interface ListStartMenuItemsRequest {
   /** The name of the application group */
   applicationGroupName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Schema for StartMenuItem properties. */
 export interface StartMenuItemProperties {
   /** Alias of StartMenuItem. */
-  appAlias?: string;
+  appAlias?: string | undefined;
   /** Path to the file of StartMenuItem. */
-  filePath?: string;
+  filePath?: string | undefined;
   /** Command line arguments for StartMenuItem. */
-  commandLineArguments?: string;
+  commandLineArguments?: string | undefined;
   /** Path to the icon. */
-  iconPath?: string;
+  iconPath?: string | undefined;
   /** Index of the icon. */
-  iconIndex?: number;
+  iconIndex?: number | undefined;
 }
 /** Represents a StartMenuItem definition. */
 export interface StartMenuItem {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for StartMenuItem */
-  properties?: StartMenuItemProperties;
+  properties?: StartMenuItemProperties | undefined;
 }
-/** List of StartMenuItem definitions. */
+/** The StartMenuItem items on this page */
 export type StartMenuItemListValueList = Array<StartMenuItem>;
 /** List of StartMenuItem definitions. */
 export interface StartMenuItemList {
-  /** List of StartMenuItem definitions. */
-  value?: StartMenuItemListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The StartMenuItem items on this page */
+  value: StartMenuItemListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListUserSessionByHostPoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2697,35 +2610,37 @@ export interface ListUserSessionByHostPoolRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** OData filter expression. Valid properties for filtering are userprincipalname and sessionstate. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a UserSession definition. */
 export interface UserSession {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for UserSession */
-  properties?: UserSessionProperties;
+  properties?: UserSessionProperties | undefined;
 }
-/** List of UserSession definitions. */
+/** The UserSession items on this page */
 export type UserSessionListValueList = Array<UserSession>;
 /** List of UserSession definitions. */
 export interface UserSessionList {
-  /** List of UserSession definitions. */
-  value?: UserSessionListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The UserSession items on this page */
+  value: UserSessionListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListUserSessionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2737,11 +2652,13 @@ export interface ListUserSessionsRequest {
   /** The name of the session host within the specified host pool */
   sessionHostName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListWorkspaceByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2749,61 +2666,65 @@ export interface ListWorkspaceByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** Number of items per page. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** Indicates whether the collection is descending. */
-  isDescending?: boolean;
+  isDescending?: boolean | undefined;
   /** Initial number of items to skip. */
-  initialSkip?: number;
+  initialSkip?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type WorkspaceTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type WorkspaceIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type WorkspaceSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type WorkspacePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type WorkspaceSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Represents a Workspace definition. */
 export interface Workspace {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: WorkspaceTagsMap;
+  tags?: WorkspaceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for Workspace */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
-/** List of Workspace definitions. */
+/** The Workspace items on this page */
 export type WorkspaceListValueList = Array<Workspace>;
 /** List of Workspace definitions. */
 export interface WorkspaceList {
-  /** List of Workspace definitions. */
-  value?: WorkspaceListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The Workspace items on this page */
+  value: WorkspaceListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface ListWorkspaceBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface MsixImagesExpandRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2813,7 +2734,9 @@ export interface MsixImagesExpandRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** URI to Image */
-  uri?: string;
+  uri?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** List of package dependencies. */
 export type ExpandMsixImagePropertiesPackageDependenciesList = Array<MsixPackageDependencies>;
@@ -2822,57 +2745,57 @@ export type ExpandMsixImagePropertiesPackageApplicationsList = Array<MsixPackage
 /** Schema for Expand MSIX Image properties. */
 export interface ExpandMsixImageProperties {
   /** Alias of MSIX Package. */
-  packageAlias?: string;
+  packageAlias?: string | undefined;
   /** VHD/CIM image path on Network Share. */
-  imagePath?: string;
+  imagePath?: string | undefined;
   /** Package Name from appxmanifest.xml. */
-  packageName?: string;
+  packageName?: string | undefined;
   /** Package Family Name from appxmanifest.xml. Contains Package Name and Publisher name. */
-  packageFamilyName?: string;
+  packageFamilyName?: string | undefined;
   /** Package Full Name from appxmanifest.xml. */
-  packageFullName?: string;
+  packageFullName?: string | undefined;
   /** User friendly Name to be displayed in the portal. */
-  displayName?: string | null;
+  displayName?: string | undefined;
   /** Relative Path to the package inside the image. */
-  packageRelativePath?: string;
+  packageRelativePath?: string | undefined;
   /** Specifies how to register Package in feed. */
-  isRegularRegistration?: boolean;
+  isRegularRegistration?: boolean | undefined;
   /** Make this version of the package the active one across the hostpool. */
-  isActive?: boolean;
+  isActive?: boolean | undefined;
   /** List of package dependencies. */
-  packageDependencies?: ExpandMsixImagePropertiesPackageDependenciesList | null;
+  packageDependencies?: ExpandMsixImagePropertiesPackageDependenciesList | undefined;
   /** Package version found in the appxmanifest.xml. */
-  version?: string;
+  version?: string | undefined;
   /** Date Package was last updated, found in the appxmanifest.xml. */
-  lastUpdated?: string;
+  lastUpdated?: string | undefined;
   /** List of package applications. */
-  packageApplications?: ExpandMsixImagePropertiesPackageApplicationsList;
+  packageApplications?: ExpandMsixImagePropertiesPackageApplicationsList | undefined;
   /** Certificate name found in the appxmanifest.xml. */
-  certificateName?: string | null;
+  certificateName?: string | undefined;
   /** Date certificate expires, found in the appxmanifest.xml. */
-  certificateExpiry?: string | null;
+  certificateExpiry?: string | undefined;
 }
 /** Represents the definition of contents retrieved after expanding the MSIX Image. */
 export interface ExpandMsixImage {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ExpandMsixImage */
-  properties?: ExpandMsixImageProperties;
+  properties?: ExpandMsixImageProperties | undefined;
 }
-/** List of MSIX package properties from give MSIX Image. */
+/** The ExpandMsixImage items on this page */
 export type ExpandMsixImageListValueList = Array<ExpandMsixImage>;
 /** List of MSIX package properties retrieved from MSIX Image expansion. */
 export interface ExpandMsixImageList {
-  /** List of MSIX package properties from give MSIX Image. */
-  value?: ExpandMsixImageListValueList;
-  /** Link to the next page of results. */
-  nextLink?: string;
+  /** The ExpandMsixImage items on this page */
+  value: ExpandMsixImageListValueList;
+  /** The link to the next page of items */
+  nextLink?: string | undefined;
 }
 export interface MSIXPackagesCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2888,13 +2811,13 @@ export interface MSIXPackagesCreateOrUpdateRequest {
 }
 export interface MSIXPackagesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for MSIX Package */
   properties: MSIXPackageProperties;
 }
@@ -2910,23 +2833,29 @@ export interface SendUserSessionMessageRequest {
   /** The name of the user session within the specified session host */
   userSessionId: string;
   /** Title of message. */
-  messageTitle?: string;
+  messageTitle?: string | undefined;
   /** Body of message. */
-  messageBody?: string;
+  messageBody?: string | undefined;
 }
 export interface SendUserSessionMessageResponse {}
+/** tags to be updated */
+export type UpdateAppAttachPackageRequestTagsMap = { [key: string]: string | undefined };
 /** List of Hostpool resource Ids. */
 export type AppAttachPackagePatchPropertiesHostPoolReferencesList = Array<string>;
 /** Schema for patchable fields on an App Attach Package. */
 export interface AppAttachPackagePatchProperties {
   /** Detailed properties for App Attach Package */
-  image?: AppAttachPackageInfoProperties;
+  image?: AppAttachPackageInfoProperties | undefined;
   /** List of Hostpool resource Ids. */
-  hostPoolReferences?: AppAttachPackagePatchPropertiesHostPoolReferencesList;
+  hostPoolReferences?: AppAttachPackagePatchPropertiesHostPoolReferencesList | undefined;
   /** URL path to certificate name located in keyVault */
-  keyVaultURL?: string;
+  keyVaultURL?: string | undefined;
   /** Parameter indicating how the health check should behave if this package fails staging */
-  failHealthCheckOnStagingFailure?: FailHealthCheckOnStagingFailureEnum | (string & {});
+  failHealthCheckOnStagingFailure?: FailHealthCheckOnStagingFailure | (string & {}) | undefined;
+  /** Lookback url to third party control plane, is null for native app attach packages */
+  packageLookbackUrl?: string | undefined;
+  /** Field that can be populated with custom data and filtered on in list GET calls */
+  customData?: string | undefined;
 }
 export interface UpdateAppAttachPackageRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2935,55 +2864,53 @@ export interface UpdateAppAttachPackageRequest {
   resourceGroupName: string;
   /** The name of the App Attach package */
   appAttachPackageName: string;
+  /** tags to be updated */
+  tags?: UpdateAppAttachPackageRequestTagsMap | undefined;
   /** Detailed properties for App Attach Package */
-  properties?: AppAttachPackagePatchProperties;
+  properties?: AppAttachPackagePatchProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateAppAttachPackageResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateAppAttachPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateAppAttachPackageResponseTagsMap;
+  tags?: UpdateAppAttachPackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Detailed properties for App Attach Package */
   properties: AppAttachPackageProperties;
 }
-/** Specifies whether this published application can be launched with command line arguments provided by the client, command line arguments specified at publish time, or no command line arguments at all. */
-export type ApplicationPatchPropertiesCommandLineSetting = "DoNotAllow" | "Allow" | "Require";
-/** Resource Type of Application. */
-export type ApplicationPatchPropertiesApplicationType = "InBuilt" | "MsixApplication";
 /** Application properties that can be patched. */
 export interface ApplicationPatchProperties {
   /** Description of Application. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Application. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Specifies a path for the executable file for the application. */
-  filePath?: string;
+  filePath?: string | undefined;
   /** Specifies whether this published application can be launched with command line arguments provided by the client, command line arguments specified at publish time, or no command line arguments at all. */
-  commandLineSetting?: ApplicationPatchPropertiesCommandLineSetting | (string & {});
+  commandLineSetting?: CommandLineSetting | (string & {}) | undefined;
   /** Command Line Arguments for Application. */
-  commandLineArguments?: string;
+  commandLineArguments?: string | undefined;
   /** Specifies whether to show the RemoteApp program in the RD Web Access server. */
-  showInPortal?: boolean;
+  showInPortal?: boolean | undefined;
   /** Path to icon. */
-  iconPath?: string;
+  iconPath?: string | undefined;
   /** Index of the icon. */
-  iconIndex?: number;
+  iconIndex?: number | undefined;
   /** Specifies the package family name for MSIX applications */
-  msixPackageFamilyName?: string | null;
+  msixPackageFamilyName?: string | undefined;
   /** Specifies the package application Id for MSIX applications */
-  msixPackageApplicationId?: string | null;
+  msixPackageApplicationId?: string | undefined;
   /** Resource Type of Application. */
-  applicationType?: ApplicationPatchPropertiesApplicationType | (string & {});
+  applicationType?: RemoteApplicationType | (string & {}) | undefined;
 }
 export interface UpdateApplicationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2995,17 +2922,17 @@ export interface UpdateApplicationRequest {
   /** The name of the application within the specified application group */
   applicationName: string;
   /** Detailed properties for Application */
-  properties?: ApplicationPatchProperties;
+  properties?: ApplicationPatchProperties | undefined;
 }
 export interface UpdateApplicationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for Application */
   properties: ApplicationProperties;
 }
@@ -3014,11 +2941,11 @@ export type UpdateApplicationGroupRequestTagsMap = { [key: string]: string | und
 /** ApplicationGroup properties that can be patched. */
 export interface ApplicationGroupPatchProperties {
   /** Description of ApplicationGroup. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of ApplicationGroup. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Boolean representing whether the applicationGroup is show in the feed. */
-  showInFeed?: boolean;
+  showInFeed?: boolean | undefined;
 }
 export interface UpdateApplicationGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3028,53 +2955,53 @@ export interface UpdateApplicationGroupRequest {
   /** The name of the application group */
   applicationGroupName: string;
   /** tags to be updated */
-  tags?: UpdateApplicationGroupRequestTagsMap | null;
+  tags?: UpdateApplicationGroupRequestTagsMap | undefined;
   /** ApplicationGroup properties that can be patched. */
-  properties?: ApplicationGroupPatchProperties;
+  properties?: ApplicationGroupPatchProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateApplicationGroupResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type UpdateApplicationGroupResponseIdentity =
   ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type UpdateApplicationGroupResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type UpdateApplicationGroupResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type UpdateApplicationGroupResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface UpdateApplicationGroupResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateApplicationGroupResponseTagsMap;
+  tags?: UpdateApplicationGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for ApplicationGroup */
   properties: ApplicationGroupProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 /** Desktop properties that can be patched. */
 export interface DesktopPatchProperties {
   /** Description of Desktop. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Desktop. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
 }
 export interface UpdateDesktopRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3086,126 +3013,92 @@ export interface UpdateDesktopRequest {
   /** The name of the desktop within the specified desktop group */
   desktopName: string;
   /** Detailed properties for Desktop */
-  properties?: DesktopPatchProperties;
+  properties?: DesktopPatchProperties | undefined;
 }
 export interface UpdateDesktopResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for Desktop */
-  properties?: DesktopProperties;
+  properties?: DesktopProperties | undefined;
 }
 /** tags to be updated */
 export type UpdateHostPoolRequestTagsMap = { [key: string]: string | undefined };
-/** PersonalDesktopAssignment type for HostPool. */
-export type HostPoolPatchPropertiesPersonalDesktopAssignmentType = "Automatic" | "Direct";
-/** The type of the load balancer. */
-export type HostPoolPatchPropertiesLoadBalancerType =
-  | "BreadthFirst"
-  | "DepthFirst"
-  | "Persistent"
-  | "MultiplePersistent";
-/** The type of resetting the token. */
-export type RegistrationInfoPatchRegistrationTokenOperation = "Delete" | "None" | "Update";
 /** Represents a RegistrationInfo definition. */
 export interface RegistrationInfoPatch {
   /** Expiration time of registration token. */
-  expirationTime?: string | null;
+  expirationTime?: string | undefined;
   /** The type of resetting the token. */
-  registrationTokenOperation?: RegistrationInfoPatchRegistrationTokenOperation | (string & {});
+  registrationTokenOperation?: RegistrationTokenOperation | (string & {}) | undefined;
 }
-/** The type of single sign on Secret Type. */
-export type HostPoolPatchPropertiesSsoSecretType =
-  | "SharedKey"
-  | "Certificate"
-  | "SharedKeyInKeyVault"
-  | "CertificateInKeyVault";
-/** The type of preferred application group type, default to Desktop Application Group */
-export type HostPoolPatchPropertiesPreferredAppGroupType = "None" | "Desktop" | "RailApplications";
-/** Enabled to allow this resource to be access from the public network */
-export type HostPoolPatchPropertiesPublicNetworkAccess =
-  | "Enabled"
-  | "Disabled"
-  | "EnabledForSessionHostsOnly"
-  | "EnabledForClientsOnly";
-/** The type of maintenance for session host components. */
-export type AgentUpdatePatchPropertiesType = "Default" | "Scheduled";
-/** Day of the week. */
-export type MaintenanceWindowPatchPropertiesDayOfWeek =
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Sunday";
 /** Maintenance window starting hour and day of week. */
-export interface MaintenanceWindowPatchProperties {
-  /** The update start hour of the day. (0 - 23) */
-  hour?: number;
-  /** Day of the week. */
-  dayOfWeek?: MaintenanceWindowPatchPropertiesDayOfWeek | (string & {});
-}
+export type MaintenanceWindowPatchProperties = MaintenanceWindowProperties;
 /** List of maintenance windows. Maintenance windows are 2 hours long. */
-export type AgentUpdatePatchPropertiesMaintenanceWindowsList =
-  Array<MaintenanceWindowPatchProperties>;
+export type AgentUpdatePatchPropertiesMaintenanceWindowsList = Array<MaintenanceWindowProperties>;
 /** The session host configuration for updating agent, monitoring agent, and stack component. */
 export interface AgentUpdatePatchProperties {
   /** The type of maintenance for session host components. */
-  type?: AgentUpdatePatchPropertiesType | (string & {});
+  type?: SessionHostComponentUpdateType | (string & {}) | undefined;
   /** Whether to use localTime of the virtual machine. */
-  useSessionHostLocalTime?: boolean;
+  useSessionHostLocalTime?: boolean | undefined;
   /** Time zone for maintenance as defined in https://docs.microsoft.com/en-us/dotnet/api/system.timezoneinfo.findsystemtimezonebyid?view=net-5.0. Must be set if useLocalTime is true. */
-  maintenanceWindowTimeZone?: string;
+  maintenanceWindowTimeZone?: string | undefined;
   /** List of maintenance windows. Maintenance windows are 2 hours long. */
-  maintenanceWindows?: AgentUpdatePatchPropertiesMaintenanceWindowsList | null;
+  maintenanceWindows?: AgentUpdatePatchPropertiesMaintenanceWindowsList | undefined;
 }
 /** Properties of HostPool. */
 export interface HostPoolPatchProperties {
   /** Friendly name of HostPool. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Description of HostPool. */
-  description?: string;
+  description?: string | undefined;
   /** Custom rdp property of HostPool. */
-  customRdpProperty?: string;
+  customRdpProperty?: string | undefined;
   /** The max session limit of HostPool. */
-  maxSessionLimit?: number | null;
+  maxSessionLimit?: number | undefined;
   /** PersonalDesktopAssignment type for HostPool. */
-  personalDesktopAssignmentType?:
-    | HostPoolPatchPropertiesPersonalDesktopAssignmentType
-    | (string & {})
-    | null;
+  personalDesktopAssignmentType?: PersonalDesktopAssignmentType | (string & {}) | undefined;
   /** The type of the load balancer. */
-  loadBalancerType?: HostPoolPatchPropertiesLoadBalancerType | (string & {});
+  loadBalancerType?: LoadBalancerType | (string & {}) | undefined;
   /** The ring number of HostPool. */
-  ring?: number | null;
+  ring?: number | undefined;
   /** Is validation environment. */
-  validationEnvironment?: boolean | null;
+  validationEnvironment?: boolean | undefined;
   /** The registration info of HostPool. */
-  registrationInfo?: RegistrationInfoPatch | null;
+  registrationInfo?: RegistrationInfoPatch | undefined;
   /** VM template for sessionhosts configuration within hostpool. */
-  vmTemplate?: string;
+  vmTemplate?: string | undefined;
   /** URL to customer ADFS server for signing WVD SSO certificates. */
-  ssoadfsAuthority?: string;
+  ssoadfsAuthority?: string | undefined;
   /** ClientId for the registered Relying Party used to issue WVD SSO certificates. */
-  ssoClientId?: string;
+  ssoClientId?: string | undefined;
   /** Path to Azure KeyVault storing the secret used for communication to ADFS. */
-  ssoClientSecretKeyVaultPath?: string | Redacted.Redacted<string>;
+  ssoClientSecretKeyVaultPath?: string | Redacted.Redacted<string> | undefined;
   /** The type of single sign on Secret Type. */
-  ssoSecretType?: HostPoolPatchPropertiesSsoSecretType | (string & {}) | null;
+  ssoSecretType?: SSOSecretType | (string & {}) | undefined;
   /** The type of preferred application group type, default to Desktop Application Group */
-  preferredAppGroupType?: HostPoolPatchPropertiesPreferredAppGroupType | (string & {});
+  preferredAppGroupType?: PreferredAppGroupType | (string & {}) | undefined;
   /** The flag to turn on/off StartVMOnConnect feature. */
-  startVMOnConnect?: boolean | null;
+  startVMOnConnect?: boolean | undefined;
   /** Enabled to allow this resource to be access from the public network */
-  publicNetworkAccess?: HostPoolPatchPropertiesPublicNetworkAccess | (string & {}) | null;
+  publicNetworkAccess?: HostpoolPublicNetworkAccess | (string & {}) | undefined;
   /** The session host configuration for updating agent, monitoring agent, and stack component. */
-  agentUpdate?: AgentUpdatePatchProperties | null;
+  agentUpdate?: AgentUpdatePatchProperties | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  managedPrivateUDP?: ManagedPrivateUDP | (string & {}) | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  directUDP?: DirectUDP | (string & {}) | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  publicUDP?: PublicUDP | (string & {}) | undefined;
+  /** Default: AVD-wide settings are used to determine connection availability, Enabled: UDP will attempt this connection type when making connections. This means that this connection is possible, but is not guaranteed, as there are other factors that may prevent this connection type, Disabled: UDP will not attempt this connection type when making connections */
+  relayUDP?: RelayUDP | (string & {}) | undefined;
+  /** Controls if the use of RDPShortPath transport is allowed, possibly bypassing Private Link routes. */
+  allowRDPShortPathWithPrivateLink?: AllowRDPShortPathWithPrivateLink | (string & {}) | undefined;
 }
 /** Managed service identity (either system assigned, or none) */
 export type UpdateHostPoolRequestIdentity = ApplicationGroupsCreateOrUpdateRequestIdentity;
@@ -3217,56 +3110,56 @@ export interface UpdateHostPoolRequest {
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
   /** tags to be updated */
-  tags?: UpdateHostPoolRequestTagsMap | null;
+  tags?: UpdateHostPoolRequestTagsMap | undefined;
   /** HostPool properties that can be patched. */
-  properties?: HostPoolPatchProperties;
+  properties?: HostPoolPatchProperties | undefined;
   /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity;
+  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity | undefined;
 }
 /** Resource tags. */
 export type UpdateHostPoolResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type UpdateHostPoolResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type UpdateHostPoolResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type UpdateHostPoolResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type UpdateHostPoolResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface UpdateHostPoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateHostPoolResponseTagsMap;
+  tags?: UpdateHostPoolResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for HostPool */
   properties: HostPoolProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 /** MSIX Package properties that can be patched. */
 export interface MSIXPackagePatchProperties {
   /** Set a version of the package to be active across hostpool. */
-  isActive?: boolean;
+  isActive?: boolean | undefined;
   /** Set Registration mode. Regular or Delayed. */
-  isRegularRegistration?: boolean;
+  isRegularRegistration?: boolean | undefined;
   /** Display name for MSIX Package. */
-  displayName?: string;
+  displayName?: string | undefined;
 }
 export interface UpdateMSIXPackageRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3278,26 +3171,26 @@ export interface UpdateMSIXPackageRequest {
   /** The version specific package full name of the MSIX package within specified hostpool */
   msixPackageFullName: string;
   /** Detailed properties for MSIX Package */
-  properties?: MSIXPackagePatchProperties;
+  properties?: MSIXPackagePatchProperties | undefined;
 }
 export interface UpdateMSIXPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for MSIX Package */
   properties: MSIXPackageProperties;
 }
 /** The private endpoint resource. */
 export interface PrivateEndpointInput {}
 /** Properties of the private endpoint connection. */
-export interface UpdatePrivateEndpointConnectionByHostPoolRequestProperties {
+export interface PrivateEndpointConnectionPropertiesInput {
   /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpointInput;
+  privateEndpoint?: PrivateEndpointInput | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
 }
@@ -3308,39 +3201,23 @@ export interface UpdatePrivateEndpointConnectionByHostPoolRequest {
   resourceGroupName: string;
   /** The name of the host pool within the specified resource group */
   hostPoolName: string;
-  /** The name of the private endpoint connection associated with the Azure resource. */
+  /** The name parameter for private endpoint */
   privateEndpointConnectionName: string;
-  /** Properties of the private endpoint connection. */
-  properties?: UpdatePrivateEndpointConnectionByHostPoolRequestProperties;
-}
-/** The group ids for the private endpoint resource. */
-export type UpdatePrivateEndpointConnectionByHostPoolResponsePropertiesGroupIdsList = Array<string>;
-/** Properties of the private endpoint connection. */
-export interface UpdatePrivateEndpointConnectionByHostPoolResponseProperties {
-  /** The group ids for the private endpoint resource. */
-  groupIds?: UpdatePrivateEndpointConnectionByHostPoolResponsePropertiesGroupIdsList;
-  /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpoint;
-  /** A collection of information about the state of the connection between service consumer and provider. */
-  privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
-  /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
+  /** The resource-specific properties for this resource. */
+  properties?: PrivateEndpointConnectionPropertiesInput | undefined;
 }
 export interface UpdatePrivateEndpointConnectionByHostPoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Properties of the private endpoint connection. */
-  properties?: UpdatePrivateEndpointConnectionByHostPoolResponseProperties;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
-/** Properties of the private endpoint connection. */
-export type UpdatePrivateEndpointConnectionByWorkspaceRequestProperties =
-  UpdatePrivateEndpointConnectionByHostPoolRequestProperties;
 export interface UpdatePrivateEndpointConnectionByWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -3348,36 +3225,22 @@ export interface UpdatePrivateEndpointConnectionByWorkspaceRequest {
   resourceGroupName: string;
   /** The name of the workspace */
   workspaceName: string;
-  /** The name of the private endpoint connection associated with the Azure resource. */
+  /** The name parameter for private endpoint */
   privateEndpointConnectionName: string;
-  /** Properties of the private endpoint connection. */
-  properties?: UpdatePrivateEndpointConnectionByHostPoolRequestProperties;
-}
-/** The group ids for the private endpoint resource. */
-export type UpdatePrivateEndpointConnectionByWorkspaceResponsePropertiesGroupIdsList =
-  Array<string>;
-/** Properties of the private endpoint connection. */
-export interface UpdatePrivateEndpointConnectionByWorkspaceResponseProperties {
-  /** The group ids for the private endpoint resource. */
-  groupIds?: UpdatePrivateEndpointConnectionByWorkspaceResponsePropertiesGroupIdsList;
-  /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpoint;
-  /** A collection of information about the state of the connection between service consumer and provider. */
-  privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
-  /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
+  /** The resource-specific properties for this resource. */
+  properties?: PrivateEndpointConnectionPropertiesInput | undefined;
 }
 export interface UpdatePrivateEndpointConnectionByWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Properties of the private endpoint connection. */
-  properties?: UpdatePrivateEndpointConnectionByWorkspaceResponseProperties;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 /** tags to be updated */
 export type UpdateScalingPlanRequestTagsMap = { [key: string]: string | undefined };
@@ -3388,17 +3251,17 @@ export type ScalingPlanPatchPropertiesHostPoolReferencesList = Array<ScalingHost
 /** Scaling plan properties. */
 export interface ScalingPlanPatchProperties {
   /** Description of scaling plan. */
-  description?: string;
+  description?: string | undefined;
   /** User friendly name of scaling plan. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** Timezone of the scaling plan. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** Exclusion tag for scaling plan. */
-  exclusionTag?: string;
+  exclusionTag?: string | undefined;
   /** List of ScalingSchedule definitions. */
-  schedules?: ScalingPlanPatchPropertiesSchedulesList;
+  schedules?: ScalingPlanPatchPropertiesSchedulesList | undefined;
   /** List of ScalingHostPoolReference definitions. */
-  hostPoolReferences?: ScalingPlanPatchPropertiesHostPoolReferencesList;
+  hostPoolReferences?: ScalingPlanPatchPropertiesHostPoolReferencesList | undefined;
 }
 export interface UpdateScalingPlanRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3408,45 +3271,106 @@ export interface UpdateScalingPlanRequest {
   /** The name of the scaling plan. */
   scalingPlanName: string;
   /** tags to be updated */
-  tags?: UpdateScalingPlanRequestTagsMap | null;
+  tags?: UpdateScalingPlanRequestTagsMap | undefined;
   /** Detailed properties for scaling plan */
-  properties?: ScalingPlanPatchProperties;
+  properties?: ScalingPlanPatchProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateScalingPlanResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type UpdateScalingPlanResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type UpdateScalingPlanResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type UpdateScalingPlanResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type UpdateScalingPlanResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface UpdateScalingPlanResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateScalingPlanResponseTagsMap;
+  tags?: UpdateScalingPlanResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for scaling plan. */
   properties: ScalingPlanProperties;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
+}
+/** Set of days of the week on which this schedule is active. */
+export type ScalingPlanPersonalSchedulePatchPropertiesDaysOfWeekList = Array<
+  DayOfWeek | (string & {})
+>;
+/** The desired configuration of Start VM On Connect for the hostpool during the ramp up phase. If this is disabled, session hosts must be turned on using rampUpAutoStartHosts or by turning them on manually. */
+export type SetStartVMOnConnect = "Enable" | "Disable";
+/** ScalingPlanPersonalSchedule properties that can be patched. */
+export interface ScalingPlanPersonalSchedulePatchProperties {
+  /** Set of days of the week on which this schedule is active. */
+  daysOfWeek?: ScalingPlanPersonalSchedulePatchPropertiesDaysOfWeekList | undefined;
+  /** Starting time for ramp up period. */
+  rampUpStartTime?: Time | undefined;
+  /** The desired startup behavior during the ramp up period for personal vms in the hostpool. */
+  rampUpAutoStartHosts?: StartupBehavior | (string & {}) | undefined;
+  /** The desired configuration of Start VM On Connect for the hostpool during the ramp up phase. If this is disabled, session hosts must be turned on using rampUpAutoStartHosts or by turning them on manually. */
+  rampUpStartVMOnConnect?: SetStartVMOnConnect | (string & {}) | undefined;
+  /** Action to be taken after a user disconnect during the ramp up period. */
+  rampUpActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the ramp up period. */
+  rampUpMinutesToWaitOnDisconnect?: number | undefined;
+  /** Action to be taken after a logoff during the ramp up period. */
+  rampUpActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user logs off during the ramp up period. */
+  rampUpMinutesToWaitOnLogoff?: number | undefined;
+  /** Starting time for peak period. */
+  peakStartTime?: Time | undefined;
+  /** The desired configuration of Start VM On Connect for the hostpool during the peak phase. */
+  peakStartVMOnConnect?: SetStartVMOnConnect | (string & {}) | undefined;
+  /** Action to be taken after a user disconnect during the peak period. */
+  peakActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the peak period. */
+  peakMinutesToWaitOnDisconnect?: number | undefined;
+  /** Action to be taken after a logoff during the peak period. */
+  peakActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user logs off during the peak period. */
+  peakMinutesToWaitOnLogoff?: number | undefined;
+  /** Starting time for ramp down period. */
+  rampDownStartTime?: Time | undefined;
+  /** The desired configuration of Start VM On Connect for the hostpool during the ramp down phase. */
+  rampDownStartVMOnConnect?: SetStartVMOnConnect | (string & {}) | undefined;
+  /** Action to be taken after a user disconnect during the ramp down period. */
+  rampDownActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the ramp down period. */
+  rampDownMinutesToWaitOnDisconnect?: number | undefined;
+  /** Action to be taken after a logoff during the ramp down period. */
+  rampDownActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user logs off during the ramp down period. */
+  rampDownMinutesToWaitOnLogoff?: number | undefined;
+  /** Starting time for off-peak period. */
+  offPeakStartTime?: Time | undefined;
+  /** The desired configuration of Start VM On Connect for the hostpool during the off-peak phase. */
+  offPeakStartVMOnConnect?: SetStartVMOnConnect | (string & {}) | undefined;
+  /** Action to be taken after a user disconnect during the off-peak period. */
+  offPeakActionOnDisconnect?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user disconnects during the off-peak period. */
+  offPeakMinutesToWaitOnDisconnect?: number | undefined;
+  /** Action to be taken after a logoff during the off-peak period. */
+  offPeakActionOnLogoff?: SessionHandlingOperation | (string & {}) | undefined;
+  /** The time in minutes to wait before performing the desired session handling action when a user logs off during the off-peak period. */
+  offPeakMinutesToWaitOnLogoff?: number | undefined;
 }
 export interface UpdateScalingPlanPersonalScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3458,19 +3382,60 @@ export interface UpdateScalingPlanPersonalScheduleRequest {
   /** The name of the ScalingPlanSchedule */
   scalingPlanScheduleName: string;
   /** Detailed properties for ScalingPlanPersonalSchedule */
-  properties?: ScalingPlanPersonalScheduleProperties;
+  properties?: ScalingPlanPersonalSchedulePatchProperties | undefined;
 }
 export interface UpdateScalingPlanPersonalScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPersonalSchedule */
   properties: ScalingPlanPersonalScheduleProperties;
+}
+/** Set of days of the week on which this schedule is active. */
+export type ScalingPlanPooledSchedulePatchPropertiesDaysOfWeekList = Array<
+  DayOfWeek | (string & {})
+>;
+/** A ScalingPlanPooledSchedule that can be patched. */
+export interface ScalingPlanPooledSchedulePatchProperties {
+  /** Set of days of the week on which this schedule is active. */
+  daysOfWeek?: ScalingPlanPooledSchedulePatchPropertiesDaysOfWeekList | undefined;
+  /** Starting time for ramp up period. */
+  rampUpStartTime?: Time | undefined;
+  /** Load balancing algorithm for ramp up period. */
+  rampUpLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
+  /** Minimum host percentage for ramp up period. */
+  rampUpMinimumHostsPct?: number | undefined;
+  /** Capacity threshold for ramp up period. */
+  rampUpCapacityThresholdPct?: number | undefined;
+  /** Starting time for peak period. */
+  peakStartTime?: Time | undefined;
+  /** Load balancing algorithm for peak period. */
+  peakLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
+  /** Starting time for ramp down period. */
+  rampDownStartTime?: Time | undefined;
+  /** Load balancing algorithm for ramp down period. */
+  rampDownLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
+  /** Minimum host percentage for ramp down period. */
+  rampDownMinimumHostsPct?: number | undefined;
+  /** Capacity threshold for ramp down period. */
+  rampDownCapacityThresholdPct?: number | undefined;
+  /** Should users be logged off forcefully from hosts. */
+  rampDownForceLogoffUsers?: boolean | undefined;
+  /** Specifies when to stop hosts during ramp down period. */
+  rampDownStopHostsWhen?: StopHostsWhen | (string & {}) | undefined;
+  /** Number of minutes to wait to stop hosts during ramp down period. */
+  rampDownWaitTimeMinutes?: number | undefined;
+  /** Notification message for users during ramp down period. */
+  rampDownNotificationMessage?: string | undefined;
+  /** Starting time for off-peak period. */
+  offPeakStartTime?: Time | undefined;
+  /** Load balancing algorithm for off-peak period. */
+  offPeakLoadBalancingAlgorithm?: SessionHostLoadBalancingAlgorithm | (string & {}) | undefined;
 }
 export interface UpdateScalingPlanPooledScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3482,28 +3447,28 @@ export interface UpdateScalingPlanPooledScheduleRequest {
   /** The name of the ScalingPlanSchedule */
   scalingPlanScheduleName: string;
   /** Detailed properties for ScalingPlanPooledSchedule */
-  properties?: ScalingPlanPooledScheduleProperties;
+  properties?: ScalingPlanPooledSchedulePatchProperties | undefined;
 }
 export interface UpdateScalingPlanPooledScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for ScalingPlanPooledSchedule */
   properties: ScalingPlanPooledScheduleProperties;
 }
 /** SessionHost properties that can be patched. */
 export interface SessionHostPatchProperties {
   /** Allow a new session. */
-  allowNewSession?: boolean;
+  allowNewSession?: boolean | undefined;
   /** User assigned to SessionHost. */
-  assignedUser?: string;
+  assignedUser?: string | undefined;
   /** Friendly name of SessionHost */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
 }
 export interface UpdateSessionHostRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3515,38 +3480,36 @@ export interface UpdateSessionHostRequest {
   /** The name of the session host within the specified host pool */
   sessionHostName: string;
   /** Force flag to update assign, unassign or reassign personal desktop. */
-  force?: boolean;
+  force?: boolean | undefined;
   /** Detailed properties for SessionHost */
-  properties?: SessionHostPatchProperties;
+  properties?: SessionHostPatchProperties | undefined;
 }
 export interface UpdateSessionHostResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Detailed properties for SessionHost */
-  properties?: SessionHostProperties;
+  properties?: SessionHostProperties | undefined;
 }
 /** tags to be updated */
 export type UpdateWorkspaceRequestTagsMap = { [key: string]: string | undefined };
 /** List of applicationGroup links. */
 export type WorkspacePatchPropertiesApplicationGroupReferencesList = Array<string>;
-/** Enabled to allow this resource to be access from the public network */
-export type WorkspacePatchPropertiesPublicNetworkAccess = "Enabled" | "Disabled";
 /** Workspace properties that can be patched. */
 export interface WorkspacePatchProperties {
   /** Description of Workspace. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Workspace. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** List of applicationGroup links. */
-  applicationGroupReferences?: WorkspacePatchPropertiesApplicationGroupReferencesList | null;
+  applicationGroupReferences?: WorkspacePatchPropertiesApplicationGroupReferencesList | undefined;
   /** Enabled to allow this resource to be access from the public network */
-  publicNetworkAccess?: WorkspacePatchPropertiesPublicNetworkAccess | (string & {}) | null;
+  publicNetworkAccess?: PublicNetworkAccess | (string & {}) | undefined;
 }
 export interface UpdateWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3556,70 +3519,68 @@ export interface UpdateWorkspaceRequest {
   /** The name of the workspace */
   workspaceName: string;
   /** tags to be updated */
-  tags?: UpdateWorkspaceRequestTagsMap | null;
+  tags?: UpdateWorkspaceRequestTagsMap | undefined;
   /** Detailed properties for Workspace */
-  properties?: WorkspacePatchProperties;
+  properties?: WorkspacePatchProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateWorkspaceResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type UpdateWorkspaceResponseIdentity = ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type UpdateWorkspaceResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type UpdateWorkspaceResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type UpdateWorkspaceResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface UpdateWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateWorkspaceResponseTagsMap;
+  tags?: UpdateWorkspaceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for Workspace */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 /** Resource tags. */
 export type WorkspacesCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
-/** Managed service identity (either system assigned, or none) */
-export type WorkspacesCreateOrUpdateRequestIdentity =
-  ApplicationGroupsCreateOrUpdateRequestIdentity;
-/** The resource model definition representing SKU */
-export type WorkspacesCreateOrUpdateRequestSku = ApplicationGroupsCreateOrUpdateRequestSku;
-/** Plan for the resource. */
-export type WorkspacesCreateOrUpdateRequestPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
 /** List of applicationGroup resource Ids. */
 export type WorkspacePropertiesInputApplicationGroupReferencesList = Array<string>;
-/** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-export type WorkspacePropertiesInputPublicNetworkAccess = "Enabled" | "Disabled";
 /** Schema for Workspace properties. */
 export interface WorkspacePropertiesInput {
   /** Description of Workspace. */
-  description?: string;
+  description?: string | undefined;
   /** Friendly name of Workspace. */
-  friendlyName?: string;
+  friendlyName?: string | undefined;
   /** List of applicationGroup resource Ids. */
-  applicationGroupReferences?: WorkspacePropertiesInputApplicationGroupReferencesList | null;
+  applicationGroupReferences?: WorkspacePropertiesInputApplicationGroupReferencesList | undefined;
   /** Enabled allows this resource to be accessed from both public and private networks, Disabled allows this resource to only be accessed via private endpoints */
-  publicNetworkAccess?: WorkspacePropertiesInputPublicNetworkAccess | (string & {}) | null;
+  publicNetworkAccess?: PublicNetworkAccess | (string & {}) | undefined;
 }
+/** Managed service identity (either system assigned, or none) */
+export type WorkspacesCreateOrUpdateRequestIdentity =
+  ApplicationGroupsCreateOrUpdateRequestIdentity;
+/** Plan for the resource. */
+export type WorkspacesCreateOrUpdateRequestPlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type WorkspacesCreateOrUpdateRequestSku = ApplicationGroupsCreateOrUpdateRequestSku;
 export interface WorkspacesCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -3628,58 +3589,58 @@ export interface WorkspacesCreateOrUpdateRequest {
   /** The name of the workspace */
   workspaceName: string;
   /** Resource tags. */
-  tags?: WorkspacesCreateOrUpdateRequestTagsMap;
+  tags?: WorkspacesCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateRequestSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for Workspace */
-  properties?: WorkspacePropertiesInput;
+  properties?: WorkspacePropertiesInput | undefined;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateRequestIdentity | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateRequestSku | undefined;
 }
 /** Resource tags. */
 export type WorkspacesCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 /** Managed service identity (either system assigned, or none) */
 export type WorkspacesCreateOrUpdateResponseIdentity =
   ApplicationGroupsCreateOrUpdateResponseIdentity;
-/** The resource model definition representing SKU */
-export type WorkspacesCreateOrUpdateResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 /** Plan for the resource. */
 export type WorkspacesCreateOrUpdateResponsePlan = ApplicationGroupsCreateOrUpdateRequestPlan;
+/** The resource model definition representing SKU */
+export type WorkspacesCreateOrUpdateResponseSku = ApplicationGroupsCreateOrUpdateResponseSku;
 export interface WorkspacesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: WorkspacesCreateOrUpdateResponseTagsMap;
+  tags?: WorkspacesCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
-  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
-  managedBy?: string;
-  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
-  kind?: string;
-  /** The etag field is *not* required. If it is provided in the response body, it must also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
-  etag?: string;
-  /** Managed service identity (either system assigned, or none) */
-  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity;
-  /** The resource model definition representing SKU */
-  sku?: ApplicationGroupsCreateOrUpdateResponseSku;
-  /** Plan for the resource. */
-  plan?: ApplicationGroupsCreateOrUpdateRequestPlan;
   /** Detailed properties for Workspace */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
+  /** Managed service identity (either system assigned, or none) */
+  identity?: ApplicationGroupsCreateOrUpdateResponseIdentity | undefined;
+  /** If etag is provided in the response body, it may also be provided as a header per the normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource. HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section 14.27) header fields. */
+  etag?: string | undefined;
+  /** Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist this value. */
+  kind?: string | undefined;
+  /** The fully qualified resource ID of the resource that manages this resource. Indicates if this resource is managed by another Azure resource. If this is present, complete mode deployment will not delete the resource if it is removed from the template since it is managed by another resource. */
+  managedBy?: string | undefined;
+  /** Plan for the resource. */
+  plan?: ApplicationGroupsCreateOrUpdateRequestPlan | undefined;
+  /** The resource model definition representing SKU */
+  sku?: ApplicationGroupsCreateOrUpdateResponseSku | undefined;
 }
 export type AppAttachPackageCreateOrUpdateError = AzureOpError;
 /** Create or update an App Attach package. */
@@ -3689,9 +3650,10 @@ export const AppAttachPackageCreateOrUpdate: API.OperationMethod<
   AppAttachPackageCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<AppAttachPackageCreateOrUpdateRequest>,
+  input: __S(1, __c0, 1) as any as S.Schema<AppAttachPackageCreateOrUpdateRequest>,
   output: __S(82, __c5, 2) as any as S.Schema<AppAttachPackageCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3706,9 +3668,10 @@ export const ApplicationGroupsCreateOrUpdate: API.OperationMethod<
   ApplicationGroupsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(113, __c7, 1) as any as S.Schema<ApplicationGroupsCreateOrUpdateRequest>,
-  output: __S(129, __c8, 1) as any as S.Schema<ApplicationGroupsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(97, __c6, 1) as any as S.Schema<ApplicationGroupsCreateOrUpdateRequest>,
+  output: __S(113, __c7, 1) as any as S.Schema<ApplicationGroupsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3723,9 +3686,10 @@ export const ApplicationsCreateOrUpdate: API.OperationMethod<
   ApplicationsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(337, __c21, 1) as any as S.Schema<ApplicationsCreateOrUpdateRequest>,
-  output: __S(353, __c22, 1) as any as S.Schema<ApplicationsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(321, __c20, 1) as any as S.Schema<ApplicationsCreateOrUpdateRequest>,
+  output: __S(337, __c21, 1) as any as S.Schema<ApplicationsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3740,9 +3704,10 @@ export const CreateScalingPlan: API.OperationMethod<
   CreateScalingPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(625, __c39, 1) as any as S.Schema<CreateScalingPlanRequest>,
-  output: __S(645, __c40, 5) as any as S.Schema<CreateScalingPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(609, __c38, 1) as any as S.Schema<CreateScalingPlanRequest>,
+  output: __S(629, __c39, 5) as any as S.Schema<CreateScalingPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3757,9 +3722,10 @@ export const CreateScalingPlanPersonalSchedule: API.OperationMethod<
   CreateScalingPlanPersonalScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(912, __c57, 0) as any as S.Schema<CreateScalingPlanPersonalScheduleRequest>,
-  output: __S(929, __c58, 1) as any as S.Schema<CreateScalingPlanPersonalScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(896, __c56, 0) as any as S.Schema<CreateScalingPlanPersonalScheduleRequest>,
+  output: __S(913, __c57, 1) as any as S.Schema<CreateScalingPlanPersonalScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3774,9 +3740,10 @@ export const CreateScalingPlanPooledSchedule: API.OperationMethod<
   CreateScalingPlanPooledScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1136, __c71, 0) as any as S.Schema<CreateScalingPlanPooledScheduleRequest>,
-  output: __S(1153, __c72, 1) as any as S.Schema<CreateScalingPlanPooledScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1120, __c70, 0) as any as S.Schema<CreateScalingPlanPooledScheduleRequest>,
+  output: __S(1137, __c71, 1) as any as S.Schema<CreateScalingPlanPooledScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3791,9 +3758,10 @@ export const DeleteAppAttachPackage: API.OperationMethod<
   DeleteAppAttachPackageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c86, 0) as any as S.Schema<DeleteAppAttachPackageRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteAppAttachPackageResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1360, __c85, 0) as any as S.Schema<DeleteAppAttachPackageRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteAppAttachPackageResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3808,9 +3776,10 @@ export const DeleteApplication: API.OperationMethod<
   DeleteApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1584, __c99, 0) as any as S.Schema<DeleteApplicationRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteApplicationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1568, __c98, 0) as any as S.Schema<DeleteApplicationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteApplicationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3825,9 +3794,10 @@ export const DeleteApplicationGroup: API.OperationMethod<
   DeleteApplicationGroupError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c112, 0) as any as S.Schema<DeleteApplicationGroupRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteApplicationGroupResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1776, __c111, 0) as any as S.Schema<DeleteApplicationGroupRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteApplicationGroupResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3842,9 +3812,10 @@ export const DeleteHostPool: API.OperationMethod<
   DeleteHostPoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1808, __c113, 0) as any as S.Schema<DeleteHostPoolRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteHostPoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1792, __c112, 0) as any as S.Schema<DeleteHostPoolRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteHostPoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3859,9 +3830,10 @@ export const DeleteMSIXPackage: API.OperationMethod<
   DeleteMSIXPackageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c11, 0) as any as S.Schema<DeleteMSIXPackageRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteMSIXPackageResponse>,
-  errors: [UnknownAzureError],
+  input: __S(160, __c10, 0) as any as S.Schema<DeleteMSIXPackageRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteMSIXPackageResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3869,16 +3841,17 @@ export const DeleteMSIXPackage: API.OperationMethod<
 }));
 
 export type DeletePrivateEndpointConnectionByHostPoolError = AzureOpError;
-/** Remove a connection. */
+/** Delete a PrivateEndpointConnectionWithSystemData */
 export const DeletePrivateEndpointConnectionByHostPool: API.OperationMethod<
   DeletePrivateEndpointConnectionByHostPoolRequest,
   DeletePrivateEndpointConnectionByHostPoolResponse,
   DeletePrivateEndpointConnectionByHostPoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<DeletePrivateEndpointConnectionByHostPoolRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeletePrivateEndpointConnectionByHostPoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(176, __c11, 0) as any as S.Schema<DeletePrivateEndpointConnectionByHostPoolRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeletePrivateEndpointConnectionByHostPoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3886,20 +3859,21 @@ export const DeletePrivateEndpointConnectionByHostPool: API.OperationMethod<
 }));
 
 export type DeletePrivateEndpointConnectionByWorkspaceError = AzureOpError;
-/** Remove a connection. */
+/** Delete a PrivateEndpointConnectionWithSystemData */
 export const DeletePrivateEndpointConnectionByWorkspace: API.OperationMethod<
   DeletePrivateEndpointConnectionByWorkspaceRequest,
   DeletePrivateEndpointConnectionByWorkspaceResponse,
   DeletePrivateEndpointConnectionByWorkspaceError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<DeletePrivateEndpointConnectionByWorkspaceRequest>,
+  input: __S(192, __c12, 0) as any as S.Schema<DeletePrivateEndpointConnectionByWorkspaceRequest>,
   output: __S(
-    1392,
-    __c87,
+    1376,
+    __c86,
     0,
   ) as any as S.Schema<DeletePrivateEndpointConnectionByWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3914,9 +3888,10 @@ export const DeleteScalingPlan: API.OperationMethod<
   DeleteScalingPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<DeleteScalingPlanRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteScalingPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(208, __c13, 0) as any as S.Schema<DeleteScalingPlanRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteScalingPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3931,9 +3906,10 @@ export const DeleteScalingPlanPersonalSchedule: API.OperationMethod<
   DeleteScalingPlanPersonalScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<DeleteScalingPlanPersonalScheduleRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteScalingPlanPersonalScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(224, __c14, 0) as any as S.Schema<DeleteScalingPlanPersonalScheduleRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteScalingPlanPersonalScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3948,9 +3924,10 @@ export const DeleteScalingPlanPooledSchedule: API.OperationMethod<
   DeleteScalingPlanPooledScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<DeleteScalingPlanPooledScheduleRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteScalingPlanPooledScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(240, __c15, 0) as any as S.Schema<DeleteScalingPlanPooledScheduleRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteScalingPlanPooledScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3965,9 +3942,10 @@ export const DeleteSessionHost: API.OperationMethod<
   DeleteSessionHostError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c17, 0) as any as S.Schema<DeleteSessionHostRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteSessionHostResponse>,
-  errors: [UnknownAzureError],
+  input: __S(256, __c16, 0) as any as S.Schema<DeleteSessionHostRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteSessionHostResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3982,9 +3960,10 @@ export const DeleteUserSession: API.OperationMethod<
   DeleteUserSessionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c18, 0) as any as S.Schema<DeleteUserSessionRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteUserSessionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(272, __c17, 0) as any as S.Schema<DeleteUserSessionRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteUserSessionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3999,9 +3978,10 @@ export const DeleteWorkspace: API.OperationMethod<
   DeleteWorkspaceError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<DeleteWorkspaceRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DeleteWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  input: __S(288, __c18, 0) as any as S.Schema<DeleteWorkspaceRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteWorkspaceResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4016,9 +3996,10 @@ export const DisconnectUserSession: API.OperationMethod<
   DisconnectUserSessionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<DisconnectUserSessionRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<DisconnectUserSessionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(304, __c19, 0) as any as S.Schema<DisconnectUserSessionRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DisconnectUserSessionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4033,9 +4014,10 @@ export const GetAppAttachPackage: API.OperationMethod<
   GetAppAttachPackageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<GetAppAttachPackageRequest>,
+  input: __S(352, __c22, 0) as any as S.Schema<GetAppAttachPackageRequest>,
   output: __S(82, __c5, 2) as any as S.Schema<GetAppAttachPackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4050,9 +4032,10 @@ export const GetApplication: API.OperationMethod<
   GetApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<GetApplicationRequest>,
-  output: __S(353, __c22, 1) as any as S.Schema<GetApplicationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(368, __c23, 0) as any as S.Schema<GetApplicationRequest>,
+  output: __S(337, __c21, 1) as any as S.Schema<GetApplicationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4067,9 +4050,10 @@ export const GetApplicationGroup: API.OperationMethod<
   GetApplicationGroupError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<GetApplicationGroupRequest>,
-  output: __S(129, __c8, 1) as any as S.Schema<GetApplicationGroupResponse>,
-  errors: [UnknownAzureError],
+  input: __S(384, __c24, 0) as any as S.Schema<GetApplicationGroupRequest>,
+  output: __S(113, __c7, 1) as any as S.Schema<GetApplicationGroupResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4084,9 +4068,10 @@ export const GetDesktop: API.OperationMethod<
   GetDesktopError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<GetDesktopRequest>,
-  output: __S(433, __c27, 1) as any as S.Schema<GetDesktopResponse>,
-  errors: [UnknownAzureError],
+  input: __S(400, __c25, 0) as any as S.Schema<GetDesktopRequest>,
+  output: __S(417, __c26, 1) as any as S.Schema<GetDesktopResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4101,9 +4086,10 @@ export const GetHostPool: API.OperationMethod<
   GetHostPoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<GetHostPoolRequest>,
-  output: __S(516, __c32, 4) as any as S.Schema<GetHostPoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(432, __c27, 0) as any as S.Schema<GetHostPoolRequest>,
+  output: __S(500, __c31, 4) as any as S.Schema<GetHostPoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4118,9 +4104,10 @@ export const GetHostPoolRegistrationToken: API.OperationMethod<
   GetHostPoolRegistrationTokenError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<GetHostPoolRegistrationTokenRequest>,
-  output: __S(464, __c29, 0) as any as S.Schema<RegistrationInfo>,
-  errors: [UnknownAzureError],
+  input: __S(512, __c32, 0) as any as S.Schema<GetHostPoolRegistrationTokenRequest>,
+  output: __S(448, __c28, 0) as any as S.Schema<RegistrationInfo>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4135,9 +4122,10 @@ export const GetMSIXPackage: API.OperationMethod<
   GetMSIXPackageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<GetMSIXPackageRequest>,
-  output: __S(561, __c35, 1) as any as S.Schema<GetMSIXPackageResponse>,
-  errors: [UnknownAzureError],
+  input: __S(528, __c33, 0) as any as S.Schema<GetMSIXPackageRequest>,
+  output: __S(545, __c34, 1) as any as S.Schema<GetMSIXPackageResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4145,16 +4133,17 @@ export const GetMSIXPackage: API.OperationMethod<
 }));
 
 export type GetPrivateEndpointConnectionByHostPoolError = AzureOpError;
-/** Get a private endpoint connection. */
+/** Get a PrivateEndpointConnectionWithSystemData */
 export const GetPrivateEndpointConnectionByHostPool: API.OperationMethod<
   GetPrivateEndpointConnectionByHostPoolRequest,
   GetPrivateEndpointConnectionByHostPoolResponse,
   GetPrivateEndpointConnectionByHostPoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<GetPrivateEndpointConnectionByHostPoolRequest>,
-  output: __S(483, __c30, 3) as any as S.Schema<GetPrivateEndpointConnectionByHostPoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(560, __c35, 0) as any as S.Schema<GetPrivateEndpointConnectionByHostPoolRequest>,
+  output: __S(467, __c29, 3) as any as S.Schema<GetPrivateEndpointConnectionByHostPoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4162,16 +4151,17 @@ export const GetPrivateEndpointConnectionByHostPool: API.OperationMethod<
 }));
 
 export type GetPrivateEndpointConnectionByWorkspaceError = AzureOpError;
-/** Get a private endpoint connection. */
+/** Get a PrivateEndpointConnectionWithSystemData */
 export const GetPrivateEndpointConnectionByWorkspace: API.OperationMethod<
   GetPrivateEndpointConnectionByWorkspaceRequest,
   GetPrivateEndpointConnectionByWorkspaceResponse,
   GetPrivateEndpointConnectionByWorkspaceError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<GetPrivateEndpointConnectionByWorkspaceRequest>,
-  output: __S(483, __c30, 3) as any as S.Schema<GetPrivateEndpointConnectionByWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  input: __S(576, __c36, 0) as any as S.Schema<GetPrivateEndpointConnectionByWorkspaceRequest>,
+  output: __S(467, __c29, 3) as any as S.Schema<GetPrivateEndpointConnectionByWorkspaceResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4186,9 +4176,10 @@ export const GetScalingPlan: API.OperationMethod<
   GetScalingPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<GetScalingPlanRequest>,
-  output: __S(645, __c40, 5) as any as S.Schema<GetScalingPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(592, __c37, 0) as any as S.Schema<GetScalingPlanRequest>,
+  output: __S(629, __c39, 5) as any as S.Schema<GetScalingPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4203,9 +4194,10 @@ export const GetScalingPlanPersonalSchedule: API.OperationMethod<
   GetScalingPlanPersonalScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c42, 0) as any as S.Schema<GetScalingPlanPersonalScheduleRequest>,
-  output: __S(929, __c58, 1) as any as S.Schema<GetScalingPlanPersonalScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(656, __c41, 0) as any as S.Schema<GetScalingPlanPersonalScheduleRequest>,
+  output: __S(913, __c57, 1) as any as S.Schema<GetScalingPlanPersonalScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4220,9 +4212,10 @@ export const GetScalingPlanPooledSchedule: API.OperationMethod<
   GetScalingPlanPooledScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<GetScalingPlanPooledScheduleRequest>,
-  output: __S(1153, __c72, 1) as any as S.Schema<GetScalingPlanPooledScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(672, __c42, 0) as any as S.Schema<GetScalingPlanPooledScheduleRequest>,
+  output: __S(1137, __c71, 1) as any as S.Schema<GetScalingPlanPooledScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4237,9 +4230,10 @@ export const GetSessionHost: API.OperationMethod<
   GetSessionHostError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<GetSessionHostRequest>,
-  output: __S(724, __c45, 4) as any as S.Schema<GetSessionHostResponse>,
-  errors: [UnknownAzureError],
+  input: __S(688, __c43, 0) as any as S.Schema<GetSessionHostRequest>,
+  output: __S(708, __c44, 4) as any as S.Schema<GetSessionHostResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4254,9 +4248,10 @@ export const GetUserSession: API.OperationMethod<
   GetUserSessionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c46, 0) as any as S.Schema<GetUserSessionRequest>,
-  output: __S(753, __c47, 1) as any as S.Schema<GetUserSessionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(720, __c45, 0) as any as S.Schema<GetUserSessionRequest>,
+  output: __S(737, __c46, 1) as any as S.Schema<GetUserSessionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4271,9 +4266,10 @@ export const GetWorkspace: API.OperationMethod<
   GetWorkspaceError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c48, 0) as any as S.Schema<GetWorkspaceRequest>,
-  output: __S(785, __c49, 1) as any as S.Schema<GetWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  input: __S(752, __c47, 0) as any as S.Schema<GetWorkspaceRequest>,
+  output: __S(769, __c48, 1) as any as S.Schema<GetWorkspaceResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4288,9 +4284,10 @@ export const HostPoolsCreateOrUpdate: API.OperationMethod<
   HostPoolsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(801, __c50, 1) as any as S.Schema<HostPoolsCreateOrUpdateRequest>,
-  output: __S(516, __c32, 4) as any as S.Schema<HostPoolsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(785, __c49, 1) as any as S.Schema<HostPoolsCreateOrUpdateRequest>,
+  output: __S(500, __c31, 4) as any as S.Schema<HostPoolsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4299,479 +4296,703 @@ export const HostPoolsCreateOrUpdate: API.OperationMethod<
 
 export type ImportAppAttachPackageInfoError = AzureOpError;
 /** Gets information from a package given the path to the package. */
-export const ImportAppAttachPackageInfo: API.OperationMethod<
+export const ImportAppAttachPackageInfo: API.PaginatedOperationMethod<
   ImportAppAttachPackageInfoRequest,
   AppAttachPackageList,
   ImportAppAttachPackageInfoError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<ImportAppAttachPackageInfoRequest>,
-  output: __S(833, __c52, 1) as any as S.Schema<AppAttachPackageList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  AppAttachPackage
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(800, __c50, 0) as any as S.Schema<ImportAppAttachPackageInfoRequest>,
+  output: __S(817, __c51, 1) as any as S.Schema<AppAttachPackageList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ImportAppAttachPackageInfo",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAppAttachPackageByResourceGroupError = AzureOpError;
 /** List App Attach packages in resource group. */
-export const ListAppAttachPackageByResourceGroup: API.OperationMethod<
+export const ListAppAttachPackageByResourceGroup: API.PaginatedOperationMethod<
   ListAppAttachPackageByResourceGroupRequest,
   AppAttachPackageList,
   ListAppAttachPackageByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c53, 0) as any as S.Schema<ListAppAttachPackageByResourceGroupRequest>,
-  output: __S(833, __c52, 1) as any as S.Schema<AppAttachPackageList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  AppAttachPackage
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(832, __c52, 0) as any as S.Schema<ListAppAttachPackageByResourceGroupRequest>,
+  output: __S(817, __c51, 1) as any as S.Schema<AppAttachPackageList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAppAttachPackageByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAppAttachPackageBySubscriptionError = AzureOpError;
 /** List App Attach packages in subscription. */
-export const ListAppAttachPackageBySubscription: API.OperationMethod<
+export const ListAppAttachPackageBySubscription: API.PaginatedOperationMethod<
   ListAppAttachPackageBySubscriptionRequest,
   AppAttachPackageList,
   ListAppAttachPackageBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c54, 0) as any as S.Schema<ListAppAttachPackageBySubscriptionRequest>,
-  output: __S(833, __c52, 1) as any as S.Schema<AppAttachPackageList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  AppAttachPackage
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(848, __c53, 0) as any as S.Schema<ListAppAttachPackageBySubscriptionRequest>,
+  output: __S(817, __c51, 1) as any as S.Schema<AppAttachPackageList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAppAttachPackageBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListApplicationGroupByResourceGroupError = AzureOpError;
 /** List applicationGroups. */
-export const ListApplicationGroupByResourceGroup: API.OperationMethod<
+export const ListApplicationGroupByResourceGroup: API.PaginatedOperationMethod<
   ListApplicationGroupByResourceGroupRequest,
   ApplicationGroupList,
   ListApplicationGroupByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<ListApplicationGroupByResourceGroupRequest>,
-  output: __S(897, __c56, 1) as any as S.Schema<ApplicationGroupList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ApplicationGroup
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(864, __c54, 0) as any as S.Schema<ListApplicationGroupByResourceGroupRequest>,
+  output: __S(881, __c55, 1) as any as S.Schema<ApplicationGroupList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListApplicationGroupByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListApplicationGroupBySubscriptionError = AzureOpError;
 /** List applicationGroups in subscription. */
-export const ListApplicationGroupBySubscription: API.OperationMethod<
+export const ListApplicationGroupBySubscription: API.PaginatedOperationMethod<
   ListApplicationGroupBySubscriptionRequest,
   ApplicationGroupList,
   ListApplicationGroupBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<ListApplicationGroupBySubscriptionRequest>,
-  output: __S(897, __c56, 1) as any as S.Schema<ApplicationGroupList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ApplicationGroup
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(928, __c58, 0) as any as S.Schema<ListApplicationGroupBySubscriptionRequest>,
+  output: __S(881, __c55, 1) as any as S.Schema<ApplicationGroupList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListApplicationGroupBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListApplicationsError = AzureOpError;
 /** List applications. */
-export const ListApplications: API.OperationMethod<
+export const ListApplications: API.PaginatedOperationMethod<
   ListApplicationsRequest,
   ApplicationList,
   ListApplicationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c60, 0) as any as S.Schema<ListApplicationsRequest>,
-  output: __S(962, __c60, 2) as any as S.Schema<ApplicationList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Application
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(944, __c59, 0) as any as S.Schema<ListApplicationsRequest>,
+  output: __S(946, __c59, 2) as any as S.Schema<ApplicationList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListApplications",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDesktopsError = AzureOpError;
 /** List desktops. */
-export const ListDesktops: API.OperationMethod<
+export const ListDesktops: API.PaginatedOperationMethod<
   ListDesktopsRequest,
   DesktopList,
   ListDesktopsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(976, __c61, 0) as any as S.Schema<ListDesktopsRequest>,
-  output: __S(978, __c61, 2) as any as S.Schema<DesktopList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Desktop
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(960, __c60, 0) as any as S.Schema<ListDesktopsRequest>,
+  output: __S(962, __c60, 2) as any as S.Schema<DesktopList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDesktops",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListHostPoolByResourceGroupError = AzureOpError;
 /** List hostPools. */
-export const ListHostPoolByResourceGroup: API.OperationMethod<
+export const ListHostPoolByResourceGroup: API.PaginatedOperationMethod<
   ListHostPoolByResourceGroupRequest,
   HostPoolList,
   ListHostPoolByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<ListHostPoolByResourceGroupRequest>,
-  output: __S(1009, __c63, 1) as any as S.Schema<HostPoolList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  HostPool
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(976, __c61, 0) as any as S.Schema<ListHostPoolByResourceGroupRequest>,
+  output: __S(993, __c62, 1) as any as S.Schema<HostPoolList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListHostPoolByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListHostPoolRegistrationTokensError = AzureOpError;
-/** Operation to list the RegistrationTokens associated with the HostPool */
-export const ListHostPoolRegistrationTokens: API.OperationMethod<
+/** Operation to list the RegistrationTokens associated with the HostPool. */
+export const ListHostPoolRegistrationTokens: API.PaginatedOperationMethod<
   ListHostPoolRegistrationTokensRequest,
   RegistrationTokenList,
   ListHostPoolRegistrationTokensError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<ListHostPoolRegistrationTokensRequest>,
-  output: __S(1027, __c64, 3) as any as S.Schema<RegistrationTokenList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RegistrationTokenMinimal
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1008, __c63, 0) as any as S.Schema<ListHostPoolRegistrationTokensRequest>,
+  output: __S(1011, __c63, 3) as any as S.Schema<RegistrationTokenList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListHostPoolRegistrationTokens",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListHostPoolsError = AzureOpError;
 /** List hostPools in subscription. */
-export const ListHostPools: API.OperationMethod<
+export const ListHostPools: API.PaginatedOperationMethod<
   ListHostPoolsRequest,
   HostPoolList,
   ListHostPoolsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1040, __c65, 0) as any as S.Schema<ListHostPoolsRequest>,
-  output: __S(1009, __c63, 1) as any as S.Schema<HostPoolList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  HostPool
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1024, __c64, 0) as any as S.Schema<ListHostPoolsRequest>,
+  output: __S(993, __c62, 1) as any as S.Schema<HostPoolList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListHostPools",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMSIXPackagesError = AzureOpError;
 /** List MSIX packages in hostpool. */
-export const ListMSIXPackages: API.OperationMethod<
+export const ListMSIXPackages: API.PaginatedOperationMethod<
   ListMSIXPackagesRequest,
   MSIXPackageList,
   ListMSIXPackagesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c66, 0) as any as S.Schema<ListMSIXPackagesRequest>,
-  output: __S(1058, __c66, 2) as any as S.Schema<MSIXPackageList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  MSIXPackage
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1040, __c65, 0) as any as S.Schema<ListMSIXPackagesRequest>,
+  output: __S(1042, __c65, 2) as any as S.Schema<MSIXPackageList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMSIXPackages",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** List the operations for the provider */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ResourceProviderOperationListResult,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1072, __c67, 0) as any as S.Schema<ListOperationsRequest>,
-  output: __S(1080, __c67, 8) as any as S.Schema<ResourceProviderOperationListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ResourceProviderOperation
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1056, __c66, 0) as any as S.Schema<ListOperationsRequest>,
+  output: __S(1064, __c66, 8) as any as S.Schema<ResourceProviderOperationListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionByHostPoolError = AzureOpError;
 /** List private endpoint connections associated with hostpool. */
-export const ListPrivateEndpointConnectionByHostPool: API.OperationMethod<
+export const ListPrivateEndpointConnectionByHostPool: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionByHostPoolRequest,
   PrivateEndpointConnectionListResultWithSystemData,
   ListPrivateEndpointConnectionByHostPoolError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c68, 0) as any as S.Schema<ListPrivateEndpointConnectionByHostPoolRequest>,
-  output: __S(1104, __c69, 0) as any as S.Schema<PrivateEndpointConnectionListResultWithSystemData>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  PrivateEndpointConnectionWithSystemData
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1072, __c67, 0) as any as S.Schema<ListPrivateEndpointConnectionByHostPoolRequest>,
+  output: __S(1088, __c68, 0) as any as S.Schema<PrivateEndpointConnectionListResultWithSystemData>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionByHostPool",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionByWorkspaceError = AzureOpError;
-/** List private endpoint connections. */
-export const ListPrivateEndpointConnectionByWorkspace: API.OperationMethod<
+/** List private endpoint connections associated with Workspace. */
+export const ListPrivateEndpointConnectionByWorkspace: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionByWorkspaceRequest,
   PrivateEndpointConnectionListResultWithSystemData,
   ListPrivateEndpointConnectionByWorkspaceError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c70, 0) as any as S.Schema<ListPrivateEndpointConnectionByWorkspaceRequest>,
-  output: __S(1104, __c69, 0) as any as S.Schema<PrivateEndpointConnectionListResultWithSystemData>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  PrivateEndpointConnectionWithSystemData
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1104, __c69, 0) as any as S.Schema<ListPrivateEndpointConnectionByWorkspaceRequest>,
+  output: __S(1088, __c68, 0) as any as S.Schema<PrivateEndpointConnectionListResultWithSystemData>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionByWorkspace",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateLinkResourceByHostPoolError = AzureOpError;
 /** List the private link resources available for this hostpool. */
-export const ListPrivateLinkResourceByHostPool: API.OperationMethod<
+export const ListPrivateLinkResourceByHostPool: API.PaginatedOperationMethod<
   ListPrivateLinkResourceByHostPoolRequest,
   PrivateLinkResourceListResult,
   ListPrivateLinkResourceByHostPoolError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1168, __c73, 0) as any as S.Schema<ListPrivateLinkResourceByHostPoolRequest>,
-  output: __S(1187, __c74, 3) as any as S.Schema<PrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  PrivateLinkResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1152, __c72, 0) as any as S.Schema<ListPrivateLinkResourceByHostPoolRequest>,
+  output: __S(1171, __c73, 3) as any as S.Schema<PrivateLinkResourceListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateLinkResourceByHostPool",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateLinkResourceByWorkspaceError = AzureOpError;
 /** List the private link resources available for this workspace. */
-export const ListPrivateLinkResourceByWorkspace: API.OperationMethod<
+export const ListPrivateLinkResourceByWorkspace: API.PaginatedOperationMethod<
   ListPrivateLinkResourceByWorkspaceRequest,
   PrivateLinkResourceListResult,
   ListPrivateLinkResourceByWorkspaceError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1200, __c75, 0) as any as S.Schema<ListPrivateLinkResourceByWorkspaceRequest>,
-  output: __S(1187, __c74, 3) as any as S.Schema<PrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  PrivateLinkResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1184, __c74, 0) as any as S.Schema<ListPrivateLinkResourceByWorkspaceRequest>,
+  output: __S(1171, __c73, 3) as any as S.Schema<PrivateLinkResourceListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateLinkResourceByWorkspace",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListScalingPlanByHostPoolError = AzureOpError;
 /** List scaling plan associated with hostpool. */
-export const ListScalingPlanByHostPool: API.OperationMethod<
+export const ListScalingPlanByHostPool: API.PaginatedOperationMethod<
   ListScalingPlanByHostPoolRequest,
   ScalingPlanList,
   ListScalingPlanByHostPoolError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c76, 0) as any as S.Schema<ListScalingPlanByHostPoolRequest>,
-  output: __S(1233, __c77, 1) as any as S.Schema<ScalingPlanList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ScalingPlan
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1200, __c75, 0) as any as S.Schema<ListScalingPlanByHostPoolRequest>,
+  output: __S(1217, __c76, 1) as any as S.Schema<ScalingPlanList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListScalingPlanByHostPool",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListScalingPlanByResourceGroupError = AzureOpError;
 /** List scaling plans. */
-export const ListScalingPlanByResourceGroup: API.OperationMethod<
+export const ListScalingPlanByResourceGroup: API.PaginatedOperationMethod<
   ListScalingPlanByResourceGroupRequest,
   ScalingPlanList,
   ListScalingPlanByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c78, 0) as any as S.Schema<ListScalingPlanByResourceGroupRequest>,
-  output: __S(1233, __c77, 1) as any as S.Schema<ScalingPlanList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ScalingPlan
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1232, __c77, 0) as any as S.Schema<ListScalingPlanByResourceGroupRequest>,
+  output: __S(1217, __c76, 1) as any as S.Schema<ScalingPlanList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListScalingPlanByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListScalingPlanBySubscriptionError = AzureOpError;
 /** List scaling plans in subscription. */
-export const ListScalingPlanBySubscription: API.OperationMethod<
+export const ListScalingPlanBySubscription: API.PaginatedOperationMethod<
   ListScalingPlanBySubscriptionRequest,
   ScalingPlanList,
   ListScalingPlanBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1264, __c79, 0) as any as S.Schema<ListScalingPlanBySubscriptionRequest>,
-  output: __S(1233, __c77, 1) as any as S.Schema<ScalingPlanList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ScalingPlan
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1248, __c78, 0) as any as S.Schema<ListScalingPlanBySubscriptionRequest>,
+  output: __S(1217, __c76, 1) as any as S.Schema<ScalingPlanList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListScalingPlanBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListScalingPlanPersonalSchedulesError = AzureOpError;
 /** List ScalingPlanPersonalSchedules. */
-export const ListScalingPlanPersonalSchedules: API.OperationMethod<
+export const ListScalingPlanPersonalSchedules: API.PaginatedOperationMethod<
   ListScalingPlanPersonalSchedulesRequest,
   ScalingPlanPersonalScheduleList,
   ListScalingPlanPersonalSchedulesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c80, 0) as any as S.Schema<ListScalingPlanPersonalSchedulesRequest>,
-  output: __S(1282, __c80, 2) as any as S.Schema<ScalingPlanPersonalScheduleList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ScalingPlanPersonalSchedule
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1264, __c79, 0) as any as S.Schema<ListScalingPlanPersonalSchedulesRequest>,
+  output: __S(1266, __c79, 2) as any as S.Schema<ScalingPlanPersonalScheduleList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListScalingPlanPersonalSchedules",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListScalingPlanPooledSchedulesError = AzureOpError;
 /** List ScalingPlanPooledSchedules. */
-export const ListScalingPlanPooledSchedules: API.OperationMethod<
+export const ListScalingPlanPooledSchedules: API.PaginatedOperationMethod<
   ListScalingPlanPooledSchedulesRequest,
   ScalingPlanPooledScheduleList,
   ListScalingPlanPooledSchedulesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1296, __c81, 0) as any as S.Schema<ListScalingPlanPooledSchedulesRequest>,
-  output: __S(1298, __c81, 2) as any as S.Schema<ScalingPlanPooledScheduleList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ScalingPlanPooledSchedule
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1280, __c80, 0) as any as S.Schema<ListScalingPlanPooledSchedulesRequest>,
+  output: __S(1282, __c80, 2) as any as S.Schema<ScalingPlanPooledScheduleList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListScalingPlanPooledSchedules",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSessionHostsError = AzureOpError;
 /** List sessionHosts. */
-export const ListSessionHosts: API.OperationMethod<
+export const ListSessionHosts: API.PaginatedOperationMethod<
   ListSessionHostsRequest,
   SessionHostList,
   ListSessionHostsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c82, 0) as any as S.Schema<ListSessionHostsRequest>,
-  output: __S(1314, __c82, 2) as any as S.Schema<SessionHostList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  SessionHost
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1296, __c81, 0) as any as S.Schema<ListSessionHostsRequest>,
+  output: __S(1298, __c81, 2) as any as S.Schema<SessionHostList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSessionHosts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListStartMenuItemsError = AzureOpError;
 /** List start menu items in the given application group. */
-export const ListStartMenuItems: API.OperationMethod<
+export const ListStartMenuItems: API.PaginatedOperationMethod<
   ListStartMenuItemsRequest,
   StartMenuItemList,
   ListStartMenuItemsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1328, __c83, 0) as any as S.Schema<ListStartMenuItemsRequest>,
-  output: __S(1332, __c83, 4) as any as S.Schema<StartMenuItemList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  StartMenuItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1312, __c82, 0) as any as S.Schema<ListStartMenuItemsRequest>,
+  output: __S(1316, __c82, 4) as any as S.Schema<StartMenuItemList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListStartMenuItems",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListUserSessionByHostPoolError = AzureOpError;
-/** List userSessions. */
-export const ListUserSessionByHostPool: API.OperationMethod<
+/** A synchronous resource action. */
+export const ListUserSessionByHostPool: API.PaginatedOperationMethod<
   ListUserSessionByHostPoolRequest,
   UserSessionList,
   ListUserSessionByHostPoolError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c84, 0) as any as S.Schema<ListUserSessionByHostPoolRequest>,
-  output: __S(1361, __c85, 1) as any as S.Schema<UserSessionList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  UserSession
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1328, __c83, 0) as any as S.Schema<ListUserSessionByHostPoolRequest>,
+  output: __S(1345, __c84, 1) as any as S.Schema<UserSessionList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListUserSessionByHostPool",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListUserSessionsError = AzureOpError;
 /** List userSessions. */
-export const ListUserSessions: API.OperationMethod<
+export const ListUserSessions: API.PaginatedOperationMethod<
   ListUserSessionsRequest,
   UserSessionList,
   ListUserSessionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c88, 0) as any as S.Schema<ListUserSessionsRequest>,
-  output: __S(1361, __c85, 1) as any as S.Schema<UserSessionList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  UserSession
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1392, __c87, 0) as any as S.Schema<ListUserSessionsRequest>,
+  output: __S(1345, __c84, 1) as any as S.Schema<UserSessionList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListUserSessions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWorkspaceByResourceGroupError = AzureOpError;
 /** List workspaces. */
-export const ListWorkspaceByResourceGroup: API.OperationMethod<
+export const ListWorkspaceByResourceGroup: API.PaginatedOperationMethod<
   ListWorkspaceByResourceGroupRequest,
   WorkspaceList,
   ListWorkspaceByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1424, __c89, 0) as any as S.Schema<ListWorkspaceByResourceGroupRequest>,
-  output: __S(1441, __c90, 1) as any as S.Schema<WorkspaceList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Workspace
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1408, __c88, 0) as any as S.Schema<ListWorkspaceByResourceGroupRequest>,
+  output: __S(1425, __c89, 1) as any as S.Schema<WorkspaceList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWorkspaceByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWorkspaceBySubscriptionError = AzureOpError;
 /** List workspaces in subscription. */
-export const ListWorkspaceBySubscription: API.OperationMethod<
+export const ListWorkspaceBySubscription: API.PaginatedOperationMethod<
   ListWorkspaceBySubscriptionRequest,
   WorkspaceList,
   ListWorkspaceBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1456, __c91, 0) as any as S.Schema<ListWorkspaceBySubscriptionRequest>,
-  output: __S(1441, __c90, 1) as any as S.Schema<WorkspaceList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Workspace
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1440, __c90, 0) as any as S.Schema<ListWorkspaceBySubscriptionRequest>,
+  output: __S(1425, __c89, 1) as any as S.Schema<WorkspaceList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWorkspaceBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type MsixImagesExpandError = AzureOpError;
-/** Expands and Lists MSIX packages in an Image, given the Image Path. */
-export const MsixImagesExpand: API.OperationMethod<
+/** Expands and Lists MSIX packages in an Image, given the Image Path. This action uses incorrect Msix casing intentionally to match the previous APIs. */
+export const MsixImagesExpand: API.PaginatedOperationMethod<
   MsixImagesExpandRequest,
   ExpandMsixImageList,
   MsixImagesExpandError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c92, 0) as any as S.Schema<MsixImagesExpandRequest>,
-  output: __S(1476, __c92, 4) as any as S.Schema<ExpandMsixImageList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ExpandMsixImage
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1456, __c91, 0) as any as S.Schema<MsixImagesExpandRequest>,
+  output: __S(1460, __c91, 4) as any as S.Schema<ExpandMsixImageList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "MsixImagesExpand",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type MSIXPackagesCreateOrUpdateError = AzureOpError;
 /** Create or update a MSIX package. */
@@ -4781,9 +5002,10 @@ export const MSIXPackagesCreateOrUpdate: API.OperationMethod<
   MSIXPackagesCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1488, __c93, 0) as any as S.Schema<MSIXPackagesCreateOrUpdateRequest>,
-  output: __S(561, __c35, 1) as any as S.Schema<MSIXPackagesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1472, __c92, 0) as any as S.Schema<MSIXPackagesCreateOrUpdateRequest>,
+  output: __S(545, __c34, 1) as any as S.Schema<MSIXPackagesCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4798,9 +5020,10 @@ export const SendUserSessionMessage: API.OperationMethod<
   SendUserSessionMessageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c94, 0) as any as S.Schema<SendUserSessionMessageRequest>,
-  output: __S(1392, __c87, 0) as any as S.Schema<SendUserSessionMessageResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1488, __c93, 0) as any as S.Schema<SendUserSessionMessageRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<SendUserSessionMessageResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4815,9 +5038,10 @@ export const UpdateAppAttachPackage: API.OperationMethod<
   UpdateAppAttachPackageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1520, __c95, 0) as any as S.Schema<UpdateAppAttachPackageRequest>,
+  input: __S(1505, __c94, 1) as any as S.Schema<UpdateAppAttachPackageRequest>,
   output: __S(82, __c5, 2) as any as S.Schema<UpdateAppAttachPackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4832,9 +5056,10 @@ export const UpdateApplication: API.OperationMethod<
   UpdateApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1537, __c96, 1) as any as S.Schema<UpdateApplicationRequest>,
-  output: __S(353, __c22, 1) as any as S.Schema<UpdateApplicationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1521, __c95, 1) as any as S.Schema<UpdateApplicationRequest>,
+  output: __S(337, __c21, 1) as any as S.Schema<UpdateApplicationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4849,9 +5074,10 @@ export const UpdateApplicationGroup: API.OperationMethod<
   UpdateApplicationGroupError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1553, __c97, 1) as any as S.Schema<UpdateApplicationGroupRequest>,
-  output: __S(129, __c8, 1) as any as S.Schema<UpdateApplicationGroupResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1537, __c96, 1) as any as S.Schema<UpdateApplicationGroupRequest>,
+  output: __S(113, __c7, 1) as any as S.Schema<UpdateApplicationGroupResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4866,9 +5092,10 @@ export const UpdateDesktop: API.OperationMethod<
   UpdateDesktopError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1569, __c98, 1) as any as S.Schema<UpdateDesktopRequest>,
-  output: __S(433, __c27, 1) as any as S.Schema<UpdateDesktopResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1553, __c97, 1) as any as S.Schema<UpdateDesktopRequest>,
+  output: __S(417, __c26, 1) as any as S.Schema<UpdateDesktopResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4883,9 +5110,10 @@ export const UpdateHostPool: API.OperationMethod<
   UpdateHostPoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1602, __c100, 2) as any as S.Schema<UpdateHostPoolRequest>,
-  output: __S(516, __c32, 4) as any as S.Schema<UpdateHostPoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1586, __c99, 2) as any as S.Schema<UpdateHostPoolRequest>,
+  output: __S(500, __c31, 4) as any as S.Schema<UpdateHostPoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4900,9 +5128,10 @@ export const UpdateMSIXPackage: API.OperationMethod<
   UpdateMSIXPackageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1617, __c101, 1) as any as S.Schema<UpdateMSIXPackageRequest>,
-  output: __S(561, __c35, 1) as any as S.Schema<UpdateMSIXPackageResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1601, __c100, 1) as any as S.Schema<UpdateMSIXPackageRequest>,
+  output: __S(545, __c34, 1) as any as S.Schema<UpdateMSIXPackageResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4917,9 +5146,10 @@ export const UpdatePrivateEndpointConnectionByHostPool: API.OperationMethod<
   UpdatePrivateEndpointConnectionByHostPoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c102, 0) as any as S.Schema<UpdatePrivateEndpointConnectionByHostPoolRequest>,
-  output: __S(483, __c30, 3) as any as S.Schema<UpdatePrivateEndpointConnectionByHostPoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1616, __c101, 0) as any as S.Schema<UpdatePrivateEndpointConnectionByHostPoolRequest>,
+  output: __S(467, __c29, 3) as any as S.Schema<UpdatePrivateEndpointConnectionByHostPoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4934,9 +5164,10 @@ export const UpdatePrivateEndpointConnectionByWorkspace: API.OperationMethod<
   UpdatePrivateEndpointConnectionByWorkspaceError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c104, 0) as any as S.Schema<UpdatePrivateEndpointConnectionByWorkspaceRequest>,
-  output: __S(483, __c30, 3) as any as S.Schema<UpdatePrivateEndpointConnectionByWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1648, __c103, 0) as any as S.Schema<UpdatePrivateEndpointConnectionByWorkspaceRequest>,
+  output: __S(467, __c29, 3) as any as S.Schema<UpdatePrivateEndpointConnectionByWorkspaceResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4951,9 +5182,10 @@ export const UpdateScalingPlan: API.OperationMethod<
   UpdateScalingPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1681, __c105, 1) as any as S.Schema<UpdateScalingPlanRequest>,
-  output: __S(645, __c40, 5) as any as S.Schema<UpdateScalingPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1665, __c104, 1) as any as S.Schema<UpdateScalingPlanRequest>,
+  output: __S(629, __c39, 5) as any as S.Schema<UpdateScalingPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4968,9 +5200,10 @@ export const UpdateScalingPlanPersonalSchedule: API.OperationMethod<
   UpdateScalingPlanPersonalScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c106, 0) as any as S.Schema<UpdateScalingPlanPersonalScheduleRequest>,
-  output: __S(929, __c58, 1) as any as S.Schema<UpdateScalingPlanPersonalScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1680, __c105, 0) as any as S.Schema<UpdateScalingPlanPersonalScheduleRequest>,
+  output: __S(913, __c57, 1) as any as S.Schema<UpdateScalingPlanPersonalScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4985,9 +5218,10 @@ export const UpdateScalingPlanPooledSchedule: API.OperationMethod<
   UpdateScalingPlanPooledScheduleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1712, __c107, 0) as any as S.Schema<UpdateScalingPlanPooledScheduleRequest>,
-  output: __S(1153, __c72, 1) as any as S.Schema<UpdateScalingPlanPooledScheduleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1696, __c106, 0) as any as S.Schema<UpdateScalingPlanPooledScheduleRequest>,
+  output: __S(1137, __c71, 1) as any as S.Schema<UpdateScalingPlanPooledScheduleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5002,9 +5236,10 @@ export const UpdateSessionHost: API.OperationMethod<
   UpdateSessionHostError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1729, __c108, 1) as any as S.Schema<UpdateSessionHostRequest>,
-  output: __S(724, __c45, 4) as any as S.Schema<UpdateSessionHostResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1713, __c107, 1) as any as S.Schema<UpdateSessionHostRequest>,
+  output: __S(708, __c44, 4) as any as S.Schema<UpdateSessionHostResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5019,9 +5254,10 @@ export const UpdateWorkspace: API.OperationMethod<
   UpdateWorkspaceError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1744, __c109, 0) as any as S.Schema<UpdateWorkspaceRequest>,
-  output: __S(785, __c49, 1) as any as S.Schema<UpdateWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1728, __c108, 0) as any as S.Schema<UpdateWorkspaceRequest>,
+  output: __S(769, __c48, 1) as any as S.Schema<UpdateWorkspaceResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5036,9 +5272,10 @@ export const WorkspacesCreateOrUpdate: API.OperationMethod<
   WorkspacesCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1776, __c111, 0) as any as S.Schema<WorkspacesCreateOrUpdateRequest>,
-  output: __S(785, __c49, 1) as any as S.Schema<WorkspacesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1760, __c110, 0) as any as S.Schema<WorkspacesCreateOrUpdateRequest>,
+  output: __S(769, __c48, 1) as any as S.Schema<WorkspacesCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5051,18 +5288,30 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          image: S.optional(__S(80, __c5, 0)),
+          hostPoolReferences: S.optional(__S(48, __c3, 0)),
+          keyVaultURL: S.optional(S.String),
+          failHealthCheckOnStagingFailure: S.optional(S.String),
+          packageOwnerName: S.optional(S.String),
+          packageLookbackUrl: S.optional(S.String),
+          customData: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AppAttachPackagePropertiesInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           appAttachPackageName: S.String.pipe(T.Label()),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          properties: __S(96, __c6, 0),
+          properties: __S(0, __c0, 0),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/appAttachPackages/{appAttachPackageName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "AppAttachPackageCreateOrUpdateRequest" });
@@ -5133,17 +5382,17 @@ function __c5(j: number): any {
           packageName: S.optional(S.String),
           packageFamilyName: S.optional(S.String),
           packageFullName: S.optional(S.String),
-          displayName: S.optional(S.NullOr(S.String)),
+          displayName: S.optional(S.String),
           packageRelativePath: S.optional(S.String),
           isRegularRegistration: S.optional(S.Boolean),
           isActive: S.optional(S.Boolean),
-          packageDependencies: S.optional(S.NullOr(__S(65, __c4, 1))),
+          packageDependencies: S.optional(__S(65, __c4, 1)),
           version: S.optional(S.String),
           lastUpdated: S.optional(S.String),
           packageApplications: S.optional(__S(67, __c4, 3)),
-          certificateName: S.optional(S.NullOr(S.String)),
-          certificateExpiry: S.optional(S.NullOr(S.String)),
-          isPackageTimestamped: S.optional(S.NullOr(S.String)),
+          certificateName: S.optional(S.String),
+          certificateExpiry: S.optional(S.String),
+          isPackageTimestamped: S.optional(S.String),
         }),
       ).annotate({ identifier: "AppAttachPackageInfoProperties" });
     case 1:
@@ -5154,6 +5403,9 @@ function __c5(j: number): any {
           hostPoolReferences: S.optional(__S(48, __c3, 0)),
           keyVaultURL: S.optional(S.String),
           failHealthCheckOnStagingFailure: S.optional(S.String),
+          packageOwnerName: S.optional(S.String),
+          packageLookbackUrl: S.optional(S.String),
+          customData: S.optional(S.String),
         }),
       ).annotate({ identifier: "AppAttachPackageProperties" });
     case 2:
@@ -5175,19 +5427,6 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          image: S.optional(__S(80, __c5, 0)),
-          hostPoolReferences: S.optional(__S(48, __c3, 0)),
-          keyVaultURL: S.optional(S.String),
-          failHealthCheckOnStagingFailure: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AppAttachPackagePropertiesInput" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
           description: S.optional(S.String),
           friendlyName: S.optional(S.String),
           hostPoolArmPath: S.String,
@@ -5203,24 +5442,24 @@ function __c7(j: number): any {
           applicationGroupName: S.String.pipe(T.Label()),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
+          properties: __S(96, __c6, 0),
+          identity: S.optional(__S(144, __c9, 0)),
           kind: S.optional(S.String),
-          identity: S.optional(__S(160, __c10, 0)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: __S(112, __c7, 0),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "ApplicationGroupsCreateOrUpdateRequest" });
   }
 }
-function __c8(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5231,7 +5470,7 @@ function __c8(j: number): any {
           hostPoolArmPath: S.String,
           workspaceArmPath: S.optional(S.String),
           applicationGroupType: S.String,
-          cloudPcResource: S.optional(S.NullOr(S.Boolean)),
+          cloudPcResource: S.optional(S.Boolean),
           showInFeed: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ApplicationGroupProperties" });
@@ -5244,30 +5483,20 @@ function __c8(j: number): any {
           systemData: S.optional(__S(16, __c1, 0)),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
-          kind: S.optional(S.String),
+          properties: __S(112, __c7, 0),
+          identity: S.optional(__S(130, __c8, 2)),
           etag: S.optional(S.String),
-          identity: S.optional(__S(146, __c9, 2)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: __S(128, __c8, 0),
+          kind: S.optional(S.String),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }),
       ).annotate({ identifier: "ApplicationGroupsCreateOrUpdateResponse" });
   }
 }
-function __c9(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.String,
-          tier: S.optional(S.String),
-          size: S.optional(S.String),
-          family: S.optional(S.String),
-          capacity: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "ApplicationGroupsCreateOrUpdateRequestSku" });
-    case 1:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -5277,6 +5506,16 @@ function __c9(j: number): any {
           version: S.optional(S.String),
         }),
       ).annotate({ identifier: "ApplicationGroupsCreateOrUpdateRequestPlan" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          tier: S.optional(S.String),
+          size: S.optional(S.String),
+          family: S.optional(S.String),
+          capacity: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "ApplicationGroupsCreateOrUpdateRequestSku" });
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -5287,7 +5526,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "ApplicationGroupsCreateOrUpdateResponseIdentity" });
   }
 }
-function __c10(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5297,7 +5536,7 @@ function __c10(j: number): any {
       ).annotate({ identifier: "ApplicationGroupsCreateOrUpdateRequestIdentity" });
   }
 }
-function __c11(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5311,13 +5550,13 @@ function __c11(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/msixPackages/{msixPackageFullName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteMSIXPackageRequest" });
   }
 }
-function __c12(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5331,13 +5570,13 @@ function __c12(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeletePrivateEndpointConnectionByHostPoolRequest" });
   }
 }
-function __c13(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5351,13 +5590,13 @@ function __c13(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeletePrivateEndpointConnectionByWorkspaceRequest" });
   }
 }
-function __c14(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5370,10 +5609,30 @@ function __c14(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteScalingPlanRequest" });
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          scalingPlanName: S.String.pipe(T.Label()),
+          scalingPlanScheduleName: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules/{scalingPlanScheduleName}",
+            code: 200,
+            apiVersion: "2026-04-16",
+          }),
+        ),
+      ).annotate({ identifier: "DeleteScalingPlanPersonalScheduleRequest" });
   }
 }
 function __c15(j: number): any {
@@ -5388,35 +5647,15 @@ function __c15(j: number): any {
         }).pipe(
           T.Http({
             method: "DELETE",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules/{scalingPlanScheduleName}",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "DeleteScalingPlanPersonalScheduleRequest" });
-  }
-}
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          scalingPlanName: S.String.pipe(T.Label()),
-          scalingPlanScheduleName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/pooledSchedules/{scalingPlanScheduleName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteScalingPlanPooledScheduleRequest" });
   }
 }
-function __c17(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5431,13 +5670,13 @@ function __c17(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteSessionHostRequest" });
   }
 }
-function __c18(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5453,13 +5692,13 @@ function __c18(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}/userSessions/{userSessionId}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteUserSessionRequest" });
   }
 }
-function __c19(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5472,13 +5711,13 @@ function __c19(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteWorkspaceRequest" });
   }
 }
-function __c20(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5493,13 +5732,13 @@ function __c20(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}/userSessions/{userSessionId}/disconnect",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DisconnectUserSessionRequest" });
   }
 }
-function __c21(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5507,8 +5746,8 @@ function __c21(j: number): any {
           description: S.optional(S.String),
           friendlyName: S.optional(S.String),
           filePath: S.optional(S.String),
-          msixPackageFamilyName: S.optional(S.NullOr(S.String)),
-          msixPackageApplicationId: S.optional(S.NullOr(S.String)),
+          msixPackageFamilyName: S.optional(S.String),
+          msixPackageApplicationId: S.optional(S.String),
           applicationType: S.optional(S.String),
           commandLineSetting: S.String,
           commandLineArguments: S.optional(S.String),
@@ -5524,19 +5763,19 @@ function __c21(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           applicationGroupName: S.String.pipe(T.Label()),
           applicationName: S.String.pipe(T.Label()),
-          properties: __S(336, __c21, 0),
+          properties: __S(320, __c20, 0),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "ApplicationsCreateOrUpdateRequest" });
   }
 }
-function __c22(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5545,8 +5784,8 @@ function __c22(j: number): any {
           description: S.optional(S.String),
           friendlyName: S.optional(S.String),
           filePath: S.optional(S.String),
-          msixPackageFamilyName: S.optional(S.NullOr(S.String)),
-          msixPackageApplicationId: S.optional(S.NullOr(S.String)),
+          msixPackageFamilyName: S.optional(S.String),
+          msixPackageApplicationId: S.optional(S.String),
           applicationType: S.optional(S.String),
           commandLineSetting: S.String,
           commandLineArguments: S.optional(S.String),
@@ -5564,12 +5803,12 @@ function __c22(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: __S(352, __c22, 0),
+          properties: __S(336, __c21, 0),
         }),
       ).annotate({ identifier: "ApplicationsCreateOrUpdateResponse" });
   }
 }
-function __c23(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5582,13 +5821,13 @@ function __c23(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/appAttachPackages/{appAttachPackageName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetAppAttachPackageRequest" });
   }
 }
-function __c24(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5602,13 +5841,13 @@ function __c24(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetApplicationRequest" });
   }
 }
-function __c25(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5621,13 +5860,13 @@ function __c25(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetApplicationGroupRequest" });
   }
 }
-function __c26(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5641,13 +5880,13 @@ function __c26(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/desktops/{desktopName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetDesktopRequest" });
   }
 }
-function __c27(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5666,12 +5905,12 @@ function __c27(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(432, __c27, 0)),
+          properties: S.optional(__S(416, __c26, 0)),
         }),
       ).annotate({ identifier: "GetDesktopResponse" });
   }
 }
-function __c28(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5684,25 +5923,25 @@ function __c28(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetHostPoolRequest" });
   }
 }
-function __c29(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          expirationTime: S.optional(S.NullOr(S.String)),
-          token: S.optional(S.String),
+          expirationTime: S.optional(S.String),
+          token: S.optional(S.String.pipe(T.SensitiveValue({}))),
           registrationTokenOperation: S.optional(S.String),
         }),
       ).annotate({ identifier: "RegistrationInfo" });
   }
 }
-function __c30(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5722,8 +5961,8 @@ function __c30(j: number): any {
       return S.suspend(() =>
         S.Struct({
           groupIds: S.optional(__S(48, __c3, 0)),
-          privateEndpoint: S.optional(__S(480, __c30, 0)),
-          privateLinkServiceConnectionState: __S(481, __c30, 1),
+          privateEndpoint: S.optional(__S(464, __c29, 0)),
+          privateLinkServiceConnectionState: __S(465, __c29, 1),
           provisioningState: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateEndpointConnectionProperties" });
@@ -5734,18 +5973,18 @@ function __c30(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(482, __c30, 2)),
+          properties: S.optional(__S(466, __c29, 2)),
         }),
-      ).annotate({ identifier: "HostPoolPropertiesPrivateEndpointConnectionsItem" });
+      ).annotate({ identifier: "PrivateEndpointConnection" });
+  }
+}
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(467, __c29, 3));
   }
 }
 function __c31(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(483, __c30, 3));
-  }
-}
-function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5755,14 +5994,14 @@ function __c32(j: number): any {
         }),
       ).annotate({ identifier: "MaintenanceWindowProperties" });
     case 1:
-      return S.Array(__S(512, __c32, 0));
+      return S.Array(__S(496, __c31, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           type: S.optional(S.String),
           useSessionHostLocalTime: S.optional(S.Boolean),
           maintenanceWindowTimeZone: S.optional(S.String),
-          maintenanceWindows: S.optional(S.NullOr(__S(513, __c32, 1))),
+          maintenanceWindows: S.optional(__S(497, __c31, 1)),
         }),
       ).annotate({ identifier: "AgentUpdateProperties" });
     case 3:
@@ -5772,26 +6011,31 @@ function __c32(j: number): any {
           friendlyName: S.optional(S.String),
           description: S.optional(S.String),
           hostPoolType: S.String,
-          personalDesktopAssignmentType: S.optional(S.NullOr(S.String)),
+          personalDesktopAssignmentType: S.optional(S.String),
           customRdpProperty: S.optional(S.String),
-          maxSessionLimit: S.optional(S.NullOr(S.Number)),
+          maxSessionLimit: S.optional(S.Number),
           loadBalancerType: S.String,
-          ring: S.optional(S.NullOr(S.Number)),
-          validationEnvironment: S.optional(S.NullOr(S.Boolean)),
-          registrationInfo: S.optional(S.NullOr(__S(464, __c29, 0))),
+          ring: S.optional(S.Number),
+          validationEnvironment: S.optional(S.Boolean),
+          registrationInfo: S.optional(__S(448, __c28, 0)),
           vmTemplate: S.optional(S.String),
-          applicationGroupReferences: S.optional(S.NullOr(__S(48, __c3, 0))),
+          applicationGroupReferences: S.optional(__S(48, __c3, 0)),
           appAttachPackageReferences: S.optional(__S(48, __c3, 0)),
           ssoadfsAuthority: S.optional(S.String),
           ssoClientId: S.optional(S.String),
           ssoClientSecretKeyVaultPath: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          ssoSecretType: S.optional(S.NullOr(S.String)),
+          ssoSecretType: S.optional(S.String),
           preferredAppGroupType: S.String,
-          startVMOnConnect: S.optional(S.NullOr(S.Boolean)),
-          cloudPcResource: S.optional(S.NullOr(S.Boolean)),
-          publicNetworkAccess: S.optional(S.NullOr(S.String)),
-          agentUpdate: S.optional(S.NullOr(__S(514, __c32, 2))),
-          privateEndpointConnections: S.optional(S.NullOr(__S(496, __c31, 0))),
+          startVMOnConnect: S.optional(S.Boolean),
+          cloudPcResource: S.optional(S.Boolean),
+          publicNetworkAccess: S.optional(S.String),
+          agentUpdate: S.optional(__S(498, __c31, 2)),
+          privateEndpointConnections: S.optional(__S(480, __c30, 0)),
+          managedPrivateUDP: S.optional(S.String),
+          directUDP: S.optional(S.String),
+          publicUDP: S.optional(S.String),
+          relayUDP: S.optional(S.String),
+          allowRDPShortPathWithPrivateLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "HostPoolProperties" });
     case 4:
@@ -5803,18 +6047,18 @@ function __c32(j: number): any {
           systemData: S.optional(__S(16, __c1, 0)),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
-          kind: S.optional(S.String),
+          properties: __S(499, __c31, 3),
+          identity: S.optional(__S(130, __c8, 2)),
           etag: S.optional(S.String),
-          identity: S.optional(__S(146, __c9, 2)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: __S(515, __c32, 3),
+          kind: S.optional(S.String),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }),
       ).annotate({ identifier: "GetHostPoolResponse" });
   }
 }
-function __c33(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5827,13 +6071,13 @@ function __c33(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/retrieveRegistrationToken",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetHostPoolRegistrationTokenRequest" });
   }
 }
-function __c34(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5847,13 +6091,13 @@ function __c34(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/msixPackages/{msixPackageFullName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetMSIXPackageRequest" });
   }
 }
-function __c35(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5861,7 +6105,7 @@ function __c35(j: number): any {
           imagePath: S.optional(S.String),
           packageName: S.optional(S.String),
           packageFamilyName: S.optional(S.String),
-          displayName: S.optional(S.NullOr(S.String)),
+          displayName: S.optional(S.String),
           packageRelativePath: S.optional(S.String),
           isRegularRegistration: S.optional(S.Boolean),
           isActive: S.optional(S.Boolean),
@@ -5878,12 +6122,12 @@ function __c35(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: __S(560, __c35, 0),
+          properties: __S(544, __c34, 0),
         }),
       ).annotate({ identifier: "GetMSIXPackageResponse" });
   }
 }
-function __c36(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5897,13 +6141,13 @@ function __c36(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetPrivateEndpointConnectionByHostPoolRequest" });
   }
 }
-function __c37(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5917,13 +6161,13 @@ function __c37(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetPrivateEndpointConnectionByWorkspaceRequest" });
   }
 }
-function __c38(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5936,13 +6180,13 @@ function __c38(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetScalingPlanRequest" });
   }
 }
-function __c39(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5952,8 +6196,8 @@ function __c39(j: number): any {
           timeZone: S.String,
           hostPoolType: S.optional(S.String),
           exclusionTag: S.optional(S.String),
-          schedules: S.optional(__S(641, __c40, 1)),
-          hostPoolReferences: S.optional(__S(643, __c40, 3)),
+          schedules: S.optional(__S(625, __c39, 1)),
+          hostPoolReferences: S.optional(__S(627, __c39, 3)),
         }),
       ).annotate({ identifier: "ScalingPlanPropertiesInput" });
     case 1:
@@ -5964,37 +6208,37 @@ function __c39(j: number): any {
           scalingPlanName: S.String.pipe(T.Label()),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
+          properties: __S(608, __c38, 0),
+          identity: S.optional(__S(144, __c9, 0)),
           kind: S.optional(S.String),
-          identity: S.optional(__S(160, __c10, 0)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: __S(624, __c39, 0),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "CreateScalingPlanRequest" });
   }
 }
-function __c40(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
-          daysOfWeek: S.optional(__S(656, __c41, 0)),
-          rampUpStartTime: S.optional(__S(657, __c41, 1)),
+          daysOfWeek: S.optional(__S(640, __c40, 0)),
+          rampUpStartTime: S.optional(__S(641, __c40, 1)),
           rampUpLoadBalancingAlgorithm: S.optional(S.String),
           rampUpMinimumHostsPct: S.optional(S.Number),
           rampUpCapacityThresholdPct: S.optional(S.Number),
-          peakStartTime: S.optional(__S(657, __c41, 1)),
+          peakStartTime: S.optional(__S(641, __c40, 1)),
           peakLoadBalancingAlgorithm: S.optional(S.String),
-          rampDownStartTime: S.optional(__S(657, __c41, 1)),
+          rampDownStartTime: S.optional(__S(641, __c40, 1)),
           rampDownLoadBalancingAlgorithm: S.optional(S.String),
           rampDownMinimumHostsPct: S.optional(S.Number),
           rampDownCapacityThresholdPct: S.optional(S.Number),
@@ -6002,12 +6246,12 @@ function __c40(j: number): any {
           rampDownStopHostsWhen: S.optional(S.String),
           rampDownWaitTimeMinutes: S.optional(S.Number),
           rampDownNotificationMessage: S.optional(S.String),
-          offPeakStartTime: S.optional(__S(657, __c41, 1)),
+          offPeakStartTime: S.optional(__S(641, __c40, 1)),
           offPeakLoadBalancingAlgorithm: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScalingSchedule" });
     case 1:
-      return S.Array(__S(640, __c40, 0));
+      return S.Array(__S(624, __c39, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6016,7 +6260,7 @@ function __c40(j: number): any {
         }),
       ).annotate({ identifier: "ScalingHostPoolReference" });
     case 3:
-      return S.Array(__S(642, __c40, 2));
+      return S.Array(__S(626, __c39, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -6026,8 +6270,8 @@ function __c40(j: number): any {
           timeZone: S.String,
           hostPoolType: S.optional(S.String),
           exclusionTag: S.optional(S.String),
-          schedules: S.optional(__S(641, __c40, 1)),
-          hostPoolReferences: S.optional(__S(643, __c40, 3)),
+          schedules: S.optional(__S(625, __c39, 1)),
+          hostPoolReferences: S.optional(__S(627, __c39, 3)),
         }),
       ).annotate({ identifier: "ScalingPlanProperties" });
     case 5:
@@ -6039,18 +6283,18 @@ function __c40(j: number): any {
           systemData: S.optional(__S(16, __c1, 0)),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
-          kind: S.optional(S.String),
+          properties: __S(628, __c39, 4),
+          identity: S.optional(__S(130, __c8, 2)),
           etag: S.optional(S.String),
-          identity: S.optional(__S(146, __c9, 2)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: __S(644, __c40, 4),
+          kind: S.optional(S.String),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }),
       ).annotate({ identifier: "CreateScalingPlanResponse" });
   }
 }
-function __c41(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -6061,6 +6305,26 @@ function __c41(j: number): any {
           minute: S.Number,
         }),
       ).annotate({ identifier: "Time" });
+  }
+}
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          scalingPlanName: S.String.pipe(T.Label()),
+          scalingPlanScheduleName: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules/{scalingPlanScheduleName}",
+            code: 200,
+            apiVersion: "2026-04-16",
+          }),
+        ),
+      ).annotate({ identifier: "GetScalingPlanPersonalScheduleRequest" });
   }
 }
 function __c42(j: number): any {
@@ -6075,35 +6339,15 @@ function __c42(j: number): any {
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules/{scalingPlanScheduleName}",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "GetScalingPlanPersonalScheduleRequest" });
-  }
-}
-function __c43(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          scalingPlanName: S.String.pipe(T.Label()),
-          scalingPlanScheduleName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/pooledSchedules/{scalingPlanScheduleName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetScalingPlanPooledScheduleRequest" });
   }
 }
-function __c44(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6117,13 +6361,13 @@ function __c44(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetSessionHostRequest" });
   }
 }
-function __c45(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6138,11 +6382,11 @@ function __c45(j: number): any {
         S.Struct({
           healthCheckName: S.optional(S.String),
           healthCheckResult: S.optional(S.String),
-          additionalFailureDetails: S.optional(__S(720, __c45, 0)),
+          additionalFailureDetails: S.optional(__S(704, __c44, 0)),
         }),
       ).annotate({ identifier: "SessionHostHealthCheckReport" });
     case 2:
-      return S.Array(__S(721, __c45, 1));
+      return S.Array(__S(705, __c44, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -6162,7 +6406,7 @@ function __c45(j: number): any {
           updateState: S.optional(S.String),
           lastUpdateTime: S.optional(S.String),
           updateErrorMessage: S.optional(S.String),
-          sessionHostHealthCheckResults: S.optional(__S(722, __c45, 2)),
+          sessionHostHealthCheckResults: S.optional(__S(706, __c44, 2)),
         }),
       ).annotate({ identifier: "SessionHostProperties" });
     case 4:
@@ -6172,12 +6416,12 @@ function __c45(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(723, __c45, 3)),
+          properties: S.optional(__S(707, __c44, 3)),
         }),
       ).annotate({ identifier: "GetSessionHostResponse" });
   }
 }
-function __c46(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6192,13 +6436,13 @@ function __c46(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}/userSessions/{userSessionId}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetUserSessionRequest" });
   }
 }
-function __c47(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6218,12 +6462,12 @@ function __c47(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(752, __c47, 0)),
+          properties: S.optional(__S(736, __c46, 0)),
         }),
       ).annotate({ identifier: "GetUserSessionResponse" });
   }
 }
-function __c48(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6236,13 +6480,13 @@ function __c48(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "GetWorkspaceRequest" });
   }
 }
-function __c49(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6250,10 +6494,10 @@ function __c49(j: number): any {
           objectId: S.optional(S.String),
           description: S.optional(S.String),
           friendlyName: S.optional(S.String),
-          applicationGroupReferences: S.optional(S.NullOr(__S(48, __c3, 0))),
-          cloudPcResource: S.optional(S.NullOr(S.Boolean)),
-          publicNetworkAccess: S.optional(S.NullOr(S.String)),
-          privateEndpointConnections: S.optional(S.NullOr(__S(496, __c31, 0))),
+          applicationGroupReferences: S.optional(__S(48, __c3, 0)),
+          cloudPcResource: S.optional(S.Boolean),
+          publicNetworkAccess: S.optional(S.String),
+          privateEndpointConnections: S.optional(__S(480, __c30, 0)),
         }),
       ).annotate({ identifier: "WorkspaceProperties" });
     case 1:
@@ -6265,18 +6509,18 @@ function __c49(j: number): any {
           systemData: S.optional(__S(16, __c1, 0)),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
-          kind: S.optional(S.String),
+          properties: S.optional(__S(768, __c48, 0)),
+          identity: S.optional(__S(130, __c8, 2)),
           etag: S.optional(S.String),
-          identity: S.optional(__S(146, __c9, 2)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: S.optional(__S(784, __c49, 0)),
+          kind: S.optional(S.String),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }),
       ).annotate({ identifier: "GetWorkspaceResponse" });
   }
 }
-function __c50(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6284,22 +6528,27 @@ function __c50(j: number): any {
           friendlyName: S.optional(S.String),
           description: S.optional(S.String),
           hostPoolType: S.String,
-          personalDesktopAssignmentType: S.optional(S.NullOr(S.String)),
+          personalDesktopAssignmentType: S.optional(S.String),
           customRdpProperty: S.optional(S.String),
-          maxSessionLimit: S.optional(S.NullOr(S.Number)),
+          maxSessionLimit: S.optional(S.Number),
           loadBalancerType: S.String,
-          ring: S.optional(S.NullOr(S.Number)),
-          validationEnvironment: S.optional(S.NullOr(S.Boolean)),
-          registrationInfo: S.optional(S.NullOr(__S(464, __c29, 0))),
+          ring: S.optional(S.Number),
+          validationEnvironment: S.optional(S.Boolean),
+          registrationInfo: S.optional(__S(448, __c28, 0)),
           vmTemplate: S.optional(S.String),
           ssoadfsAuthority: S.optional(S.String),
           ssoClientId: S.optional(S.String),
           ssoClientSecretKeyVaultPath: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          ssoSecretType: S.optional(S.NullOr(S.String)),
+          ssoSecretType: S.optional(S.String),
           preferredAppGroupType: S.String,
-          startVMOnConnect: S.optional(S.NullOr(S.Boolean)),
-          publicNetworkAccess: S.optional(S.NullOr(S.String)),
-          agentUpdate: S.optional(S.NullOr(__S(514, __c32, 2))),
+          startVMOnConnect: S.optional(S.Boolean),
+          publicNetworkAccess: S.optional(S.String),
+          agentUpdate: S.optional(__S(498, __c31, 2)),
+          managedPrivateUDP: S.optional(S.String),
+          directUDP: S.optional(S.String),
+          publicUDP: S.optional(S.String),
+          relayUDP: S.optional(S.String),
+          allowRDPShortPathWithPrivateLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "HostPoolPropertiesInput" });
     case 1:
@@ -6310,24 +6559,24 @@ function __c50(j: number): any {
           hostPoolName: S.String.pipe(T.Label()),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
+          properties: __S(784, __c49, 0),
+          identity: S.optional(__S(144, __c9, 0)),
           kind: S.optional(S.String),
-          identity: S.optional(__S(160, __c10, 0)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: __S(800, __c50, 0),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "HostPoolsCreateOrUpdateRequest" });
   }
 }
-function __c51(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6336,29 +6585,52 @@ function __c51(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           hostPoolName: S.String.pipe(T.Label()),
           path: S.optional(S.String),
-          packageArchitecture: S.optional(S.NullOr(S.String)),
+          packageArchitecture: S.optional(S.String),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/importAppAttachPackageInfo",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ImportAppAttachPackageInfoRequest" });
   }
 }
-function __c52(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(82, __c5, 2));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(832, __c52, 0)),
+          value: __S(816, __c51, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "AppAttachPackageList" });
+  }
+}
+function __c52(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/appAttachPackages",
+            code: 200,
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListAppAttachPackageByResourceGroupRequest" });
   }
 }
 function __c53(j: number): any {
@@ -6367,38 +6639,21 @@ function __c53(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/appAttachPackages",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "ListAppAttachPackageByResourceGroupRequest" });
-  }
-}
-function __c54(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/appAttachPackages",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAppAttachPackageBySubscriptionRequest" });
   }
 }
-function __c55(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6409,31 +6664,33 @@ function __c55(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListApplicationGroupByResourceGroupRequest" });
   }
 }
-function __c56(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(129, __c8, 1));
+      return S.Array(__S(113, __c7, 1));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(896, __c56, 0)),
+          value: __S(880, __c55, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ApplicationGroupList" });
   }
 }
-function __c57(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6442,44 +6699,44 @@ function __c57(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           scalingPlanName: S.String.pipe(T.Label()),
           scalingPlanScheduleName: S.String.pipe(T.Label()),
-          properties: __S(928, __c58, 0),
+          properties: __S(912, __c57, 0),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules/{scalingPlanScheduleName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "CreateScalingPlanPersonalScheduleRequest" });
   }
 }
-function __c58(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          daysOfWeek: S.optional(__S(656, __c41, 0)),
-          rampUpStartTime: S.optional(__S(657, __c41, 1)),
+          daysOfWeek: S.optional(__S(640, __c40, 0)),
+          rampUpStartTime: S.optional(__S(641, __c40, 1)),
           rampUpAutoStartHosts: S.optional(S.String),
           rampUpStartVMOnConnect: S.optional(S.String),
           rampUpActionOnDisconnect: S.optional(S.String),
           rampUpMinutesToWaitOnDisconnect: S.optional(S.Number),
           rampUpActionOnLogoff: S.optional(S.String),
           rampUpMinutesToWaitOnLogoff: S.optional(S.Number),
-          peakStartTime: S.optional(__S(657, __c41, 1)),
+          peakStartTime: S.optional(__S(641, __c40, 1)),
           peakStartVMOnConnect: S.optional(S.String),
           peakActionOnDisconnect: S.optional(S.String),
           peakMinutesToWaitOnDisconnect: S.optional(S.Number),
           peakActionOnLogoff: S.optional(S.String),
           peakMinutesToWaitOnLogoff: S.optional(S.Number),
-          rampDownStartTime: S.optional(__S(657, __c41, 1)),
+          rampDownStartTime: S.optional(__S(641, __c40, 1)),
           rampDownStartVMOnConnect: S.optional(S.String),
           rampDownActionOnDisconnect: S.optional(S.String),
           rampDownMinutesToWaitOnDisconnect: S.optional(S.Number),
           rampDownActionOnLogoff: S.optional(S.String),
           rampDownMinutesToWaitOnLogoff: S.optional(S.Number),
-          offPeakStartTime: S.optional(__S(657, __c41, 1)),
+          offPeakStartTime: S.optional(__S(641, __c40, 1)),
           offPeakStartVMOnConnect: S.optional(S.String),
           offPeakActionOnDisconnect: S.optional(S.String),
           offPeakMinutesToWaitOnDisconnect: S.optional(S.Number),
@@ -6494,9 +6751,29 @@ function __c58(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: __S(928, __c58, 0),
+          properties: __S(912, __c57, 0),
         }),
       ).annotate({ identifier: "CreateScalingPlanPersonalScheduleResponse" });
+  }
+}
+function __c58(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/applicationGroups",
+            code: 200,
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListApplicationGroupBySubscriptionRequest" });
   }
 }
 function __c59(j: number): any {
@@ -6505,16 +6782,31 @@ function __c59(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          resourceGroupName: S.String.pipe(T.Label()),
+          applicationGroupName: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.Number.pipe(T.Query())),
+          isDescending: S.optional(S.Boolean.pipe(T.Query())),
+          initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/applicationGroups",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/applications",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListApplicationGroupBySubscriptionRequest" });
+      ).annotate({ identifier: "ListApplicationsRequest" });
+    case 1:
+      return S.Array(__S(337, __c21, 1));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          value: __S(945, __c59, 1),
+          nextLink: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ApplicationList" });
   }
 }
 function __c60(j: number): any {
@@ -6528,24 +6820,26 @@ function __c60(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/applications",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/desktops",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListApplicationsRequest" });
+      ).annotate({ identifier: "ListDesktopsRequest" });
     case 1:
-      return S.Array(__S(353, __c22, 1));
+      return S.Array(__S(417, __c26, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(961, __c60, 1)),
+          value: __S(961, __c60, 1),
           nextLink: S.optional(S.String),
         }),
-      ).annotate({ identifier: "ApplicationList" });
+      ).annotate({ identifier: "DesktopList" });
   }
 }
 function __c61(j: number): any {
@@ -6555,62 +6849,70 @@ function __c61(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
-          applicationGroupName: S.String.pipe(T.Label()),
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/desktops",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListDesktopsRequest" });
-    case 1:
-      return S.Array(__S(433, __c27, 1));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          value: S.optional(__S(977, __c61, 1)),
-          nextLink: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "DesktopList" });
+      ).annotate({ identifier: "ListHostPoolByResourceGroupRequest" });
   }
 }
 function __c62(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(500, __c31, 4));
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          value: __S(992, __c62, 0),
+          nextLink: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "HostPoolList" });
+  }
+}
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.Number.pipe(T.Query())),
-          isDescending: S.optional(S.Boolean.pipe(T.Query())),
-          initialSkip: S.optional(S.Number.pipe(T.Query())),
+          hostPoolName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools",
+            method: "POST",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/listRegistrationTokens",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListHostPoolByResourceGroupRequest" });
-  }
-}
-function __c63(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(516, __c32, 4));
+      ).annotate({ identifier: "ListHostPoolRegistrationTokensRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1008, __c63, 0)),
+          expirationTime: S.optional(S.String),
+          token: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "RegistrationTokenMinimal" });
+    case 2:
+      return S.Array(__S(1009, __c63, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          value: __S(1010, __c63, 2),
           nextLink: S.optional(S.String),
         }),
-      ).annotate({ identifier: "HostPoolList" });
+      ).annotate({ identifier: "RegistrationTokenList" });
   }
 }
 function __c64(j: number): any {
@@ -6619,33 +6921,20 @@ function __c64(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          hostPoolName: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.Number.pipe(T.Query())),
+          isDescending: S.optional(S.Boolean.pipe(T.Query())),
+          initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
-            method: "POST",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/listRegistrationTokens",
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/hostPools",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListHostPoolRegistrationTokensRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          expirationTime: S.optional(S.NullOr(S.String)),
-          token: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "RegistrationTokenMinimal" });
-    case 2:
-      return S.Array(__S(1025, __c64, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          value: S.optional(__S(1026, __c64, 2)),
-          nextLink: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "RegistrationTokenList" });
+      ).annotate({ identifier: "ListHostPoolsRequest" });
   }
 }
 function __c65(j: number): any {
@@ -6654,18 +6943,31 @@ function __c65(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          hostPoolName: S.String.pipe(T.Label()),
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/hostPools",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/msixPackages",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListHostPoolsRequest" });
+      ).annotate({ identifier: "ListMSIXPackagesRequest" });
+    case 1:
+      return S.Array(__S(545, __c34, 1));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          value: __S(1041, __c65, 1),
+          nextLink: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "MSIXPackageList" });
   }
 }
 function __c66(j: number): any {
@@ -6673,42 +6975,14 @@ function __c66(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          hostPoolName: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.Number.pipe(T.Query())),
-          isDescending: S.optional(S.Boolean.pipe(T.Query())),
-          initialSkip: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/msixPackages",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "ListMSIXPackagesRequest" });
-    case 1:
-      return S.Array(__S(561, __c35, 1));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          value: S.optional(__S(1057, __c66, 1)),
           nextLink: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "MSIXPackageList" });
-  }
-}
-function __c67(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({}).pipe(
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.DesktopVirtualization/operations",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -6730,40 +7004,40 @@ function __c67(j: number): any {
         }),
       ).annotate({ identifier: "LogSpecification" });
     case 3:
-      return S.Array(__S(1074, __c67, 2));
+      return S.Array(__S(1058, __c66, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          logSpecifications: S.optional(__S(1075, __c67, 3)),
+          logSpecifications: S.optional(__S(1059, __c66, 3)),
         }),
       ).annotate({ identifier: "ServiceSpecification" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          serviceSpecification: S.optional(__S(1076, __c67, 4)),
+          serviceSpecification: S.optional(__S(1060, __c66, 4)),
         }),
       ).annotate({ identifier: "OperationProperties" });
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
-          display: S.optional(__S(1073, __c67, 1)),
+          display: S.optional(__S(1057, __c66, 1)),
           isDataAction: S.optional(S.Boolean),
-          properties: S.optional(__S(1077, __c67, 5)),
+          properties: S.optional(__S(1061, __c66, 5)),
         }),
       ).annotate({ identifier: "ResourceProviderOperation" });
     case 7:
-      return S.Array(__S(1078, __c67, 6));
+      return S.Array(__S(1062, __c66, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
-          value: __S(1079, __c67, 7),
+          value: __S(1063, __c66, 7),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResourceProviderOperationListResult" });
   }
 }
-function __c68(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6774,15 +7048,28 @@ function __c68(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/privateEndpointConnections",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateEndpointConnectionByHostPoolRequest" });
+  }
+}
+function __c68(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          value: __S(480, __c30, 0),
+          nextLink: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PrivateEndpointConnectionListResultWithSystemData" });
   }
 }
 function __c69(j: number): any {
@@ -6790,10 +7077,20 @@ function __c69(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(496, __c31, 0)),
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          workspaceName: S.String.pipe(T.Label()),
           nextLink: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "PrivateEndpointConnectionListResultWithSystemData" });
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}/privateEndpointConnections",
+            code: 200,
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListPrivateEndpointConnectionByWorkspaceRequest" });
   }
 }
 function __c70(j: number): any {
@@ -6803,16 +7100,18 @@ function __c70(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
-          workspaceName: S.String.pipe(T.Label()),
+          scalingPlanName: S.String.pipe(T.Label()),
+          scalingPlanScheduleName: S.String.pipe(T.Label()),
+          properties: __S(1136, __c71, 0),
         }).pipe(
           T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}/privateEndpointConnections",
+            method: "PUT",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/pooledSchedules/{scalingPlanScheduleName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
-      ).annotate({ identifier: "ListPrivateEndpointConnectionByWorkspaceRequest" });
+      ).annotate({ identifier: "CreateScalingPlanPooledScheduleRequest" });
   }
 }
 function __c71(j: number): any {
@@ -6820,35 +7119,14 @@ function __c71(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          scalingPlanName: S.String.pipe(T.Label()),
-          scalingPlanScheduleName: S.String.pipe(T.Label()),
-          properties: __S(1152, __c72, 0),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/pooledSchedules/{scalingPlanScheduleName}",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "CreateScalingPlanPooledScheduleRequest" });
-  }
-}
-function __c72(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          daysOfWeek: S.optional(__S(656, __c41, 0)),
-          rampUpStartTime: S.optional(__S(657, __c41, 1)),
+          daysOfWeek: S.optional(__S(640, __c40, 0)),
+          rampUpStartTime: S.optional(__S(641, __c40, 1)),
           rampUpLoadBalancingAlgorithm: S.optional(S.String),
           rampUpMinimumHostsPct: S.optional(S.Number),
           rampUpCapacityThresholdPct: S.optional(S.Number),
-          peakStartTime: S.optional(__S(657, __c41, 1)),
+          peakStartTime: S.optional(__S(641, __c40, 1)),
           peakLoadBalancingAlgorithm: S.optional(S.String),
-          rampDownStartTime: S.optional(__S(657, __c41, 1)),
+          rampDownStartTime: S.optional(__S(641, __c40, 1)),
           rampDownLoadBalancingAlgorithm: S.optional(S.String),
           rampDownMinimumHostsPct: S.optional(S.Number),
           rampDownCapacityThresholdPct: S.optional(S.Number),
@@ -6856,7 +7134,7 @@ function __c72(j: number): any {
           rampDownStopHostsWhen: S.optional(S.String),
           rampDownWaitTimeMinutes: S.optional(S.Number),
           rampDownNotificationMessage: S.optional(S.String),
-          offPeakStartTime: S.optional(__S(657, __c41, 1)),
+          offPeakStartTime: S.optional(__S(641, __c40, 1)),
           offPeakLoadBalancingAlgorithm: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScalingPlanPooledScheduleProperties" });
@@ -6867,12 +7145,12 @@ function __c72(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: __S(1152, __c72, 0),
+          properties: __S(1136, __c71, 0),
         }),
       ).annotate({ identifier: "CreateScalingPlanPooledScheduleResponse" });
   }
 }
-function __c73(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6883,18 +7161,20 @@ function __c73(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/privateLinkResources",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateLinkResourceByHostPoolRequest" });
   }
 }
-function __c74(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6911,21 +7191,21 @@ function __c74(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(1184, __c74, 0)),
+          properties: S.optional(__S(1168, __c73, 0)),
         }),
       ).annotate({ identifier: "PrivateLinkResource" });
     case 2:
-      return S.Array(__S(1185, __c74, 1));
+      return S.Array(__S(1169, __c73, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1186, __c74, 2)),
+          value: __S(1170, __c73, 2),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateLinkResourceListResult" });
   }
 }
-function __c75(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6936,18 +7216,20 @@ function __c75(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}/privateLinkResources",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateLinkResourceByWorkspaceRequest" });
   }
 }
-function __c76(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6958,31 +7240,33 @@ function __c76(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/scalingPlans",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListScalingPlanByHostPoolRequest" });
   }
 }
-function __c77(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(645, __c40, 5));
+      return S.Array(__S(629, __c39, 5));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1232, __c77, 0)),
+          value: __S(1216, __c76, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScalingPlanList" });
   }
 }
-function __c78(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6992,18 +7276,20 @@ function __c78(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListScalingPlanByResourceGroupRequest" });
   }
 }
-function __c79(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7012,15 +7298,50 @@ function __c79(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/scalingPlans",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListScalingPlanBySubscriptionRequest" });
+  }
+}
+function __c79(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          scalingPlanName: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.Number.pipe(T.Query())),
+          isDescending: S.optional(S.Boolean.pipe(T.Query())),
+          initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules",
+            code: 200,
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListScalingPlanPersonalSchedulesRequest" });
+    case 1:
+      return S.Array(__S(913, __c57, 1));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          value: __S(1265, __c79, 1),
+          nextLink: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ScalingPlanPersonalScheduleList" });
   }
 }
 function __c80(j: number): any {
@@ -7034,58 +7355,29 @@ function __c80(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "ListScalingPlanPersonalSchedulesRequest" });
-    case 1:
-      return S.Array(__S(929, __c58, 1));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          value: S.optional(__S(1281, __c80, 1)),
           nextLink: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ScalingPlanPersonalScheduleList" });
-  }
-}
-function __c81(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          scalingPlanName: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.Number.pipe(T.Query())),
-          isDescending: S.optional(S.Boolean.pipe(T.Query())),
-          initialSkip: S.optional(S.Number.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/pooledSchedules",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListScalingPlanPooledSchedulesRequest" });
     case 1:
-      return S.Array(__S(1153, __c72, 1));
+      return S.Array(__S(1137, __c71, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1297, __c81, 1)),
+          value: __S(1281, __c80, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScalingPlanPooledScheduleList" });
   }
 }
-function __c82(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7096,27 +7388,29 @@ function __c82(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSessionHostsRequest" });
     case 1:
-      return S.Array(__S(724, __c45, 4));
+      return S.Array(__S(708, __c44, 4));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1313, __c82, 1)),
+          value: __S(1297, __c81, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SessionHostList" });
   }
 }
-function __c83(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7127,12 +7421,14 @@ function __c83(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/startMenuItems",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListStartMenuItemsRequest" });
@@ -7153,21 +7449,21 @@ function __c83(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(1329, __c83, 1)),
+          properties: S.optional(__S(1313, __c82, 1)),
         }),
       ).annotate({ identifier: "StartMenuItem" });
     case 3:
-      return S.Array(__S(1330, __c83, 2));
+      return S.Array(__S(1314, __c82, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1331, __c83, 3)),
+          value: __S(1315, __c82, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "StartMenuItemList" });
   }
 }
-function __c84(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7179,31 +7475,33 @@ function __c84(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/userSessions",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListUserSessionByHostPoolRequest" });
   }
 }
-function __c85(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(753, __c47, 1));
+      return S.Array(__S(737, __c46, 1));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1360, __c85, 0)),
+          value: __S(1344, __c84, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "UserSessionList" });
   }
 }
-function __c86(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7216,13 +7514,13 @@ function __c86(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/appAttachPackages/{appAttachPackageName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteAppAttachPackageRequest" });
   }
 }
-function __c87(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({
@@ -7230,7 +7528,7 @@ function __c87(j: number): any {
       });
   }
 }
-function __c88(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7242,18 +7540,20 @@ function __c88(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}/userSessions",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListUserSessionsRequest" });
   }
 }
-function __c89(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7263,28 +7563,49 @@ function __c89(j: number): any {
           pageSize: S.optional(S.Number.pipe(T.Query())),
           isDescending: S.optional(S.Boolean.pipe(T.Query())),
           initialSkip: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListWorkspaceByResourceGroupRequest" });
   }
 }
-function __c90(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(785, __c49, 1));
+      return S.Array(__S(769, __c48, 1));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1440, __c90, 0)),
+          value: __S(1424, __c89, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "WorkspaceList" });
+  }
+}
+function __c90(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/workspaces",
+            code: 200,
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListWorkspaceBySubscriptionRequest" });
   }
 }
 function __c91(j: number): any {
@@ -7293,32 +7614,17 @@ function __c91(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DesktopVirtualization/workspaces",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "ListWorkspaceBySubscriptionRequest" });
-  }
-}
-function __c92(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           hostPoolName: S.String.pipe(T.Label()),
           uri: S.optional(S.String),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/expandMsixImage",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "MsixImagesExpandRequest" });
@@ -7330,16 +7636,16 @@ function __c92(j: number): any {
           packageName: S.optional(S.String),
           packageFamilyName: S.optional(S.String),
           packageFullName: S.optional(S.String),
-          displayName: S.optional(S.NullOr(S.String)),
+          displayName: S.optional(S.String),
           packageRelativePath: S.optional(S.String),
           isRegularRegistration: S.optional(S.Boolean),
           isActive: S.optional(S.Boolean),
-          packageDependencies: S.optional(S.NullOr(__S(65, __c4, 1))),
+          packageDependencies: S.optional(__S(65, __c4, 1)),
           version: S.optional(S.String),
           lastUpdated: S.optional(S.String),
           packageApplications: S.optional(__S(67, __c4, 3)),
-          certificateName: S.optional(S.NullOr(S.String)),
-          certificateExpiry: S.optional(S.NullOr(S.String)),
+          certificateName: S.optional(S.String),
+          certificateExpiry: S.optional(S.String),
         }),
       ).annotate({ identifier: "ExpandMsixImageProperties" });
     case 2:
@@ -7349,21 +7655,21 @@ function __c92(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(1473, __c92, 1)),
+          properties: S.optional(__S(1457, __c91, 1)),
         }),
       ).annotate({ identifier: "ExpandMsixImage" });
     case 3:
-      return S.Array(__S(1474, __c92, 2));
+      return S.Array(__S(1458, __c91, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1475, __c92, 3)),
+          value: __S(1459, __c91, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ExpandMsixImageList" });
   }
 }
-function __c93(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7372,19 +7678,19 @@ function __c93(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           hostPoolName: S.String.pipe(T.Label()),
           msixPackageFullName: S.String.pipe(T.Label()),
-          properties: __S(560, __c35, 0),
+          properties: __S(544, __c34, 0),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/msixPackages/{msixPackageFullName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "MSIXPackagesCreateOrUpdateRequest" });
   }
 }
-function __c94(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7401,33 +7707,45 @@ function __c94(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}/userSessions/{userSessionId}/sendMessage",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "SendUserSessionMessageRequest" });
   }
 }
-function __c95(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() =>
+        S.Struct({
+          image: S.optional(__S(80, __c5, 0)),
+          hostPoolReferences: S.optional(__S(48, __c3, 0)),
+          keyVaultURL: S.optional(S.String),
+          failHealthCheckOnStagingFailure: S.optional(S.String),
+          packageLookbackUrl: S.optional(S.String),
+          customData: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AppAttachPackagePatchProperties" });
+    case 1:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           appAttachPackageName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(96, __c6, 0)),
+          tags: S.optional(__S(32, __c2, 0)),
+          properties: S.optional(__S(1504, __c94, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/appAttachPackages/{appAttachPackageName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateAppAttachPackageRequest" });
   }
 }
-function __c96(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7440,8 +7758,8 @@ function __c96(j: number): any {
           showInPortal: S.optional(S.Boolean),
           iconPath: S.optional(S.String),
           iconIndex: S.optional(S.Number),
-          msixPackageFamilyName: S.optional(S.NullOr(S.String)),
-          msixPackageApplicationId: S.optional(S.NullOr(S.String)),
+          msixPackageFamilyName: S.optional(S.String),
+          msixPackageApplicationId: S.optional(S.String),
           applicationType: S.optional(S.String),
         }),
       ).annotate({ identifier: "ApplicationPatchProperties" });
@@ -7452,19 +7770,19 @@ function __c96(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           applicationGroupName: S.String.pipe(T.Label()),
           applicationName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1536, __c96, 0)),
+          properties: S.optional(__S(1520, __c95, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateApplicationRequest" });
   }
 }
-function __c97(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7480,20 +7798,20 @@ function __c97(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           applicationGroupName: S.String.pipe(T.Label()),
-          tags: S.optional(S.NullOr(__S(32, __c2, 0))),
-          properties: S.optional(__S(1552, __c97, 0)),
+          tags: S.optional(__S(32, __c2, 0)),
+          properties: S.optional(__S(1536, __c96, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateApplicationGroupRequest" });
   }
 }
-function __c98(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7509,19 +7827,19 @@ function __c98(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           applicationGroupName: S.String.pipe(T.Label()),
           desktopName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1568, __c98, 0)),
+          properties: S.optional(__S(1552, __c97, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/desktops/{desktopName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateDesktopRequest" });
   }
 }
-function __c99(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7535,18 +7853,18 @@ function __c99(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteApplicationRequest" });
   }
 }
-function __c100(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          expirationTime: S.optional(S.NullOr(S.String)),
+          expirationTime: S.optional(S.String),
           registrationTokenOperation: S.optional(S.String),
         }),
       ).annotate({ identifier: "RegistrationInfoPatch" });
@@ -7556,21 +7874,26 @@ function __c100(j: number): any {
           friendlyName: S.optional(S.String),
           description: S.optional(S.String),
           customRdpProperty: S.optional(S.String),
-          maxSessionLimit: S.optional(S.NullOr(S.Number)),
-          personalDesktopAssignmentType: S.optional(S.NullOr(S.String)),
+          maxSessionLimit: S.optional(S.Number),
+          personalDesktopAssignmentType: S.optional(S.String),
           loadBalancerType: S.optional(S.String),
-          ring: S.optional(S.NullOr(S.Number)),
-          validationEnvironment: S.optional(S.NullOr(S.Boolean)),
-          registrationInfo: S.optional(S.NullOr(__S(1600, __c100, 0))),
+          ring: S.optional(S.Number),
+          validationEnvironment: S.optional(S.Boolean),
+          registrationInfo: S.optional(__S(1584, __c99, 0)),
           vmTemplate: S.optional(S.String),
           ssoadfsAuthority: S.optional(S.String),
           ssoClientId: S.optional(S.String),
           ssoClientSecretKeyVaultPath: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          ssoSecretType: S.optional(S.NullOr(S.String)),
+          ssoSecretType: S.optional(S.String),
           preferredAppGroupType: S.optional(S.String),
-          startVMOnConnect: S.optional(S.NullOr(S.Boolean)),
-          publicNetworkAccess: S.optional(S.NullOr(S.String)),
-          agentUpdate: S.optional(S.NullOr(__S(514, __c32, 2))),
+          startVMOnConnect: S.optional(S.Boolean),
+          publicNetworkAccess: S.optional(S.String),
+          agentUpdate: S.optional(__S(498, __c31, 2)),
+          managedPrivateUDP: S.optional(S.String),
+          directUDP: S.optional(S.String),
+          publicUDP: S.optional(S.String),
+          relayUDP: S.optional(S.String),
+          allowRDPShortPathWithPrivateLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "HostPoolPatchProperties" });
     case 2:
@@ -7579,21 +7902,21 @@ function __c100(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           hostPoolName: S.String.pipe(T.Label()),
-          tags: S.optional(S.NullOr(__S(32, __c2, 0))),
-          properties: S.optional(__S(1601, __c100, 1)),
-          identity: S.optional(__S(160, __c10, 0)),
+          tags: S.optional(__S(32, __c2, 0)),
+          properties: S.optional(__S(1585, __c99, 1)),
+          identity: S.optional(__S(144, __c9, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateHostPoolRequest" });
   }
 }
-function __c101(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7610,19 +7933,19 @@ function __c101(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           hostPoolName: S.String.pipe(T.Label()),
           msixPackageFullName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1616, __c101, 0)),
+          properties: S.optional(__S(1600, __c100, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/msixPackages/{msixPackageFullName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateMSIXPackageRequest" });
   }
 }
-function __c102(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7631,30 +7954,30 @@ function __c102(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           hostPoolName: S.String.pipe(T.Label()),
           privateEndpointConnectionName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1648, __c103, 0)),
+          properties: S.optional(__S(1632, __c102, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdatePrivateEndpointConnectionByHostPoolRequest" });
   }
 }
-function __c103(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateEndpoint: S.optional(__S(1392, __c87, 0)),
-          privateLinkServiceConnectionState: __S(481, __c30, 1),
+          privateEndpoint: S.optional(__S(1376, __c86, 0)),
+          privateLinkServiceConnectionState: __S(465, __c29, 1),
         }),
-      ).annotate({ identifier: "UpdatePrivateEndpointConnectionByHostPoolRequestProperties" });
+      ).annotate({ identifier: "PrivateEndpointConnectionPropertiesInput" });
   }
 }
-function __c104(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7663,19 +7986,19 @@ function __c104(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           privateEndpointConnectionName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1648, __c103, 0)),
+          properties: S.optional(__S(1632, __c102, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdatePrivateEndpointConnectionByWorkspaceRequest" });
   }
 }
-function __c105(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7684,8 +8007,8 @@ function __c105(j: number): any {
           friendlyName: S.optional(S.String),
           timeZone: S.optional(S.String),
           exclusionTag: S.optional(S.String),
-          schedules: S.optional(__S(641, __c40, 1)),
-          hostPoolReferences: S.optional(__S(643, __c40, 3)),
+          schedules: S.optional(__S(625, __c39, 1)),
+          hostPoolReferences: S.optional(__S(627, __c39, 3)),
         }),
       ).annotate({ identifier: "ScalingPlanPatchProperties" });
     case 1:
@@ -7694,17 +8017,38 @@ function __c105(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           scalingPlanName: S.String.pipe(T.Label()),
-          tags: S.optional(S.NullOr(__S(32, __c2, 0))),
-          properties: S.optional(__S(1680, __c105, 0)),
+          tags: S.optional(__S(32, __c2, 0)),
+          properties: S.optional(__S(1664, __c104, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateScalingPlanRequest" });
+  }
+}
+function __c105(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          scalingPlanName: S.String.pipe(T.Label()),
+          scalingPlanScheduleName: S.String.pipe(T.Label()),
+          properties: S.optional(__S(912, __c57, 0)),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules/{scalingPlanScheduleName}",
+            code: 200,
+            apiVersion: "2026-04-16",
+          }),
+        ),
+      ).annotate({ identifier: "UpdateScalingPlanPersonalScheduleRequest" });
   }
 }
 function __c106(j: number): any {
@@ -7716,40 +8060,19 @@ function __c106(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           scalingPlanName: S.String.pipe(T.Label()),
           scalingPlanScheduleName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(928, __c58, 0)),
-        }).pipe(
-          T.Http({
-            method: "PATCH",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/personalSchedules/{scalingPlanScheduleName}",
-            code: 200,
-            apiVersion: "2025-10-10",
-          }),
-        ),
-      ).annotate({ identifier: "UpdateScalingPlanPersonalScheduleRequest" });
-  }
-}
-function __c107(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          scalingPlanName: S.String.pipe(T.Label()),
-          scalingPlanScheduleName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1152, __c72, 0)),
+          properties: S.optional(__S(1136, __c71, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/scalingPlans/{scalingPlanName}/pooledSchedules/{scalingPlanScheduleName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateScalingPlanPooledScheduleRequest" });
   }
 }
-function __c108(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7767,19 +8090,19 @@ function __c108(j: number): any {
           hostPoolName: S.String.pipe(T.Label()),
           sessionHostName: S.String.pipe(T.Label()),
           force: S.optional(S.Boolean.pipe(T.Query())),
-          properties: S.optional(__S(1728, __c108, 0)),
+          properties: S.optional(__S(1712, __c107, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}/sessionHosts/{sessionHostName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateSessionHostRequest" });
   }
 }
-function __c109(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7787,33 +8110,33 @@ function __c109(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
-          tags: S.optional(S.NullOr(__S(32, __c2, 0))),
-          properties: S.optional(__S(1760, __c110, 0)),
+          tags: S.optional(__S(32, __c2, 0)),
+          properties: S.optional(__S(1744, __c109, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "UpdateWorkspaceRequest" });
   }
 }
-function __c110(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           description: S.optional(S.String),
           friendlyName: S.optional(S.String),
-          applicationGroupReferences: S.optional(S.NullOr(__S(48, __c3, 0))),
-          publicNetworkAccess: S.optional(S.NullOr(S.String)),
+          applicationGroupReferences: S.optional(__S(48, __c3, 0)),
+          publicNetworkAccess: S.optional(S.String),
         }),
       ).annotate({ identifier: "WorkspacePatchProperties" });
   }
 }
-function __c111(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7823,24 +8146,24 @@ function __c111(j: number): any {
           workspaceName: S.String.pipe(T.Label()),
           tags: S.optional(__S(32, __c2, 0)),
           location: S.String,
-          managedBy: S.optional(S.String),
+          properties: S.optional(__S(1744, __c109, 0)),
+          identity: S.optional(__S(144, __c9, 0)),
           kind: S.optional(S.String),
-          identity: S.optional(__S(160, __c10, 0)),
-          sku: S.optional(__S(144, __c9, 0)),
-          plan: S.optional(__S(145, __c9, 1)),
-          properties: S.optional(__S(1760, __c110, 0)),
+          managedBy: S.optional(S.String),
+          plan: S.optional(__S(128, __c8, 0)),
+          sku: S.optional(__S(129, __c8, 1)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/workspaces/{workspaceName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "WorkspacesCreateOrUpdateRequest" });
   }
 }
-function __c112(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7853,13 +8176,13 @@ function __c112(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/applicationGroups/{applicationGroupName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteApplicationGroupRequest" });
   }
 }
-function __c113(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7873,7 +8196,7 @@ function __c113(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DesktopVirtualization/hostPools/{hostPoolName}",
             code: 200,
-            apiVersion: "2025-10-10",
+            apiVersion: "2026-04-16",
           }),
         ),
       ).annotate({ identifier: "DeleteHostPoolRequest" });

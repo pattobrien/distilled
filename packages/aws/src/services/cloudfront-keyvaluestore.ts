@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -35,19 +37,83 @@ const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
       { name: "sigv4a", signingName: "cloudfront-keyvaluestore", signingRegionSet: ["*"] },
     ],
   });
-  if (UseFIPS === false) {
-    if (KvsARN != null) {
-      {
-        const parsedArn = _.parseArn(KvsARN);
-        if (parsedArn != null && parsedArn !== false) {
-          if (_.getAttr(parsedArn, "service") === "cloudfront") {
-            if (_.getAttr(parsedArn, "region") === "") {
-              {
-                const arnType = _.getAttr(parsedArn, "resourceId[0]");
-                if (arnType != null && arnType !== false) {
-                  if (!(arnType === "")) {
-                    if (arnType === "key-value-store") {
-                      if (_.getAttr(parsedArn, "partition") === "aws") {
+  if (KvsARN != null) {
+    {
+      const parsedArn = _.parseArn(KvsARN);
+      if (parsedArn != null && parsedArn !== false) {
+        if (_.getAttr(parsedArn, "service") === "cloudfront") {
+          if (_.getAttr(parsedArn, "region") === "") {
+            {
+              const arnType = _.getAttr(parsedArn, "resourceId[0]");
+              if (arnType != null && arnType !== false) {
+                if (!(arnType === "")) {
+                  if (arnType === "key-value-store") {
+                    if (_.getAttr(parsedArn, "partition") === "aws") {
+                      if (Region != null) {
+                        {
+                          const partitionResult = _.partition(Region);
+                          if (partitionResult != null && partitionResult !== false) {
+                            if (
+                              _.getAttr(partitionResult, "name") ===
+                              `${_.getAttr(parsedArn, "partition")}`
+                            ) {
+                              if (Endpoint != null) {
+                                if (UseFIPS === false) {
+                                  {
+                                    const url = _.parseURL(Endpoint);
+                                    if (url != null && url !== false) {
+                                      return e(
+                                        `${_.getAttr(url, "scheme")}://${_.getAttr(parsedArn, "accountId")}.${_.getAttr(url, "authority")}${_.getAttr(url, "path")}`,
+                                        _p0(),
+                                        {},
+                                      );
+                                    }
+                                  }
+                                  return err("Provided endpoint is not a valid URL");
+                                }
+                                return err(
+                                  "Invalid Configuration: FIPS and custom endpoint are not supported",
+                                );
+                              }
+                              return e(
+                                `https://${_.getAttr(parsedArn, "accountId")}.cloudfront-kvs.global.api.aws`,
+                                _p0(),
+                                {},
+                              );
+                            }
+                            return err(
+                              `Client was configured for partition \`${_.getAttr(partitionResult, "name")}\` but Kvs ARN has \`${_.getAttr(parsedArn, "partition")}\``,
+                            );
+                          }
+                        }
+                        return err("A valid partition could not be determined");
+                      }
+                      if (Endpoint != null) {
+                        if (UseFIPS === false) {
+                          {
+                            const url = _.parseURL(Endpoint);
+                            if (url != null && url !== false) {
+                              return e(
+                                `${_.getAttr(url, "scheme")}://${_.getAttr(parsedArn, "accountId")}.${_.getAttr(url, "authority")}${_.getAttr(url, "path")}`,
+                                _p0(),
+                                {},
+                              );
+                            }
+                          }
+                          return err("Provided endpoint is not a valid URL");
+                        }
+                        return err(
+                          "Invalid Configuration: FIPS and custom endpoint are not supported",
+                        );
+                      }
+                      return e(
+                        `https://${_.getAttr(parsedArn, "accountId")}.cloudfront-kvs.global.api.aws`,
+                        _p0(),
+                        {},
+                      );
+                    }
+                    if (_.getAttr(parsedArn, "partition") === "aws-eusc") {
+                      if (UseFIPS === false) {
                         if (Region != null) {
                           {
                             const partitionResult = _.partition(Region);
@@ -70,7 +136,7 @@ const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
                                   return err("Provided endpoint is not a valid URL");
                                 }
                                 return e(
-                                  `https://${_.getAttr(parsedArn, "accountId")}.cloudfront-kvs.global.api.aws`,
+                                  `https://${_.getAttr(parsedArn, "accountId")}.cloudfront-kvs.global.api.amazonwebservices.eu`,
                                   _p0(),
                                   {},
                                 );
@@ -80,6 +146,7 @@ const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
                               );
                             }
                           }
+                          return err("A valid partition could not be determined");
                         }
                         if (Endpoint != null) {
                           {
@@ -95,42 +162,44 @@ const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
                           return err("Provided endpoint is not a valid URL");
                         }
                         return e(
-                          `https://${_.getAttr(parsedArn, "accountId")}.cloudfront-kvs.global.api.aws`,
+                          `https://${_.getAttr(parsedArn, "accountId")}.cloudfront-kvs.global.api.amazonwebservices.eu`,
                           _p0(),
                           {},
                         );
                       }
                       return err(
-                        `CloudFront-KeyValueStore is not supported in partition \`${_.getAttr(parsedArn, "partition")}\``,
+                        "Invalid Configuration: FIPS is not supported with CloudFront-KeyValueStore.",
                       );
                     }
                     return err(
-                      `ARN resource type is invalid. Expected \`key-value-store\`, found: \`${arnType}\``,
+                      `CloudFront-KeyValueStore is not supported in partition \`${_.getAttr(parsedArn, "partition")}\``,
                     );
                   }
                   return err(
-                    "No resource type found in the KVS ARN. Resource type must be `key-value-store`.",
+                    `ARN resource type is invalid. Expected \`key-value-store\`, found: \`${arnType}\``,
                   );
                 }
+                return err(
+                  "No resource type found in the KVS ARN. Resource type must be `key-value-store`.",
+                );
               }
-              return err(
-                "No resource type found in the KVS ARN. Resource type must be `key-value-store`.",
-              );
             }
             return err(
-              `Provided ARN must be a global resource ARN. Found: \`${_.getAttr(parsedArn, "region")}\``,
+              "No resource type found in the KVS ARN. Resource type must be `key-value-store`.",
             );
           }
           return err(
-            `Provided ARN is not a valid CloudFront Service ARN. Found: \`${_.getAttr(parsedArn, "service")}\``,
+            `Provided ARN must be a global resource ARN. Found: \`${_.getAttr(parsedArn, "region")}\``,
           );
         }
+        return err(
+          `Provided ARN is not a valid CloudFront Service ARN. Found: \`${_.getAttr(parsedArn, "service")}\``,
+        );
       }
-      return err("KVS ARN must be a valid ARN");
     }
-    return err("KVS ARN must be provided to use this service");
+    return err("KVS ARN must be a valid ARN");
   }
-  return err("Invalid Configuration: FIPS is not supported with CloudFront-KeyValueStore.");
+  return err("KVS ARN must be provided to use this service");
 });
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -164,7 +233,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -205,9 +274,9 @@ export interface DescribeKeyValueStoreResponse {
   KvsARN: string;
   Created: Date;
   ETag: string;
-  LastModified?: Date;
-  Status?: string;
-  FailureReason?: string;
+  LastModified?: Date | undefined;
+  Status?: string | undefined;
+  FailureReason?: string | undefined;
 }
 export interface GetKeyRequest {
   KvsARN: string;
@@ -222,8 +291,8 @@ export interface GetKeyResponse {
 }
 export interface ListKeysRequest {
   KvsARN: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListKeysResponseListItem {
   Key: string;
@@ -231,8 +300,8 @@ export interface ListKeysResponseListItem {
 }
 export type ListKeysResponseList = ListKeysResponseListItem[];
 export interface ListKeysResponse {
-  NextToken?: string;
-  Items?: ListKeysResponseListItem[];
+  NextToken?: string | undefined;
+  Items?: ListKeysResponseListItem[] | undefined;
 }
 export interface PutKeyRequest {
   Key: string;
@@ -257,8 +326,8 @@ export type DeleteKeyRequestsList = DeleteKeyRequestListItem[];
 export interface UpdateKeysRequest {
   KvsARN: string;
   IfMatch: string;
-  Puts?: PutKeyRequestListItem[];
-  Deletes?: DeleteKeyRequestListItem[];
+  Puts?: PutKeyRequestListItem[] | undefined;
+  Deletes?: DeleteKeyRequestListItem[] | undefined;
 }
 export interface UpdateKeysResponse {
   ItemCount: number;
@@ -274,10 +343,10 @@ export type DeleteKeyError =
   | ValidationException
   | CommonErrors;
 /**
- * Deletes the key value pair specified by the key.
+ * Deletes the key-value pair specified by the key.
  */
 export const deleteKey: API.OperationMethod<
-  DeleteKeyRequest,
+  DeleteKeyRequest & RegionInput,
   DeleteKeyResponse,
   DeleteKeyError,
   Credentials | HttpClient.HttpClient
@@ -292,6 +361,7 @@ export const deleteKey: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteKey",
@@ -306,10 +376,10 @@ export type DescribeKeyValueStoreError =
   | ResourceNotFoundException
   | CommonErrors;
 /**
- * Returns metadata information about Key Value Store.
+ * Returns metadata information about the key value store.
  */
 export const describeKeyValueStore: API.OperationMethod<
-  DescribeKeyValueStoreRequest,
+  DescribeKeyValueStoreRequest & RegionInput,
   DescribeKeyValueStoreResponse,
   DescribeKeyValueStoreError,
   Credentials | HttpClient.HttpClient
@@ -322,6 +392,7 @@ export const describeKeyValueStore: API.OperationMethod<
     InternalServerException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeKeyValueStore",
@@ -336,10 +407,10 @@ export type GetKeyError =
   | ResourceNotFoundException
   | CommonErrors;
 /**
- * Returns a key value pair.
+ * Returns a key-value pair.
  */
 export const getKey: API.OperationMethod<
-  GetKeyRequest,
+  GetKeyRequest & RegionInput,
   GetKeyResponse,
   GetKeyError,
   Credentials | HttpClient.HttpClient
@@ -352,6 +423,7 @@ export const getKey: API.OperationMethod<
     InternalServerException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetKey",
@@ -367,10 +439,10 @@ export type ListKeysError =
   | ValidationException
   | CommonErrors;
 /**
- * Returns a list of key value pairs.
+ * Returns a list of key-value pairs.
  */
 export const listKeys: API.PaginatedOperationMethod<
-  ListKeysRequest,
+  ListKeysRequest & RegionInput,
   ListKeysResponse,
   ListKeysError,
   Credentials | HttpClient.HttpClient,
@@ -385,6 +457,7 @@ export const listKeys: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListKeys",
@@ -407,10 +480,10 @@ export type PutKeyError =
   | ValidationException
   | CommonErrors;
 /**
- * Creates a new key value pair or replaces the value of an existing key.
+ * Creates a new key-value pair or replaces the value of an existing key.
  */
 export const putKey: API.OperationMethod<
-  PutKeyRequest,
+  PutKeyRequest & RegionInput,
   PutKeyResponse,
   PutKeyError,
   Credentials | HttpClient.HttpClient
@@ -425,6 +498,7 @@ export const putKey: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutKey",
@@ -441,10 +515,10 @@ export type UpdateKeysError =
   | ValidationException
   | CommonErrors;
 /**
- * Puts or Deletes multiple key value pairs in a single, all-or-nothing operation.
+ * Puts or deletes multiple key-value pairs in a single, all-or-nothing operation.
  */
 export const updateKeys: API.OperationMethod<
-  UpdateKeysRequest,
+  UpdateKeysRequest & RegionInput,
   UpdateKeysResponse,
   UpdateKeysError,
   Credentials | HttpClient.HttpClient
@@ -459,6 +533,7 @@ export const updateKeys: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateKeys",

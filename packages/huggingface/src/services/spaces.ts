@@ -4,6 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
+import { HuggingFaceServiceErrors } from "../errors.ts";
 import {
   HuggingFaceProtocol,
   type HuggingFaceOpError,
@@ -34,26 +35,28 @@ export class UnprocessableEntity
     /*@__PURE__*/ S.TaggedError<UnprocessableEntity>()("UnprocessableEntity", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422 }],
   ) {}
 
-export interface AddResourceGroupRequest {
+export interface AssignResourceGroupRequest {
   namespace: string;
   repo: string;
-  /** The resource group to add the repository to, if null, the repository will be removed from the resource group */
+  /** The resource group to assign the repository to. If null, the repository is removed from any resource group. */
   resourceGroupId: string | null;
 }
-export type AddResourceGroupResponseType =
+export type AssignResourceGroupResponseType =
   | "dataset"
   | "model"
   | "space"
   | "bucket"
   | "kernel"
   | "container";
-export interface AddResourceGroupResponse {
+export interface AssignResourceGroupResponse {
   name: string;
-  type: AddResourceGroupResponseType;
+  type: AssignResourceGroupResponseType;
   private: boolean;
   addedBy: string;
 }
@@ -69,9 +72,9 @@ export interface CheckUploadMethodRequest {
   rev: string;
   files: CheckUploadMethodRequestFilesList;
   /** Provide this parameter if you plan to modify `.gitattributes` yourself at the same time as uploading LFS files. Note that this is not needed if you solely rely on automatic LFS detection from HF: the commit endpoint will automatically edit the `.gitattributes` file to track the files passed to its `lfsFiles` param. */
-  gitAttributes?: string;
+  gitAttributes?: string | undefined;
   /** Content of the .gitignore file for the revision. Optional, otherwise takes the existing content of `.gitignore` for the revision. */
-  gitIgnore?: string;
+  gitIgnore?: string | undefined;
 }
 export type CheckUploadMethodResponseFilesItemUploadMode = "lfs" | "regular";
 export interface CheckUploadMethodResponseFilesItem {
@@ -79,7 +82,7 @@ export interface CheckUploadMethodResponseFilesItem {
   uploadMode: CheckUploadMethodResponseFilesItemUploadMode;
   shouldIgnore: boolean;
   /** The oid of the blob if it already exists in the repository. If the blob is a LFS file, it'll be the lfs oid. */
-  oid?: string;
+  oid?: string | undefined;
 }
 export type CheckUploadMethodResponseFilesList = Array<CheckUploadMethodResponseFilesItem>;
 export interface CheckUploadMethodResponse {
@@ -92,15 +95,15 @@ export interface CommitRequest {
   namespace: string;
   repo: string;
   rev: string;
-  create_pr?: string;
-  hot_reload?: string;
-  contentType?: CommitRequestContentType | (string & {});
+  create_pr?: string | undefined;
+  hot_reload?: string | undefined;
+  contentType?: CommitRequestContentType | (string & {}) | undefined;
 }
 export interface CommitResponse {
   /** Whether the commit was successful */
   success: boolean;
   /** The URL of the pull request */
-  pullRequestUrl?: string;
+  pullRequestUrl?: string | undefined;
   /** The OID of the commit */
   commitOid: string;
   /** The URL of the commit */
@@ -113,11 +116,11 @@ export interface CreateBranchRequest {
   repo: string;
   rev: string;
   /** The commit to start from */
-  startingPoint?: string;
+  startingPoint?: string | undefined;
   /** Create an empty branch */
-  emptyBranch?: boolean;
+  emptyBranch?: boolean | undefined;
   /** Overwrite the branch if it already exists */
-  overwrite?: boolean;
+  overwrite?: boolean | undefined;
 }
 export interface CreateBranchResponse {}
 export interface CreateTagRequest {
@@ -125,7 +128,7 @@ export interface CreateTagRequest {
   repo: string;
   rev: string;
   tag: string;
-  message?: string;
+  message?: string | undefined;
 }
 export interface CreateTagResponse {}
 export interface DeleteBranchRequest {
@@ -138,13 +141,13 @@ export interface DeleteLargeFileRequest {
   namespace: string;
   repo: string;
   sha: string;
-  rewriteHistory?: string;
+  rewriteHistory?: string | undefined;
 }
 export interface DeleteLargeFileResponse {}
 export type DeleteLargeFilesRequestDeletionsShaList = Array<string>;
 export interface DeleteLargeFilesRequestDeletions {
   sha: DeleteLargeFilesRequestDeletionsShaList;
-  rewriteHistory?: boolean;
+  rewriteHistory?: boolean | undefined;
 }
 export interface DeleteLargeFilesRequest {
   namespace: string;
@@ -183,7 +186,7 @@ export interface DuplicateXetFilesRequestTarget {
 export interface DuplicateXetFilesRequestFilesItem {
   xetHash: string;
   sha256: string;
-  filename?: string;
+  filename?: string | undefined;
 }
 export type DuplicateXetFilesRequestFilesList = Array<DuplicateXetFilesRequestFilesItem>;
 export interface DuplicateXetFilesRequest {
@@ -213,19 +216,19 @@ export interface DuplicateXetFilesResponse {
   failed: DuplicateXetFilesResponseFailedList;
 }
 export interface FeaturedSpacesRequest {
-  date?: string;
+  date?: string | undefined;
 }
 export interface FeaturedSpacesResponse {}
 export interface GenerateJwtRequest {
   namespace: string;
   repo: string;
-  write?: string;
-  expiration?: string;
-  expires_in?: number;
-  encrypted?: string;
-  inference_api?: string;
-  include_pro_status?: string;
-  billing_details?: string;
+  write?: string | undefined;
+  expiration?: string | undefined;
+  expires_in?: number | undefined;
+  encrypted?: string | undefined;
+  inference_api?: string | undefined;
+  include_pro_status?: string | undefined;
+  billing_details?: string | undefined;
 }
 /** Encrypted JWT token and key ID (only if encrypted=true was requested) */
 export interface GenerateJwtResponseEncryptedToken {
@@ -238,17 +241,17 @@ export interface GenerateJwtResponse {
   /** The JWT token with Bearer prefix */
   accessToken: string | Redacted.Redacted<string>;
   /** Token expiration timestamp in seconds (JWT standard) */
-  exp?: number;
+  exp?: number | undefined;
   /** The JWT token */
-  token: string;
+  token: string | Redacted.Redacted<string>;
   /** Encrypted JWT token and key ID (only if encrypted=true was requested) */
-  encryptedToken?: GenerateJwtResponseEncryptedToken;
+  encryptedToken?: GenerateJwtResponseEncryptedToken | undefined;
 }
 export interface GetCompareRevRequest {
   namespace: string;
   repo: string;
   compare: string;
-  raw?: string;
+  raw?: string | undefined;
 }
 export type GetCompareRevResponse = string;
 export interface GetFolderSizeRequest {
@@ -291,7 +294,7 @@ export interface GetResourceGroupResponse {
   /** A hex string of 24 characters representing an ObjectId. */
   id: string;
   name: string;
-  numUsers?: number;
+  numUsers?: number | undefined;
 }
 export interface GetSecurityStatusRequest {
   namespace: string;
@@ -335,9 +338,9 @@ export interface GetZeroGPUQuotaResponse {
   /** ISO 8601 timestamp when the quota resets, or null if the quota has not been used yet */
   resetsAt: string | null;
   /** Overquota (paid) GPU-seconds consumed */
-  overquotaUsed?: number;
+  overquotaUsed?: number | undefined;
   /** Execution (runs) accounting, or omitted for visitors without a runs limit */
-  runs?: GetZeroGPUQuotaResponseRuns;
+  runs?: GetZeroGPUQuotaResponseRuns | undefined;
 }
 export type ListCommitsRequestExpandItem = "formatted";
 export type ListCommitsRequestExpandList = Array<ListCommitsRequestExpandItem | (string & {})>;
@@ -345,19 +348,19 @@ export interface ListCommitsRequest {
   namespace: string;
   repo: string;
   rev: string;
-  p?: number;
-  expand?: ListCommitsRequestExpandList;
-  limit?: number;
+  p?: number | undefined;
+  expand?: ListCommitsRequestExpandList | undefined;
+  limit?: number | undefined;
 }
 export interface ListCommitsResponseBodyItemAuthorsItem {
   user: string;
-  avatar?: string;
+  avatar?: string | undefined;
 }
 export type ListCommitsResponseBodyItemAuthorsList = Array<ListCommitsResponseBodyItemAuthorsItem>;
 /** Available if expand includes formatted */
 export interface ListCommitsResponseBodyItemFormatted {
   title: string;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ListCommitsResponseBodyItem {
   id: string;
@@ -366,7 +369,7 @@ export interface ListCommitsResponseBodyItem {
   authors: ListCommitsResponseBodyItemAuthorsList;
   date: string;
   /** Available if expand includes formatted */
-  formatted?: ListCommitsResponseBodyItemFormatted;
+  formatted?: ListCommitsResponseBodyItemFormatted | undefined;
 }
 export type ListCommitsResponseBodyList = Array<ListCommitsResponseBodyItem>;
 export type ListCommitsResponse = ListCommitsResponseBodyList;
@@ -375,10 +378,10 @@ export interface ListFolderContentRequest {
   repo: string;
   rev: string;
   path: string;
-  expand?: string;
-  recursive?: string;
-  limit?: number;
-  cursor?: string;
+  expand?: string | undefined;
+  recursive?: string | undefined;
+  limit?: number | undefined;
+  cursor?: string | undefined;
 }
 export type ListFolderContentResponseBodyItemType = "file" | "directory" | "unknown";
 export interface ListFolderContentResponseBodyItemLfs {
@@ -420,11 +423,13 @@ export type ListFolderContentResponseBodyItemSecurityFileStatusJFrogScanPickleIm
   Array<ListFolderContentResponseBodyItemSecurityFileStatusJFrogScanPickleImportsItem>;
 export interface ListFolderContentResponseBodyItemSecurityFileStatusJFrogScan {
   status: ListFolderContentResponseBodyItemSecurityFileStatusJFrogScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListFolderContentResponseBodyItemSecurityFileStatusJFrogScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListFolderContentResponseBodyItemSecurityFileStatusJFrogScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScanStatus =
   | "unscanned"
@@ -447,11 +452,13 @@ export type ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScanPick
   Array<ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScanPickleImportsItem>;
 export interface ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScan {
   status: ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListFolderContentResponseBodyItemSecurityFileStatusAvScanStatus =
   | "unscanned"
@@ -474,11 +481,13 @@ export type ListFolderContentResponseBodyItemSecurityFileStatusAvScanPickleImpor
   Array<ListFolderContentResponseBodyItemSecurityFileStatusAvScanPickleImportsItem>;
 export interface ListFolderContentResponseBodyItemSecurityFileStatusAvScan {
   status: ListFolderContentResponseBodyItemSecurityFileStatusAvScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListFolderContentResponseBodyItemSecurityFileStatusAvScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListFolderContentResponseBodyItemSecurityFileStatusAvScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScanStatus =
   | "unscanned"
@@ -501,11 +510,13 @@ export type ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScanP
   Array<ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScanPickleImportsItem>;
 export interface ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScan {
   status: ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScanStatus =
   | "unscanned"
@@ -528,29 +539,31 @@ export type ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScanPic
   Array<ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScanPickleImportsItem>;
 export interface ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScan {
   status: ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export interface ListFolderContentResponseBodyItemSecurityFileStatus {
   status: ListFolderContentResponseBodyItemSecurityFileStatusStatus;
-  jFrogScan?: ListFolderContentResponseBodyItemSecurityFileStatusJFrogScan;
-  protectAiScan?: ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScan;
+  jFrogScan?: ListFolderContentResponseBodyItemSecurityFileStatusJFrogScan | undefined;
+  protectAiScan?: ListFolderContentResponseBodyItemSecurityFileStatusProtectAiScan | undefined;
   avScan: ListFolderContentResponseBodyItemSecurityFileStatusAvScan;
   pickleImportScan: ListFolderContentResponseBodyItemSecurityFileStatusPickleImportScan;
-  virusTotalScan?: ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScan;
+  virusTotalScan?: ListFolderContentResponseBodyItemSecurityFileStatusVirusTotalScan | undefined;
 }
 export interface ListFolderContentResponseBodyItem {
   type: ListFolderContentResponseBodyItemType;
   oid: string;
   /** If the file is a LFS pointer, it'll return the size of the remote file */
-  size?: number;
-  lfs?: ListFolderContentResponseBodyItemLfs;
-  xetHash?: string;
-  lastCommit?: ListFolderContentResponseBodyItemLastCommit;
-  securityFileStatus?: ListFolderContentResponseBodyItemSecurityFileStatus;
+  size?: number | undefined;
+  lfs?: ListFolderContentResponseBodyItemLfs | undefined;
+  xetHash?: string | undefined;
+  lastCommit?: ListFolderContentResponseBodyItemLastCommit | undefined;
+  securityFileStatus?: ListFolderContentResponseBodyItemSecurityFileStatus | undefined;
 }
 export type ListFolderContentResponseBodyList = Array<ListFolderContentResponseBodyItem>;
 export type ListFolderContentResponse = ListFolderContentResponseBodyList;
@@ -559,11 +572,11 @@ export type ListLargeFilesRequestSort = "size" | "pushedAt";
 export interface ListLargeFilesRequest {
   namespace: string;
   repo: string;
-  cursor?: string;
-  direction?: ListLargeFilesRequestDirection | (string & {});
-  limit?: number;
-  sort?: ListLargeFilesRequestSort | (string & {});
-  xet?: string;
+  cursor?: string | undefined;
+  direction?: ListLargeFilesRequestDirection | (string & {}) | undefined;
+  limit?: number | undefined;
+  sort?: ListLargeFilesRequestSort | (string & {}) | undefined;
+  xet?: string | undefined;
 }
 export type ListLargeFilesResponseBodyItemPusherPrimaryOrgPlan =
   | "team"
@@ -582,12 +595,12 @@ export interface ListLargeFilesResponseBodyItemPusherPrimaryOrg {
   name: string;
   type: string;
   isHf: boolean;
-  isFollowing?: boolean;
-  plan?: ListLargeFilesResponseBodyItemPusherPrimaryOrgPlan;
-  details?: string;
-  hasPrivateMembersList?: boolean;
-  userRole?: ListLargeFilesResponseBodyItemPusherPrimaryOrgUserRole;
-  numUsers?: number;
+  isFollowing?: boolean | undefined;
+  plan?: ListLargeFilesResponseBodyItemPusherPrimaryOrgPlan | undefined;
+  details?: string | undefined;
+  hasPrivateMembersList?: boolean | undefined;
+  userRole?: ListLargeFilesResponseBodyItemPusherPrimaryOrgUserRole | undefined;
+  numUsers?: number | undefined;
 }
 export interface ListLargeFilesResponseBodyItemPusher {
   /** A hex string of 24 characters representing an ObjectId. */
@@ -598,22 +611,22 @@ export interface ListLargeFilesResponseBodyItemPusher {
   isHf: boolean;
   isHfAdmin: boolean;
   isMod: boolean;
-  followerCount?: number;
+  followerCount?: number | undefined;
   type: string;
   isPro: boolean;
-  isUserFollowing?: boolean;
-  primaryOrg?: ListLargeFilesResponseBodyItemPusherPrimaryOrg;
+  isUserFollowing?: boolean | undefined;
+  primaryOrg?: ListLargeFilesResponseBodyItemPusherPrimaryOrg | undefined;
 }
 export interface ListLargeFilesResponseBodyItem {
-  pusher?: ListLargeFilesResponseBodyItemPusher;
-  ref?: string;
+  pusher?: ListLargeFilesResponseBodyItemPusher | undefined;
+  ref?: string | undefined;
   fileOid: string;
   oid: string;
   size: number;
   pushedAt: string;
   /** Potential filename of the LFS file */
-  filename?: string;
-  xetHash?: string;
+  filename?: string | undefined;
+  xetHash?: string | undefined;
 }
 export type ListLargeFilesResponseBodyList = Array<ListLargeFilesResponseBodyItem>;
 export type ListLargeFilesResponse = ListLargeFilesResponseBodyList;
@@ -622,7 +635,7 @@ export type ListLikersRequestExpandList = Array<ListLikersRequestExpandItem | (s
 export interface ListLikersRequest {
   namespace: string;
   repo: string;
-  expand?: ListLikersRequestExpandList;
+  expand?: ListLikersRequestExpandList | undefined;
 }
 export interface ListLikersResponse {}
 export type ListPathsInfoRequestPathsCase0List = Array<string>;
@@ -635,7 +648,7 @@ export interface ListPathsInfoRequest {
   rev: string;
   paths: ListPathsInfoRequestPaths;
   /** Expand the response with the last commit and security file status */
-  expand?: ListPathsInfoRequestExpand;
+  expand?: ListPathsInfoRequestExpand | undefined;
 }
 export type ListPathsInfoResponseBodyItemType = "file" | "directory" | "unknown";
 export interface ListPathsInfoResponseBodyItemLfs {
@@ -671,11 +684,13 @@ export type ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScanPickleImport
   Array<ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScanPickleImportsItem>;
 export interface ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScan {
   status: ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScanStatus =
   | "unscanned"
@@ -698,11 +713,13 @@ export type ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScanPickleIm
   Array<ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScanPickleImportsItem>;
 export interface ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScan {
   status: ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListPathsInfoResponseBodyItemSecurityFileStatusAvScanStatus =
   | "unscanned"
@@ -725,11 +742,13 @@ export type ListPathsInfoResponseBodyItemSecurityFileStatusAvScanPickleImportsLi
   Array<ListPathsInfoResponseBodyItemSecurityFileStatusAvScanPickleImportsItem>;
 export interface ListPathsInfoResponseBodyItemSecurityFileStatusAvScan {
   status: ListPathsInfoResponseBodyItemSecurityFileStatusAvScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListPathsInfoResponseBodyItemSecurityFileStatusAvScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListPathsInfoResponseBodyItemSecurityFileStatusAvScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScanStatus =
   | "unscanned"
@@ -752,11 +771,13 @@ export type ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScanPickl
   Array<ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScanPickleImportsItem>;
 export interface ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScan {
   status: ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export type ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScanStatus =
   | "unscanned"
@@ -779,36 +800,38 @@ export type ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScanPickleI
   Array<ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScanPickleImportsItem>;
 export interface ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScan {
   status: ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScanStatus;
-  message?: string;
-  reportLink?: string;
-  reportLabel?: string;
-  pickleImports?: ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScanPickleImportsList;
-  version?: string;
+  message?: string | undefined;
+  reportLink?: string | undefined;
+  reportLabel?: string | undefined;
+  pickleImports?:
+    | ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScanPickleImportsList
+    | undefined;
+  version?: string | undefined;
 }
 export interface ListPathsInfoResponseBodyItemSecurityFileStatus {
   status: ListPathsInfoResponseBodyItemSecurityFileStatusStatus;
-  jFrogScan?: ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScan;
-  protectAiScan?: ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScan;
+  jFrogScan?: ListPathsInfoResponseBodyItemSecurityFileStatusJFrogScan | undefined;
+  protectAiScan?: ListPathsInfoResponseBodyItemSecurityFileStatusProtectAiScan | undefined;
   avScan: ListPathsInfoResponseBodyItemSecurityFileStatusAvScan;
   pickleImportScan: ListPathsInfoResponseBodyItemSecurityFileStatusPickleImportScan;
-  virusTotalScan?: ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScan;
+  virusTotalScan?: ListPathsInfoResponseBodyItemSecurityFileStatusVirusTotalScan | undefined;
 }
 export interface ListPathsInfoResponseBodyItem {
   type: ListPathsInfoResponseBodyItemType;
   oid: string;
   size: number;
-  lfs?: ListPathsInfoResponseBodyItemLfs;
-  xetHash?: string;
+  lfs?: ListPathsInfoResponseBodyItemLfs | undefined;
+  xetHash?: string | undefined;
   path: string;
-  lastCommit?: ListFolderContentResponseBodyItemLastCommit;
-  securityFileStatus?: ListPathsInfoResponseBodyItemSecurityFileStatus;
+  lastCommit?: ListFolderContentResponseBodyItemLastCommit | undefined;
+  securityFileStatus?: ListPathsInfoResponseBodyItemSecurityFileStatus | undefined;
 }
 export type ListPathsInfoResponseBodyList = Array<ListPathsInfoResponseBodyItem>;
 export type ListPathsInfoResponse = ListPathsInfoResponseBodyList;
 export interface ListReferencesRequest {
   namespace: string;
   repo: string;
-  include_prs?: string;
+  include_prs?: string | undefined;
 }
 export interface ListReferencesResponseTagsItem {
   name: string;
@@ -826,7 +849,7 @@ export interface ListReferencesResponse {
   tags: ListReferencesResponseTagsList;
   branches: ListReferencesResponseBranchesList;
   converts: ListReferencesResponseConvertsList;
-  pullRequests?: ListReferencesResponsePullRequestsList;
+  pullRequests?: ListReferencesResponsePullRequestsList | undefined;
 }
 export interface ListSecretsRequest {
   namespace: string;
@@ -834,8 +857,8 @@ export interface ListSecretsRequest {
 }
 export interface ListSecretsResponseBodyValue {
   key: string;
-  description?: string;
-  updatedAt?: string;
+  description?: string | undefined;
+  updatedAt?: string | undefined;
 }
 export type ListSecretsResponseBodyMap = {
   [key: string]: ListSecretsResponseBodyValue | undefined;
@@ -886,8 +909,8 @@ export interface ListVariablesRequest {
 export interface ListVariablesResponseBodyValue {
   key: string;
   value: string;
-  description?: string;
-  updatedAt?: string;
+  description?: string | undefined;
+  updatedAt?: string | undefined;
 }
 export type ListVariablesResponseBodyMap = {
   [key: string]: ListVariablesResponseBodyValue | undefined;
@@ -898,8 +921,8 @@ export interface ResolveFileRequest {
   repo: string;
   rev: string;
   path: string;
-  range?: string;
-  accept?: string;
+  range?: string | undefined;
+  accept?: string | undefined;
 }
 export interface ResolveFileResponse {
   /** The XET hash of the file */
@@ -918,8 +941,8 @@ export interface ResolveFileCachedRequest {
   repo: string;
   rev: string;
   path: string;
-  range?: string;
-  accept?: string;
+  range?: string | undefined;
+  accept?: string | undefined;
 }
 export interface ResolveFileCachedResponse {
   /** The XET hash of the file */
@@ -976,12 +999,12 @@ export type SearchSemanticRequestSdkItem = "gradio" | "docker" | "static" | "str
 export type SearchSemanticRequestSdkList = Array<SearchSemanticRequestSdkItem | (string & {})>;
 export type SearchSemanticRequestFilterList = Array<string>;
 export interface SearchSemanticRequest {
-  q?: string;
-  category?: SearchSemanticRequestCategory | (string & {});
-  includeNonRunning?: boolean;
-  sdk?: SearchSemanticRequestSdkList;
-  filter?: SearchSemanticRequestFilterList;
-  agents?: boolean;
+  q?: string | undefined;
+  category?: SearchSemanticRequestCategory | (string & {}) | undefined;
+  includeNonRunning?: boolean | undefined;
+  sdk?: SearchSemanticRequestSdkList | undefined;
+  filter?: SearchSemanticRequestFilterList | undefined;
+  agents?: boolean | undefined;
 }
 export interface SearchSemanticResponse {}
 export interface SetCustomDomainRequest {
@@ -1005,11 +1028,11 @@ export interface SetSpaceVolumesRequestVolumesItem {
   /** Mount path inside the container, e.g. '/data' */
   mountPath: string;
   /** Git revision (only for repos, defaults to 'main') */
-  revision?: string;
+  revision?: string | undefined;
   /** Read-only mount (true for repos, false default for buckets) */
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
   /** Subfolder prefix inside the bucket/repo to mount, e.g. 'path/to/dir' */
-  path?: string;
+  path?: string | undefined;
 }
 export type SetSpaceVolumesRequestVolumesList = Array<SetSpaceVolumesRequestVolumesItem>;
 export interface SetSpaceVolumesRequest {
@@ -1022,7 +1045,7 @@ export interface SquashRefRequest {
   namespace: string;
   repo: string;
   rev: string;
-  message?: string;
+  message?: string | undefined;
 }
 export interface SquashRefResponse {
   /** The new commit ID after the squash */
@@ -1031,7 +1054,7 @@ export interface SquashRefResponse {
 export interface StreamEventsRequest {
   namespace: string;
   repo: string;
-  session_uuid?: string;
+  session_uuid?: string | undefined;
 }
 export interface StreamEventsResponse {}
 export type StreamLogsRequestLogType = "build" | "run";
@@ -1039,7 +1062,7 @@ export interface StreamLogsRequest {
   namespace: string;
   repo: string;
   logType: StreamLogsRequestLogType | (string & {});
-  tail?: number;
+  tail?: number | undefined;
 }
 export interface StreamLogsResponse {}
 export interface StreamMetricsRequest {
@@ -1088,7 +1111,7 @@ export interface UpdateHardwareFlavorRequest {
   namespace: string;
   repo: string;
   flavor: UpdateHardwareFlavorRequestFlavor | (string & {});
-  sleepTimeSeconds?: UpdateHardwareFlavorRequestSleepTimeSeconds;
+  sleepTimeSeconds?: UpdateHardwareFlavorRequestSleepTimeSeconds | undefined;
 }
 export interface UpdateHardwareFlavorResponse {}
 /** Repository visibility. `protected` is only supported for Spaces. */
@@ -1099,20 +1122,35 @@ export type UpdateRepoSettingsRequestDiscussionsSorting =
   | "reactions";
 export type UpdateRepoSettingsRequestGatedCase1 = "auto" | "manual";
 export type UpdateRepoSettingsRequestGated = boolean | UpdateRepoSettingsRequestGatedCase1;
+export interface UpdateRepoSettingsRequestGatedProfileSharingCase0 {
+  username: boolean;
+  email: boolean;
+}
+export type UpdateRepoSettingsRequestGatedProfileSharingCase1 =
+  UpdateRepoSettingsRequestGatedProfileSharingCase0;
+/** What Hugging Face shares with the repo authors when a user requests access. Defaults to the username and email. */
+export type UpdateRepoSettingsRequestGatedProfileSharing =
+  | UpdateRepoSettingsRequestGatedProfileSharingCase0
+  | UpdateRepoSettingsRequestGatedProfileSharingCase0;
 export type UpdateRepoSettingsRequestGatedNotificationsMode = "bulk" | "real-time";
 export interface UpdateRepoSettingsRequest {
   namespace: string;
   repo: string;
-  private?: boolean;
+  private?: boolean | undefined;
   /** Repository visibility. `protected` is only supported for Spaces. */
-  visibility?: UpdateRepoSettingsRequestVisibility | (string & {});
-  discussionsDisabled?: boolean;
-  discussionsSorting?: UpdateRepoSettingsRequestDiscussionsSorting | (string & {});
-  gated?: UpdateRepoSettingsRequestGated;
+  visibility?: UpdateRepoSettingsRequestVisibility | (string & {}) | undefined;
+  discussionsDisabled?: boolean | undefined;
+  discussionsSorting?: UpdateRepoSettingsRequestDiscussionsSorting | (string & {}) | undefined;
+  gated?: UpdateRepoSettingsRequestGated | undefined;
   /** If true, members of the owning org (except admins) must also go through the gated access-request flow. */
-  orgMembersGated?: boolean;
-  gatedNotificationsEmail?: string;
-  gatedNotificationsMode?: UpdateRepoSettingsRequestGatedNotificationsMode | (string & {});
+  orgMembersGated?: boolean | undefined;
+  /** What Hugging Face shares with the repo authors when a user requests access. Defaults to the username and email. */
+  gatedProfileSharing?: UpdateRepoSettingsRequestGatedProfileSharing | undefined;
+  gatedNotificationsEmail?: string | undefined;
+  gatedNotificationsMode?:
+    | UpdateRepoSettingsRequestGatedNotificationsMode
+    | (string & {})
+    | undefined;
 }
 /** Repository visibility. `protected` is only supported for Spaces. */
 export type UpdateRepoSettingsResponseVisibility = "private" | "public" | "protected";
@@ -1122,33 +1160,43 @@ export type UpdateRepoSettingsResponseDiscussionsSorting =
   | "reactions";
 export type UpdateRepoSettingsResponseGatedCase1 = "auto" | "manual";
 export type UpdateRepoSettingsResponseGated = boolean | UpdateRepoSettingsResponseGatedCase1;
+export type UpdateRepoSettingsResponseGatedProfileSharingCase0 =
+  UpdateRepoSettingsRequestGatedProfileSharingCase0;
+export type UpdateRepoSettingsResponseGatedProfileSharingCase1 =
+  UpdateRepoSettingsRequestGatedProfileSharingCase0;
+/** What Hugging Face shares with the repo authors when a user requests access. Defaults to the username and email. */
+export type UpdateRepoSettingsResponseGatedProfileSharing =
+  | UpdateRepoSettingsRequestGatedProfileSharingCase0
+  | UpdateRepoSettingsRequestGatedProfileSharingCase0;
 export type UpdateRepoSettingsResponseGatedNotificationsMode = "bulk" | "real-time";
 export interface UpdateRepoSettingsResponse {
-  private?: boolean;
+  private?: boolean | undefined;
   /** Repository visibility. `protected` is only supported for Spaces. */
-  visibility?: UpdateRepoSettingsResponseVisibility;
-  discussionsDisabled?: boolean;
-  discussionsSorting?: UpdateRepoSettingsResponseDiscussionsSorting;
-  gated?: UpdateRepoSettingsResponseGated;
+  visibility?: UpdateRepoSettingsResponseVisibility | undefined;
+  discussionsDisabled?: boolean | undefined;
+  discussionsSorting?: UpdateRepoSettingsResponseDiscussionsSorting | undefined;
+  gated?: UpdateRepoSettingsResponseGated | undefined;
   /** If true, members of the owning org (except admins) must also go through the gated access-request flow. */
-  orgMembersGated?: boolean;
-  gatedNotificationsEmail?: string;
-  gatedNotificationsMode?: UpdateRepoSettingsResponseGatedNotificationsMode;
+  orgMembersGated?: boolean | undefined;
+  /** What Hugging Face shares with the repo authors when a user requests access. Defaults to the username and email. */
+  gatedProfileSharing?: UpdateRepoSettingsResponseGatedProfileSharing | undefined;
+  gatedNotificationsEmail?: string | undefined;
+  gatedNotificationsMode?: UpdateRepoSettingsResponseGatedNotificationsMode | undefined;
 }
 export interface UpsertSecretRequest {
   namespace: string;
   repo: string;
   key: string;
-  description?: string;
-  value?: string;
+  description?: string | undefined;
+  value?: string | Redacted.Redacted<string> | undefined;
 }
 export interface UpsertSecretResponse {}
 export interface UpsertVariableRequest {
   namespace: string;
   repo: string;
   key: string;
-  description?: string;
-  value?: string;
+  description?: string | undefined;
+  value?: string | undefined;
 }
 export interface UpsertVariableResponse {}
 export interface XetReadTokenRequest {
@@ -1171,21 +1219,22 @@ export interface XetWriteTokenResponse {
   exp: number;
   accessToken: string | Redacted.Redacted<string>;
 }
-export type AddResourceGroupError = HuggingFaceOpError;
-/** Add resource group Add the repository to a resource group */
-export const addResourceGroup: API.OperationMethod<
-  AddResourceGroupRequest,
-  AddResourceGroupResponse,
-  AddResourceGroupError,
+export type AssignResourceGroupError = HuggingFaceOpError;
+/** Assign resource group Assign, move, or unassign an organization-owned repository to a resource group. Pass null to unassign. User-owned repositories are not eligible. */
+export const assignResourceGroup: API.OperationMethod<
+  AssignResourceGroupRequest,
+  AssignResourceGroupResponse,
+  AssignResourceGroupError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<AddResourceGroupRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<AddResourceGroupResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<AssignResourceGroupRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<AssignResourceGroupResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
-  span: "AddResourceGroup",
+  span: "AssignResourceGroup",
 }));
 
 export type CheckUploadMethodError = UnprocessableEntity | HuggingFaceOpError;
@@ -1199,6 +1248,7 @@ export const checkUploadMethod: API.OperationMethod<
   input: __S(90, __c11, 2) as any as S.Schema<CheckUploadMethodRequest>,
   output: __S(93, __c11, 5) as any as S.Schema<CheckUploadMethodResponse>,
   errors: [UnprocessableEntity],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1216,6 +1266,7 @@ export const commit: API.OperationMethod<
   input: __S(192, __c24, 0) as any as S.Schema<CommitRequest>,
   output: __S(193, __c24, 1) as any as S.Schema<CommitResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1233,6 +1284,7 @@ export const createBranch: API.OperationMethod<
   input: __S(288, __c36, 0) as any as S.Schema<CreateBranchRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<CreateBranchResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1250,6 +1302,7 @@ export const createTag: API.OperationMethod<
   input: __S(384, __c48, 0) as any as S.Schema<CreateTagRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<CreateTagResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1267,6 +1320,7 @@ export const deleteBranch: API.OperationMethod<
   input: __S(392, __c49, 0) as any as S.Schema<DeleteBranchRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DeleteBranchResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1284,6 +1338,7 @@ export const deleteLargeFile: API.OperationMethod<
   input: __S(400, __c50, 0) as any as S.Schema<DeleteLargeFileRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DeleteLargeFileResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1301,6 +1356,7 @@ export const deleteLargeFiles: API.OperationMethod<
   input: __S(409, __c51, 1) as any as S.Schema<DeleteLargeFilesRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DeleteLargeFilesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1318,6 +1374,7 @@ export const deleteSecret: API.OperationMethod<
   input: __S(424, __c53, 0) as any as S.Schema<DeleteSecretRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DeleteSecretResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1335,6 +1392,7 @@ export const deleteSpaceVolumes: API.OperationMethod<
   input: __S(8, __c1, 0) as any as S.Schema<DeleteSpaceVolumesRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DeleteSpaceVolumesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1352,6 +1410,7 @@ export const deleteTag: API.OperationMethod<
   input: __S(16, __c2, 0) as any as S.Schema<DeleteTagRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DeleteTagResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1369,6 +1428,7 @@ export const deleteVariable: API.OperationMethod<
   input: __S(24, __c3, 0) as any as S.Schema<DeleteVariableRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DeleteVariableResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1386,6 +1446,7 @@ export const duplicateXetFiles: API.OperationMethod<
   input: __S(35, __c4, 3) as any as S.Schema<DuplicateXetFilesRequest>,
   output: __S(38, __c4, 6) as any as S.Schema<DuplicateXetFilesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1403,6 +1464,7 @@ export const featuredSpaces: API.OperationMethod<
   input: __S(40, __c5, 0) as any as S.Schema<FeaturedSpacesRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<FeaturedSpacesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1420,6 +1482,7 @@ export const generateJwt: API.OperationMethod<
   input: __S(48, __c6, 0) as any as S.Schema<GenerateJwtRequest>,
   output: __S(50, __c6, 2) as any as S.Schema<GenerateJwtResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1437,6 +1500,7 @@ export const getCompareRev: API.OperationMethod<
   input: __S(56, __c7, 0) as any as S.Schema<GetCompareRevRequest>,
   output: __S(57, __c7, 1) as any as S.Schema<GetCompareRevResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1454,6 +1518,7 @@ export const getFolderSize: API.OperationMethod<
   input: __S(64, __c8, 0) as any as S.Schema<GetFolderSizeRequest>,
   output: __S(65, __c8, 1) as any as S.Schema<GetFolderSizeResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1471,6 +1536,7 @@ export const getNotebookUrl: API.OperationMethod<
   input: __S(72, __c9, 0) as any as S.Schema<GetNotebookUrlRequest>,
   output: __S(73, __c9, 1) as any as S.Schema<GetNotebookUrlResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1488,6 +1554,7 @@ export const getResourceGroup: API.OperationMethod<
   input: __S(80, __c10, 0) as any as S.Schema<GetResourceGroupRequest>,
   output: __S(81, __c10, 1) as any as S.Schema<GetResourceGroupResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1505,6 +1572,7 @@ export const getSecurityStatus: API.OperationMethod<
   input: __S(96, __c12, 0) as any as S.Schema<GetSecurityStatusRequest>,
   output: __S(99, __c12, 3) as any as S.Schema<GetSecurityStatusResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1522,6 +1590,7 @@ export const getZeroGPUQuota: API.OperationMethod<
   input: __S(104, __c13, 0) as any as S.Schema<GetZeroGPUQuotaRequest>,
   output: __S(106, __c13, 2) as any as S.Schema<GetZeroGPUQuotaResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1539,6 +1608,7 @@ export const listCommits: API.OperationMethod<
   input: __S(112, __c14, 0) as any as S.Schema<ListCommitsRequest>,
   output: __S(118, __c14, 6) as any as S.Schema<ListCommitsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1556,6 +1626,7 @@ export const listFolderContent: API.OperationMethod<
   input: __S(128, __c16, 0) as any as S.Schema<ListFolderContentRequest>,
   output: __S(132, __c16, 4) as any as S.Schema<ListFolderContentResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1573,6 +1644,7 @@ export const listLargeFiles: API.OperationMethod<
   input: __S(144, __c18, 0) as any as S.Schema<ListLargeFilesRequest>,
   output: __S(149, __c18, 5) as any as S.Schema<ListLargeFilesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1590,6 +1662,7 @@ export const listLikers: API.OperationMethod<
   input: __S(152, __c19, 0) as any as S.Schema<ListLikersRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<ListLikersResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1607,6 +1680,7 @@ export const listPathsInfo: API.OperationMethod<
   input: __S(160, __c20, 0) as any as S.Schema<ListPathsInfoRequest>,
   output: __S(164, __c20, 4) as any as S.Schema<ListPathsInfoResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1624,6 +1698,7 @@ export const listReferences: API.OperationMethod<
   input: __S(168, __c21, 0) as any as S.Schema<ListReferencesRequest>,
   output: __S(171, __c21, 3) as any as S.Schema<ListReferencesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1641,6 +1716,7 @@ export const listSecrets: API.OperationMethod<
   input: __S(176, __c22, 0) as any as S.Schema<ListSecretsRequest>,
   output: __S(179, __c22, 3) as any as S.Schema<ListSecretsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1658,6 +1734,7 @@ export const listSpaceHardware: API.OperationMethod<
   input: __S(184, __c23, 0) as any as S.Schema<ListSpaceHardwareRequest>,
   output: __S(188, __c23, 4) as any as S.Schema<ListSpaceHardwareResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1675,6 +1752,7 @@ export const listSpaceTemplates: API.OperationMethod<
   input: __S(200, __c25, 0) as any as S.Schema<ListSpaceTemplatesRequest>,
   output: __S(203, __c25, 3) as any as S.Schema<ListSpaceTemplatesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1692,6 +1770,7 @@ export const listVariables: API.OperationMethod<
   input: __S(208, __c26, 0) as any as S.Schema<ListVariablesRequest>,
   output: __S(211, __c26, 3) as any as S.Schema<ListVariablesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1709,6 +1788,7 @@ export const resolveFile: API.OperationMethod<
   input: __S(216, __c27, 0) as any as S.Schema<ResolveFileRequest>,
   output: __S(224, __c28, 0) as any as S.Schema<ResolveFileResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1726,6 +1806,7 @@ export const resolveFileCached: API.OperationMethod<
   input: __S(232, __c29, 0) as any as S.Schema<ResolveFileCachedRequest>,
   output: __S(224, __c28, 0) as any as S.Schema<ResolveFileCachedResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1743,6 +1824,7 @@ export const searchSemantic: API.OperationMethod<
   input: __S(240, __c30, 0) as any as S.Schema<SearchSemanticRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<SearchSemanticResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1760,6 +1842,7 @@ export const setCustomDomain: API.OperationMethod<
   input: __S(248, __c31, 0) as any as S.Schema<SetCustomDomainRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<SetCustomDomainResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1777,6 +1860,7 @@ export const setSleepTime: API.OperationMethod<
   input: __S(256, __c32, 0) as any as S.Schema<SetSleepTimeRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<SetSleepTimeResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1794,6 +1878,7 @@ export const setSpaceVolumes: API.OperationMethod<
   input: __S(266, __c33, 2) as any as S.Schema<SetSpaceVolumesRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<SetSpaceVolumesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1811,6 +1896,7 @@ export const squashRef: API.OperationMethod<
   input: __S(272, __c34, 0) as any as S.Schema<SquashRefRequest>,
   output: __S(273, __c34, 1) as any as S.Schema<SquashRefResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1828,6 +1914,7 @@ export const streamEvents: API.OperationMethod<
   input: __S(280, __c35, 0) as any as S.Schema<StreamEventsRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<StreamEventsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1845,6 +1932,7 @@ export const streamLogs: API.OperationMethod<
   input: __S(304, __c38, 0) as any as S.Schema<StreamLogsRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<StreamLogsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1862,6 +1950,7 @@ export const streamMetrics: API.OperationMethod<
   input: __S(312, __c39, 0) as any as S.Schema<StreamMetricsRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<StreamMetricsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1879,6 +1968,7 @@ export const toggleDevMode: API.OperationMethod<
   input: __S(320, __c40, 0) as any as S.Schema<ToggleDevModeRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<ToggleDevModeResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1896,6 +1986,7 @@ export const updateHardwareFlavor: API.OperationMethod<
   input: __S(328, __c41, 0) as any as S.Schema<UpdateHardwareFlavorRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<UpdateHardwareFlavorResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1913,6 +2004,7 @@ export const updateRepoSettings: API.OperationMethod<
   input: __S(336, __c42, 0) as any as S.Schema<UpdateRepoSettingsRequest>,
   output: __S(337, __c42, 1) as any as S.Schema<UpdateRepoSettingsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1930,6 +2022,7 @@ export const upsertSecret: API.OperationMethod<
   input: __S(344, __c43, 0) as any as S.Schema<UpsertSecretRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<UpsertSecretResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1947,6 +2040,7 @@ export const upsertVariable: API.OperationMethod<
   input: __S(352, __c44, 0) as any as S.Schema<UpsertVariableRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<UpsertVariableResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1964,6 +2058,7 @@ export const xetReadToken: API.OperationMethod<
   input: __S(360, __c45, 0) as any as S.Schema<XetReadTokenRequest>,
   output: __S(368, __c46, 0) as any as S.Schema<XetReadTokenResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1981,6 +2076,7 @@ export const xetWriteToken: API.OperationMethod<
   input: __S(376, __c47, 0) as any as S.Schema<XetWriteTokenRequest>,
   output: __S(368, __c46, 0) as any as S.Schema<XetWriteTokenResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2003,7 +2099,7 @@ function __c0(j: number): any {
             code: 200,
           }),
         ),
-      ).annotate({ identifier: "AddResourceGroupRequest" });
+      ).annotate({ identifier: "AssignResourceGroupRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -2012,7 +2108,7 @@ function __c0(j: number): any {
           private: S.Boolean,
           addedBy: S.String,
         }),
-      ).annotate({ identifier: "AddResourceGroupResponse" });
+      ).annotate({ identifier: "AssignResourceGroupResponse" });
   }
 }
 function __c1(j: number): any {
@@ -2149,7 +2245,7 @@ function __c6(j: number): any {
         S.Struct({
           accessToken: S.String.pipe(T.SensitiveValue({})),
           exp: S.optional(S.Number),
-          token: S.String,
+          token: S.String.pipe(T.SensitiveValue({})),
           encryptedToken: S.optional(__S(49, __c6, 1)),
         }),
       ).annotate({ identifier: "GenerateJwtResponse" });
@@ -3072,6 +3168,7 @@ function __c42(j: number): any {
           discussionsSorting: S.optional(S.String),
           gated: S.optional(S.Unknown),
           orgMembersGated: S.optional(S.Boolean),
+          gatedProfileSharing: S.optional(S.Unknown),
           gatedNotificationsEmail: S.optional(S.String),
           gatedNotificationsMode: S.optional(S.String),
         }).pipe(
@@ -3087,6 +3184,7 @@ function __c42(j: number): any {
           discussionsSorting: S.optional(S.String),
           gated: S.optional(S.Unknown),
           orgMembersGated: S.optional(S.Boolean),
+          gatedProfileSharing: S.optional(S.Unknown),
           gatedNotificationsEmail: S.optional(S.String),
           gatedNotificationsMode: S.optional(S.String),
         }),
@@ -3102,7 +3200,7 @@ function __c43(j: number): any {
           repo: S.String.pipe(T.Label()),
           key: S.String,
           description: S.optional(S.String),
-          value: S.optional(S.String),
+          value: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }).pipe(
           T.Http({ method: "POST", uri: "/api/spaces/{namespace}/{repo}/secrets", code: 200 }),
         ),

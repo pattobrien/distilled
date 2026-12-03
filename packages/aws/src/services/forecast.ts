@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -109,7 +111,7 @@ export class LimitExceededException
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(409),
-  ).pipe(C.withConflictError) {}
+  ).pipe(C.withConflictError, C.withThrottlingError, C.withRetryableError) {}
 export class ResourceAlreadyExistsException
   extends /*@__PURE__*/ S.TaggedError<ResourceAlreadyExistsException>()(
     "ResourceAlreadyExistsException",
@@ -145,13 +147,13 @@ export type Values = string[];
 export type Configuration = { [key: string]: string[] | undefined };
 export interface AdditionalDataset {
   Name: string;
-  Configuration?: { [key: string]: string[] | undefined };
+  Configuration?: { [key: string]: string[] | undefined } | undefined;
 }
 export type AdditionalDatasets = AdditionalDataset[];
 export interface DataConfig {
   DatasetGroupArn: string;
-  AttributeConfigs?: AttributeConfig[];
-  AdditionalDatasets?: AdditionalDataset[];
+  AttributeConfigs?: AttributeConfig[] | undefined;
+  AdditionalDatasets?: AdditionalDataset[] | undefined;
 }
 export type KMSKeyArn = string;
 export interface EncryptionConfig {
@@ -201,28 +203,28 @@ export type DayOfWeek =
   | (string & {});
 export type Hour = number;
 export interface TimeAlignmentBoundary {
-  Month?: Month;
-  DayOfMonth?: number;
-  DayOfWeek?: DayOfWeek;
-  Hour?: number;
+  Month?: Month | undefined;
+  DayOfMonth?: number | undefined;
+  DayOfWeek?: DayOfWeek | undefined;
+  Hour?: number | undefined;
 }
 export interface CreateAutoPredictorRequest {
   PredictorName: string;
-  ForecastHorizon?: number;
-  ForecastTypes?: string[];
-  ForecastDimensions?: string[];
-  ForecastFrequency?: string;
-  DataConfig?: DataConfig;
-  EncryptionConfig?: EncryptionConfig;
-  ReferencePredictorArn?: string;
-  OptimizationMetric?: OptimizationMetric;
-  ExplainPredictor?: boolean;
-  Tags?: Tag[];
-  MonitorConfig?: MonitorConfig;
-  TimeAlignmentBoundary?: TimeAlignmentBoundary;
+  ForecastHorizon?: number | undefined;
+  ForecastTypes?: string[] | undefined;
+  ForecastDimensions?: string[] | undefined;
+  ForecastFrequency?: string | undefined;
+  DataConfig?: DataConfig | undefined;
+  EncryptionConfig?: EncryptionConfig | undefined;
+  ReferencePredictorArn?: string | undefined;
+  OptimizationMetric?: OptimizationMetric | undefined;
+  ExplainPredictor?: boolean | undefined;
+  Tags?: Tag[] | undefined;
+  MonitorConfig?: MonitorConfig | undefined;
+  TimeAlignmentBoundary?: TimeAlignmentBoundary | undefined;
 }
 export interface CreateAutoPredictorResponse {
-  PredictorArn?: string;
+  PredictorArn?: string | undefined;
 }
 export type Domain =
   | "RETAIL"
@@ -246,40 +248,40 @@ export type AttributeType =
   | "geolocation"
   | (string & {});
 export interface SchemaAttribute {
-  AttributeName?: string;
-  AttributeType?: AttributeType;
+  AttributeName?: string | undefined;
+  AttributeType?: AttributeType | undefined;
 }
 export type SchemaAttributes = SchemaAttribute[];
 export interface Schema {
-  Attributes?: SchemaAttribute[];
+  Attributes?: SchemaAttribute[] | undefined;
 }
 export interface CreateDatasetRequest {
   DatasetName: string;
   Domain: Domain;
   DatasetType: DatasetType;
-  DataFrequency?: string;
+  DataFrequency?: string | undefined;
   Schema: Schema;
-  EncryptionConfig?: EncryptionConfig;
-  Tags?: Tag[];
+  EncryptionConfig?: EncryptionConfig | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDatasetResponse {
-  DatasetArn?: string;
+  DatasetArn?: string | undefined;
 }
 export type ArnList = string[];
 export interface CreateDatasetGroupRequest {
   DatasetGroupName: string;
   Domain: Domain;
-  DatasetArns?: string[];
-  Tags?: Tag[];
+  DatasetArns?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDatasetGroupResponse {
-  DatasetGroupArn?: string;
+  DatasetGroupArn?: string | undefined;
 }
 export type S3Path = string;
 export interface S3Config {
   Path: string;
   RoleArn: string;
-  KMSKeyArn?: string;
+  KMSKeyArn?: string | undefined;
 }
 export interface DataSource {
   S3Config: S3Config;
@@ -294,16 +296,16 @@ export interface CreateDatasetImportJobRequest {
   DatasetImportJobName: string;
   DatasetArn: string;
   DataSource: DataSource;
-  TimestampFormat?: string;
-  TimeZone?: string;
-  UseGeolocationForTimeZone?: boolean;
-  GeolocationFormat?: string;
-  Tags?: Tag[];
-  Format?: string;
-  ImportMode?: ImportMode;
+  TimestampFormat?: string | undefined;
+  TimeZone?: string | undefined;
+  UseGeolocationForTimeZone?: boolean | undefined;
+  GeolocationFormat?: string | undefined;
+  Tags?: Tag[] | undefined;
+  Format?: string | undefined;
+  ImportMode?: ImportMode | undefined;
 }
 export interface CreateDatasetImportJobResponse {
-  DatasetImportJobArn?: string;
+  DatasetImportJobArn?: string | undefined;
 }
 export type TimeSeriesGranularity = "ALL" | "SPECIFIC" | (string & {});
 export type TimePointGranularity = "ALL" | "SPECIFIC" | (string & {});
@@ -316,15 +318,15 @@ export interface CreateExplainabilityRequest {
   ExplainabilityName: string;
   ResourceArn: string;
   ExplainabilityConfig: ExplainabilityConfig;
-  DataSource?: DataSource;
-  Schema?: Schema;
-  EnableVisualization?: boolean;
-  StartDateTime?: string;
-  EndDateTime?: string;
-  Tags?: Tag[];
+  DataSource?: DataSource | undefined;
+  Schema?: Schema | undefined;
+  EnableVisualization?: boolean | undefined;
+  StartDateTime?: string | undefined;
+  EndDateTime?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateExplainabilityResponse {
-  ExplainabilityArn?: string;
+  ExplainabilityArn?: string | undefined;
 }
 export interface DataDestination {
   S3Config: S3Config;
@@ -333,55 +335,55 @@ export interface CreateExplainabilityExportRequest {
   ExplainabilityExportName: string;
   ExplainabilityArn: string;
   Destination: DataDestination;
-  Tags?: Tag[];
-  Format?: string;
+  Tags?: Tag[] | undefined;
+  Format?: string | undefined;
 }
 export interface CreateExplainabilityExportResponse {
-  ExplainabilityExportArn?: string;
+  ExplainabilityExportArn?: string | undefined;
 }
 export interface TimeSeriesIdentifiers {
-  DataSource?: DataSource;
-  Schema?: Schema;
-  Format?: string;
+  DataSource?: DataSource | undefined;
+  Schema?: Schema | undefined;
+  Format?: string | undefined;
 }
 export interface TimeSeriesSelector {
-  TimeSeriesIdentifiers?: TimeSeriesIdentifiers;
+  TimeSeriesIdentifiers?: TimeSeriesIdentifiers | undefined;
 }
 export interface CreateForecastRequest {
   ForecastName: string;
   PredictorArn: string;
-  ForecastTypes?: string[];
-  Tags?: Tag[];
-  TimeSeriesSelector?: TimeSeriesSelector;
+  ForecastTypes?: string[] | undefined;
+  Tags?: Tag[] | undefined;
+  TimeSeriesSelector?: TimeSeriesSelector | undefined;
 }
 export interface CreateForecastResponse {
-  ForecastArn?: string;
+  ForecastArn?: string | undefined;
 }
 export interface CreateForecastExportJobRequest {
   ForecastExportJobName: string;
   ForecastArn: string;
   Destination: DataDestination;
-  Tags?: Tag[];
-  Format?: string;
+  Tags?: Tag[] | undefined;
+  Format?: string | undefined;
 }
 export interface CreateForecastExportJobResponse {
-  ForecastExportJobArn?: string;
+  ForecastExportJobArn?: string | undefined;
 }
 export interface CreateMonitorRequest {
   MonitorName: string;
   ResourceArn: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface CreateMonitorResponse {
-  MonitorArn?: string;
+  MonitorArn?: string | undefined;
 }
 export type AutoMLOverrideStrategy = "LatencyOptimized" | "AccuracyOptimized" | (string & {});
 export type ParameterKey = string;
 export type ParameterValue = string;
 export type TrainingParameters = { [key: string]: string | undefined };
 export interface EvaluationParameters {
-  NumberOfBacktestWindows?: number;
-  BackTestWindowOffset?: number;
+  NumberOfBacktestWindows?: number | undefined;
+  BackTestWindowOffset?: number | undefined;
 }
 export interface CategoricalParameterRange {
   Name: string;
@@ -393,23 +395,23 @@ export interface ContinuousParameterRange {
   Name: string;
   MaxValue: number;
   MinValue: number;
-  ScalingType?: ScalingType;
+  ScalingType?: ScalingType | undefined;
 }
 export type ContinuousParameterRanges = ContinuousParameterRange[];
 export interface IntegerParameterRange {
   Name: string;
   MaxValue: number;
   MinValue: number;
-  ScalingType?: ScalingType;
+  ScalingType?: ScalingType | undefined;
 }
 export type IntegerParameterRanges = IntegerParameterRange[];
 export interface ParameterRanges {
-  CategoricalParameterRanges?: CategoricalParameterRange[];
-  ContinuousParameterRanges?: ContinuousParameterRange[];
-  IntegerParameterRanges?: IntegerParameterRange[];
+  CategoricalParameterRanges?: CategoricalParameterRange[] | undefined;
+  ContinuousParameterRanges?: ContinuousParameterRange[] | undefined;
+  IntegerParameterRanges?: IntegerParameterRange[] | undefined;
 }
 export interface HyperParameterTuningJobConfig {
-  ParameterRanges?: ParameterRanges;
+  ParameterRanges?: ParameterRanges | undefined;
 }
 export interface SupplementaryFeature {
   Name: string;
@@ -418,63 +420,63 @@ export interface SupplementaryFeature {
 export type SupplementaryFeatures = SupplementaryFeature[];
 export interface InputDataConfig {
   DatasetGroupArn: string;
-  SupplementaryFeatures?: SupplementaryFeature[];
+  SupplementaryFeatures?: SupplementaryFeature[] | undefined;
 }
 export type FeaturizationMethodName = "filling" | (string & {});
 export type FeaturizationMethodParameters = { [key: string]: string | undefined };
 export interface FeaturizationMethod {
   FeaturizationMethodName: FeaturizationMethodName;
-  FeaturizationMethodParameters?: { [key: string]: string | undefined };
+  FeaturizationMethodParameters?: { [key: string]: string | undefined } | undefined;
 }
 export type FeaturizationPipeline = FeaturizationMethod[];
 export interface Featurization {
   AttributeName: string;
-  FeaturizationPipeline?: FeaturizationMethod[];
+  FeaturizationPipeline?: FeaturizationMethod[] | undefined;
 }
 export type Featurizations = Featurization[];
 export interface FeaturizationConfig {
   ForecastFrequency: string;
-  ForecastDimensions?: string[];
-  Featurizations?: Featurization[];
+  ForecastDimensions?: string[] | undefined;
+  Featurizations?: Featurization[] | undefined;
 }
 export interface CreatePredictorRequest {
   PredictorName: string;
-  AlgorithmArn?: string;
+  AlgorithmArn?: string | undefined;
   ForecastHorizon: number;
-  ForecastTypes?: string[];
-  PerformAutoML?: boolean;
-  AutoMLOverrideStrategy?: AutoMLOverrideStrategy;
-  PerformHPO?: boolean;
-  TrainingParameters?: { [key: string]: string | undefined };
-  EvaluationParameters?: EvaluationParameters;
-  HPOConfig?: HyperParameterTuningJobConfig;
+  ForecastTypes?: string[] | undefined;
+  PerformAutoML?: boolean | undefined;
+  AutoMLOverrideStrategy?: AutoMLOverrideStrategy | undefined;
+  PerformHPO?: boolean | undefined;
+  TrainingParameters?: { [key: string]: string | undefined } | undefined;
+  EvaluationParameters?: EvaluationParameters | undefined;
+  HPOConfig?: HyperParameterTuningJobConfig | undefined;
   InputDataConfig: InputDataConfig;
   FeaturizationConfig: FeaturizationConfig;
-  EncryptionConfig?: EncryptionConfig;
-  Tags?: Tag[];
-  OptimizationMetric?: OptimizationMetric;
+  EncryptionConfig?: EncryptionConfig | undefined;
+  Tags?: Tag[] | undefined;
+  OptimizationMetric?: OptimizationMetric | undefined;
 }
 export interface CreatePredictorResponse {
-  PredictorArn?: string;
+  PredictorArn?: string | undefined;
 }
 export interface CreatePredictorBacktestExportJobRequest {
   PredictorBacktestExportJobName: string;
   PredictorArn: string;
   Destination: DataDestination;
-  Tags?: Tag[];
-  Format?: string;
+  Tags?: Tag[] | undefined;
+  Format?: string | undefined;
 }
 export interface CreatePredictorBacktestExportJobResponse {
-  PredictorBacktestExportJobArn?: string;
+  PredictorBacktestExportJobArn?: string | undefined;
 }
 export interface CreateWhatIfAnalysisRequest {
   WhatIfAnalysisName: string;
   ForecastArn: string;
-  TimeSeriesSelector?: TimeSeriesSelector;
-  Tags?: Tag[];
+  TimeSeriesSelector?: TimeSeriesSelector | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateWhatIfAnalysisResponse {
-  WhatIfAnalysisArn?: string;
+  WhatIfAnalysisArn?: string | undefined;
 }
 export type Operation = "ADD" | "SUBTRACT" | "MULTIPLY" | "DIVIDE" | (string & {});
 export interface Action {
@@ -491,37 +493,37 @@ export interface TimeSeriesCondition {
 }
 export type TimeSeriesConditions = TimeSeriesCondition[];
 export interface TimeSeriesTransformation {
-  Action?: Action;
-  TimeSeriesConditions?: TimeSeriesCondition[];
+  Action?: Action | undefined;
+  TimeSeriesConditions?: TimeSeriesCondition[] | undefined;
 }
 export type TimeSeriesTransformations = TimeSeriesTransformation[];
 export interface TimeSeriesReplacementsDataSource {
   S3Config: S3Config;
   Schema: Schema;
-  Format?: string;
-  TimestampFormat?: string;
+  Format?: string | undefined;
+  TimestampFormat?: string | undefined;
 }
 export interface CreateWhatIfForecastRequest {
   WhatIfForecastName: string;
   WhatIfAnalysisArn: string;
-  TimeSeriesTransformations?: TimeSeriesTransformation[];
-  TimeSeriesReplacementsDataSource?: TimeSeriesReplacementsDataSource;
-  Tags?: Tag[];
+  TimeSeriesTransformations?: TimeSeriesTransformation[] | undefined;
+  TimeSeriesReplacementsDataSource?: TimeSeriesReplacementsDataSource | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type LongArn = string;
 export interface CreateWhatIfForecastResponse {
-  WhatIfForecastArn?: string;
+  WhatIfForecastArn?: string | undefined;
 }
 export type WhatIfForecastArnListForExport = string[];
 export interface CreateWhatIfForecastExportRequest {
   WhatIfForecastExportName: string;
   WhatIfForecastArns: string[];
   Destination: DataDestination;
-  Tags?: Tag[];
-  Format?: string;
+  Tags?: Tag[] | undefined;
+  Format?: string | undefined;
 }
 export interface CreateWhatIfForecastExportResponse {
-  WhatIfForecastExportArn?: string;
+  WhatIfForecastExportArn?: string | undefined;
 }
 export interface DeleteDatasetRequest {
   DatasetArn: string;
@@ -584,358 +586,358 @@ export interface DescribeAutoPredictorRequest {
 }
 export type State = "Active" | "Deleted" | (string & {});
 export interface ReferencePredictorSummary {
-  Arn?: string;
-  State?: State;
+  Arn?: string | undefined;
+  State?: State | undefined;
 }
 export type Status = string;
 export type Message = string;
 export interface ExplainabilityInfo {
-  ExplainabilityArn?: string;
-  Status?: string;
+  ExplainabilityArn?: string | undefined;
+  Status?: string | undefined;
 }
 export interface MonitorInfo {
-  MonitorArn?: string;
-  Status?: string;
+  MonitorArn?: string | undefined;
+  Status?: string | undefined;
 }
 export interface DescribeAutoPredictorResponse {
-  PredictorArn?: string;
-  PredictorName?: string;
-  ForecastHorizon?: number;
-  ForecastTypes?: string[];
-  ForecastFrequency?: string;
-  ForecastDimensions?: string[];
-  DatasetImportJobArns?: string[];
-  DataConfig?: DataConfig;
-  EncryptionConfig?: EncryptionConfig;
-  ReferencePredictorSummary?: ReferencePredictorSummary;
-  EstimatedTimeRemainingInMinutes?: number;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  OptimizationMetric?: OptimizationMetric;
-  ExplainabilityInfo?: ExplainabilityInfo;
-  MonitorInfo?: MonitorInfo;
-  TimeAlignmentBoundary?: TimeAlignmentBoundary;
+  PredictorArn?: string | undefined;
+  PredictorName?: string | undefined;
+  ForecastHorizon?: number | undefined;
+  ForecastTypes?: string[] | undefined;
+  ForecastFrequency?: string | undefined;
+  ForecastDimensions?: string[] | undefined;
+  DatasetImportJobArns?: string[] | undefined;
+  DataConfig?: DataConfig | undefined;
+  EncryptionConfig?: EncryptionConfig | undefined;
+  ReferencePredictorSummary?: ReferencePredictorSummary | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  OptimizationMetric?: OptimizationMetric | undefined;
+  ExplainabilityInfo?: ExplainabilityInfo | undefined;
+  MonitorInfo?: MonitorInfo | undefined;
+  TimeAlignmentBoundary?: TimeAlignmentBoundary | undefined;
 }
 export interface DescribeDatasetRequest {
   DatasetArn: string;
 }
 export interface DescribeDatasetResponse {
-  DatasetArn?: string;
-  DatasetName?: string;
-  Domain?: Domain;
-  DatasetType?: DatasetType;
-  DataFrequency?: string;
-  Schema?: Schema;
-  EncryptionConfig?: EncryptionConfig;
-  Status?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  DatasetArn?: string | undefined;
+  DatasetName?: string | undefined;
+  Domain?: Domain | undefined;
+  DatasetType?: DatasetType | undefined;
+  DataFrequency?: string | undefined;
+  Schema?: Schema | undefined;
+  EncryptionConfig?: EncryptionConfig | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export interface DescribeDatasetGroupRequest {
   DatasetGroupArn: string;
 }
 export interface DescribeDatasetGroupResponse {
-  DatasetGroupName?: string;
-  DatasetGroupArn?: string;
-  DatasetArns?: string[];
-  Domain?: Domain;
-  Status?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  DatasetGroupName?: string | undefined;
+  DatasetGroupArn?: string | undefined;
+  DatasetArns?: string[] | undefined;
+  Domain?: Domain | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export interface DescribeDatasetImportJobRequest {
   DatasetImportJobArn: string;
 }
 export interface Statistics {
-  Count?: number;
-  CountDistinct?: number;
-  CountNull?: number;
-  CountNan?: number;
-  Min?: string;
-  Max?: string;
-  Avg?: number;
-  Stddev?: number;
-  CountLong?: number;
-  CountDistinctLong?: number;
-  CountNullLong?: number;
-  CountNanLong?: number;
+  Count?: number | undefined;
+  CountDistinct?: number | undefined;
+  CountNull?: number | undefined;
+  CountNan?: number | undefined;
+  Min?: string | undefined;
+  Max?: string | undefined;
+  Avg?: number | undefined;
+  Stddev?: number | undefined;
+  CountLong?: number | undefined;
+  CountDistinctLong?: number | undefined;
+  CountNullLong?: number | undefined;
+  CountNanLong?: number | undefined;
 }
 export type FieldStatistics = { [key: string]: Statistics | undefined };
 export interface DescribeDatasetImportJobResponse {
-  DatasetImportJobName?: string;
-  DatasetImportJobArn?: string;
-  DatasetArn?: string;
-  TimestampFormat?: string;
-  TimeZone?: string;
-  UseGeolocationForTimeZone?: boolean;
-  GeolocationFormat?: string;
-  DataSource?: DataSource;
-  EstimatedTimeRemainingInMinutes?: number;
-  FieldStatistics?: { [key: string]: Statistics | undefined };
-  DataSize?: number;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  Format?: string;
-  ImportMode?: ImportMode;
+  DatasetImportJobName?: string | undefined;
+  DatasetImportJobArn?: string | undefined;
+  DatasetArn?: string | undefined;
+  TimestampFormat?: string | undefined;
+  TimeZone?: string | undefined;
+  UseGeolocationForTimeZone?: boolean | undefined;
+  GeolocationFormat?: string | undefined;
+  DataSource?: DataSource | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  FieldStatistics?: { [key: string]: Statistics | undefined } | undefined;
+  DataSize?: number | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  Format?: string | undefined;
+  ImportMode?: ImportMode | undefined;
 }
 export interface DescribeExplainabilityRequest {
   ExplainabilityArn: string;
 }
 export interface DescribeExplainabilityResponse {
-  ExplainabilityArn?: string;
-  ExplainabilityName?: string;
-  ResourceArn?: string;
-  ExplainabilityConfig?: ExplainabilityConfig;
-  EnableVisualization?: boolean;
-  DataSource?: DataSource;
-  Schema?: Schema;
-  StartDateTime?: string;
-  EndDateTime?: string;
-  EstimatedTimeRemainingInMinutes?: number;
-  Message?: string;
-  Status?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  ExplainabilityArn?: string | undefined;
+  ExplainabilityName?: string | undefined;
+  ResourceArn?: string | undefined;
+  ExplainabilityConfig?: ExplainabilityConfig | undefined;
+  EnableVisualization?: boolean | undefined;
+  DataSource?: DataSource | undefined;
+  Schema?: Schema | undefined;
+  StartDateTime?: string | undefined;
+  EndDateTime?: string | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  Message?: string | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export interface DescribeExplainabilityExportRequest {
   ExplainabilityExportArn: string;
 }
 export interface DescribeExplainabilityExportResponse {
-  ExplainabilityExportArn?: string;
-  ExplainabilityExportName?: string;
-  ExplainabilityArn?: string;
-  Destination?: DataDestination;
-  Message?: string;
-  Status?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  Format?: string;
+  ExplainabilityExportArn?: string | undefined;
+  ExplainabilityExportName?: string | undefined;
+  ExplainabilityArn?: string | undefined;
+  Destination?: DataDestination | undefined;
+  Message?: string | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  Format?: string | undefined;
 }
 export interface DescribeForecastRequest {
   ForecastArn: string;
 }
 export type ErrorMessage = string;
 export interface DescribeForecastResponse {
-  ForecastArn?: string;
-  ForecastName?: string;
-  ForecastTypes?: string[];
-  PredictorArn?: string;
-  DatasetGroupArn?: string;
-  EstimatedTimeRemainingInMinutes?: number;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  TimeSeriesSelector?: TimeSeriesSelector;
+  ForecastArn?: string | undefined;
+  ForecastName?: string | undefined;
+  ForecastTypes?: string[] | undefined;
+  PredictorArn?: string | undefined;
+  DatasetGroupArn?: string | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  TimeSeriesSelector?: TimeSeriesSelector | undefined;
 }
 export interface DescribeForecastExportJobRequest {
   ForecastExportJobArn: string;
 }
 export interface DescribeForecastExportJobResponse {
-  ForecastExportJobArn?: string;
-  ForecastExportJobName?: string;
-  ForecastArn?: string;
-  Destination?: DataDestination;
-  Message?: string;
-  Status?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  Format?: string;
+  ForecastExportJobArn?: string | undefined;
+  ForecastExportJobName?: string | undefined;
+  ForecastArn?: string | undefined;
+  Destination?: DataDestination | undefined;
+  Message?: string | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  Format?: string | undefined;
 }
 export interface DescribeMonitorRequest {
   MonitorArn: string;
 }
 export type EvaluationState = string;
 export interface BaselineMetric {
-  Name?: string;
-  Value?: number;
+  Name?: string | undefined;
+  Value?: number | undefined;
 }
 export type BaselineMetrics = BaselineMetric[];
 export interface PredictorBaseline {
-  BaselineMetrics?: BaselineMetric[];
+  BaselineMetrics?: BaselineMetric[] | undefined;
 }
 export interface Baseline {
-  PredictorBaseline?: PredictorBaseline;
+  PredictorBaseline?: PredictorBaseline | undefined;
 }
 export interface DescribeMonitorResponse {
-  MonitorName?: string;
-  MonitorArn?: string;
-  ResourceArn?: string;
-  Status?: string;
-  LastEvaluationTime?: Date;
-  LastEvaluationState?: string;
-  Baseline?: Baseline;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  EstimatedEvaluationTimeRemainingInMinutes?: number;
+  MonitorName?: string | undefined;
+  MonitorArn?: string | undefined;
+  ResourceArn?: string | undefined;
+  Status?: string | undefined;
+  LastEvaluationTime?: Date | undefined;
+  LastEvaluationState?: string | undefined;
+  Baseline?: Baseline | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  EstimatedEvaluationTimeRemainingInMinutes?: number | undefined;
 }
 export interface DescribePredictorRequest {
   PredictorArn: string;
 }
 export interface TestWindowSummary {
-  TestWindowStart?: Date;
-  TestWindowEnd?: Date;
-  Status?: string;
-  Message?: string;
+  TestWindowStart?: Date | undefined;
+  TestWindowEnd?: Date | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
 }
 export type TestWindowDetails = TestWindowSummary[];
 export interface PredictorExecution {
-  AlgorithmArn?: string;
-  TestWindows?: TestWindowSummary[];
+  AlgorithmArn?: string | undefined;
+  TestWindows?: TestWindowSummary[] | undefined;
 }
 export type PredictorExecutions = PredictorExecution[];
 export interface PredictorExecutionDetails {
-  PredictorExecutions?: PredictorExecution[];
+  PredictorExecutions?: PredictorExecution[] | undefined;
 }
 export interface DescribePredictorResponse {
-  PredictorArn?: string;
-  PredictorName?: string;
-  AlgorithmArn?: string;
-  AutoMLAlgorithmArns?: string[];
-  ForecastHorizon?: number;
-  ForecastTypes?: string[];
-  PerformAutoML?: boolean;
-  AutoMLOverrideStrategy?: AutoMLOverrideStrategy;
-  PerformHPO?: boolean;
-  TrainingParameters?: { [key: string]: string | undefined };
-  EvaluationParameters?: EvaluationParameters;
-  HPOConfig?: HyperParameterTuningJobConfig;
-  InputDataConfig?: InputDataConfig;
-  FeaturizationConfig?: FeaturizationConfig;
-  EncryptionConfig?: EncryptionConfig;
-  PredictorExecutionDetails?: PredictorExecutionDetails;
-  EstimatedTimeRemainingInMinutes?: number;
-  IsAutoPredictor?: boolean;
-  DatasetImportJobArns?: string[];
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  OptimizationMetric?: OptimizationMetric;
+  PredictorArn?: string | undefined;
+  PredictorName?: string | undefined;
+  AlgorithmArn?: string | undefined;
+  AutoMLAlgorithmArns?: string[] | undefined;
+  ForecastHorizon?: number | undefined;
+  ForecastTypes?: string[] | undefined;
+  PerformAutoML?: boolean | undefined;
+  AutoMLOverrideStrategy?: AutoMLOverrideStrategy | undefined;
+  PerformHPO?: boolean | undefined;
+  TrainingParameters?: { [key: string]: string | undefined } | undefined;
+  EvaluationParameters?: EvaluationParameters | undefined;
+  HPOConfig?: HyperParameterTuningJobConfig | undefined;
+  InputDataConfig?: InputDataConfig | undefined;
+  FeaturizationConfig?: FeaturizationConfig | undefined;
+  EncryptionConfig?: EncryptionConfig | undefined;
+  PredictorExecutionDetails?: PredictorExecutionDetails | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  IsAutoPredictor?: boolean | undefined;
+  DatasetImportJobArns?: string[] | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  OptimizationMetric?: OptimizationMetric | undefined;
 }
 export interface DescribePredictorBacktestExportJobRequest {
   PredictorBacktestExportJobArn: string;
 }
 export interface DescribePredictorBacktestExportJobResponse {
-  PredictorBacktestExportJobArn?: string;
-  PredictorBacktestExportJobName?: string;
-  PredictorArn?: string;
-  Destination?: DataDestination;
-  Message?: string;
-  Status?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  Format?: string;
+  PredictorBacktestExportJobArn?: string | undefined;
+  PredictorBacktestExportJobName?: string | undefined;
+  PredictorArn?: string | undefined;
+  Destination?: DataDestination | undefined;
+  Message?: string | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  Format?: string | undefined;
 }
 export interface DescribeWhatIfAnalysisRequest {
   WhatIfAnalysisArn: string;
 }
 export interface DescribeWhatIfAnalysisResponse {
-  WhatIfAnalysisName?: string;
-  WhatIfAnalysisArn?: string;
-  ForecastArn?: string;
-  EstimatedTimeRemainingInMinutes?: number;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  TimeSeriesSelector?: TimeSeriesSelector;
+  WhatIfAnalysisName?: string | undefined;
+  WhatIfAnalysisArn?: string | undefined;
+  ForecastArn?: string | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  TimeSeriesSelector?: TimeSeriesSelector | undefined;
 }
 export interface DescribeWhatIfForecastRequest {
   WhatIfForecastArn: string;
 }
 export interface DescribeWhatIfForecastResponse {
-  WhatIfForecastName?: string;
-  WhatIfForecastArn?: string;
-  WhatIfAnalysisArn?: string;
-  EstimatedTimeRemainingInMinutes?: number;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  TimeSeriesTransformations?: TimeSeriesTransformation[];
-  TimeSeriesReplacementsDataSource?: TimeSeriesReplacementsDataSource;
-  ForecastTypes?: string[];
+  WhatIfForecastName?: string | undefined;
+  WhatIfForecastArn?: string | undefined;
+  WhatIfAnalysisArn?: string | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  TimeSeriesTransformations?: TimeSeriesTransformation[] | undefined;
+  TimeSeriesReplacementsDataSource?: TimeSeriesReplacementsDataSource | undefined;
+  ForecastTypes?: string[] | undefined;
 }
 export interface DescribeWhatIfForecastExportRequest {
   WhatIfForecastExportArn: string;
 }
 export type LongArnList = string[];
 export interface DescribeWhatIfForecastExportResponse {
-  WhatIfForecastExportArn?: string;
-  WhatIfForecastExportName?: string;
-  WhatIfForecastArns?: string[];
-  Destination?: DataDestination;
-  Message?: string;
-  Status?: string;
-  CreationTime?: Date;
-  EstimatedTimeRemainingInMinutes?: number;
-  LastModificationTime?: Date;
-  Format?: string;
+  WhatIfForecastExportArn?: string | undefined;
+  WhatIfForecastExportName?: string | undefined;
+  WhatIfForecastArns?: string[] | undefined;
+  Destination?: DataDestination | undefined;
+  Message?: string | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  EstimatedTimeRemainingInMinutes?: number | undefined;
+  LastModificationTime?: Date | undefined;
+  Format?: string | undefined;
 }
 export interface GetAccuracyMetricsRequest {
   PredictorArn: string;
 }
 export type EvaluationType = "SUMMARY" | "COMPUTED" | (string & {});
 export interface WeightedQuantileLoss {
-  Quantile?: number;
-  LossValue?: number;
+  Quantile?: number | undefined;
+  LossValue?: number | undefined;
 }
 export type WeightedQuantileLosses = WeightedQuantileLoss[];
 export interface ErrorMetric {
-  ForecastType?: string;
-  WAPE?: number;
-  RMSE?: number;
-  MASE?: number;
-  MAPE?: number;
+  ForecastType?: string | undefined;
+  WAPE?: number | undefined;
+  RMSE?: number | undefined;
+  MASE?: number | undefined;
+  MAPE?: number | undefined;
 }
 export type ErrorMetrics = ErrorMetric[];
 export interface Metrics {
-  RMSE?: number;
-  WeightedQuantileLosses?: WeightedQuantileLoss[];
-  ErrorMetrics?: ErrorMetric[];
-  AverageWeightedQuantileLoss?: number;
+  RMSE?: number | undefined;
+  WeightedQuantileLosses?: WeightedQuantileLoss[] | undefined;
+  ErrorMetrics?: ErrorMetric[] | undefined;
+  AverageWeightedQuantileLoss?: number | undefined;
 }
 export interface WindowSummary {
-  TestWindowStart?: Date;
-  TestWindowEnd?: Date;
-  ItemCount?: number;
-  EvaluationType?: EvaluationType;
-  Metrics?: Metrics;
+  TestWindowStart?: Date | undefined;
+  TestWindowEnd?: Date | undefined;
+  ItemCount?: number | undefined;
+  EvaluationType?: EvaluationType | undefined;
+  Metrics?: Metrics | undefined;
 }
 export type TestWindows = WindowSummary[];
 export interface EvaluationResult {
-  AlgorithmArn?: string;
-  TestWindows?: WindowSummary[];
+  AlgorithmArn?: string | undefined;
+  TestWindows?: WindowSummary[] | undefined;
 }
 export type PredictorEvaluationResults = EvaluationResult[];
 export interface GetAccuracyMetricsResponse {
-  PredictorEvaluationResults?: EvaluationResult[];
-  IsAutoPredictor?: boolean;
-  AutoMLOverrideStrategy?: AutoMLOverrideStrategy;
-  OptimizationMetric?: OptimizationMetric;
+  PredictorEvaluationResults?: EvaluationResult[] | undefined;
+  IsAutoPredictor?: boolean | undefined;
+  AutoMLOverrideStrategy?: AutoMLOverrideStrategy | undefined;
+  OptimizationMetric?: OptimizationMetric | undefined;
 }
 export type NextToken = string;
 export type MaxResults = number;
 export interface ListDatasetGroupsRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface DatasetGroupSummary {
-  DatasetGroupArn?: string;
-  DatasetGroupName?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  DatasetGroupArn?: string | undefined;
+  DatasetGroupName?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type DatasetGroups = DatasetGroupSummary[];
 export interface ListDatasetGroupsResponse {
-  DatasetGroups?: DatasetGroupSummary[];
-  NextToken?: string;
+  DatasetGroups?: DatasetGroupSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type FilterConditionString = "IS" | "IS_NOT" | (string & {});
 export interface Filter {
@@ -945,282 +947,282 @@ export interface Filter {
 }
 export type Filters = Filter[];
 export interface ListDatasetImportJobsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface DatasetImportJobSummary {
-  DatasetImportJobArn?: string;
-  DatasetImportJobName?: string;
-  DataSource?: DataSource;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
-  ImportMode?: ImportMode;
+  DatasetImportJobArn?: string | undefined;
+  DatasetImportJobName?: string | undefined;
+  DataSource?: DataSource | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
+  ImportMode?: ImportMode | undefined;
 }
 export type DatasetImportJobs = DatasetImportJobSummary[];
 export interface ListDatasetImportJobsResponse {
-  DatasetImportJobs?: DatasetImportJobSummary[];
-  NextToken?: string;
+  DatasetImportJobs?: DatasetImportJobSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListDatasetsRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface DatasetSummary {
-  DatasetArn?: string;
-  DatasetName?: string;
-  DatasetType?: DatasetType;
-  Domain?: Domain;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  DatasetArn?: string | undefined;
+  DatasetName?: string | undefined;
+  DatasetType?: DatasetType | undefined;
+  Domain?: Domain | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type Datasets = DatasetSummary[];
 export interface ListDatasetsResponse {
-  Datasets?: DatasetSummary[];
-  NextToken?: string;
+  Datasets?: DatasetSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListExplainabilitiesRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface ExplainabilitySummary {
-  ExplainabilityArn?: string;
-  ExplainabilityName?: string;
-  ResourceArn?: string;
-  ExplainabilityConfig?: ExplainabilityConfig;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  ExplainabilityArn?: string | undefined;
+  ExplainabilityName?: string | undefined;
+  ResourceArn?: string | undefined;
+  ExplainabilityConfig?: ExplainabilityConfig | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type Explainabilities = ExplainabilitySummary[];
 export interface ListExplainabilitiesResponse {
-  Explainabilities?: ExplainabilitySummary[];
-  NextToken?: string;
+  Explainabilities?: ExplainabilitySummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListExplainabilityExportsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface ExplainabilityExportSummary {
-  ExplainabilityExportArn?: string;
-  ExplainabilityExportName?: string;
-  Destination?: DataDestination;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  ExplainabilityExportArn?: string | undefined;
+  ExplainabilityExportName?: string | undefined;
+  Destination?: DataDestination | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type ExplainabilityExports = ExplainabilityExportSummary[];
 export interface ListExplainabilityExportsResponse {
-  ExplainabilityExports?: ExplainabilityExportSummary[];
-  NextToken?: string;
+  ExplainabilityExports?: ExplainabilityExportSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListForecastExportJobsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface ForecastExportJobSummary {
-  ForecastExportJobArn?: string;
-  ForecastExportJobName?: string;
-  Destination?: DataDestination;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  ForecastExportJobArn?: string | undefined;
+  ForecastExportJobName?: string | undefined;
+  Destination?: DataDestination | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type ForecastExportJobs = ForecastExportJobSummary[];
 export interface ListForecastExportJobsResponse {
-  ForecastExportJobs?: ForecastExportJobSummary[];
-  NextToken?: string;
+  ForecastExportJobs?: ForecastExportJobSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListForecastsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface ForecastSummary {
-  ForecastArn?: string;
-  ForecastName?: string;
-  PredictorArn?: string;
-  CreatedUsingAutoPredictor?: boolean;
-  DatasetGroupArn?: string;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  ForecastArn?: string | undefined;
+  ForecastName?: string | undefined;
+  PredictorArn?: string | undefined;
+  CreatedUsingAutoPredictor?: boolean | undefined;
+  DatasetGroupArn?: string | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type Forecasts = ForecastSummary[];
 export interface ListForecastsResponse {
-  Forecasts?: ForecastSummary[];
-  NextToken?: string;
+  Forecasts?: ForecastSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListMonitorEvaluationsRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   MonitorArn: string;
-  Filters?: Filter[];
+  Filters?: Filter[] | undefined;
 }
 export type Detail = string;
 export interface PredictorEvent {
-  Detail?: string;
-  Datetime?: Date;
+  Detail?: string | undefined;
+  Datetime?: Date | undefined;
 }
 export interface MonitorDataSource {
-  DatasetImportJobArn?: string;
-  ForecastArn?: string;
-  PredictorArn?: string;
+  DatasetImportJobArn?: string | undefined;
+  ForecastArn?: string | undefined;
+  PredictorArn?: string | undefined;
 }
 export type MetricName = string;
 export interface MetricResult {
-  MetricName?: string;
-  MetricValue?: number;
+  MetricName?: string | undefined;
+  MetricValue?: number | undefined;
 }
 export type MetricResults = MetricResult[];
 export interface PredictorMonitorEvaluation {
-  ResourceArn?: string;
-  MonitorArn?: string;
-  EvaluationTime?: Date;
-  EvaluationState?: string;
-  WindowStartDatetime?: Date;
-  WindowEndDatetime?: Date;
-  PredictorEvent?: PredictorEvent;
-  MonitorDataSource?: MonitorDataSource;
-  MetricResults?: MetricResult[];
-  NumItemsEvaluated?: number;
-  Message?: string;
+  ResourceArn?: string | undefined;
+  MonitorArn?: string | undefined;
+  EvaluationTime?: Date | undefined;
+  EvaluationState?: string | undefined;
+  WindowStartDatetime?: Date | undefined;
+  WindowEndDatetime?: Date | undefined;
+  PredictorEvent?: PredictorEvent | undefined;
+  MonitorDataSource?: MonitorDataSource | undefined;
+  MetricResults?: MetricResult[] | undefined;
+  NumItemsEvaluated?: number | undefined;
+  Message?: string | undefined;
 }
 export type PredictorMonitorEvaluations = PredictorMonitorEvaluation[];
 export interface ListMonitorEvaluationsResponse {
-  NextToken?: string;
-  PredictorMonitorEvaluations?: PredictorMonitorEvaluation[];
+  NextToken?: string | undefined;
+  PredictorMonitorEvaluations?: PredictorMonitorEvaluation[] | undefined;
 }
 export interface ListMonitorsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface MonitorSummary {
-  MonitorArn?: string;
-  MonitorName?: string;
-  ResourceArn?: string;
-  Status?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  MonitorArn?: string | undefined;
+  MonitorName?: string | undefined;
+  ResourceArn?: string | undefined;
+  Status?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type Monitors = MonitorSummary[];
 export interface ListMonitorsResponse {
-  Monitors?: MonitorSummary[];
-  NextToken?: string;
+  Monitors?: MonitorSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPredictorBacktestExportJobsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface PredictorBacktestExportJobSummary {
-  PredictorBacktestExportJobArn?: string;
-  PredictorBacktestExportJobName?: string;
-  Destination?: DataDestination;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  PredictorBacktestExportJobArn?: string | undefined;
+  PredictorBacktestExportJobName?: string | undefined;
+  Destination?: DataDestination | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type PredictorBacktestExportJobs = PredictorBacktestExportJobSummary[];
 export interface ListPredictorBacktestExportJobsResponse {
-  PredictorBacktestExportJobs?: PredictorBacktestExportJobSummary[];
-  NextToken?: string;
+  PredictorBacktestExportJobs?: PredictorBacktestExportJobSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPredictorsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface PredictorSummary {
-  PredictorArn?: string;
-  PredictorName?: string;
-  DatasetGroupArn?: string;
-  IsAutoPredictor?: boolean;
-  ReferencePredictorSummary?: ReferencePredictorSummary;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  PredictorArn?: string | undefined;
+  PredictorName?: string | undefined;
+  DatasetGroupArn?: string | undefined;
+  IsAutoPredictor?: boolean | undefined;
+  ReferencePredictorSummary?: ReferencePredictorSummary | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type Predictors = PredictorSummary[];
 export interface ListPredictorsResponse {
-  Predictors?: PredictorSummary[];
-  NextToken?: string;
+  Predictors?: PredictorSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface ListWhatIfAnalysesRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface WhatIfAnalysisSummary {
-  WhatIfAnalysisArn?: string;
-  WhatIfAnalysisName?: string;
-  ForecastArn?: string;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  WhatIfAnalysisArn?: string | undefined;
+  WhatIfAnalysisName?: string | undefined;
+  ForecastArn?: string | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type WhatIfAnalyses = WhatIfAnalysisSummary[];
 export interface ListWhatIfAnalysesResponse {
-  WhatIfAnalyses?: WhatIfAnalysisSummary[];
-  NextToken?: string;
+  WhatIfAnalyses?: WhatIfAnalysisSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListWhatIfForecastExportsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface WhatIfForecastExportSummary {
-  WhatIfForecastExportArn?: string;
-  WhatIfForecastArns?: string[];
-  WhatIfForecastExportName?: string;
-  Destination?: DataDestination;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  WhatIfForecastExportArn?: string | undefined;
+  WhatIfForecastArns?: string[] | undefined;
+  WhatIfForecastExportName?: string | undefined;
+  Destination?: DataDestination | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type WhatIfForecastExports = WhatIfForecastExportSummary[];
 export interface ListWhatIfForecastExportsResponse {
-  WhatIfForecastExports?: WhatIfForecastExportSummary[];
-  NextToken?: string;
+  WhatIfForecastExports?: WhatIfForecastExportSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListWhatIfForecastsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface WhatIfForecastSummary {
-  WhatIfForecastArn?: string;
-  WhatIfForecastName?: string;
-  WhatIfAnalysisArn?: string;
-  Status?: string;
-  Message?: string;
-  CreationTime?: Date;
-  LastModificationTime?: Date;
+  WhatIfForecastArn?: string | undefined;
+  WhatIfForecastName?: string | undefined;
+  WhatIfAnalysisArn?: string | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModificationTime?: Date | undefined;
 }
 export type WhatIfForecasts = WhatIfForecastSummary[];
 export interface ListWhatIfForecastsResponse {
-  WhatIfForecasts?: WhatIfForecastSummary[];
-  NextToken?: string;
+  WhatIfForecasts?: WhatIfForecastSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ResumeResourceRequest {
   ResourceArn: string;
@@ -1292,7 +1294,7 @@ export type CreateAutoPredictorError =
  * `ReferencePredictorArn` and `PredictorName`.
  */
 export const createAutoPredictor: API.OperationMethod<
-  CreateAutoPredictorRequest,
+  CreateAutoPredictorRequest & RegionInput,
   CreateAutoPredictorResponse,
   CreateAutoPredictorError,
   Credentials | HttpClient.HttpClient
@@ -1306,6 +1308,7 @@ export const createAutoPredictor: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAutoPredictor",
@@ -1357,7 +1360,7 @@ export type CreateDatasetError =
  * the status.
  */
 export const createDataset: API.OperationMethod<
-  CreateDatasetRequest,
+  CreateDatasetRequest & RegionInput,
   CreateDatasetResponse,
   CreateDatasetError,
   Credentials | HttpClient.HttpClient
@@ -1365,6 +1368,7 @@ export const createDataset: API.OperationMethod<
   input: __S(1168, __c73, 0) as any as S.Schema<CreateDatasetRequest>,
   output: __S(1169, __c73, 1) as any as S.Schema<CreateDatasetResponse>,
   errors: [InvalidInputException, LimitExceededException, ResourceAlreadyExistsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDataset",
@@ -1393,7 +1397,7 @@ export type CreateDatasetGroupError =
  * use the dataset group to create a predictor. To get the status, use the DescribeDatasetGroup operation.
  */
 export const createDatasetGroup: API.OperationMethod<
-  CreateDatasetGroupRequest,
+  CreateDatasetGroupRequest & RegionInput,
   CreateDatasetGroupResponse,
   CreateDatasetGroupError,
   Credentials | HttpClient.HttpClient
@@ -1407,6 +1411,7 @@ export const createDatasetGroup: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDatasetGroup",
@@ -1446,7 +1451,7 @@ export type CreateDatasetImportJobError =
  * ListDatasetImportJobs operation.
  */
 export const createDatasetImportJob: API.OperationMethod<
-  CreateDatasetImportJobRequest,
+  CreateDatasetImportJobRequest & RegionInput,
   CreateDatasetImportJobResponse,
   CreateDatasetImportJobError,
   Credentials | HttpClient.HttpClient
@@ -1460,6 +1465,7 @@ export const createDatasetImportJob: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDatasetImportJob",
@@ -1557,7 +1563,7 @@ export type CreateExplainabilityError =
  * points.
  */
 export const createExplainability: API.OperationMethod<
-  CreateExplainabilityRequest,
+  CreateExplainabilityRequest & RegionInput,
   CreateExplainabilityResponse,
   CreateExplainabilityError,
   Credentials | HttpClient.HttpClient
@@ -1571,6 +1577,7 @@ export const createExplainability: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateExplainability",
@@ -1597,7 +1604,7 @@ export type CreateExplainabilityExportError =
  * can access the export in your Amazon S3 bucket. To get the status, use the DescribeExplainabilityExport operation.
  */
 export const createExplainabilityExport: API.OperationMethod<
-  CreateExplainabilityExportRequest,
+  CreateExplainabilityExportRequest & RegionInput,
   CreateExplainabilityExportResponse,
   CreateExplainabilityExportError,
   Credentials | HttpClient.HttpClient
@@ -1611,6 +1618,7 @@ export const createExplainabilityExport: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateExplainabilityExport",
@@ -1651,7 +1659,7 @@ export type CreateForecastError =
  * However, you can use the `TimeSeriesSelector` object to generate a forecast on a subset of time series. Forecast creation is skipped for any time series that you specify that are not in the input dataset. The forecast export file will not contain these time series or their forecasted values.
  */
 export const createForecast: API.OperationMethod<
-  CreateForecastRequest,
+  CreateForecastRequest & RegionInput,
   CreateForecastResponse,
   CreateForecastError,
   Credentials | HttpClient.HttpClient
@@ -1665,6 +1673,7 @@ export const createForecast: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateForecast",
@@ -1700,7 +1709,7 @@ export type CreateForecastExportJobError =
  * you can access the forecast in your Amazon S3 bucket. To get the status, use the DescribeForecastExportJob operation.
  */
 export const createForecastExportJob: API.OperationMethod<
-  CreateForecastExportJobRequest,
+  CreateForecastExportJobRequest & RegionInput,
   CreateForecastExportJobResponse,
   CreateForecastExportJobError,
   Credentials | HttpClient.HttpClient
@@ -1714,6 +1723,7 @@ export const createForecastExportJob: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateForecastExportJob",
@@ -1733,7 +1743,7 @@ export type CreateMonitorError =
  * For more information, see Predictor Monitoring.
  */
 export const createMonitor: API.OperationMethod<
-  CreateMonitorRequest,
+  CreateMonitorRequest & RegionInput,
   CreateMonitorResponse,
   CreateMonitorError,
   Credentials | HttpClient.HttpClient
@@ -1747,6 +1757,7 @@ export const createMonitor: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMonitor",
@@ -1816,7 +1827,7 @@ export type CreatePredictorError =
  * status, use the DescribePredictor operation.
  */
 export const createPredictor: API.OperationMethod<
-  CreatePredictorRequest,
+  CreatePredictorRequest & RegionInput,
   CreatePredictorResponse,
   CreatePredictorError,
   Credentials | HttpClient.HttpClient
@@ -1830,6 +1841,7 @@ export const createPredictor: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePredictor",
@@ -1863,7 +1875,7 @@ export type CreatePredictorBacktestExportJobError =
  * can access the export in your Amazon S3 bucket. To get the status, use the DescribePredictorBacktestExportJob operation.
  */
 export const createPredictorBacktestExportJob: API.OperationMethod<
-  CreatePredictorBacktestExportJobRequest,
+  CreatePredictorBacktestExportJobRequest & RegionInput,
   CreatePredictorBacktestExportJobResponse,
   CreatePredictorBacktestExportJobError,
   Credentials | HttpClient.HttpClient
@@ -1877,6 +1889,7 @@ export const createPredictorBacktestExportJob: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePredictorBacktestExportJob",
@@ -1911,7 +1924,7 @@ export type CreateWhatIfAnalysisError =
  * The TimeSeriesSelector object defines the items that you want in the what-if analysis.
  */
 export const createWhatIfAnalysis: API.OperationMethod<
-  CreateWhatIfAnalysisRequest,
+  CreateWhatIfAnalysisRequest & RegionInput,
   CreateWhatIfAnalysisResponse,
   CreateWhatIfAnalysisError,
   Credentials | HttpClient.HttpClient
@@ -1925,6 +1938,7 @@ export const createWhatIfAnalysis: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWhatIfAnalysis",
@@ -1944,7 +1958,7 @@ export type CreateWhatIfForecastError =
  * what-if forecast incorporates either a replacement dataset or a set of transformations to the original dataset.
  */
 export const createWhatIfForecast: API.OperationMethod<
-  CreateWhatIfForecastRequest,
+  CreateWhatIfForecastRequest & RegionInput,
   CreateWhatIfForecastResponse,
   CreateWhatIfForecastError,
   Credentials | HttpClient.HttpClient
@@ -1958,6 +1972,7 @@ export const createWhatIfForecast: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWhatIfForecast",
@@ -1994,7 +2009,7 @@ export type CreateWhatIfForecastExportError =
  * you can access the forecast in your Amazon S3 bucket. To get the status, use the DescribeWhatIfForecastExport operation.
  */
 export const createWhatIfForecastExport: API.OperationMethod<
-  CreateWhatIfForecastExportRequest,
+  CreateWhatIfForecastExportRequest & RegionInput,
   CreateWhatIfForecastExportResponse,
   CreateWhatIfForecastExportError,
   Credentials | HttpClient.HttpClient
@@ -2008,6 +2023,7 @@ export const createWhatIfForecastExport: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWhatIfForecastExport",
@@ -2030,7 +2046,7 @@ export type DeleteDatasetError =
  * omitting the deleted dataset's ARN.
  */
 export const deleteDataset: API.OperationMethod<
-  DeleteDatasetRequest,
+  DeleteDatasetRequest & RegionInput,
   DeleteDatasetResponse,
   DeleteDatasetError,
   Credentials | HttpClient.HttpClient
@@ -2038,6 +2054,7 @@ export const deleteDataset: API.OperationMethod<
   input: __S(224, __c14, 0) as any as S.Schema<DeleteDatasetRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteDatasetResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDataset",
@@ -2058,7 +2075,7 @@ export type DeleteDatasetGroupError =
  * This operation deletes only the dataset group, not the datasets in the group.
  */
 export const deleteDatasetGroup: API.OperationMethod<
-  DeleteDatasetGroupRequest,
+  DeleteDatasetGroupRequest & RegionInput,
   DeleteDatasetGroupResponse,
   DeleteDatasetGroupError,
   Credentials | HttpClient.HttpClient
@@ -2066,6 +2083,7 @@ export const deleteDatasetGroup: API.OperationMethod<
   input: __S(256, __c16, 0) as any as S.Schema<DeleteDatasetGroupRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteDatasetGroupResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDatasetGroup",
@@ -2085,7 +2103,7 @@ export type DeleteDatasetImportJobError =
  * operation.
  */
 export const deleteDatasetImportJob: API.OperationMethod<
-  DeleteDatasetImportJobRequest,
+  DeleteDatasetImportJobRequest & RegionInput,
   DeleteDatasetImportJobResponse,
   DeleteDatasetImportJobError,
   Credentials | HttpClient.HttpClient
@@ -2093,6 +2111,7 @@ export const deleteDatasetImportJob: API.OperationMethod<
   input: __S(272, __c17, 0) as any as S.Schema<DeleteDatasetImportJobRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteDatasetImportJobResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDatasetImportJob",
@@ -2112,7 +2131,7 @@ export type DeleteExplainabilityError =
  * `CREATE_FAILED`. To get the status, use the DescribeExplainability operation.
  */
 export const deleteExplainability: API.OperationMethod<
-  DeleteExplainabilityRequest,
+  DeleteExplainabilityRequest & RegionInput,
   DeleteExplainabilityResponse,
   DeleteExplainabilityError,
   Credentials | HttpClient.HttpClient
@@ -2120,6 +2139,7 @@ export const deleteExplainability: API.OperationMethod<
   input: __S(288, __c18, 0) as any as S.Schema<DeleteExplainabilityRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteExplainabilityResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteExplainability",
@@ -2136,7 +2156,7 @@ export type DeleteExplainabilityExportError =
  * Deletes an Explainability export.
  */
 export const deleteExplainabilityExport: API.OperationMethod<
-  DeleteExplainabilityExportRequest,
+  DeleteExplainabilityExportRequest & RegionInput,
   DeleteExplainabilityExportResponse,
   DeleteExplainabilityExportError,
   Credentials | HttpClient.HttpClient
@@ -2144,6 +2164,7 @@ export const deleteExplainabilityExport: API.OperationMethod<
   input: __S(304, __c19, 0) as any as S.Schema<DeleteExplainabilityExportRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteExplainabilityExportResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteExplainabilityExport",
@@ -2165,7 +2186,7 @@ export type DeleteForecastError =
  * can no longer query the forecast.
  */
 export const deleteForecast: API.OperationMethod<
-  DeleteForecastRequest,
+  DeleteForecastRequest & RegionInput,
   DeleteForecastResponse,
   DeleteForecastError,
   Credentials | HttpClient.HttpClient
@@ -2173,6 +2194,7 @@ export const deleteForecast: API.OperationMethod<
   input: __S(320, __c20, 0) as any as S.Schema<DeleteForecastRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteForecastResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteForecast",
@@ -2191,7 +2213,7 @@ export type DeleteForecastExportJobError =
  * `CREATE_FAILED`. To get the status, use the DescribeForecastExportJob operation.
  */
 export const deleteForecastExportJob: API.OperationMethod<
-  DeleteForecastExportJobRequest,
+  DeleteForecastExportJobRequest & RegionInput,
   DeleteForecastExportJobResponse,
   DeleteForecastExportJobError,
   Credentials | HttpClient.HttpClient
@@ -2199,6 +2221,7 @@ export const deleteForecastExportJob: API.OperationMethod<
   input: __S(336, __c21, 0) as any as S.Schema<DeleteForecastExportJobRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteForecastExportJobResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteForecastExportJob",
@@ -2215,7 +2238,7 @@ export type DeleteMonitorError =
  * Deletes a monitor resource. You can only delete a monitor resource with a status of `ACTIVE`, `ACTIVE_STOPPED`, `CREATE_FAILED`, or `CREATE_STOPPED`.
  */
 export const deleteMonitor: API.OperationMethod<
-  DeleteMonitorRequest,
+  DeleteMonitorRequest & RegionInput,
   DeleteMonitorResponse,
   DeleteMonitorError,
   Credentials | HttpClient.HttpClient
@@ -2223,6 +2246,7 @@ export const deleteMonitor: API.OperationMethod<
   input: __S(352, __c22, 0) as any as S.Schema<DeleteMonitorRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteMonitorResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMonitor",
@@ -2240,7 +2264,7 @@ export type DeletePredictorError =
  * `ACTIVE` or `CREATE_FAILED`. To get the status, use the DescribePredictor operation.
  */
 export const deletePredictor: API.OperationMethod<
-  DeletePredictorRequest,
+  DeletePredictorRequest & RegionInput,
   DeletePredictorResponse,
   DeletePredictorError,
   Credentials | HttpClient.HttpClient
@@ -2248,6 +2272,7 @@ export const deletePredictor: API.OperationMethod<
   input: __S(368, __c23, 0) as any as S.Schema<DeletePredictorRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeletePredictorResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePredictor",
@@ -2264,7 +2289,7 @@ export type DeletePredictorBacktestExportJobError =
  * Deletes a predictor backtest export job.
  */
 export const deletePredictorBacktestExportJob: API.OperationMethod<
-  DeletePredictorBacktestExportJobRequest,
+  DeletePredictorBacktestExportJobRequest & RegionInput,
   DeletePredictorBacktestExportJobResponse,
   DeletePredictorBacktestExportJobError,
   Credentials | HttpClient.HttpClient
@@ -2272,6 +2297,7 @@ export const deletePredictorBacktestExportJob: API.OperationMethod<
   input: __S(384, __c24, 0) as any as S.Schema<DeletePredictorBacktestExportJobRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeletePredictorBacktestExportJobResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePredictorBacktestExportJob",
@@ -2308,7 +2334,7 @@ export type DeleteResourceTreeError =
  * delete datasets or exported files stored in Amazon S3.
  */
 export const deleteResourceTree: API.OperationMethod<
-  DeleteResourceTreeRequest,
+  DeleteResourceTreeRequest & RegionInput,
   DeleteResourceTreeResponse,
   DeleteResourceTreeError,
   Credentials | HttpClient.HttpClient
@@ -2316,6 +2342,7 @@ export const deleteResourceTree: API.OperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<DeleteResourceTreeRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteResourceTreeResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourceTree",
@@ -2335,7 +2362,7 @@ export type DeleteWhatIfAnalysisError =
  * You can't delete a what-if analysis while any of its forecasts are being exported.
  */
 export const deleteWhatIfAnalysis: API.OperationMethod<
-  DeleteWhatIfAnalysisRequest,
+  DeleteWhatIfAnalysisRequest & RegionInput,
   DeleteWhatIfAnalysisResponse,
   DeleteWhatIfAnalysisError,
   Credentials | HttpClient.HttpClient
@@ -2343,6 +2370,7 @@ export const deleteWhatIfAnalysis: API.OperationMethod<
   input: __S(416, __c26, 0) as any as S.Schema<DeleteWhatIfAnalysisRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteWhatIfAnalysisResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWhatIfAnalysis",
@@ -2362,7 +2390,7 @@ export type DeleteWhatIfForecastError =
  * You can't delete a what-if forecast while it is being exported. After a what-if forecast is deleted, you can no longer query the what-if analysis.
  */
 export const deleteWhatIfForecast: API.OperationMethod<
-  DeleteWhatIfForecastRequest,
+  DeleteWhatIfForecastRequest & RegionInput,
   DeleteWhatIfForecastResponse,
   DeleteWhatIfForecastError,
   Credentials | HttpClient.HttpClient
@@ -2370,6 +2398,7 @@ export const deleteWhatIfForecast: API.OperationMethod<
   input: __S(432, __c27, 0) as any as S.Schema<DeleteWhatIfForecastRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteWhatIfForecastResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWhatIfForecast",
@@ -2387,7 +2416,7 @@ export type DeleteWhatIfForecastExportError =
  * operation. You can delete only what-if forecast exports that have a status of `ACTIVE` or `CREATE_FAILED`. To get the status, use the DescribeWhatIfForecastExport operation.
  */
 export const deleteWhatIfForecastExport: API.OperationMethod<
-  DeleteWhatIfForecastExportRequest,
+  DeleteWhatIfForecastExportRequest & RegionInput,
   DeleteWhatIfForecastExportResponse,
   DeleteWhatIfForecastExportError,
   Credentials | HttpClient.HttpClient
@@ -2395,6 +2424,7 @@ export const deleteWhatIfForecastExport: API.OperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<DeleteWhatIfForecastExportRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<DeleteWhatIfForecastExportResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWhatIfForecastExport",
@@ -2410,7 +2440,7 @@ export type DescribeAutoPredictorError =
  * Describes a predictor created using the CreateAutoPredictor operation.
  */
 export const describeAutoPredictor: API.OperationMethod<
-  DescribeAutoPredictorRequest,
+  DescribeAutoPredictorRequest & RegionInput,
   DescribeAutoPredictorResponse,
   DescribeAutoPredictorError,
   Credentials | HttpClient.HttpClient
@@ -2418,6 +2448,7 @@ export const describeAutoPredictor: API.OperationMethod<
   input: __S(464, __c29, 0) as any as S.Schema<DescribeAutoPredictorRequest>,
   output: __S(467, __c29, 3) as any as S.Schema<DescribeAutoPredictorResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAutoPredictor",
@@ -2439,7 +2470,7 @@ export type DescribeDatasetError = InvalidInputException | ResourceNotFoundExcep
  * - `Status`
  */
 export const describeDataset: API.OperationMethod<
-  DescribeDatasetRequest,
+  DescribeDatasetRequest & RegionInput,
   DescribeDatasetResponse,
   DescribeDatasetError,
   Credentials | HttpClient.HttpClient
@@ -2447,6 +2478,7 @@ export const describeDataset: API.OperationMethod<
   input: __S(496, __c31, 0) as any as S.Schema<DescribeDatasetRequest>,
   output: __S(497, __c31, 1) as any as S.Schema<DescribeDatasetResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDataset",
@@ -2474,7 +2506,7 @@ export type DescribeDatasetGroupError =
  * - `Status`
  */
 export const describeDatasetGroup: API.OperationMethod<
-  DescribeDatasetGroupRequest,
+  DescribeDatasetGroupRequest & RegionInput,
   DescribeDatasetGroupResponse,
   DescribeDatasetGroupError,
   Credentials | HttpClient.HttpClient
@@ -2482,6 +2514,7 @@ export const describeDatasetGroup: API.OperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<DescribeDatasetGroupRequest>,
   output: __S(513, __c32, 1) as any as S.Schema<DescribeDatasetGroupResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDatasetGroup",
@@ -2513,7 +2546,7 @@ export type DescribeDatasetImportJobError =
  * - `Message` - If an error occurred, information about the error.
  */
 export const describeDatasetImportJob: API.OperationMethod<
-  DescribeDatasetImportJobRequest,
+  DescribeDatasetImportJobRequest & RegionInput,
   DescribeDatasetImportJobResponse,
   DescribeDatasetImportJobError,
   Credentials | HttpClient.HttpClient
@@ -2521,6 +2554,7 @@ export const describeDatasetImportJob: API.OperationMethod<
   input: __S(528, __c33, 0) as any as S.Schema<DescribeDatasetImportJobRequest>,
   output: __S(531, __c33, 3) as any as S.Schema<DescribeDatasetImportJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDatasetImportJob",
@@ -2536,7 +2570,7 @@ export type DescribeExplainabilityError =
  * Describes an Explainability resource created using the CreateExplainability operation.
  */
 export const describeExplainability: API.OperationMethod<
-  DescribeExplainabilityRequest,
+  DescribeExplainabilityRequest & RegionInput,
   DescribeExplainabilityResponse,
   DescribeExplainabilityError,
   Credentials | HttpClient.HttpClient
@@ -2544,6 +2578,7 @@ export const describeExplainability: API.OperationMethod<
   input: __S(544, __c34, 0) as any as S.Schema<DescribeExplainabilityRequest>,
   output: __S(545, __c34, 1) as any as S.Schema<DescribeExplainabilityResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeExplainability",
@@ -2559,7 +2594,7 @@ export type DescribeExplainabilityExportError =
  * Describes an Explainability export created using the CreateExplainabilityExport operation.
  */
 export const describeExplainabilityExport: API.OperationMethod<
-  DescribeExplainabilityExportRequest,
+  DescribeExplainabilityExportRequest & RegionInput,
   DescribeExplainabilityExportResponse,
   DescribeExplainabilityExportError,
   Credentials | HttpClient.HttpClient
@@ -2567,6 +2602,7 @@ export const describeExplainabilityExport: API.OperationMethod<
   input: __S(560, __c35, 0) as any as S.Schema<DescribeExplainabilityExportRequest>,
   output: __S(561, __c35, 1) as any as S.Schema<DescribeExplainabilityExportResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeExplainabilityExport",
@@ -2596,7 +2632,7 @@ export type DescribeForecastError =
  * - `Message` - If an error occurred, information about the error.
  */
 export const describeForecast: API.OperationMethod<
-  DescribeForecastRequest,
+  DescribeForecastRequest & RegionInput,
   DescribeForecastResponse,
   DescribeForecastError,
   Credentials | HttpClient.HttpClient
@@ -2604,6 +2640,7 @@ export const describeForecast: API.OperationMethod<
   input: __S(576, __c36, 0) as any as S.Schema<DescribeForecastRequest>,
   output: __S(577, __c36, 1) as any as S.Schema<DescribeForecastResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeForecast",
@@ -2631,7 +2668,7 @@ export type DescribeForecastExportJobError =
  * - `Message` - If an error occurred, information about the error.
  */
 export const describeForecastExportJob: API.OperationMethod<
-  DescribeForecastExportJobRequest,
+  DescribeForecastExportJobRequest & RegionInput,
   DescribeForecastExportJobResponse,
   DescribeForecastExportJobError,
   Credentials | HttpClient.HttpClient
@@ -2639,6 +2676,7 @@ export const describeForecastExportJob: API.OperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<DescribeForecastExportJobRequest>,
   output: __S(593, __c37, 1) as any as S.Schema<DescribeForecastExportJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeForecastExportJob",
@@ -2665,7 +2703,7 @@ export type DescribeMonitorError = InvalidInputException | ResourceNotFoundExcep
  * - `Status`
  */
 export const describeMonitor: API.OperationMethod<
-  DescribeMonitorRequest,
+  DescribeMonitorRequest & RegionInput,
   DescribeMonitorResponse,
   DescribeMonitorError,
   Credentials | HttpClient.HttpClient
@@ -2673,6 +2711,7 @@ export const describeMonitor: API.OperationMethod<
   input: __S(608, __c38, 0) as any as S.Schema<DescribeMonitorRequest>,
   output: __S(613, __c38, 5) as any as S.Schema<DescribeMonitorResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeMonitor",
@@ -2709,7 +2748,7 @@ export type DescribePredictorError =
  * - `Message` - If an error occurred, information about the error.
  */
 export const describePredictor: API.OperationMethod<
-  DescribePredictorRequest,
+  DescribePredictorRequest & RegionInput,
   DescribePredictorResponse,
   DescribePredictorError,
   Credentials | HttpClient.HttpClient
@@ -2717,6 +2756,7 @@ export const describePredictor: API.OperationMethod<
   input: __S(624, __c39, 0) as any as S.Schema<DescribePredictorRequest>,
   output: __S(630, __c39, 6) as any as S.Schema<DescribePredictorResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePredictor",
@@ -2744,7 +2784,7 @@ export type DescribePredictorBacktestExportJobError =
  * - `Message` (if an error occurred)
  */
 export const describePredictorBacktestExportJob: API.OperationMethod<
-  DescribePredictorBacktestExportJobRequest,
+  DescribePredictorBacktestExportJobRequest & RegionInput,
   DescribePredictorBacktestExportJobResponse,
   DescribePredictorBacktestExportJobError,
   Credentials | HttpClient.HttpClient
@@ -2752,6 +2792,7 @@ export const describePredictorBacktestExportJob: API.OperationMethod<
   input: __S(640, __c40, 0) as any as S.Schema<DescribePredictorBacktestExportJobRequest>,
   output: __S(641, __c40, 1) as any as S.Schema<DescribePredictorBacktestExportJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePredictorBacktestExportJob",
@@ -2777,7 +2818,7 @@ export type DescribeWhatIfAnalysisError =
  * - `Status`
  */
 export const describeWhatIfAnalysis: API.OperationMethod<
-  DescribeWhatIfAnalysisRequest,
+  DescribeWhatIfAnalysisRequest & RegionInput,
   DescribeWhatIfAnalysisResponse,
   DescribeWhatIfAnalysisError,
   Credentials | HttpClient.HttpClient
@@ -2785,6 +2826,7 @@ export const describeWhatIfAnalysis: API.OperationMethod<
   input: __S(656, __c41, 0) as any as S.Schema<DescribeWhatIfAnalysisRequest>,
   output: __S(657, __c41, 1) as any as S.Schema<DescribeWhatIfAnalysisResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeWhatIfAnalysis",
@@ -2810,7 +2852,7 @@ export type DescribeWhatIfForecastError =
  * - `Status`
  */
 export const describeWhatIfForecast: API.OperationMethod<
-  DescribeWhatIfForecastRequest,
+  DescribeWhatIfForecastRequest & RegionInput,
   DescribeWhatIfForecastResponse,
   DescribeWhatIfForecastError,
   Credentials | HttpClient.HttpClient
@@ -2818,6 +2860,7 @@ export const describeWhatIfForecast: API.OperationMethod<
   input: __S(672, __c42, 0) as any as S.Schema<DescribeWhatIfForecastRequest>,
   output: __S(673, __c42, 1) as any as S.Schema<DescribeWhatIfForecastResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeWhatIfForecast",
@@ -2843,7 +2886,7 @@ export type DescribeWhatIfForecastExportError =
  * - `Status`
  */
 export const describeWhatIfForecastExport: API.OperationMethod<
-  DescribeWhatIfForecastExportRequest,
+  DescribeWhatIfForecastExportRequest & RegionInput,
   DescribeWhatIfForecastExportResponse,
   DescribeWhatIfForecastExportError,
   Credentials | HttpClient.HttpClient
@@ -2851,6 +2894,7 @@ export const describeWhatIfForecastExport: API.OperationMethod<
   input: __S(688, __c43, 0) as any as S.Schema<DescribeWhatIfForecastExportRequest>,
   output: __S(689, __c43, 1) as any as S.Schema<DescribeWhatIfForecastExportResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeWhatIfForecastExport",
@@ -2884,7 +2928,7 @@ export type GetAccuracyMetricsError =
  * DescribePredictor operation.
  */
 export const getAccuracyMetrics: API.OperationMethod<
-  GetAccuracyMetricsRequest,
+  GetAccuracyMetricsRequest & RegionInput,
   GetAccuracyMetricsResponse,
   GetAccuracyMetricsError,
   Credentials | HttpClient.HttpClient
@@ -2892,6 +2936,7 @@ export const getAccuracyMetrics: API.OperationMethod<
   input: __S(704, __c44, 0) as any as S.Schema<GetAccuracyMetricsRequest>,
   output: __S(714, __c44, 10) as any as S.Schema<GetAccuracyMetricsResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccuracyMetrics",
@@ -2908,7 +2953,7 @@ export type ListDatasetGroupsError = InvalidNextTokenException | CommonErrors;
  * operation.
  */
 export const listDatasetGroups: API.PaginatedOperationMethod<
-  ListDatasetGroupsRequest,
+  ListDatasetGroupsRequest & RegionInput,
   ListDatasetGroupsResponse,
   ListDatasetGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -2917,6 +2962,7 @@ export const listDatasetGroups: API.PaginatedOperationMethod<
   input: __S(720, __c45, 0) as any as S.Schema<ListDatasetGroupsRequest>,
   output: __S(723, __c45, 3) as any as S.Schema<ListDatasetGroupsResponse>,
   errors: [InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasetGroups",
@@ -2942,7 +2988,7 @@ export type ListDatasetImportJobsError =
  * operation. You can filter the list by providing an array of Filter objects.
  */
 export const listDatasetImportJobs: API.PaginatedOperationMethod<
-  ListDatasetImportJobsRequest,
+  ListDatasetImportJobsRequest & RegionInput,
   ListDatasetImportJobsResponse,
   ListDatasetImportJobsError,
   Credentials | HttpClient.HttpClient,
@@ -2951,6 +2997,7 @@ export const listDatasetImportJobs: API.PaginatedOperationMethod<
   input: __S(736, __c46, 0) as any as S.Schema<ListDatasetImportJobsRequest>,
   output: __S(739, __c46, 3) as any as S.Schema<ListDatasetImportJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasetImportJobs",
@@ -2971,7 +3018,7 @@ export type ListDatasetsError = InvalidNextTokenException | CommonErrors;
  * To retrieve the complete set of properties, use the ARN with the DescribeDataset operation.
  */
 export const listDatasets: API.PaginatedOperationMethod<
-  ListDatasetsRequest,
+  ListDatasetsRequest & RegionInput,
   ListDatasetsResponse,
   ListDatasetsError,
   Credentials | HttpClient.HttpClient,
@@ -2980,6 +3027,7 @@ export const listDatasets: API.PaginatedOperationMethod<
   input: __S(768, __c48, 0) as any as S.Schema<ListDatasetsRequest>,
   output: __S(771, __c48, 3) as any as S.Schema<ListDatasetsResponse>,
   errors: [InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasets",
@@ -3006,7 +3054,7 @@ export type ListExplainabilitiesError =
  * use the ARN with the DescribeExplainability operation.
  */
 export const listExplainabilities: API.PaginatedOperationMethod<
-  ListExplainabilitiesRequest,
+  ListExplainabilitiesRequest & RegionInput,
   ListExplainabilitiesResponse,
   ListExplainabilitiesError,
   Credentials | HttpClient.HttpClient,
@@ -3015,6 +3063,7 @@ export const listExplainabilities: API.PaginatedOperationMethod<
   input: __S(784, __c49, 0) as any as S.Schema<ListExplainabilitiesRequest>,
   output: __S(787, __c49, 3) as any as S.Schema<ListExplainabilitiesResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListExplainabilities",
@@ -3040,7 +3089,7 @@ export type ListExplainabilityExportsError =
  * the ARN with the DescribeExplainability operation.
  */
 export const listExplainabilityExports: API.PaginatedOperationMethod<
-  ListExplainabilityExportsRequest,
+  ListExplainabilityExportsRequest & RegionInput,
   ListExplainabilityExportsResponse,
   ListExplainabilityExportsError,
   Credentials | HttpClient.HttpClient,
@@ -3049,6 +3098,7 @@ export const listExplainabilityExports: API.PaginatedOperationMethod<
   input: __S(800, __c50, 0) as any as S.Schema<ListExplainabilityExportsRequest>,
   output: __S(803, __c50, 3) as any as S.Schema<ListExplainabilityExportsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListExplainabilityExports",
@@ -3073,7 +3123,7 @@ export type ListForecastExportJobsError =
  * operation. You can filter the list using an array of Filter objects.
  */
 export const listForecastExportJobs: API.PaginatedOperationMethod<
-  ListForecastExportJobsRequest,
+  ListForecastExportJobsRequest & RegionInput,
   ListForecastExportJobsResponse,
   ListForecastExportJobsError,
   Credentials | HttpClient.HttpClient,
@@ -3082,6 +3132,7 @@ export const listForecastExportJobs: API.PaginatedOperationMethod<
   input: __S(816, __c51, 0) as any as S.Schema<ListForecastExportJobsRequest>,
   output: __S(819, __c51, 3) as any as S.Schema<ListForecastExportJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListForecastExportJobs",
@@ -3104,7 +3155,7 @@ export type ListForecastsError = InvalidInputException | InvalidNextTokenExcepti
  * Filter objects.
  */
 export const listForecasts: API.PaginatedOperationMethod<
-  ListForecastsRequest,
+  ListForecastsRequest & RegionInput,
   ListForecastsResponse,
   ListForecastsError,
   Credentials | HttpClient.HttpClient,
@@ -3113,6 +3164,7 @@ export const listForecasts: API.PaginatedOperationMethod<
   input: __S(832, __c52, 0) as any as S.Schema<ListForecastsRequest>,
   output: __S(835, __c52, 3) as any as S.Schema<ListForecastsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListForecasts",
@@ -3139,7 +3191,7 @@ export type ListMonitorEvaluationsError =
  * more information about retrieving monitoring results see Viewing Monitoring Results.
  */
 export const listMonitorEvaluations: API.PaginatedOperationMethod<
-  ListMonitorEvaluationsRequest,
+  ListMonitorEvaluationsRequest & RegionInput,
   ListMonitorEvaluationsResponse,
   ListMonitorEvaluationsError,
   Credentials | HttpClient.HttpClient,
@@ -3148,6 +3200,7 @@ export const listMonitorEvaluations: API.PaginatedOperationMethod<
   input: __S(848, __c53, 0) as any as S.Schema<ListMonitorEvaluationsRequest>,
   output: __S(855, __c53, 7) as any as S.Schema<ListMonitorEvaluationsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMonitorEvaluations",
@@ -3167,7 +3220,7 @@ export type ListMonitorsError = InvalidInputException | InvalidNextTokenExceptio
  * can retrieve a complete set of properties of a monitor resource by specify the monitor's ARN in the DescribeMonitor operation.
  */
 export const listMonitors: API.PaginatedOperationMethod<
-  ListMonitorsRequest,
+  ListMonitorsRequest & RegionInput,
   ListMonitorsResponse,
   ListMonitorsError,
   Credentials | HttpClient.HttpClient,
@@ -3176,6 +3229,7 @@ export const listMonitors: API.PaginatedOperationMethod<
   input: __S(864, __c54, 0) as any as S.Schema<ListMonitorsRequest>,
   output: __S(867, __c54, 3) as any as S.Schema<ListMonitorsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMonitors",
@@ -3201,7 +3255,7 @@ export type ListPredictorBacktestExportJobsError =
  * the ARN with the DescribePredictorBacktestExportJob operation.
  */
 export const listPredictorBacktestExportJobs: API.PaginatedOperationMethod<
-  ListPredictorBacktestExportJobsRequest,
+  ListPredictorBacktestExportJobsRequest & RegionInput,
   ListPredictorBacktestExportJobsResponse,
   ListPredictorBacktestExportJobsError,
   Credentials | HttpClient.HttpClient,
@@ -3210,6 +3264,7 @@ export const listPredictorBacktestExportJobs: API.PaginatedOperationMethod<
   input: __S(880, __c55, 0) as any as S.Schema<ListPredictorBacktestExportJobsRequest>,
   output: __S(883, __c55, 3) as any as S.Schema<ListPredictorBacktestExportJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPredictorBacktestExportJobs",
@@ -3233,7 +3288,7 @@ export type ListPredictorsError = InvalidInputException | InvalidNextTokenExcept
  * can filter the list using an array of Filter objects.
  */
 export const listPredictors: API.PaginatedOperationMethod<
-  ListPredictorsRequest,
+  ListPredictorsRequest & RegionInput,
   ListPredictorsResponse,
   ListPredictorsError,
   Credentials | HttpClient.HttpClient,
@@ -3242,6 +3297,7 @@ export const listPredictors: API.PaginatedOperationMethod<
   input: __S(896, __c56, 0) as any as S.Schema<ListPredictorsRequest>,
   output: __S(899, __c56, 3) as any as S.Schema<ListPredictorsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPredictors",
@@ -3263,7 +3319,7 @@ export type ListTagsForResourceError =
  * Lists the tags for an Amazon Forecast resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -3271,6 +3327,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(1024, __c64, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(1025, __c64, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3286,7 +3343,7 @@ export type ListWhatIfAnalysesError =
  * Returns a list of what-if analyses created using the CreateWhatIfAnalysis operation. For each what-if analysis, this operation returns a summary of its properties, including its Amazon Resource Name (ARN). You can retrieve the complete set of properties by using the what-if analysis ARN with the DescribeWhatIfAnalysis operation.
  */
 export const listWhatIfAnalyses: API.PaginatedOperationMethod<
-  ListWhatIfAnalysesRequest,
+  ListWhatIfAnalysesRequest & RegionInput,
   ListWhatIfAnalysesResponse,
   ListWhatIfAnalysesError,
   Credentials | HttpClient.HttpClient,
@@ -3295,6 +3352,7 @@ export const listWhatIfAnalyses: API.PaginatedOperationMethod<
   input: __S(1040, __c65, 0) as any as S.Schema<ListWhatIfAnalysesRequest>,
   output: __S(1043, __c65, 3) as any as S.Schema<ListWhatIfAnalysesResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWhatIfAnalyses",
@@ -3316,7 +3374,7 @@ export type ListWhatIfForecastExportsError =
  * Returns a list of what-if forecast exports created using the CreateWhatIfForecastExport operation. For each what-if forecast export, this operation returns a summary of its properties, including its Amazon Resource Name (ARN). You can retrieve the complete set of properties by using the what-if forecast export ARN with the DescribeWhatIfForecastExport operation.
  */
 export const listWhatIfForecastExports: API.PaginatedOperationMethod<
-  ListWhatIfForecastExportsRequest,
+  ListWhatIfForecastExportsRequest & RegionInput,
   ListWhatIfForecastExportsResponse,
   ListWhatIfForecastExportsError,
   Credentials | HttpClient.HttpClient,
@@ -3325,6 +3383,7 @@ export const listWhatIfForecastExports: API.PaginatedOperationMethod<
   input: __S(1056, __c66, 0) as any as S.Schema<ListWhatIfForecastExportsRequest>,
   output: __S(1059, __c66, 3) as any as S.Schema<ListWhatIfForecastExportsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWhatIfForecastExports",
@@ -3346,7 +3405,7 @@ export type ListWhatIfForecastsError =
  * Returns a list of what-if forecasts created using the CreateWhatIfForecast operation. For each what-if forecast, this operation returns a summary of its properties, including its Amazon Resource Name (ARN). You can retrieve the complete set of properties by using the what-if forecast ARN with the DescribeWhatIfForecast operation.
  */
 export const listWhatIfForecasts: API.PaginatedOperationMethod<
-  ListWhatIfForecastsRequest,
+  ListWhatIfForecastsRequest & RegionInput,
   ListWhatIfForecastsResponse,
   ListWhatIfForecastsError,
   Credentials | HttpClient.HttpClient,
@@ -3355,6 +3414,7 @@ export const listWhatIfForecasts: API.PaginatedOperationMethod<
   input: __S(1072, __c67, 0) as any as S.Schema<ListWhatIfForecastsRequest>,
   output: __S(1075, __c67, 3) as any as S.Schema<ListWhatIfForecastsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWhatIfForecasts",
@@ -3378,7 +3438,7 @@ export type ResumeResourceError =
  * Resumes a stopped monitor resource.
  */
 export const resumeResource: API.OperationMethod<
-  ResumeResourceRequest,
+  ResumeResourceRequest & RegionInput,
   ResumeResourceResponse,
   ResumeResourceError,
   Credentials | HttpClient.HttpClient
@@ -3391,6 +3451,7 @@ export const resumeResource: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResumeResource",
@@ -3428,7 +3489,7 @@ export type StopResourceError =
  * - Explainability Export Job
  */
 export const stopResource: API.OperationMethod<
-  StopResourceRequest,
+  StopResourceRequest & RegionInput,
   StopResourceResponse,
   StopResourceError,
   Credentials | HttpClient.HttpClient
@@ -3436,6 +3497,7 @@ export const stopResource: API.OperationMethod<
   input: __S(1104, __c69, 0) as any as S.Schema<StopResourceRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<StopResourceResponse>,
   errors: [InvalidInputException, LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopResource",
@@ -3455,7 +3517,7 @@ export type TagResourceError =
  * deleted.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3463,6 +3525,7 @@ export const tagResource: API.OperationMethod<
   input: __S(1120, __c70, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<TagResourceResponse>,
   errors: [InvalidInputException, LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3475,7 +3538,7 @@ export type UntagResourceError = InvalidInputException | ResourceNotFoundExcepti
  * Deletes the specified tags from a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3483,6 +3546,7 @@ export const untagResource: API.OperationMethod<
   input: __S(1137, __c71, 1) as any as S.Schema<UntagResourceRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3503,7 +3567,7 @@ export type UpdateDatasetGroupError =
  * operation to get the status.
  */
 export const updateDatasetGroup: API.OperationMethod<
-  UpdateDatasetGroupRequest,
+  UpdateDatasetGroupRequest & RegionInput,
   UpdateDatasetGroupResponse,
   UpdateDatasetGroupError,
   Credentials | HttpClient.HttpClient
@@ -3511,6 +3575,7 @@ export const updateDatasetGroup: API.OperationMethod<
   input: __S(1152, __c72, 0) as any as S.Schema<UpdateDatasetGroupRequest>,
   output: __S(240, __c15, 0) as any as S.Schema<UpdateDatasetGroupResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDatasetGroup",

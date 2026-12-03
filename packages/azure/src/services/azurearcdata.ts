@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -45,7 +45,7 @@ export interface AddSqlServerAvailabilityGroupDatabasesRequest {
   /** Name of SQL Availability Group */
   availabilityGroupName: string;
   /** List of database names. */
-  values?: AddSqlServerAvailabilityGroupDatabasesRequestValuesList;
+  values?: AddSqlServerAvailabilityGroupDatabasesRequestValuesList | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -54,17 +54,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type AddSqlServerAvailabilityGroupDatabasesResponseTagsMap = {
@@ -77,9 +77,9 @@ export type AvailabilityGroupInfoReplicationPartnerType =
   | "Unknown";
 export interface SqlAvailabilityGroupIpV4AddressesAndMasksPropertiesItem {
   /** IPV4 address */
-  ipAddress?: string;
+  ipAddress?: string | undefined;
   /** IPV4 netmask */
-  mask?: string;
+  mask?: string | undefined;
 }
 /** Address and netmask information for an IPv4 AG listener. */
 export type SqlAvailabilityGroupIpV4AddressesAndMasksProperties =
@@ -89,49 +89,49 @@ export type SqlAvailabilityGroupStaticIPListenerPropertiesIpV6AddressesList = Ar
 /** The properties of a static IP Arc Sql availability group listener */
 export interface SqlAvailabilityGroupStaticIPListenerProperties {
   /** the DNS name for the listener. */
-  dnsName?: string;
+  dnsName?: string | undefined;
   /** IP V4 Addresses and masks for the listener. */
-  ipV4AddressesAndMasks?: SqlAvailabilityGroupIpV4AddressesAndMasksProperties;
+  ipV4AddressesAndMasks?: SqlAvailabilityGroupIpV4AddressesAndMasksProperties | undefined;
   /** IP V6 Addresses for the listener */
-  ipV6Addresses?: SqlAvailabilityGroupStaticIPListenerPropertiesIpV6AddressesList;
+  ipV6Addresses?: SqlAvailabilityGroupStaticIPListenerPropertiesIpV6AddressesList | undefined;
   /** Network port for the listener. Default is 1433. */
-  port?: number;
+  port?: number | undefined;
 }
 /** The specifications of the availability group state */
 export interface AvailabilityGroupInfo {
   /** User-defined failure condition level under which an automatic failover must be triggered. */
-  failureConditionLevel?: number;
+  failureConditionLevel?: number | undefined;
   /** Wait time (in milliseconds) for the sp_server_diagnostics system stored procedure to return server-health information, before the server instance is assumed to be slow or not responding. */
-  healthCheckTimeout?: number;
+  healthCheckTimeout?: number | undefined;
   /** Preferred location for performing backups on the availability databases in this availability group. */
-  automatedBackupPreferenceDescription?: string;
+  automatedBackupPreferenceDescription?: string | undefined;
   /** SQL Server availability group current version. */
-  version?: number;
+  version?: number | undefined;
   /** Specifies whether this is a basic availability group. */
-  basicFeatures?: boolean;
+  basicFeatures?: boolean | undefined;
   /** Specifies whether DTC support has been enabled for this availability group. */
-  dtcSupport?: boolean;
+  dtcSupport?: boolean | undefined;
   /** Specifies whether the availability group supports failover for database health conditions. */
-  dbFailover?: boolean;
+  dbFailover?: boolean | undefined;
   /** Specifies whether this is a distributed availability group. */
-  isDistributed?: boolean;
+  isDistributed?: boolean | undefined;
   /** SQL Server availability group cluster type description */
-  clusterTypeDescription?: string;
+  clusterTypeDescription?: string | undefined;
   /** The number of secondary replicas that must be in a synchronized state for a commit to complete. */
-  requiredSynchronizedSecondariesToCommit?: number;
+  requiredSynchronizedSecondariesToCommit?: number | undefined;
   /** SQL Server availability group contained system databases. */
-  isContained?: boolean;
+  isContained?: boolean | undefined;
   /** Name of the server instance that is hosting the current primary replica. */
-  primaryReplica?: string;
+  primaryReplica?: string | undefined;
   /** Indicates the recovery health of the primary replica. */
-  primaryRecoveryHealthDescription?: string;
+  primaryRecoveryHealthDescription?: string | undefined;
   /** Indicates the recovery health of a secondary replica. */
-  secondaryRecoveryHealthDescription?: string;
+  secondaryRecoveryHealthDescription?: string | undefined;
   /** Reflects a roll-up of the synchronization health of all availability replicas in the availability group. */
-  synchronizationHealthDescription?: string;
-  replicationPartnerType?: AvailabilityGroupInfoReplicationPartnerType;
+  synchronizationHealthDescription?: string | undefined;
+  replicationPartnerType?: AvailabilityGroupInfoReplicationPartnerType | undefined;
   /** The listener for the sql server availability group */
-  listener?: SqlAvailabilityGroupStaticIPListenerProperties;
+  listener?: SqlAvailabilityGroupStaticIPListenerProperties | undefined;
 }
 /** The endpoint connection authentication type(s). */
 export type AvailabilityGroupConfigureEndpointAuthenticationMode =
@@ -160,77 +160,77 @@ export type AvailabilityGroupConfigureSeedingMode = "AUTOMATIC" | "MANUAL";
 /** The specifications of the availability group replica configuration */
 export interface AvailabilityGroupConfigure {
   /** Name of the mirroring endpoint URL */
-  endpointName?: string;
+  endpointName?: string | undefined;
   /** Mirroring endpoint URL of availability group replica */
-  endpointUrl?: string;
+  endpointUrl?: string | undefined;
   /** The endpoint connection authentication type(s). */
-  endpointAuthenticationMode?: AvailabilityGroupConfigureEndpointAuthenticationMode;
+  endpointAuthenticationMode?: AvailabilityGroupConfigureEndpointAuthenticationMode | undefined;
   /** Name of certificate to use for authentication. Required if any CERTIFICATE authentication modes are specified. */
-  certificateName?: string;
+  certificateName?: string | undefined;
   /** The login which will connect to the mirroring endpoint. */
-  endpointConnectLogin?: string;
+  endpointConnectLogin?: string | undefined;
   /** Property that determines whether a given availability replica can run in synchronous-commit mode */
-  availabilityMode?: AvailabilityGroupConfigureAvailabilityMode;
+  availabilityMode?: AvailabilityGroupConfigureAvailabilityMode | undefined;
   /** The Availability Synchronization mode of the availability group replica. */
-  availabilityModeDescription?: string;
+  availabilityModeDescription?: string | undefined;
   /** Property to set the failover mode of the availability group replica */
-  failoverMode?: AvailabilityGroupConfigureFailoverMode;
+  failoverMode?: AvailabilityGroupConfigureFailoverMode | undefined;
   /** The failover mode of the availability group replica. */
-  failoverModeDescription?: string;
+  failoverModeDescription?: string | undefined;
   /** The time-out period of availability group session replica, in seconds. */
-  sessionTimeout?: number;
+  sessionTimeout?: number | undefined;
   /** Whether the primary replica should allow all connections or only READ_WRITE connections (disallowing ReadOnly connections) */
-  primaryAllowConnections?: AvailabilityGroupConfigurePrimaryAllowConnections;
+  primaryAllowConnections?: AvailabilityGroupConfigurePrimaryAllowConnections | undefined;
   /** Whether the availability allows all connections or only read-write connections. */
-  primaryRoleAllowConnectionsDescription?: string;
+  primaryRoleAllowConnectionsDescription?: string | undefined;
   /** Whether the secondary replica should allow all connections, no connections, or only ReadOnly connections. */
-  secondaryAllowConnections?: AvailabilityGroupConfigureSecondaryAllowConnections;
+  secondaryAllowConnections?: AvailabilityGroupConfigureSecondaryAllowConnections | undefined;
   /** Whether an availability replica that is performing the secondary role (that is, a secondary replica) can accept connections from clients. */
-  secondaryRoleAllowConnectionsDescription?: string;
+  secondaryRoleAllowConnectionsDescription?: string | undefined;
   /** Date that the replica was created. */
-  replicaCreateDate?: string;
+  replicaCreateDate?: string | undefined;
   /** Date that the replica was modified. */
-  replicaModifyDate?: string;
+  replicaModifyDate?: string | undefined;
   /** Represents the user-specified priority for performing backups on this replica relative to the other replicas in the same availability group. */
-  backupPriority?: number;
+  backupPriority?: number | undefined;
   /** Connectivity endpoint (URL) of the read only availability replica. */
-  readOnlyRoutingUrl?: string;
+  readOnlyRoutingUrl?: string | undefined;
   /** Connectivity endpoint (URL) of the read write availability replica. */
-  readWriteRoutingUrl?: string;
+  readWriteRoutingUrl?: string | undefined;
   /** Specifies how the secondary replica will be initially seeded. AUTOMATIC enables direct seeding. This method will seed the secondary replica over the network. This method does not require you to backup and restore a copy of the primary database on the replica. MANUAL specifies manual seeding (default). This method requires you to create a backup of the database on the primary replica and manually restore that backup on the secondary replica. */
-  seedingMode?: AvailabilityGroupConfigureSeedingMode;
+  seedingMode?: AvailabilityGroupConfigureSeedingMode | undefined;
   /** Describes seeding mode. */
-  seedingModeDescription?: string;
+  seedingModeDescription?: string | undefined;
 }
 /** The specifications of the availability group state */
 export interface AvailabilityGroupState {
   /** Current Always On availability groups role of the availability group replica. */
-  availabilityGroupReplicaRole?: string;
+  availabilityGroupReplicaRole?: string | undefined;
   /** Current operational state of the availability group replica */
-  operationalStateDescription?: string;
+  operationalStateDescription?: string | undefined;
   /** Recovery health of the availability group replica. */
-  recoveryHealthDescription?: string;
+  recoveryHealthDescription?: string | undefined;
   /** Reflects a rollup of the database synchronization state (synchronization_state) of all joined availability databases (also known as replicas) and the availability mode of the replica (synchronous-commit or asynchronous-commit mode). The rollup will reflect the least healthy accumulated state the databases on the replica. */
-  synchronizationHealthDescription?: string;
+  synchronizationHealthDescription?: string | undefined;
   /** Whether a secondary replica is currently connected to the primary replica. */
-  connectedStateDescription?: string;
+  connectedStateDescription?: string | undefined;
   /** Text description of the last connection error of the availability group replica. */
-  lastConnectErrorDescription?: string;
+  lastConnectErrorDescription?: string | undefined;
   /** Date and time timestamp indicating when the last connect error occurred. */
-  lastConnectErrorTimestamp?: string;
+  lastConnectErrorTimestamp?: string | undefined;
 }
 /** The properties of Arc Sql availability group replica resource */
 export interface SqlAvailabilityGroupReplicaResourceProperties {
   /** ID GUID of the availability group. */
-  replicaId?: string;
+  replicaId?: string | undefined;
   /** The replica name. */
-  replicaName?: string;
+  replicaName?: string | undefined;
   /** Resource id of this replica. This is required for a distributed availability group, in which case it describes the location of the availability group that hosts one replica in the DAG. In a non-distributed availability group this field is optional but can be used to store the Azure resource id for AG. */
-  replicaResourceId?: string;
+  replicaResourceId?: string | undefined;
   /** null */
-  configure?: AvailabilityGroupConfigure;
+  configure?: AvailabilityGroupConfigure | undefined;
   /** null */
-  state?: AvailabilityGroupState;
+  state?: AvailabilityGroupState | undefined;
 }
 /** Array of Availability Group Replicas. */
 export type SqlServerAvailabilityGroupResourcePropertiesReplicasValueList =
@@ -238,32 +238,32 @@ export type SqlServerAvailabilityGroupResourcePropertiesReplicasValueList =
 /** A list of Availability Group Replicas. */
 export interface SqlServerAvailabilityGroupResourcePropertiesReplicas {
   /** Array of Availability Group Replicas. */
-  value?: SqlServerAvailabilityGroupResourcePropertiesReplicasValueList;
+  value?: SqlServerAvailabilityGroupResourcePropertiesReplicasValueList | undefined;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** The properties of Arc Sql availability group database replica resource */
 export interface SqlAvailabilityGroupDatabaseReplicaResourceProperties {
   /** the database name. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** the database replica name. */
-  replicaName?: string;
+  replicaName?: string | undefined;
   /** Whether the availability database is local. */
-  isLocal?: boolean;
+  isLocal?: boolean | undefined;
   /** Returns 1 if the replica is primary, or 0 if it is a secondary replica. */
-  isPrimaryReplica?: boolean;
+  isPrimaryReplica?: boolean | undefined;
   /** Description of the data-movement state. */
-  synchronizationStateDescription?: string;
+  synchronizationStateDescription?: string | undefined;
   /** Whether this replica is transaction committer. */
-  isCommitParticipant?: boolean;
+  isCommitParticipant?: boolean | undefined;
   /** Description of the health of database. */
-  synchronizationHealthDescription?: string;
+  synchronizationHealthDescription?: string | undefined;
   /** Description of the database state of the availability replica. */
-  databaseStateDescription?: string;
+  databaseStateDescription?: string | undefined;
   /** Whether this data movement is suspended. */
-  isSuspended?: boolean;
+  isSuspended?: boolean | undefined;
   /** Description of the database suspended state reason. */
-  suspendReasonDescription?: string;
+  suspendReasonDescription?: string | undefined;
 }
 /** Array of Availability Group Database Replicas. */
 export type SqlServerAvailabilityGroupResourcePropertiesDatabasesValueList =
@@ -271,42 +271,42 @@ export type SqlServerAvailabilityGroupResourcePropertiesDatabasesValueList =
 /** A list of Availability Group Database Replicas. */
 export interface SqlServerAvailabilityGroupResourcePropertiesDatabases {
   /** Array of Availability Group Database Replicas. */
-  value?: SqlServerAvailabilityGroupResourcePropertiesDatabasesValueList;
+  value?: SqlServerAvailabilityGroupResourcePropertiesDatabasesValueList | undefined;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** The properties of Arc Sql Server availability group resource */
 export interface SqlServerAvailabilityGroupResourceProperties {
   /** ID GUID of the availability group. */
-  availabilityGroupId?: string;
+  availabilityGroupId?: string | undefined;
   /** the SQL server name. */
-  serverName?: string;
+  serverName?: string | undefined;
   /** the SQL Server Instance name. */
-  instanceName?: string;
+  instanceName?: string | undefined;
   /** The unique ID of the hybrid machine that this resource belongs to. */
-  vmId?: string;
+  vmId?: string | undefined;
   /** Timestamp for when the data was collected from the client machine. */
-  collectionTimestamp?: string;
+  collectionTimestamp?: string | undefined;
   /** Availability Group Info */
-  info?: AvailabilityGroupInfo;
+  info?: AvailabilityGroupInfo | undefined;
   /** A list of Availability Group Replicas. */
-  replicas?: SqlServerAvailabilityGroupResourcePropertiesReplicas;
+  replicas?: SqlServerAvailabilityGroupResourcePropertiesReplicas | undefined;
   /** A list of Availability Group Database Replicas. */
-  databases?: SqlServerAvailabilityGroupResourcePropertiesDatabases;
+  databases?: SqlServerAvailabilityGroupResourcePropertiesDatabases | undefined;
   /** The provisioning state of the Arc-enabled SQL Server availability group resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 export interface AddSqlServerAvailabilityGroupDatabasesResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: AddSqlServerAvailabilityGroupDatabasesResponseTagsMap;
+  tags?: AddSqlServerAvailabilityGroupDatabasesResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -315,9 +315,9 @@ export interface AddSqlServerAvailabilityGroupDatabasesResponse {
 /** Username and password for basic login authentication. */
 export interface ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation {
   /** Login username. */
-  username?: string;
+  username?: string | undefined;
   /** Login password. */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
 }
 /** The service account provisioning mode for this Active Directory connector. */
 export type ActiveDirectoryConnectorDomainDetailsServiceAccountProvisioning =
@@ -333,37 +333,38 @@ export type ActiveDirectorySecondaryDomainControllers = Array<ActiveDirectoryDom
 /** Details about the Active Directory domain controllers associated with this AD connector instance */
 export interface ActiveDirectoryDomainControllers {
   /** Information about the Primary Domain Controller (PDC) in the AD domain. */
-  primaryDomainController?: ActiveDirectoryDomainController;
+  primaryDomainController?: ActiveDirectoryDomainController | undefined;
   /** null */
-  secondaryDomainControllers?: ActiveDirectorySecondaryDomainControllers;
+  secondaryDomainControllers?: ActiveDirectorySecondaryDomainControllers | undefined;
 }
 /** Active Directory domain details */
 export interface ActiveDirectoryConnectorDomainDetails {
   /** Name (uppercase) of the Active Directory domain that this AD connector will be associated with. */
   realm: string;
   /** NETBIOS name of the Active Directory domain. */
-  netbiosDomainName?: string;
+  netbiosDomainName?: string | undefined;
   /** The service account provisioning mode for this Active Directory connector. */
   serviceAccountProvisioning?:
     | ActiveDirectoryConnectorDomainDetailsServiceAccountProvisioning
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** The distinguished name of the Active Directory Organizational Unit. */
-  ouDistinguishedName?: string;
+  ouDistinguishedName?: string | undefined;
   /** null */
-  domainControllers?: ActiveDirectoryDomainControllers;
+  domainControllers?: ActiveDirectoryDomainControllers | undefined;
 }
 /** List of Active Directory DNS server IP addresses. */
 export type ActiveDirectoryConnectorDNSDetailsNameserverIPAddressesList = Array<string>;
 /** DNS server details */
 export interface ActiveDirectoryConnectorDNSDetails {
   /** DNS domain name for which DNS lookups should be forwarded to the Active Directory DNS servers. */
-  domainName?: string;
+  domainName?: string | undefined;
   /** List of Active Directory DNS server IP addresses. */
   nameserverIPAddresses: ActiveDirectoryConnectorDNSDetailsNameserverIPAddressesList;
   /** Replica count for DNS proxy service. Default value is 1. */
-  replicas?: number;
+  replicas?: number | undefined;
   /** Flag indicating whether to prefer Kubernetes DNS server response over AD DNS server response for IP address lookups. */
-  preferK8sDnsForPtrLookups?: boolean;
+  preferK8sDnsForPtrLookups?: boolean | undefined;
 }
 /** The specifications of the AD Kubernetes resource. */
 export interface ActiveDirectoryConnectorSpec {
@@ -375,21 +376,23 @@ export interface ActiveDirectoryConnectorSpec {
 /** The status of the Kubernetes custom resource. */
 export interface ActiveDirectoryConnectorStatus {
   /** The time that the custom resource was last updated. */
-  lastUpdateTime?: string;
+  lastUpdateTime?: string | undefined;
   /** The version of the replicaSet associated with the AD connector custom resource. */
-  observedGeneration?: number;
+  observedGeneration?: number | undefined;
   /** The state of the AD connector custom resource. */
-  state?: string;
+  state?: string | undefined;
   [key: string]: unknown;
 }
 /** The properties of an Active Directory connector resource */
 export interface ActiveDirectoryConnectorPropertiesInput {
   /** Username and password for basic login authentication. */
-  domainServiceAccountLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  domainServiceAccountLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** null */
   spec: ActiveDirectoryConnectorSpec;
   /** null */
-  status?: ActiveDirectoryConnectorStatus;
+  status?: ActiveDirectoryConnectorStatus | undefined;
 }
 export interface CreateActiveDirectoryConnectorRequest {
   /** The ID of the Azure subscription */
@@ -409,23 +412,25 @@ export type ActiveDirectoryConnectorPropertiesDomainServiceAccountLoginInformati
 /** The properties of an Active Directory connector resource */
 export interface ActiveDirectoryConnectorProperties {
   /** Username and password for basic login authentication. */
-  domainServiceAccountLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  domainServiceAccountLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** The provisioning state of the Active Directory connector resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** null */
   spec: ActiveDirectoryConnectorSpec;
   /** null */
-  status?: ActiveDirectoryConnectorStatus;
+  status?: ActiveDirectoryConnectorStatus | undefined;
 }
 export interface CreateActiveDirectoryConnectorResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** null */
   properties: ActiveDirectoryConnectorProperties;
 }
@@ -440,17 +445,17 @@ export type FailoverGroupSpecRole =
 /** The specifications of the failover group resource. */
 export interface FailoverGroupSpec {
   /** The shared name of the failover group for this SQL managed instance. Both SQL managed instance and its partner have to use the same shared name. */
-  sharedName?: string;
+  sharedName?: string | undefined;
   /** The name of the SQL managed instance with this failover group role. */
-  sourceMI?: string;
+  sourceMI?: string | undefined;
   /** The name of the partner SQL managed instance. */
-  partnerMI?: string;
+  partnerMI?: string | undefined;
   /** The mirroring endpoint URL of the partner SQL managed instance. */
-  partnerMirroringURL?: string;
+  partnerMirroringURL?: string | undefined;
   /** The mirroring endpoint public certificate for the partner SQL managed instance. Only PEM format is supported. */
-  partnerMirroringCert?: string;
+  partnerMirroringCert?: string | undefined;
   /** The partner sync mode of the SQL managed instance. */
-  partnerSyncMode?: FailoverGroupSpecPartnerSyncMode | (string & {});
+  partnerSyncMode?: FailoverGroupSpecPartnerSyncMode | (string & {}) | undefined;
   /** The role of the SQL managed instance in this failover group. */
   role: FailoverGroupSpecRole | (string & {});
   [key: string]: unknown;
@@ -462,7 +467,7 @@ export interface FailoverGroupPropertiesInput {
   /** The specifications of the failover group resource. */
   spec: FailoverGroupSpec;
   /** The status of the failover group custom resource. */
-  status?: unknown;
+  status?: unknown | undefined;
   [key: string]: unknown;
 }
 export interface CreateFailoverGroupRequest {
@@ -486,24 +491,24 @@ export type FailoverGroupPropertiesProvisioningState =
 /** The properties of a failover group resource. */
 export interface FailoverGroupProperties {
   /** The provisioning state of the failover group resource. */
-  provisioningState?: FailoverGroupPropertiesProvisioningState;
+  provisioningState?: FailoverGroupPropertiesProvisioningState | undefined;
   /** The resource ID of the partner SQL managed instance. */
   partnerManagedInstanceId: string;
   /** The specifications of the failover group resource. */
   spec: FailoverGroupSpec;
   /** The status of the failover group custom resource. */
-  status?: unknown;
+  status?: unknown | undefined;
   [key: string]: unknown;
 }
 export interface CreateFailoverGroupResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** null */
   properties: FailoverGroupProperties;
 }
@@ -514,9 +519,9 @@ export type ExtendedLocationType = "CustomLocation";
 /** The complex type of the extended location. */
 export interface CreatePostgresInstanceRequestExtendedLocation {
   /** The name of the extended location. */
-  name?: string;
+  name?: string | undefined;
   /** The type of the extended location. */
-  type?: ExtendedLocationType | (string & {});
+  type?: ExtendedLocationType | (string & {}) | undefined;
 }
 /** Username and password for basic login authentication. */
 export type PostgresInstancePropertiesInputBasicLoginInformation =
@@ -524,15 +529,17 @@ export type PostgresInstancePropertiesInputBasicLoginInformation =
 /** Postgres Instance properties. */
 export interface PostgresInstancePropertiesInput {
   /** The data controller id */
-  dataControllerId?: string;
+  dataControllerId?: string | undefined;
   /** The instance admin */
-  admin?: string;
+  admin?: string | undefined;
   /** Username and password for basic login authentication. */
-  basicLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  basicLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** The raw kubernetes information */
-  k8sRaw?: unknown;
+  k8sRaw?: unknown | undefined;
   /** Last uploaded date from Kubernetes cluster. Defaults to current date time */
-  lastUploadedDate?: string;
+  lastUploadedDate?: string | undefined;
 }
 /** This field is required to be implemented by the Resource Provider if the service has more than one tier. */
 export type PostgresInstanceSkuTier = "Hyperscale";
@@ -541,15 +548,15 @@ export interface PostgresInstanceSku {
   /** The name of the SKU. It is typically a letter+number code */
   name: string;
   /** Whether dev/test is enabled. When the dev field is set to true, the resource is used for dev/test purpose. */
-  dev?: boolean;
+  dev?: boolean | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
   /** This field is required to be implemented by the Resource Provider if the service has more than one tier. */
-  tier?: PostgresInstanceSkuTier | (string & {});
+  tier?: PostgresInstanceSkuTier | (string & {}) | undefined;
 }
 export interface CreatePostgresInstanceRequest {
   /** The ID of the Azure subscription */
@@ -559,24 +566,24 @@ export interface CreatePostgresInstanceRequest {
   /** Name of Postgres Instance */
   postgresInstanceName: string;
   /** Resource tags. */
-  tags?: CreatePostgresInstanceRequestTagsMap;
+  tags?: CreatePostgresInstanceRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceRequestExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceRequestExtendedLocation | undefined;
   /** null */
   properties: PostgresInstancePropertiesInput;
   /** Resource sku. */
-  sku?: PostgresInstanceSku;
+  sku?: PostgresInstanceSku | undefined;
 }
 /** Resource tags. */
 export type CreatePostgresInstanceResponseTagsMap = { [key: string]: string | undefined };
 /** The complex type of the extended location. */
 export interface CreatePostgresInstanceResponseExtendedLocation {
   /** The name of the extended location. */
-  name?: string;
+  name?: string | undefined;
   /** The type of the extended location. */
-  type?: ExtendedLocationType;
+  type?: ExtendedLocationType | undefined;
 }
 /** Username and password for basic login authentication. */
 export type PostgresInstancePropertiesBasicLoginInformation =
@@ -584,37 +591,39 @@ export type PostgresInstancePropertiesBasicLoginInformation =
 /** Postgres Instance properties. */
 export interface PostgresInstanceProperties {
   /** The data controller id */
-  dataControllerId?: string;
+  dataControllerId?: string | undefined;
   /** The instance admin */
-  admin?: string;
+  admin?: string | undefined;
   /** Username and password for basic login authentication. */
-  basicLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  basicLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** The raw kubernetes information */
-  k8sRaw?: unknown;
+  k8sRaw?: unknown | undefined;
   /** Last uploaded date from Kubernetes cluster. Defaults to current date time */
-  lastUploadedDate?: string;
+  lastUploadedDate?: string | undefined;
   /** The provisioning state of the Azure Arc-enabled PostgreSQL instance. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 export interface CreatePostgresInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreatePostgresInstanceResponseTagsMap;
+  tags?: CreatePostgresInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** null */
   properties: PostgresInstanceProperties;
   /** Resource sku. */
-  sku?: PostgresInstanceSku;
+  sku?: PostgresInstanceSku | undefined;
 }
 /** Resource tags. */
 export type CreateSqlManagedInstanceRequestTagsMap = { [key: string]: string | undefined };
@@ -625,82 +634,82 @@ export type K8sResourceRequirementsLimitsMap = { [key: string]: string | undefin
 /** The kubernetes resource limits and requests used to restrict or reserve resource usage. */
 export interface K8sResourceRequirements {
   /** Requests for a kubernetes resource type (e.g 'cpu', 'memory'). The 'cpu' request must be less than or equal to 'cpu' limit. Default 'cpu' is 2, minimum is 1. Default 'memory' is '4Gi', minimum is '2Gi. If sku.tier is GeneralPurpose, maximum 'cpu' is 24 and maximum 'memory' is '128Gi'. */
-  requests?: K8sResourceRequirementsRequestsMap;
+  requests?: K8sResourceRequirementsRequestsMap | undefined;
   /** Limits for a kubernetes resource type (e.g 'cpu', 'memory'). The 'cpu' request must be less than or equal to 'cpu' limit. Default 'cpu' is 2, minimum is 1. Default 'memory' is '4Gi', minimum is '2Gi. If sku.tier is GeneralPurpose, maximum 'cpu' is 24 and maximum 'memory' is '128Gi'. */
-  limits?: K8sResourceRequirementsLimitsMap;
+  limits?: K8sResourceRequirementsLimitsMap | undefined;
   [key: string]: unknown;
 }
 /** The kubernetes scheduling options. It describes restrictions used to help Kubernetes select appropriate nodes to host the database service */
 export interface K8sSchedulingOptions {
-  resources?: K8sResourceRequirements;
+  resources?: K8sResourceRequirements | undefined;
   [key: string]: unknown;
 }
 /** The kubernetes scheduling information. */
 export interface K8sScheduling {
-  default?: K8sSchedulingOptions;
+  default?: K8sSchedulingOptions | undefined;
   [key: string]: unknown;
 }
 export interface K8sActiveDirectoryConnector {
   /** Name of the connector */
-  name?: string;
+  name?: string | undefined;
   /** Name space of the connector */
-  namespace?: string;
+  namespace?: string | undefined;
 }
 /** An array of encryption types */
 export type K8sActiveDirectoryEncryptionTypesList = Array<string>;
 /** The kubernetes active directory information. */
 export interface K8sActiveDirectory {
-  connector?: K8sActiveDirectoryConnector;
+  connector?: K8sActiveDirectoryConnector | undefined;
   /** Account name for AAD */
-  accountName?: string;
+  accountName?: string | undefined;
   /** Keytab secret used to authenticate with Active Directory. */
-  keytabSecret?: string;
+  keytabSecret?: string | Redacted.Redacted<string> | undefined;
   /** An array of encryption types */
-  encryptionTypes?: K8sActiveDirectoryEncryptionTypesList;
+  encryptionTypes?: K8sActiveDirectoryEncryptionTypesList | undefined;
 }
 /** Transparent data encryption information. */
 export interface K8stransparentDataEncryption {
   /** Transparent data encryption mode. Can be Service Managed, Customer managed or disabled */
-  mode?: string;
+  mode?: string | undefined;
   /** Protector secret for customer managed Transparent data encryption mode */
-  protectorSecret?: string;
+  protectorSecret?: string | Redacted.Redacted<string> | undefined;
 }
 /** The kubernetes security information. */
 export interface K8sSecurity {
   /** Admin login secret key */
-  adminLoginSecret?: string;
+  adminLoginSecret?: string | Redacted.Redacted<string> | undefined;
   /** Service certificate secret used */
-  serviceCertificateSecret?: string;
-  activeDirectory?: K8sActiveDirectory;
-  transparentDataEncryption?: K8stransparentDataEncryption;
+  serviceCertificateSecret?: string | Redacted.Redacted<string> | undefined;
+  activeDirectory?: K8sActiveDirectory | undefined;
+  transparentDataEncryption?: K8stransparentDataEncryption | undefined;
   [key: string]: unknown;
 }
 /** The kubernetes network settings information. */
 export interface K8sNetworkSettings {
   /** If 1, then SQL Server forces all connections to be encrypted. By default, this option is 0 */
-  forceencryption?: number;
+  forceencryption?: number | undefined;
   /** Specifies which ciphers are allowed by SQL Server for TLS */
-  tlsciphers?: string;
+  tlsciphers?: string | undefined;
   /** A comma-separated list of which TLS protocols are allowed by SQL Server */
-  tlsprotocols?: string;
+  tlsprotocols?: string | undefined;
 }
 /** The kubernetes settings information. */
 export interface K8sSettings {
-  network?: K8sNetworkSettings;
+  network?: K8sNetworkSettings | undefined;
   [key: string]: unknown;
 }
 /** The kubernetes spec information. */
 export interface SqlManagedInstanceK8sSpec {
-  scheduling?: K8sScheduling;
+  scheduling?: K8sScheduling | undefined;
   /** This option specifies the number of SQL Managed Instance replicas that will be deployed in your Kubernetes cluster for high availability purposes. If sku.tier is BusinessCritical, allowed values are '2' or '3' with default of '3'. If sku.tier is GeneralPurpose, replicas must be '1'. */
-  replicas?: number;
-  security?: K8sSecurity;
-  settings?: K8sSettings;
+  replicas?: number | undefined;
+  security?: K8sSecurity | undefined;
+  settings?: K8sSettings | undefined;
   [key: string]: unknown;
 }
 /** The raw kubernetes information. */
 export interface SqlManagedInstanceK8sRaw {
-  spec?: SqlManagedInstanceK8sSpec;
+  spec?: SqlManagedInstanceK8sSpec | undefined;
   [key: string]: unknown;
 }
 /** Username and password for basic login authentication. */
@@ -709,12 +718,12 @@ export type SqlManagedInstancePropertiesInputBasicLoginInformation =
 /** Keytab used for authenticate with Active Directory. */
 export interface KeytabInformation {
   /** A base64-encoded keytab. */
-  keytab?: string;
+  keytab?: string | Redacted.Redacted<string> | undefined;
 }
 /** Active Directory information that related to the resource. */
 export interface ActiveDirectoryInformation {
   /** Keytab information that is used for the Sql Managed Instance when Active Directory authentication is used. */
-  keytabInformation?: KeytabInformation;
+  keytabInformation?: KeytabInformation | undefined;
 }
 /** The license type to apply for this managed instance. */
 export type SqlManagedInstancePropertiesInputLicenseType =
@@ -724,27 +733,29 @@ export type SqlManagedInstancePropertiesInputLicenseType =
 /** Properties of sqlManagedInstance. */
 export interface SqlManagedInstancePropertiesInput {
   /** null */
-  dataControllerId?: string;
+  dataControllerId?: string | undefined;
   /** The instance admin user */
-  admin?: string;
+  admin?: string | undefined;
   /** The instance start time */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The instance end time */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The raw kubernetes information */
-  k8sRaw?: SqlManagedInstanceK8sRaw;
+  k8sRaw?: SqlManagedInstanceK8sRaw | undefined;
   /** Username and password for basic login authentication. */
-  basicLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  basicLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** Last uploaded date from Kubernetes cluster. Defaults to current date time */
-  lastUploadedDate?: string;
+  lastUploadedDate?: string | undefined;
   /** Active Directory information related to this SQL Managed Instance. */
-  activeDirectoryInformation?: ActiveDirectoryInformation;
+  activeDirectoryInformation?: ActiveDirectoryInformation | undefined;
   /** The license type to apply for this managed instance. */
-  licenseType?: SqlManagedInstancePropertiesInputLicenseType | (string & {});
+  licenseType?: SqlManagedInstancePropertiesInputLicenseType | (string & {}) | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the connected cluster the custom location belongs to. */
-  clusterId?: string;
+  clusterId?: string | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the extension the custom location belongs to. */
-  extensionId?: string;
+  extensionId?: string | undefined;
 }
 /** The complex type of the extended location. */
 export type CreateSqlManagedInstanceRequestExtendedLocation =
@@ -758,15 +769,15 @@ export interface SqlManagedInstanceSku {
   /** The name of the SKU. */
   name: SqlManagedInstanceSkuName | (string & {});
   /** The pricing tier for the instance. */
-  tier?: SqlManagedInstanceSkuTier | (string & {});
+  tier?: SqlManagedInstanceSkuTier | (string & {}) | undefined;
   /** Whether dev/test is enabled. When the dev field is set to true, the resource is used for dev/test purpose. */
-  dev?: boolean;
+  dev?: boolean | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** The SKU family */
-  family?: string;
+  family?: string | undefined;
   /** The SKU capacity */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 export interface CreateSqlManagedInstanceRequest {
   /** The ID of the Azure subscription */
@@ -776,15 +787,15 @@ export interface CreateSqlManagedInstanceRequest {
   /** Name of SQL Managed Instance */
   sqlManagedInstanceName: string;
   /** Resource tags. */
-  tags?: CreateSqlManagedInstanceRequestTagsMap;
+  tags?: CreateSqlManagedInstanceRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
   properties: SqlManagedInstancePropertiesInput;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceRequestExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceRequestExtendedLocation | undefined;
   /** Resource sku. */
-  sku?: SqlManagedInstanceSku;
+  sku?: SqlManagedInstanceSku | undefined;
 }
 /** Resource tags. */
 export type CreateSqlManagedInstanceResponseTagsMap = { [key: string]: string | undefined };
@@ -799,75 +810,77 @@ export type SqlManagedInstancePropertiesLicenseType =
 /** Properties of sqlManagedInstance. */
 export interface SqlManagedInstanceProperties {
   /** null */
-  dataControllerId?: string;
+  dataControllerId?: string | undefined;
   /** The instance admin user */
-  admin?: string;
+  admin?: string | undefined;
   /** The instance start time */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The instance end time */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The raw kubernetes information */
-  k8sRaw?: SqlManagedInstanceK8sRaw;
+  k8sRaw?: SqlManagedInstanceK8sRaw | undefined;
   /** Username and password for basic login authentication. */
-  basicLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  basicLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** Last uploaded date from Kubernetes cluster. Defaults to current date time */
-  lastUploadedDate?: string;
+  lastUploadedDate?: string | undefined;
   /** The provisioning state of the Arc-enabled SQL Managed Instance resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** Active Directory information related to this SQL Managed Instance. */
-  activeDirectoryInformation?: ActiveDirectoryInformation;
+  activeDirectoryInformation?: ActiveDirectoryInformation | undefined;
   /** The license type to apply for this managed instance. */
-  licenseType?: SqlManagedInstancePropertiesLicenseType;
+  licenseType?: SqlManagedInstancePropertiesLicenseType | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the connected cluster the custom location belongs to. */
-  clusterId?: string;
+  clusterId?: string | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the extension the custom location belongs to. */
-  extensionId?: string;
+  extensionId?: string | undefined;
 }
 /** The complex type of the extended location. */
 export type CreateSqlManagedInstanceResponseExtendedLocation =
   CreatePostgresInstanceResponseExtendedLocation;
 export interface CreateSqlManagedInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlManagedInstanceResponseTagsMap;
+  tags?: CreateSqlManagedInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
   properties: SqlManagedInstanceProperties;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** Resource sku. */
-  sku?: SqlManagedInstanceSku;
+  sku?: SqlManagedInstanceSku | undefined;
 }
 /** Resource tags. */
 export type CreateSqlServerAvailabilityGroupRequestTagsMap = { [key: string]: string | undefined };
 /** The specifications of the availability group state */
 export interface AvailabilityGroupInfoInput {
   /** User-defined failure condition level under which an automatic failover must be triggered. */
-  failureConditionLevel?: number;
+  failureConditionLevel?: number | undefined;
   /** Wait time (in milliseconds) for the sp_server_diagnostics system stored procedure to return server-health information, before the server instance is assumed to be slow or not responding. */
-  healthCheckTimeout?: number;
+  healthCheckTimeout?: number | undefined;
   /** Specifies whether this is a basic availability group. */
-  basicFeatures?: boolean;
+  basicFeatures?: boolean | undefined;
   /** Specifies whether DTC support has been enabled for this availability group. */
-  dtcSupport?: boolean;
+  dtcSupport?: boolean | undefined;
   /** Specifies whether the availability group supports failover for database health conditions. */
-  dbFailover?: boolean;
+  dbFailover?: boolean | undefined;
   /** Specifies whether this is a distributed availability group. */
-  isDistributed?: boolean;
+  isDistributed?: boolean | undefined;
   /** The number of secondary replicas that must be in a synchronized state for a commit to complete. */
-  requiredSynchronizedSecondariesToCommit?: number;
+  requiredSynchronizedSecondariesToCommit?: number | undefined;
   /** SQL Server availability group contained system databases. */
-  isContained?: boolean;
+  isContained?: boolean | undefined;
   /** The listener for the sql server availability group */
-  listener?: SqlAvailabilityGroupStaticIPListenerProperties;
+  listener?: SqlAvailabilityGroupStaticIPListenerProperties | undefined;
 }
 /** The endpoint connection authentication type(s). */
 export type AvailabilityGroupConfigureInputEndpointAuthenticationMode =
@@ -900,50 +913,55 @@ export type AvailabilityGroupConfigureInputSeedingMode = "AUTOMATIC" | "MANUAL";
 /** The specifications of the availability group replica configuration */
 export interface AvailabilityGroupConfigureInput {
   /** Name of the mirroring endpoint URL */
-  endpointName?: string;
+  endpointName?: string | undefined;
   /** Mirroring endpoint URL of availability group replica */
-  endpointUrl?: string;
+  endpointUrl?: string | undefined;
   /** The endpoint connection authentication type(s). */
   endpointAuthenticationMode?:
     | AvailabilityGroupConfigureInputEndpointAuthenticationMode
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Name of certificate to use for authentication. Required if any CERTIFICATE authentication modes are specified. */
-  certificateName?: string;
+  certificateName?: string | undefined;
   /** The login which will connect to the mirroring endpoint. */
-  endpointConnectLogin?: string;
+  endpointConnectLogin?: string | undefined;
   /** Property that determines whether a given availability replica can run in synchronous-commit mode */
-  availabilityMode?: AvailabilityGroupConfigureInputAvailabilityMode | (string & {});
+  availabilityMode?: AvailabilityGroupConfigureInputAvailabilityMode | (string & {}) | undefined;
   /** Property to set the failover mode of the availability group replica */
-  failoverMode?: AvailabilityGroupConfigureInputFailoverMode | (string & {});
+  failoverMode?: AvailabilityGroupConfigureInputFailoverMode | (string & {}) | undefined;
   /** The time-out period of availability group session replica, in seconds. */
-  sessionTimeout?: number;
+  sessionTimeout?: number | undefined;
   /** Whether the primary replica should allow all connections or only READ_WRITE connections (disallowing ReadOnly connections) */
-  primaryAllowConnections?: AvailabilityGroupConfigureInputPrimaryAllowConnections | (string & {});
+  primaryAllowConnections?:
+    | AvailabilityGroupConfigureInputPrimaryAllowConnections
+    | (string & {})
+    | undefined;
   /** Whether the secondary replica should allow all connections, no connections, or only ReadOnly connections. */
   secondaryAllowConnections?:
     | AvailabilityGroupConfigureInputSecondaryAllowConnections
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Represents the user-specified priority for performing backups on this replica relative to the other replicas in the same availability group. */
-  backupPriority?: number;
+  backupPriority?: number | undefined;
   /** Connectivity endpoint (URL) of the read only availability replica. */
-  readOnlyRoutingUrl?: string;
+  readOnlyRoutingUrl?: string | undefined;
   /** Connectivity endpoint (URL) of the read write availability replica. */
-  readWriteRoutingUrl?: string;
+  readWriteRoutingUrl?: string | undefined;
   /** Specifies how the secondary replica will be initially seeded. AUTOMATIC enables direct seeding. This method will seed the secondary replica over the network. This method does not require you to backup and restore a copy of the primary database on the replica. MANUAL specifies manual seeding (default). This method requires you to create a backup of the database on the primary replica and manually restore that backup on the secondary replica. */
-  seedingMode?: AvailabilityGroupConfigureInputSeedingMode | (string & {});
+  seedingMode?: AvailabilityGroupConfigureInputSeedingMode | (string & {}) | undefined;
 }
 /** The specifications of the availability group state */
 export interface AvailabilityGroupStateInput {}
 /** The properties of Arc Sql availability group replica resource */
 export interface SqlAvailabilityGroupReplicaResourcePropertiesInput {
   /** The replica name. */
-  replicaName?: string;
+  replicaName?: string | undefined;
   /** Resource id of this replica. This is required for a distributed availability group, in which case it describes the location of the availability group that hosts one replica in the DAG. In a non-distributed availability group this field is optional but can be used to store the Azure resource id for AG. */
-  replicaResourceId?: string;
+  replicaResourceId?: string | undefined;
   /** null */
-  configure?: AvailabilityGroupConfigureInput;
+  configure?: AvailabilityGroupConfigureInput | undefined;
   /** null */
-  state?: AvailabilityGroupStateInput;
+  state?: AvailabilityGroupStateInput | undefined;
 }
 /** Array of Availability Group Replicas. */
 export type SqlServerAvailabilityGroupResourcePropertiesInputReplicasValueList =
@@ -951,12 +969,12 @@ export type SqlServerAvailabilityGroupResourcePropertiesInputReplicasValueList =
 /** A list of Availability Group Replicas. */
 export interface SqlServerAvailabilityGroupResourcePropertiesInputReplicas {
   /** Array of Availability Group Replicas. */
-  value?: SqlServerAvailabilityGroupResourcePropertiesInputReplicasValueList;
+  value?: SqlServerAvailabilityGroupResourcePropertiesInputReplicasValueList | undefined;
 }
 /** The properties of Arc Sql availability group database replica resource */
 export interface SqlAvailabilityGroupDatabaseReplicaResourcePropertiesInput {
   /** the database name. */
-  databaseName?: string;
+  databaseName?: string | undefined;
 }
 /** Array of Availability Group Database Replicas. */
 export type SqlServerAvailabilityGroupResourcePropertiesInputDatabasesValueList =
@@ -964,16 +982,16 @@ export type SqlServerAvailabilityGroupResourcePropertiesInputDatabasesValueList 
 /** A list of Availability Group Database Replicas. */
 export interface SqlServerAvailabilityGroupResourcePropertiesInputDatabases {
   /** Array of Availability Group Database Replicas. */
-  value?: SqlServerAvailabilityGroupResourcePropertiesInputDatabasesValueList;
+  value?: SqlServerAvailabilityGroupResourcePropertiesInputDatabasesValueList | undefined;
 }
 /** The properties of Arc Sql Server availability group resource */
 export interface SqlServerAvailabilityGroupResourcePropertiesInput {
   /** Availability Group Info */
-  info?: AvailabilityGroupInfoInput;
+  info?: AvailabilityGroupInfoInput | undefined;
   /** A list of Availability Group Replicas. */
-  replicas?: SqlServerAvailabilityGroupResourcePropertiesInputReplicas;
+  replicas?: SqlServerAvailabilityGroupResourcePropertiesInputReplicas | undefined;
   /** A list of Availability Group Database Replicas. */
-  databases?: SqlServerAvailabilityGroupResourcePropertiesInputDatabases;
+  databases?: SqlServerAvailabilityGroupResourcePropertiesInputDatabases | undefined;
 }
 export interface CreateSqlServerAvailabilityGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -985,7 +1003,7 @@ export interface CreateSqlServerAvailabilityGroupRequest {
   /** Name of SQL Availability Group */
   availabilityGroupName: string;
   /** Resource tags. */
-  tags?: CreateSqlServerAvailabilityGroupRequestTagsMap;
+  tags?: CreateSqlServerAvailabilityGroupRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -995,15 +1013,15 @@ export interface CreateSqlServerAvailabilityGroupRequest {
 export type CreateSqlServerAvailabilityGroupResponseTagsMap = { [key: string]: string | undefined };
 export interface CreateSqlServerAvailabilityGroupResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerAvailabilityGroupResponseTagsMap;
+  tags?: CreateSqlServerAvailabilityGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -1048,43 +1066,55 @@ export type AvailabilityGroupCreateUpdateReplicaConfigurationPrimaryRoleReadOnly
 /** The specifications of the availability group replica configuration */
 export interface AvailabilityGroupCreateUpdateReplicaConfiguration {
   /** the server instance hosting the replica. */
-  serverInstance?: string;
+  serverInstance?: string | undefined;
   /** Name of the database mirroring endpoint URL for the availability group replica */
-  endpointName?: string;
+  endpointName?: string | undefined;
   /** Database mirroring endpoint URL of availability group replica */
-  endpointUrl?: string;
+  endpointUrl?: string | undefined;
   /** The endpoint connection authentication type(s). */
   endpointAuthenticationMode?:
     | AvailabilityGroupCreateUpdateReplicaConfigurationEndpointAuthenticationMode
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Name of certificate to use for authentication. Required if any CERTIFICATE authentication modes are specified. */
-  certificateName?: string;
+  certificateName?: string | undefined;
   /** The login which will connect to the mirroring endpoint */
-  endpointConnectLogin?: string;
+  endpointConnectLogin?: string | undefined;
   /** Property that determines whether a given availability replica can run in synchronous-commit mode */
   availabilityMode?:
     | AvailabilityGroupCreateUpdateReplicaConfigurationAvailabilityMode
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Property to set the failover mode of the availability group replica */
-  failoverMode?: AvailabilityGroupCreateUpdateReplicaConfigurationFailoverMode | (string & {});
+  failoverMode?:
+    | AvailabilityGroupCreateUpdateReplicaConfigurationFailoverMode
+    | (string & {})
+    | undefined;
   /** Specifies how the secondary replica will be initially seeded. AUTOMATIC enables direct seeding. This method will seed the secondary replica over the network. This method does not require you to backup and restore a copy of the primary database on the replica. MANUAL specifies manual seeding (default). This method requires you to create a backup of the database on the primary replica and manually restore that backup on the secondary replica. */
-  seedingMode?: AvailabilityGroupCreateUpdateReplicaConfigurationSeedingMode | (string & {});
+  seedingMode?:
+    | AvailabilityGroupCreateUpdateReplicaConfigurationSeedingMode
+    | (string & {})
+    | undefined;
   /** Represents the user-specified priority for performing backups on this replica relative to the other replicas in the same availability group. */
-  backupPriority?: number;
+  backupPriority?: number | undefined;
   /** Whether the secondary replica should allow all connections, no connections, or only ReadOnly connections. */
   secondaryRoleAllowConnections?:
     | AvailabilityGroupCreateUpdateReplicaConfigurationSecondaryRoleAllowConnections
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** Connectivity endpoint (URL) of the read only availability replica. */
-  secondaryRoleReadOnlyRoutingUrl?: string;
+  secondaryRoleReadOnlyRoutingUrl?: string | undefined;
   /** Whether the primary replica should allow all connections or only READ_WRITE connections (disallowing ReadOnly connections) */
   primaryRoleAllowConnections?:
     | AvailabilityGroupCreateUpdateReplicaConfigurationPrimaryRoleAllowConnections
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** List of read only routing URLs. */
-  primaryRoleReadOnlyRoutingList?: AvailabilityGroupCreateUpdateReplicaConfigurationPrimaryRoleReadOnlyRoutingListList;
+  primaryRoleReadOnlyRoutingList?:
+    | AvailabilityGroupCreateUpdateReplicaConfigurationPrimaryRoleReadOnlyRoutingListList
+    | undefined;
   /** The time-out period of availability group session replica, in seconds. */
-  sessionTimeout?: number;
+  sessionTimeout?: number | undefined;
 }
 /** List of availability group replicas. */
 export type CreateSqlServerAvailabilityGroupAvailabilityGroupRequestReplicasList =
@@ -1118,31 +1148,42 @@ export interface CreateSqlServerAvailabilityGroupAvailabilityGroupRequest {
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
   /** Name of the availability group. */
-  availabilityGroupName?: string;
+  availabilityGroupName?: string | undefined;
   /** List of availability group replicas. */
-  replicas?: CreateSqlServerAvailabilityGroupAvailabilityGroupRequestReplicasList;
+  replicas?: CreateSqlServerAvailabilityGroupAvailabilityGroupRequestReplicasList | undefined;
   /** List of databases to include in the availability group. */
-  databases?: CreateSqlServerAvailabilityGroupAvailabilityGroupRequestDatabasesList;
+  databases?: CreateSqlServerAvailabilityGroupAvailabilityGroupRequestDatabasesList | undefined;
   /** Preferred replica for running automated backups. */
   automatedBackupPreference?:
     | CreateSqlServerAvailabilityGroupAvailabilityGroupRequestAutomatedBackupPreference
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** User-defined failure condition level under which an automatic failover must be triggered. */
   failureConditionLevel?:
     | CreateSqlServerAvailabilityGroupAvailabilityGroupRequestFailureConditionLevel
-    | (number & {});
+    | (number & {})
+    | undefined;
   /** Wait time (in milliseconds) for the sp_server_diagnostics system stored procedure to return server-health information, before the server instance is assumed to be slow or not responding. */
-  healthCheckTimeout?: number;
+  healthCheckTimeout?: number | undefined;
   /** Specifies whether the availability group supports failover for database health conditions. */
-  dbFailover?: CreateSqlServerAvailabilityGroupAvailabilityGroupRequestDbFailover | (string & {});
+  dbFailover?:
+    | CreateSqlServerAvailabilityGroupAvailabilityGroupRequestDbFailover
+    | (string & {})
+    | undefined;
   /** Specifies whether DTC support has been enabled for this availability group. */
-  dtcSupport?: CreateSqlServerAvailabilityGroupAvailabilityGroupRequestDtcSupport | (string & {});
+  dtcSupport?:
+    | CreateSqlServerAvailabilityGroupAvailabilityGroupRequestDtcSupport
+    | (string & {})
+    | undefined;
   /** The number of secondary replicas that must be in a synchronized state for a commit to complete. */
-  requiredSynchronizedSecondariesToCommit?: number;
+  requiredSynchronizedSecondariesToCommit?: number | undefined;
   /** Set to WSFC when availability group is on a failover cluster instance on a Windows Server failover cluster. Set to NONE when availability group not using WSFC for cluster coordination. */
-  clusterType?: CreateSqlServerAvailabilityGroupAvailabilityGroupRequestClusterType | (string & {});
+  clusterType?:
+    | CreateSqlServerAvailabilityGroupAvailabilityGroupRequestClusterType
+    | (string & {})
+    | undefined;
   /** The listener for the sql server availability group */
-  listener?: SqlAvailabilityGroupStaticIPListenerProperties;
+  listener?: SqlAvailabilityGroupStaticIPListenerProperties | undefined;
 }
 /** Resource tags. */
 export type CreateSqlServerAvailabilityGroupAvailabilityGroupResponseTagsMap = {
@@ -1150,21 +1191,21 @@ export type CreateSqlServerAvailabilityGroupAvailabilityGroupResponseTagsMap = {
 };
 export interface CreateSqlServerAvailabilityGroupAvailabilityGroupResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerAvailabilityGroupAvailabilityGroupResponseTagsMap;
+  tags?: CreateSqlServerAvailabilityGroupAvailabilityGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
   properties: SqlServerAvailabilityGroupResourceProperties;
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** The availability mode of the availability group. */
 export type DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfigurationAvailabilityMode =
@@ -1183,28 +1224,33 @@ export type DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfigurati
 /** The availability group certificate configuration. */
 export interface DistributedAvailabilityGroupCreateUpdateAvailabilityGroupCertificateConfiguration {
   /** Name of the certificate. */
-  certificateName?: string;
+  certificateName?: string | undefined;
 }
 /** The availability group configuration specification for a distributed availability group. */
 export interface DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration {
   /** The azure resource identifier for the availability group. */
-  availabilityGroup?: string;
+  availabilityGroup?: string | undefined;
   /** The listener URL of the availability group. */
-  listenerUrl?: string;
+  listenerUrl?: string | undefined;
   /** The availability mode of the availability group. */
   availabilityMode?:
     | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfigurationAvailabilityMode
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** The failover mode of the availability group. */
   failoverMode?:
     | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfigurationFailoverMode
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** The seeding mode of the availability group. */
   seedingMode?:
     | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfigurationSeedingMode
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** The certificate configuration for the availability group. */
-  certificateConfiguration?: DistributedAvailabilityGroupCreateUpdateAvailabilityGroupCertificateConfiguration;
+  certificateConfiguration?:
+    | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupCertificateConfiguration
+    | undefined;
 }
 export interface CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1214,11 +1260,15 @@ export interface CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupReq
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
   /** Name of the availability group. */
-  availabilityGroupName?: string;
+  availabilityGroupName?: string | undefined;
   /** The initial primary availability group for the distributed availability group. */
-  primaryAvailabilityGroup?: DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration;
+  primaryAvailabilityGroup?:
+    | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration
+    | undefined;
   /** The initial secondary availability group for the distributed availability group. */
-  secondaryAvailabilityGroup?: DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration;
+  secondaryAvailabilityGroup?:
+    | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration
+    | undefined;
 }
 /** Resource tags. */
 export type CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupResponseTagsMap = {
@@ -1226,21 +1276,21 @@ export type CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupResponse
 };
 export interface CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupResponseTagsMap;
+  tags?: CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
   properties: SqlServerAvailabilityGroupResourceProperties;
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** List of availability group replicas. */
 export type AvailabilityGroupCreateUpdateConfigurationReplicasList =
@@ -1264,45 +1314,51 @@ export type AvailabilityGroupCreateUpdateConfigurationClusterType = "WSFC" | "NO
 /** Options used in creating an availability group */
 export interface AvailabilityGroupCreateUpdateConfiguration {
   /** Name of the availability group. */
-  availabilityGroupName?: string;
+  availabilityGroupName?: string | undefined;
   /** List of availability group replicas. */
-  replicas?: AvailabilityGroupCreateUpdateConfigurationReplicasList;
+  replicas?: AvailabilityGroupCreateUpdateConfigurationReplicasList | undefined;
   /** List of databases to include in the availability group. */
-  databases?: AvailabilityGroupCreateUpdateConfigurationDatabasesList;
+  databases?: AvailabilityGroupCreateUpdateConfigurationDatabasesList | undefined;
   /** Preferred replica for running automated backups. */
   automatedBackupPreference?:
     | AvailabilityGroupCreateUpdateConfigurationAutomatedBackupPreference
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** User-defined failure condition level under which an automatic failover must be triggered. */
   failureConditionLevel?:
     | AvailabilityGroupCreateUpdateConfigurationFailureConditionLevel
-    | (number & {});
+    | (number & {})
+    | undefined;
   /** Wait time (in milliseconds) for the sp_server_diagnostics system stored procedure to return server-health information, before the server instance is assumed to be slow or not responding. */
-  healthCheckTimeout?: number;
+  healthCheckTimeout?: number | undefined;
   /** Specifies whether the availability group supports failover for database health conditions. */
-  dbFailover?: AvailabilityGroupCreateUpdateConfigurationDbFailover | (string & {});
+  dbFailover?: AvailabilityGroupCreateUpdateConfigurationDbFailover | (string & {}) | undefined;
   /** Specifies whether DTC support has been enabled for this availability group. */
-  dtcSupport?: AvailabilityGroupCreateUpdateConfigurationDtcSupport | (string & {});
+  dtcSupport?: AvailabilityGroupCreateUpdateConfigurationDtcSupport | (string & {}) | undefined;
   /** The number of secondary replicas that must be in a synchronized state for a commit to complete. */
-  requiredSynchronizedSecondariesToCommit?: number;
+  requiredSynchronizedSecondariesToCommit?: number | undefined;
   /** Set to WSFC when availability group is on a failover cluster instance on a Windows Server failover cluster. Set to NONE when availability group not using WSFC for cluster coordination. */
-  clusterType?: AvailabilityGroupCreateUpdateConfigurationClusterType | (string & {});
+  clusterType?: AvailabilityGroupCreateUpdateConfigurationClusterType | (string & {}) | undefined;
   /** The listener for the sql server availability group */
-  listener?: SqlAvailabilityGroupStaticIPListenerProperties;
+  listener?: SqlAvailabilityGroupStaticIPListenerProperties | undefined;
 }
 /** Options used in creating a distributed availability group. */
 export interface DistributedAvailabilityGroupCreateUpdateConfiguration {
   /** Name of the availability group. */
-  availabilityGroupName?: string;
+  availabilityGroupName?: string | undefined;
   /** The initial primary availability group for the distributed availability group. */
-  primaryAvailabilityGroup?: DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration;
+  primaryAvailabilityGroup?:
+    | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration
+    | undefined;
   /** The initial secondary availability group for the distributed availability group. */
-  secondaryAvailabilityGroup?: DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration;
+  secondaryAvailabilityGroup?:
+    | DistributedAvailabilityGroupCreateUpdateAvailabilityGroupConfiguration
+    | undefined;
 }
 /** The MI Link specific configuration. */
 export interface MiLinkCreateUpdateConfiguration {
   /** The name of the availability group to be created on the Managed Instance. */
-  instanceAvailabilityGroupName?: string;
+  instanceAvailabilityGroupName?: string | undefined;
 }
 export interface CreateSqlServerAvailabilityGroupManagedInstanceLinkRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1312,11 +1368,11 @@ export interface CreateSqlServerAvailabilityGroupManagedInstanceLinkRequest {
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
   /** The configuration for the SQL Server availability group resource. */
-  availabilityGroup?: AvailabilityGroupCreateUpdateConfiguration;
+  availabilityGroup?: AvailabilityGroupCreateUpdateConfiguration | undefined;
   /** The distributed availability group configuration for the MI link. */
-  distributedAvailabilityGroup?: DistributedAvailabilityGroupCreateUpdateConfiguration;
+  distributedAvailabilityGroup?: DistributedAvailabilityGroupCreateUpdateConfiguration | undefined;
   /** The MI Link specific distributed availability group configuration. */
-  miLinkConfiguration?: MiLinkCreateUpdateConfiguration;
+  miLinkConfiguration?: MiLinkCreateUpdateConfiguration | undefined;
 }
 /** Resource tags. */
 export type CreateSqlServerAvailabilityGroupManagedInstanceLinkResponseTagsMap = {
@@ -1324,25 +1380,25 @@ export type CreateSqlServerAvailabilityGroupManagedInstanceLinkResponseTagsMap =
 };
 export interface CreateSqlServerAvailabilityGroupManagedInstanceLinkResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerAvailabilityGroupManagedInstanceLinkResponseTagsMap;
+  tags?: CreateSqlServerAvailabilityGroupManagedInstanceLinkResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
   properties: SqlServerAvailabilityGroupResourceProperties;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** URL for determining when an operation has completed. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The URL to retrieve the status of the asynchronous operation. */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
 }
 /** Resource tags. */
 export type CreateSqlServerDatabaseRequestTagsMap = { [key: string]: string | undefined };
@@ -1364,37 +1420,37 @@ export type SqlServerDatabaseResourcePropertiesInputRecoveryMode =
   | "Simple";
 /** List of features that are enabled for the database */
 export interface SqlServerDatabaseResourcePropertiesInputDatabaseOptions {
-  isAutoCloseOn?: boolean;
-  isAutoShrinkOn?: boolean;
-  isAutoCreateStatsOn?: boolean;
-  isAutoUpdateStatsOn?: boolean;
-  isRemoteDataArchiveEnabled?: boolean;
-  isMemoryOptimizationEnabled?: boolean;
-  isEncrypted?: boolean;
-  isTrustworthyOn?: boolean;
+  isAutoCloseOn?: boolean | undefined;
+  isAutoShrinkOn?: boolean | undefined;
+  isAutoCreateStatsOn?: boolean | undefined;
+  isAutoUpdateStatsOn?: boolean | undefined;
+  isRemoteDataArchiveEnabled?: boolean | undefined;
+  isMemoryOptimizationEnabled?: boolean | undefined;
+  isEncrypted?: boolean | undefined;
+  isTrustworthyOn?: boolean | undefined;
   /** Whether the database uses the In-Memory OLTP feature for storing in-memory objects. */
-  isHekatonFilesOn?: boolean;
+  isHekatonFilesOn?: boolean | undefined;
   /** How many Hekaton files the DB has on disk, if it uses in-memory OLTP objects. */
-  numberOfHekatonFiles?: number;
+  numberOfHekatonFiles?: number | undefined;
 }
 export interface SqlServerDatabaseResourcePropertiesInputBackupInformation {
   /** Date time of last full backup. */
-  lastFullBackup?: string;
+  lastFullBackup?: string | undefined;
   /** Date time of last log backup. */
-  lastLogBackup?: string;
+  lastLogBackup?: string | undefined;
 }
 /** The differential backup interval in hours. */
 export type BackupPolicyDifferentialBackupHours = 12 | 24;
 /** The backup profile for the SQL server. */
 export interface BackupPolicy {
   /** The retention period for all the databases in this managed instance. */
-  retentionPeriodDays?: number;
+  retentionPeriodDays?: number | undefined;
   /** The value indicating days between full backups. */
-  fullBackupDays?: number;
+  fullBackupDays?: number | undefined;
   /** The differential backup interval in hours. */
-  differentialBackupHours?: BackupPolicyDifferentialBackupHours | (number & {});
+  differentialBackupHours?: BackupPolicyDifferentialBackupHours | (number & {}) | undefined;
   /** The value indicating minutes between transaction log backups. */
-  transactionLogBackupMinutes?: number;
+  transactionLogBackupMinutes?: number | undefined;
 }
 /** Database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. sourceDatabaseId and restorePointInTime must be specified. */
 export type SqlServerDatabaseResourcePropertiesInputCreateMode = "Default" | "PointInTimeRestore";
@@ -1403,42 +1459,42 @@ export type DataBaseMigrationAssessmentInput = AvailabilityGroupStateInput;
 /** Migration related configuration. */
 export interface DataBaseMigrationInput {
   /** Migration assessments related configuration. */
-  assessment?: AvailabilityGroupStateInput;
+  assessment?: AvailabilityGroupStateInput | undefined;
 }
 /** The properties of Arc Sql Server database resource */
 export interface SqlServerDatabaseResourcePropertiesInput {
   /** Collation of the database. */
-  collationName?: string;
+  collationName?: string | undefined;
   /** Creation date of the database. */
-  databaseCreationDate?: string;
+  databaseCreationDate?: string | undefined;
   /** Compatibility level of the database */
-  compatibilityLevel?: number;
+  compatibilityLevel?: number | undefined;
   /** Size of the database. */
-  sizeMB?: number;
+  sizeMB?: number | undefined;
   /** Total size in MB for the log (ldf) files for this database. */
-  logFileSizeMB?: number;
+  logFileSizeMB?: number | undefined;
   /** Total size in MB for the data (mdf and ndf) files for this database. */
-  dataFileSizeMB?: number;
+  dataFileSizeMB?: number | undefined;
   /** Space left of the database. */
-  spaceAvailableMB?: number;
+  spaceAvailableMB?: number | undefined;
   /** State of the database. */
-  state?: SqlServerDatabaseResourcePropertiesInputState | (string & {});
+  state?: SqlServerDatabaseResourcePropertiesInputState | (string & {}) | undefined;
   /** Whether the database is read only or not. */
-  isReadOnly?: boolean;
+  isReadOnly?: boolean | undefined;
   /** Status of the database. */
-  recoveryMode?: SqlServerDatabaseResourcePropertiesInputRecoveryMode | (string & {});
+  recoveryMode?: SqlServerDatabaseResourcePropertiesInputRecoveryMode | (string & {}) | undefined;
   /** List of features that are enabled for the database */
-  databaseOptions?: SqlServerDatabaseResourcePropertiesInputDatabaseOptions;
-  backupInformation?: SqlServerDatabaseResourcePropertiesInputBackupInformation;
+  databaseOptions?: SqlServerDatabaseResourcePropertiesInputDatabaseOptions | undefined;
+  backupInformation?: SqlServerDatabaseResourcePropertiesInputBackupInformation | undefined;
   /** The backup profile for the SQL server. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** Database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. sourceDatabaseId and restorePointInTime must be specified. */
-  createMode?: SqlServerDatabaseResourcePropertiesInputCreateMode | (string & {});
+  createMode?: SqlServerDatabaseResourcePropertiesInputCreateMode | (string & {}) | undefined;
   /** The name of the source database associated with create operation of this database. */
-  sourceDatabaseId?: string;
+  sourceDatabaseId?: string | undefined;
   /** Conditional. If createMode is PointInTimeRestore, this value is required. Specifies the point in time (ISO8601 format) of the source database that will be restored to create the new database. */
-  restorePointInTime?: string;
-  migration?: DataBaseMigrationInput;
+  restorePointInTime?: string | undefined;
+  migration?: DataBaseMigrationInput | undefined;
 }
 export interface CreateSqlServerDatabaseRequest {
   /** The ID of the Azure subscription */
@@ -1450,7 +1506,7 @@ export interface CreateSqlServerDatabaseRequest {
   /** Name of the database */
   databaseName: string;
   /** Resource tags. */
-  tags?: CreateSqlServerDatabaseRequestTagsMap;
+  tags?: CreateSqlServerDatabaseRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server database */
@@ -1479,10 +1535,10 @@ export type SqlServerDatabaseResourcePropertiesBackupInformation =
 /** Database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. sourceDatabaseId and restorePointInTime must be specified. */
 export type SqlServerDatabaseResourcePropertiesCreateMode = "Default" | "PointInTimeRestore";
 export interface DatabaseAssessmentsItem {
-  appliesToMigrationTargetPlatform?: string;
-  featureId?: string;
-  issueCategory?: string;
-  moreInformation?: string;
+  appliesToMigrationTargetPlatform?: string | undefined;
+  featureId?: string | undefined;
+  issueCategory?: string | undefined;
+  moreInformation?: string | undefined;
 }
 /** Issues and warnings impacting the migration of Database to particular Azure Migration Target. */
 export type DatabaseAssessments = Array<DatabaseAssessmentsItem>;
@@ -1495,158 +1551,158 @@ export type SkuRecommendationSummaryRecommendationStatus =
 /** summary information about the incompatible feature id, number of objects impacted and category of issue (warning/error) */
 export interface SkuRecommendationSummaryImpactedObjectsSummaryItem {
   /** Represents the feature id from https://learn.microsoft.com/en-us/data-migration/sql-server/database/assessment-rules?view=azuresql. OR https://learn.microsoft.com/en-us/data-migration/sql-server/managed-instance/assessment-rules?view=azuresql */
-  featureId?: string;
+  featureId?: string | undefined;
   /** Represents the number of issues/warnings. */
-  numberImpacted?: number;
+  numberImpacted?: number | undefined;
   /** Issue or Warning */
-  issueCategory?: string;
+  issueCategory?: string | undefined;
 }
 export type SkuRecommendationSummaryImpactedObjectsSummaryList =
   Array<SkuRecommendationSummaryImpactedObjectsSummaryItem>;
 /** The monthly cost of the particular SKU. */
 export interface SkuRecommendationSummaryMonthlyCost {
   /** Represents the Cost of Compute. */
-  computeCost?: number;
+  computeCost?: number | undefined;
   /** Represents the Cost of Storage. */
-  storageCost?: number;
+  storageCost?: number | undefined;
   /** Represents the Cost of IOPS. */
-  iopsCost?: number;
+  iopsCost?: number | undefined;
   /** Represents the Cost of SQL license. */
-  sqlLicenseCost?: number;
+  sqlLicenseCost?: number | undefined;
   /** Represents the Cost of Windows license. */
-  windowsLicenseCost?: number;
+  windowsLicenseCost?: number | undefined;
   /** Represents the Total Cost. */
-  totalCost?: number;
+  totalCost?: number | undefined;
 }
 /** The Monthly cost of the particular SKU. */
 export interface CostTypeValues {
   /** Represents the Cost of Compute. */
-  computeCost?: number;
+  computeCost?: number | undefined;
   /** Represents the Cost of Storage. */
-  storageCost?: number;
+  storageCost?: number | undefined;
   /** Represents the Cost of IOPS. */
-  iopsCost?: number;
+  iopsCost?: number | undefined;
 }
 /** The monthly cost values for this saving option combination for the particular SKU. */
 export interface SkuRecommendationResultsMonthlyCostOptionItem {
   /** The unique combination of saving options for a price e.g. With1YearASPAndProd. */
-  keyName?: string;
-  keyValue?: CostTypeValues;
+  keyName?: string | undefined;
+  keyValue?: CostTypeValues | undefined;
 }
 /** The monthly cost for all different savings options applicable for the particular SKU. */
 export type SkuRecommendationSummaryMonthlyCostOptionsList =
   Array<SkuRecommendationResultsMonthlyCostOptionItem>;
 export interface SkuRecommendationSummaryTargetSkuCategory {
   /** The compute tier of the target SKU. */
-  computeTier?: string;
+  computeTier?: string | undefined;
   /** The hardware type of the target SKU. */
-  hardwareType?: string;
+  hardwareType?: string | undefined;
   /** The SQL purchasing model of the target SKU. */
-  sqlPurchasingModel?: string;
+  sqlPurchasingModel?: string | undefined;
   /** The SQL service tier of the target SKU. */
-  sqlServiceTier?: string;
+  sqlServiceTier?: string | undefined;
   /** Indicates if zone redundancy is available for the target SKU. */
-  zoneRedundancyAvailable?: boolean;
+  zoneRedundancyAvailable?: boolean | undefined;
 }
 export interface SkuRecommendationSummaryTargetSku {
-  category?: SkuRecommendationSummaryTargetSkuCategory;
+  category?: SkuRecommendationSummaryTargetSkuCategory | undefined;
   /** Compute Size in vCores. */
-  computeSize?: number;
+  computeSize?: number | undefined;
   /** max storage for this particular SKU, in MB. */
-  storageMaxSizeInMb?: number;
+  storageMaxSizeInMb?: number | undefined;
   /** The predicted data size in MB in Azure SQL, will impact the billing cost. */
-  predictedDataSizeInMb?: number;
+  predictedDataSizeInMb?: number | undefined;
   /** The predicted log size in MB in Azure SQL, will impact the billing cost. */
-  predictedLogSizeInMb?: number;
+  predictedLogSizeInMb?: number | undefined;
   /** The max storage IOPS in Azure SQL, will impact the billing cost. */
-  maxStorageIops?: number;
+  maxStorageIops?: number | undefined;
   /** The max throughput in Azure SQL, will impact the billing cost. */
-  maxThroughputMBps?: number;
+  maxThroughputMBps?: number | undefined;
 }
 /** The SKU recommendation summary. */
 export interface SkuRecommendationSummary {
-  numOfBlockerIssues?: number;
+  numOfBlockerIssues?: number | undefined;
   /** The target recommendation Status for this database. */
-  recommendationStatus?: SkuRecommendationSummaryRecommendationStatus;
-  impactedObjectsSummary?: SkuRecommendationSummaryImpactedObjectsSummaryList;
+  recommendationStatus?: SkuRecommendationSummaryRecommendationStatus | undefined;
+  impactedObjectsSummary?: SkuRecommendationSummaryImpactedObjectsSummaryList | undefined;
   /** The monthly cost of the particular SKU. */
-  monthlyCost?: SkuRecommendationSummaryMonthlyCost;
+  monthlyCost?: SkuRecommendationSummaryMonthlyCost | undefined;
   /** The monthly cost for all different savings options applicable for the particular SKU. */
-  monthlyCostOptions?: SkuRecommendationSummaryMonthlyCostOptionsList;
-  targetSku?: SkuRecommendationSummaryTargetSku;
+  monthlyCostOptions?: SkuRecommendationSummaryMonthlyCostOptionsList | undefined;
+  targetSku?: SkuRecommendationSummaryTargetSku | undefined;
 }
 /** The target readiness for migration for this database. */
 export interface TargetReadiness {
-  azureSqlDatabase?: SkuRecommendationSummary;
-  azureSqlManagedInstance?: SkuRecommendationSummary;
-  azureSqlVirtualMachine?: SkuRecommendationSummary;
+  azureSqlDatabase?: SkuRecommendationSummary | undefined;
+  azureSqlManagedInstance?: SkuRecommendationSummary | undefined;
+  azureSqlVirtualMachine?: SkuRecommendationSummary | undefined;
 }
 /** The migration assessment related configuration. */
 export interface DataBaseMigrationAssessment {
   /** The time when Migration Assessment Report upload was last performed. */
-  assessmentUploadTime?: string;
-  databaseAssessments?: DatabaseAssessments;
-  targetReadiness?: TargetReadiness;
+  assessmentUploadTime?: string | undefined;
+  databaseAssessments?: DatabaseAssessments | undefined;
+  targetReadiness?: TargetReadiness | undefined;
 }
 /** Migration related configuration. */
 export interface DataBaseMigration {
   /** Migration assessments related configuration. */
-  assessment?: DataBaseMigrationAssessment;
+  assessment?: DataBaseMigrationAssessment | undefined;
 }
 /** The properties of Arc Sql Server database resource */
 export interface SqlServerDatabaseResourceProperties {
   /** Collation of the database. */
-  collationName?: string;
+  collationName?: string | undefined;
   /** Creation date of the database. */
-  databaseCreationDate?: string;
+  databaseCreationDate?: string | undefined;
   /** Compatibility level of the database */
-  compatibilityLevel?: number;
+  compatibilityLevel?: number | undefined;
   /** Size of the database. */
-  sizeMB?: number;
+  sizeMB?: number | undefined;
   /** Total size in MB for the log (ldf) files for this database. */
-  logFileSizeMB?: number;
+  logFileSizeMB?: number | undefined;
   /** Total size in MB for the data (mdf and ndf) files for this database. */
-  dataFileSizeMB?: number;
+  dataFileSizeMB?: number | undefined;
   /** Space left of the database. */
-  spaceAvailableMB?: number;
+  spaceAvailableMB?: number | undefined;
   /** State of the database. */
-  state?: SqlServerDatabaseResourcePropertiesState;
+  state?: SqlServerDatabaseResourcePropertiesState | undefined;
   /** Whether the database is read only or not. */
-  isReadOnly?: boolean;
+  isReadOnly?: boolean | undefined;
   /** Status of the database. */
-  recoveryMode?: SqlServerDatabaseResourcePropertiesRecoveryMode;
+  recoveryMode?: SqlServerDatabaseResourcePropertiesRecoveryMode | undefined;
   /** List of features that are enabled for the database */
-  databaseOptions?: SqlServerDatabaseResourcePropertiesInputDatabaseOptions;
-  backupInformation?: SqlServerDatabaseResourcePropertiesInputBackupInformation;
+  databaseOptions?: SqlServerDatabaseResourcePropertiesInputDatabaseOptions | undefined;
+  backupInformation?: SqlServerDatabaseResourcePropertiesInputBackupInformation | undefined;
   /** The backup profile for the SQL server. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** This records the earliest start date and time that restore is available for this database (ISO8601 format). */
-  earliestRestoreDate?: string;
+  earliestRestoreDate?: string | undefined;
   /** Database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an existing database. sourceDatabaseId and restorePointInTime must be specified. */
-  createMode?: SqlServerDatabaseResourcePropertiesCreateMode;
+  createMode?: SqlServerDatabaseResourcePropertiesCreateMode | undefined;
   /** The name of the source database associated with create operation of this database. */
-  sourceDatabaseId?: string;
+  sourceDatabaseId?: string | undefined;
   /** The unique ID of the hybrid machine that this resource belongs to. */
-  vmId?: string;
+  vmId?: string | undefined;
   /** Conditional. If createMode is PointInTimeRestore, this value is required. Specifies the point in time (ISO8601 format) of the source database that will be restored to create the new database. */
-  restorePointInTime?: string;
+  restorePointInTime?: string | undefined;
   /** The provisioning state of the Arc-enabled SQL Server database resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** The time when last successful database upload was performed. */
-  lastDatabaseUploadTime?: string;
-  migration?: DataBaseMigration;
+  lastDatabaseUploadTime?: string | undefined;
+  migration?: DataBaseMigration | undefined;
 }
 export interface CreateSqlServerDatabaseResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerDatabaseResponseTagsMap;
+  tags?: CreateSqlServerDatabaseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server database */
@@ -1689,7 +1745,7 @@ export interface CreateSqlServerEsuLicenseRequest {
   /** Name of SQL Server ESU License */
   sqlServerEsuLicenseName: string;
   /** Resource tags. */
-  tags?: CreateSqlServerEsuLicenseRequestTagsMap;
+  tags?: CreateSqlServerEsuLicenseRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server ESU license properties */
@@ -1712,7 +1768,7 @@ export interface SqlServerEsuLicenseProperties {
   /** The SQL Server version the license covers. */
   version: SqlServerEsuLicensePropertiesVersion;
   /** The unique ID of this license. This is a GUID-formatted string (e.g. 00000000-0000-0000-0000-000000000000). */
-  uniqueId?: string;
+  uniqueId?: string | undefined;
   /** The number of total cores of the license covers. */
   physicalCores: number;
   /** The activation state of the license. */
@@ -1720,23 +1776,23 @@ export interface SqlServerEsuLicenseProperties {
   /** The Azure scope to which the license will apply. */
   scopeType: SqlServerEsuLicensePropertiesScopeType;
   /** The timestamp of the activation of the SqlServerEsuLicense in ISO 8601 date-time format. */
-  activatedAt?: string;
+  activatedAt?: string | undefined;
   /** The timestamp of the termination of the SqlServerEsuLicense in ISO 8601 date-time format. */
-  terminatedAt?: string;
+  terminatedAt?: string | undefined;
   /** The tenantId the SQL Server ESU license resource subscription resides in. */
-  tenantId?: string;
+  tenantId?: string | undefined;
 }
 export interface CreateSqlServerEsuLicenseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerEsuLicenseResponseTagsMap;
+  tags?: CreateSqlServerEsuLicenseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server ESU license properties */
@@ -1805,83 +1861,83 @@ export type DBMEndpointInputConnectionAuth =
 /** Database mirroring endpoint related properties. */
 export interface DBMEndpointInput {
   /** The encryption algorithm(s) used by the endpoint. */
-  encryptionAlgorithm?: DBMEndpointInputEncryptionAlgorithm | (string & {});
+  encryptionAlgorithm?: DBMEndpointInputEncryptionAlgorithm | (string & {}) | undefined;
   /** The endpoint connection authentication type(s). */
-  connectionAuth?: DBMEndpointInputConnectionAuth | (string & {});
+  connectionAuth?: DBMEndpointInputConnectionAuth | (string & {}) | undefined;
 }
 /** Failover Cluster Instance properties. */
 export type FailoverClusterInput = AvailabilityGroupStateInput;
 /** The monitoring configuration. */
 export interface Monitoring {
   /** Indicates if monitoring is enabled for this SQL Server instance. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }
 /** Cost option value for the different cost factors selected. */
 export interface CostOptionSelectedValues {
   /** selected cost saving option e.g. With1YearASPAndDevTest. */
-  computeAndStorageCostOption?: string;
+  computeAndStorageCostOption?: string | undefined;
   /** With Azure Hybrid Benefit(AHB) or not for SQL. */
-  sqlLicenseCostOption?: string;
+  sqlLicenseCostOption?: string | undefined;
   /** With Azure Hybrid Benefit(AHB) or not for Windows. */
-  windowsLicenseCostOption?: string;
+  windowsLicenseCostOption?: string | undefined;
 }
 /** Settings impacting the migration assessment computation - configurable with some default values if not set. */
 export interface MigrationAssessmentSettings {
   /** The target location for Azure SQL SKU for migration. - default West US */
-  targetLocation?: string;
+  targetLocation?: string | undefined;
   /** Indicate the percentile value for the performance sample. (Default is 95th percentile) */
-  percentile?: number;
+  percentile?: number | undefined;
   /** How far back to check the performance data - default is 30 (days). */
-  lookbackPeriodInDays?: number;
+  lookbackPeriodInDays?: number | undefined;
   /** Minimize cost or Migrate to PaaS. - to evaluate based on the recommended strategy */
-  strategy?: string;
+  strategy?: string | undefined;
   /** currency to calculate prices - default USD. */
-  currency?: string;
+  currency?: string | undefined;
   /** flat discount percentage to apply for the price - default 0 */
-  discountPercentage?: number;
+  discountPercentage?: number | undefined;
   /** Selected cost option value. */
-  costOptions?: CostOptionSelectedValues;
+  costOptions?: CostOptionSelectedValues | undefined;
 }
 /** Represents a summary of migration readiness issues/warnings per feature type for Azure SQL DB and SQL MI targets */
 export type MigrationAssessmentInputImpactedObjectsSummary = AvailabilityGroupStateInput;
 /** The migration assessment related configuration. */
 export interface MigrationAssessmentInput {
   /** Indicates if migration assessment is enabled for this SQL Server instance. */
-  enabled?: boolean;
-  settings?: MigrationAssessmentSettings;
+  enabled?: boolean | undefined;
+  settings?: MigrationAssessmentSettings | undefined;
   /** Represents a summary of migration readiness issues/warnings per feature type for Azure SQL DB and SQL MI targets */
-  impactedObjectsSummary?: AvailabilityGroupStateInput;
+  impactedObjectsSummary?: AvailabilityGroupStateInput | undefined;
 }
 /** Migration related configuration. */
 export interface MigrationInput {
   /** Migration assessments related configuration. */
-  assessment?: MigrationAssessmentInput;
+  assessment?: MigrationAssessmentInput | undefined;
 }
 /** The cron trigger configuration. */
 export interface CronTrigger {
   /** Indicates the start time for the trigger. The default value is the time at which the trigger was created. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The time zone in which the trigger is scheduled. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** A cron string representing a CronTab expression. A crontab expression is a very compact way to express a recurring schedule with the following format: '{minutes} {hours} {days} {months} {days-of-week}'. */
-  expression?: string;
+  expression?: string | undefined;
 }
 /** The scheduling configuration. */
 export interface Schedule {
   /** Indicates whether scheduling is enabled. */
-  enabled?: boolean;
-  cronTrigger?: CronTrigger;
+  enabled?: boolean | undefined;
+  cronTrigger?: CronTrigger | undefined;
 }
 /** The configuration related to SQL best practices assessment. */
 export interface BestPracticesAssessment {
   /** Indicates if SQL best practices assessment is enabled for the SQL Server instance. */
-  enabled?: boolean;
-  schedule?: Schedule;
+  enabled?: boolean | undefined;
+  schedule?: Schedule | undefined;
 }
 /** Client connection related configuration. */
 export interface ClientConnection {
   /** Indicates if client connection is enabled for this SQL Server instance. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }
 /** Indicates if the resource represents a SQL Server engine or a SQL Server component service installed on the host. */
 export type ServiceType = "Engine" | "SSRS" | "SSAS" | "SSIS" | "PBIRS";
@@ -1894,9 +1950,9 @@ export type AuthenticationSqlServerEntraIdentityItemIdentityType =
 /** Entra Authentication configuration. */
 export interface AuthenticationSqlServerEntraIdentityItem {
   /** The method used for Entra authentication */
-  identityType?: AuthenticationSqlServerEntraIdentityItemIdentityType | (string & {});
+  identityType?: AuthenticationSqlServerEntraIdentityItemIdentityType | (string & {}) | undefined;
   /** The client Id of the Managed Identity to query Microsoft Graph API. An empty string must be used for the system assigned Managed Identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** Entra Authentication configuration for the SQL Server Instance. */
 export type AuthenticationSqlServerEntraIdentityList =
@@ -1904,42 +1960,42 @@ export type AuthenticationSqlServerEntraIdentityList =
 /** Authentication related configuration for the SQL Server Instance. */
 export interface Authentication {
   /** Mode of authentication in SqlServer. */
-  mode?: AuthenticationMode | (string & {});
+  mode?: AuthenticationMode | (string & {}) | undefined;
   /** Entra Authentication configuration for the SQL Server Instance. */
-  sqlServerEntraIdentity?: AuthenticationSqlServerEntraIdentityList;
+  sqlServerEntraIdentity?: AuthenticationSqlServerEntraIdentityList | undefined;
 }
 /** Properties of SqlServerInstance. */
 export interface SqlServerInstancePropertiesInput {
   /** SQL Server version. */
-  version?: SqlServerInstancePropertiesInputVersion | (string & {});
+  version?: SqlServerInstancePropertiesInputVersion | (string & {}) | undefined;
   /** SQL Server edition. */
-  edition?: SqlServerInstancePropertiesInputEdition | (string & {});
+  edition?: SqlServerInstancePropertiesInputEdition | (string & {}) | undefined;
   /** The number of total cores of the Operating System Environment (OSE) hosting the SQL Server instance. */
-  cores?: string;
+  cores?: string | undefined;
   /** SQL Server instance name. */
-  instanceName?: string;
+  instanceName?: string | undefined;
   /** Type of host for Azure Arc SQL Server */
-  hostType?: SqlServerInstancePropertiesInputHostType | (string & {});
+  hostType?: SqlServerInstancePropertiesInputHostType | (string & {}) | undefined;
   /** Database mirroring endpoint related properties. */
-  databaseMirroringEndpoint?: DBMEndpointInput;
+  databaseMirroringEndpoint?: DBMEndpointInput | undefined;
   /** Failover Cluster Instance properties. */
-  failoverCluster?: AvailabilityGroupStateInput;
+  failoverCluster?: AvailabilityGroupStateInput | undefined;
   /** The backup profile for the SQL server. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** Upgrade Action for this resource is locked until it expires. The Expiration time indicated by this value. It is not locked when it is empty. */
-  upgradeLockedUntil?: string;
+  upgradeLockedUntil?: string | undefined;
   /** The monitoring configuration. */
-  monitoring?: Monitoring;
+  monitoring?: Monitoring | undefined;
   /** Migration related configuration. */
-  migration?: MigrationInput;
+  migration?: MigrationInput | undefined;
   /** The configuration related to SQL best practices assessment. */
-  bestPracticesAssessment?: BestPracticesAssessment;
+  bestPracticesAssessment?: BestPracticesAssessment | undefined;
   /** Client connection related configuration. */
-  clientConnection?: ClientConnection;
+  clientConnection?: ClientConnection | undefined;
   /** Indicates if the resource represents a SQL Server engine or a SQL Server component service installed on the host. */
-  serviceType?: ServiceType | (string & {});
+  serviceType?: ServiceType | (string & {}) | undefined;
   /** Authentication related configuration for the SQL Server Instance. */
-  authentication?: Authentication;
+  authentication?: Authentication | undefined;
 }
 export interface CreateSqlServerInstanceRequest {
   /** The ID of the Azure subscription */
@@ -1949,11 +2005,11 @@ export interface CreateSqlServerInstanceRequest {
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
   /** Resource tags. */
-  tags?: CreateSqlServerInstanceRequestTagsMap;
+  tags?: CreateSqlServerInstanceRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
-  properties?: SqlServerInstancePropertiesInput;
+  properties?: SqlServerInstancePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type CreateSqlServerInstanceResponseTagsMap = { [key: string]: string | undefined };
@@ -2049,25 +2105,25 @@ export type DBMEndpointConnectionAuth =
 /** Database mirroring endpoint related properties. */
 export interface DBMEndpoint {
   /** Name of the database mirroring endpoint. */
-  endpointName?: string;
+  endpointName?: string | undefined;
   /** Mirroring Role */
-  role?: DBMEndpointRole;
+  role?: DBMEndpointRole | undefined;
   /** Is Encryption enabled */
-  isEncryptionEnabled?: boolean;
+  isEncryptionEnabled?: boolean | undefined;
   /** The encryption algorithm(s) used by the endpoint. */
-  encryptionAlgorithm?: DBMEndpointEncryptionAlgorithm;
+  encryptionAlgorithm?: DBMEndpointEncryptionAlgorithm | undefined;
   /** The endpoint connection authentication type(s). */
-  connectionAuth?: DBMEndpointConnectionAuth;
+  connectionAuth?: DBMEndpointConnectionAuth | undefined;
   /** The port number that the endpoint is listening on. */
-  port?: number;
+  port?: number | undefined;
   /** Is the port number dynamically assigned. */
-  isDynamicPort?: boolean;
+  isDynamicPort?: boolean | undefined;
   /** Listener IP address. */
-  ipAddress?: string;
+  ipAddress?: string | undefined;
   /** Name of the certificate. */
-  certificateName?: string;
+  certificateName?: string | undefined;
   /** The certificate expiry date */
-  certificateExpiryDate?: string;
+  certificateExpiryDate?: string | undefined;
 }
 /** The ARM IDs of the Arc SQL Server resources, belonging to the current server's Failover cluster. */
 export type FailoverClusterSqlInstanceIdsList = Array<string>;
@@ -2076,38 +2132,38 @@ export type FailoverClusterHostNamesList = Array<string>;
 /** IP address and subnet mask. */
 export interface HostIPAddressInformation {
   /** IP address */
-  ipAddress?: string;
+  ipAddress?: string | undefined;
   /** Subnet mask */
-  subnetMask?: string;
+  subnetMask?: string | undefined;
 }
 /** The IP addresses and subnet masks associated with the SQL Failover Cluster Instance on this host. */
 export type FailoverClusterHostIPAddressesList = Array<HostIPAddressInformation>;
 /** Failover Cluster Instance properties. */
 export interface FailoverCluster {
   /** The GUID of the SQL Server's underlying Failover Cluster. */
-  id?: string;
+  id?: string | undefined;
   /** The network name to connect to the SQL FCI. */
-  networkName?: string;
+  networkName?: string | undefined;
   /** The ARM IDs of the Arc SQL Server resources, belonging to the current server's Failover cluster. */
-  sqlInstanceIds?: FailoverClusterSqlInstanceIdsList;
+  sqlInstanceIds?: FailoverClusterSqlInstanceIdsList | undefined;
   /** The host names which are part of the SQL FCI resource group. */
-  hostNames?: FailoverClusterHostNamesList;
+  hostNames?: FailoverClusterHostNamesList | undefined;
   /** The IP addresses and subnet masks associated with the SQL Failover Cluster Instance on this host. */
-  hostIPAddresses?: FailoverClusterHostIPAddressesList;
+  hostIPAddresses?: FailoverClusterHostIPAddressesList | undefined;
 }
 export interface ServerAssessmentsItemImpactedObjectsItem {
-  impactDetail?: string;
-  name?: string;
-  objectType?: string;
+  impactDetail?: string | undefined;
+  name?: string | undefined;
+  objectType?: string | undefined;
 }
 export type ServerAssessmentsItemImpactedObjectsList =
   Array<ServerAssessmentsItemImpactedObjectsItem>;
 export interface ServerAssessmentsItem {
-  appliesToMigrationTargetPlatform?: string;
-  featureId?: string;
-  impactedObjects?: ServerAssessmentsItemImpactedObjectsList;
-  issueCategory?: string;
-  moreInformation?: string;
+  appliesToMigrationTargetPlatform?: string | undefined;
+  featureId?: string | undefined;
+  impactedObjects?: ServerAssessmentsItemImpactedObjectsList | undefined;
+  issueCategory?: string | undefined;
+  moreInformation?: string | undefined;
 }
 /** Issues and warnings impacting the migration of SQL Server instance to particular Azure Migration Target. */
 export type ServerAssessments = Array<ServerAssessmentsItem>;
@@ -2126,30 +2182,30 @@ export type SkuRecommendationResultsAzureSqlDatabaseMonthlyCostOptionsList =
 export type SkuRecommendationResultsAzureSqlDatabaseTargetSkuCategory =
   SkuRecommendationSummaryTargetSkuCategory;
 export interface SkuRecommendationResultsAzureSqlDatabaseTargetSku {
-  category?: SkuRecommendationSummaryTargetSkuCategory;
+  category?: SkuRecommendationSummaryTargetSkuCategory | undefined;
   /** Compute Size in vCores. */
-  computeSize?: number;
+  computeSize?: number | undefined;
   /** maximum storage for this particular SKU, in MB. */
-  storageMaxSizeInMb?: number;
+  storageMaxSizeInMb?: number | undefined;
   /** The predicted data size in MB in Azure SQL, will impact the billing cost. */
-  predictedDataSizeInMb?: number;
+  predictedDataSizeInMb?: number | undefined;
   /** The predicted log size in MB in Azure SQL, will impact the billing cost. */
-  predictedLogSizeInMb?: number;
+  predictedLogSizeInMb?: number | undefined;
   /** The maximum storage IOPS in Azure SQL, will impact the billing cost. */
-  maxStorageIops?: number;
+  maxStorageIops?: number | undefined;
   /** The maximum throughput in Azure SQL, will impact the billing cost. */
-  maxThroughputMBps?: number;
+  maxThroughputMBps?: number | undefined;
 }
 /** SKU Recommendation results for Azure SQL Database. */
 export interface SkuRecommendationResultsAzureSqlDatabase {
   /** The target recommendation Status for this database. */
-  recommendationStatus?: SkuRecommendationResultsAzureSqlDatabaseRecommendationStatus;
-  numberOfServerBlockerIssues?: number;
+  recommendationStatus?: SkuRecommendationResultsAzureSqlDatabaseRecommendationStatus | undefined;
+  numberOfServerBlockerIssues?: number | undefined;
   /** The monthly cost of the particular SKU. */
-  monthlyCost?: SkuRecommendationSummaryMonthlyCost;
+  monthlyCost?: SkuRecommendationSummaryMonthlyCost | undefined;
   /** The monthly cost for all different savings options applicable for the particular SKU. */
-  monthlyCostOptions?: SkuRecommendationResultsAzureSqlDatabaseMonthlyCostOptionsList;
-  targetSku?: SkuRecommendationResultsAzureSqlDatabaseTargetSku;
+  monthlyCostOptions?: SkuRecommendationResultsAzureSqlDatabaseMonthlyCostOptionsList | undefined;
+  targetSku?: SkuRecommendationResultsAzureSqlDatabaseTargetSku | undefined;
 }
 /** The target recommendation Status for this database. */
 export type SkuRecommendationResultsAzureSqlManagedInstanceRecommendationStatus =
@@ -2170,13 +2226,17 @@ export type SkuRecommendationResultsAzureSqlManagedInstanceTargetSku =
 /** SKU Recommendation results for Azure SQL Managed Instance. */
 export interface SkuRecommendationResultsAzureSqlManagedInstance {
   /** The target recommendation Status for this database. */
-  recommendationStatus?: SkuRecommendationResultsAzureSqlManagedInstanceRecommendationStatus;
-  numberOfServerBlockerIssues?: number;
+  recommendationStatus?:
+    | SkuRecommendationResultsAzureSqlManagedInstanceRecommendationStatus
+    | undefined;
+  numberOfServerBlockerIssues?: number | undefined;
   /** The monthly cost of the particular SKU. */
-  monthlyCost?: SkuRecommendationSummaryMonthlyCost;
+  monthlyCost?: SkuRecommendationSummaryMonthlyCost | undefined;
   /** The monthly cost for all different savings options applicable for the particular SKU. */
-  monthlyCostOptions?: SkuRecommendationResultsAzureSqlManagedInstanceMonthlyCostOptionsList;
-  targetSku?: SkuRecommendationResultsAzureSqlDatabaseTargetSku;
+  monthlyCostOptions?:
+    | SkuRecommendationResultsAzureSqlManagedInstanceMonthlyCostOptionsList
+    | undefined;
+  targetSku?: SkuRecommendationResultsAzureSqlDatabaseTargetSku | undefined;
 }
 /** The target recommendation Status for this database. */
 export type SkuRecommendationResultsAzureSqlVirtualMachineRecommendationStatus =
@@ -2195,41 +2255,43 @@ export type SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuCategoryAvail
   Array<string>;
 export interface SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuCategory {
   /** Available VM SKUs for the Azure SQL Virtual Machine. */
-  availableVmSkus?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuCategoryAvailableVmSkusList;
+  availableVmSkus?:
+    | SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuCategoryAvailableVmSkusList
+    | undefined;
   /** The virtual machine family of the target SKU. */
-  virtualMachineFamily?: string;
+  virtualMachineFamily?: string | undefined;
 }
 /** size parameters for VM size. */
 export interface SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuVirtualMachineSize {
   /** Virtual Machine Family, for example : standardMSFamily */
-  virtualMachineFamily?: string;
+  virtualMachineFamily?: string | undefined;
   /** VM Size, for example : M64ls */
-  sizeName?: string;
+  sizeName?: string | undefined;
   /** Compute Size in vCores. */
-  computeSize?: number;
+  computeSize?: number | undefined;
   /** Virtual Machine SKU name,: Eg : Standard_F16s. */
-  azureSkuName?: string;
+  azureSkuName?: string | undefined;
   /** Available vCores. This can be less than the vCores in the Constrained vCPU VM Sizes. */
-  vCPUsAvailable?: number;
+  vCPUsAvailable?: number | undefined;
   /** maximum network interfaces. */
-  maxNetworkInterfaces?: number;
+  maxNetworkInterfaces?: number | undefined;
 }
 /** disk size values */
 export interface DiskSizes {
   /** Type of managed disk. */
-  diskType?: string;
+  diskType?: string | undefined;
   /** Redundancy option. */
-  redundancy?: string;
+  redundancy?: string | undefined;
   /** Size of the managed disk - e.g. P30, P40. */
-  size?: string;
+  size?: string | undefined;
   /** Caching configuration - e.g. read only caching */
-  caching?: string;
+  caching?: string | undefined;
   /** maximum disk size in GiB. */
-  maxSizeInGib?: number;
+  maxSizeInGib?: number | undefined;
   /** maximum throughput in MB/s. */
-  maxThroughputInMbps?: number;
+  maxThroughputInMbps?: number | undefined;
   /** maximum number of input/output operations per second (IOPS). */
-  maxIops?: number;
+  maxIops?: number | undefined;
 }
 /** Data disk sizes. */
 export type SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuDataDiskSizesList =
@@ -2241,38 +2303,50 @@ export type SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuLogDiskSizesL
 export type SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuTempDbDiskSizesList =
   Array<DiskSizes>;
 export interface SkuRecommendationResultsAzureSqlVirtualMachineTargetSku {
-  category?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuCategory;
+  category?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuCategory | undefined;
   /** Compute Size in vCores. */
-  computeSize?: number;
+  computeSize?: number | undefined;
   /** The predicted data size in MB in Azure SQL, will impact the billing cost. */
-  predictedDataSizeInMb?: number;
+  predictedDataSizeInMb?: number | undefined;
   /** The predicted log size in MB in Azure SQL, will impact the billing cost. */
-  predictedLogSizeInMb?: number;
+  predictedLogSizeInMb?: number | undefined;
   /** size parameters for VM size. */
-  virtualMachineSize?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuVirtualMachineSize;
+  virtualMachineSize?:
+    | SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuVirtualMachineSize
+    | undefined;
   /** Data disk sizes. */
-  dataDiskSizes?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuDataDiskSizesList;
+  dataDiskSizes?:
+    | SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuDataDiskSizesList
+    | undefined;
   /** Log disk sizes. */
-  logDiskSizes?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuLogDiskSizesList;
+  logDiskSizes?:
+    | SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuLogDiskSizesList
+    | undefined;
   /** temp db disk sizes. */
-  tempDbDiskSizes?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuTempDbDiskSizesList;
+  tempDbDiskSizes?:
+    | SkuRecommendationResultsAzureSqlVirtualMachineTargetSkuTempDbDiskSizesList
+    | undefined;
 }
 /** SKU Recommendation results for Azure SQL Virtual Machine. */
 export interface SkuRecommendationResultsAzureSqlVirtualMachine {
   /** The target recommendation Status for this database. */
-  recommendationStatus?: SkuRecommendationResultsAzureSqlVirtualMachineRecommendationStatus;
-  numberOfServerBlockerIssues?: number;
+  recommendationStatus?:
+    | SkuRecommendationResultsAzureSqlVirtualMachineRecommendationStatus
+    | undefined;
+  numberOfServerBlockerIssues?: number | undefined;
   /** The monthly cost of the particular SKU. */
-  monthlyCost?: SkuRecommendationSummaryMonthlyCost;
+  monthlyCost?: SkuRecommendationSummaryMonthlyCost | undefined;
   /** The monthly cost for all different savings options applicable for the particular SKU. */
-  monthlyCostOptions?: SkuRecommendationResultsAzureSqlVirtualMachineMonthlyCostOptionsList;
-  targetSku?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSku;
+  monthlyCostOptions?:
+    | SkuRecommendationResultsAzureSqlVirtualMachineMonthlyCostOptionsList
+    | undefined;
+  targetSku?: SkuRecommendationResultsAzureSqlVirtualMachineTargetSku | undefined;
 }
 /** SKU Recommendation results for Azure migration targets for SQL Server. */
 export interface SkuRecommendationResults {
-  azureSqlDatabase?: SkuRecommendationResultsAzureSqlDatabase;
-  azureSqlManagedInstance?: SkuRecommendationResultsAzureSqlManagedInstance;
-  azureSqlVirtualMachine?: SkuRecommendationResultsAzureSqlVirtualMachine;
+  azureSqlDatabase?: SkuRecommendationResultsAzureSqlDatabase | undefined;
+  azureSqlManagedInstance?: SkuRecommendationResultsAzureSqlManagedInstance | undefined;
+  azureSqlVirtualMachine?: SkuRecommendationResultsAzureSqlVirtualMachine | undefined;
 }
 /** summary information about the incompatible feature id, number of objects impacted and category of issue (warning/error) */
 export type ImpactedObjectsInfo = SkuRecommendationSummaryImpactedObjectsSummaryItem;
@@ -2282,124 +2356,126 @@ export type MigrationAssessmentImpactedObjectsSummaryAzureSqlManagedInstanceList
   Array<SkuRecommendationSummaryImpactedObjectsSummaryItem>;
 /** Represents a summary of migration readiness issues/warnings per feature type for Azure SQL DB and SQL MI targets */
 export interface MigrationAssessmentImpactedObjectsSummary {
-  azureSqlDatabase?: MigrationAssessmentImpactedObjectsSummaryAzureSqlDatabaseList;
-  azureSqlManagedInstance?: MigrationAssessmentImpactedObjectsSummaryAzureSqlManagedInstanceList;
+  azureSqlDatabase?: MigrationAssessmentImpactedObjectsSummaryAzureSqlDatabaseList | undefined;
+  azureSqlManagedInstance?:
+    | MigrationAssessmentImpactedObjectsSummaryAzureSqlManagedInstanceList
+    | undefined;
 }
 /** The migration assessment related configuration. */
 export interface MigrationAssessment {
   /** Indicates if migration assessment is enabled for this SQL Server instance. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** The time when Migration Assessment Report upload was last performed. */
-  assessmentUploadTime?: string;
+  assessmentUploadTime?: string | undefined;
   /** version of this migration assessment report - to be passed by the migration assessment engine. */
-  version?: string;
-  settings?: MigrationAssessmentSettings;
-  serverAssessments?: ServerAssessments;
-  skuRecommendationResults?: SkuRecommendationResults;
+  version?: string | undefined;
+  settings?: MigrationAssessmentSettings | undefined;
+  serverAssessments?: ServerAssessments | undefined;
+  skuRecommendationResults?: SkuRecommendationResults | undefined;
   /** Represents a summary of migration readiness issues/warnings per feature type for Azure SQL DB and SQL MI targets */
-  impactedObjectsSummary?: MigrationAssessmentImpactedObjectsSummary;
+  impactedObjectsSummary?: MigrationAssessmentImpactedObjectsSummary | undefined;
 }
 /** Migration related configuration. */
 export interface Migration {
   /** Migration assessments related configuration. */
-  assessment?: MigrationAssessment;
+  assessment?: MigrationAssessment | undefined;
 }
 /** Properties of SqlServerInstance. */
 export interface SqlServerInstanceProperties {
   /** SQL Server version. */
-  version?: SqlServerInstancePropertiesVersion;
+  version?: SqlServerInstancePropertiesVersion | undefined;
   /** SQL Server edition. */
-  edition?: SqlServerInstancePropertiesEdition;
+  edition?: SqlServerInstancePropertiesEdition | undefined;
   /** ARM Resource id of the container resource (Azure Arc for Servers). */
-  containerResourceId?: string;
+  containerResourceId?: string | undefined;
   /** The unique ID of the hybrid machine that this resource belongs to. */
-  vmId?: string;
+  vmId?: string | undefined;
   /** The time when the resource was created. */
-  createTime?: string;
+  createTime?: string | undefined;
   /** The number of logical processors used by the SQL Server instance. */
-  vCore?: string;
+  vCore?: string | undefined;
   /** The number of total cores of the Operating System Environment (OSE) hosting the SQL Server instance. */
-  cores?: string;
+  cores?: string | undefined;
   /** The cloud connectivity status. */
-  status?: SqlServerInstancePropertiesStatus;
+  status?: SqlServerInstancePropertiesStatus | undefined;
   /** SQL Server update level. */
-  patchLevel?: string;
+  patchLevel?: string | undefined;
   /** SQL Server collation. */
-  collation?: string;
+  collation?: string | undefined;
   /** Indicates whether database master key exists in SQL Server. */
-  dbMasterKeyExists?: boolean;
+  dbMasterKeyExists?: boolean | undefined;
   /** Indicates whether always On availability groups is enabled in SQL Server. */
-  isHadrEnabled?: boolean;
+  isHadrEnabled?: boolean | undefined;
   /** An array of integers, where each value represents the enabled trace flags in SQL Server. */
-  traceFlags?: SqlServerInstancePropertiesTraceFlagsList;
+  traceFlags?: SqlServerInstancePropertiesTraceFlagsList | undefined;
   /** SQL Server current version. */
-  currentVersion?: string;
+  currentVersion?: string | undefined;
   /** SQL Server instance name. */
-  instanceName?: string;
+  instanceName?: string | undefined;
   /** Dynamic TCP ports used by SQL Server. */
-  tcpDynamicPorts?: string;
+  tcpDynamicPorts?: string | undefined;
   /** Static TCP ports used by SQL Server. */
-  tcpStaticPorts?: string;
+  tcpStaticPorts?: string | undefined;
   /** SQL Server product ID. */
-  productId?: string;
+  productId?: string | undefined;
   /** SQL Server license type. */
-  licenseType?: SqlServerInstancePropertiesLicenseType;
+  licenseType?: SqlServerInstancePropertiesLicenseType | undefined;
   /** Timestamp of last Azure Defender status update. */
-  azureDefenderStatusLastUpdated?: string;
+  azureDefenderStatusLastUpdated?: string | undefined;
   /** Status of Azure Defender. */
-  azureDefenderStatus?: SqlServerInstancePropertiesAzureDefenderStatus;
+  azureDefenderStatus?: SqlServerInstancePropertiesAzureDefenderStatus | undefined;
   /** The provisioning state of the Arc-enabled SQL Server resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** The time when last successful inventory upload was performed. */
-  lastInventoryUploadTime?: string;
+  lastInventoryUploadTime?: string | undefined;
   /** The time when last successful usage upload was performed. */
-  lastUsageUploadTime?: string;
+  lastUsageUploadTime?: string | undefined;
   /** Type of host for Azure Arc SQL Server */
-  hostType?: SqlServerInstancePropertiesHostType;
+  hostType?: SqlServerInstancePropertiesHostType | undefined;
   /** The role of the SQL Server, based on availability. */
-  alwaysOnRole?: SqlServerInstancePropertiesAlwaysOnRole;
+  alwaysOnRole?: SqlServerInstancePropertiesAlwaysOnRole | undefined;
   /** Database mirroring endpoint related properties. */
-  databaseMirroringEndpoint?: DBMEndpoint;
+  databaseMirroringEndpoint?: DBMEndpoint | undefined;
   /** Failover Cluster Instance properties. */
-  failoverCluster?: FailoverCluster;
+  failoverCluster?: FailoverCluster | undefined;
   /** The backup profile for the SQL server. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** Upgrade Action for this resource is locked until it expires. The Expiration time indicated by this value. It is not locked when it is empty. */
-  upgradeLockedUntil?: string;
+  upgradeLockedUntil?: string | undefined;
   /** The monitoring configuration. */
-  monitoring?: Monitoring;
+  monitoring?: Monitoring | undefined;
   /** Migration related configuration. */
-  migration?: Migration;
+  migration?: Migration | undefined;
   /** The configuration related to SQL best practices assessment. */
-  bestPracticesAssessment?: BestPracticesAssessment;
+  bestPracticesAssessment?: BestPracticesAssessment | undefined;
   /** Client connection related configuration. */
-  clientConnection?: ClientConnection;
+  clientConnection?: ClientConnection | undefined;
   /** Indicates if the resource represents a SQL Server engine or a SQL Server component service installed on the host. */
-  serviceType?: ServiceType;
+  serviceType?: ServiceType | undefined;
   /** maximum server memory (MB) value configured for this instance. */
-  maxServerMemoryMB?: number;
+  maxServerMemoryMB?: number | undefined;
   /** Indicates whether Microsoft PKI root-authority certificate (trusted by Azure) exists in SQL Server and trusted for Azure database.windows.net domains. */
-  isMicrosoftPkiCertTrustConfigured?: boolean;
+  isMicrosoftPkiCertTrustConfigured?: boolean | undefined;
   /** Indicates whether DigiCert PKI root-authority certificate (trusted by Azure) exists in SQL Server and trusted for Azure database.windows.net domains. */
-  isDigiCertPkiCertTrustConfigured?: boolean;
+  isDigiCertPkiCertTrustConfigured?: boolean | undefined;
   /** Authentication related configuration for the SQL Server Instance. */
-  authentication?: Authentication;
+  authentication?: Authentication | undefined;
 }
 export interface CreateSqlServerInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerInstanceResponseTagsMap;
+  tags?: CreateSqlServerInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
-  properties?: SqlServerInstanceProperties;
+  properties?: SqlServerInstanceProperties | undefined;
 }
 /** Resource tags. */
 export type CreateSqlServerLicenseRequestTagsMap = { [key: string]: string | undefined };
@@ -2432,7 +2508,7 @@ export interface CreateSqlServerLicenseRequest {
   /** Name of SQL Server License */
   sqlServerLicenseName: string;
   /** Resource tags. */
-  tags?: CreateSqlServerLicenseRequestTagsMap;
+  tags?: CreateSqlServerLicenseRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server license properties */
@@ -2461,23 +2537,23 @@ export interface SqlServerLicenseProperties {
   /** The Azure scope to which the license will apply. */
   scopeType: SqlServerLicensePropertiesScopeType;
   /** The timestamp of the most recent activation of the SqlServerLicense. */
-  lastActivatedAt?: string;
+  lastActivatedAt?: string | undefined;
   /** The timestamp of the most recent deactivation of the SqlServerLicense. */
-  lastDeactivatedAt?: string;
+  lastDeactivatedAt?: string | undefined;
   /** The tenantId the SQL Server license resource subscription resides in. */
-  tenantId?: string;
+  tenantId?: string | undefined;
 }
 export interface CreateSqlServerLicenseResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateSqlServerLicenseResponseTagsMap;
+  tags?: CreateSqlServerLicenseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server license properties */
@@ -2544,7 +2620,7 @@ export interface DeleteSqlServerAvailabilityGroupRequest {
 }
 export interface DeleteSqlServerAvailabilityGroupResponse {
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteSqlServerAvailabilityGroupMiLinkRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2558,11 +2634,11 @@ export interface DeleteSqlServerAvailabilityGroupMiLinkRequest {
 }
 export interface DeleteSqlServerAvailabilityGroupMiLinkResponse {
   /** The Retry-After header indicates how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  location?: string;
+  location?: string | undefined;
   /** URL for checking the ongoing status of the operation. To get the status of the asynchronous operation, send a GET request to the URL in Azure-AsyncOperation header value. More details can be found in https://github.com/Azure/azure-resource-manager-rpc/blob/master/v1.0/async-api-reference.md */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
 }
 export interface DeleteSqlServerDatabaseRequest {
   /** The ID of the Azure subscription */
@@ -2576,7 +2652,7 @@ export interface DeleteSqlServerDatabaseRequest {
 }
 export interface DeleteSqlServerDatabaseResponse {
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteSqlServerEsuLicenseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2617,13 +2693,13 @@ export interface GetActiveDirectoryConnectorRequest {
 }
 export interface GetActiveDirectoryConnectorResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** null */
   properties: ActiveDirectoryConnectorProperties;
 }
@@ -2655,16 +2731,16 @@ export interface OnPremiseProperty {
   /** Certificate that contains the Kubernetes cluster public key used to verify signing */
   publicSigningKey: string;
   /** Unique thumbprint returned to customer to verify the certificate being uploaded */
-  signingCertificateThumbprint?: string;
+  signingCertificateThumbprint?: string | undefined;
 }
 /** Properties on upload watermark. Mostly timestamp for each upload data type */
 export interface UploadWatermark {
   /** Last uploaded date for metrics from kubernetes cluster. Defaults to current date time */
-  metrics?: string;
+  metrics?: string | undefined;
   /** Last uploaded date for logs from kubernetes cluster. Defaults to current date time */
-  logs?: string;
+  logs?: string | undefined;
   /** Last uploaded date for usages from kubernetes cluster. Defaults to current date time */
-  usages?: string;
+  usages?: string | undefined;
 }
 /** Username and password for basic login authentication. */
 export type DataControllerPropertiesBasicLoginInformation =
@@ -2678,62 +2754,68 @@ export type DataControllerPropertiesLogsDashboardCredential =
 /** Log analytics workspace id and primary key */
 export interface LogAnalyticsWorkspaceConfig {
   /** Azure Log Analytics workspace ID */
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   /** Primary key of the workspace */
-  primaryKey?: string;
+  primaryKey?: string | Redacted.Redacted<string> | undefined;
 }
 /** Service principal for uploading billing, metrics and logs. */
 export interface UploadServicePrincipal {
   /** Client ID of the service principal for uploading data. */
-  clientId?: string;
+  clientId?: string | undefined;
   /** Tenant ID of the service principal. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   /** Authority for the service principal. Example: https://login.microsoftonline.com/ */
-  authority?: string;
+  authority?: string | undefined;
   /** Secret of the service principal */
-  clientSecret?: string | Redacted.Redacted<string>;
+  clientSecret?: string | Redacted.Redacted<string> | undefined;
 }
 /** The data controller properties. */
 export interface DataControllerProperties {
   /** The infrastructure the data controller is running on. */
-  infrastructure?: DataControllerPropertiesInfrastructure;
-  onPremiseProperty?: OnPremiseProperty;
+  infrastructure?: DataControllerPropertiesInfrastructure | undefined;
+  onPremiseProperty?: OnPremiseProperty | undefined;
   /** The raw kubernetes information */
-  k8sRaw?: unknown;
-  uploadWatermark?: UploadWatermark;
+  k8sRaw?: unknown | undefined;
+  uploadWatermark?: UploadWatermark | undefined;
   /** Last uploaded date from Kubernetes cluster. Defaults to current date time */
-  lastUploadedDate?: string;
+  lastUploadedDate?: string | undefined;
   /** Username and password for basic login authentication. */
-  basicLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  basicLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** Username and password for basic login authentication. */
-  metricsDashboardCredential?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  metricsDashboardCredential?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** Username and password for basic login authentication. */
-  logsDashboardCredential?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
-  logAnalyticsWorkspaceConfig?: LogAnalyticsWorkspaceConfig;
+  logsDashboardCredential?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
+  logAnalyticsWorkspaceConfig?: LogAnalyticsWorkspaceConfig | undefined;
   /** Deprecated. Service principal is deprecated in favor of Arc Kubernetes service extension managed identity. */
-  uploadServicePrincipal?: UploadServicePrincipal;
+  uploadServicePrincipal?: UploadServicePrincipal | undefined;
   /** The provisioning state of the Arc Data Controller resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the connected cluster the custom location belongs to. */
-  clusterId?: string;
+  clusterId?: string | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the extension the custom location belongs to. */
-  extensionId?: string;
+  extensionId?: string | undefined;
 }
 export interface GetDataControllerDataControllerResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetDataControllerDataControllerResponseTagsMap;
+  tags?: GetDataControllerDataControllerResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** The data controller's properties */
   properties: DataControllerProperties;
 }
@@ -2749,13 +2831,13 @@ export interface GetFailoverGroupRequest {
 }
 export interface GetFailoverGroupResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** null */
   properties: FailoverGroupProperties;
 }
@@ -2774,23 +2856,23 @@ export type GetPostgresInstanceResponseExtendedLocation =
   CreatePostgresInstanceResponseExtendedLocation;
 export interface GetPostgresInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetPostgresInstanceResponseTagsMap;
+  tags?: GetPostgresInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** null */
   properties: PostgresInstanceProperties;
   /** Resource sku. */
-  sku?: PostgresInstanceSku;
+  sku?: PostgresInstanceSku | undefined;
 }
 export interface GetSqlManagedInstanceRequest {
   /** The ID of the Azure subscription */
@@ -2807,23 +2889,23 @@ export type GetSqlManagedInstanceResponseExtendedLocation =
   CreatePostgresInstanceResponseExtendedLocation;
 export interface GetSqlManagedInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetSqlManagedInstanceResponseTagsMap;
+  tags?: GetSqlManagedInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
   properties: SqlManagedInstanceProperties;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** Resource sku. */
-  sku?: SqlManagedInstanceSku;
+  sku?: SqlManagedInstanceSku | undefined;
 }
 export interface GetSqlServerAvailabilityGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2839,15 +2921,15 @@ export interface GetSqlServerAvailabilityGroupRequest {
 export type GetSqlServerAvailabilityGroupResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlServerAvailabilityGroupResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetSqlServerAvailabilityGroupResponseTagsMap;
+  tags?: GetSqlServerAvailabilityGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -2867,15 +2949,15 @@ export interface GetSqlServerDatabaseRequest {
 export type GetSqlServerDatabaseResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlServerDatabaseResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetSqlServerDatabaseResponseTagsMap;
+  tags?: GetSqlServerDatabaseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server database */
@@ -2893,15 +2975,15 @@ export interface GetSqlServerEsuLicenseRequest {
 export type GetSqlServerEsuLicenseResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlServerEsuLicenseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetSqlServerEsuLicenseResponseTagsMap;
+  tags?: GetSqlServerEsuLicenseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server ESU license properties */
@@ -2919,19 +3001,19 @@ export interface GetSqlServerInstanceRequest {
 export type GetSqlServerInstanceResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlServerInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetSqlServerInstanceResponseTagsMap;
+  tags?: GetSqlServerInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
-  properties?: SqlServerInstanceProperties;
+  properties?: SqlServerInstanceProperties | undefined;
 }
 /** Filter retrieval based on availability group type. */
 export type AvailabilityGroupTypeFilter = "CONTAINED" | "DISTRIBUTED" | "DEFAULT";
@@ -2947,23 +3029,25 @@ export interface GetSqlServerInstanceAllAvailabilityGroupsRequest {
   resourceGroupName: string;
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
-  availabilityGroupTypeFilter?: AvailabilityGroupTypeFilter | (string & {});
-  replicationPartnerTypeFilter?: ReplicationPartnerType | (string & {});
+  availabilityGroupTypeFilter?: AvailabilityGroupTypeFilter | (string & {}) | undefined;
+  replicationPartnerTypeFilter?: ReplicationPartnerType | (string & {}) | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type SqlServerAvailabilityGroupResourceTagsMap = { [key: string]: string | undefined };
 /** Arc Sql Server Availability Group */
 export interface SqlServerAvailabilityGroupResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerAvailabilityGroupResourceTagsMap;
+  tags?: SqlServerAvailabilityGroupResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -2975,9 +3059,9 @@ export type ArcSqlServerAvailabilityGroupListResultValueList =
 /** A list of Arc Sql Server Availability Groups. */
 export interface ArcSqlServerAvailabilityGroupListResult {
   /** Array of Arc Sql Server Availability Groups. */
-  value?: ArcSqlServerAvailabilityGroupListResultValueList;
+  value: ArcSqlServerAvailabilityGroupListResultValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** The report type that needs to be fetched. If not specified, the default is AssessmentSummary. */
 export type GetSqlServerInstanceBestPracticesAssessmentRequestReportType =
@@ -2991,11 +3075,14 @@ export interface GetSqlServerInstanceBestPracticesAssessmentRequest {
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
   /** The report type that needs to be fetched. If not specified, the default is AssessmentSummary. */
-  reportType?: GetSqlServerInstanceBestPracticesAssessmentRequestReportType | (string & {});
+  reportType?:
+    | GetSqlServerInstanceBestPracticesAssessmentRequestReportType
+    | (string & {})
+    | undefined;
   /** The GUID of the report to return best practices assessment results for. If not specified, summaries for all reports will be returned. */
-  reportId?: string;
+  reportId?: string | undefined;
   /** The opaque token to use to skip to a specific page of the report. If not specified, the first page will be returned. */
-  skipToken?: string;
+  skipToken?: string | undefined;
 }
 /** The type of the result column. */
 export type SqlServerInstanceBpaColumnType =
@@ -3010,9 +3097,9 @@ export type SqlServerInstanceBpaColumnType =
 /** The SQL best practices assessment result column. */
 export interface SqlServerInstanceBpaColumn {
   /** The name of the result column. */
-  name?: string;
+  name?: string | undefined;
   /** The type of the result column. */
-  type?: SqlServerInstanceBpaColumnType;
+  type?: SqlServerInstanceBpaColumnType | undefined;
 }
 /** The SQL best practices assessment response columns. */
 export type GetSqlServerInstanceBestPracticesAssessmentResponseColumnsList =
@@ -3028,11 +3115,11 @@ export interface GetSqlServerInstanceBestPracticesAssessmentResponse {
   /** An array of results of the SQL best practices assessment response. */
   rows: GetSqlServerInstanceBestPracticesAssessmentResponseRowsList;
   /** The link to the next page of the best practices assessment response for the SQL Server instance. Null, if no more pages are available. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The URL to retrieve the operation status. */
-  location?: string;
+  location?: string | undefined;
   /** The URL to retrieve the operation status. */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
 }
 export interface GetSqlServerInstanceJobsStatusRequest {
   /** The ID of the Azure subscription */
@@ -3042,9 +3129,9 @@ export interface GetSqlServerInstanceJobsStatusRequest {
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
   /** The name of the feature to retrieve the job status for. */
-  featureName?: string;
+  featureName?: string | undefined;
   /** The type of the job to retrieve the status for. */
-  jobType?: string;
+  jobType?: string | undefined;
 }
 /** The status of the job. */
 export type SqlServerInstanceJobStatusJobStatus =
@@ -3073,17 +3160,17 @@ export type BackgroundJobLastExecutionStatus =
 /** The background job details. */
 export interface BackgroundJob {
   /** The state of the background job. */
-  state?: BackgroundJobState;
+  state?: BackgroundJobState | undefined;
   /** The execution state of the background job. */
-  executionState?: BackgroundJobExecutionState;
+  executionState?: BackgroundJobExecutionState | undefined;
   /** The start time of the background job. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The end time of the background job. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The last execution status of the background job. */
-  lastExecutionStatus?: BackgroundJobLastExecutionStatus;
+  lastExecutionStatus?: BackgroundJobLastExecutionStatus | undefined;
   /** The last execution time of the background job. */
-  lastExecutionTime?: string;
+  lastExecutionTime?: string | undefined;
 }
 /** The state of the sequencer action. */
 export type SequencerActionState =
@@ -3102,35 +3189,35 @@ export type SequencerActionResult =
 /** The sequencer action details. */
 export interface SequencerAction {
   /** The unique identifier of the sequencer action. */
-  actionId?: string;
+  actionId?: string | undefined;
   /** The state of the sequencer action. */
-  state?: SequencerActionState;
+  state?: SequencerActionState | undefined;
   /** The result of the sequencer action. */
-  result?: SequencerActionResult;
+  result?: SequencerActionResult | undefined;
 }
 /** The list of sequencer actions. */
 export type SqlServerInstanceJobStatusSequencerActionsList = Array<SequencerAction>;
 /** The status of the job running on the SQL Server instance. */
 export interface SqlServerInstanceJobStatus {
   /** The unique identifier of the job. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the SQL Server instance. */
-  instanceName?: string;
+  instanceName?: string | undefined;
   /** The status of the job. */
-  jobStatus?: SqlServerInstanceJobStatusJobStatus;
+  jobStatus?: SqlServerInstanceJobStatusJobStatus | undefined;
   /** The exception message if the job failed. */
-  jobException?: string;
+  jobException?: string | undefined;
   /** The background job details. */
-  backgroundJob?: BackgroundJob;
+  backgroundJob?: BackgroundJob | undefined;
   /** The list of sequencer actions. */
-  sequencerActions?: SqlServerInstanceJobStatusSequencerActionsList;
+  sequencerActions?: SqlServerInstanceJobStatusSequencerActionsList | undefined;
 }
 /** The list of jobs status running on the SQL Server instance. */
 export type GetSqlServerInstanceJobsStatusResponseJobsStatusList =
   Array<SqlServerInstanceJobStatus>;
 export interface GetSqlServerInstanceJobsStatusResponse {
   /** The list of jobs status running on the SQL Server instance. */
-  jobsStatus?: GetSqlServerInstanceJobsStatusResponseJobsStatusList;
+  jobsStatus?: GetSqlServerInstanceJobsStatusResponseJobsStatusList | undefined;
 }
 /** The aggregation type to use for the numerical columns in the dataset. */
 export type GetSqlServerInstanceTelemetryRequestAggregationType =
@@ -3151,15 +3238,15 @@ export interface GetSqlServerInstanceTelemetryRequest {
   /** The name of the telemetry dataset to retrieve. */
   datasetName: string;
   /** The start time for the time range to fetch telemetry for. If not specified, the current time minus 1 hour is used. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The end time for the time range to fetch telemetry for. If not specified, the current time is used. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The time granularity to fetch telemetry for. This is an ISO8601 duration. Examples: PT15M, PT1H, P1D */
-  interval?: string;
+  interval?: string | undefined;
   /** The aggregation type to use for the numerical columns in the dataset. */
-  aggregationType?: GetSqlServerInstanceTelemetryRequestAggregationType | (string & {});
+  aggregationType?: GetSqlServerInstanceTelemetryRequestAggregationType | (string & {}) | undefined;
   /** The list of database names to return telemetry for. If not specified, telemetry for all databases will be aggregated and returned. */
-  databaseNames?: GetSqlServerInstanceTelemetryRequestDatabaseNamesList;
+  databaseNames?: GetSqlServerInstanceTelemetryRequestDatabaseNamesList | undefined;
 }
 /** The type of the telemetry column. */
 export type SqlServerInstanceTelemetryColumnType =
@@ -3174,9 +3261,9 @@ export type SqlServerInstanceTelemetryColumnType =
 /** The telemetry column for the SQL Server instance. */
 export interface SqlServerInstanceTelemetryColumn {
   /** The name of the telemetry column. */
-  name?: string;
+  name?: string | undefined;
   /** The type of the telemetry column. */
-  type?: SqlServerInstanceTelemetryColumnType;
+  type?: SqlServerInstanceTelemetryColumnType | undefined;
 }
 /** The columns of the result telemetry table for the SQL Server instance. */
 export type GetSqlServerInstanceTelemetryResponseColumnsList =
@@ -3191,9 +3278,9 @@ export interface GetSqlServerInstanceTelemetryResponse {
   /** A list of rows from the result telemetry table for the SQL Server instance. */
   rows: GetSqlServerInstanceTelemetryResponseRowsList;
   /** The link to the next section of rows of the telemetry response for the SQL Server instance. Null if no more sections are available. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The URL to retrieve the operation status. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetSqlServerLicenseRequest {
   /** The ID of the Azure subscription */
@@ -3207,15 +3294,15 @@ export interface GetSqlServerLicenseRequest {
 export type GetSqlServerLicenseResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlServerLicenseResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetSqlServerLicenseResponseTagsMap;
+  tags?: GetSqlServerLicenseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server license properties */
@@ -3228,17 +3315,19 @@ export interface ListActiveDirectoryConnectorsRequest {
   resourceGroupName: string;
   /** The name of the data controller */
   dataControllerName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Active directory connector resource */
 export interface ActiveDirectoryConnectorResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** null */
   properties: ActiveDirectoryConnectorProperties;
 }
@@ -3247,15 +3336,17 @@ export type ListActiveDirectoryConnectorsResponseValueList =
   Array<ActiveDirectoryConnectorResource>;
 export interface ListActiveDirectoryConnectorsResponse {
   /** Array of results. */
-  value?: ListActiveDirectoryConnectorsResponseValueList;
+  value: ListActiveDirectoryConnectorsResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListDataControllerInGroupRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
   /** The name of the Azure resource group */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DataControllerResourceTagsMap = { [key: string]: string | undefined };
@@ -3264,19 +3355,19 @@ export type DataControllerResourceExtendedLocation = CreatePostgresInstanceRespo
 /** Data controller resource */
 export interface DataControllerResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DataControllerResourceTagsMap;
+  tags?: DataControllerResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** The data controller's properties */
   properties: DataControllerProperties;
 }
@@ -3284,21 +3375,23 @@ export interface DataControllerResource {
 export type ListDataControllerInGroupResponseValueList = Array<DataControllerResource>;
 export interface ListDataControllerInGroupResponse {
   /** Array of results. */
-  value?: ListDataControllerInGroupResponseValueList;
+  value: ListDataControllerInGroupResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListDataControllerInSubscriptionRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Array of results. */
 export type ListDataControllerInSubscriptionResponseValueList = Array<DataControllerResource>;
 export interface ListDataControllerInSubscriptionResponse {
   /** Array of results. */
-  value?: ListDataControllerInSubscriptionResponseValueList;
+  value: ListDataControllerInSubscriptionResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListFailoverGroupsRequest {
   /** The ID of the Azure subscription */
@@ -3307,17 +3400,19 @@ export interface ListFailoverGroupsRequest {
   resourceGroupName: string;
   /** Name of SQL Managed Instance */
   sqlManagedInstanceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A failover group resource. */
 export interface FailoverGroupResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** null */
   properties: FailoverGroupProperties;
 }
@@ -3325,11 +3420,14 @@ export interface FailoverGroupResource {
 export type ListFailoverGroupsResponseValueList = Array<FailoverGroupResource>;
 export interface ListFailoverGroupsResponse {
   /** Array of failover group results. */
-  value?: ListFailoverGroupsResponseValueList;
+  value: ListFailoverGroupsResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Display metadata associated with the operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name. */
@@ -3352,25 +3450,27 @@ export interface Operation {
   /** The localized display information for this particular operation / action. */
   display: OperationDisplay;
   /** The intended executor of the operation. */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Indicates whether the operation is a data action */
   isDataAction: boolean;
   /** Additional descriptions for the operation. */
-  properties?: OperationPropertiesMap;
+  properties?: OperationPropertiesMap | undefined;
 }
 /** Array of results. */
 export type ListOperationsResponseValueList = Array<Operation>;
 export interface ListOperationsResponse {
   /** Array of results. */
-  value?: ListOperationsResponseValueList;
+  value: ListOperationsResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPostgresInstanceByResourceGroupRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
   /** The name of the Azure resource group */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type PostgresInstanceTagsMap = { [key: string]: string | undefined };
@@ -3379,49 +3479,53 @@ export type PostgresInstanceExtendedLocation = CreatePostgresInstanceResponseExt
 /** A Postgres Instance. */
 export interface PostgresInstance {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PostgresInstanceTagsMap;
+  tags?: PostgresInstanceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** null */
   properties: PostgresInstanceProperties;
   /** Resource sku. */
-  sku?: PostgresInstanceSku;
+  sku?: PostgresInstanceSku | undefined;
 }
 /** Array of results. */
 export type ListPostgresInstanceByResourceGroupResponseValueList = Array<PostgresInstance>;
 export interface ListPostgresInstanceByResourceGroupResponse {
   /** Array of results. */
-  value?: ListPostgresInstanceByResourceGroupResponseValueList;
+  value: ListPostgresInstanceByResourceGroupResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPostgresInstancesRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Array of results. */
 export type ListPostgresInstancesResponseValueList = Array<PostgresInstance>;
 export interface ListPostgresInstancesResponse {
   /** Array of results. */
-  value?: ListPostgresInstancesResponseValueList;
+  value: ListPostgresInstancesResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlManagedInstanceByResourceGroupRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
   /** The name of the Azure resource group */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type SqlManagedInstanceTagsMap = { [key: string]: string | undefined };
@@ -3430,43 +3534,45 @@ export type SqlManagedInstanceExtendedLocation = CreatePostgresInstanceResponseE
 /** A SqlManagedInstance. */
 export interface SqlManagedInstance {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlManagedInstanceTagsMap;
+  tags?: SqlManagedInstanceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
   properties: SqlManagedInstanceProperties;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** Resource sku. */
-  sku?: SqlManagedInstanceSku;
+  sku?: SqlManagedInstanceSku | undefined;
 }
 /** Array of results. */
 export type ListSqlManagedInstanceByResourceGroupResponseValueList = Array<SqlManagedInstance>;
 export interface ListSqlManagedInstanceByResourceGroupResponse {
   /** Array of results. */
-  value?: ListSqlManagedInstanceByResourceGroupResponseValueList;
+  value: ListSqlManagedInstanceByResourceGroupResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlManagedInstancesRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Array of results. */
 export type ListSqlManagedInstancesResponseValueList = Array<SqlManagedInstance>;
 export interface ListSqlManagedInstancesResponse {
   /** Array of results. */
-  value?: ListSqlManagedInstancesResponseValueList;
+  value: ListSqlManagedInstancesResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerAvailabilityGroupsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3475,6 +3581,8 @@ export interface ListSqlServerAvailabilityGroupsRequest {
   resourceGroupName: string;
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerDatabasesRequest {
   /** The ID of the Azure subscription */
@@ -3483,21 +3591,23 @@ export interface ListSqlServerDatabasesRequest {
   resourceGroupName: string;
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type SqlServerDatabaseResourceTagsMap = { [key: string]: string | undefined };
 /** Arc Sql Server database */
 export interface SqlServerDatabaseResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerDatabaseResourceTagsMap;
+  tags?: SqlServerDatabaseResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server database */
@@ -3508,30 +3618,32 @@ export type ArcSqlServerDatabaseListResultValueList = Array<SqlServerDatabaseRes
 /** A list of Arc Sql Server database. */
 export interface ArcSqlServerDatabaseListResult {
   /** Array of Arc Sql Server database. */
-  value?: ArcSqlServerDatabaseListResultValueList;
+  value: ArcSqlServerDatabaseListResultValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerEsuLicenseByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type SqlServerEsuLicenseTagsMap = { [key: string]: string | undefined };
 /** Describe SQL Server ESU license resource. */
 export interface SqlServerEsuLicense {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerEsuLicenseTagsMap;
+  tags?: SqlServerEsuLicenseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server ESU license properties */
@@ -3542,79 +3654,87 @@ export type SqlServerEsuLicenseListResultValueList = Array<SqlServerEsuLicense>;
 /** A list of SQL Server ESU licenses. */
 export interface SqlServerEsuLicenseListResult {
   /** Array of results. */
-  value?: SqlServerEsuLicenseListResultValueList;
+  value: SqlServerEsuLicenseListResultValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerEsuLicensesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerInstanceByResourceGroupRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
   /** The name of the Azure resource group */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type SqlServerInstanceTagsMap = { [key: string]: string | undefined };
 /** A SqlServerInstance. */
 export interface SqlServerInstance {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerInstanceTagsMap;
+  tags?: SqlServerInstanceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
-  properties?: SqlServerInstanceProperties;
+  properties?: SqlServerInstanceProperties | undefined;
 }
 /** Array of results. */
 export type ListSqlServerInstanceByResourceGroupResponseValueList = Array<SqlServerInstance>;
 export interface ListSqlServerInstanceByResourceGroupResponse {
   /** Array of results. */
-  value?: ListSqlServerInstanceByResourceGroupResponseValueList;
+  value: ListSqlServerInstanceByResourceGroupResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerInstancesRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Array of results. */
 export type ListSqlServerInstancesResponseValueList = Array<SqlServerInstance>;
 export interface ListSqlServerInstancesResponse {
   /** Array of results. */
-  value?: ListSqlServerInstancesResponseValueList;
+  value: ListSqlServerInstancesResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerLicenseByResourceGroupRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
   /** The name of the Azure resource group */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type SqlServerLicenseTagsMap = { [key: string]: string | undefined };
 /** Describe SQL Server license resource. */
 export interface SqlServerLicense {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerLicenseTagsMap;
+  tags?: SqlServerLicenseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server license properties */
@@ -3624,21 +3744,23 @@ export interface SqlServerLicense {
 export type ListSqlServerLicenseByResourceGroupResponseValueList = Array<SqlServerLicense>;
 export interface ListSqlServerLicenseByResourceGroupResponse {
   /** Array of results. */
-  value?: ListSqlServerLicenseByResourceGroupResponseValueList;
+  value: ListSqlServerLicenseByResourceGroupResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSqlServerLicensesRequest {
   /** The ID of the Azure subscription */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Array of results. */
 export type ListSqlServerLicensesResponseValueList = Array<SqlServerLicense>;
 export interface ListSqlServerLicensesResponse {
   /** Array of results. */
-  value?: ListSqlServerLicensesResponseValueList;
+  value: ListSqlServerLicensesResponseValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** Resource tags */
 export type PatchDataControllerDataControllerRequestTagsMap = { [key: string]: string | undefined };
@@ -3662,26 +3784,32 @@ export type DataControllerPropertiesInputLogsDashboardCredential =
 /** The data controller properties. */
 export interface DataControllerPropertiesInput {
   /** The infrastructure the data controller is running on. */
-  infrastructure?: DataControllerPropertiesInputInfrastructure | (string & {});
-  onPremiseProperty?: OnPremiseProperty;
+  infrastructure?: DataControllerPropertiesInputInfrastructure | (string & {}) | undefined;
+  onPremiseProperty?: OnPremiseProperty | undefined;
   /** The raw kubernetes information */
-  k8sRaw?: unknown;
-  uploadWatermark?: UploadWatermark;
+  k8sRaw?: unknown | undefined;
+  uploadWatermark?: UploadWatermark | undefined;
   /** Last uploaded date from Kubernetes cluster. Defaults to current date time */
-  lastUploadedDate?: string;
+  lastUploadedDate?: string | undefined;
   /** Username and password for basic login authentication. */
-  basicLoginInformation?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  basicLoginInformation?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** Username and password for basic login authentication. */
-  metricsDashboardCredential?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
+  metricsDashboardCredential?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
   /** Username and password for basic login authentication. */
-  logsDashboardCredential?: ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation;
-  logAnalyticsWorkspaceConfig?: LogAnalyticsWorkspaceConfig;
+  logsDashboardCredential?:
+    | ActiveDirectoryConnectorPropertiesInputDomainServiceAccountLoginInformation
+    | undefined;
+  logAnalyticsWorkspaceConfig?: LogAnalyticsWorkspaceConfig | undefined;
   /** Deprecated. Service principal is deprecated in favor of Arc Kubernetes service extension managed identity. */
-  uploadServicePrincipal?: UploadServicePrincipal;
+  uploadServicePrincipal?: UploadServicePrincipal | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the connected cluster the custom location belongs to. */
-  clusterId?: string;
+  clusterId?: string | undefined;
   /** If a CustomLocation is provided, this contains the ARM id of the extension the custom location belongs to. */
-  extensionId?: string;
+  extensionId?: string | undefined;
 }
 export interface PatchDataControllerDataControllerRequest {
   /** The ID of the Azure subscription */
@@ -3691,9 +3819,9 @@ export interface PatchDataControllerDataControllerRequest {
   /** The name of the data controller */
   dataControllerName: string;
   /** Resource tags */
-  tags?: PatchDataControllerDataControllerRequestTagsMap;
+  tags?: PatchDataControllerDataControllerRequestTagsMap | undefined;
   /** The data controller's properties */
-  properties?: DataControllerPropertiesInput;
+  properties?: DataControllerPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type PatchDataControllerDataControllerResponseTagsMap = {
@@ -3704,19 +3832,19 @@ export type PatchDataControllerDataControllerResponseExtendedLocation =
   CreatePostgresInstanceResponseExtendedLocation;
 export interface PatchDataControllerDataControllerResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PatchDataControllerDataControllerResponseTagsMap;
+  tags?: PatchDataControllerDataControllerResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** The data controller's properties */
   properties: DataControllerProperties;
 }
@@ -3732,19 +3860,19 @@ export interface PostSqlServerInstanceUpgradeRequest {
 export type PostSqlServerInstanceUpgradeResponseTagsMap = { [key: string]: string | undefined };
 export interface PostSqlServerInstanceUpgradeResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PostSqlServerInstanceUpgradeResponseTagsMap;
+  tags?: PostSqlServerInstanceUpgradeResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
-  properties?: SqlServerInstanceProperties;
+  properties?: SqlServerInstanceProperties | undefined;
 }
 /** Resource tags. */
 export type PutDataControllerDataControllerRequestTagsMap = { [key: string]: string | undefined };
@@ -3759,11 +3887,11 @@ export interface PutDataControllerDataControllerRequest {
   /** The name of the data controller */
   dataControllerName: string;
   /** Resource tags. */
-  tags?: PutDataControllerDataControllerRequestTagsMap;
+  tags?: PutDataControllerDataControllerRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceRequestExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceRequestExtendedLocation | undefined;
   /** The data controller's properties */
   properties: DataControllerPropertiesInput;
 }
@@ -3774,19 +3902,19 @@ export type PutDataControllerDataControllerResponseExtendedLocation =
   CreatePostgresInstanceResponseExtendedLocation;
 export interface PutDataControllerDataControllerResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PutDataControllerDataControllerResponseTagsMap;
+  tags?: PutDataControllerDataControllerResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** The data controller's properties */
   properties: DataControllerProperties;
 }
@@ -3802,7 +3930,7 @@ export interface RemoveSqlServerAvailabilityGroupDatabasesRequest {
   /** Name of SQL Availability Group */
   availabilityGroupName: string;
   /** List of database names. */
-  values?: RemoveSqlServerAvailabilityGroupDatabasesRequestValuesList;
+  values?: RemoveSqlServerAvailabilityGroupDatabasesRequestValuesList | undefined;
 }
 /** Resource tags. */
 export type RemoveSqlServerAvailabilityGroupDatabasesResponseTagsMap = {
@@ -3810,15 +3938,15 @@ export type RemoveSqlServerAvailabilityGroupDatabasesResponseTagsMap = {
 };
 export interface RemoveSqlServerAvailabilityGroupDatabasesResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: RemoveSqlServerAvailabilityGroupDatabasesResponseTagsMap;
+  tags?: RemoveSqlServerAvailabilityGroupDatabasesResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -3843,17 +3971,19 @@ export type RunSqlServerInstanceBestPracticesAssessmentResponseSequencerActionsL
   Array<SequencerAction>;
 export interface RunSqlServerInstanceBestPracticesAssessmentResponse {
   /** The unique identifier of the job. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the SQL Server instance. */
-  instanceName?: string;
+  instanceName?: string | undefined;
   /** The status of the job. */
-  jobStatus?: RunSqlServerInstanceBestPracticesAssessmentResponseJobStatus;
+  jobStatus?: RunSqlServerInstanceBestPracticesAssessmentResponseJobStatus | undefined;
   /** The exception message if the job failed. */
-  jobException?: string;
+  jobException?: string | undefined;
   /** The background job details. */
-  backgroundJob?: BackgroundJob;
+  backgroundJob?: BackgroundJob | undefined;
   /** The list of sequencer actions. */
-  sequencerActions?: RunSqlServerInstanceBestPracticesAssessmentResponseSequencerActionsList;
+  sequencerActions?:
+    | RunSqlServerInstanceBestPracticesAssessmentResponseSequencerActionsList
+    | undefined;
 }
 /** The role of managed instance in a distributed availability group, can be Primary or Secondary. */
 export type RunSqlServerInstanceManagedInstanceLinkAssessmentRequestAzureManagedInstanceRole =
@@ -3889,7 +4019,8 @@ export interface RunSqlServerInstanceManagedInstanceLinkAssessmentRequest {
   /** The role of managed instance in a distributed availability group, can be Primary or Secondary. */
   azureManagedInstanceRole?:
     | RunSqlServerInstanceManagedInstanceLinkAssessmentRequestAzureManagedInstanceRole
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** An array of strings, where each value represents the name of a database to be replicated to the Azure SQL Managed Instance. */
   databaseNames: RunSqlServerInstanceManagedInstanceLinkAssessmentRequestDatabaseNamesList;
   /** The name of the availability group to be used for the database replication. */
@@ -3897,9 +4028,11 @@ export interface RunSqlServerInstanceManagedInstanceLinkAssessmentRequest {
   /** The name of the DAG to be used for the database replication. Also referred to as Link Name. */
   distributedAvailabilityGroupName: string;
   /** An array of strings, where each value represents the category of the assessment to be run. If this field is not provided, all assessment categories will be run. */
-  assessmentCategories?: RunSqlServerInstanceManagedInstanceLinkAssessmentRequestAssessmentCategoriesList;
+  assessmentCategories?:
+    | RunSqlServerInstanceManagedInstanceLinkAssessmentRequestAssessmentCategoriesList
+    | undefined;
   /** The IP address of the SQL Server instance. */
-  sqlServerIpAddress?: string;
+  sqlServerIpAddress?: string | undefined;
 }
 /** The status of the requirement. */
 export type SqlServerInstanceManagedInstanceLinkAssessmentStatus =
@@ -3911,29 +4044,31 @@ export type SqlServerInstanceManagedInstanceLinkAssessmentFailingDbsList = Array
 /** The status of an individual requirement for MI Link. */
 export interface SqlServerInstanceManagedInstanceLinkAssessment {
   /** The name of the requirement. */
-  name?: string;
-  category?: MiLinkAssessmentCategory;
+  name?: string | undefined;
+  category?: MiLinkAssessmentCategory | undefined;
   /** The status of the requirement. */
-  status?: SqlServerInstanceManagedInstanceLinkAssessmentStatus;
+  status?: SqlServerInstanceManagedInstanceLinkAssessmentStatus | undefined;
   /** The information text about requirement. */
-  information?: string;
+  information?: string | undefined;
   /** Additional details about the check, including any recommended actions. */
-  additionalInformation?: string;
+  additionalInformation?: string | undefined;
   /** List of names of databases that are failing the given assessment. */
-  failingDbs?: SqlServerInstanceManagedInstanceLinkAssessmentFailingDbsList;
+  failingDbs?: SqlServerInstanceManagedInstanceLinkAssessmentFailingDbsList | undefined;
 }
 /** The list of the results for MI Link assessment. */
 export type RunSqlServerInstanceManagedInstanceLinkAssessmentResponseAssessmentsList =
   Array<SqlServerInstanceManagedInstanceLinkAssessment>;
 export interface RunSqlServerInstanceManagedInstanceLinkAssessmentResponse {
   /** The list of the results for MI Link assessment. */
-  assessments?: RunSqlServerInstanceManagedInstanceLinkAssessmentResponseAssessmentsList;
+  assessments?:
+    | RunSqlServerInstanceManagedInstanceLinkAssessmentResponseAssessmentsList
+    | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The URL to retrieve the operation status. */
-  location?: string;
+  location?: string | undefined;
   /** The URL to retrieve the operation status. */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
 }
 export interface RunSqlServerInstanceMigrationAssessmentRequest {
   /** The ID of the Azure subscription */
@@ -3954,17 +4089,19 @@ export type RunSqlServerInstanceMigrationAssessmentResponseSequencerActionsList 
   Array<SequencerAction>;
 export interface RunSqlServerInstanceMigrationAssessmentResponse {
   /** The unique identifier of the job. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the SQL Server instance. */
-  instanceName?: string;
+  instanceName?: string | undefined;
   /** The status of the job. */
-  jobStatus?: RunSqlServerInstanceMigrationAssessmentResponseJobStatus;
+  jobStatus?: RunSqlServerInstanceMigrationAssessmentResponseJobStatus | undefined;
   /** The exception message if the job failed. */
-  jobException?: string;
+  jobException?: string | undefined;
   /** The background job details. */
-  backgroundJob?: BackgroundJob;
+  backgroundJob?: BackgroundJob | undefined;
   /** The list of sequencer actions. */
-  sequencerActions?: RunSqlServerInstanceMigrationAssessmentResponseSequencerActionsList;
+  sequencerActions?:
+    | RunSqlServerInstanceMigrationAssessmentResponseSequencerActionsList
+    | undefined;
 }
 export interface SqlServerAvailabilityGroupsDetailViewRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3982,15 +4119,15 @@ export type SqlServerAvailabilityGroupsDetailViewResponseTagsMap = {
 };
 export interface SqlServerAvailabilityGroupsDetailViewResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerAvailabilityGroupsDetailViewResponseTagsMap;
+  tags?: SqlServerAvailabilityGroupsDetailViewResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -4012,15 +4149,15 @@ export type SqlServerAvailabilityGroupsFailoverResponseTagsMap = {
 };
 export interface SqlServerAvailabilityGroupsFailoverResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerAvailabilityGroupsFailoverResponseTagsMap;
+  tags?: SqlServerAvailabilityGroupsFailoverResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -4036,9 +4173,9 @@ export interface SqlServerAvailabilityGroupsFailoverMiLinkRequest {
   /** Name of SQL Availability Group */
   availabilityGroupName: string;
   /** Azure resource id for the sql managed instance. */
-  managedInstanceId?: string;
+  managedInstanceId?: string | undefined;
   /** Whether to perform a Force Failover as opposed to just a regular Failover. */
-  force?: boolean;
+  force?: boolean | undefined;
 }
 /** Resource tags. */
 export type SqlServerAvailabilityGroupsFailoverMiLinkResponseTagsMap = {
@@ -4046,25 +4183,25 @@ export type SqlServerAvailabilityGroupsFailoverMiLinkResponseTagsMap = {
 };
 export interface SqlServerAvailabilityGroupsFailoverMiLinkResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerAvailabilityGroupsFailoverMiLinkResponseTagsMap;
+  tags?: SqlServerAvailabilityGroupsFailoverMiLinkResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
   properties: SqlServerAvailabilityGroupResourceProperties;
   /** The Retry-After header indicates how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** URL for checking the ongoing status of the operation. To get the status of the asynchronous operation, send a GET request to the URL in Azure-AsyncOperation header value. More details can be found in https://github.com/Azure/azure-resource-manager-rpc/blob/master/v1.0/async-api-reference.md */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
 }
 export interface SqlServerAvailabilityGroupsForceFailoverAllowDataLossRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4082,15 +4219,15 @@ export type SqlServerAvailabilityGroupsForceFailoverAllowDataLossResponseTagsMap
 };
 export interface SqlServerAvailabilityGroupsForceFailoverAllowDataLossResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerAvailabilityGroupsForceFailoverAllowDataLossResponseTagsMap;
+  tags?: SqlServerAvailabilityGroupsForceFailoverAllowDataLossResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
@@ -4108,19 +4245,19 @@ export interface SqlServerInstancesPreUpgradeRequest {
 export type SqlServerInstancesPreUpgradeResponseTagsMap = { [key: string]: string | undefined };
 export interface SqlServerInstancesPreUpgradeResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: SqlServerInstancesPreUpgradeResponseTagsMap;
+  tags?: SqlServerInstancesPreUpgradeResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
-  properties?: SqlServerInstanceProperties;
+  properties?: SqlServerInstanceProperties | undefined;
 }
 /** Resource tags. */
 export type UpdatePostgresInstanceRequestTagsMap = { [key: string]: string | undefined };
@@ -4132,8 +4269,8 @@ export interface UpdatePostgresInstanceRequest {
   /** Name of Postgres Instance */
   postgresInstanceName: string;
   /** Resource tags. */
-  tags?: UpdatePostgresInstanceRequestTagsMap;
-  properties?: PostgresInstancePropertiesInput;
+  tags?: UpdatePostgresInstanceRequestTagsMap | undefined;
+  properties?: PostgresInstancePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdatePostgresInstanceResponseTagsMap = { [key: string]: string | undefined };
@@ -4142,23 +4279,23 @@ export type UpdatePostgresInstanceResponseExtendedLocation =
   CreatePostgresInstanceResponseExtendedLocation;
 export interface UpdatePostgresInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdatePostgresInstanceResponseTagsMap;
+  tags?: UpdatePostgresInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** null */
   properties: PostgresInstanceProperties;
   /** Resource sku. */
-  sku?: PostgresInstanceSku;
+  sku?: PostgresInstanceSku | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlManagedInstanceRequestTagsMap = { [key: string]: string | undefined };
@@ -4170,7 +4307,7 @@ export interface UpdateSqlManagedInstanceRequest {
   /** Name of SQL Managed Instance */
   sqlManagedInstanceName: string;
   /** Resource tags. */
-  tags?: UpdateSqlManagedInstanceRequestTagsMap;
+  tags?: UpdateSqlManagedInstanceRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlManagedInstanceResponseTagsMap = { [key: string]: string | undefined };
@@ -4179,23 +4316,23 @@ export type UpdateSqlManagedInstanceResponseExtendedLocation =
   CreatePostgresInstanceResponseExtendedLocation;
 export interface UpdateSqlManagedInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateSqlManagedInstanceResponseTagsMap;
+  tags?: UpdateSqlManagedInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
   properties: SqlManagedInstanceProperties;
   /** The complex type of the extended location. */
-  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation;
+  extendedLocation?: CreatePostgresInstanceResponseExtendedLocation | undefined;
   /** Resource sku. */
-  sku?: SqlManagedInstanceSku;
+  sku?: SqlManagedInstanceSku | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerAvailabilityGroupRequestTagsMap = { [key: string]: string | undefined };
@@ -4209,29 +4346,29 @@ export interface UpdateSqlServerAvailabilityGroupRequest {
   /** Name of SQL Availability Group */
   availabilityGroupName: string;
   /** Resource tags. */
-  tags?: UpdateSqlServerAvailabilityGroupRequestTagsMap;
+  tags?: UpdateSqlServerAvailabilityGroupRequestTagsMap | undefined;
   /** The Server Availability Group's properties */
-  properties?: SqlServerAvailabilityGroupResourcePropertiesInput;
+  properties?: SqlServerAvailabilityGroupResourcePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerAvailabilityGroupResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateSqlServerAvailabilityGroupResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateSqlServerAvailabilityGroupResponseTagsMap;
+  tags?: UpdateSqlServerAvailabilityGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server availability group */
   properties: SqlServerAvailabilityGroupResourceProperties;
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerDatabaseRequestTagsMap = { [key: string]: string | undefined };
@@ -4245,29 +4382,29 @@ export interface UpdateSqlServerDatabaseRequest {
   /** Name of the database */
   databaseName: string;
   /** Resource tags. */
-  tags?: UpdateSqlServerDatabaseRequestTagsMap;
+  tags?: UpdateSqlServerDatabaseRequestTagsMap | undefined;
   /** The data controller's properties */
-  properties?: SqlServerDatabaseResourcePropertiesInput;
+  properties?: SqlServerDatabaseResourcePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerDatabaseResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateSqlServerDatabaseResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateSqlServerDatabaseResponseTagsMap;
+  tags?: UpdateSqlServerDatabaseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of Arc Sql Server database */
   properties: SqlServerDatabaseResourceProperties;
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerEsuLicenseRequestTagsMap = { [key: string]: string | undefined };
@@ -4288,15 +4425,18 @@ export type SqlServerEsuLicenseUpdatePropertiesInputScopeType =
 /** Properties of update SqlServerEsuLicense. */
 export interface SqlServerEsuLicenseUpdatePropertiesInput {
   /** SQL Server ESU license type. */
-  billingPlan?: SqlServerEsuLicenseUpdatePropertiesInputBillingPlan | (string & {});
+  billingPlan?: SqlServerEsuLicenseUpdatePropertiesInputBillingPlan | (string & {}) | undefined;
   /** The SQL Server version the license covers. */
-  version?: SqlServerEsuLicenseUpdatePropertiesInputVersion | (string & {});
+  version?: SqlServerEsuLicenseUpdatePropertiesInputVersion | (string & {}) | undefined;
   /** The number of total cores of the license covers. */
-  physicalCores?: number;
+  physicalCores?: number | undefined;
   /** The activation state of the license. */
-  activationState?: SqlServerEsuLicenseUpdatePropertiesInputActivationState | (string & {});
+  activationState?:
+    | SqlServerEsuLicenseUpdatePropertiesInputActivationState
+    | (string & {})
+    | undefined;
   /** The Azure scope to which the license will apply. */
-  scopeType?: SqlServerEsuLicenseUpdatePropertiesInputScopeType | (string & {});
+  scopeType?: SqlServerEsuLicenseUpdatePropertiesInputScopeType | (string & {}) | undefined;
 }
 export interface UpdateSqlServerEsuLicenseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4306,23 +4446,23 @@ export interface UpdateSqlServerEsuLicenseRequest {
   /** Name of SQL Server ESU License */
   sqlServerEsuLicenseName: string;
   /** Resource tags. */
-  tags?: UpdateSqlServerEsuLicenseRequestTagsMap;
+  tags?: UpdateSqlServerEsuLicenseRequestTagsMap | undefined;
   /** null */
-  properties?: SqlServerEsuLicenseUpdatePropertiesInput;
+  properties?: SqlServerEsuLicenseUpdatePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerEsuLicenseResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateSqlServerEsuLicenseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateSqlServerEsuLicenseResponseTagsMap;
+  tags?: UpdateSqlServerEsuLicenseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server ESU license properties */
@@ -4368,41 +4508,41 @@ export type SqlServerInstanceUpdatePropertiesInputHostType =
 /** Properties of update SqlServerInstance. */
 export interface SqlServerInstanceUpdatePropertiesInput {
   /** SQL Server version. */
-  version?: SqlServerInstanceUpdatePropertiesInputVersion | (string & {});
+  version?: SqlServerInstanceUpdatePropertiesInputVersion | (string & {}) | undefined;
   /** SQL Server edition. */
-  edition?: SqlServerInstanceUpdatePropertiesInputEdition | (string & {});
+  edition?: SqlServerInstanceUpdatePropertiesInputEdition | (string & {}) | undefined;
   /** The number of total cores of the Operating System Environment (OSE) hosting the SQL Server instance. */
-  cores?: string;
+  cores?: string | undefined;
   /** SQL Server instance name. */
-  instanceName?: string;
+  instanceName?: string | undefined;
   /** Type of host for Azure Arc SQL Server */
-  hostType?: SqlServerInstanceUpdatePropertiesInputHostType | (string & {});
+  hostType?: SqlServerInstanceUpdatePropertiesInputHostType | (string & {}) | undefined;
   /** Failover Cluster Instance properties. */
-  failoverCluster?: AvailabilityGroupStateInput;
+  failoverCluster?: AvailabilityGroupStateInput | undefined;
   /** The backup profile for the SQL server. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** Upgrade Action for this resource is locked until it expires. The Expiration time indicated by this value. It is not locked when it is empty. */
-  upgradeLockedUntil?: string;
+  upgradeLockedUntil?: string | undefined;
   /** The monitoring configuration. */
-  monitoring?: Monitoring;
+  monitoring?: Monitoring | undefined;
   /** Migration related configuration. */
-  migration?: MigrationInput;
+  migration?: MigrationInput | undefined;
   /** The configuration related to SQL best practices assessment. */
-  bestPracticesAssessment?: BestPracticesAssessment;
+  bestPracticesAssessment?: BestPracticesAssessment | undefined;
   /** Client connection related configuration. */
-  clientConnection?: ClientConnection;
+  clientConnection?: ClientConnection | undefined;
   /** Indicates if the resource represents a SQL Server engine or a SQL Server component service installed on the host. */
-  serviceType?: ServiceType | (string & {});
+  serviceType?: ServiceType | (string & {}) | undefined;
   /** Authentication related configuration for the SQL Server Instance. */
-  authentication?: Authentication;
+  authentication?: Authentication | undefined;
   /** Database mirroring endpoint related properties. */
-  databaseMirroringEndpoint?: DBMEndpointInput;
+  databaseMirroringEndpoint?: DBMEndpointInput | undefined;
   /** Indicates whether Microsoft PKI root-authority certificate (trusted by Azure) exists in SQL Server and trusted for Azure database.windows.net domains. */
-  isMicrosoftPkiCertTrustConfigured?: boolean;
+  isMicrosoftPkiCertTrustConfigured?: boolean | undefined;
   /** Indicates whether DigiCert PKI root-authority certificate (trusted by Azure) exists in SQL Server and trusted for Azure database.windows.net domains. */
-  isDigiCertPkiCertTrustConfigured?: boolean;
+  isDigiCertPkiCertTrustConfigured?: boolean | undefined;
   /** maximum server memory (MB) value configured for this instance. */
-  maxServerMemoryMB?: number;
+  maxServerMemoryMB?: number | undefined;
 }
 export interface UpdateSqlServerInstanceRequest {
   /** The ID of the Azure subscription */
@@ -4412,29 +4552,29 @@ export interface UpdateSqlServerInstanceRequest {
   /** Name of SQL Server Instance */
   sqlServerInstanceName: string;
   /** Resource tags. */
-  tags?: UpdateSqlServerInstanceRequestTagsMap;
+  tags?: UpdateSqlServerInstanceRequestTagsMap | undefined;
   /** null */
-  properties?: SqlServerInstanceUpdatePropertiesInput;
+  properties?: SqlServerInstanceUpdatePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerInstanceResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateSqlServerInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateSqlServerInstanceResponseTagsMap;
+  tags?: UpdateSqlServerInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** null */
-  properties?: SqlServerInstanceProperties;
+  properties?: SqlServerInstanceProperties | undefined;
   /** The URL of the resource used to check the status of the asynchronous operation. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerLicenseRequestTagsMap = { [key: string]: string | undefined };
@@ -4452,15 +4592,21 @@ export type SqlServerLicenseUpdatePropertiesInputScopeType =
 /** Properties of update SqlServerLicense. */
 export interface SqlServerLicenseUpdatePropertiesInput {
   /** SQL Server license type. */
-  billingPlan?: SqlServerLicenseUpdatePropertiesInputBillingPlan | (string & {});
+  billingPlan?: SqlServerLicenseUpdatePropertiesInputBillingPlan | (string & {}) | undefined;
   /** The number of total cores of the license covers. */
-  physicalCores?: number;
+  physicalCores?: number | undefined;
   /** This property represents the choice between SQL Server Core and ESU licenses. */
-  licenseCategory?: SqlServerLicenseUpdatePropertiesInputLicenseCategory | (string & {});
+  licenseCategory?:
+    | SqlServerLicenseUpdatePropertiesInputLicenseCategory
+    | (string & {})
+    | undefined;
   /** The activation state of the license. */
-  activationState?: SqlServerLicenseUpdatePropertiesInputActivationState | (string & {});
+  activationState?:
+    | SqlServerLicenseUpdatePropertiesInputActivationState
+    | (string & {})
+    | undefined;
   /** The Azure scope to which the license will apply. */
-  scopeType?: SqlServerLicenseUpdatePropertiesInputScopeType | (string & {});
+  scopeType?: SqlServerLicenseUpdatePropertiesInputScopeType | (string & {}) | undefined;
 }
 export interface UpdateSqlServerLicenseRequest {
   /** The ID of the Azure subscription */
@@ -4470,23 +4616,23 @@ export interface UpdateSqlServerLicenseRequest {
   /** Name of SQL Server License */
   sqlServerLicenseName: string;
   /** Resource tags. */
-  tags?: UpdateSqlServerLicenseRequestTagsMap;
+  tags?: UpdateSqlServerLicenseRequestTagsMap | undefined;
   /** null */
-  properties?: SqlServerLicenseUpdatePropertiesInput;
+  properties?: SqlServerLicenseUpdatePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateSqlServerLicenseResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateSqlServerLicenseResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateSqlServerLicenseResponseTagsMap;
+  tags?: UpdateSqlServerLicenseResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** SQL Server license properties */
@@ -4502,7 +4648,8 @@ export const AddSqlServerAvailabilityGroupDatabases: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<AddSqlServerAvailabilityGroupDatabasesRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<AddSqlServerAvailabilityGroupDatabasesResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4519,7 +4666,8 @@ export const CreateActiveDirectoryConnector: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(193, __c6, 1) as any as S.Schema<CreateActiveDirectoryConnectorRequest>,
   output: __S(232, __c7, 8) as any as S.Schema<CreateActiveDirectoryConnectorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4536,7 +4684,8 @@ export const CreateFailoverGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(801, __c25, 1) as any as S.Schema<CreateFailoverGroupRequest>,
   output: __S(834, __c26, 2) as any as S.Schema<CreateFailoverGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4553,7 +4702,8 @@ export const CreatePostgresInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1216, __c38, 0) as any as S.Schema<CreatePostgresInstanceRequest>,
   output: __S(1250, __c39, 2) as any as S.Schema<CreatePostgresInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4570,7 +4720,8 @@ export const CreateSqlManagedInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1793, __c56, 1) as any as S.Schema<CreateSqlManagedInstanceRequest>,
   output: __S(1839, __c57, 15) as any as S.Schema<CreateSqlManagedInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4587,7 +4738,8 @@ export const CreateSqlServerAvailabilityGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2272, __c71, 0) as any as S.Schema<CreateSqlServerAvailabilityGroupRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<CreateSqlServerAvailabilityGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4612,7 +4764,8 @@ export const CreateSqlServerAvailabilityGroupAvailabilityGroup: API.OperationMet
     __c88,
     0,
   ) as any as S.Schema<CreateSqlServerAvailabilityGroupAvailabilityGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4637,7 +4790,8 @@ export const CreateSqlServerAvailabilityGroupDistributedAvailabilityGroup: API.O
     __c88,
     0,
   ) as any as S.Schema<CreateSqlServerAvailabilityGroupDistributedAvailabilityGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4662,7 +4816,8 @@ export const CreateSqlServerAvailabilityGroupManagedInstanceLink: API.OperationM
     __c107,
     0,
   ) as any as S.Schema<CreateSqlServerAvailabilityGroupManagedInstanceLinkResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4679,7 +4834,8 @@ export const CreateSqlServerDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3456, __c108, 0) as any as S.Schema<CreateSqlServerDatabaseRequest>,
   output: __S(3520, __c110, 0) as any as S.Schema<CreateSqlServerDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4696,7 +4852,8 @@ export const CreateSqlServerEsuLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(289, __c9, 1) as any as S.Schema<CreateSqlServerEsuLicenseRequest>,
   output: __S(321, __c10, 1) as any as S.Schema<CreateSqlServerEsuLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4713,7 +4870,8 @@ export const CreateSqlServerInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(353, __c11, 1) as any as S.Schema<CreateSqlServerInstanceRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<CreateSqlServerInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4730,7 +4888,8 @@ export const CreateSqlServerLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(481, __c15, 1) as any as S.Schema<CreateSqlServerLicenseRequest>,
   output: __S(513, __c16, 1) as any as S.Schema<CreateSqlServerLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4747,7 +4906,8 @@ export const DeleteActiveDirectoryConnector: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(544, __c17, 0) as any as S.Schema<DeleteActiveDirectoryConnectorRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeleteActiveDirectoryConnectorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4764,7 +4924,8 @@ export const DeleteDataControllerDataController: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(576, __c18, 0) as any as S.Schema<DeleteDataControllerDataControllerRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeleteDataControllerDataControllerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4781,7 +4942,8 @@ export const DeleteFailoverGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(608, __c19, 0) as any as S.Schema<DeleteFailoverGroupRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeleteFailoverGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4798,7 +4960,8 @@ export const DeletePostgresInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(640, __c20, 0) as any as S.Schema<DeletePostgresInstanceRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeletePostgresInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4815,7 +4978,8 @@ export const DeleteSqlManagedInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(672, __c21, 0) as any as S.Schema<DeleteSqlManagedInstanceRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeleteSqlManagedInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4832,7 +4996,8 @@ export const DeleteSqlServerAvailabilityGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(704, __c22, 0) as any as S.Schema<DeleteSqlServerAvailabilityGroupRequest>,
   output: __S(736, __c23, 0) as any as S.Schema<DeleteSqlServerAvailabilityGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4849,7 +5014,8 @@ export const DeleteSqlServerAvailabilityGroupMiLink: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(768, __c24, 0) as any as S.Schema<DeleteSqlServerAvailabilityGroupMiLinkRequest>,
   output: __S(769, __c24, 1) as any as S.Schema<DeleteSqlServerAvailabilityGroupMiLinkResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4866,7 +5032,8 @@ export const DeleteSqlServerDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(864, __c27, 0) as any as S.Schema<DeleteSqlServerDatabaseRequest>,
   output: __S(736, __c23, 0) as any as S.Schema<DeleteSqlServerDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4883,7 +5050,8 @@ export const DeleteSqlServerEsuLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(896, __c28, 0) as any as S.Schema<DeleteSqlServerEsuLicenseRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeleteSqlServerEsuLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4900,7 +5068,8 @@ export const DeleteSqlServerInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(928, __c29, 0) as any as S.Schema<DeleteSqlServerInstanceRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeleteSqlServerInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4917,7 +5086,8 @@ export const DeleteSqlServerLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(960, __c30, 0) as any as S.Schema<DeleteSqlServerLicenseRequest>,
   output: __S(2336, __c73, 0) as any as S.Schema<DeleteSqlServerLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4934,7 +5104,8 @@ export const GetActiveDirectoryConnector: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(992, __c31, 0) as any as S.Schema<GetActiveDirectoryConnectorRequest>,
   output: __S(232, __c7, 8) as any as S.Schema<GetActiveDirectoryConnectorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4951,7 +5122,8 @@ export const GetDataControllerDataController: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1024, __c32, 0) as any as S.Schema<GetDataControllerDataControllerRequest>,
   output: __S(1061, __c33, 5) as any as S.Schema<GetDataControllerDataControllerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4968,7 +5140,8 @@ export const GetFailoverGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1088, __c34, 0) as any as S.Schema<GetFailoverGroupRequest>,
   output: __S(834, __c26, 2) as any as S.Schema<GetFailoverGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4985,7 +5158,8 @@ export const GetPostgresInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1120, __c35, 0) as any as S.Schema<GetPostgresInstanceRequest>,
   output: __S(1250, __c39, 2) as any as S.Schema<GetPostgresInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5002,7 +5176,8 @@ export const GetSqlManagedInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1152, __c36, 0) as any as S.Schema<GetSqlManagedInstanceRequest>,
   output: __S(1839, __c57, 15) as any as S.Schema<GetSqlManagedInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5019,7 +5194,8 @@ export const GetSqlServerAvailabilityGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1184, __c37, 0) as any as S.Schema<GetSqlServerAvailabilityGroupRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<GetSqlServerAvailabilityGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5036,7 +5212,8 @@ export const GetSqlServerDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1344, __c42, 0) as any as S.Schema<GetSqlServerDatabaseRequest>,
   output: __S(3520, __c110, 0) as any as S.Schema<GetSqlServerDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5053,7 +5230,8 @@ export const GetSqlServerEsuLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1376, __c43, 0) as any as S.Schema<GetSqlServerEsuLicenseRequest>,
   output: __S(321, __c10, 1) as any as S.Schema<GetSqlServerEsuLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5070,7 +5248,8 @@ export const GetSqlServerInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1408, __c44, 0) as any as S.Schema<GetSqlServerInstanceRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<GetSqlServerInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5079,20 +5258,28 @@ export const GetSqlServerInstance: API.OperationMethod<
 
 export type GetSqlServerInstanceAllAvailabilityGroupsError = AzureOpError;
 /** Retrieves full properties of all the Availability Groups in a SQL Server instance. */
-export const GetSqlServerInstanceAllAvailabilityGroups: API.OperationMethod<
+export const GetSqlServerInstanceAllAvailabilityGroups: API.PaginatedOperationMethod<
   GetSqlServerInstanceAllAvailabilityGroupsRequest,
   ArcSqlServerAvailabilityGroupListResult,
   GetSqlServerInstanceAllAvailabilityGroupsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerAvailabilityGroupResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1440, __c45, 0) as any as S.Schema<GetSqlServerInstanceAllAvailabilityGroupsRequest>,
   output: __S(1473, __c46, 1) as any as S.Schema<ArcSqlServerAvailabilityGroupListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetSqlServerInstanceAllAvailabilityGroups",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type GetSqlServerInstanceBestPracticesAssessmentError = AzureOpError;
 /** Retrieves SQL best practices assessment results for the SQL Server instance. */
@@ -5108,7 +5295,8 @@ export const GetSqlServerInstanceBestPracticesAssessment: API.OperationMethod<
     __c47,
     1,
   ) as any as S.Schema<GetSqlServerInstanceBestPracticesAssessmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5125,7 +5313,8 @@ export const GetSqlServerInstanceJobsStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1568, __c49, 0) as any as S.Schema<GetSqlServerInstanceJobsStatusRequest>,
   output: __S(1570, __c49, 2) as any as S.Schema<GetSqlServerInstanceJobsStatusResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5142,7 +5331,8 @@ export const GetSqlServerInstanceTelemetry: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1632, __c51, 0) as any as S.Schema<GetSqlServerInstanceTelemetryRequest>,
   output: __S(1633, __c51, 1) as any as S.Schema<GetSqlServerInstanceTelemetryResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5159,7 +5349,8 @@ export const GetSqlServerLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1664, __c52, 0) as any as S.Schema<GetSqlServerLicenseRequest>,
   output: __S(513, __c16, 1) as any as S.Schema<GetSqlServerLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5168,292 +5359,428 @@ export const GetSqlServerLicense: API.OperationMethod<
 
 export type ListActiveDirectoryConnectorsError = AzureOpError;
 /** List the active directory connectors associated with the given data controller. */
-export const ListActiveDirectoryConnectors: API.OperationMethod<
+export const ListActiveDirectoryConnectors: API.PaginatedOperationMethod<
   ListActiveDirectoryConnectorsRequest,
   ListActiveDirectoryConnectorsResponse,
   ListActiveDirectoryConnectorsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ActiveDirectoryConnectorResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1696, __c53, 0) as any as S.Schema<ListActiveDirectoryConnectorsRequest>,
   output: __S(1698, __c53, 2) as any as S.Schema<ListActiveDirectoryConnectorsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListActiveDirectoryConnectors",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDataControllerInGroupError = AzureOpError;
 /** List dataController resources in the resource group */
-export const ListDataControllerInGroup: API.OperationMethod<
+export const ListDataControllerInGroup: API.PaginatedOperationMethod<
   ListDataControllerInGroupRequest,
   ListDataControllerInGroupResponse,
   ListDataControllerInGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DataControllerResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1728, __c54, 0) as any as S.Schema<ListDataControllerInGroupRequest>,
   output: __S(1761, __c55, 1) as any as S.Schema<ListDataControllerInGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDataControllerInGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDataControllerInSubscriptionError = AzureOpError;
 /** List dataController resources in the subscription */
-export const ListDataControllerInSubscription: API.OperationMethod<
+export const ListDataControllerInSubscription: API.PaginatedOperationMethod<
   ListDataControllerInSubscriptionRequest,
   ListDataControllerInSubscriptionResponse,
   ListDataControllerInSubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DataControllerResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1856, __c58, 0) as any as S.Schema<ListDataControllerInSubscriptionRequest>,
   output: __S(1761, __c55, 1) as any as S.Schema<ListDataControllerInSubscriptionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDataControllerInSubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFailoverGroupsError = AzureOpError;
 /** List the failover groups associated with the given sql managed instance. */
-export const ListFailoverGroups: API.OperationMethod<
+export const ListFailoverGroups: API.PaginatedOperationMethod<
   ListFailoverGroupsRequest,
   ListFailoverGroupsResponse,
   ListFailoverGroupsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  FailoverGroupResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1888, __c59, 0) as any as S.Schema<ListFailoverGroupsRequest>,
   output: __S(1890, __c59, 2) as any as S.Schema<ListFailoverGroupsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFailoverGroups",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Lists all of the available Azure Data Services on Azure Arc API operations. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ListOperationsResponse,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1920, __c60, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(1925, __c60, 5) as any as S.Schema<ListOperationsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPostgresInstanceByResourceGroupError = AzureOpError;
 /** List postgres Instance resources in the resource group Get a postgres Instances list by Resource group name. */
-export const ListPostgresInstanceByResourceGroup: API.OperationMethod<
+export const ListPostgresInstanceByResourceGroup: API.PaginatedOperationMethod<
   ListPostgresInstanceByResourceGroupRequest,
   ListPostgresInstanceByResourceGroupResponse,
   ListPostgresInstanceByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PostgresInstance
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1952, __c61, 0) as any as S.Schema<ListPostgresInstanceByResourceGroupRequest>,
   output: __S(1985, __c62, 1) as any as S.Schema<ListPostgresInstanceByResourceGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPostgresInstanceByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPostgresInstancesError = AzureOpError;
 /** List postgres Instance resources in the subscription */
-export const ListPostgresInstances: API.OperationMethod<
+export const ListPostgresInstances: API.PaginatedOperationMethod<
   ListPostgresInstancesRequest,
   ListPostgresInstancesResponse,
   ListPostgresInstancesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PostgresInstance
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2016, __c63, 0) as any as S.Schema<ListPostgresInstancesRequest>,
   output: __S(1985, __c62, 1) as any as S.Schema<ListPostgresInstancesResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPostgresInstances",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlManagedInstanceByResourceGroupError = AzureOpError;
 /** List sqlManagedInstance resources in the resource group Gets all sqlManagedInstances in a resource group. */
-export const ListSqlManagedInstanceByResourceGroup: API.OperationMethod<
+export const ListSqlManagedInstanceByResourceGroup: API.PaginatedOperationMethod<
   ListSqlManagedInstanceByResourceGroupRequest,
   ListSqlManagedInstanceByResourceGroupResponse,
   ListSqlManagedInstanceByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlManagedInstance
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2048, __c64, 0) as any as S.Schema<ListSqlManagedInstanceByResourceGroupRequest>,
   output: __S(2081, __c65, 1) as any as S.Schema<ListSqlManagedInstanceByResourceGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlManagedInstanceByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlManagedInstancesError = AzureOpError;
 /** List sqlManagedInstance resources in the subscription */
-export const ListSqlManagedInstances: API.OperationMethod<
+export const ListSqlManagedInstances: API.PaginatedOperationMethod<
   ListSqlManagedInstancesRequest,
   ListSqlManagedInstancesResponse,
   ListSqlManagedInstancesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlManagedInstance
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2112, __c66, 0) as any as S.Schema<ListSqlManagedInstancesRequest>,
   output: __S(2081, __c65, 1) as any as S.Schema<ListSqlManagedInstancesResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlManagedInstances",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerAvailabilityGroupsError = AzureOpError;
 /** List the availability group associated with the given Arc Sql Server. */
-export const ListSqlServerAvailabilityGroups: API.OperationMethod<
+export const ListSqlServerAvailabilityGroups: API.PaginatedOperationMethod<
   ListSqlServerAvailabilityGroupsRequest,
   ArcSqlServerAvailabilityGroupListResult,
   ListSqlServerAvailabilityGroupsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerAvailabilityGroupResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2144, __c67, 0) as any as S.Schema<ListSqlServerAvailabilityGroupsRequest>,
   output: __S(1473, __c46, 1) as any as S.Schema<ArcSqlServerAvailabilityGroupListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerAvailabilityGroups",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerDatabasesError = AzureOpError;
 /** List the databases associated with the given Arc Sql Server. */
-export const ListSqlServerDatabases: API.OperationMethod<
+export const ListSqlServerDatabases: API.PaginatedOperationMethod<
   ListSqlServerDatabasesRequest,
   ArcSqlServerDatabaseListResult,
   ListSqlServerDatabasesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerDatabaseResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2176, __c68, 0) as any as S.Schema<ListSqlServerDatabasesRequest>,
   output: __S(2178, __c68, 2) as any as S.Schema<ArcSqlServerDatabaseListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerDatabases",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerEsuLicenseByResourceGroupError = AzureOpError;
 /** List sqlServerEsuLicense resources in the resource group Gets all sqlServerEsuLicenses in a resource group. */
-export const ListSqlServerEsuLicenseByResourceGroup: API.OperationMethod<
+export const ListSqlServerEsuLicenseByResourceGroup: API.PaginatedOperationMethod<
   ListSqlServerEsuLicenseByResourceGroupRequest,
   SqlServerEsuLicenseListResult,
   ListSqlServerEsuLicenseByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerEsuLicense
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2208, __c69, 0) as any as S.Schema<ListSqlServerEsuLicenseByResourceGroupRequest>,
   output: __S(2241, __c70, 1) as any as S.Schema<SqlServerEsuLicenseListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerEsuLicenseByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerEsuLicensesError = AzureOpError;
 /** List sqlServerEsuLicense resources in the subscription */
-export const ListSqlServerEsuLicenses: API.OperationMethod<
+export const ListSqlServerEsuLicenses: API.PaginatedOperationMethod<
   ListSqlServerEsuLicensesRequest,
   SqlServerEsuLicenseListResult,
   ListSqlServerEsuLicensesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerEsuLicense
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2368, __c74, 0) as any as S.Schema<ListSqlServerEsuLicensesRequest>,
   output: __S(2241, __c70, 1) as any as S.Schema<SqlServerEsuLicenseListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerEsuLicenses",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerInstanceByResourceGroupError = AzureOpError;
 /** List sqlServerInstance resources in the resource group Gets all sqlServerInstances in a resource group. */
-export const ListSqlServerInstanceByResourceGroup: API.OperationMethod<
+export const ListSqlServerInstanceByResourceGroup: API.PaginatedOperationMethod<
   ListSqlServerInstanceByResourceGroupRequest,
   ListSqlServerInstanceByResourceGroupResponse,
   ListSqlServerInstanceByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerInstance
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2400, __c75, 0) as any as S.Schema<ListSqlServerInstanceByResourceGroupRequest>,
   output: __S(2433, __c76, 1) as any as S.Schema<ListSqlServerInstanceByResourceGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerInstanceByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerInstancesError = AzureOpError;
 /** List sqlServerInstance resources in the subscription */
-export const ListSqlServerInstances: API.OperationMethod<
+export const ListSqlServerInstances: API.PaginatedOperationMethod<
   ListSqlServerInstancesRequest,
   ListSqlServerInstancesResponse,
   ListSqlServerInstancesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerInstance
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2464, __c77, 0) as any as S.Schema<ListSqlServerInstancesRequest>,
   output: __S(2433, __c76, 1) as any as S.Schema<ListSqlServerInstancesResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerInstances",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerLicenseByResourceGroupError = AzureOpError;
 /** List sqlServerLicense resources in the resource group Gets all sqlServerLicenses in a resource group. */
-export const ListSqlServerLicenseByResourceGroup: API.OperationMethod<
+export const ListSqlServerLicenseByResourceGroup: API.PaginatedOperationMethod<
   ListSqlServerLicenseByResourceGroupRequest,
   ListSqlServerLicenseByResourceGroupResponse,
   ListSqlServerLicenseByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerLicense
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2496, __c78, 0) as any as S.Schema<ListSqlServerLicenseByResourceGroupRequest>,
   output: __S(2529, __c79, 1) as any as S.Schema<ListSqlServerLicenseByResourceGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerLicenseByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlServerLicensesError = AzureOpError;
 /** List sqlServerLicense resources in the subscription */
-export const ListSqlServerLicenses: API.OperationMethod<
+export const ListSqlServerLicenses: API.PaginatedOperationMethod<
   ListSqlServerLicensesRequest,
   ListSqlServerLicensesResponse,
   ListSqlServerLicensesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlServerLicense
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2560, __c80, 0) as any as S.Schema<ListSqlServerLicensesRequest>,
   output: __S(2529, __c79, 1) as any as S.Schema<ListSqlServerLicensesResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlServerLicenses",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type PatchDataControllerDataControllerError = AzureOpError;
 /** Updates a dataController resource */
@@ -5465,7 +5792,8 @@ export const PatchDataControllerDataController: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2592, __c81, 0) as any as S.Schema<PatchDataControllerDataControllerRequest>,
   output: __S(1061, __c33, 5) as any as S.Schema<PatchDataControllerDataControllerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5482,7 +5810,8 @@ export const PostSqlServerInstanceUpgrade: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2656, __c83, 0) as any as S.Schema<PostSqlServerInstanceUpgradeRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<PostSqlServerInstanceUpgradeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5499,7 +5828,8 @@ export const PutDataControllerDataController: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2688, __c84, 0) as any as S.Schema<PutDataControllerDataControllerRequest>,
   output: __S(1061, __c33, 5) as any as S.Schema<PutDataControllerDataControllerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5516,7 +5846,8 @@ export const RemoveSqlServerAvailabilityGroupDatabases: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2720, __c85, 0) as any as S.Schema<RemoveSqlServerAvailabilityGroupDatabasesRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<RemoveSqlServerAvailabilityGroupDatabasesResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5537,7 +5868,8 @@ export const RunSqlServerInstanceBestPracticesAssessment: API.OperationMethod<
     __c50,
     3,
   ) as any as S.Schema<RunSqlServerInstanceBestPracticesAssessmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5562,7 +5894,8 @@ export const RunSqlServerInstanceManagedInstanceLinkAssessment: API.OperationMet
     __c90,
     4,
   ) as any as S.Schema<RunSqlServerInstanceManagedInstanceLinkAssessmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5579,7 +5912,8 @@ export const RunSqlServerInstanceMigrationAssessment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2912, __c91, 0) as any as S.Schema<RunSqlServerInstanceMigrationAssessmentRequest>,
   output: __S(1603, __c50, 3) as any as S.Schema<RunSqlServerInstanceMigrationAssessmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5596,7 +5930,8 @@ export const SqlServerAvailabilityGroupsDetailView: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2944, __c92, 0) as any as S.Schema<SqlServerAvailabilityGroupsDetailViewRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<SqlServerAvailabilityGroupsDetailViewResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5613,7 +5948,8 @@ export const SqlServerAvailabilityGroupsFailover: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2976, __c93, 0) as any as S.Schema<SqlServerAvailabilityGroupsFailoverRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<SqlServerAvailabilityGroupsFailoverResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5634,7 +5970,8 @@ export const SqlServerAvailabilityGroupsFailoverMiLink: API.OperationMethod<
     __c107,
     0,
   ) as any as S.Schema<SqlServerAvailabilityGroupsFailoverMiLinkResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5659,7 +5996,8 @@ export const SqlServerAvailabilityGroupsForceFailoverAllowDataLoss: API.Operatio
     __c4,
     0,
   ) as any as S.Schema<SqlServerAvailabilityGroupsForceFailoverAllowDataLossResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5676,7 +6014,8 @@ export const SqlServerInstancesPreUpgrade: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3072, __c96, 0) as any as S.Schema<SqlServerInstancesPreUpgradeRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<SqlServerInstancesPreUpgradeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5693,7 +6032,8 @@ export const UpdatePostgresInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3104, __c97, 0) as any as S.Schema<UpdatePostgresInstanceRequest>,
   output: __S(1250, __c39, 2) as any as S.Schema<UpdatePostgresInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5710,7 +6050,8 @@ export const UpdateSqlManagedInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3136, __c98, 0) as any as S.Schema<UpdateSqlManagedInstanceRequest>,
   output: __S(1839, __c57, 15) as any as S.Schema<UpdateSqlManagedInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5727,7 +6068,8 @@ export const UpdateSqlServerAvailabilityGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3168, __c99, 0) as any as S.Schema<UpdateSqlServerAvailabilityGroupRequest>,
   output: __S(2816, __c88, 0) as any as S.Schema<UpdateSqlServerAvailabilityGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5744,7 +6086,8 @@ export const UpdateSqlServerDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3264, __c102, 0) as any as S.Schema<UpdateSqlServerDatabaseRequest>,
   output: __S(3265, __c102, 1) as any as S.Schema<UpdateSqlServerDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5761,7 +6104,8 @@ export const UpdateSqlServerEsuLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3297, __c103, 1) as any as S.Schema<UpdateSqlServerEsuLicenseRequest>,
   output: __S(321, __c10, 1) as any as S.Schema<UpdateSqlServerEsuLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5778,7 +6122,8 @@ export const UpdateSqlServerInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3329, __c104, 1) as any as S.Schema<UpdateSqlServerInstanceRequest>,
   output: __S(3330, __c104, 2) as any as S.Schema<UpdateSqlServerInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5795,7 +6140,8 @@ export const UpdateSqlServerLicense: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3361, __c105, 1) as any as S.Schema<UpdateSqlServerLicenseRequest>,
   output: __S(513, __c16, 1) as any as S.Schema<UpdateSqlServerLicenseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6965,7 +7311,7 @@ function __c33(j: number): any {
       return S.suspend(() =>
         S.Struct({
           workspaceId: S.optional(S.String),
-          primaryKey: S.optional(S.String),
+          primaryKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "LogAnalyticsWorkspaceConfig" });
     case 3:
@@ -7245,12 +7591,14 @@ function __c45(j: number): any {
           sqlServerInstanceName: S.String.pipe(T.Label()),
           availabilityGroupTypeFilter: S.optional(S.String),
           replicationPartnerTypeFilter: S.optional(S.String),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlServerInstances/{sqlServerInstanceName}/getAllAvailabilityGroups",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "GetSqlServerInstanceAllAvailabilityGroupsRequest" });
@@ -7263,7 +7611,7 @@ function __c46(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1472, __c46, 0)),
+          value: __S(1472, __c46, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ArcSqlServerAvailabilityGroupListResult" });
@@ -7435,12 +7783,14 @@ function __c53(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           dataControllerName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/dataControllers/{dataControllerName}/activeDirectoryConnectors",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListActiveDirectoryConnectorsRequest" });
@@ -7449,7 +7799,7 @@ function __c53(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1697, __c53, 1)),
+          value: __S(1697, __c53, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListActiveDirectoryConnectorsResponse" });
@@ -7462,12 +7812,14 @@ function __c54(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/dataControllers",
             code: 200,
             apiVersion: "2023-09-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDataControllerInGroupRequest" });
@@ -7480,7 +7832,7 @@ function __c55(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1760, __c55, 0)),
+          value: __S(1760, __c55, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListDataControllerInGroupResponse" });
@@ -7568,7 +7920,7 @@ function __c57(j: number): any {
         S.Struct({
           connector: S.optional(__S(1827, __c57, 3)),
           accountName: S.optional(S.String),
-          keytabSecret: S.optional(S.String),
+          keytabSecret: S.optional(S.String.pipe(T.SensitiveValue({}))),
           encryptionTypes: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "K8sActiveDirectory" });
@@ -7576,15 +7928,15 @@ function __c57(j: number): any {
       return S.suspend(() =>
         S.Struct({
           mode: S.optional(S.String),
-          protectorSecret: S.optional(S.String),
+          protectorSecret: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "K8stransparentDataEncryption" });
     case 6:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
-            adminLoginSecret: S.optional(S.String),
-            serviceCertificateSecret: S.optional(S.String),
+            adminLoginSecret: S.optional(S.String.pipe(T.SensitiveValue({}))),
+            serviceCertificateSecret: S.optional(S.String.pipe(T.SensitiveValue({}))),
             activeDirectory: S.optional(__S(1828, __c57, 4)),
             transparentDataEncryption: S.optional(__S(1829, __c57, 5)),
           }),
@@ -7632,7 +7984,7 @@ function __c57(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
-          keytab: S.optional(S.String),
+          keytab: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "KeytabInformation" });
     case 12:
@@ -7691,12 +8043,14 @@ function __c58(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.AzureArcData/dataControllers",
             code: 200,
             apiVersion: "2023-09-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDataControllerInSubscriptionRequest" });
@@ -7710,12 +8064,14 @@ function __c59(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           sqlManagedInstanceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlManagedInstances/{sqlManagedInstanceName}/failoverGroups",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFailoverGroupsRequest" });
@@ -7724,7 +8080,7 @@ function __c59(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1889, __c59, 1)),
+          value: __S(1889, __c59, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListFailoverGroupsResponse" });
@@ -7734,12 +8090,15 @@ function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.AzureArcData/operations",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -7769,7 +8128,7 @@ function __c60(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1924, __c60, 4)),
+          value: __S(1924, __c60, 4),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
@@ -7782,12 +8141,14 @@ function __c61(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/postgresInstances",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPostgresInstanceByResourceGroupRequest" });
@@ -7800,7 +8161,7 @@ function __c62(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1984, __c62, 0)),
+          value: __S(1984, __c62, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListPostgresInstanceByResourceGroupResponse" });
@@ -7812,12 +8173,14 @@ function __c63(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.AzureArcData/postgresInstances",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPostgresInstancesRequest" });
@@ -7830,12 +8193,14 @@ function __c64(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlManagedInstances",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlManagedInstanceByResourceGroupRequest" });
@@ -7848,7 +8213,7 @@ function __c65(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2080, __c65, 0)),
+          value: __S(2080, __c65, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListSqlManagedInstanceByResourceGroupResponse" });
@@ -7860,12 +8225,14 @@ function __c66(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.AzureArcData/sqlManagedInstances",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlManagedInstancesRequest" });
@@ -7879,12 +8246,14 @@ function __c67(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           sqlServerInstanceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlServerInstances/{sqlServerInstanceName}/availabilityGroups",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerAvailabilityGroupsRequest" });
@@ -7898,12 +8267,14 @@ function __c68(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           sqlServerInstanceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlServerInstances/{sqlServerInstanceName}/databases",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerDatabasesRequest" });
@@ -7912,7 +8283,7 @@ function __c68(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2177, __c68, 1)),
+          value: __S(2177, __c68, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ArcSqlServerDatabaseListResult" });
@@ -7925,12 +8296,14 @@ function __c69(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlServerEsuLicenses",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerEsuLicenseByResourceGroupRequest" });
@@ -7943,7 +8316,7 @@ function __c70(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2240, __c70, 0)),
+          value: __S(2240, __c70, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqlServerEsuLicenseListResult" });
@@ -8060,12 +8433,14 @@ function __c74(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.AzureArcData/sqlServerEsuLicenses",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerEsuLicensesRequest" });
@@ -8078,12 +8453,14 @@ function __c75(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlServerInstances",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerInstanceByResourceGroupRequest" });
@@ -8096,7 +8473,7 @@ function __c76(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2432, __c76, 0)),
+          value: __S(2432, __c76, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListSqlServerInstanceByResourceGroupResponse" });
@@ -8108,12 +8485,14 @@ function __c77(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.AzureArcData/sqlServerInstances",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerInstancesRequest" });
@@ -8126,12 +8505,14 @@ function __c78(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureArcData/sqlServerLicenses",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerLicenseByResourceGroupRequest" });
@@ -8144,7 +8525,7 @@ function __c79(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2528, __c79, 0)),
+          value: __S(2528, __c79, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListSqlServerLicenseByResourceGroupResponse" });
@@ -8156,12 +8537,14 @@ function __c80(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.AzureArcData/sqlServerLicenses",
             code: 200,
             apiVersion: "2026-01-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlServerLicensesRequest" });

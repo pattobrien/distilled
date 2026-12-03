@@ -1,6 +1,9 @@
-import type * as API from "@distilled.cloud/core/api";
-import type { API_ERRORS, ConfigError, InvalidInput } from "@distilled.cloud/core/errors";
-import { makeRestProtocol, type RestErrorEnvelope } from "@distilled.cloud/core/protocol-rest";
+import type { ErrorOf } from "@distilled.cloud/core/protocol";
+import {
+  restProtocol,
+  type RestErrorEnvelope,
+  unknownErrorProps,
+} from "@distilled.cloud/core/protocol-rest";
 /**
  * InngestProtocol -- hand-written.
  *
@@ -9,8 +12,10 @@ import { makeRestProtocol, type RestErrorEnvelope } from "@distilled.cloud/core/
  * Failures nest under `{ errors: [{ code, message }] }`.
  *
  *   request:  credentials -> `Authorization: Bearer <apiKey>` + base URL
- *             (default https://api.inngest.com/v2), resolved from the
- *             calling fiber on every request
+ *             (default https://api.inngest.com/v2; `/v1/` routes go to
+ *             its origin), resolved from the calling fiber on every request;
+ *             the `Environment` layer, when provided, as `X-Inngest-Env`
+ *             (a call's own `xInngestEnv` wins)
  *
  *   response: 2xx JSON is the payload (sensitive members delivered as
  *             `Redacted`); non-2xx `{ errors: [{ code, message }] }`
@@ -18,27 +23,22 @@ import { makeRestProtocol, type RestErrorEnvelope } from "@distilled.cloud/core/
  *             then the shared HTTP-status classes, then
  *             {@link UnknownInngestError}.
  */
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
-import type * as HttpClientError from "effect/http/HttpClientError";
-import type * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
-import { Credentials, type Config } from "./credentials.ts";
-import { UnknownInngestError, InngestParseError } from "./errors.ts";
+import { Credentials, type Config, type CredentialsError } from "./credentials.ts";
+import { Environment } from "./environment.ts";
+import { UnknownInngestError, InngestParseError, type InngestServiceError } from "./errors.ts";
 
 /**
- * Error channel shared by every generated Inngest operation. Generated service
- * files annotate operations with `API.OperationMethod<I, O, InngestOpError,
- * InngestOpContext>` explicitly so the compiler never infers these back out of
- * the schema generics.
+ * What every generated Inngest operation fails with besides its own errors:
+ * the service's errors, the protocol's, and what resolving the credentials
+ * fails with. Generated service files annotate operations with
+ * `API.OperationMethod<I, O, InngestOpError, InngestOpContext>` explicitly so
+ * the compiler never infers these back out of the schema generics.
  */
-export type InngestOpError =
-  | InstanceType<(typeof API_ERRORS)[number]>
-  | UnknownInngestError
-  | ConfigError
-  | HttpClientError.HttpClientError
-  | InngestParseError
-  | InvalidInput;
+export type InngestOpError = InngestServiceError | ErrorOf<typeof InngestProtocol>;
 
 /** Context (requirements) shared by every generated Inngest operation. */
 export type InngestOpContext = Credentials | HttpClient.HttpClient;
@@ -74,21 +74,40 @@ const errorEnvelope = (body: unknown): RestErrorEnvelope | undefined => {
   return { code, message };
 };
 
-export const InngestProtocol: Layer.Layer<API.Protocol> = /*@__PURE__*/ makeRestProtocol<Config>({
+/** The resolved credentials plus the calling fiber's `Environment` layer, if any. */
+interface Resolved extends Config {
+  readonly environment?: string;
+}
+
+const resolveCredentials = /*@__PURE__*/ Effect.flatten(Credentials);
+
+export const InngestProtocol = /*@__PURE__*/ restProtocol({
   // The Credentials service holds an effect -- resolving it here (per
-  // request, on the calling fiber) picks up context-provided credentials.
-  credentials: /*@__PURE__*/ Effect.flatMap(Credentials, (resolve) => resolve),
+  // request, on the calling fiber) picks up context-provided credentials
+  // and the `Environment` layer.
+  credentials: /*@__PURE__*/ Effect.withFiber(
+    (fiber): Effect.Effect<Resolved, CredentialsError, Credentials> => {
+      const environment = Context.getOrUndefined(fiber.context, Environment);
+      return environment === undefined
+        ? resolveCredentials
+        : Effect.map(resolveCredentials, (creds): Resolved => ({ ...creds, environment }));
+    },
+  ),
+  // v1 routes carry their own `/v1/` prefix and live at the base URL's
+  // origin. URL.parse never throws: a malformed base URL fails like v2 calls.
   baseUrl: (creds, target) =>
-    target.uri.startsWith("/v1/") ? new URL(creds.apiBaseUrl).origin : creds.apiBaseUrl,
-  headers: (creds) => ({
-    Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
-  }),
+    target.uri.startsWith("/v1/")
+      ? (URL.parse(creds.apiBaseUrl)?.origin ?? creds.apiBaseUrl)
+      : creds.apiBaseUrl,
+  // Lowercase, so a call's own `xInngestEnv` header member replaces it.
+  headers: (creds) => {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
+    };
+    if (creds.environment !== undefined) headers["x-inngest-env"] = creds.environment;
+    return headers;
+  },
   errorEnvelope,
-  unknownError: ({ code, message, body }) =>
-    new UnknownInngestError({
-      code: typeof code === "string" ? code : code !== undefined ? String(code) : undefined,
-      message,
-      body,
-    }),
+  unknownError: (info) => new UnknownInngestError(unknownErrorProps(info)),
   parseError: ({ body, cause }) => new InngestParseError({ body, cause }),
 });

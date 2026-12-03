@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -46,23 +46,29 @@ export type CapabilityHostPropertiesInputThreadStorageConnectionsList = Array<st
 export type CapabilityHostPropertiesInputVectorStoreConnectionsList = Array<string>;
 export interface CapabilityHostPropertiesInput {
   /** The asset description text. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Tag dictionary. Tags can be added, removed, and updated. */
-  tags?: CapabilityHostPropertiesInputTagsMap | null;
+  tags?: CapabilityHostPropertiesInputTagsMap | null | undefined;
   /** List of AI services connections. */
-  aiServicesConnections?: CapabilityHostPropertiesInputAiServicesConnectionsList | null;
+  aiServicesConnections?: CapabilityHostPropertiesInputAiServicesConnectionsList | null | undefined;
   /** Kind of this capability host. */
-  capabilityHostKind?: CapabilityHostKind | (string & {});
+  capabilityHostKind?: CapabilityHostKind | (string & {}) | undefined;
   /** Customer subnet info to help set up this capability host. */
-  customerSubnet?: string | null;
+  customerSubnet?: string | null | undefined;
   /** List of connection names from those available in the account or project to be used as a storage resource. */
-  storageConnections?: CapabilityHostPropertiesInputStorageConnectionsList | null;
+  storageConnections?: CapabilityHostPropertiesInputStorageConnectionsList | null | undefined;
   /** List of connection names from those available in the account or project to be used for Thread storage. */
-  threadStorageConnections?: CapabilityHostPropertiesInputThreadStorageConnectionsList | null;
+  threadStorageConnections?:
+    | CapabilityHostPropertiesInputThreadStorageConnectionsList
+    | null
+    | undefined;
   /** List of connection names from those available in the account or project to be used for vector database (e.g. CosmosDB). */
-  vectorStoreConnections?: CapabilityHostPropertiesInputVectorStoreConnectionsList | null;
+  vectorStoreConnections?:
+    | CapabilityHostPropertiesInputVectorStoreConnectionsList
+    | null
+    | undefined;
   /** Whether public hosting environment is enabled for the capability host */
-  enablePublicHostingEnvironment?: boolean;
+  enablePublicHostingEnvironment?: boolean | undefined;
 }
 export interface AccountCapabilityHostsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -83,17 +89,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Tag dictionary. Tags can be added, removed, and updated. */
 export type CapabilityHostPropertiesTagsMap = { [key: string]: string | undefined };
@@ -115,52 +121,55 @@ export type CapabilityHostPropertiesThreadStorageConnectionsList = Array<string>
 export type CapabilityHostPropertiesVectorStoreConnectionsList = Array<string>;
 export interface CapabilityHostProperties {
   /** The asset description text. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Tag dictionary. Tags can be added, removed, and updated. */
-  tags?: CapabilityHostPropertiesTagsMap | null;
+  tags?: CapabilityHostPropertiesTagsMap | null | undefined;
   /** List of AI services connections. */
-  aiServicesConnections?: CapabilityHostPropertiesAiServicesConnectionsList | null;
+  aiServicesConnections?: CapabilityHostPropertiesAiServicesConnectionsList | null | undefined;
   /** Kind of this capability host. */
-  capabilityHostKind?: CapabilityHostKind;
+  capabilityHostKind?: CapabilityHostKind | undefined;
   /** Customer subnet info to help set up this capability host. */
-  customerSubnet?: string | null;
+  customerSubnet?: string | null | undefined;
   /** Provisioning state for the CapabilityHost. */
-  provisioningState?: CapabilityHostProvisioningState;
+  provisioningState?: CapabilityHostProvisioningState | undefined;
   /** List of connection names from those available in the account or project to be used as a storage resource. */
-  storageConnections?: CapabilityHostPropertiesStorageConnectionsList | null;
+  storageConnections?: CapabilityHostPropertiesStorageConnectionsList | null | undefined;
   /** List of connection names from those available in the account or project to be used for Thread storage. */
-  threadStorageConnections?: CapabilityHostPropertiesThreadStorageConnectionsList | null;
+  threadStorageConnections?:
+    | CapabilityHostPropertiesThreadStorageConnectionsList
+    | null
+    | undefined;
   /** List of connection names from those available in the account or project to be used for vector database (e.g. CosmosDB). */
-  vectorStoreConnections?: CapabilityHostPropertiesVectorStoreConnectionsList | null;
+  vectorStoreConnections?: CapabilityHostPropertiesVectorStoreConnectionsList | null | undefined;
   /** Whether public hosting environment is enabled for the capability host */
-  enablePublicHostingEnvironment?: boolean;
+  enablePublicHostingEnvironment?: boolean | undefined;
 }
 export interface AccountCapabilityHostsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: CapabilityHostProperties;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
 }
 /** RAI Custom Blocklist Item properties. */
 export interface RaiBlocklistItemProperties {
   /** Pattern to match against. */
-  pattern?: string;
+  pattern?: string | undefined;
   /** If the pattern is a regex pattern. */
-  isRegex?: boolean;
+  isRegex?: boolean | undefined;
 }
 /** The Cognitive Services RaiBlocklist Item request body. */
 export interface RaiBlocklistItemBulkRequest {
-  name?: string;
+  name?: string | undefined;
   /** Properties of Cognitive Services RaiBlocklist Item. */
-  properties?: RaiBlocklistItemProperties;
+  properties?: RaiBlocklistItemProperties | undefined;
 }
 /** The list of Cognitive Services RaiBlocklist Items for batch add. */
 export type RaiBlocklistItemsBulkAddRequest = Array<RaiBlocklistItemBulkRequest>;
@@ -178,34 +187,34 @@ export interface AddRaiBlocklistItemBatchRequest {
 /** RAI Custom Blocklist properties. */
 export interface RaiBlocklistProperties {
   /** Description of the block list. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Resource tags. */
 export type AddRaiBlocklistItemBatchResponseTagsMap = { [key: string]: string | undefined };
 export interface AddRaiBlocklistItemBatchResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiBlocklist. */
-  properties?: RaiBlocklistProperties;
+  properties?: RaiBlocklistProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: AddRaiBlocklistItemBatchResponseTagsMap;
+  tags?: AddRaiBlocklistItemBatchResponseTagsMap | undefined;
 }
 /** Tag dictionary. Tags can be added, removed, and updated. */
 export type AgenticApplicationPropertiesInputTagsMap = { [key: string]: string | undefined };
 /** Type modeling a reference to a version of an agent definition. */
 export interface AgentReferenceProperties {
   /** Gets the agent's unique identifier within the organization (subscription). */
-  agentId?: string | null;
+  agentId?: string | null | undefined;
   /** Gets the agent's name (unique within the project/app). */
-  agentName?: string | null;
+  agentName?: string | null | undefined;
 }
 /** The list of agent definitions comprising this application, returned as references to the objects under the parent project; use this to obtain a flat list of all agent-version pairs represented by this application. */
 export type AgenticApplicationPropertiesInputAgentsList = Array<AgentReferenceProperties>;
@@ -226,57 +235,76 @@ export interface AssignedIdentityInput {
   /** The tenant ID of the identity. */
   tenantId: string;
   /** The subject of this identity assignment. */
-  subject?: string | null;
+  subject?: string | null | undefined;
 }
 /** Authorization scheme type. */
-export type BuiltInAuthorizationScheme = "Default" | "OrganizationScope" | "Channels" | "Custom";
+export type ChannelsBuiltInAuthorizationPolicyType = "Channels";
 /** Represents a policy for authorizing applications based on specified authentication and authorization schemes. */
-export interface ApplicationAuthorizationPolicy {
+export interface ChannelsBuiltInAuthorizationPolicy {
   /** Authorization scheme type. */
-  type: BuiltInAuthorizationScheme | (string & {});
+  type: ChannelsBuiltInAuthorizationPolicyType;
 }
+/** Authorization scheme type. */
+export type OrganizationSharedBuiltInAuthorizationPolicyType = "OrganizationScope";
+/** Represents a policy for authorizing applications based on specified authentication and authorization schemes. */
+export interface OrganizationSharedBuiltInAuthorizationPolicy {
+  /** Authorization scheme type. */
+  type: OrganizationSharedBuiltInAuthorizationPolicyType;
+}
+/** Authorization scheme type. */
+export type RoleBasedBuiltInAuthorizationPolicyType = "Default";
+/** Represents a policy for authorizing applications based on specified authentication and authorization schemes. */
+export interface RoleBasedBuiltInAuthorizationPolicy {
+  /** Authorization scheme type. */
+  type: RoleBasedBuiltInAuthorizationPolicyType;
+}
+/** Represents a policy for authorizing applications based on specified authentication and authorization schemes. */
+export type ApplicationAuthorizationPolicy =
+  | ChannelsBuiltInAuthorizationPolicy
+  | OrganizationSharedBuiltInAuthorizationPolicy
+  | RoleBasedBuiltInAuthorizationPolicy;
 /** Traffic routing protocol, used to distribute an application's inbound traffic to its deployments. */
 export type TrafficRoutingProtocol = "FixedRatio";
 /** Represents a rule for routing traffic to a specific deployment. */
 export interface TrafficRoutingRule {
   /** The identifier of this traffic routing rule. */
-  ruleId?: string | null;
+  ruleId?: string | null | undefined;
   /** A user-provided description for this traffic routing rule. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** The unique identifier of the deployment to which traffic is routed by this rule. */
-  deploymentId?: string | null;
+  deploymentId?: string | null | undefined;
   /** Gets or sets the percentage of traffic allocated to this instance. */
-  trafficPercentage?: number;
+  trafficPercentage?: number | undefined;
 }
 /** Gets or sets the collection of traffic routing rules. */
 export type ApplicationTrafficRoutingPolicyRulesList = Array<TrafficRoutingRule>;
 /** Type representing an application traffic policy as a property of an agentic application. */
 export interface ApplicationTrafficRoutingPolicy {
   /** Methodology used to route traffic to the application's deployments. */
-  protocol?: TrafficRoutingProtocol | (string & {});
+  protocol?: TrafficRoutingProtocol | (string & {}) | undefined;
   /** Gets or sets the collection of traffic routing rules. */
-  rules?: ApplicationTrafficRoutingPolicyRulesList | null;
+  rules?: ApplicationTrafficRoutingPolicyRulesList | null | undefined;
 }
 /** Resource type representing an agentic application as a management construct. */
 export interface AgenticApplicationPropertiesInput {
   /** The asset description text. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Tag dictionary. Tags can be added, removed, and updated. */
-  tags?: AgenticApplicationPropertiesInputTagsMap | null;
+  tags?: AgenticApplicationPropertiesInputTagsMap | null | undefined;
   /** The display name of the application. */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** The application's dedicated invocation endpoint. */
-  baseUrl?: string | null;
+  baseUrl?: string | null | undefined;
   /** The list of agent definitions comprising this application, returned as references to the objects under the parent project; use this to obtain a flat list of all agent-version pairs represented by this application. */
-  agents?: AgenticApplicationPropertiesInputAgentsList | null;
+  agents?: AgenticApplicationPropertiesInputAgentsList | null | undefined;
   /** The EntraId Agentic Blueprint of the application. */
-  agentIdentityBlueprint?: AssignedIdentityInput | null;
+  agentIdentityBlueprint?: AssignedIdentityInput | null | undefined;
   /** The (default) agent instance identity of the application. */
-  defaultInstanceIdentity?: AssignedIdentityInput | null;
+  defaultInstanceIdentity?: AssignedIdentityInput | null | undefined;
   /** Gets or sets the authorization policy associated with this agentic application instance. */
-  authorizationPolicy?: ApplicationAuthorizationPolicy | null;
+  authorizationPolicy?: ApplicationAuthorizationPolicy | null | undefined;
   /** Gets or sets the traffic routing policy for the application's deployments. */
-  trafficRoutingPolicy?: ApplicationTrafficRoutingPolicy | null;
+  trafficRoutingPolicy?: ApplicationTrafficRoutingPolicy | null | undefined;
 }
 export interface AgentApplicationsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -317,9 +345,9 @@ export interface AssignedIdentity {
   /** The tenant ID of the identity. */
   tenantId: string;
   /** The subject of this identity assignment. */
-  subject?: string | null;
+  subject?: string | null | undefined;
   /** Represents the provisioning state of an identity resource. */
-  provisioningState?: IdentityProvisioningState;
+  provisioningState?: IdentityProvisioningState | undefined;
 }
 /** Provisioning state of an agentic application. */
 export type AgenticApplicationProvisioningState =
@@ -332,46 +360,46 @@ export type AgenticApplicationProvisioningState =
 /** Resource type representing an agentic application as a management construct. */
 export interface AgenticApplicationProperties {
   /** The asset description text. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Tag dictionary. Tags can be added, removed, and updated. */
-  tags?: AgenticApplicationPropertiesTagsMap | null;
+  tags?: AgenticApplicationPropertiesTagsMap | null | undefined;
   /** The display name of the application. */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** The application's dedicated invocation endpoint. */
-  baseUrl?: string | null;
+  baseUrl?: string | null | undefined;
   /** The list of agent definitions comprising this application, returned as references to the objects under the parent project; use this to obtain a flat list of all agent-version pairs represented by this application. */
-  agents?: AgenticApplicationPropertiesAgentsList | null;
+  agents?: AgenticApplicationPropertiesAgentsList | null | undefined;
   /** The EntraId Agentic Blueprint of the application. */
-  agentIdentityBlueprint?: AssignedIdentity | null;
+  agentIdentityBlueprint?: AssignedIdentity | null | undefined;
   /** The (default) agent instance identity of the application. */
-  defaultInstanceIdentity?: AssignedIdentity | null;
+  defaultInstanceIdentity?: AssignedIdentity | null | undefined;
   /** Gets or sets the authorization policy associated with this agentic application instance. */
-  authorizationPolicy?: ApplicationAuthorizationPolicy | null;
+  authorizationPolicy?: ApplicationAuthorizationPolicy | null | undefined;
   /** Gets or sets the traffic routing policy for the application's deployments. */
-  trafficRoutingPolicy?: ApplicationTrafficRoutingPolicy | null;
+  trafficRoutingPolicy?: ApplicationTrafficRoutingPolicy | null | undefined;
   /** Provisioning state of the application. */
-  provisioningState?: AgenticApplicationProvisioningState;
+  provisioningState?: AgenticApplicationProvisioningState | undefined;
   /** Enabledstate of the application. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
 }
 export interface AgentApplicationsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: AgenticApplicationProperties;
   /** URI to poll for asynchronous operation status. */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Tag dictionary. Tags can be added, removed, and updated. */
-export type AgentDeploymentPropertiesInputTagsMap = { [key: string]: string | undefined };
+export type HostedAgentDeploymentInputTagsMap = { [key: string]: string | undefined };
 /** Current operational state of the agentic functionality represented by this deployment. */
 export type AgentDeploymentState =
   | "Starting"
@@ -387,44 +415,79 @@ export type AgentProtocol = "Agent" | "A2A" | "Responses";
 /** Type modeling the protocol and version used by an agent/exposed by a deployment. */
 export interface AgentProtocolVersion {
   /** The protocol used by the agent/exposed by a deployment. */
-  protocol?: AgentProtocol | (string & {});
+  protocol?: AgentProtocol | (string & {}) | undefined;
   /** The version of the protocol. */
-  version?: string | null;
+  version?: string | null | undefined;
 }
 /** Gets or sets the supported protocol types and versions exposed by this deployment. */
-export type AgentDeploymentPropertiesInputProtocolsList = Array<AgentProtocolVersion>;
+export type HostedAgentDeploymentInputProtocolsList = Array<AgentProtocolVersion>;
 /** Type modeling a reference to a version of an agent definition. */
 export interface VersionedAgentReference {
   /** Gets the agent's unique identifier within the organization (subscription). */
-  agentId?: string | null;
+  agentId?: string | null | undefined;
   /** Gets the agent's name (unique within the project/app). */
-  agentName?: string | null;
+  agentName?: string | null | undefined;
   /** Gets the agent's version (unique for each agent lineage). */
-  agentVersion?: string | null;
+  agentVersion?: string | null | undefined;
 }
 /** Returns a flat list of agent:version deployed in this deployment. */
-export type AgentDeploymentPropertiesInputAgentsList = Array<VersionedAgentReference>;
-/** Specifies the type of deployment for an agent, indicating how the underlying compute and network infrastructure is managed. */
-export type AgentDeploymentType = "Managed" | "Hosted" | "Custom";
-/** Type representing an agent deployment as a management construct. */
-export interface AgentDeploymentPropertiesInput {
+export type HostedAgentDeploymentInputAgentsList = Array<VersionedAgentReference>;
+/** Gets or sets the type of deployment for the agent. */
+export type HostedAgentDeploymentInputDeploymentType = "Hosted";
+/** Represents a hosted agent deployment where the underlying infrastructure is owned by the platform. */
+export interface HostedAgentDeploymentInput {
   /** The asset description text. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Tag dictionary. Tags can be added, removed, and updated. */
-  tags?: AgentDeploymentPropertiesInputTagsMap | null;
+  tags?: HostedAgentDeploymentInputTagsMap | null | undefined;
   /** Gets or sets the display name of the deployment. */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Gets or sets the unique identifier of the deployment. */
-  deploymentId?: string | null;
+  deploymentId?: string | null | undefined;
   /** Gets or sets the current operational state of the deployment (and, intrinsically, of the comprising agents). */
-  state?: AgentDeploymentState | (string & {}) | null;
+  state?: AgentDeploymentState | (string & {}) | null | undefined;
   /** Gets or sets the supported protocol types and versions exposed by this deployment. */
-  protocols?: AgentDeploymentPropertiesInputProtocolsList | null;
+  protocols?: HostedAgentDeploymentInputProtocolsList | null | undefined;
   /** Returns a flat list of agent:version deployed in this deployment. */
-  agents?: AgentDeploymentPropertiesInputAgentsList | null;
+  agents?: HostedAgentDeploymentInputAgentsList | null | undefined;
   /** Gets or sets the type of deployment for the agent. */
-  deploymentType: AgentDeploymentType | (string & {});
+  deploymentType: HostedAgentDeploymentInputDeploymentType;
+  /** Gets or sets the minimum number of replicas for this hosted deployment. */
+  minReplicas?: number | undefined;
+  /** Gets or sets the maximum number of replicas for this hosted deployment. */
+  maxReplicas?: number | undefined;
 }
+/** Tag dictionary. Tags can be added, removed, and updated. */
+export type ManagedAgentDeploymentInputTagsMap = { [key: string]: string | undefined };
+/** Gets or sets the supported protocol types and versions exposed by this deployment. */
+export type ManagedAgentDeploymentInputProtocolsList = Array<AgentProtocolVersion>;
+/** Returns a flat list of agent:version deployed in this deployment. */
+export type ManagedAgentDeploymentInputAgentsList = Array<VersionedAgentReference>;
+/** Gets or sets the type of deployment for the agent. */
+export type ManagedAgentDeploymentInputDeploymentType = "Managed";
+/** Type representing an agent deployment as a management construct. */
+export interface ManagedAgentDeploymentInput {
+  /** The asset description text. */
+  description?: string | null | undefined;
+  /** Tag dictionary. Tags can be added, removed, and updated. */
+  tags?: ManagedAgentDeploymentInputTagsMap | null | undefined;
+  /** Gets or sets the display name of the deployment. */
+  displayName?: string | null | undefined;
+  /** Gets or sets the unique identifier of the deployment. */
+  deploymentId?: string | null | undefined;
+  /** Gets or sets the current operational state of the deployment (and, intrinsically, of the comprising agents). */
+  state?: AgentDeploymentState | (string & {}) | null | undefined;
+  /** Gets or sets the supported protocol types and versions exposed by this deployment. */
+  protocols?: ManagedAgentDeploymentInputProtocolsList | null | undefined;
+  /** Returns a flat list of agent:version deployed in this deployment. */
+  agents?: ManagedAgentDeploymentInputAgentsList | null | undefined;
+  /** Gets or sets the type of deployment for the agent. */
+  deploymentType: ManagedAgentDeploymentInputDeploymentType;
+}
+/** Type representing an agent deployment as a management construct. */
+export type AgentDeploymentPropertiesInput =
+  | HostedAgentDeploymentInput
+  | ManagedAgentDeploymentInput;
 export interface AgentDeploymentsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
@@ -442,11 +505,13 @@ export interface AgentDeploymentsCreateOrUpdateRequest {
   properties: AgentDeploymentPropertiesInput;
 }
 /** Tag dictionary. Tags can be added, removed, and updated. */
-export type AgentDeploymentPropertiesTagsMap = { [key: string]: string | undefined };
+export type HostedAgentDeploymentTagsMap = { [key: string]: string | undefined };
 /** Gets or sets the supported protocol types and versions exposed by this deployment. */
-export type AgentDeploymentPropertiesProtocolsList = Array<AgentProtocolVersion>;
+export type HostedAgentDeploymentProtocolsList = Array<AgentProtocolVersion>;
 /** Returns a flat list of agent:version deployed in this deployment. */
-export type AgentDeploymentPropertiesAgentsList = Array<VersionedAgentReference>;
+export type HostedAgentDeploymentAgentsList = Array<VersionedAgentReference>;
+/** Gets or sets the type of deployment for the agent. */
+export type HostedAgentDeploymentDeploymentType = "Hosted";
 /** Provisioning state of an agentic deployment, as an Azure resource. */
 export type AgentDeploymentProvisioningState =
   | "Succeeded"
@@ -455,71 +520,106 @@ export type AgentDeploymentProvisioningState =
   | "Creating"
   | "Updating"
   | "Deleting";
-/** Type representing an agent deployment as a management construct. */
-export interface AgentDeploymentProperties {
+/** Represents a hosted agent deployment where the underlying infrastructure is owned by the platform. */
+export interface HostedAgentDeployment {
   /** The asset description text. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Tag dictionary. Tags can be added, removed, and updated. */
-  tags?: AgentDeploymentPropertiesTagsMap | null;
+  tags?: HostedAgentDeploymentTagsMap | null | undefined;
   /** Gets or sets the display name of the deployment. */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Gets or sets the unique identifier of the deployment. */
-  deploymentId?: string | null;
+  deploymentId?: string | null | undefined;
   /** Gets or sets the current operational state of the deployment (and, intrinsically, of the comprising agents). */
-  state?: AgentDeploymentState | null;
+  state?: AgentDeploymentState | null | undefined;
   /** Gets or sets the supported protocol types and versions exposed by this deployment. */
-  protocols?: AgentDeploymentPropertiesProtocolsList | null;
+  protocols?: HostedAgentDeploymentProtocolsList | null | undefined;
   /** Returns a flat list of agent:version deployed in this deployment. */
-  agents?: AgentDeploymentPropertiesAgentsList | null;
+  agents?: HostedAgentDeploymentAgentsList | null | undefined;
   /** Gets or sets the type of deployment for the agent. */
-  deploymentType: AgentDeploymentType;
+  deploymentType: HostedAgentDeploymentDeploymentType;
   /** Gets or sets the provisioning state of the agent deployment. */
-  provisioningState?: AgentDeploymentProvisioningState;
+  provisioningState?: AgentDeploymentProvisioningState | undefined;
+  /** Gets or sets the minimum number of replicas for this hosted deployment. */
+  minReplicas?: number | undefined;
+  /** Gets or sets the maximum number of replicas for this hosted deployment. */
+  maxReplicas?: number | undefined;
 }
+/** Tag dictionary. Tags can be added, removed, and updated. */
+export type ManagedAgentDeploymentTagsMap = { [key: string]: string | undefined };
+/** Gets or sets the supported protocol types and versions exposed by this deployment. */
+export type ManagedAgentDeploymentProtocolsList = Array<AgentProtocolVersion>;
+/** Returns a flat list of agent:version deployed in this deployment. */
+export type ManagedAgentDeploymentAgentsList = Array<VersionedAgentReference>;
+/** Gets or sets the type of deployment for the agent. */
+export type ManagedAgentDeploymentDeploymentType = "Managed";
+/** Type representing an agent deployment as a management construct. */
+export interface ManagedAgentDeployment {
+  /** The asset description text. */
+  description?: string | null | undefined;
+  /** Tag dictionary. Tags can be added, removed, and updated. */
+  tags?: ManagedAgentDeploymentTagsMap | null | undefined;
+  /** Gets or sets the display name of the deployment. */
+  displayName?: string | null | undefined;
+  /** Gets or sets the unique identifier of the deployment. */
+  deploymentId?: string | null | undefined;
+  /** Gets or sets the current operational state of the deployment (and, intrinsically, of the comprising agents). */
+  state?: AgentDeploymentState | null | undefined;
+  /** Gets or sets the supported protocol types and versions exposed by this deployment. */
+  protocols?: ManagedAgentDeploymentProtocolsList | null | undefined;
+  /** Returns a flat list of agent:version deployed in this deployment. */
+  agents?: ManagedAgentDeploymentAgentsList | null | undefined;
+  /** Gets or sets the type of deployment for the agent. */
+  deploymentType: ManagedAgentDeploymentDeploymentType;
+  /** Gets or sets the provisioning state of the agent deployment. */
+  provisioningState?: AgentDeploymentProvisioningState | undefined;
+}
+/** Type representing an agent deployment as a management construct. */
+export type AgentDeploymentProperties = HostedAgentDeployment | ManagedAgentDeployment;
 export interface AgentDeploymentsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: AgentDeploymentProperties;
   /** URI to poll for asynchronous operation status. */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Properties of Cognitive Services account deployment model. */
 export interface DeploymentModel {
   /** Deployment model publisher. */
-  publisher?: string;
+  publisher?: string | undefined;
   /** Deployment model format. */
-  format?: string;
+  format?: string | undefined;
   /** Deployment model name. */
-  name?: string;
+  name?: string | undefined;
   /** Optional. Deployment model version. If version is not specified, a default version will be assigned. The default version is different for different models and might change when there is new version available for a model. Default version for a model could be found from list models API. */
-  version?: string;
+  version?: string | undefined;
   /** Optional. Deployment model source ARM resource ID. */
-  source?: string;
+  source?: string | undefined;
   /** Optional. Source of the model, another Microsoft.CognitiveServices accounts ARM resource ID. */
-  sourceAccount?: string;
+  sourceAccount?: string | undefined;
 }
 /** Dictionary, Model Capacity Calculator Workload Parameters. */
 export interface ModelCapacityCalculatorWorkloadRequestParam {
   /** Average prompt tokens. */
-  avgPromptTokens?: number;
+  avgPromptTokens?: number | undefined;
   /** Average generated tokens. */
-  avgGeneratedTokens?: number;
+  avgGeneratedTokens?: number | undefined;
 }
 /** Model Capacity Calculator Workload. */
 export interface ModelCapacityCalculatorWorkload {
   /** Request per minute. */
-  requestPerMinute?: number;
+  requestPerMinute?: number | undefined;
   /** Dictionary, Model Capacity Calculator Workload Parameters. */
-  requestParameters?: ModelCapacityCalculatorWorkloadRequestParam;
+  requestParameters?: ModelCapacityCalculatorWorkloadRequestParam | undefined;
 }
 /** List of Model Capacity Calculator Workload. */
 export type CalculateModelCapacityRequestWorkloadsList = Array<ModelCapacityCalculatorWorkload>;
@@ -527,24 +627,24 @@ export interface CalculateModelCapacityRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** Properties of Cognitive Services account deployment model. */
-  model?: DeploymentModel;
+  model?: DeploymentModel | undefined;
   /** The name of SKU. */
-  skuName?: string;
+  skuName?: string | undefined;
   /** List of Model Capacity Calculator Workload. */
-  workloads?: CalculateModelCapacityRequestWorkloadsList;
+  workloads?: CalculateModelCapacityRequestWorkloadsList | undefined;
 }
 /** Model Estimated Capacity. */
 export interface CalculateModelCapacityResultEstimatedCapacity {
-  value?: number;
-  deployableValue?: number;
+  value?: number | undefined;
+  deployableValue?: number | undefined;
 }
 /** Calculate Model Capacity result. */
 export interface CalculateModelCapacityResult {
   /** Properties of Cognitive Services account deployment model. */
-  model?: DeploymentModel;
-  skuName?: string;
+  model?: DeploymentModel | undefined;
+  skuName?: string | undefined;
   /** Model Estimated Capacity. */
-  estimatedCapacity?: CalculateModelCapacityResultEstimatedCapacity;
+  estimatedCapacity?: CalculateModelCapacityResultEstimatedCapacity | undefined;
 }
 export interface CheckDomainAvailabilityRequest {
   /** The ID of the target subscription. */
@@ -554,20 +654,20 @@ export interface CheckDomainAvailabilityRequest {
   /** The Type of the resource. */
   type: string;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
 }
 /** Domain availability. */
 export interface DomainAvailability {
   /** Indicates the given SKU is available or not. */
-  isSubdomainAvailable?: boolean;
+  isSubdomainAvailable?: boolean | undefined;
   /** Reason why the SKU is not available. */
-  reason?: string;
+  reason?: string | undefined;
   /** The subdomain name to use. */
-  subdomainName?: string;
+  subdomainName?: string | undefined;
   /** The Type of the resource. */
-  type?: string;
+  type?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
 }
 /** The SKU of the resource. */
 export type CheckSkuAvailabilityRequestSkusList = Array<string>;
@@ -586,24 +686,24 @@ export interface CheckSkuAvailabilityRequest {
 /** SKU availability. */
 export interface SkuAvailability {
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The Type of the resource. */
-  type?: string;
+  type?: string | undefined;
   /** The name of SKU. */
-  skuName?: string;
+  skuName?: string | undefined;
   /** Indicates the given SKU is available or not. */
-  skuAvailable?: boolean;
+  skuAvailable?: boolean | undefined;
   /** Reason why the SKU is not available. */
-  reason?: string;
+  reason?: string | undefined;
   /** Additional error message. */
-  message?: string;
+  message?: string | undefined;
 }
 /** Check SKU availability result list. */
 export type SkuAvailabilityListResultValueList = Array<SkuAvailability>;
 /** Check SKU availability result list. */
 export interface SkuAvailabilityListResult {
   /** Check SKU availability result list. */
-  value?: SkuAvailabilityListResultValueList;
+  value?: SkuAvailabilityListResultValueList | undefined;
 }
 /** Account hosting model. */
 export type HostingModel =
@@ -614,24 +714,24 @@ export type HostingModel =
 /** Cognitive Services account commitment period. */
 export interface CommitmentPeriodInput {
   /** Commitment period commitment tier. */
-  tier?: string;
+  tier?: string | undefined;
   /** Commitment period commitment count. */
-  count?: number;
+  count?: number | undefined;
 }
 /** Properties of Cognitive Services account commitment plan. */
 export interface CommitmentPlanPropertiesInput {
   /** Commitment plan guid. */
-  commitmentPlanGuid?: string;
+  commitmentPlanGuid?: string | undefined;
   /** Account hosting model. */
-  hostingModel?: HostingModel | (string & {});
+  hostingModel?: HostingModel | (string & {}) | undefined;
   /** Commitment plan type. */
-  planType?: string;
+  planType?: string | undefined;
   /** Cognitive Services account commitment period. */
-  current?: CommitmentPeriodInput;
+  current?: CommitmentPeriodInput | undefined;
   /** AutoRenew commitment plan. */
-  autoRenew?: boolean;
+  autoRenew?: boolean | undefined;
   /** Cognitive Services account commitment period. */
-  next?: CommitmentPeriodInput;
+  next?: CommitmentPeriodInput | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlansCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -642,13 +742,13 @@ export interface Sku {
   /** The name of the SKU. Ex - P3. It is typically a letter+number code */
   name: string;
   /** This field is required to be implemented by the Resource Provider if the service has more than one tier, but is not required on a PUT. */
-  tier?: SkuTier | (string & {});
+  tier?: SkuTier | (string & {}) | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 export interface CommitmentPlansCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -660,15 +760,15 @@ export interface CommitmentPlansCreateOrUpdateRequest {
   /** The name of the commitmentPlan associated with the Cognitive Services Account */
   commitmentPlanName: string;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanPropertiesInput;
+  properties?: CommitmentPlanPropertiesInput | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlansCreateOrUpdateRequestTagsMap;
+  tags?: CommitmentPlansCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 /** Gets the status of the resource at the time the operation was called. */
 export type CommitmentPlanProvisioningState =
@@ -682,74 +782,74 @@ export type CommitmentPlanProvisioningState =
 /** Cognitive Services account commitment quota. */
 export interface CommitmentQuota {
   /** Commitment quota quantity. */
-  quantity?: number;
+  quantity?: number | undefined;
   /** Commitment quota unit. */
-  unit?: string;
+  unit?: string | undefined;
 }
 /** Cognitive Services account commitment period. */
 export interface CommitmentPeriod {
   /** Commitment period commitment tier. */
-  tier?: string;
+  tier?: string | undefined;
   /** Commitment period commitment count. */
-  count?: number;
+  count?: number | undefined;
   /** Cognitive Services account commitment quota. */
-  quota?: CommitmentQuota;
+  quota?: CommitmentQuota | undefined;
   /** Commitment period start date. */
-  startDate?: string;
+  startDate?: string | undefined;
   /** Commitment period end date. */
-  endDate?: string;
+  endDate?: string | undefined;
 }
 /** The list of ProvisioningIssue. */
 export type CommitmentPlanPropertiesProvisioningIssuesList = Array<string>;
 /** Properties of Cognitive Services account commitment plan. */
 export interface CommitmentPlanProperties {
   /** Gets the status of the resource at the time the operation was called. */
-  provisioningState?: CommitmentPlanProvisioningState;
+  provisioningState?: CommitmentPlanProvisioningState | undefined;
   /** Commitment plan guid. */
-  commitmentPlanGuid?: string;
+  commitmentPlanGuid?: string | undefined;
   /** Account hosting model. */
-  hostingModel?: HostingModel;
+  hostingModel?: HostingModel | undefined;
   /** Commitment plan type. */
-  planType?: string;
+  planType?: string | undefined;
   /** Cognitive Services account commitment period. */
-  current?: CommitmentPeriod;
+  current?: CommitmentPeriod | undefined;
   /** AutoRenew commitment plan. */
-  autoRenew?: boolean;
+  autoRenew?: boolean | undefined;
   /** Cognitive Services account commitment period. */
-  next?: CommitmentPeriod;
+  next?: CommitmentPeriod | undefined;
   /** Cognitive Services account commitment period. */
-  last?: CommitmentPeriod;
+  last?: CommitmentPeriod | undefined;
   /** The list of ProvisioningIssue. */
-  provisioningIssues?: CommitmentPlanPropertiesProvisioningIssuesList;
+  provisioningIssues?: CommitmentPlanPropertiesProvisioningIssuesList | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlansCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface CommitmentPlansCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanProperties;
+  properties?: CommitmentPlanProperties | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlansCreateOrUpdateResponseTagsMap;
+  tags?: CommitmentPlansCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 /** The commitment plan account association properties. */
 export interface CommitmentPlanAccountAssociationProperties {
   /** The Azure resource id of the account. */
-  accountId?: string;
+  accountId?: string | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlansCreateOrUpdateAssociationRequestTagsMap = {
@@ -765,9 +865,9 @@ export interface CommitmentPlansCreateOrUpdateAssociationRequest {
   /** The name of the commitment plan association with the Cognitive Services Account */
   commitmentPlanAssociationName: string;
   /** Properties of Cognitive Services account commitment plan association. */
-  properties?: CommitmentPlanAccountAssociationProperties;
+  properties?: CommitmentPlanAccountAssociationProperties | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlansCreateOrUpdateAssociationRequestTagsMap;
+  tags?: CommitmentPlansCreateOrUpdateAssociationRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlansCreateOrUpdateAssociationResponseTagsMap = {
@@ -775,23 +875,23 @@ export type CommitmentPlansCreateOrUpdateAssociationResponseTagsMap = {
 };
 export interface CommitmentPlansCreateOrUpdateAssociationResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan association. */
-  properties?: CommitmentPlanAccountAssociationProperties;
+  properties?: CommitmentPlanAccountAssociationProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlansCreateOrUpdateAssociationResponseTagsMap;
+  tags?: CommitmentPlansCreateOrUpdateAssociationResponseTagsMap | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlansCreateOrUpdatePlanRequestTagsMap = { [key: string]: string | undefined };
@@ -803,15 +903,15 @@ export interface CommitmentPlansCreateOrUpdatePlanRequest {
   /** The name of the commitmentPlan associated with the Cognitive Services Account */
   commitmentPlanName: string;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanPropertiesInput;
+  properties?: CommitmentPlanPropertiesInput | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlansCreateOrUpdatePlanRequestTagsMap;
+  tags?: CommitmentPlansCreateOrUpdatePlanRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlansCreateOrUpdatePlanResponseTagsMap = {
@@ -819,29 +919,29 @@ export type CommitmentPlansCreateOrUpdatePlanResponseTagsMap = {
 };
 export interface CommitmentPlansCreateOrUpdatePlanResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanProperties;
+  properties?: CommitmentPlanProperties | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlansCreateOrUpdatePlanResponseTagsMap;
+  tags?: CommitmentPlansCreateOrUpdatePlanResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** The default action when no rule from ipRules and from virtualNetworkRules match. This is only used after the bypass property has been evaluated. */
 export type NetworkRuleAction = "Allow" | "Deny";
@@ -859,81 +959,81 @@ export interface VirtualNetworkRule {
   /** Full resource id of a vnet subnet, such as '/subscriptions/subid/resourceGroups/rg1/providers/Microsoft.Network/virtualNetworks/test-vnet/subnets/subnet1'. */
   id: string;
   /** Gets the state of virtual network rule. */
-  state?: string;
+  state?: string | undefined;
   /** Ignore missing vnet service endpoint or not. */
-  ignoreMissingVnetServiceEndpoint?: boolean;
+  ignoreMissingVnetServiceEndpoint?: boolean | undefined;
 }
 /** The list of virtual network rules. */
 export type NetworkRuleSetVirtualNetworkRulesList = Array<VirtualNetworkRule>;
 /** A set of rules governing the network accessibility. */
 export interface NetworkRuleSet {
   /** The default action when no rule from ipRules and from virtualNetworkRules match. This is only used after the bypass property has been evaluated. */
-  defaultAction?: NetworkRuleAction | (string & {});
+  defaultAction?: NetworkRuleAction | (string & {}) | undefined;
   /** Setting for trusted services. */
-  bypass?: ByPassSelection | (string & {});
+  bypass?: ByPassSelection | (string & {}) | undefined;
   /** The list of IP address rules. */
-  ipRules?: NetworkRuleSetIpRulesList;
+  ipRules?: NetworkRuleSetIpRulesList | undefined;
   /** The list of virtual network rules. */
-  virtualNetworkRules?: NetworkRuleSetVirtualNetworkRulesList;
+  virtualNetworkRules?: NetworkRuleSetVirtualNetworkRulesList | undefined;
 }
 /** Properties to configure keyVault Properties */
 export interface KeyVaultProperties {
   /** Name of the Key from KeyVault */
-  keyName?: string;
+  keyName?: string | undefined;
   /** Version of the Key from KeyVault */
-  keyVersion?: string;
+  keyVersion?: string | undefined;
   /** Uri of KeyVault */
-  keyVaultUri?: string;
-  identityClientId?: string;
+  keyVaultUri?: string | undefined;
+  identityClientId?: string | undefined;
 }
 /** Enumerates the possible value of keySource for Encryption */
 export type EncryptionKeySource = "Microsoft.CognitiveServices" | "Microsoft.KeyVault";
 /** Properties to configure Encryption */
 export interface Encryption {
   /** Properties of KeyVault */
-  keyVaultProperties?: KeyVaultProperties;
+  keyVaultProperties?: KeyVaultProperties | undefined;
   /** Enumerates the possible value of keySource for Encryption */
-  keySource?: EncryptionKeySource | (string & {});
+  keySource?: EncryptionKeySource | (string & {}) | undefined;
 }
 /** The user owned storage for Cognitive Services account. */
 export interface UserOwnedStorage {
   /** Full resource id of a Microsoft.Storage resource. */
-  resourceId?: string;
-  identityClientId?: string;
+  resourceId?: string | undefined;
+  identityClientId?: string | undefined;
 }
 /** The storage accounts for this resource. */
 export type AccountPropertiesInputUserOwnedStorageList = Array<UserOwnedStorage>;
 /** The user owned AML account for Cognitive Services account. */
 export interface UserOwnedAmlWorkspace {
   /** Full resource id of a AML account resource. */
-  resourceId?: string;
+  resourceId?: string | undefined;
   /** Identity Client id of a AML account resource. */
-  identityClientId?: string;
+  identityClientId?: string | undefined;
 }
 /** Whether or not public endpoint access is allowed for this account. */
 export type PublicNetworkAccess = "Enabled" | "Disabled";
 /** The api properties for special APIs. */
 export interface ApiProperties {
   /** (QnAMaker Only) The runtime endpoint of QnAMaker. */
-  qnaRuntimeEndpoint?: string;
+  qnaRuntimeEndpoint?: string | undefined;
   /** (QnAMaker Only) The Azure Search endpoint key of QnAMaker. */
-  qnaAzureSearchEndpointKey?: string;
+  qnaAzureSearchEndpointKey?: string | Redacted.Redacted<string> | undefined;
   /** (QnAMaker Only) The Azure Search endpoint id of QnAMaker. */
-  qnaAzureSearchEndpointId?: string;
+  qnaAzureSearchEndpointId?: string | undefined;
   /** (Bing Search Only) The flag to enable statistics of Bing Search. */
-  statisticsEnabled?: boolean;
+  statisticsEnabled?: boolean | undefined;
   /** (Personalization Only) The flag to enable statistics of Bing Search. */
-  eventHubConnectionString?: string;
+  eventHubConnectionString?: string | Redacted.Redacted<string> | undefined;
   /** (Personalization Only) The storage account connection string. */
-  storageAccountConnectionString?: string;
+  storageAccountConnectionString?: string | Redacted.Redacted<string> | undefined;
   /** (Metrics Advisor Only) The Azure AD Client Id (Application Id). */
-  aadClientId?: string;
+  aadClientId?: string | undefined;
   /** (Metrics Advisor Only) The Azure AD Tenant Id. */
-  aadTenantId?: string;
+  aadTenantId?: string | undefined;
   /** (Metrics Advisor Only) The super user of Metrics Advisor. */
-  superUser?: string;
+  superUser?: string | undefined;
   /** (Metrics Advisor Only) The website name of Metrics Advisor. */
-  websiteName?: string;
+  websiteName?: string | undefined;
   [key: string]: unknown;
 }
 export type AccountPropertiesInputAllowedFqdnListList = Array<string>;
@@ -942,79 +1042,107 @@ export type RoutingMethods = "Priority" | "Weighted" | "Performance";
 /** The call rate limit Cognitive Services account. */
 export interface RegionSetting {
   /** Name of the region. */
-  name?: string;
+  name?: string | undefined;
   /** A value for priority or weighted routing methods. */
-  value?: number;
+  value?: number | undefined;
   /** Maps the region to the regional custom subdomain. */
-  customsubdomain?: string;
+  customsubdomain?: string | undefined;
 }
 export type MultiRegionSettingsRegionsList = Array<RegionSetting>;
 /** The multiregion settings Cognitive Services account. */
 export interface MultiRegionSettings {
   /** Multiregion routing methods. */
-  routingMethod?: RoutingMethods | (string & {});
-  regions?: MultiRegionSettingsRegionsList;
+  routingMethod?: RoutingMethods | (string & {}) | undefined;
+  regions?: MultiRegionSettingsRegionsList | undefined;
 }
 /** Cognitive Services Rai Monitor Config. */
 export interface RaiMonitorConfig {
   /** The storage resource Id. */
-  adxStorageResourceId?: string;
+  adxStorageResourceId?: string | undefined;
   /** The identity client Id to access the storage. */
-  identityClientId?: string;
+  identityClientId?: string | undefined;
 }
 /** Specifies what features in AI Foundry network injection applies to. Currently only supports 'agent' for agent scenarios. 'none' means no network injection. */
 export type ScenarioType = "none" | "agent";
 /** Specifies in AI Foundry where virtual network injection occurs to secure scenarios like Agents entirely within the user's private network, eliminating public internet exposure while maintaining control over network configurations and resources. */
 export interface NetworkInjection {
   /** Specifies what features in AI Foundry network injection applies to. Currently only supports 'agent' for agent scenarios. 'none' means no network injection. */
-  scenario?: ScenarioType | (string & {});
+  scenario?: ScenarioType | (string & {}) | undefined;
   /** Specify the subnet for which your Agent Client is injected into. */
-  subnetArmId?: string;
+  subnetArmId?: string | undefined;
   /** Boolean to enable Microsoft Managed Network for subnet delegation */
-  useMicrosoftManagedNetwork?: boolean;
+  useMicrosoftManagedNetwork?: boolean | undefined;
 }
 export type AccountPropertiesInputNetworkInjectionsList = Array<NetworkInjection>;
 /** Specifies the projects, by project name, that are associated with this resource. */
 export type AccountPropertiesInputAssociatedProjectsList = Array<string>;
+/** Type of Azure resource containing trusted CA certificate bundles. */
+export type TrustedCertificateSourceType = "AzureKeyVault";
+/** A reference to a specific version of a Key Vault secret containing a PEM-encoded CA certificate or certificate bundle. */
+export interface CertificateBundleReference {
+  /** Name of the Key Vault secret containing the CA certificate or certificate bundle. */
+  secretName: string;
+  /** Required, pinned version of the Key Vault secret. Newer secret versions are not followed automatically. To rotate a bundle, update this value and resubmit the complete account trust configuration. */
+  secretVersion: string;
+}
+/** References to secrets containing one or more PEM-encoded CA certificates. Each secret name and version pair must be unique within the source, using case-insensitive comparison. The same secret name can be referenced with different versions. */
+export type TrustedCertificateSourceCertificateBundleReferencesList =
+  Array<CertificateBundleReference>;
+/** An Azure resource containing the CA certificate bundles trusted by supported features in the account. */
+export interface TrustedCertificateSource {
+  /** Type of resource containing the certificate bundles. Currently only AzureKeyVault is supported. */
+  type: TrustedCertificateSourceType | (string & {});
+  /** Azure resource ID of the Key Vault containing the referenced secrets. The account identity must have permission to read these secrets. */
+  resourceId: string;
+  /** References to secrets containing one or more PEM-encoded CA certificates. Each secret name and version pair must be unique within the source, using case-insensitive comparison. The same secret name can be referenced with different versions. */
+  certificateBundleReferences: TrustedCertificateSourceCertificateBundleReferencesList;
+}
+/** Private CA trust sources for supported features in an AIServices account with allowProjectManagement enabled. Supports one Azure Key Vault source containing version-pinned references to secrets with PEM-encoded CA certificates or certificate bundles. On PUT or PATCH, a non-null array replaces the complete configuration, so include all references to retain. Omit this property or send null to preserve the existing configuration; send an empty array to clear it. */
+export type AccountPropertiesInputTrustedCertificateSourcesList = Array<TrustedCertificateSource>;
 /** Properties of Cognitive Services account. */
 export interface AccountPropertiesInput {
   /** Resource migration token. */
-  migrationToken?: string;
+  migrationToken?: string | Redacted.Redacted<string> | undefined;
   /** Optional subdomain name used for token-based authentication. */
-  customSubDomainName?: string;
+  customSubDomainName?: string | undefined;
   /** A collection of rules governing the accessibility from specific network locations. */
-  networkAcls?: NetworkRuleSet;
+  networkAcls?: NetworkRuleSet | undefined;
   /** The encryption properties for this resource. */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** The storage accounts for this resource. */
-  userOwnedStorage?: AccountPropertiesInputUserOwnedStorageList;
+  userOwnedStorage?: AccountPropertiesInputUserOwnedStorageList | undefined;
   /** The user owned AML account properties. */
-  amlWorkspace?: UserOwnedAmlWorkspace;
+  amlWorkspace?: UserOwnedAmlWorkspace | undefined;
   /** Whether or not public endpoint access is allowed for this account. */
-  publicNetworkAccess?: PublicNetworkAccess | (string & {});
+  publicNetworkAccess?: PublicNetworkAccess | (string & {}) | undefined;
   /** The api properties for special APIs. */
-  apiProperties?: ApiProperties;
+  apiProperties?: ApiProperties | undefined;
   /** The flag to enable dynamic throttling. */
-  dynamicThrottlingEnabled?: boolean;
+  dynamicThrottlingEnabled?: boolean | undefined;
   /** The flag to disable stored completions. */
-  storedCompletionsDisabled?: boolean;
+  storedCompletionsDisabled?: boolean | undefined;
   /** Specifies whether A365 logging is enabled. Defaults to true. Set to false to opt out. */
-  a365LoggingEnabled?: boolean;
-  restrictOutboundNetworkAccess?: boolean;
-  allowedFqdnList?: AccountPropertiesInputAllowedFqdnListList;
-  disableLocalAuth?: boolean;
-  restore?: boolean;
+  a365LoggingEnabled?: boolean | undefined;
+  restrictOutboundNetworkAccess?: boolean | undefined;
+  allowedFqdnList?: AccountPropertiesInputAllowedFqdnListList | undefined;
+  disableLocalAuth?: boolean | undefined;
+  restore?: boolean | undefined;
   /** The multiregion settings of Cognitive Services account. */
-  locations?: MultiRegionSettings;
+  locations?: MultiRegionSettings | undefined;
   /** Cognitive Services Rai Monitor Config. */
-  raiMonitorConfig?: RaiMonitorConfig;
-  networkInjections?: AccountPropertiesInputNetworkInjectionsList;
+  raiMonitorConfig?: RaiMonitorConfig | undefined;
+  networkInjections?: AccountPropertiesInputNetworkInjectionsList | undefined;
   /** Specifies whether this resource support project management as child resources, used as containers for access management, data isolation and cost in AI Foundry. */
-  allowProjectManagement?: boolean;
+  allowProjectManagement?: boolean | undefined;
   /** Specifies the project, by project name, that is targeted when data plane endpoints are called without a project parameter. */
-  defaultProject?: string;
+  defaultProject?: string | undefined;
   /** Specifies the projects, by project name, that are associated with this resource. */
-  associatedProjects?: AccountPropertiesInputAssociatedProjectsList;
+  associatedProjects?: AccountPropertiesInputAssociatedProjectsList | undefined;
+  /** Private CA trust sources for supported features in an AIServices account with allowProjectManagement enabled. Supports one Azure Key Vault source containing version-pinned references to secrets with PEM-encoded CA certificates or certificate bundles. On PUT or PATCH, a non-null array replaces the complete configuration, so include all references to retain. Omit this property or send null to preserve the existing configuration; send an empty array to clear it. */
+  trustedCertificateSources?:
+    | AccountPropertiesInputTrustedCertificateSourcesList
+    | null
+    | undefined;
 }
 /** Resource tags. */
 export type CreateAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -1033,9 +1161,9 @@ export type IdentityInputUserAssignedIdentitiesMap = {
 /** Identity for the resource. */
 export interface IdentityInput {
   /** The identity type. */
-  type?: ResourceIdentityType | (string & {});
+  type?: ResourceIdentityType | (string & {}) | undefined;
   /** The list of user assigned identities associated with the resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName} */
-  userAssignedIdentities?: IdentityInputUserAssignedIdentitiesMap;
+  userAssignedIdentities?: IdentityInputUserAssignedIdentitiesMap | undefined;
 }
 export interface CreateAccountRequest {
   /** The ID of the target subscription. */
@@ -1045,17 +1173,17 @@ export interface CreateAccountRequest {
   /** The name of Cognitive Services account. */
   accountName: string;
   /** Properties of Cognitive Services account. */
-  properties?: AccountPropertiesInput;
+  properties?: AccountPropertiesInput | undefined;
   /** Resource tags. */
-  tags?: CreateAccountRequestTagsMap;
+  tags?: CreateAccountRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Identity for the resource. */
-  identity?: IdentityInput;
+  identity?: IdentityInput | undefined;
 }
 /** Gets the status of the cognitive services account at the time the operation was called. */
 export type ProvisioningState =
@@ -1070,38 +1198,38 @@ export type ProvisioningState =
 /** SkuCapability indicates the capability of a certain feature. */
 export interface SkuCapability {
   /** The name of the SkuCapability. */
-  name?: string;
+  name?: string | undefined;
   /** The value of the SkuCapability. */
-  value?: string;
+  value?: string | undefined;
 }
 /** Gets the capabilities of the cognitive services account. Each item indicates the capability of a specific feature. The values are read-only and for reference only. */
-export type AccountPropertiesCapabilitiesList = Array<SkuCapability>;
+export type AccountPropertiesReadCapabilitiesList = Array<SkuCapability>;
 /** Sku change info of account. */
 export interface SkuChangeInfo {
   /** Gets the count of downgrades. */
-  countOfDowngrades?: number;
+  countOfDowngrades?: number | undefined;
   /** Gets the count of upgrades after downgrades. */
-  countOfUpgradesAfterDowngrades?: number;
+  countOfUpgradesAfterDowngrades?: number | undefined;
   /** Gets the last change date. */
-  lastChangeDate?: string;
+  lastChangeDate?: string | undefined;
 }
 /** The storage accounts for this resource. */
-export type AccountPropertiesUserOwnedStorageList = Array<UserOwnedStorage>;
+export type AccountPropertiesReadUserOwnedStorageList = Array<UserOwnedStorage>;
 /** The Private Endpoint resource. */
 export interface PrivateEndpointConnectionPropertiesPrivateEndpoint {
   /** The ARM identifier for Private Endpoint */
-  id?: string;
+  id?: string | undefined;
 }
 /** The private endpoint connection status. */
 export type PrivateEndpointServiceConnectionStatus = "Pending" | "Approved" | "Rejected";
 /** A collection of information about the state of the connection between service consumer and provider. */
 export interface PrivateEndpointConnectionPropertiesPrivateLinkServiceConnectionState {
   /** Indicates whether the connection has been Approved/Rejected/Removed by the owner of the service. */
-  status?: PrivateEndpointServiceConnectionStatus;
+  status?: PrivateEndpointServiceConnectionStatus | undefined;
   /** The reason for approval/rejection of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** A message indicating if changes on the service provider require any updates on the consumer. */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** The current provisioning state. */
 export type PrivateEndpointConnectionPropertiesProvisioningState =
@@ -1114,227 +1242,228 @@ export type PrivateEndpointConnectionPropertiesGroupIdsList = Array<string>;
 /** Properties of the PrivateEndpointConnectProperties. */
 export interface PrivateEndpointConnectionProperties {
   /** The Private Endpoint resource. */
-  privateEndpoint?: PrivateEndpointConnectionPropertiesPrivateEndpoint;
+  privateEndpoint?: PrivateEndpointConnectionPropertiesPrivateEndpoint | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateEndpointConnectionPropertiesPrivateLinkServiceConnectionState;
   /** The current provisioning state. */
-  provisioningState?: PrivateEndpointConnectionPropertiesProvisioningState;
+  provisioningState?: PrivateEndpointConnectionPropertiesProvisioningState | undefined;
   /** The private link resource group ids. */
-  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList | undefined;
 }
 /** The Private Endpoint Connection resource. */
 export interface PrivateEndpointConnection {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The location of the private endpoint connection */
-  location?: string;
+  location?: string | undefined;
 }
 /** The private endpoint connection associated with the Cognitive Services account. */
-export type AccountPropertiesPrivateEndpointConnectionsList = Array<PrivateEndpointConnection>;
+export type AccountPropertiesReadPrivateEndpointConnectionsList = Array<PrivateEndpointConnection>;
 export interface RequestMatchPattern {
-  path?: string;
-  method?: string;
+  path?: string | undefined;
+  method?: string | undefined;
 }
 export type ThrottlingRuleMatchPatternsList = Array<RequestMatchPattern>;
 export interface ThrottlingRule {
-  key?: string;
-  renewalPeriod?: number;
-  count?: number;
-  minCount?: number;
-  dynamicThrottlingEnabled?: boolean;
-  matchPatterns?: ThrottlingRuleMatchPatternsList;
+  key?: string | undefined;
+  renewalPeriod?: number | undefined;
+  count?: number | undefined;
+  minCount?: number | undefined;
+  dynamicThrottlingEnabled?: boolean | undefined;
+  matchPatterns?: ThrottlingRuleMatchPatternsList | undefined;
 }
 export type CallRateLimitRulesList = Array<ThrottlingRule>;
 /** The call rate limit Cognitive Services account. */
 export interface CallRateLimit {
   /** The count value of Call Rate Limit. */
-  count?: number;
+  count?: number | undefined;
   /** The renewal period in seconds of Call Rate Limit. */
-  renewalPeriod?: number;
-  rules?: CallRateLimitRulesList;
+  renewalPeriod?: number | undefined;
+  rules?: CallRateLimitRulesList | undefined;
 }
 export type QuotaLimitRulesList = Array<ThrottlingRule>;
 export interface QuotaLimit {
-  count?: number;
-  renewalPeriod?: number;
-  rules?: QuotaLimitRulesList;
+  count?: number | undefined;
+  renewalPeriod?: number | undefined;
+  rules?: QuotaLimitRulesList | undefined;
 }
-export type AccountPropertiesAllowedFqdnListList = Array<string>;
+export type AccountPropertiesReadAllowedFqdnListList = Array<string>;
 /** Dictionary of <string> */
-export type AccountPropertiesEndpointsMap = { [key: string]: string | undefined };
+export type AccountPropertiesReadEndpointsMap = { [key: string]: string | undefined };
 /** The commitment plan association. */
 export interface CommitmentPlanAssociation {
   /** The Azure resource id of the commitment plan. */
-  commitmentPlanId?: string;
+  commitmentPlanId?: string | undefined;
   /** The location of of the commitment plan. */
-  commitmentPlanLocation?: string;
+  commitmentPlanLocation?: string | undefined;
 }
 /** The commitment plan associations of Cognitive Services account. */
-export type AccountPropertiesCommitmentPlanAssociationsList = Array<CommitmentPlanAssociation>;
+export type AccountPropertiesReadCommitmentPlanAssociationsList = Array<CommitmentPlanAssociation>;
 /** The action of AbusePenalty. */
 export type AbusePenaltyAction = "Throttle" | "Block";
 /** The abuse penalty. */
 export interface AbusePenalty {
   /** The action of AbusePenalty. */
-  action?: AbusePenaltyAction;
+  action?: AbusePenaltyAction | undefined;
   /** The percentage of rate limit. */
-  rateLimitPercentage?: number;
+  rateLimitPercentage?: number | undefined;
   /** The datetime of expiration of the AbusePenalty. */
-  expiration?: string;
+  expiration?: string | undefined;
 }
-export type AccountPropertiesNetworkInjectionsList = Array<NetworkInjection>;
+export type AccountPropertiesReadNetworkInjectionsList = Array<NetworkInjection>;
 /** Specifies the projects, by project name, that are associated with this resource. */
-export type AccountPropertiesAssociatedProjectsList = Array<string>;
-/** Properties of Cognitive Services account. */
-export interface AccountProperties {
+export type AccountPropertiesReadAssociatedProjectsList = Array<string>;
+/** Private CA trust sources for supported features in an AIServices account with allowProjectManagement enabled. Supports one Azure Key Vault source containing version-pinned references to secrets with PEM-encoded CA certificates or certificate bundles. On PUT or PATCH, a non-null array replaces the complete configuration, so include all references to retain. Omit this property or send null to preserve the existing configuration; send an empty array to clear it. */
+export type AccountPropertiesReadTrustedCertificateSourcesList = Array<TrustedCertificateSource>;
+/** API-specific properties returned without stored credentials. */
+export interface ApiPropertiesRead {
+  /** (QnAMaker Only) The runtime endpoint of QnAMaker. */
+  qnaRuntimeEndpoint?: string | undefined;
+  /** (QnAMaker Only) The Azure Search endpoint id of QnAMaker. */
+  qnaAzureSearchEndpointId?: string | undefined;
+  /** (Bing Search Only) The flag to enable statistics of Bing Search. */
+  statisticsEnabled?: boolean | undefined;
+  /** (Metrics Advisor Only) The Azure AD Client Id (Application Id). */
+  aadClientId?: string | undefined;
+  /** (Metrics Advisor Only) The Azure AD Tenant Id. */
+  aadTenantId?: string | undefined;
+  /** (Metrics Advisor Only) The super user of Metrics Advisor. */
+  superUser?: string | undefined;
+  /** (Metrics Advisor Only) The website name of Metrics Advisor. */
+  websiteName?: string | undefined;
+  [key: string]: unknown;
+}
+/** Account properties returned without stored credentials. */
+export interface AccountPropertiesRead {
   /** Gets the status of the cognitive services account at the time the operation was called. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** Endpoint of the created account. */
-  endpoint?: string;
+  endpoint?: string | undefined;
   /** The internal identifier (deprecated, do not use this property). */
-  internalId?: string;
+  internalId?: string | undefined;
   /** Gets the capabilities of the cognitive services account. Each item indicates the capability of a specific feature. The values are read-only and for reference only. */
-  capabilities?: AccountPropertiesCapabilitiesList;
+  capabilities?: AccountPropertiesReadCapabilitiesList | undefined;
   /** If the resource is migrated from an existing key. */
-  isMigrated?: boolean;
-  /** Resource migration token. */
-  migrationToken?: string;
+  isMigrated?: boolean | undefined;
   /** Sku change info of account. */
-  skuChangeInfo?: SkuChangeInfo;
+  skuChangeInfo?: SkuChangeInfo | undefined;
   /** Optional subdomain name used for token-based authentication. */
-  customSubDomainName?: string;
+  customSubDomainName?: string | undefined;
   /** A collection of rules governing the accessibility from specific network locations. */
-  networkAcls?: NetworkRuleSet;
+  networkAcls?: NetworkRuleSet | undefined;
   /** The encryption properties for this resource. */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** The storage accounts for this resource. */
-  userOwnedStorage?: AccountPropertiesUserOwnedStorageList;
+  userOwnedStorage?: AccountPropertiesReadUserOwnedStorageList | undefined;
   /** The user owned AML account properties. */
-  amlWorkspace?: UserOwnedAmlWorkspace;
+  amlWorkspace?: UserOwnedAmlWorkspace | undefined;
   /** The private endpoint connection associated with the Cognitive Services account. */
-  privateEndpointConnections?: AccountPropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?: AccountPropertiesReadPrivateEndpointConnectionsList | undefined;
   /** Whether or not public endpoint access is allowed for this account. */
-  publicNetworkAccess?: PublicNetworkAccess;
-  /** The api properties for special APIs. */
-  apiProperties?: ApiProperties;
+  publicNetworkAccess?: PublicNetworkAccess | undefined;
   /** Gets the date of cognitive services account creation. */
-  dateCreated?: string;
+  dateCreated?: string | undefined;
   /** The call rate limit Cognitive Services account. */
-  callRateLimit?: CallRateLimit;
+  callRateLimit?: CallRateLimit | undefined;
   /** The flag to enable dynamic throttling. */
-  dynamicThrottlingEnabled?: boolean;
+  dynamicThrottlingEnabled?: boolean | undefined;
   /** The flag to disable stored completions. */
-  storedCompletionsDisabled?: boolean;
+  storedCompletionsDisabled?: boolean | undefined;
   /** Specifies whether A365 logging is enabled. Defaults to true. Set to false to opt out. */
-  a365LoggingEnabled?: boolean;
-  quotaLimit?: QuotaLimit;
-  restrictOutboundNetworkAccess?: boolean;
-  allowedFqdnList?: AccountPropertiesAllowedFqdnListList;
-  disableLocalAuth?: boolean;
+  a365LoggingEnabled?: boolean | undefined;
+  quotaLimit?: QuotaLimit | undefined;
+  restrictOutboundNetworkAccess?: boolean | undefined;
+  allowedFqdnList?: AccountPropertiesReadAllowedFqdnListList | undefined;
+  disableLocalAuth?: boolean | undefined;
   /** Dictionary of <string> */
-  endpoints?: AccountPropertiesEndpointsMap;
-  restore?: boolean;
+  endpoints?: AccountPropertiesReadEndpointsMap | undefined;
+  restore?: boolean | undefined;
   /** The deletion date, only available for deleted account. */
-  deletionDate?: string;
+  deletionDate?: string | undefined;
   /** The scheduled purge date, only available for deleted account. */
-  scheduledPurgeDate?: string;
+  scheduledPurgeDate?: string | undefined;
   /** The multiregion settings of Cognitive Services account. */
-  locations?: MultiRegionSettings;
+  locations?: MultiRegionSettings | undefined;
   /** The commitment plan associations of Cognitive Services account. */
-  commitmentPlanAssociations?: AccountPropertiesCommitmentPlanAssociationsList;
+  commitmentPlanAssociations?: AccountPropertiesReadCommitmentPlanAssociationsList | undefined;
   /** The abuse penalty. */
-  abusePenalty?: AbusePenalty;
+  abusePenalty?: AbusePenalty | undefined;
   /** Cognitive Services Rai Monitor Config. */
-  raiMonitorConfig?: RaiMonitorConfig;
-  networkInjections?: AccountPropertiesNetworkInjectionsList;
+  raiMonitorConfig?: RaiMonitorConfig | undefined;
+  networkInjections?: AccountPropertiesReadNetworkInjectionsList | undefined;
   /** Specifies whether this resource support project management as child resources, used as containers for access management, data isolation and cost in AI Foundry. */
-  allowProjectManagement?: boolean;
+  allowProjectManagement?: boolean | undefined;
   /** Specifies the project, by project name, that is targeted when data plane endpoints are called without a project parameter. */
-  defaultProject?: string;
+  defaultProject?: string | undefined;
   /** Specifies the projects, by project name, that are associated with this resource. */
-  associatedProjects?: AccountPropertiesAssociatedProjectsList;
+  associatedProjects?: AccountPropertiesReadAssociatedProjectsList | undefined;
+  /** Private CA trust sources for supported features in an AIServices account with allowProjectManagement enabled. Supports one Azure Key Vault source containing version-pinned references to secrets with PEM-encoded CA certificates or certificate bundles. On PUT or PATCH, a non-null array replaces the complete configuration, so include all references to retain. Omit this property or send null to preserve the existing configuration; send an empty array to clear it. */
+  trustedCertificateSources?: AccountPropertiesReadTrustedCertificateSourcesList | null | undefined;
+  /** The api properties for special APIs. */
+  apiProperties?: ApiPropertiesRead | undefined;
 }
 /** Resource tags. */
 export type CreateAccountResponseTagsMap = { [key: string]: string | undefined };
 /** User-assigned managed identity. */
 export interface UserAssignedIdentity {
   /** Azure Active Directory principal ID associated with this Identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** Client App Id associated with this identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The list of user assigned identities associated with the resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName} */
 export type IdentityUserAssignedIdentitiesMap = { [key: string]: UserAssignedIdentity | undefined };
 /** Identity for the resource. */
 export interface Identity {
   /** The identity type. */
-  type?: ResourceIdentityType;
+  type?: ResourceIdentityType | undefined;
   /** The tenant ID of resource. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   /** The principal ID of resource identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The list of user assigned identities associated with the resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName} */
-  userAssignedIdentities?: IdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?: IdentityUserAssignedIdentitiesMap | undefined;
 }
 export interface CreateAccountResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account. */
-  properties?: AccountProperties;
+  properties?: AccountPropertiesRead | undefined;
   /** Resource tags. */
-  tags?: CreateAccountResponseTagsMap;
+  tags?: CreateAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** Authentication type of the connection target */
-export type ConnectionAuthType =
-  | "PAT"
-  | "ManagedIdentity"
-  | "UsernamePassword"
-  | "None"
-  | "SAS"
-  | "AccountKey"
-  | "ServicePrincipal"
-  | "AccessKey"
-  | "ApiKey"
-  | "CustomKeys"
-  | "OAuth2"
-  | "AAD"
-  | "DelegatedSAS"
-  | "ProjectManagedIdentity"
-  | "AccountManagedIdentity"
-  | "UserEntraToken"
-  | "AgentUserImpersonation"
-  | "AgenticIdentityToken"
-  | "AgenticUser";
+export type AADAuthTypeConnectionPropertiesInputAuthType = "AAD";
 /** Category of the connection */
 export type ConnectionCategory =
   | "PythonFeed"
@@ -1458,33 +1587,414 @@ export type ConnectionCategory =
   | "PowerPlatformEnvironment"
   | "RemoteA2A";
 /** Store user metadata for this connection */
-export type ConnectionPropertiesV2InputMetadataMap = { [key: string]: string | undefined };
+export type AADAuthTypeConnectionPropertiesInputMetadataMap = { [key: string]: string | undefined };
 export type ManagedPERequirement = "Required" | "NotRequired" | "NotApplicable";
 export type ManagedPEStatus = "Inactive" | "Active" | "NotApplicable";
-export type ConnectionPropertiesV2InputSharedUserListList = Array<string>;
+export type AADAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
 /** Connection property base schema. */
-export interface ConnectionPropertiesV2Input {
+export interface AADAuthTypeConnectionPropertiesInput {
   /** Authentication type of the connection target */
-  authType: ConnectionAuthType | (string & {});
+  authType: AADAuthTypeConnectionPropertiesInputAuthType;
   /** Category of the connection */
-  category?: ConnectionCategory | (string & {});
+  category?: ConnectionCategory | (string & {}) | undefined;
   /** Provides the error message if the connection fails */
-  error?: string;
-  expiryTime?: string;
-  isSharedToAll?: boolean;
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
   /** Store user metadata for this connection */
-  metadata?: ConnectionPropertiesV2InputMetadataMap;
+  metadata?: AADAuthTypeConnectionPropertiesInputMetadataMap | undefined;
   /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
-  peRequirement?: ManagedPERequirement | (string & {});
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
   /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
-  peStatus?: ManagedPEStatus | (string & {});
-  sharedUserList?: ConnectionPropertiesV2InputSharedUserListList;
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: AADAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
   /** The connection URL to be used. */
-  target?: string;
-  useWorkspaceManagedIdentity?: boolean;
-  /** Auth-type-specific credentials (polymorphic on `authType`), e.g. `{ key }` for ApiKey or `{ keys: {...} }` for CustomKeys. Write-only. */
-  credentials?: unknown;
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
 }
+/** Authentication type of the connection target */
+export type AccessKeyAuthTypeConnectionPropertiesInputAuthType = "AccessKey";
+/** Store user metadata for this connection */
+export type AccessKeyAuthTypeConnectionPropertiesInputMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type AccessKeyAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+export interface ConnectionAccessKey {
+  accessKeyId?: string | Redacted.Redacted<string> | undefined;
+  secretAccessKey?: string | Redacted.Redacted<string> | undefined;
+}
+/** Connection property base schema. */
+export interface AccessKeyAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: AccessKeyAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: AccessKeyAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: AccessKeyAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  credentials?: ConnectionAccessKey | undefined;
+}
+/** Authentication type of the connection target */
+export type AccountKeyAuthTypeConnectionPropertiesInputAuthType = "AccountKey";
+/** Store user metadata for this connection */
+export type AccountKeyAuthTypeConnectionPropertiesInputMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type AccountKeyAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+/** Account key object for connection credential. */
+export interface ConnectionAccountKey {
+  key?: string | Redacted.Redacted<string> | undefined;
+}
+/** This connection type covers the account key connection for Azure storage */
+export interface AccountKeyAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: AccountKeyAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: AccountKeyAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: AccountKeyAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Account key object for connection credential. */
+  credentials?: ConnectionAccountKey | undefined;
+}
+/** Authentication type of the connection target */
+export type ApiKeyAuthConnectionPropertiesInputAuthType = "ApiKey";
+/** Store user metadata for this connection */
+export type ApiKeyAuthConnectionPropertiesInputMetadataMap = { [key: string]: string | undefined };
+export type ApiKeyAuthConnectionPropertiesInputSharedUserListList = Array<string>;
+/** Api key object for connection credential. */
+export type ConnectionApiKey = ConnectionAccountKey;
+/** This connection type covers the generic ApiKey auth connection categories, for examples: AzureOpenAI: Category:= AzureOpenAI AuthType:= ApiKey (as type discriminator) Credentials:= {ApiKey} as .ApiKey Target:= {ApiBase} CognitiveService: Category:= CognitiveService AuthType:= ApiKey (as type discriminator) Credentials:= {SubscriptionKey} as ApiKey Target:= ServiceRegion={serviceRegion} CognitiveSearch: Category:= CognitiveSearch AuthType:= ApiKey (as type discriminator) Credentials:= {Key} as ApiKey Target:= {Endpoint} Use Metadata property bag for ApiType, ApiVersion, Kind and other metadata fields */
+export interface ApiKeyAuthConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: ApiKeyAuthConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: ApiKeyAuthConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: ApiKeyAuthConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Api key object for connection credential. */
+  credentials?: ConnectionAccountKey | undefined;
+}
+/** Authentication type of the connection target */
+export type CustomKeysConnectionPropertiesInputAuthType = "CustomKeys";
+/** Store user metadata for this connection */
+export type CustomKeysConnectionPropertiesInputMetadataMap = { [key: string]: string | undefined };
+export type CustomKeysConnectionPropertiesInputSharedUserListList = Array<string>;
+/** Dictionary of <string> */
+export type CustomKeysKeysMap = { [key: string]: string | Redacted.Redacted<string> | undefined };
+/** Custom Keys credential object */
+export interface CustomKeys {
+  /** Dictionary of <string> */
+  keys?: CustomKeysKeysMap | undefined;
+}
+/** Category:= CustomKeys AuthType:= CustomKeys (as type discriminator) Credentials:= {CustomKeys} as CustomKeys Target:= {any value} Use Metadata property bag for ApiVersion and other metadata fields */
+export interface CustomKeysConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: CustomKeysConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: CustomKeysConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: CustomKeysConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Custom Keys credential object */
+  credentials?: CustomKeys | undefined;
+}
+/** Authentication type of the connection target */
+export type ManagedIdentityAuthTypeConnectionPropertiesInputAuthType = "ManagedIdentity";
+/** Store user metadata for this connection */
+export type ManagedIdentityAuthTypeConnectionPropertiesInputMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type ManagedIdentityAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+export interface ConnectionManagedIdentity {
+  clientId?: string | undefined;
+  resourceId?: string | undefined;
+}
+/** Connection property base schema. */
+export interface ManagedIdentityAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: ManagedIdentityAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: ManagedIdentityAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: ManagedIdentityAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  credentials?: ConnectionManagedIdentity | undefined;
+}
+/** Authentication type of the connection target */
+export type NoneAuthTypeConnectionPropertiesInputAuthType = "None";
+/** Store user metadata for this connection */
+export type NoneAuthTypeConnectionPropertiesInputMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type NoneAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+/** Connection property base schema. */
+export interface NoneAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: NoneAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: NoneAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: NoneAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+}
+/** Authentication type of the connection target */
+export type OAuth2AuthTypeConnectionPropertiesInputAuthType = "OAuth2";
+/** Store user metadata for this connection */
+export type OAuth2AuthTypeConnectionPropertiesInputMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type OAuth2AuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+/** ClientId and ClientSecret are required. Other properties are optional depending on each OAuth2 provider's implementation. */
+export interface ConnectionOAuth2 {
+  /** Required by Concur connection category */
+  authUrl?: string | undefined;
+  /** Client id in the format of UUID */
+  clientId?: string | undefined;
+  clientSecret?: string | Redacted.Redacted<string> | undefined;
+  /** Required by GoogleAdWords connection category */
+  developerToken?: string | Redacted.Redacted<string> | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
+  /** Required by GoogleBigQuery, GoogleAdWords, Hubspot, QuickBooks, Square, Xero, Zoho where user needs to get RefreshToken offline */
+  refreshToken?: string | Redacted.Redacted<string> | undefined;
+  /** Required by QuickBooks and Xero connection categories */
+  tenantId?: string | undefined;
+  /** Concur, ServiceNow auth server AccessToken grant type is 'Password' which requires UsernamePassword */
+  username?: string | undefined;
+}
+/** Connection property base schema. */
+export interface OAuth2AuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: OAuth2AuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: OAuth2AuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: OAuth2AuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** ClientId and ClientSecret are required. Other properties are optional depending on each OAuth2 provider's implementation. */
+  credentials?: ConnectionOAuth2 | undefined;
+}
+/** Authentication type of the connection target */
+export type PATAuthTypeConnectionPropertiesInputAuthType = "PAT";
+/** Store user metadata for this connection */
+export type PATAuthTypeConnectionPropertiesInputMetadataMap = { [key: string]: string | undefined };
+export type PATAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+export interface ConnectionPersonalAccessToken {
+  pat?: string | Redacted.Redacted<string> | undefined;
+}
+/** Connection property base schema. */
+export interface PATAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: PATAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: PATAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: PATAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  credentials?: ConnectionPersonalAccessToken | undefined;
+}
+/** Authentication type of the connection target */
+export type SASAuthTypeConnectionPropertiesInputAuthType = "SAS";
+/** Store user metadata for this connection */
+export type SASAuthTypeConnectionPropertiesInputMetadataMap = { [key: string]: string | undefined };
+export type SASAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+export interface ConnectionSharedAccessSignature {
+  sas?: string | Redacted.Redacted<string> | undefined;
+}
+/** Connection property base schema. */
+export interface SASAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: SASAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: SASAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: SASAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  credentials?: ConnectionSharedAccessSignature | undefined;
+}
+/** Authentication type of the connection target */
+export type ServicePrincipalAuthTypeConnectionPropertiesInputAuthType = "ServicePrincipal";
+/** Store user metadata for this connection */
+export type ServicePrincipalAuthTypeConnectionPropertiesInputMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type ServicePrincipalAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+export interface ConnectionServicePrincipal {
+  clientId?: string | undefined;
+  clientSecret?: string | Redacted.Redacted<string> | undefined;
+  tenantId?: string | undefined;
+}
+/** Connection property base schema. */
+export interface ServicePrincipalAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: ServicePrincipalAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: ServicePrincipalAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: ServicePrincipalAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  credentials?: ConnectionServicePrincipal | undefined;
+}
+/** Authentication type of the connection target */
+export type UsernamePasswordAuthTypeConnectionPropertiesInputAuthType = "UsernamePassword";
+/** Store user metadata for this connection */
+export type UsernamePasswordAuthTypeConnectionPropertiesInputMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type UsernamePasswordAuthTypeConnectionPropertiesInputSharedUserListList = Array<string>;
+export interface ConnectionUsernamePassword {
+  password?: string | Redacted.Redacted<string> | undefined;
+  /** Optional, required by connections like SalesForce for extra security in addition to UsernamePassword */
+  securityToken?: string | Redacted.Redacted<string> | undefined;
+  username?: string | undefined;
+}
+/** Connection property base schema. */
+export interface UsernamePasswordAuthTypeConnectionPropertiesInput {
+  /** Authentication type of the connection target */
+  authType: UsernamePasswordAuthTypeConnectionPropertiesInputAuthType;
+  /** Category of the connection */
+  category?: ConnectionCategory | (string & {}) | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: UsernamePasswordAuthTypeConnectionPropertiesInputMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | (string & {}) | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | (string & {}) | undefined;
+  sharedUserList?: UsernamePasswordAuthTypeConnectionPropertiesInputSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  credentials?: ConnectionUsernamePassword | undefined;
+}
+/** Connection property base schema. */
+export type ConnectionPropertiesV2Input =
+  | AADAuthTypeConnectionPropertiesInput
+  | AccessKeyAuthTypeConnectionPropertiesInput
+  | AccountKeyAuthTypeConnectionPropertiesInput
+  | ApiKeyAuthConnectionPropertiesInput
+  | CustomKeysConnectionPropertiesInput
+  | ManagedIdentityAuthTypeConnectionPropertiesInput
+  | NoneAuthTypeConnectionPropertiesInput
+  | OAuth2AuthTypeConnectionPropertiesInput
+  | PATAuthTypeConnectionPropertiesInput
+  | SASAuthTypeConnectionPropertiesInput
+  | ServicePrincipalAuthTypeConnectionPropertiesInput
+  | UsernamePasswordAuthTypeConnectionPropertiesInput;
 export interface CreateAccountConnectionRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
@@ -1507,51 +2017,442 @@ export type ConnectionGroup =
   | "GenericProtocol"
   | "ServicesAndApps";
 /** Store user metadata for this connection */
-export type ConnectionPropertiesV2MetadataMap = { [key: string]: string | undefined };
-export type ConnectionPropertiesV2SharedUserListList = Array<string>;
-/** Connection property base schema. */
-export interface ConnectionPropertiesV2 {
-  /** Authentication type of the connection target */
-  authType: ConnectionAuthType;
+export type AadAuthTypeConnectionPropertiesReadMetadataMap = { [key: string]: string | undefined };
+export type AadAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type AadAuthTypeConnectionPropertiesReadAuthType = "AAD";
+/** Connection properties returned by ordinary resource operations. */
+export interface AadAuthTypeConnectionPropertiesRead {
   /** Category of the connection */
-  category?: ConnectionCategory;
+  category?: ConnectionCategory | undefined;
   /** A type definition that refers the id to an Azure Resource Manager resource. */
-  createdByWorkspaceArmId?: string;
+  createdByWorkspaceArmId?: string | undefined;
   /** Provides the error message if the connection fails */
-  error?: string;
-  expiryTime?: string;
+  error?: string | undefined;
+  expiryTime?: string | undefined;
   /** Group based on connection category */
-  group?: ConnectionGroup;
-  isSharedToAll?: boolean;
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
   /** Store user metadata for this connection */
-  metadata?: ConnectionPropertiesV2MetadataMap;
+  metadata?: AadAuthTypeConnectionPropertiesReadMetadataMap | undefined;
   /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
-  peRequirement?: ManagedPERequirement;
+  peRequirement?: ManagedPERequirement | undefined;
   /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
-  peStatus?: ManagedPEStatus;
-  sharedUserList?: ConnectionPropertiesV2SharedUserListList;
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: AadAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
   /** The connection URL to be used. */
-  target?: string;
-  useWorkspaceManagedIdentity?: boolean;
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: AadAuthTypeConnectionPropertiesReadAuthType;
 }
+/** Store user metadata for this connection */
+export type AccessKeyAuthTypeConnectionPropertiesReadMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type AccessKeyAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type AccessKeyAuthTypeConnectionPropertiesReadAuthType = "AccessKey";
+/** Access key identifier returned without the secret access key. */
+export interface ConnectionAccessKeyRead {
+  accessKeyId?: string | Redacted.Redacted<string> | undefined;
+}
+/** Access key connection properties returned by ordinary resource operations. */
+export interface AccessKeyAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: AccessKeyAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: AccessKeyAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: AccessKeyAuthTypeConnectionPropertiesReadAuthType;
+  /** Nonsensitive authentication metadata. */
+  credentials?: ConnectionAccessKeyRead | undefined;
+}
+/** Store user metadata for this connection */
+export type AccountKeyAuthTypeConnectionPropertiesReadMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type AccountKeyAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type AccountKeyAuthTypeConnectionPropertiesReadAuthType = "AccountKey";
+/** Connection properties returned by ordinary resource operations. */
+export interface AccountKeyAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: AccountKeyAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: AccountKeyAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: AccountKeyAuthTypeConnectionPropertiesReadAuthType;
+}
+/** Store user metadata for this connection */
+export type ApiKeyAuthConnectionPropertiesReadMetadataMap = { [key: string]: string | undefined };
+export type ApiKeyAuthConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type ApiKeyAuthConnectionPropertiesReadAuthType = "ApiKey";
+/** Connection properties returned by ordinary resource operations. */
+export interface ApiKeyAuthConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: ApiKeyAuthConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: ApiKeyAuthConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: ApiKeyAuthConnectionPropertiesReadAuthType;
+}
+/** Store user metadata for this connection */
+export type CustomKeysConnectionPropertiesReadMetadataMap = { [key: string]: string | undefined };
+export type CustomKeysConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type CustomKeysConnectionPropertiesReadAuthType = "CustomKeys";
+/** Connection properties returned by ordinary resource operations. */
+export interface CustomKeysConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: CustomKeysConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: CustomKeysConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: CustomKeysConnectionPropertiesReadAuthType;
+}
+/** Store user metadata for this connection */
+export type ManagedIdentityAuthTypeConnectionPropertiesReadMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type ManagedIdentityAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type ManagedIdentityAuthTypeConnectionPropertiesReadAuthType = "ManagedIdentity";
+/** Managed identity connection properties returned by ordinary resource operations. */
+export interface ManagedIdentityAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: ManagedIdentityAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: ManagedIdentityAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: ManagedIdentityAuthTypeConnectionPropertiesReadAuthType;
+  credentials?: ConnectionManagedIdentity | undefined;
+}
+/** Store user metadata for this connection */
+export type NoneAuthTypeConnectionPropertiesReadMetadataMap = { [key: string]: string | undefined };
+export type NoneAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type NoneAuthTypeConnectionPropertiesReadAuthType = "None";
+/** Connection properties returned by ordinary resource operations. */
+export interface NoneAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: NoneAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: NoneAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: NoneAuthTypeConnectionPropertiesReadAuthType;
+}
+/** Store user metadata for this connection */
+export type Oauth2AuthTypeConnectionPropertiesReadMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type Oauth2AuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type Oauth2AuthTypeConnectionPropertiesReadAuthType = "OAuth2";
+/** OAuth identifiers and endpoint metadata returned without credential values. */
+export interface ConnectionOauth2Read {
+  /** Required by Concur connection category */
+  authUrl?: string | undefined;
+  /** Client id in the format of UUID */
+  clientId?: string | undefined;
+  /** Required by QuickBooks and Xero connection categories */
+  tenantId?: string | undefined;
+  /** Concur, ServiceNow auth server AccessToken grant type is 'Password' which requires UsernamePassword */
+  username?: string | undefined;
+}
+/** OAuth connection properties returned by ordinary resource operations. */
+export interface Oauth2AuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: Oauth2AuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: Oauth2AuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: Oauth2AuthTypeConnectionPropertiesReadAuthType;
+  /** Nonsensitive authentication metadata. */
+  credentials?: ConnectionOauth2Read | undefined;
+}
+/** Store user metadata for this connection */
+export type PatAuthTypeConnectionPropertiesReadMetadataMap = { [key: string]: string | undefined };
+export type PatAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type PatAuthTypeConnectionPropertiesReadAuthType = "PAT";
+/** Connection properties returned by ordinary resource operations. */
+export interface PatAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: PatAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: PatAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: PatAuthTypeConnectionPropertiesReadAuthType;
+}
+/** Store user metadata for this connection */
+export type SasAuthTypeConnectionPropertiesReadMetadataMap = { [key: string]: string | undefined };
+export type SasAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type SasAuthTypeConnectionPropertiesReadAuthType = "SAS";
+/** Connection properties returned by ordinary resource operations. */
+export interface SasAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: SasAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: SasAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: SasAuthTypeConnectionPropertiesReadAuthType;
+}
+/** Store user metadata for this connection */
+export type ServicePrincipalAuthTypeConnectionPropertiesReadMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type ServicePrincipalAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type ServicePrincipalAuthTypeConnectionPropertiesReadAuthType = "ServicePrincipal";
+/** Service principal identifiers returned without the client secret. */
+export interface ConnectionServicePrincipalRead {
+  clientId?: string | undefined;
+  tenantId?: string | undefined;
+}
+/** Service principal connection properties returned by ordinary resource operations. */
+export interface ServicePrincipalAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: ServicePrincipalAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: ServicePrincipalAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: ServicePrincipalAuthTypeConnectionPropertiesReadAuthType;
+  /** Nonsensitive authentication metadata. */
+  credentials?: ConnectionServicePrincipalRead | undefined;
+}
+/** Store user metadata for this connection */
+export type UsernamePasswordAuthTypeConnectionPropertiesReadMetadataMap = {
+  [key: string]: string | undefined;
+};
+export type UsernamePasswordAuthTypeConnectionPropertiesReadSharedUserListList = Array<string>;
+/** Authentication type of the connection target */
+export type UsernamePasswordAuthTypeConnectionPropertiesReadAuthType = "UsernamePassword";
+/** Username metadata returned without the password or security token. */
+export interface ConnectionUsernamePasswordRead {
+  username?: string | undefined;
+}
+/** Username and password connection properties returned by ordinary resource operations. */
+export interface UsernamePasswordAuthTypeConnectionPropertiesRead {
+  /** Category of the connection */
+  category?: ConnectionCategory | undefined;
+  /** A type definition that refers the id to an Azure Resource Manager resource. */
+  createdByWorkspaceArmId?: string | undefined;
+  /** Provides the error message if the connection fails */
+  error?: string | undefined;
+  expiryTime?: string | undefined;
+  /** Group based on connection category */
+  group?: ConnectionGroup | undefined;
+  isSharedToAll?: boolean | undefined;
+  /** Store user metadata for this connection */
+  metadata?: UsernamePasswordAuthTypeConnectionPropertiesReadMetadataMap | undefined;
+  /** Specifies how private endpoints are used with this connection: 'Required', 'NotRequired', or 'NotApplicable'. */
+  peRequirement?: ManagedPERequirement | undefined;
+  /** Specifies the status of private endpoints for this connection: 'Inactive', 'Active', or 'NotApplicable'. */
+  peStatus?: ManagedPEStatus | undefined;
+  sharedUserList?: UsernamePasswordAuthTypeConnectionPropertiesReadSharedUserListList | undefined;
+  /** The connection URL to be used. */
+  target?: string | undefined;
+  useWorkspaceManagedIdentity?: boolean | undefined;
+  /** Authentication type of the connection target */
+  authType: UsernamePasswordAuthTypeConnectionPropertiesReadAuthType;
+  /** Nonsensitive authentication metadata. */
+  credentials?: ConnectionUsernamePasswordRead | undefined;
+}
+/** Connection properties returned by ordinary resource operations. */
+export type ConnectionPropertiesV2Read =
+  | AadAuthTypeConnectionPropertiesRead
+  | AccessKeyAuthTypeConnectionPropertiesRead
+  | AccountKeyAuthTypeConnectionPropertiesRead
+  | ApiKeyAuthConnectionPropertiesRead
+  | CustomKeysConnectionPropertiesRead
+  | ManagedIdentityAuthTypeConnectionPropertiesRead
+  | NoneAuthTypeConnectionPropertiesRead
+  | Oauth2AuthTypeConnectionPropertiesRead
+  | PatAuthTypeConnectionPropertiesRead
+  | SasAuthTypeConnectionPropertiesRead
+  | ServicePrincipalAuthTypeConnectionPropertiesRead
+  | UsernamePasswordAuthTypeConnectionPropertiesRead;
 export interface CreateAccountConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Connection property base schema. */
-  properties: ConnectionPropertiesV2;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties: ConnectionPropertiesV2Read;
 }
 /** Properties of Cognitive Services Project'. */
 export interface ProjectPropertiesInput {
   /** The display name of the Cognitive Services Project. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** The description of the Cognitive Services Project. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Resource tags. */
 export type CreateProjectRequestTagsMap = { [key: string]: string | undefined };
@@ -1565,54 +2466,56 @@ export interface CreateProjectRequest {
   /** The name of Cognitive Services account's project. */
   projectName: string;
   /** Properties of Cognitive Services project. */
-  properties?: ProjectPropertiesInput;
+  properties?: ProjectPropertiesInput | undefined;
   /** Resource tags. */
-  tags?: CreateProjectRequestTagsMap;
+  tags?: CreateProjectRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Identity for the resource. */
-  identity?: IdentityInput;
+  identity?: IdentityInput | undefined;
 }
 /** The list of endpoint for this Cognitive Services Project. */
 export type ProjectPropertiesEndpointsMap = { [key: string]: string | undefined };
 /** Properties of Cognitive Services Project'. */
 export interface ProjectProperties {
   /** Gets the status of the cognitive services project at the time the operation was called. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** The display name of the Cognitive Services Project. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** The description of the Cognitive Services Project. */
-  description?: string;
+  description?: string | undefined;
   /** The list of endpoint for this Cognitive Services Project. */
-  endpoints?: ProjectPropertiesEndpointsMap;
+  endpoints?: ProjectPropertiesEndpointsMap | undefined;
   /** Indicates whether the project is the default project for the account. */
-  isDefault?: boolean;
+  isDefault?: boolean | undefined;
 }
 /** Resource tags. */
 export type CreateProjectResponseTagsMap = { [key: string]: string | undefined };
 export interface CreateProjectResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Resource tags. */
-  tags?: CreateProjectResponseTagsMap;
+  tags?: CreateProjectResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
+  /** A link to the status monitor */
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 export interface CreateProjectConnectionRequest {
   /** The ID of the target subscription. */
@@ -1630,22 +2533,22 @@ export interface CreateProjectConnectionRequest {
 }
 export interface CreateProjectConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Connection property base schema. */
-  properties: ConnectionPropertiesV2;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties: ConnectionPropertiesV2Read;
 }
 /** Defender for AI state on the AI resource. */
 export type DefenderForAISettingState = "Disabled" | "Enabled";
 /** The Defender for AI resource properties. */
 export interface DefenderForAISettingProperties {
   /** Defender for AI state on the AI resource. */
-  state?: DefenderForAISettingState | (string & {});
+  state?: DefenderForAISettingState | (string & {}) | undefined;
 }
 /** Resource tags. */
 export type DefenderForAISettingsCreateOrUpdateRequestTagsMap = {
@@ -1661,9 +2564,9 @@ export interface DefenderForAISettingsCreateOrUpdateRequest {
   /** The name of the defender for AI setting. */
   defenderForAISettingName: string;
   /** The Defender for AI resource properties. */
-  properties?: DefenderForAISettingProperties;
+  properties?: DefenderForAISettingProperties | undefined;
   /** Resource tags. */
-  tags?: DefenderForAISettingsCreateOrUpdateRequestTagsMap;
+  tags?: DefenderForAISettingsCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type DefenderForAISettingsCreateOrUpdateResponseTagsMap = {
@@ -1671,19 +2574,19 @@ export type DefenderForAISettingsCreateOrUpdateResponseTagsMap = {
 };
 export interface DefenderForAISettingsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The Defender for AI resource properties. */
-  properties?: DefenderForAISettingProperties;
+  properties?: DefenderForAISettingProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: DefenderForAISettingsCreateOrUpdateResponseTagsMap;
+  tags?: DefenderForAISettingsCreateOrUpdateResponseTagsMap | undefined;
 }
 export interface DeleteAccountRequest {
   /** The ID of the target subscription. */
@@ -1695,9 +2598,9 @@ export interface DeleteAccountRequest {
 }
 export interface DeleteAccountResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteAccountCapabilityHostRequest {
   /** The ID of the target subscription. */
@@ -1711,7 +2614,7 @@ export interface DeleteAccountCapabilityHostRequest {
 }
 export interface DeleteAccountCapabilityHostResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteAccountConnectionRequest {
   /** The ID of the target subscription. */
@@ -1738,9 +2641,9 @@ export interface DeleteAgentApplicationRequest {
 }
 export interface DeleteAgentApplicationResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteAgentDeploymentRequest {
   /** The ID of the target subscription. */
@@ -1758,9 +2661,9 @@ export interface DeleteAgentDeploymentRequest {
 }
 export interface DeleteAgentDeploymentResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteCommitmentPlanRequest {
   /** The ID of the target subscription. */
@@ -1774,9 +2677,9 @@ export interface DeleteCommitmentPlanRequest {
 }
 export interface DeleteCommitmentPlanResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteCommitmentPlanAssociationRequest {
   /** The ID of the target subscription. */
@@ -1790,9 +2693,9 @@ export interface DeleteCommitmentPlanAssociationRequest {
 }
 export interface DeleteCommitmentPlanAssociationResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteCommitmentPlanPlanRequest {
   /** The ID of the target subscription. */
@@ -1804,9 +2707,9 @@ export interface DeleteCommitmentPlanPlanRequest {
 }
 export interface DeleteCommitmentPlanPlanResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteDeploymentRequest {
   /** The ID of the target subscription. */
@@ -1820,9 +2723,9 @@ export interface DeleteDeploymentRequest {
 }
 export interface DeleteDeploymentResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteEncryptionScopeRequest {
   /** The ID of the target subscription. */
@@ -1836,9 +2739,9 @@ export interface DeleteEncryptionScopeRequest {
 }
 export interface DeleteEncryptionScopeResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteManagedNetworkSettingsRequest {
   /** The ID of the target subscription. */
@@ -1852,9 +2755,9 @@ export interface DeleteManagedNetworkSettingsRequest {
 }
 export interface DeleteManagedNetworkSettingsResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteOutboundRuleRequest {
   /** The ID of the target subscription. */
@@ -1870,9 +2773,9 @@ export interface DeleteOutboundRuleRequest {
 }
 export interface DeleteOutboundRuleResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeletePrivateEndpointConnectionRequest {
   /** The ID of the target subscription. */
@@ -1886,9 +2789,9 @@ export interface DeletePrivateEndpointConnectionRequest {
 }
 export interface DeletePrivateEndpointConnectionResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteProjectRequest {
   /** The ID of the target subscription. */
@@ -1901,10 +2804,12 @@ export interface DeleteProjectRequest {
   projectName: string;
 }
 export interface DeleteProjectResponse {
-  /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  /** A link to the status monitor */
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
+  /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
+  retryAfter?: number | undefined;
 }
 export interface DeleteProjectCapabilityHostRequest {
   /** The ID of the target subscription. */
@@ -1920,7 +2825,7 @@ export interface DeleteProjectCapabilityHostRequest {
 }
 export interface DeleteProjectCapabilityHostResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteProjectConnectionRequest {
   /** The ID of the target subscription. */
@@ -1947,9 +2852,9 @@ export interface DeleteRaiBlocklistRequest {
 }
 export interface DeleteRaiBlocklistResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteRaiBlocklistItemRequest {
   /** The ID of the target subscription. */
@@ -1965,9 +2870,9 @@ export interface DeleteRaiBlocklistItemRequest {
 }
 export interface DeleteRaiBlocklistItemResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** The list of Cognitive Services RaiBlocklist Items Names. */
 export type RaiBlocklistItemsBulkDeleteRequest = Array<string>;
@@ -1991,9 +2896,9 @@ export interface DeleteRaiExternalSafetyProviderRequest {
 }
 export interface DeleteRaiExternalSafetyProviderResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteRaiPolicyRequest {
   /** The ID of the target subscription. */
@@ -2007,9 +2912,9 @@ export interface DeleteRaiPolicyRequest {
 }
 export interface DeleteRaiPolicyResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteRaiToolLabelRequest {
   /** The ID of the target subscription. */
@@ -2023,9 +2928,9 @@ export interface DeleteRaiToolLabelRequest {
 }
 export interface DeleteRaiToolLabelResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteRaiTopicRequest {
   /** The ID of the target subscription. */
@@ -2039,9 +2944,9 @@ export interface DeleteRaiTopicRequest {
 }
 export interface DeleteRaiTopicResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteSubscriptionRaiPolicyRequest {
   /** The ID of the target subscription. */
@@ -2051,18 +2956,18 @@ export interface DeleteSubscriptionRaiPolicyRequest {
 }
 export interface DeleteSubscriptionRaiPolicyResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Deployment scale type. */
 export type DeploymentScaleType = "Standard" | "Manual";
 /** Properties of Cognitive Services account deployment model. (Deprecated, please use Deployment.sku instead.) */
 export interface DeploymentScaleSettingsInput {
   /** Deployment scale type. */
-  scaleType?: DeploymentScaleType | (string & {});
+  scaleType?: DeploymentScaleType | (string & {}) | undefined;
   /** Deployment capacity. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 /** Deployment model version upgrade option. */
 export type DeploymentModelVersionUpgradeOption =
@@ -2072,9 +2977,9 @@ export type DeploymentModelVersionUpgradeOption =
 /** Internal use only. */
 export interface DeploymentCapacitySettings {
   /** The designated capacity. */
-  designatedCapacity?: number;
+  designatedCapacity?: number | undefined;
   /** The priority of this capacity setting. */
-  priority?: number;
+  priority?: number | undefined;
 }
 /** The service tier for the deployment. Determines the pricing and performance level for request processing. Use 'Default' for standard pricing or 'Priority' for higher-priority processing with premium pricing. Note: Pause operations are only supported on Standard, DataZoneStandard, and GlobalStandard SKUs. */
 export type ServiceTier = "Default" | "Priority";
@@ -2087,36 +2992,36 @@ export type DeploymentRoutingModelsList = Array<DeploymentModel>;
 /** Routing configuration for the model-router deployment. Specifies how requests are routed across multiple models. */
 export interface DeploymentRouting {
   /** The model-router routing mode that determines how requests are distributed across models. */
-  mode?: DeploymentRoutingMode | (string & {});
+  mode?: DeploymentRoutingMode | (string & {}) | undefined;
   /** Optional. The list of model-router supported models that the model router can use to route requests across. If not specified, the model router will route to all available models specified in the model-router version. */
-  models?: DeploymentRoutingModelsList;
+  models?: DeploymentRoutingModelsList | undefined;
 }
 /** Properties of Cognitive Services account deployment. */
 export interface DeploymentPropertiesInput {
   /** Properties of Cognitive Services account deployment model. */
-  model?: DeploymentModel;
+  model?: DeploymentModel | undefined;
   /** The resource ID of the context cache container associated with this deployment. */
-  contextCacheContainerId?: string;
+  contextCacheContainerId?: string | undefined;
   /** Properties of Cognitive Services account deployment model. (Deprecated, please use Deployment.sku instead.) */
-  scaleSettings?: DeploymentScaleSettingsInput;
+  scaleSettings?: DeploymentScaleSettingsInput | undefined;
   /** The name of RAI policy. */
-  raiPolicyName?: string;
+  raiPolicyName?: string | undefined;
   /** Deployment model version upgrade option. */
-  versionUpgradeOption?: DeploymentModelVersionUpgradeOption | (string & {});
+  versionUpgradeOption?: DeploymentModelVersionUpgradeOption | (string & {}) | undefined;
   /** The current capacity. */
-  currentCapacity?: number;
+  currentCapacity?: number | undefined;
   /** Internal use only. */
-  capacitySettings?: DeploymentCapacitySettings;
+  capacitySettings?: DeploymentCapacitySettings | undefined;
   /** The name of parent deployment. */
-  parentDeploymentName?: string;
+  parentDeploymentName?: string | undefined;
   /** Specifies the deployment name that should serve requests when the request would have otherwise been throttled due to reaching current deployment throughput limit. */
-  spilloverDeploymentName?: string;
+  spilloverDeploymentName?: string | undefined;
   /** The service tier for the deployment. Determines the pricing and performance level for request processing. Use 'Default' for standard pricing or 'Priority' for higher-priority processing with premium pricing. Note: Pause operations are only supported on Standard, DataZoneStandard, and GlobalStandard SKUs. */
-  serviceTier?: ServiceTier | (string & {}) | null;
+  serviceTier?: ServiceTier | (string & {}) | null | undefined;
   /** The state of the deployment. Controls whether the deployment is accepting inference requests. Use 'Running' for active deployments that process requests, or 'Paused' to temporarily stop inference while preserving the deployment configuration. */
-  deploymentState?: DeploymentState | (string & {}) | null;
+  deploymentState?: DeploymentState | (string & {}) | null | undefined;
   /** Routing configuration for the model-router deployment. This property is only applicable when the deployed model is 'model-router' version 2025-11-18 or later. Allows you to select the models subset for routing and the routing mode (balanced, quality, cost) for routing across all supported models or the model subset. */
-  routing?: DeploymentRouting;
+  routing?: DeploymentRouting | undefined;
 }
 /** Resource tags. */
 export type DeploymentsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -2130,11 +3035,11 @@ export interface DeploymentsCreateOrUpdateRequest {
   /** The name of the deployment associated with the Cognitive Services Account */
   deploymentName: string;
   /** Properties of Cognitive Services account deployment. */
-  properties?: DeploymentPropertiesInput;
+  properties?: DeploymentPropertiesInput | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Resource tags. */
-  tags?: DeploymentsCreateOrUpdateRequestTagsMap;
+  tags?: DeploymentsCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Gets the status of the resource at the time the operation was called. */
 export type DeploymentProvisioningState =
@@ -2149,11 +3054,11 @@ export type DeploymentProvisioningState =
 /** Properties of Cognitive Services account deployment model. (Deprecated, please use Deployment.sku instead.) */
 export interface DeploymentScaleSettings {
   /** Deployment scale type. */
-  scaleType?: DeploymentScaleType;
+  scaleType?: DeploymentScaleType | undefined;
   /** Deployment capacity. */
-  capacity?: number;
+  capacity?: number | undefined;
   /** Deployment active capacity. This value might be different from `capacity` if customer recently updated `capacity`. */
-  activeCapacity?: number;
+  activeCapacity?: number | undefined;
 }
 /** The capabilities. */
 export type DeploymentPropertiesCapabilitiesMap = { [key: string]: string | undefined };
@@ -2161,62 +3066,62 @@ export type DeploymentPropertiesRateLimitsList = Array<ThrottlingRule>;
 /** Properties of Cognitive Services account deployment. */
 export interface DeploymentProperties {
   /** Gets the status of the resource at the time the operation was called. */
-  provisioningState?: DeploymentProvisioningState;
+  provisioningState?: DeploymentProvisioningState | undefined;
   /** Properties of Cognitive Services account deployment model. */
-  model?: DeploymentModel;
+  model?: DeploymentModel | undefined;
   /** The resource ID of the context cache container associated with this deployment. */
-  contextCacheContainerId?: string;
+  contextCacheContainerId?: string | undefined;
   /** Properties of Cognitive Services account deployment model. (Deprecated, please use Deployment.sku instead.) */
-  scaleSettings?: DeploymentScaleSettings;
+  scaleSettings?: DeploymentScaleSettings | undefined;
   /** The capabilities. */
-  capabilities?: DeploymentPropertiesCapabilitiesMap;
+  capabilities?: DeploymentPropertiesCapabilitiesMap | undefined;
   /** The name of RAI policy. */
-  raiPolicyName?: string;
+  raiPolicyName?: string | undefined;
   /** The call rate limit Cognitive Services account. */
-  callRateLimit?: CallRateLimit;
-  rateLimits?: DeploymentPropertiesRateLimitsList;
+  callRateLimit?: CallRateLimit | undefined;
+  rateLimits?: DeploymentPropertiesRateLimitsList | undefined;
   /** Deployment model version upgrade option. */
-  versionUpgradeOption?: DeploymentModelVersionUpgradeOption;
+  versionUpgradeOption?: DeploymentModelVersionUpgradeOption | undefined;
   /** If the dynamic throttling is enabled. */
-  dynamicThrottlingEnabled?: boolean;
+  dynamicThrottlingEnabled?: boolean | undefined;
   /** The current capacity. */
-  currentCapacity?: number;
+  currentCapacity?: number | undefined;
   /** Internal use only. */
-  capacitySettings?: DeploymentCapacitySettings;
+  capacitySettings?: DeploymentCapacitySettings | undefined;
   /** The name of parent deployment. */
-  parentDeploymentName?: string;
+  parentDeploymentName?: string | undefined;
   /** Specifies the deployment name that should serve requests when the request would have otherwise been throttled due to reaching current deployment throughput limit. */
-  spilloverDeploymentName?: string;
+  spilloverDeploymentName?: string | undefined;
   /** The service tier for the deployment. Determines the pricing and performance level for request processing. Use 'Default' for standard pricing or 'Priority' for higher-priority processing with premium pricing. Note: Pause operations are only supported on Standard, DataZoneStandard, and GlobalStandard SKUs. */
-  serviceTier?: ServiceTier | null;
+  serviceTier?: ServiceTier | null | undefined;
   /** The state of the deployment. Controls whether the deployment is accepting inference requests. Use 'Running' for active deployments that process requests, or 'Paused' to temporarily stop inference while preserving the deployment configuration. */
-  deploymentState?: DeploymentState | null;
+  deploymentState?: DeploymentState | null | undefined;
   /** Routing configuration for the model-router deployment. This property is only applicable when the deployed model is 'model-router' version 2025-11-18 or later. Allows you to select the models subset for routing and the routing mode (balanced, quality, cost) for routing across all supported models or the model subset. */
-  routing?: DeploymentRouting;
+  routing?: DeploymentRouting | undefined;
 }
 /** Resource tags. */
 export type DeploymentsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface DeploymentsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account deployment. */
-  properties?: DeploymentProperties;
+  properties?: DeploymentProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: DeploymentsCreateOrUpdateResponseTagsMap;
+  tags?: DeploymentsCreateOrUpdateResponseTagsMap | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DisableAgentApplicationRequest {
   /** The ID of the target subscription. */
@@ -2253,11 +3158,11 @@ export type EncryptionScopeState = "Disabled" | "Enabled";
 /** Properties to EncryptionScope */
 export interface EncryptionScopePropertiesInput {
   /** Properties of KeyVault */
-  keyVaultProperties?: KeyVaultProperties;
+  keyVaultProperties?: KeyVaultProperties | undefined;
   /** Enumerates the possible value of keySource for Encryption */
-  keySource?: EncryptionScopePropertiesInputKeySource | (string & {});
+  keySource?: EncryptionScopePropertiesInputKeySource | (string & {}) | undefined;
   /** The encryptionScope state. */
-  state?: EncryptionScopeState | (string & {});
+  state?: EncryptionScopeState | (string & {}) | undefined;
 }
 /** Resource tags. */
 export type EncryptionScopesCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -2271,9 +3176,9 @@ export interface EncryptionScopesCreateOrUpdateRequest {
   /** The name of the encryptionScope associated with the Cognitive Services Account */
   encryptionScopeName: string;
   /** Properties of Cognitive Services EncryptionScope. */
-  properties?: EncryptionScopePropertiesInput;
+  properties?: EncryptionScopePropertiesInput | undefined;
   /** Resource tags. */
-  tags?: EncryptionScopesCreateOrUpdateRequestTagsMap;
+  tags?: EncryptionScopesCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Enumerates the possible value of keySource for Encryption */
 export type EncryptionScopePropertiesKeySource =
@@ -2291,31 +3196,31 @@ export type EncryptionScopeProvisioningState =
 /** Properties to EncryptionScope */
 export interface EncryptionScopeProperties {
   /** Properties of KeyVault */
-  keyVaultProperties?: KeyVaultProperties;
+  keyVaultProperties?: KeyVaultProperties | undefined;
   /** Enumerates the possible value of keySource for Encryption */
-  keySource?: EncryptionScopePropertiesKeySource;
+  keySource?: EncryptionScopePropertiesKeySource | undefined;
   /** Gets the status of the resource at the time the operation was called. */
-  provisioningState?: EncryptionScopeProvisioningState;
+  provisioningState?: EncryptionScopeProvisioningState | undefined;
   /** The encryptionScope state. */
-  state?: EncryptionScopeState;
+  state?: EncryptionScopeState | undefined;
 }
 /** Resource tags. */
 export type EncryptionScopesCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface EncryptionScopesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services EncryptionScope. */
-  properties?: EncryptionScopeProperties;
+  properties?: EncryptionScopeProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: EncryptionScopesCreateOrUpdateResponseTagsMap;
+  tags?: EncryptionScopesCreateOrUpdateResponseTagsMap | undefined;
 }
 export interface GetAccountRequest {
   /** The ID of the target subscription. */
@@ -2329,27 +3234,27 @@ export interface GetAccountRequest {
 export type GetAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface GetAccountResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account. */
-  properties?: AccountProperties;
+  properties?: AccountPropertiesRead | undefined;
   /** Resource tags. */
-  tags?: GetAccountResponseTagsMap;
+  tags?: GetAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 export interface GetAccountCapabilityHostRequest {
   /** The ID of the target subscription. */
@@ -2363,13 +3268,13 @@ export interface GetAccountCapabilityHostRequest {
 }
 export interface GetAccountCapabilityHostResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: CapabilityHostProperties;
 }
@@ -2385,15 +3290,15 @@ export interface GetAccountConnectionRequest {
 }
 export interface GetAccountConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Connection property base schema. */
-  properties: ConnectionPropertiesV2;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties: ConnectionPropertiesV2Read;
 }
 export interface GetAgentApplicationRequest {
   /** The ID of the target subscription. */
@@ -2409,13 +3314,13 @@ export interface GetAgentApplicationRequest {
 }
 export interface GetAgentApplicationResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: AgenticApplicationProperties;
 }
@@ -2435,13 +3340,13 @@ export interface GetAgentDeploymentRequest {
 }
 export interface GetAgentDeploymentResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: AgentDeploymentProperties;
 }
@@ -2459,25 +3364,25 @@ export interface GetCommitmentPlanRequest {
 export type GetCommitmentPlanResponseTagsMap = { [key: string]: string | undefined };
 export interface GetCommitmentPlanResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanProperties;
+  properties?: CommitmentPlanProperties | undefined;
   /** Resource tags. */
-  tags?: GetCommitmentPlanResponseTagsMap;
+  tags?: GetCommitmentPlanResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 export interface GetCommitmentPlanAssociationRequest {
   /** The ID of the target subscription. */
@@ -2493,19 +3398,19 @@ export interface GetCommitmentPlanAssociationRequest {
 export type GetCommitmentPlanAssociationResponseTagsMap = { [key: string]: string | undefined };
 export interface GetCommitmentPlanAssociationResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan association. */
-  properties?: CommitmentPlanAccountAssociationProperties;
+  properties?: CommitmentPlanAccountAssociationProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetCommitmentPlanAssociationResponseTagsMap;
+  tags?: GetCommitmentPlanAssociationResponseTagsMap | undefined;
 }
 export interface GetCommitmentPlanPlanRequest {
   /** The ID of the target subscription. */
@@ -2519,25 +3424,25 @@ export interface GetCommitmentPlanPlanRequest {
 export type GetCommitmentPlanPlanResponseTagsMap = { [key: string]: string | undefined };
 export interface GetCommitmentPlanPlanResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanProperties;
+  properties?: CommitmentPlanProperties | undefined;
   /** Resource tags. */
-  tags?: GetCommitmentPlanPlanResponseTagsMap;
+  tags?: GetCommitmentPlanPlanResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 export interface GetDefenderForAISettingsRequest {
   /** The ID of the target subscription. */
@@ -2553,19 +3458,19 @@ export interface GetDefenderForAISettingsRequest {
 export type GetDefenderForAISettingsResponseTagsMap = { [key: string]: string | undefined };
 export interface GetDefenderForAISettingsResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The Defender for AI resource properties. */
-  properties?: DefenderForAISettingProperties;
+  properties?: DefenderForAISettingProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetDefenderForAISettingsResponseTagsMap;
+  tags?: GetDefenderForAISettingsResponseTagsMap | undefined;
 }
 export interface GetDeletedAccountRequest {
   /** The ID of the target subscription. */
@@ -2581,27 +3486,27 @@ export interface GetDeletedAccountRequest {
 export type GetDeletedAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface GetDeletedAccountResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account. */
-  properties?: AccountProperties;
+  properties?: AccountPropertiesRead | undefined;
   /** Resource tags. */
-  tags?: GetDeletedAccountResponseTagsMap;
+  tags?: GetDeletedAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 export interface GetDeploymentRequest {
   /** The ID of the target subscription. */
@@ -2617,21 +3522,21 @@ export interface GetDeploymentRequest {
 export type GetDeploymentResponseTagsMap = { [key: string]: string | undefined };
 export interface GetDeploymentResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account deployment. */
-  properties?: DeploymentProperties;
+  properties?: DeploymentProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetDeploymentResponseTagsMap;
+  tags?: GetDeploymentResponseTagsMap | undefined;
 }
 export interface GetEncryptionScopeRequest {
   /** The ID of the target subscription. */
@@ -2647,19 +3552,19 @@ export interface GetEncryptionScopeRequest {
 export type GetEncryptionScopeResponseTagsMap = { [key: string]: string | undefined };
 export interface GetEncryptionScopeResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services EncryptionScope. */
-  properties?: EncryptionScopeProperties;
+  properties?: EncryptionScopeProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetEncryptionScopeResponseTagsMap;
+  tags?: GetEncryptionScopeResponseTagsMap | undefined;
 }
 export interface GetManagedNetworkSettingsRequest {
   /** The ID of the target subscription. */
@@ -2678,22 +3583,85 @@ export type RuleCategory = "Required" | "Recommended" | "UserDefined" | "Depende
 /** Type of a managed network Outbound Rule of a cognitive services account. */
 export type RuleStatus = "Inactive" | "Active" | "Provisioning" | "Deleting" | "Failed";
 /** Type of a managed network Outbound Rule of a cognitive services account. */
-export type RuleType = "FQDN" | "PrivateEndpoint" | "ServiceTag";
-export type OutboundRuleParentRuleNamesList = Array<string>;
-/** Outbound Rule for the managed network of a cognitive services account. */
-export interface OutboundRule {
+export type FqdnOutboundRuleType = "FQDN";
+export type FqdnOutboundRuleParentRuleNamesList = Array<string>;
+/** FQDN Outbound Rule for the managed network of a cognitive services account. */
+export interface FqdnOutboundRule {
   /** Category of a managed network Outbound Rule of a cognitive services account. */
-  category?: RuleCategory;
+  category?: RuleCategory | undefined;
   /** Type of a managed network Outbound Rule of a cognitive services account. */
-  status?: RuleStatus;
+  status?: RuleStatus | undefined;
   /** Type of a managed network Outbound Rule of a cognitive services account. */
-  type: RuleType;
+  type: FqdnOutboundRuleType;
   /** Error information about an outbound rule of a cognitive services account if RuleStatus is failed. */
-  errorInformation?: string;
-  parentRuleNames?: OutboundRuleParentRuleNamesList;
-  /** Rule destination (polymorphic on `type`). */
-  destination?: unknown;
+  errorInformation?: string | undefined;
+  parentRuleNames?: FqdnOutboundRuleParentRuleNamesList | undefined;
+  destination?: string | undefined;
 }
+/** Type of a managed network Outbound Rule of a cognitive services account. */
+export type PrivateEndpointOutboundRuleType = "PrivateEndpoint";
+export type PrivateEndpointOutboundRuleParentRuleNamesList = Array<string>;
+/** Private Endpoint destination for an outbound rule. */
+export interface PrivateEndpointOutboundRuleDestination {
+  /** The Azure resource ID of the target private endpoint service. */
+  serviceResourceId?: string | undefined;
+  /** The subresource of the target service to connect to. */
+  subresourceTarget?: string | undefined;
+}
+/** List of FQDNs associated with the private endpoint outbound rule. */
+export type PrivateEndpointOutboundRuleFqdnsList = Array<string>;
+/** Private Endpoint outbound rule for the managed network of a cognitive services account. */
+export interface PrivateEndpointOutboundRule {
+  /** Category of a managed network Outbound Rule of a cognitive services account. */
+  category?: RuleCategory | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  status?: RuleStatus | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  type: PrivateEndpointOutboundRuleType;
+  /** Error information about an outbound rule of a cognitive services account if RuleStatus is failed. */
+  errorInformation?: string | undefined;
+  parentRuleNames?: PrivateEndpointOutboundRuleParentRuleNamesList | undefined;
+  /** Private Endpoint destination. */
+  destination?: PrivateEndpointOutboundRuleDestination | undefined;
+  /** List of FQDNs associated with the private endpoint outbound rule. */
+  fqdns?: PrivateEndpointOutboundRuleFqdnsList | undefined;
+}
+/** Type of a managed network Outbound Rule of a cognitive services account. */
+export type ServiceTagOutboundRuleType = "ServiceTag";
+export type ServiceTagOutboundRuleParentRuleNamesList = Array<string>;
+/** The action enum for a managed network outbound rule. */
+export type RuleAction = "Allow" | "Deny";
+/** Optional address prefixes. If provided, the serviceTag property will be ignored. */
+export type ServiceTagOutboundRuleDestinationAddressPrefixesList = Array<string>;
+/** Service Tag destination for an outbound rule. */
+export interface ServiceTagOutboundRuleDestination {
+  /** Name of the Azure service tag to target. */
+  serviceTag?: string | undefined;
+  /** Network protocol used by the service tag rule. */
+  protocol?: string | undefined;
+  /** Destination port ranges. */
+  portRanges?: string | undefined;
+  /** The action for the service tag outbound rule. */
+  action?: RuleAction | (string & {}) | undefined;
+  /** Optional address prefixes. If provided, the serviceTag property will be ignored. */
+  addressPrefixes?: ServiceTagOutboundRuleDestinationAddressPrefixesList | undefined;
+}
+/** Service Tag outbound rule for the managed network of a cognitive services account. */
+export interface ServiceTagOutboundRule {
+  /** Category of a managed network Outbound Rule of a cognitive services account. */
+  category?: RuleCategory | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  status?: RuleStatus | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  type: ServiceTagOutboundRuleType;
+  /** Error information about an outbound rule of a cognitive services account if RuleStatus is failed. */
+  errorInformation?: string | undefined;
+  parentRuleNames?: ServiceTagOutboundRuleParentRuleNamesList | undefined;
+  /** Service Tag destination. */
+  destination?: ServiceTagOutboundRuleDestination | undefined;
+}
+/** Outbound Rule for the managed network of a cognitive services account. */
+export type OutboundRule = FqdnOutboundRule | PrivateEndpointOutboundRule | ServiceTagOutboundRule;
 /** Dictionary of <OutboundRule> */
 export type ManagedNetworkSettingsExOutboundRulesMap = { [key: string]: OutboundRule | undefined };
 /** Status for the managed network of a cognitive services account. */
@@ -2701,7 +3669,7 @@ export type ManagedNetworkStatus = "Inactive" | "Active";
 /** Status of the Provisioning for the managed network of a cognitive services account. */
 export interface ManagedNetworkProvisionStatus {
   /** Status for the managed network of a cognitive services account. */
-  status?: ManagedNetworkStatus | (string & {});
+  status?: ManagedNetworkStatus | (string & {}) | undefined;
 }
 /** Firewall Sku used for FQDN Rules */
 export type FirewallSku = "Standard" | "Basic";
@@ -2717,40 +3685,40 @@ export type ManagedNetworkProvisioningState =
 export type ManagedNetworkSettingsExChangeableIsolationModesList = Array<IsolationMode>;
 export interface ManagedNetworkSettingsEx {
   /** Isolation mode for the managed network of a cognitive services account. */
-  isolationMode?: IsolationMode;
-  networkId?: string;
+  isolationMode?: IsolationMode | undefined;
+  networkId?: string | undefined;
   /** Dictionary of <OutboundRule> */
-  outboundRules?: ManagedNetworkSettingsExOutboundRulesMap | null;
+  outboundRules?: ManagedNetworkSettingsExOutboundRulesMap | null | undefined;
   /** Status of the Provisioning for the managed network of a cognitive services account. */
-  status?: ManagedNetworkProvisionStatus;
+  status?: ManagedNetworkProvisionStatus | undefined;
   /** Firewall Sku used for FQDN Rules */
-  firewallSku?: FirewallSku;
+  firewallSku?: FirewallSku | undefined;
   /** The Kind of the managed network. Users can switch from V1 to V2 for granular access controls, but cannot switch back to V1 once V2 is enabled. */
-  managedNetworkKind?: ManagedNetworkKind;
+  managedNetworkKind?: ManagedNetworkKind | undefined;
   /** Public IP address assigned to the Azure Firewall. */
-  firewallPublicIpAddress?: string | null;
+  firewallPublicIpAddress?: string | null | undefined;
   /** The provisioning state of the managed network settings. */
-  provisioningState?: ManagedNetworkProvisioningState;
-  changeableIsolationModes?: ManagedNetworkSettingsExChangeableIsolationModesList;
+  provisioningState?: ManagedNetworkProvisioningState | undefined;
+  changeableIsolationModes?: ManagedNetworkSettingsExChangeableIsolationModesList | undefined;
 }
 /** The properties of the managed network settings of a cognitive services account. */
 export interface ManagedNetworkSettingsProperties {
   /** Managed Network settings for a cognitive services account. */
-  managedNetwork?: ManagedNetworkSettingsEx;
+  managedNetwork?: ManagedNetworkSettingsEx | undefined;
   /** The current deployment state of the managed network resource. The provisioningState is to indicate states for resource provisioning. */
-  provisioningState?: ManagedNetworkProvisioningState;
+  provisioningState?: ManagedNetworkProvisioningState | undefined;
 }
 export interface GetManagedNetworkSettingsResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the managed network settings of a cognitive services account. */
-  properties?: ManagedNetworkSettingsProperties;
+  properties?: ManagedNetworkSettingsProperties | undefined;
 }
 export interface GetNetworkSecurityPerimeterConfigurationRequest {
   /** The ID of the target subscription. */
@@ -2771,7 +3739,7 @@ export type NetworkSecurityPerimeterAccessRulePropertiesAddressPrefixesList = Ar
 /** Subscription for inbound rule */
 export interface NetworkSecurityPerimeterAccessRulePropertiesSubscriptionsItem {
   /** Fully qualified identifier of subscription */
-  id?: string;
+  id?: string | undefined;
 }
 /** Subscriptions for inbound rules */
 export type NetworkSecurityPerimeterAccessRulePropertiesSubscriptionsList =
@@ -2779,11 +3747,11 @@ export type NetworkSecurityPerimeterAccessRulePropertiesSubscriptionsList =
 /** Information about a linked Network Security Perimeter */
 export interface NetworkSecurityPerimeter {
   /** Fully qualified identifier of the resource */
-  id?: string;
+  id?: string | undefined;
   /** Guid of the resource */
-  perimeterGuid?: string;
+  perimeterGuid?: string | undefined;
   /** Location of the resource */
-  location?: string;
+  location?: string | undefined;
 }
 /** NetworkSecurityPerimeters for inbound rules */
 export type NetworkSecurityPerimeterAccessRulePropertiesNetworkSecurityPerimetersList =
@@ -2794,22 +3762,26 @@ export type NetworkSecurityPerimeterAccessRulePropertiesFullyQualifiedDomainName
 /** The Properties of Network Security Perimeter Rule */
 export interface NetworkSecurityPerimeterAccessRuleProperties {
   /** Direction of Access Rule */
-  direction?: NspAccessRuleDirection;
+  direction?: NspAccessRuleDirection | undefined;
   /** Address prefixes for inbound rules */
-  addressPrefixes?: NetworkSecurityPerimeterAccessRulePropertiesAddressPrefixesList;
+  addressPrefixes?: NetworkSecurityPerimeterAccessRulePropertiesAddressPrefixesList | undefined;
   /** Subscriptions for inbound rules */
-  subscriptions?: NetworkSecurityPerimeterAccessRulePropertiesSubscriptionsList;
+  subscriptions?: NetworkSecurityPerimeterAccessRulePropertiesSubscriptionsList | undefined;
   /** NetworkSecurityPerimeters for inbound rules */
-  networkSecurityPerimeters?: NetworkSecurityPerimeterAccessRulePropertiesNetworkSecurityPerimetersList;
+  networkSecurityPerimeters?:
+    | NetworkSecurityPerimeterAccessRulePropertiesNetworkSecurityPerimetersList
+    | undefined;
   /** Fully qualified domain name for outbound rules */
-  fullyQualifiedDomainNames?: NetworkSecurityPerimeterAccessRulePropertiesFullyQualifiedDomainNamesList;
+  fullyQualifiedDomainNames?:
+    | NetworkSecurityPerimeterAccessRulePropertiesFullyQualifiedDomainNamesList
+    | undefined;
 }
 /** Network Security Perimeter Access Rule */
 export interface NetworkSecurityPerimeterAccessRule {
   /** Network Security Perimeter Access Rule Name */
-  name?: string;
+  name?: string | undefined;
   /** Properties of Network Security Perimeter Access Rule */
-  properties?: NetworkSecurityPerimeterAccessRuleProperties;
+  properties?: NetworkSecurityPerimeterAccessRuleProperties | undefined;
 }
 /** Optional array, suggested access rules */
 export type ProvisioningIssuePropertiesSuggestedAccessRulesList =
@@ -2817,21 +3789,21 @@ export type ProvisioningIssuePropertiesSuggestedAccessRulesList =
 /** Properties of Provisioning Issue */
 export interface ProvisioningIssueProperties {
   /** Type of Issue */
-  issueType?: string;
+  issueType?: string | undefined;
   /** Severity of the issue */
-  severity?: string;
+  severity?: string | undefined;
   /** Description of the issue */
-  description?: string;
+  description?: string | undefined;
   /** IDs of resources that can be associated to the same perimeter to remediate the issue. */
-  suggestedResourceIds?: ProvisioningIssuePropertiesSuggestedResourceIdsList;
+  suggestedResourceIds?: ProvisioningIssuePropertiesSuggestedResourceIdsList | undefined;
   /** Optional array, suggested access rules */
-  suggestedAccessRules?: ProvisioningIssuePropertiesSuggestedAccessRulesList;
+  suggestedAccessRules?: ProvisioningIssuePropertiesSuggestedAccessRulesList | undefined;
 }
 export interface ProvisioningIssue {
   /** Name of the NSP provisioning issue */
-  name?: string;
+  name?: string | undefined;
   /** Properties of Provisioning Issue */
-  properties?: ProvisioningIssueProperties;
+  properties?: ProvisioningIssueProperties | undefined;
 }
 /** List of Provisioning Issues */
 export type NetworkSecurityPerimeterConfigurationPropertiesProvisioningIssuesList =
@@ -2839,9 +3811,9 @@ export type NetworkSecurityPerimeterConfigurationPropertiesProvisioningIssuesLis
 /** Network Security Perimeter Configuration Association Information */
 export interface NetworkSecurityPerimeterConfigurationAssociationInfo {
   /** Name of the resource association */
-  name?: string;
+  name?: string | undefined;
   /** Access Mode of the resource association */
-  accessMode?: string;
+  accessMode?: string | undefined;
 }
 export type NetworkSecurityPerimeterProfileInfoAccessRulesList =
   Array<NetworkSecurityPerimeterAccessRule>;
@@ -2850,39 +3822,41 @@ export type NetworkSecurityPerimeterProfileInfoEnabledLogCategoriesList = Array<
 /** Network Security Perimeter Profile Information */
 export interface NetworkSecurityPerimeterProfileInfo {
   /** Name of the resource profile */
-  name?: string;
+  name?: string | undefined;
   /** Access rules version of the resource profile */
-  accessRulesVersion?: number;
-  accessRules?: NetworkSecurityPerimeterProfileInfoAccessRulesList;
+  accessRulesVersion?: number | undefined;
+  accessRules?: NetworkSecurityPerimeterProfileInfoAccessRulesList | undefined;
   /** Current diagnostic settings version */
-  diagnosticSettingsVersion?: number;
+  diagnosticSettingsVersion?: number | undefined;
   /** List of enabled log categories */
-  enabledLogCategories?: NetworkSecurityPerimeterProfileInfoEnabledLogCategoriesList;
+  enabledLogCategories?: NetworkSecurityPerimeterProfileInfoEnabledLogCategoriesList | undefined;
 }
 /** The properties of an NSP Configuration. */
 export interface NetworkSecurityPerimeterConfigurationProperties {
   /** Provisioning state of NetworkSecurityPerimeter configuration */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** List of Provisioning Issues */
-  provisioningIssues?: NetworkSecurityPerimeterConfigurationPropertiesProvisioningIssuesList;
+  provisioningIssues?:
+    | NetworkSecurityPerimeterConfigurationPropertiesProvisioningIssuesList
+    | undefined;
   /** Information about a linked Network Security Perimeter */
-  networkSecurityPerimeter?: NetworkSecurityPerimeter;
+  networkSecurityPerimeter?: NetworkSecurityPerimeter | undefined;
   /** Network Security Perimeter Configuration Association Information */
-  resourceAssociation?: NetworkSecurityPerimeterConfigurationAssociationInfo;
+  resourceAssociation?: NetworkSecurityPerimeterConfigurationAssociationInfo | undefined;
   /** Network Security Perimeter Profile Information */
-  profile?: NetworkSecurityPerimeterProfileInfo;
+  profile?: NetworkSecurityPerimeterProfileInfo | undefined;
 }
 export interface GetNetworkSecurityPerimeterConfigurationResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** NSP Configuration properties. */
-  properties?: NetworkSecurityPerimeterConfigurationProperties;
+  properties?: NetworkSecurityPerimeterConfigurationProperties | undefined;
 }
 export interface GetOutboundRuleRequest {
   /** The ID of the target subscription. */
@@ -2898,13 +3872,13 @@ export interface GetOutboundRuleRequest {
 }
 export interface GetOutboundRuleResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Outbound Rule for the managed network of a cognitive services account. */
   properties: OutboundRule;
 }
@@ -2920,19 +3894,19 @@ export interface GetPrivateEndpointConnectionRequest {
 }
 export interface GetPrivateEndpointConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The location of the private endpoint connection */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetProjectRequest {
   /** The ID of the target subscription. */
@@ -2948,23 +3922,23 @@ export interface GetProjectRequest {
 export type GetProjectResponseTagsMap = { [key: string]: string | undefined };
 export interface GetProjectResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Resource tags. */
-  tags?: GetProjectResponseTagsMap;
+  tags?: GetProjectResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 export interface GetProjectCapabilityHostRequest {
   /** The ID of the target subscription. */
@@ -2988,25 +3962,34 @@ export type ProjectCapabilityHostPropertiesStorageConnectionsList = Array<string
 export type ProjectCapabilityHostPropertiesThreadStorageConnectionsList = Array<string>;
 export interface ProjectCapabilityHostProperties {
   /** List of AI services connections. */
-  aiServicesConnections?: ProjectCapabilityHostPropertiesAiServicesConnectionsList | null;
+  aiServicesConnections?:
+    | ProjectCapabilityHostPropertiesAiServicesConnectionsList
+    | null
+    | undefined;
   /** List of connection names from those available in the account or project to be used for vector database (e.g. CosmosDB). */
-  vectorStoreConnections?: ProjectCapabilityHostPropertiesVectorStoreConnectionsList | null;
+  vectorStoreConnections?:
+    | ProjectCapabilityHostPropertiesVectorStoreConnectionsList
+    | null
+    | undefined;
   /** List of connection names from those available in the account or project to be used as a storage resource. */
-  storageConnections?: ProjectCapabilityHostPropertiesStorageConnectionsList | null;
+  storageConnections?: ProjectCapabilityHostPropertiesStorageConnectionsList | null | undefined;
   /** List of connection names from those available in the account or project to be used for Thread storage. */
-  threadStorageConnections?: ProjectCapabilityHostPropertiesThreadStorageConnectionsList | null;
+  threadStorageConnections?:
+    | ProjectCapabilityHostPropertiesThreadStorageConnectionsList
+    | null
+    | undefined;
   /** Provisioning state for the CapabilityHost. */
-  provisioningState?: CapabilityHostProvisioningState;
+  provisioningState?: CapabilityHostProvisioningState | undefined;
 }
 export interface GetProjectCapabilityHostResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: ProjectCapabilityHostProperties;
 }
@@ -3024,15 +4007,15 @@ export interface GetProjectConnectionRequest {
 }
 export interface GetProjectConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Connection property base schema. */
-  properties: ConnectionPropertiesV2;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties: ConnectionPropertiesV2Read;
 }
 export interface GetQuotaTierRequest {
   /** The ID of the target subscription. */
@@ -3047,36 +4030,36 @@ export type UpgradeAvailabilityStatus = "Available" | "NotAvailable";
 /** Information about the quota tier upgrade eligibility for the subscription. */
 export interface QuotaTierUpgradeEligibilityInfo {
   /** Name of the next quota tier for the subscription. */
-  nextTierName?: string | null;
+  nextTierName?: string | null | undefined;
   /** Specifies whether an upgrade to the next quota tier is available. */
-  upgradeAvailabilityStatus?: UpgradeAvailabilityStatus;
+  upgradeAvailabilityStatus?: UpgradeAvailabilityStatus | undefined;
   /** The date after which the current tier will be upgraded to the next tier if the TierUpgradePolicy is "OnceUpgradeIsAvailable" (UTC). */
-  upgradeApplicableDate?: string | null;
+  upgradeApplicableDate?: string | null | undefined;
   /** Reason in case the subscription is not eligible for upgrade to the next tier. */
-  upgradeUnavailabilityReason?: string | null;
+  upgradeUnavailabilityReason?: string | null | undefined;
 }
 /** Properties of Quota Tier resource'. */
 export interface QuotaTierProperties {
   /** Name of the current quota tier for the subscription. */
-  currentTierName?: string;
+  currentTierName?: string | undefined;
   /** Gets the tier upgrade policy for the subscription. */
-  tierUpgradePolicy?: TierUpgradePolicy;
+  tierUpgradePolicy?: TierUpgradePolicy | undefined;
   /** The date on which the current tier was assigned to the subscription (UTC). */
-  assignmentDate?: string;
+  assignmentDate?: string | undefined;
   /** Information about the quota tier upgrade eligibility for the subscription. */
-  tierUpgradeEligibilityInfo?: QuotaTierUpgradeEligibilityInfo | null;
+  tierUpgradeEligibilityInfo?: QuotaTierUpgradeEligibilityInfo | null | undefined;
 }
 export interface GetQuotaTierResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of quota tier resource. */
-  properties?: QuotaTierProperties;
+  properties?: QuotaTierProperties | undefined;
 }
 export interface GetRaiBlocklistRequest {
   /** The ID of the target subscription. */
@@ -3092,19 +4075,19 @@ export interface GetRaiBlocklistRequest {
 export type GetRaiBlocklistResponseTagsMap = { [key: string]: string | undefined };
 export interface GetRaiBlocklistResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiBlocklist. */
-  properties?: RaiBlocklistProperties;
+  properties?: RaiBlocklistProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetRaiBlocklistResponseTagsMap;
+  tags?: GetRaiBlocklistResponseTagsMap | undefined;
 }
 export interface GetRaiBlocklistItemRequest {
   /** The ID of the target subscription. */
@@ -3122,19 +4105,19 @@ export interface GetRaiBlocklistItemRequest {
 export type GetRaiBlocklistItemResponseTagsMap = { [key: string]: string | undefined };
 export interface GetRaiBlocklistItemResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiBlocklist Item. */
-  properties?: RaiBlocklistItemProperties;
+  properties?: RaiBlocklistItemProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetRaiBlocklistItemResponseTagsMap;
+  tags?: GetRaiBlocklistItemResponseTagsMap | undefined;
 }
 export interface GetRaiContentFilterRequest {
   /** The ID of the target subscription. */
@@ -3155,23 +4138,23 @@ export type RaiPolicyContentSource =
 /** Azure OpenAI Content Filter Properties. */
 export interface RaiContentFilterProperties {
   /** Name of Content Filter. */
-  name?: string;
+  name?: string | undefined;
   /** If the Content Filter has multi severity levels(Low, Medium, or High). */
-  isMultiLevelFilter?: boolean;
+  isMultiLevelFilter?: boolean | undefined;
   /** Content source to apply the Content Filters. */
-  source?: RaiPolicyContentSource;
+  source?: RaiPolicyContentSource | undefined;
 }
 export interface GetRaiContentFilterResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Azure OpenAI Content Filter Properties. */
-  properties?: RaiContentFilterProperties;
+  properties?: RaiContentFilterProperties | undefined;
 }
 export interface GetRaiExternalSafetyProviderRequest {
   /** The ID of the target subscription. */
@@ -3182,41 +4165,41 @@ export interface GetRaiExternalSafetyProviderRequest {
 /** RAI External SafetyProvider schema properties. */
 export interface RaiExternalSafetyProviderSchemaProperties {
   /** The unique identifier of the safety provider. */
-  providerId?: string;
+  providerId?: string | undefined;
   /** Name of the safety provider. */
-  providerName?: string;
+  providerName?: string | undefined;
   /** Safety provider mode sync/async. */
-  mode?: string;
+  mode?: string | undefined;
   /** Webhook URL for the safety provider. */
-  url?: string;
+  url?: string | undefined;
   /** The name of the secret in Key Vault that contains the api key to access the webhook. */
-  secretName?: string;
+  secretName?: string | undefined;
   /** The managed identity to access the Key Vault. */
-  managedIdentity?: string;
+  managedIdentity?: string | undefined;
   /** The Key Vault URI that contains the api key for safety provider urls. */
-  keyVaultUri?: string;
+  keyVaultUri?: string | undefined;
   /** Creation time of the safety provider. */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** Last modified time of the safety provider. */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type GetRaiExternalSafetyProviderResponseTagsMap = { [key: string]: string | undefined };
 export interface GetRaiExternalSafetyProviderResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services Rai External Safety provider. */
-  properties?: RaiExternalSafetyProviderSchemaProperties;
+  properties?: RaiExternalSafetyProviderSchemaProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetRaiExternalSafetyProviderResponseTagsMap;
+  tags?: GetRaiExternalSafetyProviderResponseTagsMap | undefined;
 }
 export interface GetRaiPolicyRequest {
   /** The ID of the target subscription. */
@@ -3239,39 +4222,39 @@ export type RaiActionType = "None" | "BLOCKING" | "ANNOTATING" | "HITL" | "RETRY
 /** Azure OpenAI Content Filter. */
 export interface RaiPolicyContentFilter {
   /** Name of ContentFilter. */
-  name?: string;
+  name?: string | undefined;
   /** If the ContentFilter is enabled. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Level at which content is filtered. */
-  severityThreshold?: ContentLevel | (string & {});
+  severityThreshold?: ContentLevel | (string & {}) | undefined;
   /** If blocking would occur. */
-  blocking?: boolean;
+  blocking?: boolean | undefined;
   /** Content source to apply the Content Filters. */
-  source?: RaiPolicyContentSource | (string & {});
+  source?: RaiPolicyContentSource | (string & {}) | undefined;
   /** The action types to apply to the content filters */
-  action?: RaiActionType | (string & {});
+  action?: RaiActionType | (string & {}) | undefined;
 }
 /** The list of Content Filters. */
 export type RaiPolicyPropertiesContentFiltersList = Array<RaiPolicyContentFilter>;
 /** Gets or sets the source to which filter applies. */
 export interface CustomBlocklistConfig {
   /** Name of ContentFilter. */
-  blocklistName?: string;
+  blocklistName?: string | undefined;
   /** If blocking would occur. */
-  blocking?: boolean;
+  blocking?: boolean | undefined;
   /** Content source to apply the Content Filters. */
-  source?: RaiPolicyContentSource | (string & {});
+  source?: RaiPolicyContentSource | (string & {}) | undefined;
 }
 /** The list of custom Blocklist. */
 export type RaiPolicyPropertiesCustomBlocklistsList = Array<CustomBlocklistConfig>;
 /** Gets or sets the source to which safety providers applies. */
 export interface SafetyProviderConfig {
   /** Name of RAI Safety Provider. */
-  safetyProviderName?: string;
+  safetyProviderName?: string | undefined;
   /** If blocking would occur. */
-  blocking?: boolean;
+  blocking?: boolean | undefined;
   /** Content source to apply the Content Filters. */
-  source?: RaiPolicyContentSource | (string & {});
+  source?: RaiPolicyContentSource | (string & {}) | undefined;
 }
 /** The list of Safety Providers. */
 export type RaiPolicyPropertiesSafetyProvidersList = Array<SafetyProviderConfig>;
@@ -3284,9 +4267,9 @@ export type RaiEgressRuleType = "Fqdn";
 /** The match criteria for an egress rule. If both host and path are omitted, the rule matches all traffic. Host uses DNS wildcard syntax (e.g., "\*.openai.com" matches "api.openai.com"). Path uses URI prefix matching with an asterisk as a single-segment wildcard. For example, "/v1/\*" matches "/v1/chat". */
 export interface RaiEgressRuleMatch {
   /** Host pattern to match using DNS wildcard syntax (e.g., "\*.openai.com"). A leading "\*." matches any subdomain. Omit to match all hosts. */
-  host?: string;
+  host?: string | undefined;
   /** Path pattern to match using URI prefix matching. An asterisk serves as a single-segment wildcard. For example, "/v1/\*" matches "/v1/chat". Omit to match all paths. */
-  path?: string;
+  path?: string | undefined;
 }
 /** The kind of action an egress rule takes when it matches. */
 export type RaiEgressRuleActionType = "Allow" | "Deny" | "Transform" | "Rewrite";
@@ -3297,23 +4280,23 @@ export interface RaiEgressSecretRef {
   /** Identifier of the secret to inject. */
   secretId: string;
   /** Optional key within the secret. */
-  secretKey?: string | Redacted.Redacted<string>;
+  secretKey?: string | Redacted.Redacted<string> | undefined;
   /** Optional format for the resolved value; "{value}" is the placeholder, e.g. "Bearer {value}". */
-  format?: string;
+  format?: string | undefined;
 }
 /** A reference to a managed-identity token used as a header value. */
 export interface RaiEgressManagedIdentityRef {
   /** The resource/audience the token is requested for. */
   resource: string;
   /** Optional format for the resolved token; "{value}" is the placeholder, e.g. "Bearer {value}". */
-  format?: string;
+  format?: string | undefined;
 }
 /** A dynamic source for a header value. Exactly one of secretRef or managedIdentityRef must be set. */
 export interface RaiEgressHeaderValueRef {
   /** Resolve the value from a stored secret. */
-  secretRef?: RaiEgressSecretRef;
+  secretRef?: RaiEgressSecretRef | undefined;
   /** Resolve the value from a managed-identity token. */
-  managedIdentityRef?: RaiEgressManagedIdentityRef;
+  managedIdentityRef?: RaiEgressManagedIdentityRef | undefined;
 }
 /** A header transformation applied to matched traffic. For Set or Insert operations, exactly one of value or valueRef must be provided. For Remove operations, neither value nor valueRef should be set. */
 export interface RaiEgressHeaderTransform {
@@ -3322,9 +4305,9 @@ export interface RaiEgressHeaderTransform {
   /** The HTTP header name (e.g., "Authorization", "X-Custom-Auth"). */
   name: string;
   /** A static header value. Write-only: accepted on create/update, never returned on read. If omitted on update, the existing value is preserved. Use this for non-sensitive values; for credentials, use valueRef instead. */
-  value?: string;
+  value?: string | Redacted.Redacted<string> | undefined;
   /** A dynamic header value resolved at request time from a secret or managed identity. */
-  valueRef?: RaiEgressHeaderValueRef;
+  valueRef?: RaiEgressHeaderValueRef | undefined;
 }
 /** Header transforms to apply. Required for Transform; optional for Rewrite; not allowed for Allow or Deny. */
 export type RaiEgressRuleActionHeadersList = Array<RaiEgressHeaderTransform>;
@@ -3333,31 +4316,31 @@ export type RaiEgressScheme = "http" | "https";
 /** Where a Rewrite action sends matched traffic. At least one field must be set; omitted fields retain the original request values. This constraint is enforced by the server (400 Bad Request if all fields are omitted). */
 export interface RaiEgressRewriteTarget {
   /** Target scheme. Original scheme is kept if omitted. */
-  scheme?: RaiEgressScheme | (string & {});
+  scheme?: RaiEgressScheme | (string & {}) | undefined;
   /** Target host. Original host is kept if omitted. */
-  host?: string;
+  host?: string | undefined;
   /** Target path (literal string). Original path (and query) is kept if omitted. */
-  path?: string;
+  path?: string | undefined;
 }
 /** The action an egress rule takes when it matches. - Allow/Deny: no additional fields needed; headers and rewrite must not be set. - Transform: headers is required with at least one entry; rewrite must not be set. - Rewrite: rewrite is required with at least one of scheme/host/path; headers is optional for injecting headers alongside the redirect. */
 export interface RaiEgressRuleAction {
   /** The kind of action. */
   actionType: RaiEgressRuleActionType | (string & {});
   /** Header transforms to apply. Required for Transform; optional for Rewrite; not allowed for Allow or Deny. */
-  headers?: RaiEgressRuleActionHeadersList;
+  headers?: RaiEgressRuleActionHeadersList | undefined;
   /** Destination override. Required for Rewrite; not allowed otherwise. */
-  rewrite?: RaiEgressRewriteTarget;
+  rewrite?: RaiEgressRewriteTarget | undefined;
 }
 /** A single egress rule. Rules are evaluated in order; first match wins. */
 export interface RaiEgressRule {
   /** Name of the rule. Must be unique within the policy. */
   name: string;
   /** Description of the rule. */
-  description?: string;
+  description?: string | undefined;
   /** The type of rule (e.g., Fqdn). Determines how match criteria are interpreted. */
   ruleType: RaiEgressRuleType | (string & {});
   /** The match criteria for this rule. */
-  match?: RaiEgressRuleMatch;
+  match?: RaiEgressRuleMatch | undefined;
   /** The action to take when this rule matches, including the action type and any type-specific configuration (headers for Transform, rewrite target for Rewrite). */
   action: RaiEgressRuleAction;
 }
@@ -3366,48 +4349,48 @@ export type RaiEgressPolicyConfigRulesList = Array<RaiEgressRule>;
 /** Egress (outbound network) policy configuration nested within an RAI policy. Controls which external endpoints sandboxed agents can reach and what transformations (header injection, URL rewrite) are applied to matching traffic. */
 export interface RaiEgressPolicyConfig {
   /** The enforcement mode for egress rules. If omitted on create, the server defaults to Enforced. On subsequent GET requests, the server always returns the effective mode. */
-  mode?: RaiEgressMode | (string & {});
+  mode?: RaiEgressMode | (string & {}) | undefined;
   /** The default action when no user-defined rules match. Deny blocks unmatched traffic; Allow permits it. Transform and Rewrite rules are always applied to their matched traffic regardless of this setting -- defaultAction only governs traffic that does not match any rule. If omitted on create, the server defaults to Deny (fail-closed). On subsequent GET requests, the server always returns the effective value. */
-  defaultAction?: RaiEgressDefaultAction | (string & {});
+  defaultAction?: RaiEgressDefaultAction | (string & {}) | undefined;
   /** Description of the egress policy. */
-  description?: string;
+  description?: string | undefined;
   /** Ordered list of egress rules. First matching rule wins. Rules are evaluated in declaration order; the first rule whose match criteria are satisfied determines the action taken on the request. */
-  rules?: RaiEgressPolicyConfigRulesList;
+  rules?: RaiEgressPolicyConfigRulesList | undefined;
 }
 /** Azure OpenAI Content Filters properties. */
 export interface RaiPolicyProperties {
   /** Content Filters policy type. */
-  type?: RaiPolicyType | (string & {});
+  type?: RaiPolicyType | (string & {}) | undefined;
   /** Rai policy mode. The enum value mapping is as below: Default = 0, Deferred=1, Blocking=2, Asynchronous_filter =3. Please use 'Asynchronous_filter' after 2025-06-01. It is the same as 'Deferred' in previous version. */
-  mode?: RaiPolicyMode | (string & {});
+  mode?: RaiPolicyMode | (string & {}) | undefined;
   /** Name of Rai policy. */
-  basePolicyName?: string;
+  basePolicyName?: string | undefined;
   /** The list of Content Filters. */
-  contentFilters?: RaiPolicyPropertiesContentFiltersList;
+  contentFilters?: RaiPolicyPropertiesContentFiltersList | undefined;
   /** The list of custom Blocklist. */
-  customBlocklists?: RaiPolicyPropertiesCustomBlocklistsList;
+  customBlocklists?: RaiPolicyPropertiesCustomBlocklistsList | undefined;
   /** The list of Safety Providers. */
-  safetyProviders?: RaiPolicyPropertiesSafetyProvidersList;
+  safetyProviders?: RaiPolicyPropertiesSafetyProvidersList | undefined;
   /** Egress (outbound network) policy controlling which external endpoints sandboxed agents can reach. Includes rules with Allow/Deny/Transform/Rewrite actions. */
-  egressPolicy?: RaiEgressPolicyConfig;
+  egressPolicy?: RaiEgressPolicyConfig | undefined;
 }
 /** Resource tags. */
 export type GetRaiPolicyResponseTagsMap = { [key: string]: string | undefined };
 export interface GetRaiPolicyResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiPolicy. */
-  properties?: RaiPolicyProperties;
+  properties?: RaiPolicyProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetRaiPolicyResponseTagsMap;
+  tags?: GetRaiPolicyResponseTagsMap | undefined;
 }
 export interface GetRaiToolLabelRequest {
   /** The ID of the target subscription. */
@@ -3426,7 +4409,7 @@ export type RaiToolLabelPropertiesAccountScopeLabelValuesMap = {
 /** Account-level tool label definition. */
 export interface RaiToolLabelPropertiesAccountScope {
   /** Dictionary of label key-value pairs for the account scope. */
-  labelValues?: RaiToolLabelPropertiesAccountScopeLabelValuesMap;
+  labelValues?: RaiToolLabelPropertiesAccountScopeLabelValuesMap | undefined;
 }
 /** Dictionary of label key-value pairs for the project scope. */
 export type RaiToolLabelPropertiesProjectScopesItemLabelValuesMap = {
@@ -3446,27 +4429,27 @@ export interface RaiToolLabelProperties {
   /** The unique tool connection name, e.g., 'Web_Search'. */
   toolConnectionName: string;
   /** Account-level tool label definition. */
-  accountScope?: RaiToolLabelPropertiesAccountScope;
+  accountScope?: RaiToolLabelPropertiesAccountScope | undefined;
   /** List of project-level tool label definitions. */
-  projectScopes?: RaiToolLabelPropertiesProjectScopesList;
+  projectScopes?: RaiToolLabelPropertiesProjectScopesList | undefined;
 }
 /** Resource tags. */
 export type GetRaiToolLabelResponseTagsMap = { [key: string]: string | undefined };
 export interface GetRaiToolLabelResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of the RAI Tool Label. */
-  properties?: RaiToolLabelProperties;
+  properties?: RaiToolLabelProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetRaiToolLabelResponseTagsMap;
+  tags?: GetRaiToolLabelResponseTagsMap | undefined;
 }
 export interface GetRaiTopicRequest {
   /** The ID of the target subscription. */
@@ -3481,39 +4464,39 @@ export interface GetRaiTopicRequest {
 /** RAI Custom Topic properties. */
 export interface RaiTopicProperties {
   /** The unique identifier of the custom topic. */
-  topicId?: string;
+  topicId?: string | undefined;
   /** The name of the custom topic. */
-  topicName?: string;
+  topicName?: string | undefined;
   /** Description of the custom topic. */
-  description?: string;
+  description?: string | undefined;
   /** Sample blob url for the custom topic. */
-  sampleBlobUrl?: string;
+  sampleBlobUrl?: string | undefined;
   /** Status of the custom topic. */
-  status?: string;
+  status?: string | undefined;
   /** Failed reason if the status is Failed. */
-  failedReason?: string;
+  failedReason?: string | undefined;
   /** Creation time of the custom topic. */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** Last modified time of the custom topic. */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type GetRaiTopicResponseTagsMap = { [key: string]: string | undefined };
 export interface GetRaiTopicResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services Rai Topic. */
-  properties?: RaiTopicProperties;
+  properties?: RaiTopicProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetRaiTopicResponseTagsMap;
+  tags?: GetRaiTopicResponseTagsMap | undefined;
 }
 export interface GetSubscriptionRaiPolicyRequest {
   /** The ID of the target subscription. */
@@ -3525,61 +4508,63 @@ export interface GetSubscriptionRaiPolicyRequest {
 export type GetSubscriptionRaiPolicyResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSubscriptionRaiPolicyResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiPolicy. */
-  properties?: RaiPolicyProperties;
+  properties?: RaiPolicyProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetSubscriptionRaiPolicyResponseTagsMap;
+  tags?: GetSubscriptionRaiPolicyResponseTagsMap | undefined;
 }
 export interface ListAccountByResourceGroupRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type AccountTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services account is an Azure resource representing the provisioned account, it's type, location and SKU. */
 export interface Account {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account. */
-  properties?: AccountProperties;
+  properties?: AccountPropertiesRead | undefined;
   /** Resource tags. */
-  tags?: AccountTagsMap;
+  tags?: AccountTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 /** Gets the list of Cognitive Services accounts and their properties. */
 export type AccountListResultValueList = Array<Account>;
 /** The list of cognitive services accounts operation response. */
 export interface AccountListResult {
   /** The link used to get the next page of accounts. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts and their properties. */
-  value?: AccountListResultValueList;
+  value: AccountListResultValueList;
 }
 export interface ListAccountCapabilityHostsRequest {
   /** The ID of the target subscription. */
@@ -3588,17 +4573,19 @@ export interface ListAccountCapabilityHostsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Azure Resource Manager resource envelope. */
 export interface CapabilityHost {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: CapabilityHostProperties;
 }
@@ -3607,9 +4594,9 @@ export type CapabilityHostResourceArmPaginatedResultValueList = Array<Capability
 /** A paginated list of Capability Host entities. */
 export interface CapabilityHostResourceArmPaginatedResult {
   /** The link to the next page of Capability Host objects. If null, there are no additional pages. */
-  nextLink?: string | null;
+  nextLink?: string | null | undefined;
   /** An array of objects of type Capability Host. */
-  value?: CapabilityHostResourceArmPaginatedResultValueList;
+  value: CapabilityHostResourceArmPaginatedResultValueList;
 }
 export interface ListAccountConnectionsRequest {
   /** The ID of the target subscription. */
@@ -3619,30 +4606,32 @@ export interface ListAccountConnectionsRequest {
   /** The name of Cognitive Services account. */
   accountName: string;
   /** Target of the connection. */
-  target?: string;
+  target?: string | undefined;
   /** Category of the connection. */
-  category?: string;
+  category?: string | undefined;
   /** query parameter that indicates if get connection call should return both connections and datastores */
-  includeAll?: boolean;
+  includeAll?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
-/** Connection base resource schema. */
-export interface ConnectionPropertiesV2BasicResource {
+/** A connection returned by ordinary resource operations. */
+export interface ConnectionPropertiesV2BasicResourceRead {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Connection property base schema. */
-  properties: ConnectionPropertiesV2;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties: ConnectionPropertiesV2Read;
 }
 export type ConnectionPropertiesV2BasicResourceArmPaginatedResultValueList =
-  Array<ConnectionPropertiesV2BasicResource>;
+  Array<ConnectionPropertiesV2BasicResourceRead>;
 export interface ConnectionPropertiesV2BasicResourceArmPaginatedResult {
-  nextLink?: string;
-  value?: ConnectionPropertiesV2BasicResourceArmPaginatedResultValueList;
+  nextLink?: string | undefined;
+  value: ConnectionPropertiesV2BasicResourceArmPaginatedResultValueList;
 }
 export interface ListAccountKeysRequest {
   /** The ID of the target subscription. */
@@ -3655,9 +4644,9 @@ export interface ListAccountKeysRequest {
 /** The access keys for the cognitive services account. */
 export interface ApiKeys {
   /** Gets the value of key 1. */
-  key1?: string;
+  key1?: string | Redacted.Redacted<string> | undefined;
   /** Gets the value of key 2. */
-  key2?: string;
+  key2?: string | Redacted.Redacted<string> | undefined;
 }
 export interface ListAccountModelsRequest {
   /** The ID of the target subscription. */
@@ -3666,45 +4655,47 @@ export interface ListAccountModelsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The array of allowed values for capacity. */
 export type CapacityConfigAllowedValuesList = Array<number>;
 /** The capacity configuration. */
 export interface CapacityConfig {
   /** The minimum capacity. */
-  minimum?: number;
+  minimum?: number | undefined;
   /** The maximum capacity. */
-  maximum?: number;
+  maximum?: number | undefined;
   /** The minimal incremental between allowed values for capacity. */
-  step?: number;
+  step?: number | undefined;
   /** The default capacity. */
-  default?: number;
+  default?: number | undefined;
   /** The array of allowed values for capacity. */
-  allowedValues?: CapacityConfigAllowedValuesList;
+  allowedValues?: CapacityConfigAllowedValuesList | undefined;
 }
 /** The list of rateLimit. */
 export type ModelSkuRateLimitsList = Array<CallRateLimit>;
 export interface BillingMeterInfo {
-  name?: string;
-  meterId?: string;
-  unit?: string;
+  name?: string | undefined;
+  meterId?: string | undefined;
+  unit?: string | undefined;
 }
 /** The list of billing meter info. */
 export type ModelSkuCostList = Array<BillingMeterInfo>;
 /** Describes an available Cognitive Services Model SKU. */
 export interface ModelSku {
   /** The name of the model SKU. */
-  name?: string;
+  name?: string | undefined;
   /** The usage name of the model SKU. */
-  usageName?: string;
+  usageName?: string | undefined;
   /** The datetime of deprecation of the model SKU. */
-  deprecationDate?: string;
+  deprecationDate?: string | undefined;
   /** The capacity configuration. */
-  capacity?: CapacityConfig;
+  capacity?: CapacityConfig | undefined;
   /** The list of rateLimit. */
-  rateLimits?: ModelSkuRateLimitsList;
+  rateLimits?: ModelSkuRateLimitsList | undefined;
   /** The list of billing meter info. */
-  cost?: ModelSkuCostList;
+  cost?: ModelSkuCostList | undefined;
 }
 /** The list of Model Sku. */
 export type AccountModelSkusList = Array<ModelSku>;
@@ -3717,22 +4708,22 @@ export type DeprecationStatus = "Planned" | "Tentative";
 /** Cognitive Services account ModelDeprecationInfo. */
 export interface ModelDeprecationInfo {
   /** The datetime of deprecation of the fineTune Model. */
-  fineTune?: string;
+  fineTune?: string | undefined;
   /** The datetime of deprecation of the inference Model. */
-  inference?: string;
+  inference?: string | undefined;
   /** Indicates whether the deprecation date is a confirmed planned end-of-life date or an estimated deprecation date. When 'Planned', the deprecation date represents a confirmed and communicated model end-of-life date. When 'Tentative', the deprecation date is an estimated timeline that may be subject to change. */
-  deprecationStatus?: DeprecationStatus;
+  deprecationStatus?: DeprecationStatus | undefined;
 }
 /** Configuration for model replacement. */
 export interface ReplacementConfig {
   /** The name of the replacement model. */
-  targetModelName?: string;
+  targetModelName?: string | undefined;
   /** The version of the replacement model. */
-  targetModelVersion?: string;
+  targetModelVersion?: string | undefined;
   /** The date when automatic upgrade should start. This applies to deployments with the OnceNewDefaultVersionAvailable upgrade option. */
-  autoUpgradeStartDate?: string;
+  autoUpgradeStartDate?: string | undefined;
   /** The number of days before deprecation date to trigger upgrade. This applies to deployments with the OnceCurrentVersionExpired upgrade option. */
-  upgradeOnExpiryLeadTimeDays?: number;
+  upgradeOnExpiryLeadTimeDays?: number | undefined;
 }
 /** Model lifecycle status. */
 export type ModelLifecycleStatus =
@@ -3757,69 +4748,71 @@ export type AccountModelSystemDataLastModifiedByType =
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface AccountModelSystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: AccountModelSystemDataCreatedByType;
+  createdByType?: AccountModelSystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: AccountModelSystemDataLastModifiedByType;
+  lastModifiedByType?: AccountModelSystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Cognitive Services account Model. */
 export interface AccountModel {
   /** Deployment model publisher. */
-  publisher?: string;
+  publisher?: string | undefined;
   /** Deployment model format. */
-  format?: string;
+  format?: string | undefined;
   /** Deployment model name. */
-  name?: string;
+  name?: string | undefined;
   /** Optional. Deployment model version. If version is not specified, a default version will be assigned. The default version is different for different models and might change when there is new version available for a model. Default version for a model could be found from list models API. */
-  version?: string;
+  version?: string | undefined;
   /** Optional. Deployment model source ARM resource ID. */
-  source?: string;
+  source?: string | undefined;
   /** Optional. Source of the model, another Microsoft.CognitiveServices accounts ARM resource ID. */
-  sourceAccount?: string;
+  sourceAccount?: string | undefined;
   /** The call rate limit Cognitive Services account. */
-  callRateLimit?: CallRateLimit;
+  callRateLimit?: CallRateLimit | undefined;
   /** Properties of Cognitive Services account deployment model. */
-  baseModel?: DeploymentModel;
+  baseModel?: DeploymentModel | undefined;
   /** If the model is default version. */
-  isDefaultVersion?: boolean;
+  isDefaultVersion?: boolean | undefined;
   /** The list of Model Sku. */
-  skus?: AccountModelSkusList;
+  skus?: AccountModelSkusList | undefined;
   /** The max capacity. */
-  maxCapacity?: number;
+  maxCapacity?: number | undefined;
   /** The capabilities. */
-  capabilities?: AccountModelCapabilitiesMap;
+  capabilities?: AccountModelCapabilitiesMap | undefined;
   /** The capabilities for finetune models. */
-  finetuneCapabilities?: AccountModelFinetuneCapabilitiesMap;
+  finetuneCapabilities?: AccountModelFinetuneCapabilitiesMap | undefined;
   /** Cognitive Services account ModelDeprecationInfo. */
-  deprecation?: ModelDeprecationInfo;
+  deprecation?: ModelDeprecationInfo | undefined;
   /** Configuration for model replacement. */
-  replacementConfig?: ReplacementConfig;
+  replacementConfig?: ReplacementConfig | undefined;
   /** Asset identifier for the model in the model catalog. */
-  modelCatalogAssetId?: string;
+  modelCatalogAssetId?: string | undefined;
   /** Model lifecycle status. */
-  lifecycleStatus?: ModelLifecycleStatus;
+  lifecycleStatus?: ModelLifecycleStatus | undefined;
   /** Metadata pertaining to creation and last modification of the resource. */
-  systemData?: AccountModelSystemData;
+  systemData?: AccountModelSystemData | undefined;
 }
 /** Gets the list of Cognitive Services accounts Model and their properties. */
 export type AccountModelListResultValueList = Array<AccountModel>;
 /** The list of cognitive services accounts operation response. */
 export interface AccountModelListResult {
   /** The link used to get the next page of Model. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts Model and their properties. */
-  value?: AccountModelListResultValueList;
+  value: AccountModelListResultValueList;
 }
 export interface ListAccountsRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListAccountSkusRequest {
   /** The ID of the target subscription. */
@@ -3832,16 +4825,16 @@ export interface ListAccountSkusRequest {
 /** Cognitive Services resource type and SKU. */
 export interface AccountSku {
   /** Resource Namespace and Type */
-  resourceType?: string;
+  resourceType?: string | undefined;
   /** The SKU of Cognitive Services account. */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 /** Gets the list of Cognitive Services accounts and their properties. */
 export type AccountSkuListResultValueList = Array<AccountSku>;
 /** The list of cognitive services accounts operation response. */
 export interface AccountSkuListResult {
   /** Gets the list of Cognitive Services accounts and their properties. */
-  value?: AccountSkuListResultValueList;
+  value?: AccountSkuListResultValueList | undefined;
 }
 export interface ListAccountUsagesRequest {
   /** The ID of the target subscription. */
@@ -3851,7 +4844,7 @@ export interface ListAccountUsagesRequest {
   /** The name of Cognitive Services account. */
   accountName: string;
   /** An OData filter expression that describes a subset of usages to return. The supported parameter is name.value (name of the metric, can have an or of multiple names). */
-  _filter?: string;
+  _filter?: string | undefined;
 }
 /** The unit of the metric. */
 export type UnitType =
@@ -3865,9 +4858,9 @@ export type UnitType =
 /** A metric name. */
 export interface MetricName {
   /** The name of the metric. */
-  value?: string;
+  value?: string | undefined;
   /** The friendly name of the metric. */
-  localizedValue?: string;
+  localizedValue?: string | undefined;
 }
 /** Cognitive Services account quota usage status. */
 export type QuotaUsageStatus = "Included" | "Blocked" | "InOverage" | "Unknown";
@@ -3875,33 +4868,37 @@ export type QuotaUsageStatus = "Included" | "Blocked" | "InOverage" | "Unknown";
 export type QuotaScopeType = "Regional" | "Global" | "DataZone" | "Classic";
 /** The usage data for a usage request. */
 export interface Usage {
+  /** Fully qualified resource ID for the usage. Ex - /subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/usages/{usageName} */
+  id?: string | undefined;
+  /** The type of the usage resource. E.g. "Microsoft.CognitiveServices/locations/usages" */
+  type?: string | undefined;
   /** The unit of the metric. */
-  unit?: UnitType;
+  unit?: UnitType | undefined;
   /** The name information for the metric. */
-  name?: MetricName;
+  name?: MetricName | undefined;
   /** The quota period used to summarize the usage values. */
-  quotaPeriod?: string;
+  quotaPeriod?: string | undefined;
   /** Maximum value for this metric. */
-  limit?: number;
+  limit?: number | undefined;
   /** Current value for this metric. */
-  currentValue?: number;
+  currentValue?: number | undefined;
   /** Next reset time for current quota. */
-  nextResetTime?: string;
+  nextResetTime?: string | undefined;
   /** Cognitive Services account quota usage status. */
-  status?: QuotaUsageStatus;
+  status?: QuotaUsageStatus | undefined;
   /** The scope type of the quota usage. */
-  scopeType?: QuotaScopeType | null;
+  scopeType?: QuotaScopeType | null | undefined;
   /** The scope identifier of the quota usage. */
-  scopeId?: string | null;
+  scopeId?: string | null | undefined;
 }
 /** The list of usages for Cognitive Service account. */
 export type UsageListResultValueList = Array<Usage>;
 /** The response to a list usage request. */
 export interface UsageListResult {
   /** The link used to get the next page of Usages. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of usages for Cognitive Service account. */
-  value?: UsageListResultValueList;
+  value: UsageListResultValueList;
 }
 export interface ListAgentApplicationAgentsRequest {
   /** The ID of the target subscription. */
@@ -3918,13 +4915,13 @@ export interface ListAgentApplicationAgentsRequest {
 /** Agent Reference resource */
 export interface AgentReference {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: AgentReferenceProperties;
 }
@@ -3933,9 +4930,9 @@ export type AgentReferenceResourceArmPaginatedResultValueList = Array<AgentRefer
 /** A paginated list of Agent Reference entities. */
 export interface AgentReferenceResourceArmPaginatedResult {
   /** The link to the next page of Agent Reference objects. If null, there are no additional pages. */
-  nextLink?: string | null;
+  nextLink?: string | null | undefined;
   /** An array of objects of type Agent Reference. */
-  value?: AgentReferenceResourceArmPaginatedResultValueList | null;
+  value?: AgentReferenceResourceArmPaginatedResultValueList | null | undefined;
 }
 export type ListAgentApplicationsRequestNamesList = Array<string>;
 export interface ListAgentApplicationsRequest {
@@ -3948,30 +4945,32 @@ export interface ListAgentApplicationsRequest {
   /** The name of Cognitive Services account's project. */
   projectName: string;
   /** Number of agent applications to be retrieved in a page of results. */
-  count?: number;
+  count?: number | undefined;
   /** Number of agent applications to skip. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** Continuation token for pagination. */
-  _skipToken?: string;
+  _skipToken?: string | undefined;
   /** Names of agent applications to retrieve. */
-  names?: ListAgentApplicationsRequestNamesList;
+  names?: ListAgentApplicationsRequestNamesList | undefined;
   /** Search text for filtering agent applications. */
-  searchText?: string;
+  searchText?: string | undefined;
   /** Field to order by. */
-  orderBy?: string;
+  orderBy?: string | undefined;
   /** Whether to order in ascending order. */
-  orderByAsc?: boolean;
+  orderByAsc?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Agent Application resource */
 export interface AgentApplication {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: AgenticApplicationProperties;
 }
@@ -3980,9 +4979,9 @@ export type AgentApplicationResourceArmPaginatedResultValueList = Array<AgentApp
 /** A paginated list of Agent Application entities. */
 export interface AgentApplicationResourceArmPaginatedResult {
   /** The link to the next page of Agent Application objects. If null, there are no additional pages. */
-  nextLink?: string | null;
+  nextLink?: string | null | undefined;
   /** An array of objects of type Agent Application. */
-  value?: AgentApplicationResourceArmPaginatedResultValueList;
+  value: AgentApplicationResourceArmPaginatedResultValueList;
 }
 export type ListAgentDeploymentsRequestNamesList = Array<string>;
 export interface ListAgentDeploymentsRequest {
@@ -3997,26 +4996,28 @@ export interface ListAgentDeploymentsRequest {
   /** The name of the application associated with the Cognitive Services Account */
   appName: string;
   /** Number of agent deployments to be retrieved in a page of results. */
-  count?: number;
+  count?: number | undefined;
   /** Continuation token for pagination. */
-  _skipToken?: string;
+  _skipToken?: string | undefined;
   /** Names of agent deployments to retrieve. */
-  names?: ListAgentDeploymentsRequestNamesList;
+  names?: ListAgentDeploymentsRequestNamesList | undefined;
   /** Field to order by. */
-  orderBy?: string;
+  orderBy?: string | undefined;
   /** Whether to order in ascending order. */
-  orderByAsc?: boolean;
+  orderByAsc?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Agent Deployment resource */
 export interface AgentDeployment {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: AgentDeploymentProperties;
 }
@@ -4025,9 +5026,9 @@ export type AgentDeploymentResourceArmPaginatedResultValueList = Array<AgentDepl
 /** A paginated list of Agent Deployment entities. */
 export interface AgentDeploymentResourceArmPaginatedResult {
   /** The link to the next page of Agent Deployment objects. If null, there are no additional pages. */
-  nextLink?: string | null;
+  nextLink?: string | null | undefined;
   /** An array of objects of type Agent Deployment. */
-  value?: AgentDeploymentResourceArmPaginatedResultValueList;
+  value: AgentDeploymentResourceArmPaginatedResultValueList;
 }
 export interface ListCommitmentPlanAssociationsRequest {
   /** The ID of the target subscription. */
@@ -4036,25 +5037,27 @@ export interface ListCommitmentPlanAssociationsRequest {
   resourceGroupName: string;
   /** The name of the commitmentPlan associated with the Cognitive Services Account */
   commitmentPlanName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlanAccountAssociationTagsMap = { [key: string]: string | undefined };
 /** The commitment plan association. */
 export interface CommitmentPlanAccountAssociation {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan association. */
-  properties?: CommitmentPlanAccountAssociationProperties;
+  properties?: CommitmentPlanAccountAssociationProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlanAccountAssociationTagsMap;
+  tags?: CommitmentPlanAccountAssociationTagsMap | undefined;
 }
 /** Gets the list of Cognitive Services Commitment Plan Account Association and their properties. */
 export type CommitmentPlanAccountAssociationListResultValueList =
@@ -4062,53 +5065,57 @@ export type CommitmentPlanAccountAssociationListResultValueList =
 /** The list of cognitive services Commitment Plan Account Association operation response. */
 export interface CommitmentPlanAccountAssociationListResult {
   /** The link used to get the next page of Commitment Plan Account Association. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services Commitment Plan Account Association and their properties. */
-  value?: CommitmentPlanAccountAssociationListResultValueList;
+  value: CommitmentPlanAccountAssociationListResultValueList;
 }
 export interface ListCommitmentPlanPlansByResourceGroupRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type CommitmentPlanTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services account commitment plan. */
 export interface CommitmentPlan {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanProperties;
+  properties?: CommitmentPlanProperties | undefined;
   /** Resource tags. */
-  tags?: CommitmentPlanTagsMap;
+  tags?: CommitmentPlanTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 /** Gets the list of Cognitive Services accounts CommitmentPlan and their properties. */
 export type CommitmentPlanListResultValueList = Array<CommitmentPlan>;
 /** The list of cognitive services accounts operation response. */
 export interface CommitmentPlanListResult {
   /** The link used to get the next page of CommitmentPlan. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts CommitmentPlan and their properties. */
-  value?: CommitmentPlanListResultValueList;
+  value: CommitmentPlanListResultValueList;
 }
 export interface ListCommitmentPlanPlansBySubscriptionRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListCommitmentPlansRequest {
   /** The ID of the target subscription. */
@@ -4117,47 +5124,51 @@ export interface ListCommitmentPlansRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListCommitmentTiersRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of Azure region. */
   location: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Cognitive Services account commitment cost. */
 export interface CommitmentCost {
   /** Commitment meter Id. */
-  commitmentMeterId?: string;
+  commitmentMeterId?: string | undefined;
   /** Overage meter Id. */
-  overageMeterId?: string;
+  overageMeterId?: string | undefined;
 }
 /** Cognitive Services account commitment tier. */
 export interface CommitmentTier {
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The name of the SKU. Ex - P3. It is typically a letter+number code */
-  skuName?: string;
+  skuName?: string | undefined;
   /** Account hosting model. */
-  hostingModel?: HostingModel;
+  hostingModel?: HostingModel | undefined;
   /** Commitment plan type. */
-  planType?: string;
+  planType?: string | undefined;
   /** Commitment period commitment tier. */
-  tier?: string;
+  tier?: string | undefined;
   /** Commitment period commitment max count. */
-  maxCount?: number;
+  maxCount?: number | undefined;
   /** Cognitive Services account commitment quota. */
-  quota?: CommitmentQuota;
+  quota?: CommitmentQuota | undefined;
   /** Cognitive Services account commitment cost. */
-  cost?: CommitmentCost;
+  cost?: CommitmentCost | undefined;
 }
 /** Gets the list of Cognitive Services accounts CommitmentTier and their properties. */
 export type CommitmentTierListResultValueList = Array<CommitmentTier>;
 /** The list of cognitive services accounts operation response. */
 export interface CommitmentTierListResult {
   /** The link used to get the next page of CommitmentTier. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts CommitmentTier and their properties. */
-  value?: CommitmentTierListResultValueList;
+  value: CommitmentTierListResultValueList;
 }
 export interface ListDefenderForAISettingsRequest {
   /** The ID of the target subscription. */
@@ -4166,38 +5177,42 @@ export interface ListDefenderForAISettingsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DefenderForAISettingTagsMap = { [key: string]: string | undefined };
 /** The Defender for AI resource. */
 export interface DefenderForAISetting {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The Defender for AI resource properties. */
-  properties?: DefenderForAISettingProperties;
+  properties?: DefenderForAISettingProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: DefenderForAISettingTagsMap;
+  tags?: DefenderForAISettingTagsMap | undefined;
 }
 /** The list of Defender for AI Settings. */
 export type DefenderForAISettingResultValueList = Array<DefenderForAISetting>;
 /** The list of cognitive services Defender for AI Settings. */
 export interface DefenderForAISettingResult {
   /** The link used to get the next page of Defender for AI Settings. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of Defender for AI Settings. */
-  value?: DefenderForAISettingResultValueList;
+  value: DefenderForAISettingResultValueList;
 }
 export interface ListDeletedAccountsRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDeploymentsRequest {
   /** The ID of the target subscription. */
@@ -4206,36 +5221,38 @@ export interface ListDeploymentsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DeploymentTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services account deployment. */
 export interface Deployment {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account deployment. */
-  properties?: DeploymentProperties;
+  properties?: DeploymentProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: DeploymentTagsMap;
+  tags?: DeploymentTagsMap | undefined;
 }
 /** Gets the list of Cognitive Services accounts Deployment and their properties. */
 export type DeploymentListResultValueList = Array<Deployment>;
 /** The list of cognitive services accounts operation response. */
 export interface DeploymentListResult {
   /** The link used to get the next page of Deployment. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts Deployment and their properties. */
-  value?: DeploymentListResultValueList;
+  value: DeploymentListResultValueList;
 }
 export interface ListDeploymentSkusRequest {
   /** The ID of the target subscription. */
@@ -4246,24 +5263,26 @@ export interface ListDeploymentSkusRequest {
   accountName: string;
   /** The name of the deployment associated with the Cognitive Services Account */
   deploymentName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Properties of Cognitive Services account resource sku resource properties. */
 export interface SkuResource {
   /** The resource type name. */
-  resourceType?: string;
+  resourceType?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** The capacity configuration. */
-  capacity?: CapacityConfig;
+  capacity?: CapacityConfig | undefined;
 }
 /** Gets the list of Cognitive Services accounts deployment skus. */
 export type DeploymentSkuListResultValueList = Array<SkuResource>;
 /** The list of cognitive services accounts operation response. */
 export interface DeploymentSkuListResult {
   /** The link used to get the next page of deployment skus. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts deployment skus. */
-  value?: DeploymentSkuListResultValueList;
+  value: DeploymentSkuListResultValueList;
 }
 export interface ListEncryptionScopesRequest {
   /** The ID of the target subscription. */
@@ -4272,34 +5291,36 @@ export interface ListEncryptionScopesRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type EncryptionScopeTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services EncryptionScope */
 export interface EncryptionScope {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services EncryptionScope. */
-  properties?: EncryptionScopeProperties;
+  properties?: EncryptionScopeProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: EncryptionScopeTagsMap;
+  tags?: EncryptionScopeTagsMap | undefined;
 }
 /** The list of EncryptionScope. */
 export type EncryptionScopeListResultValueList = Array<EncryptionScope>;
 /** The list of cognitive services EncryptionScopes. */
 export interface EncryptionScopeListResult {
   /** The link used to get the next page of EncryptionScope. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of EncryptionScope. */
-  value?: EncryptionScopeListResultValueList;
+  value: EncryptionScopeListResultValueList;
 }
 export interface ListLocationBasedModelCapacitiesRequest {
   /** The ID of the target subscription. */
@@ -4312,43 +5333,110 @@ export interface ListLocationBasedModelCapacitiesRequest {
   modelName: string;
   /** The version of the Model */
   modelVersion: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Cognitive Services account ModelSkuCapacity. */
 export interface ModelSkuCapacityProperties {
   /** Properties of Cognitive Services account deployment model. */
-  model?: DeploymentModel;
-  skuName?: string;
+  model?: DeploymentModel | undefined;
+  skuName?: string | undefined;
   /** The available capacity for deployment with this model and sku. */
-  availableCapacity?: number;
+  availableCapacity?: number | undefined;
   /** The available capacity for deployment with a fine-tune version of this model and sku. */
-  availableFinetuneCapacity?: number;
+  availableFinetuneCapacity?: number | undefined;
   /** The scope identifier for model SKU capacity. */
-  scopeId?: string | null;
+  scopeId?: string | null | undefined;
   /** The scope type for model SKU capacity. */
-  scopeType?: QuotaScopeType | null;
+  scopeType?: QuotaScopeType | null | undefined;
 }
 export interface ModelCapacityListResultValueItem {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The location of the Model Sku Capacity. */
-  location?: string;
+  location?: string | undefined;
   /** Cognitive Services account ModelSkuCapacity. */
-  properties?: ModelSkuCapacityProperties;
+  properties?: ModelSkuCapacityProperties | undefined;
 }
 /** Gets the list of Cognitive Services accounts ModelSkuCapacity. */
 export type ModelCapacityListResultValueList = Array<ModelCapacityListResultValueItem>;
 /** The list of cognitive services accounts operation response. */
 export interface ModelCapacityListResult {
   /** The link used to get the next page of ModelSkuCapacity. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts ModelSkuCapacity. */
-  value?: ModelCapacityListResultValueList;
+  value: ModelCapacityListResultValueList;
+}
+export interface ListManagedComputeCapacitiesRequest {
+  /** The ID of the target subscription. */
+  subscriptionId: string;
+  /** The offer name to query capacity for (required). */
+  offer: string;
+  /** Optional accelerator type filter to narrow results to a specific accelerator type. */
+  acceleratorType?: string | undefined;
+  /** Optional deployment resource ID. When provided, returns capacity for the specific region where the deployment is hosted rather than the best available region. */
+  deploymentId?: string | undefined;
+  /** Optional Azure location used to select a DataZone scope. Without a deployment ID, omitted or blank location returns Global and both US and EU DataZone capacities. A supported location returns Global and the matching DataZone capacities; an unsupported location returns Global capacity only. With a deployment ID, a nonblank location must match the parent account location, ignoring case and surrounding whitespace, or the request returns HTTP 400. Capacity is still returned for the deployment's backend region. */
+  location?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
+/** Capacity information for a specific deployment size. */
+export interface DeploymentSizeCapacity {
+  /** The number of accelerators required per model instance. */
+  modelInstanceAcceleratorCount?: number | undefined;
+  /** The total available capacity for this deployment size. */
+  totalAvailableCapacity?: number | undefined;
+  /** The largest contiguous deployment capacity available for this deployment size. */
+  largestDeploymentCapacity?: number | undefined;
+}
+/** Capacity information broken down by deployment size. */
+export type ManagedComputeCapacityPropertiesDeploymentSizeCapacitiesList =
+  Array<DeploymentSizeCapacity>;
+/** Properties of a managed compute capacity resource. */
+export interface ManagedComputeCapacityProperties {
+  /** The type of accelerator (e.g., Azure.A100, Azure.H100). */
+  acceleratorType?: string | undefined;
+  /** The capacity offer scope: Global or DataZone. Omitted for deployment-scoped results. */
+  offerScope?: string | undefined;
+  /** The identifier within the offer scope: an empty string for Global, or US or EU for DataZone. Omitted for deployment-scoped results. */
+  scopeId?: string | undefined;
+  /** The number of available accelerators in the region. */
+  availableAccelerators?: number | undefined;
+  /** The total number of available accelerators summed across regions within the scope. Omitted for deployment-scoped results. */
+  totalAvailableAccelerators?: number | undefined;
+  /** Capacity information broken down by deployment size. */
+  deploymentSizeCapacities?:
+    | ManagedComputeCapacityPropertiesDeploymentSizeCapacitiesList
+    | undefined;
+}
+/** Managed compute capacity information for Cognitive Services managed compute deployments. Provides available accelerator capacity per type and region at the subscription level. */
+export interface ManagedComputeCapacity {
+  /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
+  id?: string | undefined;
+  /** The name of the resource */
+  name?: string | undefined;
+  /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
+  type?: string | undefined;
+  /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
+  systemData?: SystemData | undefined;
+  /** Properties of the managed compute capacity resource. */
+  properties?: ManagedComputeCapacityProperties | undefined;
+}
+/** Gets the list of managed compute capacities. */
+export type ManagedComputeCapacityListResultValueList = Array<ManagedComputeCapacity>;
+/** The list of managed compute capacities response. */
+export interface ManagedComputeCapacityListResult {
+  /** The link used to get the next page of managed compute capacities. */
+  nextLink?: string | undefined;
+  /** Gets the list of managed compute capacities. */
+  value: ManagedComputeCapacityListResultValueList;
 }
 export interface ListManagedNetworkSettingsRequest {
   /** The ID of the target subscription. */
@@ -4357,19 +5445,21 @@ export interface ListManagedNetworkSettingsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Concrete proxy resource types can be created by aliasing this type using a specific property type. */
 export interface ManagedNetworkSettingsPropertiesBasicResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the managed network settings of a cognitive services account. */
-  properties?: ManagedNetworkSettingsProperties;
+  properties?: ManagedNetworkSettingsProperties | undefined;
 }
 /** The list of managed network settings of an account. Since this list may be incomplete, the nextLink field should be used to request the next list of cognitive services accounts. */
 export type ManagedNetworkListResultValueList =
@@ -4377,9 +5467,9 @@ export type ManagedNetworkListResultValueList =
 /** List of managed networks of a cognitive services account. */
 export interface ManagedNetworkListResult {
   /** The link to the next page constructed using the continuationToken. If null, there are no additional pages. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of managed network settings of an account. Since this list may be incomplete, the nextLink field should be used to request the next list of cognitive services accounts. */
-  value?: ManagedNetworkListResultValueList;
+  value: ManagedNetworkListResultValueList;
 }
 export interface ListModelCapacitiesRequest {
   /** The ID of the target subscription. */
@@ -4390,32 +5480,36 @@ export interface ListModelCapacitiesRequest {
   modelName: string;
   /** The version of the Model */
   modelVersion: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListModelsRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of Azure region. */
   location: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Cognitive Services Model. */
 export interface Model {
   /** Cognitive Services account Model. */
-  model?: AccountModel;
+  model?: AccountModel | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The name of SKU. */
-  skuName?: string;
+  skuName?: string | undefined;
   /** The description of the model. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Gets the list of Cognitive Services accounts Model and their properties. */
 export type ModelListResultValueList = Array<Model>;
 /** The list of cognitive services models. */
 export interface ModelListResult {
   /** The link used to get the next page of Model. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services accounts Model and their properties. */
-  value?: ModelListResultValueList;
+  value: ModelListResultValueList;
 }
 export interface ListNetworkSecurityPerimeterConfigurationsRequest {
   /** The ID of the target subscription. */
@@ -4424,19 +5518,21 @@ export interface ListNetworkSecurityPerimeterConfigurationsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** NSP Configuration for an Cognitive Services account. */
 export interface NetworkSecurityPerimeterConfiguration {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** NSP Configuration properties. */
-  properties?: NetworkSecurityPerimeterConfigurationProperties;
+  properties?: NetworkSecurityPerimeterConfigurationProperties | undefined;
 }
 /** Array of NSP configurations List Result for an Cognitive Services account. */
 export type NetworkSecurityPerimeterConfigurationListValueList =
@@ -4444,21 +5540,24 @@ export type NetworkSecurityPerimeterConfigurationListValueList =
 /** A list of NSP configurations for an Cognitive Services account. */
 export interface NetworkSecurityPerimeterConfigurationList {
   /** Array of NSP configurations List Result for an Cognitive Services account. */
-  value?: NetworkSecurityPerimeterConfigurationListValueList;
+  value: NetworkSecurityPerimeterConfigurationListValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Localized display information for this particular operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
-  provider?: string;
+  provider?: string | undefined;
   /** The localized friendly name of the resource type related to this operation. E.g. "Virtual Machines" or "Job Schedule Collections". */
-  resource?: string;
+  resource?: string | undefined;
   /** The concise, localized friendly name for the operation; suitable for dropdowns. E.g. "Create or Update Virtual Machine", "Restart Virtual Machine". */
-  operation?: string;
+  operation?: string | undefined;
   /** The short, localized friendly description of the operation; suitable for tool tips and detailed views. */
-  description?: string;
+  description?: string | undefined;
 }
 /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
 export type OperationOrigin = "user" | "system" | "user,system";
@@ -4467,23 +5566,23 @@ export type OperationActionType = "Internal";
 /** Details of a REST API operation, returned from the Resource Provider Operations API */
 export interface Operation {
   /** The name of the operation, as per Resource-Based Access Control (RBAC). Examples: "Microsoft.Compute/virtualMachines/write", "Microsoft.Compute/virtualMachines/capture/action" */
-  name?: string;
+  name?: string | undefined;
   /** Whether the operation applies to data-plane. This is "true" for data-plane operations and "false" for ARM/control-plane operations. */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** Localized display information for this particular operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Enum. Indicates the action type. "Internal" refers to actions that are for internal only APIs. */
-  actionType?: OperationActionType;
+  actionType?: OperationActionType | undefined;
 }
 /** List of operations supported by the resource provider */
 export type ListOperationsResponseValueList = Array<Operation>;
 export interface ListOperationsResponse {
   /** List of operations supported by the resource provider */
-  value?: ListOperationsResponseValueList;
+  value: ListOperationsResponseValueList;
   /** URL to get the next set of operation list results (if there are any). */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListOutboundRuleRequest {
   /** The ID of the target subscription. */
@@ -4494,17 +5593,19 @@ export interface ListOutboundRuleRequest {
   accountName: string;
   /** Name of the managedNetwork associated with the cognitive services account. Only 'default' is supported. */
   managedNetworkName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Concrete proxy resource types can be created by aliasing this type using a specific property type. */
 export interface OutboundRuleBasicResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Outbound Rule for the managed network of a cognitive services account. */
   properties: OutboundRule;
 }
@@ -4513,9 +5614,9 @@ export type OutboundRuleListResultValueList = Array<OutboundRuleBasicResource>;
 /** List of outbound rules for the managed network of a cognitive services account. */
 export interface OutboundRuleListResult {
   /** The link to the next page constructed using the continuationToken. If null, there are no additional pages. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of cognitive services accounts. Since this list may be incomplete, the nextLink field should be used to request the next list of cognitive services accounts. */
-  value?: OutboundRuleListResultValueList;
+  value: OutboundRuleListResultValueList;
 }
 export interface ListPrivateEndpointConnectionsRequest {
   /** The ID of the target subscription. */
@@ -4530,7 +5631,7 @@ export type PrivateEndpointConnectionListResultValueList = Array<PrivateEndpoint
 /** A list of private endpoint connections */
 export interface PrivateEndpointConnectionListResult {
   /** Array of private endpoint connections */
-  value?: PrivateEndpointConnectionListResultValueList;
+  value?: PrivateEndpointConnectionListResultValueList | undefined;
 }
 export interface ListPrivateLinkResourcesRequest {
   /** The ID of the target subscription. */
@@ -4547,33 +5648,33 @@ export type PrivateLinkResourcePropertiesRequiredZoneNamesList = Array<string>;
 /** Properties of a private link resource. */
 export interface PrivateLinkResourceProperties {
   /** The private link resource group id. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** The private link resource required member names. */
-  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList;
+  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList | undefined;
   /** The private link resource Private link DNS zone name. */
-  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList;
+  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList | undefined;
   /** The private link resource display name. */
-  displayName?: string;
+  displayName?: string | undefined;
 }
 /** A private link resource */
 export interface PrivateLinkResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
 }
 /** Array of private link resources */
 export type PrivateLinkResourceListResultValueList = Array<PrivateLinkResource>;
 /** A list of private link resources */
 export interface PrivateLinkResourceListResult {
   /** Array of private link resources */
-  value?: PrivateLinkResourceListResultValueList;
+  value?: PrivateLinkResourceListResultValueList | undefined;
 }
 export interface ListProjectCapabilityHostsRequest {
   /** The ID of the target subscription. */
@@ -4584,17 +5685,19 @@ export interface ListProjectCapabilityHostsRequest {
   accountName: string;
   /** The name of Cognitive Services account's project. */
   projectName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Azure Resource Manager resource envelope for Project CapabilityHost. */
 export interface ProjectCapabilityHost {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: ProjectCapabilityHostProperties;
 }
@@ -4603,9 +5706,9 @@ export type ProjectCapabilityHostResourceArmPaginatedResultValueList = Array<Pro
 /** A paginated list of Project Capability Host entities. */
 export interface ProjectCapabilityHostResourceArmPaginatedResult {
   /** The link to the next page of Project Capability Host objects. If null, there are no additional pages. */
-  nextLink?: string | null;
+  nextLink?: string | null | undefined;
   /** An array of objects of type Project Capability Host. */
-  value?: ProjectCapabilityHostResourceArmPaginatedResultValueList;
+  value: ProjectCapabilityHostResourceArmPaginatedResultValueList;
 }
 export interface ListProjectConnectionsRequest {
   /** The ID of the target subscription. */
@@ -4617,11 +5720,13 @@ export interface ListProjectConnectionsRequest {
   /** The name of Cognitive Services account's project. */
   projectName: string;
   /** Target of the connection. */
-  target?: string;
+  target?: string | undefined;
   /** Category of the connection. */
-  category?: string;
+  category?: string | undefined;
   /** query parameter that indicates if get connection call should return both connections and datastores */
-  includeAll?: boolean;
+  includeAll?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListProjectsRequest {
   /** The ID of the target subscription. */
@@ -4630,64 +5735,68 @@ export interface ListProjectsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type ProjectTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services project is an Azure resource representing the provisioned account's project, it's type, location and SKU. */
 export interface Project {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Resource tags. */
-  tags?: ProjectTagsMap;
+  tags?: ProjectTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 /** Gets the list of Cognitive Services projects and their properties. */
 export type ProjectListResultValueList = Array<Project>;
 /** The list of cognitive services projects operation response. */
 export interface ProjectListResult {
   /** The link used to get the next page of projects. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Cognitive Services projects and their properties. */
-  value?: ProjectListResultValueList;
+  value: ProjectListResultValueList;
 }
 export interface ListQuotaTierBySubscriptionRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The quota tier information for the subscription */
 export interface QuotaTier {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of quota tier resource. */
-  properties?: QuotaTierProperties;
+  properties?: QuotaTierProperties | undefined;
 }
 /** Gets the list of Quota Tiers and their properties. */
 export type QuotaTierListResultValueList = Array<QuotaTier>;
 /** The list of Quota Tiers response. */
 export interface QuotaTierListResult {
   /** The link used to get the next page of quota tiers. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the list of Quota Tiers and their properties. */
-  value?: QuotaTierListResultValueList;
+  value: QuotaTierListResultValueList;
 }
 export interface ListRaiBlocklistItemsRequest {
   /** The ID of the target subscription. */
@@ -4698,34 +5807,36 @@ export interface ListRaiBlocklistItemsRequest {
   accountName: string;
   /** The name of the RaiBlocklist associated with the Cognitive Services Account */
   raiBlocklistName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RaiBlocklistItemTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services RaiBlocklist Item. */
 export interface RaiBlocklistItem {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiBlocklist Item. */
-  properties?: RaiBlocklistItemProperties;
+  properties?: RaiBlocklistItemProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiBlocklistItemTagsMap;
+  tags?: RaiBlocklistItemTagsMap | undefined;
 }
 /** The list of RaiBlocklistItems. */
 export type RaiBlockListItemsResultValueList = Array<RaiBlocklistItem>;
 /** The list of cognitive services RAI Blocklist Items. */
 export interface RaiBlockListItemsResult {
   /** The link used to get the next page of RaiBlocklistItems. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of RaiBlocklistItems. */
-  value?: RaiBlockListItemsResultValueList;
+  value: RaiBlockListItemsResultValueList;
 }
 export interface ListRaiBlocklistsRequest {
   /** The ID of the target subscription. */
@@ -4734,94 +5845,100 @@ export interface ListRaiBlocklistsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RaiBlocklistTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services RaiBlocklist. */
 export interface RaiBlocklist {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiBlocklist. */
-  properties?: RaiBlocklistProperties;
+  properties?: RaiBlocklistProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiBlocklistTagsMap;
+  tags?: RaiBlocklistTagsMap | undefined;
 }
 /** The list of RaiBlocklist. */
 export type RaiBlockListResultValueList = Array<RaiBlocklist>;
 /** The list of cognitive services RAI Blocklists. */
 export interface RaiBlockListResult {
   /** The link used to get the next page of RaiBlocklists. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of RaiBlocklist. */
-  value?: RaiBlockListResultValueList;
+  value: RaiBlockListResultValueList;
 }
 export interface ListRaiContentFiltersRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of Azure region. */
   location: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Azure OpenAI Content Filter. */
 export interface RaiContentFilter {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Azure OpenAI Content Filter Properties. */
-  properties?: RaiContentFilterProperties;
+  properties?: RaiContentFilterProperties | undefined;
 }
 /** The list of RaiContentFilter. */
 export type RaiContentFilterListResultValueList = Array<RaiContentFilter>;
 /** The list of Content Filters. */
 export interface RaiContentFilterListResult {
   /** The link used to get the next page of Content Filters. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of RaiContentFilter. */
-  value?: RaiContentFilterListResultValueList;
+  value: RaiContentFilterListResultValueList;
 }
 export interface ListRaiExternalSafetyProvidersRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RaiExternalSafetyProviderSchemaTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services Rai External Safety provider Schema. */
 export interface RaiExternalSafetyProviderSchema {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services Rai External Safety provider. */
-  properties?: RaiExternalSafetyProviderSchemaProperties;
+  properties?: RaiExternalSafetyProviderSchemaProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiExternalSafetyProviderSchemaTagsMap;
+  tags?: RaiExternalSafetyProviderSchemaTagsMap | undefined;
 }
 /** The list of RaiExternalSafetyProvider. */
 export type RaiExternalSafetyProviderResultValueList = Array<RaiExternalSafetyProviderSchema>;
 /** The list of cognitive services RAI External Safety Providers. */
 export interface RaiExternalSafetyProviderResult {
   /** The link used to get the next page of Rai External Safety Provider. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of RaiExternalSafetyProvider. */
-  value?: RaiExternalSafetyProviderResultValueList;
+  value: RaiExternalSafetyProviderResultValueList;
 }
 export interface ListRaiPoliciesRequest {
   /** The ID of the target subscription. */
@@ -4830,34 +5947,36 @@ export interface ListRaiPoliciesRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RaiPolicyTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services RaiPolicy. */
 export interface RaiPolicy {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiPolicy. */
-  properties?: RaiPolicyProperties;
+  properties?: RaiPolicyProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiPolicyTagsMap;
+  tags?: RaiPolicyTagsMap | undefined;
 }
 /** The list of RaiPolicy. */
 export type RaiPolicyListResultValueList = Array<RaiPolicy>;
 /** The list of cognitive services RaiPolicies. */
 export interface RaiPolicyListResult {
   /** The link used to get the next page of RaiPolicy. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of RaiPolicy. */
-  value?: RaiPolicyListResultValueList;
+  value: RaiPolicyListResultValueList;
 }
 export interface ListRaiToolLabelsRequest {
   /** The ID of the target subscription. */
@@ -4866,34 +5985,36 @@ export interface ListRaiToolLabelsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RaiToolLabelTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services RAI Tool Label resource. */
 export interface RaiToolLabel {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of the RAI Tool Label. */
-  properties?: RaiToolLabelProperties;
+  properties?: RaiToolLabelProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiToolLabelTagsMap;
+  tags?: RaiToolLabelTagsMap | undefined;
 }
 /** The list of RAI Tool Labels. */
 export type RaiToolLabelResultValueList = Array<RaiToolLabel>;
 /** The list of Cognitive Services RAI Tool Labels. */
 export interface RaiToolLabelResult {
   /** The link used to get the next page of RaiToolLabels. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of RAI Tool Labels. */
-  value?: RaiToolLabelResultValueList;
+  value: RaiToolLabelResultValueList;
 }
 export interface ListRaiTopicsRequest {
   /** The ID of the target subscription. */
@@ -4902,38 +6023,42 @@ export interface ListRaiTopicsRequest {
   resourceGroupName: string;
   /** The name of Cognitive Services account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RaiTopicTagsMap = { [key: string]: string | undefined };
 /** Cognitive Services Rai Topic. */
 export interface RaiTopic {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services Rai Topic. */
-  properties?: RaiTopicProperties;
+  properties?: RaiTopicProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiTopicTagsMap;
+  tags?: RaiTopicTagsMap | undefined;
 }
 /** The list of RaiTopic. */
 export type RaiTopicResultValueList = Array<RaiTopic>;
 /** The list of cognitive services RAI Topics. */
 export interface RaiTopicResult {
   /** The link used to get the next page of RaiTopics. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of RaiTopic. */
-  value?: RaiTopicResultValueList;
+  value: RaiTopicResultValueList;
 }
 export interface ListResourceSkusRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The set of locations that the SKU is available. */
 export type ResourceSkuLocationsList = Array<string>;
@@ -4947,39 +6072,39 @@ export type ResourceSkuRestrictionInfoLocationsList = Array<string>;
 export type ResourceSkuRestrictionInfoZonesList = Array<string>;
 export interface ResourceSkuRestrictionInfo {
   /** Locations where the SKU is restricted */
-  locations?: ResourceSkuRestrictionInfoLocationsList;
+  locations?: ResourceSkuRestrictionInfoLocationsList | undefined;
   /** List of availability zones where the SKU is restricted. */
-  zones?: ResourceSkuRestrictionInfoZonesList;
+  zones?: ResourceSkuRestrictionInfoZonesList | undefined;
 }
 /** The reason for restriction. */
 export type ResourceSkuRestrictionsReasonCode = "QuotaId" | "NotAvailableForSubscription";
 /** Describes restrictions of a SKU. */
 export interface ResourceSkuRestrictions {
   /** The type of restrictions. */
-  type?: ResourceSkuRestrictionsType;
+  type?: ResourceSkuRestrictionsType | undefined;
   /** The value of restrictions. If the restriction type is set to location. This would be different locations where the SKU is restricted. */
-  values?: ResourceSkuRestrictionsValuesList;
+  values?: ResourceSkuRestrictionsValuesList | undefined;
   /** The information about the restriction where the SKU cannot be used. */
-  restrictionInfo?: ResourceSkuRestrictionInfo;
+  restrictionInfo?: ResourceSkuRestrictionInfo | undefined;
   /** The reason for restriction. */
-  reasonCode?: ResourceSkuRestrictionsReasonCode;
+  reasonCode?: ResourceSkuRestrictionsReasonCode | undefined;
 }
 /** The restrictions because of which SKU cannot be used. This is empty if there are no restrictions. */
 export type ResourceSkuRestrictionsList = Array<ResourceSkuRestrictions>;
 /** Describes an available Cognitive Services SKU. */
 export interface ResourceSku {
   /** The type of resource the SKU applies to. */
-  resourceType?: string;
+  resourceType?: string | undefined;
   /** The name of SKU. */
-  name?: string;
+  name?: string | undefined;
   /** Specifies the tier of Cognitive Services account. */
-  tier?: string;
+  tier?: string | undefined;
   /** The Kind of resources that are supported in this SKU. */
-  kind?: string;
+  kind?: string | undefined;
   /** The set of locations that the SKU is available. */
-  locations?: ResourceSkuLocationsList;
+  locations?: ResourceSkuLocationsList | undefined;
   /** The restrictions because of which SKU cannot be used. This is empty if there are no restrictions. */
-  restrictions?: ResourceSkuRestrictionsList;
+  restrictions?: ResourceSkuRestrictionsList | undefined;
 }
 /** The ResourceSku items on this page */
 export type ResourceSkuListResultValueList = Array<ResourceSku>;
@@ -4988,7 +6113,7 @@ export interface ResourceSkuListResult {
   /** The ResourceSku items on this page */
   value: ResourceSkuListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListUsagesRequest {
   /** The ID of the target subscription. */
@@ -4996,7 +6121,9 @@ export interface ListUsagesRequest {
   /** The name of Azure region. */
   location: string;
   /** An OData filter expression that describes a subset of usages to return. The supported parameter is name.value (name of the metric, can have an or of multiple names). */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface NetworkSecurityPerimeterConfigurationsReconcileRequest {
   /** The ID of the target subscription. */
@@ -5010,31 +6137,67 @@ export interface NetworkSecurityPerimeterConfigurationsReconcileRequest {
 }
 export interface NetworkSecurityPerimeterConfigurationsReconcileResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** NSP Configuration properties. */
-  properties?: NetworkSecurityPerimeterConfigurationProperties;
+  properties?: NetworkSecurityPerimeterConfigurationProperties | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
+}
+/** Type of a managed network Outbound Rule of a cognitive services account. */
+export type FqdnOutboundRuleInputType = "FQDN";
+/** FQDN Outbound Rule for the managed network of a cognitive services account. */
+export interface FqdnOutboundRuleInput {
+  /** Category of a managed network Outbound Rule of a cognitive services account. */
+  category?: RuleCategory | (string & {}) | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  status?: RuleStatus | (string & {}) | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  type: FqdnOutboundRuleInputType;
+  destination?: string | undefined;
+}
+/** Type of a managed network Outbound Rule of a cognitive services account. */
+export type PrivateEndpointOutboundRuleInputType = "PrivateEndpoint";
+/** List of FQDNs associated with the private endpoint outbound rule. */
+export type PrivateEndpointOutboundRuleInputFqdnsList = Array<string>;
+/** Private Endpoint outbound rule for the managed network of a cognitive services account. */
+export interface PrivateEndpointOutboundRuleInput {
+  /** Category of a managed network Outbound Rule of a cognitive services account. */
+  category?: RuleCategory | (string & {}) | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  status?: RuleStatus | (string & {}) | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  type: PrivateEndpointOutboundRuleInputType;
+  /** Private Endpoint destination. */
+  destination?: PrivateEndpointOutboundRuleDestination | undefined;
+  /** List of FQDNs associated with the private endpoint outbound rule. */
+  fqdns?: PrivateEndpointOutboundRuleInputFqdnsList | undefined;
+}
+/** Type of a managed network Outbound Rule of a cognitive services account. */
+export type ServiceTagOutboundRuleInputType = "ServiceTag";
+/** Service Tag outbound rule for the managed network of a cognitive services account. */
+export interface ServiceTagOutboundRuleInput {
+  /** Category of a managed network Outbound Rule of a cognitive services account. */
+  category?: RuleCategory | (string & {}) | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  status?: RuleStatus | (string & {}) | undefined;
+  /** Type of a managed network Outbound Rule of a cognitive services account. */
+  type: ServiceTagOutboundRuleInputType;
+  /** Service Tag destination. */
+  destination?: ServiceTagOutboundRuleDestination | undefined;
 }
 /** Outbound Rule for the managed network of a cognitive services account. */
-export interface OutboundRuleInput {
-  /** Category of a managed network Outbound Rule of a cognitive services account. */
-  category?: RuleCategory | (string & {});
-  /** Type of a managed network Outbound Rule of a cognitive services account. */
-  status?: RuleStatus | (string & {});
-  /** Type of a managed network Outbound Rule of a cognitive services account. */
-  type: RuleType | (string & {});
-  /** Rule destination (polymorphic on `type`): an FQDN string, a `{ serviceResourceId, subresourceTarget }` private endpoint target, or a `{ serviceTag, protocol, portRanges, action }` service tag. */
-  destination?: unknown;
-}
+export type OutboundRuleInput =
+  | FqdnOutboundRuleInput
+  | PrivateEndpointOutboundRuleInput
+  | ServiceTagOutboundRuleInput;
 export interface OutboundRuleCreateOrUpdateRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
@@ -5051,19 +6214,19 @@ export interface OutboundRuleCreateOrUpdateRequest {
 }
 export interface OutboundRuleCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Outbound Rule for the managed network of a cognitive services account. */
   properties: OutboundRule;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Dictionary of <OutboundRule> */
 export type ManagedNetworkSettingsExInputOutboundRulesMap = {
@@ -5071,20 +6234,20 @@ export type ManagedNetworkSettingsExInputOutboundRulesMap = {
 };
 export interface ManagedNetworkSettingsExInput {
   /** Isolation mode for the managed network of a cognitive services account. */
-  isolationMode?: IsolationMode | (string & {});
+  isolationMode?: IsolationMode | (string & {}) | undefined;
   /** Dictionary of <OutboundRule> */
-  outboundRules?: ManagedNetworkSettingsExInputOutboundRulesMap | null;
+  outboundRules?: ManagedNetworkSettingsExInputOutboundRulesMap | null | undefined;
   /** Status of the Provisioning for the managed network of a cognitive services account. */
-  status?: ManagedNetworkProvisionStatus;
+  status?: ManagedNetworkProvisionStatus | undefined;
   /** Firewall Sku used for FQDN Rules */
-  firewallSku?: FirewallSku | (string & {});
+  firewallSku?: FirewallSku | (string & {}) | undefined;
   /** The Kind of the managed network. Users can switch from V1 to V2 for granular access controls, but cannot switch back to V1 once V2 is enabled. */
-  managedNetworkKind?: ManagedNetworkKind | (string & {});
+  managedNetworkKind?: ManagedNetworkKind | (string & {}) | undefined;
 }
 /** The properties of the managed network settings of a cognitive services account. */
 export interface ManagedNetworkSettingsPropertiesInput {
   /** Managed Network settings for a cognitive services account. */
-  managedNetwork?: ManagedNetworkSettingsExInput;
+  managedNetwork?: ManagedNetworkSettingsExInput | undefined;
 }
 export interface PatchManagedNetworkSettingsRequest {
   /** The ID of the target subscription. */
@@ -5096,23 +6259,23 @@ export interface PatchManagedNetworkSettingsRequest {
   /** Name of the managedNetwork associated with the cognitive services account. Only 'default' is supported. */
   managedNetworkName: string;
   /** The properties of the managed network settings of a cognitive services account. */
-  properties?: ManagedNetworkSettingsPropertiesInput;
+  properties?: ManagedNetworkSettingsPropertiesInput | undefined;
 }
 export interface PatchManagedNetworkSettingsResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the managed network settings of a cognitive services account. */
-  properties?: ManagedNetworkSettingsProperties;
+  properties?: ManagedNetworkSettingsProperties | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface PauseDeploymentRequest {
   /** The ID of the target subscription. */
@@ -5128,21 +6291,21 @@ export interface PauseDeploymentRequest {
 export type PauseDeploymentResponseTagsMap = { [key: string]: string | undefined };
 export interface PauseDeploymentResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account deployment. */
-  properties?: DeploymentProperties;
+  properties?: DeploymentProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: PauseDeploymentResponseTagsMap;
+  tags?: PauseDeploymentResponseTagsMap | undefined;
 }
 /** Dictionary of <OutboundRule> */
 export type ManagedNetworkSettingsInputOutboundRulesMap = {
@@ -5151,15 +6314,15 @@ export type ManagedNetworkSettingsInputOutboundRulesMap = {
 /** Managed Network settings for a cognitive services account. */
 export interface ManagedNetworkSettingsInput {
   /** Isolation mode for the managed network of a cognitive services account. */
-  isolationMode?: IsolationMode | (string & {});
+  isolationMode?: IsolationMode | (string & {}) | undefined;
   /** Dictionary of <OutboundRule> */
-  outboundRules?: ManagedNetworkSettingsInputOutboundRulesMap | null;
+  outboundRules?: ManagedNetworkSettingsInputOutboundRulesMap | null | undefined;
   /** Status of the Provisioning for the managed network of a cognitive services account. */
-  status?: ManagedNetworkProvisionStatus;
+  status?: ManagedNetworkProvisionStatus | undefined;
   /** Firewall Sku used for FQDN Rules */
-  firewallSku?: FirewallSku | (string & {});
+  firewallSku?: FirewallSku | (string & {}) | undefined;
   /** The Kind of the managed network. Users can switch from V1 to V2 for granular access controls, but cannot switch back to V1 once V2 is enabled. */
-  managedNetworkKind?: ManagedNetworkKind | (string & {});
+  managedNetworkKind?: ManagedNetworkKind | (string & {}) | undefined;
 }
 export interface PostOutboundRuleRequest {
   /** The ID of the target subscription. */
@@ -5171,40 +6334,42 @@ export interface PostOutboundRuleRequest {
   /** Name of the managedNetwork associated with the cognitive services account. Only 'default' is supported. */
   managedNetworkName: string;
   /** Managed Network settings for a cognitive services account. */
-  properties?: ManagedNetworkSettingsInput;
+  properties?: ManagedNetworkSettingsInput | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** List of outbound rules for the managed network of a cognitive services account. */
 export interface PostOutboundRuleResponse {
   /** The link to the next page constructed using the continuationToken. If null, there are no additional pages. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** The list of cognitive services accounts. Since this list may be incomplete, the nextLink field should be used to request the next list of cognitive services accounts. */
-  value?: OutboundRuleListResultValueList;
+  value: OutboundRuleListResultValueList;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** The Private Endpoint resource. */
 export type PrivateEndpointConnectionPropertiesInputPrivateEndpoint = UserAssignedIdentityInput;
 /** A collection of information about the state of the connection between service consumer and provider. */
 export interface PrivateEndpointConnectionPropertiesInputPrivateLinkServiceConnectionState {
   /** Indicates whether the connection has been Approved/Rejected/Removed by the owner of the service. */
-  status?: PrivateEndpointServiceConnectionStatus | (string & {});
+  status?: PrivateEndpointServiceConnectionStatus | (string & {}) | undefined;
   /** The reason for approval/rejection of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** A message indicating if changes on the service provider require any updates on the consumer. */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** The private link resource group ids. */
 export type PrivateEndpointConnectionPropertiesInputGroupIdsList = Array<string>;
 /** Properties of the PrivateEndpointConnectProperties. */
 export interface PrivateEndpointConnectionPropertiesInput {
   /** The Private Endpoint resource. */
-  privateEndpoint?: UserAssignedIdentityInput;
+  privateEndpoint?: UserAssignedIdentityInput | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateEndpointConnectionPropertiesInputPrivateLinkServiceConnectionState;
   /** The private link resource group ids. */
-  groupIds?: PrivateEndpointConnectionPropertiesInputGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesInputGroupIdsList | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -5216,29 +6381,29 @@ export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The name of the private endpoint connection associated with the Cognitive Services Account */
   privateEndpointConnectionName: string;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionPropertiesInput;
+  properties?: PrivateEndpointConnectionPropertiesInput | undefined;
   /** The location of the private endpoint connection */
-  location?: string;
+  location?: string | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The location of the private endpoint connection */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** List of AI services connections. */
 export type ProjectCapabilityHostPropertiesInputAiServicesConnectionsList = Array<string>;
@@ -5250,13 +6415,25 @@ export type ProjectCapabilityHostPropertiesInputStorageConnectionsList = Array<s
 export type ProjectCapabilityHostPropertiesInputThreadStorageConnectionsList = Array<string>;
 export interface ProjectCapabilityHostPropertiesInput {
   /** List of AI services connections. */
-  aiServicesConnections?: ProjectCapabilityHostPropertiesInputAiServicesConnectionsList | null;
+  aiServicesConnections?:
+    | ProjectCapabilityHostPropertiesInputAiServicesConnectionsList
+    | null
+    | undefined;
   /** List of connection names from those available in the account or project to be used for vector database (e.g. CosmosDB). */
-  vectorStoreConnections?: ProjectCapabilityHostPropertiesInputVectorStoreConnectionsList | null;
+  vectorStoreConnections?:
+    | ProjectCapabilityHostPropertiesInputVectorStoreConnectionsList
+    | null
+    | undefined;
   /** List of connection names from those available in the account or project to be used as a storage resource. */
-  storageConnections?: ProjectCapabilityHostPropertiesInputStorageConnectionsList | null;
+  storageConnections?:
+    | ProjectCapabilityHostPropertiesInputStorageConnectionsList
+    | null
+    | undefined;
   /** List of connection names from those available in the account or project to be used for Thread storage. */
-  threadStorageConnections?: ProjectCapabilityHostPropertiesInputThreadStorageConnectionsList | null;
+  threadStorageConnections?:
+    | ProjectCapabilityHostPropertiesInputThreadStorageConnectionsList
+    | null
+    | undefined;
 }
 export interface ProjectCapabilityHostsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -5274,17 +6451,17 @@ export interface ProjectCapabilityHostsCreateOrUpdateRequest {
 }
 export interface ProjectCapabilityHostsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** [Required] Additional attributes of the entity. */
   properties: ProjectCapabilityHostProperties;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
 }
 export interface ProvisionManagedNetworkProvisionManagedNetworkRequest {
   /** The ID of the target subscription. */
@@ -5299,11 +6476,11 @@ export interface ProvisionManagedNetworkProvisionManagedNetworkRequest {
 /** Status of the Provisioning for the managed network of a cognitive services account. */
 export interface ProvisionManagedNetworkProvisionManagedNetworkResponse {
   /** Status for the managed network of a cognitive services account. */
-  status?: ManagedNetworkStatus;
+  status?: ManagedNetworkStatus | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface PurgeDeletedAccountRequest {
   /** The ID of the target subscription. */
@@ -5317,9 +6494,9 @@ export interface PurgeDeletedAccountRequest {
 }
 export interface PurgeDeletedAccountResponse {
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface PutManagedNetworkSettingsRequest {
   /** The ID of the target subscription. */
@@ -5331,28 +6508,28 @@ export interface PutManagedNetworkSettingsRequest {
   /** Name of the managedNetwork associated with the cognitive services account. Only 'default' is supported. */
   managedNetworkName: string;
   /** The properties of the managed network settings of a cognitive services account. */
-  properties?: ManagedNetworkSettingsPropertiesInput;
+  properties?: ManagedNetworkSettingsPropertiesInput | undefined;
 }
 export interface PutManagedNetworkSettingsResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the managed network settings of a cognitive services account. */
-  properties?: ManagedNetworkSettingsProperties;
+  properties?: ManagedNetworkSettingsProperties | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Properties of Quota Tier resource'. */
 export interface QuotaTierPropertiesInput {
   /** Gets the tier upgrade policy for the subscription. */
-  tierUpgradePolicy?: TierUpgradePolicy | (string & {});
+  tierUpgradePolicy?: TierUpgradePolicy | (string & {}) | undefined;
 }
 export interface QuotaTiersCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -5360,19 +6537,19 @@ export interface QuotaTiersCreateOrUpdateRequest {
   /** Default parameter. Leave the value as default. */
   default: string;
   /** Properties of quota tier resource. */
-  properties?: QuotaTierPropertiesInput;
+  properties?: QuotaTierPropertiesInput | undefined;
 }
 export interface QuotaTiersCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of quota tier resource. */
-  properties?: QuotaTierProperties;
+  properties?: QuotaTierProperties | undefined;
 }
 /** Resource tags. */
 export type RaiBlocklistItemsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -5388,27 +6565,27 @@ export interface RaiBlocklistItemsCreateOrUpdateRequest {
   /** The name of the RaiBlocklist Item associated with the custom blocklist */
   raiBlocklistItemName: string;
   /** Properties of Cognitive Services RaiBlocklist Item. */
-  properties?: RaiBlocklistItemProperties;
+  properties?: RaiBlocklistItemProperties | undefined;
   /** Resource tags. */
-  tags?: RaiBlocklistItemsCreateOrUpdateRequestTagsMap;
+  tags?: RaiBlocklistItemsCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiBlocklistItemsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface RaiBlocklistItemsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiBlocklist Item. */
-  properties?: RaiBlocklistItemProperties;
+  properties?: RaiBlocklistItemProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiBlocklistItemsCreateOrUpdateResponseTagsMap;
+  tags?: RaiBlocklistItemsCreateOrUpdateResponseTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiBlocklistsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -5422,44 +6599,44 @@ export interface RaiBlocklistsCreateOrUpdateRequest {
   /** The name of the RaiBlocklist associated with the Cognitive Services Account */
   raiBlocklistName: string;
   /** Properties of Cognitive Services RaiBlocklist. */
-  properties?: RaiBlocklistProperties;
+  properties?: RaiBlocklistProperties | undefined;
   /** Resource tags. */
-  tags?: RaiBlocklistsCreateOrUpdateRequestTagsMap;
+  tags?: RaiBlocklistsCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiBlocklistsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface RaiBlocklistsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiBlocklist. */
-  properties?: RaiBlocklistProperties;
+  properties?: RaiBlocklistProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiBlocklistsCreateOrUpdateResponseTagsMap;
+  tags?: RaiBlocklistsCreateOrUpdateResponseTagsMap | undefined;
 }
 /** RAI External SafetyProvider schema properties. */
 export interface RaiExternalSafetyProviderSchemaPropertiesInput {
   /** The unique identifier of the safety provider. */
-  providerId?: string;
+  providerId?: string | undefined;
   /** Name of the safety provider. */
-  providerName?: string;
+  providerName?: string | undefined;
   /** Safety provider mode sync/async. */
-  mode?: string;
+  mode?: string | undefined;
   /** Webhook URL for the safety provider. */
-  url?: string;
+  url?: string | undefined;
   /** The name of the secret in Key Vault that contains the api key to access the webhook. */
-  secretName?: string;
+  secretName?: string | undefined;
   /** The managed identity to access the Key Vault. */
-  managedIdentity?: string;
+  managedIdentity?: string | undefined;
   /** The Key Vault URI that contains the api key for safety provider urls. */
-  keyVaultUri?: string;
+  keyVaultUri?: string | undefined;
 }
 export interface RaiExternalSafetyProviderCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -5467,7 +6644,7 @@ export interface RaiExternalSafetyProviderCreateOrUpdateRequest {
   /** The name of the Rai External Safety Provider associated with the Cognitive Services Account */
   safetyProviderName: string;
   /** Properties of Cognitive Services Rai External Safety provider. */
-  properties?: RaiExternalSafetyProviderSchemaPropertiesInput;
+  properties?: RaiExternalSafetyProviderSchemaPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type RaiExternalSafetyProviderCreateOrUpdateResponseTagsMap = {
@@ -5475,19 +6652,19 @@ export type RaiExternalSafetyProviderCreateOrUpdateResponseTagsMap = {
 };
 export interface RaiExternalSafetyProviderCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services Rai External Safety provider. */
-  properties?: RaiExternalSafetyProviderSchemaProperties;
+  properties?: RaiExternalSafetyProviderSchemaProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiExternalSafetyProviderCreateOrUpdateResponseTagsMap;
+  tags?: RaiExternalSafetyProviderCreateOrUpdateResponseTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiPoliciesCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -5501,27 +6678,27 @@ export interface RaiPoliciesCreateOrUpdateRequest {
   /** The name of the RaiPolicy associated with the Cognitive Services Account */
   raiPolicyName: string;
   /** Properties of Cognitive Services RaiPolicy. */
-  properties?: RaiPolicyProperties;
+  properties?: RaiPolicyProperties | undefined;
   /** Resource tags. */
-  tags?: RaiPoliciesCreateOrUpdateRequestTagsMap;
+  tags?: RaiPoliciesCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiPoliciesCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface RaiPoliciesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiPolicy. */
-  properties?: RaiPolicyProperties;
+  properties?: RaiPolicyProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiPoliciesCreateOrUpdateResponseTagsMap;
+  tags?: RaiPoliciesCreateOrUpdateResponseTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiToolLabelsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -5535,27 +6712,27 @@ export interface RaiToolLabelsCreateOrUpdateRequest {
   /** The name of the Rai Tool Label */
   raiToolConnectionName: string;
   /** Properties of the RAI Tool Label. */
-  properties?: RaiToolLabelProperties;
+  properties?: RaiToolLabelProperties | undefined;
   /** Resource tags. */
-  tags?: RaiToolLabelsCreateOrUpdateRequestTagsMap;
+  tags?: RaiToolLabelsCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiToolLabelsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface RaiToolLabelsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of the RAI Tool Label. */
-  properties?: RaiToolLabelProperties;
+  properties?: RaiToolLabelProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiToolLabelsCreateOrUpdateResponseTagsMap;
+  tags?: RaiToolLabelsCreateOrUpdateResponseTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiTopicsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -5569,27 +6746,27 @@ export interface RaiTopicsCreateOrUpdateRequest {
   /** The name of the Rai Topic associated with the Cognitive Services Account */
   raiTopicName: string;
   /** Properties of Cognitive Services Rai Topic. */
-  properties?: RaiTopicProperties;
+  properties?: RaiTopicProperties | undefined;
   /** Resource tags. */
-  tags?: RaiTopicsCreateOrUpdateRequestTagsMap;
+  tags?: RaiTopicsCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type RaiTopicsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface RaiTopicsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services Rai Topic. */
-  properties?: RaiTopicProperties;
+  properties?: RaiTopicProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: RaiTopicsCreateOrUpdateResponseTagsMap;
+  tags?: RaiTopicsCreateOrUpdateResponseTagsMap | undefined;
 }
 /** key name to generate (Key1|Key2) */
 export type KeyName = "Key1" | "Key2";
@@ -5617,21 +6794,21 @@ export interface ResumeDeploymentRequest {
 export type ResumeDeploymentResponseTagsMap = { [key: string]: string | undefined };
 export interface ResumeDeploymentResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account deployment. */
-  properties?: DeploymentProperties;
+  properties?: DeploymentProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: ResumeDeploymentResponseTagsMap;
+  tags?: ResumeDeploymentResponseTagsMap | undefined;
 }
 export interface StartAgentDeploymentRequest {
   /** The ID of the target subscription. */
@@ -5673,9 +6850,9 @@ export interface SubscriptionRaiPolicyCreateOrUpdateRequest {
   /** The name of the RaiPolicy associated with the Cognitive Services Account */
   raiPolicyName: string;
   /** Properties of Cognitive Services RaiPolicy. */
-  properties?: RaiPolicyProperties;
+  properties?: RaiPolicyProperties | undefined;
   /** Resource tags. */
-  tags?: SubscriptionRaiPolicyCreateOrUpdateRequestTagsMap;
+  tags?: SubscriptionRaiPolicyCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type SubscriptionRaiPolicyCreateOrUpdateResponseTagsMap = {
@@ -5683,19 +6860,19 @@ export type SubscriptionRaiPolicyCreateOrUpdateResponseTagsMap = {
 };
 export interface SubscriptionRaiPolicyCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services RaiPolicy. */
-  properties?: RaiPolicyProperties;
+  properties?: RaiPolicyProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: SubscriptionRaiPolicyCreateOrUpdateResponseTagsMap;
+  tags?: SubscriptionRaiPolicyCreateOrUpdateResponseTagsMap | undefined;
 }
 export interface TestRaiExternalSafetyProviderCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -5707,7 +6884,7 @@ export interface TestRaiExternalSafetyProviderCreateOrUpdateRequest {
   /** The name of the Rai External Safety Provider associated with the Cognitive Services Account */
   safetyProviderName: string;
   /** Properties of Cognitive Services Rai External Safety provider. */
-  properties?: RaiExternalSafetyProviderSchemaPropertiesInput;
+  properties?: RaiExternalSafetyProviderSchemaPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type TestRaiExternalSafetyProviderCreateOrUpdateResponseTagsMap = {
@@ -5715,19 +6892,19 @@ export type TestRaiExternalSafetyProviderCreateOrUpdateResponseTagsMap = {
 };
 export interface TestRaiExternalSafetyProviderCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services Rai External Safety provider. */
-  properties?: RaiExternalSafetyProviderSchemaProperties;
+  properties?: RaiExternalSafetyProviderSchemaProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: TestRaiExternalSafetyProviderCreateOrUpdateResponseTagsMap;
+  tags?: TestRaiExternalSafetyProviderCreateOrUpdateResponseTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -5739,47 +6916,47 @@ export interface UpdateAccountRequest {
   /** The name of Cognitive Services account. */
   accountName: string;
   /** Properties of Cognitive Services account. */
-  properties?: AccountPropertiesInput;
+  properties?: AccountPropertiesInput | undefined;
   /** Resource tags. */
-  tags?: UpdateAccountRequestTagsMap;
+  tags?: UpdateAccountRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Identity for the resource. */
-  identity?: IdentityInput;
+  identity?: IdentityInput | undefined;
 }
 /** Resource tags. */
 export type UpdateAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateAccountResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account. */
-  properties?: AccountProperties;
+  properties?: AccountPropertiesRead | undefined;
   /** Resource tags. */
-  tags?: UpdateAccountResponseTagsMap;
+  tags?: UpdateAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 export interface UpdateAccountConnectionRequest {
   /** The ID of the target subscription. */
@@ -5791,19 +6968,19 @@ export interface UpdateAccountConnectionRequest {
   /** Friendly name of the connection */
   connectionName: string;
   /** The properties that the Cognitive services connection will be updated with. */
-  properties?: ConnectionPropertiesV2Input;
+  properties?: ConnectionPropertiesV2Input | undefined;
 }
 export interface UpdateAccountConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Connection property base schema. */
-  properties: ConnectionPropertiesV2;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties: ConnectionPropertiesV2Read;
 }
 /** Resource tags. */
 export type UpdateCommitmentPlanPlanRequestTagsMap = { [key: string]: string | undefined };
@@ -5815,37 +6992,37 @@ export interface UpdateCommitmentPlanPlanRequest {
   /** The name of the commitmentPlan associated with the Cognitive Services Account */
   commitmentPlanName: string;
   /** Resource tags. */
-  tags?: UpdateCommitmentPlanPlanRequestTagsMap;
+  tags?: UpdateCommitmentPlanPlanRequestTagsMap | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 /** Resource tags. */
 export type UpdateCommitmentPlanPlanResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateCommitmentPlanPlanResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account commitment plan. */
-  properties?: CommitmentPlanProperties;
+  properties?: CommitmentPlanProperties | undefined;
   /** Resource tags. */
-  tags?: UpdateCommitmentPlanPlanResponseTagsMap;
+  tags?: UpdateCommitmentPlanPlanResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** The kind (type) of cognitive service account. */
-  kind?: string;
+  kind?: string | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateDefenderForAISettingsRequestTagsMap = { [key: string]: string | undefined };
@@ -5859,27 +7036,27 @@ export interface UpdateDefenderForAISettingsRequest {
   /** The name of the defender for AI setting. */
   defenderForAISettingName: string;
   /** The Defender for AI resource properties. */
-  properties?: DefenderForAISettingProperties;
+  properties?: DefenderForAISettingProperties | undefined;
   /** Resource tags. */
-  tags?: UpdateDefenderForAISettingsRequestTagsMap;
+  tags?: UpdateDefenderForAISettingsRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateDefenderForAISettingsResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateDefenderForAISettingsResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The Defender for AI resource properties. */
-  properties?: DefenderForAISettingProperties;
+  properties?: DefenderForAISettingProperties | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: UpdateDefenderForAISettingsResponseTagsMap;
+  tags?: UpdateDefenderForAISettingsResponseTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateDeploymentRequestTagsMap = { [key: string]: string | undefined };
@@ -5893,33 +7070,33 @@ export interface UpdateDeploymentRequest {
   /** The name of the deployment associated with the Cognitive Services Account */
   deploymentName: string;
   /** Resource tags. */
-  tags?: UpdateDeploymentRequestTagsMap;
+  tags?: UpdateDeploymentRequestTagsMap | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
 }
 /** Resource tags. */
 export type UpdateDeploymentResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateDeploymentResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services account deployment. */
-  properties?: DeploymentProperties;
+  properties?: DeploymentProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: UpdateDeploymentResponseTagsMap;
+  tags?: UpdateDeploymentResponseTagsMap | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateProjectRequestTagsMap = { [key: string]: string | undefined };
@@ -5933,37 +7110,37 @@ export interface UpdateProjectRequest {
   /** The name of Cognitive Services account's project. */
   projectName: string;
   /** Properties of Cognitive Services project. */
-  properties?: ProjectPropertiesInput;
+  properties?: ProjectPropertiesInput | undefined;
   /** Resource tags. */
-  tags?: UpdateProjectRequestTagsMap;
+  tags?: UpdateProjectRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Identity for the resource. */
-  identity?: IdentityInput;
+  identity?: IdentityInput | undefined;
 }
 /** Resource tags. */
 export type UpdateProjectResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateProjectResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of Cognitive Services project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Resource tags. */
-  tags?: UpdateProjectResponseTagsMap;
+  tags?: UpdateProjectResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Resource Etag. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 export interface UpdateProjectConnectionRequest {
   /** The ID of the target subscription. */
@@ -5977,19 +7154,19 @@ export interface UpdateProjectConnectionRequest {
   /** Friendly name of the connection */
   connectionName: string;
   /** The properties that the Cognitive services connection will be updated with. */
-  properties?: ConnectionPropertiesV2Input;
+  properties?: ConnectionPropertiesV2Input | undefined;
 }
 export interface UpdateProjectConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  /** Connection property base schema. */
-  properties: ConnectionPropertiesV2;
+  systemData?: SystemData | undefined;
+  /** The resource-specific properties for this resource. */
+  properties: ConnectionPropertiesV2Read;
 }
 export interface UpdateQuotaTierRequest {
   /** The ID of the target subscription. */
@@ -5997,19 +7174,19 @@ export interface UpdateQuotaTierRequest {
   /** Default parameter. Leave the value as default. */
   default: string;
   /** Properties of quota tier resource. */
-  properties?: QuotaTierPropertiesInput;
+  properties?: QuotaTierPropertiesInput | undefined;
 }
 export interface UpdateQuotaTierResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of quota tier resource. */
-  properties?: QuotaTierProperties;
+  properties?: QuotaTierProperties | undefined;
 }
 export type AccountCapabilityHostsCreateOrUpdateError = AzureOpError;
 /** Create or update account capabilityHost. Create or update account capabilityHost. */
@@ -6021,7 +7198,8 @@ export const AccountCapabilityHostsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1, __c0, 1) as any as S.Schema<AccountCapabilityHostsCreateOrUpdateRequest>,
   output: __S(2, __c0, 2) as any as S.Schema<AccountCapabilityHostsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6038,7 +7216,8 @@ export const AddRaiBlocklistItemBatch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(162, __c5, 2) as any as S.Schema<AddRaiBlocklistItemBatchRequest>,
   output: __S(193, __c6, 1) as any as S.Schema<AddRaiBlocklistItemBatchResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6053,9 +7232,10 @@ export const AgentApplicationsCreateOrUpdate: API.OperationMethod<
   AgentApplicationsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2754, __c86, 2) as any as S.Schema<AgentApplicationsCreateOrUpdateRequest>,
-  output: __S(2755, __c86, 3) as any as S.Schema<AgentApplicationsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2786, __c87, 2) as any as S.Schema<AgentApplicationsCreateOrUpdateRequest>,
+  output: __S(2787, __c87, 3) as any as S.Schema<AgentApplicationsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6070,9 +7250,10 @@ export const AgentDeploymentsCreateOrUpdate: API.OperationMethod<
   AgentDeploymentsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3169, __c99, 1) as any as S.Schema<AgentDeploymentsCreateOrUpdateRequest>,
-  output: __S(3170, __c99, 2) as any as S.Schema<AgentDeploymentsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3203, __c100, 3) as any as S.Schema<AgentDeploymentsCreateOrUpdateRequest>,
+  output: __S(3204, __c100, 4) as any as S.Schema<AgentDeploymentsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6087,9 +7268,10 @@ export const CalculateModelCapacity: API.OperationMethod<
   CalculateModelCapacityError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3587, __c112, 3) as any as S.Schema<CalculateModelCapacityRequest>,
-  output: __S(3589, __c112, 5) as any as S.Schema<CalculateModelCapacityResult>,
-  errors: [UnknownAzureError],
+  input: __S(3619, __c113, 3) as any as S.Schema<CalculateModelCapacityRequest>,
+  output: __S(3621, __c113, 5) as any as S.Schema<CalculateModelCapacityResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6104,9 +7286,10 @@ export const CheckDomainAvailability: API.OperationMethod<
   CheckDomainAvailabilityError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4160, __c130, 0) as any as S.Schema<CheckDomainAvailabilityRequest>,
-  output: __S(4161, __c130, 1) as any as S.Schema<DomainAvailability>,
-  errors: [UnknownAzureError],
+  input: __S(4192, __c131, 0) as any as S.Schema<CheckDomainAvailabilityRequest>,
+  output: __S(4193, __c131, 1) as any as S.Schema<DomainAvailability>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6121,9 +7304,10 @@ export const CheckSkuAvailability: API.OperationMethod<
   CheckSkuAvailabilityError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4800, __c150, 0) as any as S.Schema<CheckSkuAvailabilityRequest>,
-  output: __S(4803, __c150, 3) as any as S.Schema<SkuAvailabilityListResult>,
-  errors: [UnknownAzureError],
+  input: __S(4832, __c151, 0) as any as S.Schema<CheckSkuAvailabilityRequest>,
+  output: __S(4835, __c151, 3) as any as S.Schema<SkuAvailabilityListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6138,9 +7322,10 @@ export const CommitmentPlansCreateOrUpdate: API.OperationMethod<
   CommitmentPlansCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5440, __c170, 0) as any as S.Schema<CommitmentPlansCreateOrUpdateRequest>,
-  output: __S(5472, __c171, 0) as any as S.Schema<CommitmentPlansCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5472, __c171, 0) as any as S.Schema<CommitmentPlansCreateOrUpdateRequest>,
+  output: __S(5504, __c172, 0) as any as S.Schema<CommitmentPlansCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6155,9 +7340,10 @@ export const CommitmentPlansCreateOrUpdateAssociation: API.OperationMethod<
   CommitmentPlansCreateOrUpdateAssociationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6144, __c192, 0) as any as S.Schema<CommitmentPlansCreateOrUpdateAssociationRequest>,
-  output: __S(6145, __c192, 1) as any as S.Schema<CommitmentPlansCreateOrUpdateAssociationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(6176, __c193, 0) as any as S.Schema<CommitmentPlansCreateOrUpdateAssociationRequest>,
+  output: __S(6177, __c193, 1) as any as S.Schema<CommitmentPlansCreateOrUpdateAssociationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6172,9 +7358,10 @@ export const CommitmentPlansCreateOrUpdatePlan: API.OperationMethod<
   CommitmentPlansCreateOrUpdatePlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6560, __c205, 0) as any as S.Schema<CommitmentPlansCreateOrUpdatePlanRequest>,
-  output: __S(6561, __c205, 1) as any as S.Schema<CommitmentPlansCreateOrUpdatePlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(6592, __c206, 0) as any as S.Schema<CommitmentPlansCreateOrUpdatePlanRequest>,
+  output: __S(6593, __c206, 1) as any as S.Schema<CommitmentPlansCreateOrUpdatePlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6190,8 +7377,9 @@ export const CreateAccount: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c8, 0) as any as S.Schema<CreateAccountRequest>,
-  output: __S(385, __c12, 1) as any as S.Schema<CreateAccountResponse>,
-  errors: [UnknownAzureError],
+  output: __S(386, __c12, 2) as any as S.Schema<CreateAccountResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6207,8 +7395,9 @@ export const CreateAccountConnection: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(960, __c30, 0) as any as S.Schema<CreateAccountConnectionRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<CreateAccountConnectionResponse>,
-  errors: [UnknownAzureError],
+  output: __S(1036, __c32, 12) as any as S.Schema<CreateAccountConnectionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6225,7 +7414,8 @@ export const CreateProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1472, __c46, 0) as any as S.Schema<CreateProjectRequest>,
   output: __S(1473, __c46, 1) as any as S.Schema<CreateProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6241,8 +7431,9 @@ export const CreateProjectConnection: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1952, __c61, 0) as any as S.Schema<CreateProjectConnectionRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<CreateProjectConnectionResponse>,
-  errors: [UnknownAzureError],
+  output: __S(1036, __c32, 12) as any as S.Schema<CreateProjectConnectionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6259,7 +7450,8 @@ export const DefenderForAISettingsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2304, __c72, 0) as any as S.Schema<DefenderForAISettingsCreateOrUpdateRequest>,
   output: __S(2337, __c73, 1) as any as S.Schema<DefenderForAISettingsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6274,9 +7466,10 @@ export const DeleteAccount: API.OperationMethod<
   DeleteAccountError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2528, __c79, 0) as any as S.Schema<DeleteAccountRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteAccountResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2560, __c80, 0) as any as S.Schema<DeleteAccountRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteAccountResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6291,9 +7484,10 @@ export const DeleteAccountCapabilityHost: API.OperationMethod<
   DeleteAccountCapabilityHostError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<DeleteAccountCapabilityHostRequest>,
-  output: __S(2624, __c82, 0) as any as S.Schema<DeleteAccountCapabilityHostResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2624, __c82, 0) as any as S.Schema<DeleteAccountCapabilityHostRequest>,
+  output: __S(2656, __c83, 0) as any as S.Schema<DeleteAccountCapabilityHostResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6308,9 +7502,10 @@ export const DeleteAccountConnection: API.OperationMethod<
   DeleteAccountConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2656, __c83, 0) as any as S.Schema<DeleteAccountConnectionRequest>,
+  input: __S(2688, __c84, 0) as any as S.Schema<DeleteAccountConnectionRequest>,
   output: __S(320, __c10, 0) as any as S.Schema<DeleteAccountConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6325,9 +7520,10 @@ export const DeleteAgentApplication: API.OperationMethod<
   DeleteAgentApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<DeleteAgentApplicationRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteAgentApplicationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2720, __c85, 0) as any as S.Schema<DeleteAgentApplicationRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteAgentApplicationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6342,9 +7538,10 @@ export const DeleteAgentDeployment: API.OperationMethod<
   DeleteAgentDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2720, __c85, 0) as any as S.Schema<DeleteAgentDeploymentRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteAgentDeploymentResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2752, __c86, 0) as any as S.Schema<DeleteAgentDeploymentRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteAgentDeploymentResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6359,9 +7556,10 @@ export const DeleteCommitmentPlan: API.OperationMethod<
   DeleteCommitmentPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2848, __c89, 0) as any as S.Schema<DeleteCommitmentPlanRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteCommitmentPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2880, __c90, 0) as any as S.Schema<DeleteCommitmentPlanRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteCommitmentPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6376,9 +7574,10 @@ export const DeleteCommitmentPlanAssociation: API.OperationMethod<
   DeleteCommitmentPlanAssociationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2880, __c90, 0) as any as S.Schema<DeleteCommitmentPlanAssociationRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteCommitmentPlanAssociationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2912, __c91, 0) as any as S.Schema<DeleteCommitmentPlanAssociationRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteCommitmentPlanAssociationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6393,9 +7592,10 @@ export const DeleteCommitmentPlanPlan: API.OperationMethod<
   DeleteCommitmentPlanPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2912, __c91, 0) as any as S.Schema<DeleteCommitmentPlanPlanRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteCommitmentPlanPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2944, __c92, 0) as any as S.Schema<DeleteCommitmentPlanPlanRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteCommitmentPlanPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6410,9 +7610,10 @@ export const DeleteDeployment: API.OperationMethod<
   DeleteDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2944, __c92, 0) as any as S.Schema<DeleteDeploymentRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteDeploymentResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2976, __c93, 0) as any as S.Schema<DeleteDeploymentRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteDeploymentResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6427,9 +7628,10 @@ export const DeleteEncryptionScope: API.OperationMethod<
   DeleteEncryptionScopeError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2976, __c93, 0) as any as S.Schema<DeleteEncryptionScopeRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteEncryptionScopeResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3008, __c94, 0) as any as S.Schema<DeleteEncryptionScopeRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteEncryptionScopeResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6444,9 +7646,10 @@ export const DeleteManagedNetworkSettings: API.OperationMethod<
   DeleteManagedNetworkSettingsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3008, __c94, 0) as any as S.Schema<DeleteManagedNetworkSettingsRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteManagedNetworkSettingsResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3040, __c95, 0) as any as S.Schema<DeleteManagedNetworkSettingsRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteManagedNetworkSettingsResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6461,9 +7664,10 @@ export const DeleteOutboundRule: API.OperationMethod<
   DeleteOutboundRuleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3040, __c95, 0) as any as S.Schema<DeleteOutboundRuleRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteOutboundRuleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3072, __c96, 0) as any as S.Schema<DeleteOutboundRuleRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteOutboundRuleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6478,9 +7682,10 @@ export const DeletePrivateEndpointConnection: API.OperationMethod<
   DeletePrivateEndpointConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3072, __c96, 0) as any as S.Schema<DeletePrivateEndpointConnectionRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeletePrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3104, __c97, 0) as any as S.Schema<DeletePrivateEndpointConnectionRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeletePrivateEndpointConnectionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6495,9 +7700,10 @@ export const DeleteProject: API.OperationMethod<
   DeleteProjectError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3104, __c97, 0) as any as S.Schema<DeleteProjectRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteProjectResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3136, __c98, 0) as any as S.Schema<DeleteProjectRequest>,
+  output: __S(3137, __c98, 1) as any as S.Schema<DeleteProjectResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6512,9 +7718,10 @@ export const DeleteProjectCapabilityHost: API.OperationMethod<
   DeleteProjectCapabilityHostError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3136, __c98, 0) as any as S.Schema<DeleteProjectCapabilityHostRequest>,
-  output: __S(2624, __c82, 0) as any as S.Schema<DeleteProjectCapabilityHostResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3168, __c99, 0) as any as S.Schema<DeleteProjectCapabilityHostRequest>,
+  output: __S(2656, __c83, 0) as any as S.Schema<DeleteProjectCapabilityHostResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6529,9 +7736,10 @@ export const DeleteProjectConnection: API.OperationMethod<
   DeleteProjectConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<DeleteProjectConnectionRequest>,
+  input: __S(3264, __c102, 0) as any as S.Schema<DeleteProjectConnectionRequest>,
   output: __S(320, __c10, 0) as any as S.Schema<DeleteProjectConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6546,9 +7754,10 @@ export const DeleteRaiBlocklist: API.OperationMethod<
   DeleteRaiBlocklistError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3264, __c102, 0) as any as S.Schema<DeleteRaiBlocklistRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteRaiBlocklistResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3296, __c103, 0) as any as S.Schema<DeleteRaiBlocklistRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteRaiBlocklistResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6563,9 +7772,10 @@ export const DeleteRaiBlocklistItem: API.OperationMethod<
   DeleteRaiBlocklistItemError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3296, __c103, 0) as any as S.Schema<DeleteRaiBlocklistItemRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteRaiBlocklistItemResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3328, __c104, 0) as any as S.Schema<DeleteRaiBlocklistItemRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteRaiBlocklistItemResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6580,9 +7790,10 @@ export const DeleteRaiBlocklistItemBatch: API.OperationMethod<
   DeleteRaiBlocklistItemBatchError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3328, __c104, 0) as any as S.Schema<DeleteRaiBlocklistItemBatchRequest>,
+  input: __S(3360, __c105, 0) as any as S.Schema<DeleteRaiBlocklistItemBatchRequest>,
   output: __S(320, __c10, 0) as any as S.Schema<DeleteRaiBlocklistItemBatchResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6597,9 +7808,10 @@ export const DeleteRaiExternalSafetyProvider: API.OperationMethod<
   DeleteRaiExternalSafetyProviderError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3360, __c105, 0) as any as S.Schema<DeleteRaiExternalSafetyProviderRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteRaiExternalSafetyProviderResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3392, __c106, 0) as any as S.Schema<DeleteRaiExternalSafetyProviderRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteRaiExternalSafetyProviderResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6614,9 +7826,10 @@ export const DeleteRaiPolicy: API.OperationMethod<
   DeleteRaiPolicyError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3392, __c106, 0) as any as S.Schema<DeleteRaiPolicyRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteRaiPolicyResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3424, __c107, 0) as any as S.Schema<DeleteRaiPolicyRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteRaiPolicyResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6631,9 +7844,10 @@ export const DeleteRaiToolLabel: API.OperationMethod<
   DeleteRaiToolLabelError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3424, __c107, 0) as any as S.Schema<DeleteRaiToolLabelRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteRaiToolLabelResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3456, __c108, 0) as any as S.Schema<DeleteRaiToolLabelRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteRaiToolLabelResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6648,9 +7862,10 @@ export const DeleteRaiTopic: API.OperationMethod<
   DeleteRaiTopicError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3456, __c108, 0) as any as S.Schema<DeleteRaiTopicRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteRaiTopicResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3488, __c109, 0) as any as S.Schema<DeleteRaiTopicRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteRaiTopicResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6665,9 +7880,10 @@ export const DeleteSubscriptionRaiPolicy: API.OperationMethod<
   DeleteSubscriptionRaiPolicyError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3488, __c109, 0) as any as S.Schema<DeleteSubscriptionRaiPolicyRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<DeleteSubscriptionRaiPolicyResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3520, __c110, 0) as any as S.Schema<DeleteSubscriptionRaiPolicyRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<DeleteSubscriptionRaiPolicyResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6682,9 +7898,10 @@ export const DeploymentsCreateOrUpdate: API.OperationMethod<
   DeploymentsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3522, __c110, 2) as any as S.Schema<DeploymentsCreateOrUpdateRequest>,
-  output: __S(3523, __c110, 3) as any as S.Schema<DeploymentsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3554, __c111, 2) as any as S.Schema<DeploymentsCreateOrUpdateRequest>,
+  output: __S(3555, __c111, 3) as any as S.Schema<DeploymentsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6699,9 +7916,10 @@ export const DisableAgentApplication: API.OperationMethod<
   DisableAgentApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3648, __c114, 0) as any as S.Schema<DisableAgentApplicationRequest>,
+  input: __S(3680, __c115, 0) as any as S.Schema<DisableAgentApplicationRequest>,
   output: __S(320, __c10, 0) as any as S.Schema<DisableAgentApplicationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6716,9 +7934,10 @@ export const EnableAgentApplication: API.OperationMethod<
   EnableAgentApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3680, __c115, 0) as any as S.Schema<EnableAgentApplicationRequest>,
+  input: __S(3712, __c116, 0) as any as S.Schema<EnableAgentApplicationRequest>,
   output: __S(320, __c10, 0) as any as S.Schema<EnableAgentApplicationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6733,9 +7952,10 @@ export const EncryptionScopesCreateOrUpdate: API.OperationMethod<
   EncryptionScopesCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3713, __c116, 1) as any as S.Schema<EncryptionScopesCreateOrUpdateRequest>,
-  output: __S(3745, __c117, 1) as any as S.Schema<EncryptionScopesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3745, __c117, 1) as any as S.Schema<EncryptionScopesCreateOrUpdateRequest>,
+  output: __S(3777, __c118, 1) as any as S.Schema<EncryptionScopesCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6750,9 +7970,10 @@ export const GetAccount: API.OperationMethod<
   GetAccountError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<GetAccountRequest>,
-  output: __S(3808, __c119, 0) as any as S.Schema<GetAccountResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3808, __c119, 0) as any as S.Schema<GetAccountRequest>,
+  output: __S(3840, __c120, 0) as any as S.Schema<GetAccountResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6767,9 +7988,10 @@ export const GetAccountCapabilityHost: API.OperationMethod<
   GetAccountCapabilityHostError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3840, __c120, 0) as any as S.Schema<GetAccountCapabilityHostRequest>,
-  output: __S(3872, __c121, 0) as any as S.Schema<GetAccountCapabilityHostResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3872, __c121, 0) as any as S.Schema<GetAccountCapabilityHostRequest>,
+  output: __S(3904, __c122, 0) as any as S.Schema<GetAccountCapabilityHostResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6784,9 +8006,10 @@ export const GetAccountConnection: API.OperationMethod<
   GetAccountConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3904, __c122, 0) as any as S.Schema<GetAccountConnectionRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<GetAccountConnectionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3936, __c123, 0) as any as S.Schema<GetAccountConnectionRequest>,
+  output: __S(1036, __c32, 12) as any as S.Schema<GetAccountConnectionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6801,9 +8024,10 @@ export const GetAgentApplication: API.OperationMethod<
   GetAgentApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3936, __c123, 0) as any as S.Schema<GetAgentApplicationRequest>,
-  output: __S(3968, __c124, 0) as any as S.Schema<GetAgentApplicationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(3968, __c124, 0) as any as S.Schema<GetAgentApplicationRequest>,
+  output: __S(4000, __c125, 0) as any as S.Schema<GetAgentApplicationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6818,9 +8042,10 @@ export const GetAgentDeployment: API.OperationMethod<
   GetAgentDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4000, __c125, 0) as any as S.Schema<GetAgentDeploymentRequest>,
-  output: __S(4032, __c126, 0) as any as S.Schema<GetAgentDeploymentResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4032, __c126, 0) as any as S.Schema<GetAgentDeploymentRequest>,
+  output: __S(4064, __c127, 0) as any as S.Schema<GetAgentDeploymentResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6835,9 +8060,10 @@ export const GetCommitmentPlan: API.OperationMethod<
   GetCommitmentPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4064, __c127, 0) as any as S.Schema<GetCommitmentPlanRequest>,
-  output: __S(5472, __c171, 0) as any as S.Schema<GetCommitmentPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4096, __c128, 0) as any as S.Schema<GetCommitmentPlanRequest>,
+  output: __S(5504, __c172, 0) as any as S.Schema<GetCommitmentPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6852,9 +8078,10 @@ export const GetCommitmentPlanAssociation: API.OperationMethod<
   GetCommitmentPlanAssociationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4096, __c128, 0) as any as S.Schema<GetCommitmentPlanAssociationRequest>,
-  output: __S(4128, __c129, 0) as any as S.Schema<GetCommitmentPlanAssociationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4128, __c129, 0) as any as S.Schema<GetCommitmentPlanAssociationRequest>,
+  output: __S(4160, __c130, 0) as any as S.Schema<GetCommitmentPlanAssociationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6869,9 +8096,10 @@ export const GetCommitmentPlanPlan: API.OperationMethod<
   GetCommitmentPlanPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4192, __c131, 0) as any as S.Schema<GetCommitmentPlanPlanRequest>,
-  output: __S(5472, __c171, 0) as any as S.Schema<GetCommitmentPlanPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4224, __c132, 0) as any as S.Schema<GetCommitmentPlanPlanRequest>,
+  output: __S(5504, __c172, 0) as any as S.Schema<GetCommitmentPlanPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6886,9 +8114,10 @@ export const GetDefenderForAISettings: API.OperationMethod<
   GetDefenderForAISettingsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4224, __c132, 0) as any as S.Schema<GetDefenderForAISettingsRequest>,
+  input: __S(4256, __c133, 0) as any as S.Schema<GetDefenderForAISettingsRequest>,
   output: __S(2337, __c73, 1) as any as S.Schema<GetDefenderForAISettingsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6903,9 +8132,10 @@ export const GetDeletedAccount: API.OperationMethod<
   GetDeletedAccountError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4256, __c133, 0) as any as S.Schema<GetDeletedAccountRequest>,
-  output: __S(3808, __c119, 0) as any as S.Schema<GetDeletedAccountResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4288, __c134, 0) as any as S.Schema<GetDeletedAccountRequest>,
+  output: __S(3840, __c120, 0) as any as S.Schema<GetDeletedAccountResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6920,9 +8150,10 @@ export const GetDeployment: API.OperationMethod<
   GetDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4288, __c134, 0) as any as S.Schema<GetDeploymentRequest>,
-  output: __S(4320, __c135, 0) as any as S.Schema<GetDeploymentResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4320, __c135, 0) as any as S.Schema<GetDeploymentRequest>,
+  output: __S(4352, __c136, 0) as any as S.Schema<GetDeploymentResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6937,9 +8168,10 @@ export const GetEncryptionScope: API.OperationMethod<
   GetEncryptionScopeError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4352, __c136, 0) as any as S.Schema<GetEncryptionScopeRequest>,
-  output: __S(3745, __c117, 1) as any as S.Schema<GetEncryptionScopeResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4384, __c137, 0) as any as S.Schema<GetEncryptionScopeRequest>,
+  output: __S(3777, __c118, 1) as any as S.Schema<GetEncryptionScopeResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6954,9 +8186,10 @@ export const GetManagedNetworkSettings: API.OperationMethod<
   GetManagedNetworkSettingsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4384, __c137, 0) as any as S.Schema<GetManagedNetworkSettingsRequest>,
-  output: __S(4448, __c139, 0) as any as S.Schema<GetManagedNetworkSettingsResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4416, __c138, 0) as any as S.Schema<GetManagedNetworkSettingsRequest>,
+  output: __S(4480, __c140, 0) as any as S.Schema<GetManagedNetworkSettingsResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6971,9 +8204,10 @@ export const GetNetworkSecurityPerimeterConfiguration: API.OperationMethod<
   GetNetworkSecurityPerimeterConfigurationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4544, __c142, 0) as any as S.Schema<GetNetworkSecurityPerimeterConfigurationRequest>,
-  output: __S(4576, __c143, 0) as any as S.Schema<GetNetworkSecurityPerimeterConfigurationResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4576, __c143, 0) as any as S.Schema<GetNetworkSecurityPerimeterConfigurationRequest>,
+  output: __S(4608, __c144, 0) as any as S.Schema<GetNetworkSecurityPerimeterConfigurationResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6988,9 +8222,10 @@ export const GetOutboundRule: API.OperationMethod<
   GetOutboundRuleError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4640, __c145, 0) as any as S.Schema<GetOutboundRuleRequest>,
-  output: __S(4672, __c146, 0) as any as S.Schema<GetOutboundRuleResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4672, __c146, 0) as any as S.Schema<GetOutboundRuleRequest>,
+  output: __S(4704, __c147, 0) as any as S.Schema<GetOutboundRuleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7005,9 +8240,10 @@ export const GetPrivateEndpointConnection: API.OperationMethod<
   GetPrivateEndpointConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4704, __c147, 0) as any as S.Schema<GetPrivateEndpointConnectionRequest>,
+  input: __S(4736, __c148, 0) as any as S.Schema<GetPrivateEndpointConnectionRequest>,
   output: __S(544, __c17, 0) as any as S.Schema<GetPrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7022,9 +8258,10 @@ export const GetProject: API.OperationMethod<
   GetProjectError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4736, __c148, 0) as any as S.Schema<GetProjectRequest>,
-  output: __S(4768, __c149, 0) as any as S.Schema<GetProjectResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4768, __c149, 0) as any as S.Schema<GetProjectRequest>,
+  output: __S(4800, __c150, 0) as any as S.Schema<GetProjectResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7039,9 +8276,10 @@ export const GetProjectCapabilityHost: API.OperationMethod<
   GetProjectCapabilityHostError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4832, __c151, 0) as any as S.Schema<GetProjectCapabilityHostRequest>,
-  output: __S(4864, __c152, 0) as any as S.Schema<GetProjectCapabilityHostResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4864, __c152, 0) as any as S.Schema<GetProjectCapabilityHostRequest>,
+  output: __S(4896, __c153, 0) as any as S.Schema<GetProjectCapabilityHostResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7056,9 +8294,10 @@ export const GetProjectConnection: API.OperationMethod<
   GetProjectConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4928, __c154, 0) as any as S.Schema<GetProjectConnectionRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<GetProjectConnectionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4960, __c155, 0) as any as S.Schema<GetProjectConnectionRequest>,
+  output: __S(1036, __c32, 12) as any as S.Schema<GetProjectConnectionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7073,9 +8312,10 @@ export const GetQuotaTier: API.OperationMethod<
   GetQuotaTierError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4960, __c155, 0) as any as S.Schema<GetQuotaTierRequest>,
-  output: __S(4994, __c156, 2) as any as S.Schema<GetQuotaTierResponse>,
-  errors: [UnknownAzureError],
+  input: __S(4992, __c156, 0) as any as S.Schema<GetQuotaTierRequest>,
+  output: __S(5026, __c157, 2) as any as S.Schema<GetQuotaTierResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7090,9 +8330,10 @@ export const GetRaiBlocklist: API.OperationMethod<
   GetRaiBlocklistError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5024, __c157, 0) as any as S.Schema<GetRaiBlocklistRequest>,
+  input: __S(5056, __c158, 0) as any as S.Schema<GetRaiBlocklistRequest>,
   output: __S(193, __c6, 1) as any as S.Schema<GetRaiBlocklistResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7107,9 +8348,10 @@ export const GetRaiBlocklistItem: API.OperationMethod<
   GetRaiBlocklistItemError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5056, __c158, 0) as any as S.Schema<GetRaiBlocklistItemRequest>,
-  output: __S(5088, __c159, 0) as any as S.Schema<GetRaiBlocklistItemResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5088, __c159, 0) as any as S.Schema<GetRaiBlocklistItemRequest>,
+  output: __S(5120, __c160, 0) as any as S.Schema<GetRaiBlocklistItemResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7124,9 +8366,10 @@ export const GetRaiContentFilter: API.OperationMethod<
   GetRaiContentFilterError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5120, __c160, 0) as any as S.Schema<GetRaiContentFilterRequest>,
-  output: __S(5153, __c161, 1) as any as S.Schema<GetRaiContentFilterResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5152, __c161, 0) as any as S.Schema<GetRaiContentFilterRequest>,
+  output: __S(5185, __c162, 1) as any as S.Schema<GetRaiContentFilterResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7141,9 +8384,10 @@ export const GetRaiExternalSafetyProvider: API.OperationMethod<
   GetRaiExternalSafetyProviderError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5184, __c162, 0) as any as S.Schema<GetRaiExternalSafetyProviderRequest>,
-  output: __S(5217, __c163, 1) as any as S.Schema<GetRaiExternalSafetyProviderResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5216, __c163, 0) as any as S.Schema<GetRaiExternalSafetyProviderRequest>,
+  output: __S(5249, __c164, 1) as any as S.Schema<GetRaiExternalSafetyProviderResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7158,9 +8402,10 @@ export const GetRaiPolicy: API.OperationMethod<
   GetRaiPolicyError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5248, __c164, 0) as any as S.Schema<GetRaiPolicyRequest>,
-  output: __S(5298, __c165, 18) as any as S.Schema<GetRaiPolicyResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5280, __c165, 0) as any as S.Schema<GetRaiPolicyRequest>,
+  output: __S(5330, __c166, 18) as any as S.Schema<GetRaiPolicyResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7175,9 +8420,10 @@ export const GetRaiToolLabel: API.OperationMethod<
   GetRaiToolLabelError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5312, __c166, 0) as any as S.Schema<GetRaiToolLabelRequest>,
-  output: __S(5348, __c167, 4) as any as S.Schema<GetRaiToolLabelResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5344, __c167, 0) as any as S.Schema<GetRaiToolLabelRequest>,
+  output: __S(5380, __c168, 4) as any as S.Schema<GetRaiToolLabelResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7192,9 +8438,10 @@ export const GetRaiTopic: API.OperationMethod<
   GetRaiTopicError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5376, __c168, 0) as any as S.Schema<GetRaiTopicRequest>,
-  output: __S(5409, __c169, 1) as any as S.Schema<GetRaiTopicResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5408, __c169, 0) as any as S.Schema<GetRaiTopicRequest>,
+  output: __S(5441, __c170, 1) as any as S.Schema<GetRaiTopicResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7209,9 +8456,10 @@ export const GetSubscriptionRaiPolicy: API.OperationMethod<
   GetSubscriptionRaiPolicyError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5632, __c176, 0) as any as S.Schema<GetSubscriptionRaiPolicyRequest>,
-  output: __S(5298, __c165, 18) as any as S.Schema<GetSubscriptionRaiPolicyResponse>,
-  errors: [UnknownAzureError],
+  input: __S(5664, __c177, 0) as any as S.Schema<GetSubscriptionRaiPolicyRequest>,
+  output: __S(5330, __c166, 18) as any as S.Schema<GetSubscriptionRaiPolicyResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7220,58 +8468,82 @@ export const GetSubscriptionRaiPolicy: API.OperationMethod<
 
 export type ListAccountByResourceGroupError = AzureOpError;
 /** Returns all the resources of a particular type belonging to a resource group */
-export const ListAccountByResourceGroup: API.OperationMethod<
+export const ListAccountByResourceGroup: API.PaginatedOperationMethod<
   ListAccountByResourceGroupRequest,
   AccountListResult,
   ListAccountByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(5664, __c177, 0) as any as S.Schema<ListAccountByResourceGroupRequest>,
-  output: __S(5697, __c178, 1) as any as S.Schema<AccountListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Account
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(5696, __c178, 0) as any as S.Schema<ListAccountByResourceGroupRequest>,
+  output: __S(5729, __c179, 1) as any as S.Schema<AccountListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccountByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAccountCapabilityHostsError = AzureOpError;
 /** List capabilityHost. List capabilityHost. */
-export const ListAccountCapabilityHosts: API.OperationMethod<
+export const ListAccountCapabilityHosts: API.PaginatedOperationMethod<
   ListAccountCapabilityHostsRequest,
   CapabilityHostResourceArmPaginatedResult,
   ListAccountCapabilityHostsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(5728, __c179, 0) as any as S.Schema<ListAccountCapabilityHostsRequest>,
-  output: __S(5730, __c179, 2) as any as S.Schema<CapabilityHostResourceArmPaginatedResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  CapabilityHost
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(5760, __c180, 0) as any as S.Schema<ListAccountCapabilityHostsRequest>,
+  output: __S(5762, __c180, 2) as any as S.Schema<CapabilityHostResourceArmPaginatedResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccountCapabilityHosts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAccountConnectionsError = AzureOpError;
 /** Lists all the available Cognitive Services account connections under the specified account. Lists all the available Cognitive Services account connections under the specified account. */
-export const ListAccountConnections: API.OperationMethod<
+export const ListAccountConnections: API.PaginatedOperationMethod<
   ListAccountConnectionsRequest,
   ConnectionPropertiesV2BasicResourceArmPaginatedResult,
   ListAccountConnectionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(5760, __c180, 0) as any as S.Schema<ListAccountConnectionsRequest>,
+  AzureOpContext,
+  ConnectionPropertiesV2BasicResourceRead
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(5792, __c181, 0) as any as S.Schema<ListAccountConnectionsRequest>,
   output: __S(
-    5793,
-    __c181,
+    5825,
+    __c182,
     1,
   ) as any as S.Schema<ConnectionPropertiesV2BasicResourceArmPaginatedResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccountConnections",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAccountKeysError = AzureOpError;
 /** Lists the account keys for the specified Cognitive Services account. */
@@ -7281,9 +8553,10 @@ export const ListAccountKeys: API.OperationMethod<
   ListAccountKeysError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5824, __c182, 0) as any as S.Schema<ListAccountKeysRequest>,
-  output: __S(5856, __c183, 0) as any as S.Schema<ApiKeys>,
-  errors: [UnknownAzureError],
+  input: __S(5856, __c183, 0) as any as S.Schema<ListAccountKeysRequest>,
+  output: __S(5888, __c184, 0) as any as S.Schema<ApiKeys>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7292,37 +8565,53 @@ export const ListAccountKeys: API.OperationMethod<
 
 export type ListAccountModelsError = AzureOpError;
 /** List available Models for the requested Cognitive Services account */
-export const ListAccountModels: API.OperationMethod<
+export const ListAccountModels: API.PaginatedOperationMethod<
   ListAccountModelsRequest,
   AccountModelListResult,
   ListAccountModelsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(5888, __c184, 0) as any as S.Schema<ListAccountModelsRequest>,
-  output: __S(5890, __c184, 2) as any as S.Schema<AccountModelListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  AccountModel
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(5920, __c185, 0) as any as S.Schema<ListAccountModelsRequest>,
+  output: __S(5922, __c185, 2) as any as S.Schema<AccountModelListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccountModels",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAccountsError = AzureOpError;
 /** Returns all the resources of a particular type belonging to a subscription. */
-export const ListAccounts: API.OperationMethod<
+export const ListAccounts: API.PaginatedOperationMethod<
   ListAccountsRequest,
   AccountListResult,
   ListAccountsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(5984, __c187, 0) as any as S.Schema<ListAccountsRequest>,
-  output: __S(5697, __c178, 1) as any as S.Schema<AccountListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Account
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6016, __c188, 0) as any as S.Schema<ListAccountsRequest>,
+  output: __S(5729, __c179, 1) as any as S.Schema<AccountListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccounts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAccountSkusError = AzureOpError;
 /** List available SKUs for the requested Cognitive Services account */
@@ -7332,9 +8621,10 @@ export const ListAccountSkus: API.OperationMethod<
   ListAccountSkusError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6016, __c188, 0) as any as S.Schema<ListAccountSkusRequest>,
-  output: __S(6019, __c188, 3) as any as S.Schema<AccountSkuListResult>,
-  errors: [UnknownAzureError],
+  input: __S(6048, __c189, 0) as any as S.Schema<ListAccountSkusRequest>,
+  output: __S(6051, __c189, 3) as any as S.Schema<AccountSkuListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7349,9 +8639,10 @@ export const ListAccountUsages: API.OperationMethod<
   ListAccountUsagesError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6048, __c189, 0) as any as S.Schema<ListAccountUsagesRequest>,
-  output: __S(6083, __c190, 3) as any as S.Schema<UsageListResult>,
-  errors: [UnknownAzureError],
+  input: __S(6080, __c190, 0) as any as S.Schema<ListAccountUsagesRequest>,
+  output: __S(6115, __c191, 3) as any as S.Schema<UsageListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7366,9 +8657,10 @@ export const ListAgentApplicationAgents: API.OperationMethod<
   ListAgentApplicationAgentsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6112, __c191, 0) as any as S.Schema<ListAgentApplicationAgentsRequest>,
-  output: __S(6115, __c191, 3) as any as S.Schema<AgentReferenceResourceArmPaginatedResult>,
-  errors: [UnknownAzureError],
+  input: __S(6144, __c192, 0) as any as S.Schema<ListAgentApplicationAgentsRequest>,
+  output: __S(6147, __c192, 3) as any as S.Schema<AgentReferenceResourceArmPaginatedResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7377,326 +8669,503 @@ export const ListAgentApplicationAgents: API.OperationMethod<
 
 export type ListAgentApplicationsError = AzureOpError;
 /** Lists Agent Applications in the project. Lists Agent Applications in the project. */
-export const ListAgentApplications: API.OperationMethod<
+export const ListAgentApplications: API.PaginatedOperationMethod<
   ListAgentApplicationsRequest,
   AgentApplicationResourceArmPaginatedResult,
   ListAgentApplicationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6208, __c194, 0) as any as S.Schema<ListAgentApplicationsRequest>,
-  output: __S(6210, __c194, 2) as any as S.Schema<AgentApplicationResourceArmPaginatedResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  AgentApplication
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6240, __c195, 0) as any as S.Schema<ListAgentApplicationsRequest>,
+  output: __S(6242, __c195, 2) as any as S.Schema<AgentApplicationResourceArmPaginatedResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAgentApplications",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAgentDeploymentsError = AzureOpError;
 /** Lists Agent Deployments in the application. Lists Agent Deployments in the application. */
-export const ListAgentDeployments: API.OperationMethod<
+export const ListAgentDeployments: API.PaginatedOperationMethod<
   ListAgentDeploymentsRequest,
   AgentDeploymentResourceArmPaginatedResult,
   ListAgentDeploymentsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6240, __c195, 0) as any as S.Schema<ListAgentDeploymentsRequest>,
-  output: __S(6242, __c195, 2) as any as S.Schema<AgentDeploymentResourceArmPaginatedResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  AgentDeployment
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6272, __c196, 0) as any as S.Schema<ListAgentDeploymentsRequest>,
+  output: __S(6274, __c196, 2) as any as S.Schema<AgentDeploymentResourceArmPaginatedResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAgentDeployments",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCommitmentPlanAssociationsError = AzureOpError;
 /** Gets the associations of the Cognitive Services commitment plan. */
-export const ListCommitmentPlanAssociations: API.OperationMethod<
+export const ListCommitmentPlanAssociations: API.PaginatedOperationMethod<
   ListCommitmentPlanAssociationsRequest,
   CommitmentPlanAccountAssociationListResult,
   ListCommitmentPlanAssociationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6272, __c196, 0) as any as S.Schema<ListCommitmentPlanAssociationsRequest>,
-  output: __S(6274, __c196, 2) as any as S.Schema<CommitmentPlanAccountAssociationListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  CommitmentPlanAccountAssociation
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6304, __c197, 0) as any as S.Schema<ListCommitmentPlanAssociationsRequest>,
+  output: __S(6306, __c197, 2) as any as S.Schema<CommitmentPlanAccountAssociationListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCommitmentPlanAssociations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCommitmentPlanPlansByResourceGroupError = AzureOpError;
 /** Returns all the resources of a particular type belonging to a resource group */
-export const ListCommitmentPlanPlansByResourceGroup: API.OperationMethod<
+export const ListCommitmentPlanPlansByResourceGroup: API.PaginatedOperationMethod<
   ListCommitmentPlanPlansByResourceGroupRequest,
   CommitmentPlanListResult,
   ListCommitmentPlanPlansByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6304, __c197, 0) as any as S.Schema<ListCommitmentPlanPlansByResourceGroupRequest>,
-  output: __S(6337, __c198, 1) as any as S.Schema<CommitmentPlanListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  CommitmentPlan
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6336, __c198, 0) as any as S.Schema<ListCommitmentPlanPlansByResourceGroupRequest>,
+  output: __S(6369, __c199, 1) as any as S.Schema<CommitmentPlanListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCommitmentPlanPlansByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCommitmentPlanPlansBySubscriptionError = AzureOpError;
 /** Returns all the resources of a particular type belonging to a subscription. */
-export const ListCommitmentPlanPlansBySubscription: API.OperationMethod<
+export const ListCommitmentPlanPlansBySubscription: API.PaginatedOperationMethod<
   ListCommitmentPlanPlansBySubscriptionRequest,
   CommitmentPlanListResult,
   ListCommitmentPlanPlansBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6368, __c199, 0) as any as S.Schema<ListCommitmentPlanPlansBySubscriptionRequest>,
-  output: __S(6337, __c198, 1) as any as S.Schema<CommitmentPlanListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  CommitmentPlan
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6400, __c200, 0) as any as S.Schema<ListCommitmentPlanPlansBySubscriptionRequest>,
+  output: __S(6369, __c199, 1) as any as S.Schema<CommitmentPlanListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCommitmentPlanPlansBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCommitmentPlansError = AzureOpError;
 /** Gets the commitmentPlans associated with the Cognitive Services account. */
-export const ListCommitmentPlans: API.OperationMethod<
+export const ListCommitmentPlans: API.PaginatedOperationMethod<
   ListCommitmentPlansRequest,
   CommitmentPlanListResult,
   ListCommitmentPlansError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6400, __c200, 0) as any as S.Schema<ListCommitmentPlansRequest>,
-  output: __S(6337, __c198, 1) as any as S.Schema<CommitmentPlanListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  CommitmentPlan
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6432, __c201, 0) as any as S.Schema<ListCommitmentPlansRequest>,
+  output: __S(6369, __c199, 1) as any as S.Schema<CommitmentPlanListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCommitmentPlans",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCommitmentTiersError = AzureOpError;
 /** List Commitment Tiers. */
-export const ListCommitmentTiers: API.OperationMethod<
+export const ListCommitmentTiers: API.PaginatedOperationMethod<
   ListCommitmentTiersRequest,
   CommitmentTierListResult,
   ListCommitmentTiersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6432, __c201, 0) as any as S.Schema<ListCommitmentTiersRequest>,
-  output: __S(6436, __c201, 4) as any as S.Schema<CommitmentTierListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  CommitmentTier
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6464, __c202, 0) as any as S.Schema<ListCommitmentTiersRequest>,
+  output: __S(6468, __c202, 4) as any as S.Schema<CommitmentTierListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCommitmentTiers",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDefenderForAISettingsError = AzureOpError;
 /** Lists the Defender for AI settings. */
-export const ListDefenderForAISettings: API.OperationMethod<
+export const ListDefenderForAISettings: API.PaginatedOperationMethod<
   ListDefenderForAISettingsRequest,
   DefenderForAISettingResult,
   ListDefenderForAISettingsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6464, __c202, 0) as any as S.Schema<ListDefenderForAISettingsRequest>,
-  output: __S(6466, __c202, 2) as any as S.Schema<DefenderForAISettingResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  DefenderForAISetting
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6496, __c203, 0) as any as S.Schema<ListDefenderForAISettingsRequest>,
+  output: __S(6498, __c203, 2) as any as S.Schema<DefenderForAISettingResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDefenderForAISettings",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDeletedAccountsError = AzureOpError;
 /** Returns all the resources of a particular type belonging to a subscription. */
-export const ListDeletedAccounts: API.OperationMethod<
+export const ListDeletedAccounts: API.PaginatedOperationMethod<
   ListDeletedAccountsRequest,
   AccountListResult,
   ListDeletedAccountsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6496, __c203, 0) as any as S.Schema<ListDeletedAccountsRequest>,
-  output: __S(5697, __c178, 1) as any as S.Schema<AccountListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Account
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6528, __c204, 0) as any as S.Schema<ListDeletedAccountsRequest>,
+  output: __S(5729, __c179, 1) as any as S.Schema<AccountListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDeletedAccounts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDeploymentsError = AzureOpError;
 /** Gets the deployments associated with the Cognitive Services account. */
-export const ListDeployments: API.OperationMethod<
+export const ListDeployments: API.PaginatedOperationMethod<
   ListDeploymentsRequest,
   DeploymentListResult,
   ListDeploymentsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6528, __c204, 0) as any as S.Schema<ListDeploymentsRequest>,
-  output: __S(6530, __c204, 2) as any as S.Schema<DeploymentListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Deployment
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6560, __c205, 0) as any as S.Schema<ListDeploymentsRequest>,
+  output: __S(6562, __c205, 2) as any as S.Schema<DeploymentListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDeployments",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDeploymentSkusError = AzureOpError;
 /** Lists the specified deployments skus associated with the Cognitive Services account. */
-export const ListDeploymentSkus: API.OperationMethod<
+export const ListDeploymentSkus: API.PaginatedOperationMethod<
   ListDeploymentSkusRequest,
   DeploymentSkuListResult,
   ListDeploymentSkusError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6592, __c206, 0) as any as S.Schema<ListDeploymentSkusRequest>,
-  output: __S(6595, __c206, 3) as any as S.Schema<DeploymentSkuListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  SkuResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6624, __c207, 0) as any as S.Schema<ListDeploymentSkusRequest>,
+  output: __S(6627, __c207, 3) as any as S.Schema<DeploymentSkuListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDeploymentSkus",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListEncryptionScopesError = AzureOpError;
 /** Gets the content filters associated with the Azure OpenAI account. */
-export const ListEncryptionScopes: API.OperationMethod<
+export const ListEncryptionScopes: API.PaginatedOperationMethod<
   ListEncryptionScopesRequest,
   EncryptionScopeListResult,
   ListEncryptionScopesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6624, __c207, 0) as any as S.Schema<ListEncryptionScopesRequest>,
-  output: __S(6626, __c207, 2) as any as S.Schema<EncryptionScopeListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  EncryptionScope
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6656, __c208, 0) as any as S.Schema<ListEncryptionScopesRequest>,
+  output: __S(6658, __c208, 2) as any as S.Schema<EncryptionScopeListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListEncryptionScopes",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListLocationBasedModelCapacitiesError = AzureOpError;
 /** List Location Based ModelCapacities. */
-export const ListLocationBasedModelCapacities: API.OperationMethod<
+export const ListLocationBasedModelCapacities: API.PaginatedOperationMethod<
   ListLocationBasedModelCapacitiesRequest,
   ModelCapacityListResult,
   ListLocationBasedModelCapacitiesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6656, __c208, 0) as any as S.Schema<ListLocationBasedModelCapacitiesRequest>,
-  output: __S(6691, __c209, 3) as any as S.Schema<ModelCapacityListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ModelCapacityListResultValueItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6688, __c209, 0) as any as S.Schema<ListLocationBasedModelCapacitiesRequest>,
+  output: __S(6723, __c210, 3) as any as S.Schema<ModelCapacityListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListLocationBasedModelCapacities",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
+
+export type ListManagedComputeCapacitiesError = AzureOpError;
+/** Gets the managed compute capacities for a subscription. Returns available capacity per accelerator type, including deployment size information. */
+export const ListManagedComputeCapacities: API.PaginatedOperationMethod<
+  ListManagedComputeCapacitiesRequest,
+  ManagedComputeCapacityListResult,
+  ListManagedComputeCapacitiesError,
+  AzureOpContext,
+  ManagedComputeCapacity
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6752, __c211, 0) as any as S.Schema<ListManagedComputeCapacitiesRequest>,
+  output: __S(6758, __c211, 6) as any as S.Schema<ManagedComputeCapacityListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
+  protocol: AzureProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ListManagedComputeCapacities",
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListManagedNetworkSettingsError = AzureOpError;
 /** List API for managed network settings of a cognitive services account. List API for managed network settings of a cognitive services account. */
-export const ListManagedNetworkSettings: API.OperationMethod<
+export const ListManagedNetworkSettings: API.PaginatedOperationMethod<
   ListManagedNetworkSettingsRequest,
   ManagedNetworkListResult,
   ListManagedNetworkSettingsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6720, __c210, 0) as any as S.Schema<ListManagedNetworkSettingsRequest>,
-  output: __S(6722, __c210, 2) as any as S.Schema<ManagedNetworkListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ManagedNetworkSettingsPropertiesBasicResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6784, __c212, 0) as any as S.Schema<ListManagedNetworkSettingsRequest>,
+  output: __S(6786, __c212, 2) as any as S.Schema<ManagedNetworkListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListManagedNetworkSettings",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListModelCapacitiesError = AzureOpError;
 /** List ModelCapacities. */
-export const ListModelCapacities: API.OperationMethod<
+export const ListModelCapacities: API.PaginatedOperationMethod<
   ListModelCapacitiesRequest,
   ModelCapacityListResult,
   ListModelCapacitiesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6752, __c211, 0) as any as S.Schema<ListModelCapacitiesRequest>,
-  output: __S(6691, __c209, 3) as any as S.Schema<ModelCapacityListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ModelCapacityListResultValueItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6816, __c213, 0) as any as S.Schema<ListModelCapacitiesRequest>,
+  output: __S(6723, __c210, 3) as any as S.Schema<ModelCapacityListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListModelCapacities",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListModelsError = AzureOpError;
 /** List Models. */
-export const ListModels: API.OperationMethod<
+export const ListModels: API.PaginatedOperationMethod<
   ListModelsRequest,
   ModelListResult,
   ListModelsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6784, __c212, 0) as any as S.Schema<ListModelsRequest>,
-  output: __S(6787, __c212, 3) as any as S.Schema<ModelListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Model
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6848, __c214, 0) as any as S.Schema<ListModelsRequest>,
+  output: __S(6851, __c214, 3) as any as S.Schema<ModelListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListModels",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNetworkSecurityPerimeterConfigurationsError = AzureOpError;
 /** Gets a list of NSP configurations for an account. */
-export const ListNetworkSecurityPerimeterConfigurations: API.OperationMethod<
+export const ListNetworkSecurityPerimeterConfigurations: API.PaginatedOperationMethod<
   ListNetworkSecurityPerimeterConfigurationsRequest,
   NetworkSecurityPerimeterConfigurationList,
   ListNetworkSecurityPerimeterConfigurationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6816, __c213, 0) as any as S.Schema<ListNetworkSecurityPerimeterConfigurationsRequest>,
-  output: __S(6818, __c213, 2) as any as S.Schema<NetworkSecurityPerimeterConfigurationList>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  NetworkSecurityPerimeterConfiguration
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6880, __c215, 0) as any as S.Schema<ListNetworkSecurityPerimeterConfigurationsRequest>,
+  output: __S(6882, __c215, 2) as any as S.Schema<NetworkSecurityPerimeterConfigurationList>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNetworkSecurityPerimeterConfigurations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Lists all the available Cognitive Services account operations. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ListOperationsResponse,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6848, __c214, 0) as any as S.Schema<ListOperationsRequest>,
-  output: __S(6852, __c214, 4) as any as S.Schema<ListOperationsResponse>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6912, __c216, 0) as any as S.Schema<ListOperationsRequest>,
+  output: __S(6916, __c216, 4) as any as S.Schema<ListOperationsResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOutboundRuleError = AzureOpError;
 /** The GET API for retrieving the list of outbound rules of the managed network associated with the cognitive services account. The GET API for retrieving the list of outbound rules of the managed network associated with the cognitive services account. */
-export const ListOutboundRule: API.OperationMethod<
+export const ListOutboundRule: API.PaginatedOperationMethod<
   ListOutboundRuleRequest,
   OutboundRuleListResult,
   ListOutboundRuleError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(6880, __c215, 0) as any as S.Schema<ListOutboundRuleRequest>,
-  output: __S(6881, __c215, 1) as any as S.Schema<OutboundRuleListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  OutboundRuleBasicResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(6944, __c217, 0) as any as S.Schema<ListOutboundRuleRequest>,
+  output: __S(6945, __c217, 1) as any as S.Schema<OutboundRuleListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOutboundRule",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionsError = AzureOpError;
 /** Gets the private endpoint connections associated with the Cognitive Services account. */
@@ -7706,9 +9175,10 @@ export const ListPrivateEndpointConnections: API.OperationMethod<
   ListPrivateEndpointConnectionsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6944, __c217, 0) as any as S.Schema<ListPrivateEndpointConnectionsRequest>,
-  output: __S(6945, __c217, 1) as any as S.Schema<PrivateEndpointConnectionListResult>,
-  errors: [UnknownAzureError],
+  input: __S(640, __c20, 0) as any as S.Schema<ListPrivateEndpointConnectionsRequest>,
+  output: __S(641, __c20, 1) as any as S.Schema<PrivateEndpointConnectionListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7723,9 +9193,10 @@ export const ListPrivateLinkResources: API.OperationMethod<
   ListPrivateLinkResourcesError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c20, 0) as any as S.Schema<ListPrivateLinkResourcesRequest>,
-  output: __S(644, __c20, 4) as any as S.Schema<PrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  input: __S(672, __c21, 0) as any as S.Schema<ListPrivateLinkResourcesRequest>,
+  output: __S(676, __c21, 4) as any as S.Schema<PrivateLinkResourceListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7734,228 +9205,332 @@ export const ListPrivateLinkResources: API.OperationMethod<
 
 export type ListProjectCapabilityHostsError = AzureOpError;
 /** List capabilityHost. List capabilityHost. */
-export const ListProjectCapabilityHosts: API.OperationMethod<
+export const ListProjectCapabilityHosts: API.PaginatedOperationMethod<
   ListProjectCapabilityHostsRequest,
   ProjectCapabilityHostResourceArmPaginatedResult,
   ListProjectCapabilityHostsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<ListProjectCapabilityHostsRequest>,
-  output: __S(674, __c21, 2) as any as S.Schema<ProjectCapabilityHostResourceArmPaginatedResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ProjectCapabilityHost
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(704, __c22, 0) as any as S.Schema<ListProjectCapabilityHostsRequest>,
+  output: __S(706, __c22, 2) as any as S.Schema<ProjectCapabilityHostResourceArmPaginatedResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectCapabilityHosts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectConnectionsError = AzureOpError;
 /** Lists all the available Cognitive Services project connections under the specified project. Lists all the available Cognitive Services project connections under the specified project. */
-export const ListProjectConnections: API.OperationMethod<
+export const ListProjectConnections: API.PaginatedOperationMethod<
   ListProjectConnectionsRequest,
   ConnectionPropertiesV2BasicResourceArmPaginatedResult,
   ListProjectConnectionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c22, 0) as any as S.Schema<ListProjectConnectionsRequest>,
+  AzureOpContext,
+  ConnectionPropertiesV2BasicResourceRead
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(736, __c23, 0) as any as S.Schema<ListProjectConnectionsRequest>,
   output: __S(
-    5793,
-    __c181,
+    5825,
+    __c182,
     1,
   ) as any as S.Schema<ConnectionPropertiesV2BasicResourceArmPaginatedResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectConnections",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectsError = AzureOpError;
 /** Returns all the projects in a Cognitive Services account. */
-export const ListProjects: API.OperationMethod<
+export const ListProjects: API.PaginatedOperationMethod<
   ListProjectsRequest,
   ProjectListResult,
   ListProjectsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c23, 0) as any as S.Schema<ListProjectsRequest>,
-  output: __S(738, __c23, 2) as any as S.Schema<ProjectListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Project
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(768, __c24, 0) as any as S.Schema<ListProjectsRequest>,
+  output: __S(770, __c24, 2) as any as S.Schema<ProjectListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjects",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListQuotaTierBySubscriptionError = AzureOpError;
 /** Returns all the resources of a particular type belonging to a subscription. */
-export const ListQuotaTierBySubscription: API.OperationMethod<
+export const ListQuotaTierBySubscription: API.PaginatedOperationMethod<
   ListQuotaTierBySubscriptionRequest,
   QuotaTierListResult,
   ListQuotaTierBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c24, 0) as any as S.Schema<ListQuotaTierBySubscriptionRequest>,
-  output: __S(770, __c24, 2) as any as S.Schema<QuotaTierListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  QuotaTier
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(800, __c25, 0) as any as S.Schema<ListQuotaTierBySubscriptionRequest>,
+  output: __S(802, __c25, 2) as any as S.Schema<QuotaTierListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListQuotaTierBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRaiBlocklistItemsError = AzureOpError;
 /** Gets the blocklist items associated with the custom blocklist. */
-export const ListRaiBlocklistItems: API.OperationMethod<
+export const ListRaiBlocklistItems: API.PaginatedOperationMethod<
   ListRaiBlocklistItemsRequest,
   RaiBlockListItemsResult,
   ListRaiBlocklistItemsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c25, 0) as any as S.Schema<ListRaiBlocklistItemsRequest>,
-  output: __S(802, __c25, 2) as any as S.Schema<RaiBlockListItemsResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RaiBlocklistItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(832, __c26, 0) as any as S.Schema<ListRaiBlocklistItemsRequest>,
+  output: __S(834, __c26, 2) as any as S.Schema<RaiBlockListItemsResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRaiBlocklistItems",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRaiBlocklistsError = AzureOpError;
 /** Gets the custom blocklists associated with the Azure OpenAI account. */
-export const ListRaiBlocklists: API.OperationMethod<
+export const ListRaiBlocklists: API.PaginatedOperationMethod<
   ListRaiBlocklistsRequest,
   RaiBlockListResult,
   ListRaiBlocklistsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<ListRaiBlocklistsRequest>,
-  output: __S(834, __c26, 2) as any as S.Schema<RaiBlockListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RaiBlocklist
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(864, __c27, 0) as any as S.Schema<ListRaiBlocklistsRequest>,
+  output: __S(866, __c27, 2) as any as S.Schema<RaiBlockListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRaiBlocklists",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRaiContentFiltersError = AzureOpError;
 /** List Content Filters types. */
-export const ListRaiContentFilters: API.OperationMethod<
+export const ListRaiContentFilters: API.PaginatedOperationMethod<
   ListRaiContentFiltersRequest,
   RaiContentFilterListResult,
   ListRaiContentFiltersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c27, 0) as any as S.Schema<ListRaiContentFiltersRequest>,
-  output: __S(866, __c27, 2) as any as S.Schema<RaiContentFilterListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RaiContentFilter
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(896, __c28, 0) as any as S.Schema<ListRaiContentFiltersRequest>,
+  output: __S(898, __c28, 2) as any as S.Schema<RaiContentFilterListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRaiContentFilters",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRaiExternalSafetyProvidersError = AzureOpError;
 /** Gets the safety providers associated with the subscription */
-export const ListRaiExternalSafetyProviders: API.OperationMethod<
+export const ListRaiExternalSafetyProviders: API.PaginatedOperationMethod<
   ListRaiExternalSafetyProvidersRequest,
   RaiExternalSafetyProviderResult,
   ListRaiExternalSafetyProvidersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c28, 0) as any as S.Schema<ListRaiExternalSafetyProvidersRequest>,
-  output: __S(898, __c28, 2) as any as S.Schema<RaiExternalSafetyProviderResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RaiExternalSafetyProviderSchema
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(928, __c29, 0) as any as S.Schema<ListRaiExternalSafetyProvidersRequest>,
+  output: __S(930, __c29, 2) as any as S.Schema<RaiExternalSafetyProviderResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRaiExternalSafetyProviders",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRaiPoliciesError = AzureOpError;
 /** Gets the content filters associated with the Azure OpenAI account. */
-export const ListRaiPolicies: API.OperationMethod<
+export const ListRaiPolicies: API.PaginatedOperationMethod<
   ListRaiPoliciesRequest,
   RaiPolicyListResult,
   ListRaiPoliciesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<ListRaiPoliciesRequest>,
-  output: __S(930, __c29, 2) as any as S.Schema<RaiPolicyListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RaiPolicy
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1056, __c33, 0) as any as S.Schema<ListRaiPoliciesRequest>,
+  output: __S(1058, __c33, 2) as any as S.Schema<RaiPolicyListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRaiPolicies",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRaiToolLabelsError = AzureOpError;
 /** Lists all RAI Tool Labels associated with the Azure OpenAI account. */
-export const ListRaiToolLabels: API.OperationMethod<
+export const ListRaiToolLabels: API.PaginatedOperationMethod<
   ListRaiToolLabelsRequest,
   RaiToolLabelResult,
   ListRaiToolLabelsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<ListRaiToolLabelsRequest>,
-  output: __S(1058, __c33, 2) as any as S.Schema<RaiToolLabelResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RaiToolLabel
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1088, __c34, 0) as any as S.Schema<ListRaiToolLabelsRequest>,
+  output: __S(1090, __c34, 2) as any as S.Schema<RaiToolLabelResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRaiToolLabels",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRaiTopicsError = AzureOpError;
 /** Gets the custom topics associated with the Azure OpenAI account. */
-export const ListRaiTopics: API.OperationMethod<
+export const ListRaiTopics: API.PaginatedOperationMethod<
   ListRaiTopicsRequest,
   RaiTopicResult,
   ListRaiTopicsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<ListRaiTopicsRequest>,
-  output: __S(1090, __c34, 2) as any as S.Schema<RaiTopicResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  RaiTopic
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1120, __c35, 0) as any as S.Schema<ListRaiTopicsRequest>,
+  output: __S(1122, __c35, 2) as any as S.Schema<RaiTopicResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRaiTopics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListResourceSkusError = AzureOpError;
 /** Gets the list of Microsoft.CognitiveServices SKUs available for your Subscription. */
-export const ListResourceSkus: API.OperationMethod<
+export const ListResourceSkus: API.PaginatedOperationMethod<
   ListResourceSkusRequest,
   ResourceSkuListResult,
   ListResourceSkusError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<ListResourceSkusRequest>,
-  output: __S(1126, __c35, 6) as any as S.Schema<ResourceSkuListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  ResourceSku
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1152, __c36, 0) as any as S.Schema<ListResourceSkusRequest>,
+  output: __S(1158, __c36, 6) as any as S.Schema<ResourceSkuListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListResourceSkus",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListUsagesError = AzureOpError;
 /** Get usages for the requested subscription */
-export const ListUsages: API.OperationMethod<
+export const ListUsages: API.PaginatedOperationMethod<
   ListUsagesRequest,
   UsageListResult,
   ListUsagesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<ListUsagesRequest>,
-  output: __S(6083, __c190, 3) as any as S.Schema<UsageListResult>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  Usage
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1184, __c37, 0) as any as S.Schema<ListUsagesRequest>,
+  output: __S(6115, __c191, 3) as any as S.Schema<UsageListResult>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListUsages",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type NetworkSecurityPerimeterConfigurationsReconcileError = AzureOpError;
 /** Reconcile the NSP configuration for an account. */
@@ -7966,16 +9541,17 @@ export const NetworkSecurityPerimeterConfigurationsReconcile: API.OperationMetho
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    1184,
-    __c37,
+    1216,
+    __c38,
     0,
   ) as any as S.Schema<NetworkSecurityPerimeterConfigurationsReconcileRequest>,
   output: __S(
-    1185,
-    __c37,
+    1217,
+    __c38,
     1,
   ) as any as S.Schema<NetworkSecurityPerimeterConfigurationsReconcileResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7990,9 +9566,10 @@ export const OutboundRuleCreateOrUpdate: API.OperationMethod<
   OutboundRuleCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<OutboundRuleCreateOrUpdateRequest>,
-  output: __S(1217, __c38, 1) as any as S.Schema<OutboundRuleCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1248, __c39, 0) as any as S.Schema<OutboundRuleCreateOrUpdateRequest>,
+  output: __S(1249, __c39, 1) as any as S.Schema<OutboundRuleCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8007,9 +9584,10 @@ export const PatchManagedNetworkSettings: API.OperationMethod<
   PatchManagedNetworkSettingsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<PatchManagedNetworkSettingsRequest>,
-  output: __S(1345, __c42, 1) as any as S.Schema<PatchManagedNetworkSettingsResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1312, __c41, 0) as any as S.Schema<PatchManagedNetworkSettingsRequest>,
+  output: __S(1377, __c43, 1) as any as S.Schema<PatchManagedNetworkSettingsResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8024,9 +9602,10 @@ export const PauseDeployment: API.OperationMethod<
   PauseDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<PauseDeploymentRequest>,
-  output: __S(4320, __c135, 0) as any as S.Schema<PauseDeploymentResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1408, __c44, 0) as any as S.Schema<PauseDeploymentRequest>,
+  output: __S(4352, __c136, 0) as any as S.Schema<PauseDeploymentResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8035,20 +9614,28 @@ export const PauseDeployment: API.OperationMethod<
 
 export type PostOutboundRuleError = AzureOpError;
 /** The POST API for updating the outbound rules of the managed network associated with the cognitive services account. The POST API for updating the outbound rules of the managed network associated with the cognitive services account. */
-export const PostOutboundRule: API.OperationMethod<
+export const PostOutboundRule: API.PaginatedOperationMethod<
   PostOutboundRuleRequest,
   PostOutboundRuleResponse,
   PostOutboundRuleError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<PostOutboundRuleRequest>,
-  output: __S(1409, __c44, 1) as any as S.Schema<PostOutboundRuleResponse>,
-  errors: [UnknownAzureError],
+  AzureOpContext,
+  OutboundRuleBasicResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1440, __c45, 0) as any as S.Schema<PostOutboundRuleRequest>,
+  output: __S(1441, __c45, 1) as any as S.Schema<PostOutboundRuleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "PostOutboundRule",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type PrivateEndpointConnectionsCreateOrUpdateError = AzureOpError;
 /** Update the state of specified private endpoint connection associated with the Cognitive Services account. */
@@ -8058,9 +9645,10 @@ export const PrivateEndpointConnectionsCreateOrUpdate: API.OperationMethod<
   PrivateEndpointConnectionsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1441, __c45, 1) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateRequest>,
-  output: __S(1442, __c45, 2) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1569, __c49, 1) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateRequest>,
+  output: __S(1570, __c49, 2) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8075,9 +9663,10 @@ export const ProjectCapabilityHostsCreateOrUpdate: API.OperationMethod<
   ProjectCapabilityHostsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1569, __c49, 1) as any as S.Schema<ProjectCapabilityHostsCreateOrUpdateRequest>,
-  output: __S(1570, __c49, 2) as any as S.Schema<ProjectCapabilityHostsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1601, __c50, 1) as any as S.Schema<ProjectCapabilityHostsCreateOrUpdateRequest>,
+  output: __S(1602, __c50, 2) as any as S.Schema<ProjectCapabilityHostsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8093,16 +9682,17 @@ export const ProvisionManagedNetworkProvisionManagedNetwork: API.OperationMethod
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    1600,
-    __c50,
+    1632,
+    __c51,
     0,
   ) as any as S.Schema<ProvisionManagedNetworkProvisionManagedNetworkRequest>,
   output: __S(
-    1601,
-    __c50,
+    1633,
+    __c51,
     1,
   ) as any as S.Schema<ProvisionManagedNetworkProvisionManagedNetworkResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8117,9 +9707,10 @@ export const PurgeDeletedAccount: API.OperationMethod<
   PurgeDeletedAccountError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<PurgeDeletedAccountRequest>,
-  output: __S(2560, __c80, 0) as any as S.Schema<PurgeDeletedAccountResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1664, __c52, 0) as any as S.Schema<PurgeDeletedAccountRequest>,
+  output: __S(2592, __c81, 0) as any as S.Schema<PurgeDeletedAccountResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8134,9 +9725,10 @@ export const PutManagedNetworkSettings: API.OperationMethod<
   PutManagedNetworkSettingsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<PutManagedNetworkSettingsRequest>,
-  output: __S(1345, __c42, 1) as any as S.Schema<PutManagedNetworkSettingsResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1696, __c53, 0) as any as S.Schema<PutManagedNetworkSettingsRequest>,
+  output: __S(1377, __c43, 1) as any as S.Schema<PutManagedNetworkSettingsResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8151,9 +9743,10 @@ export const QuotaTiersCreateOrUpdate: API.OperationMethod<
   QuotaTiersCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<QuotaTiersCreateOrUpdateRequest>,
-  output: __S(4994, __c156, 2) as any as S.Schema<QuotaTiersCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1728, __c54, 0) as any as S.Schema<QuotaTiersCreateOrUpdateRequest>,
+  output: __S(5026, __c157, 2) as any as S.Schema<QuotaTiersCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8168,9 +9761,10 @@ export const RaiBlocklistItemsCreateOrUpdate: API.OperationMethod<
   RaiBlocklistItemsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<RaiBlocklistItemsCreateOrUpdateRequest>,
-  output: __S(5088, __c159, 0) as any as S.Schema<RaiBlocklistItemsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1792, __c56, 0) as any as S.Schema<RaiBlocklistItemsCreateOrUpdateRequest>,
+  output: __S(5120, __c160, 0) as any as S.Schema<RaiBlocklistItemsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8185,9 +9779,10 @@ export const RaiBlocklistsCreateOrUpdate: API.OperationMethod<
   RaiBlocklistsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<RaiBlocklistsCreateOrUpdateRequest>,
+  input: __S(1824, __c57, 0) as any as S.Schema<RaiBlocklistsCreateOrUpdateRequest>,
   output: __S(193, __c6, 1) as any as S.Schema<RaiBlocklistsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8202,9 +9797,10 @@ export const RaiExternalSafetyProviderCreateOrUpdate: API.OperationMethod<
   RaiExternalSafetyProviderCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<RaiExternalSafetyProviderCreateOrUpdateRequest>,
-  output: __S(5217, __c163, 1) as any as S.Schema<RaiExternalSafetyProviderCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1856, __c58, 0) as any as S.Schema<RaiExternalSafetyProviderCreateOrUpdateRequest>,
+  output: __S(5249, __c164, 1) as any as S.Schema<RaiExternalSafetyProviderCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8219,9 +9815,10 @@ export const RaiPoliciesCreateOrUpdate: API.OperationMethod<
   RaiPoliciesCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<RaiPoliciesCreateOrUpdateRequest>,
-  output: __S(5298, __c165, 18) as any as S.Schema<RaiPoliciesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1920, __c60, 0) as any as S.Schema<RaiPoliciesCreateOrUpdateRequest>,
+  output: __S(5330, __c166, 18) as any as S.Schema<RaiPoliciesCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8236,9 +9833,10 @@ export const RaiToolLabelsCreateOrUpdate: API.OperationMethod<
   RaiToolLabelsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c60, 0) as any as S.Schema<RaiToolLabelsCreateOrUpdateRequest>,
-  output: __S(5348, __c167, 4) as any as S.Schema<RaiToolLabelsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1984, __c62, 0) as any as S.Schema<RaiToolLabelsCreateOrUpdateRequest>,
+  output: __S(5380, __c168, 4) as any as S.Schema<RaiToolLabelsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8253,9 +9851,10 @@ export const RaiTopicsCreateOrUpdate: API.OperationMethod<
   RaiTopicsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1984, __c62, 0) as any as S.Schema<RaiTopicsCreateOrUpdateRequest>,
-  output: __S(5409, __c169, 1) as any as S.Schema<RaiTopicsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2016, __c63, 0) as any as S.Schema<RaiTopicsCreateOrUpdateRequest>,
+  output: __S(5441, __c170, 1) as any as S.Schema<RaiTopicsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8270,9 +9869,10 @@ export const RegenerateAccountKey: API.OperationMethod<
   RegenerateAccountKeyError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<RegenerateAccountKeyRequest>,
-  output: __S(5856, __c183, 0) as any as S.Schema<ApiKeys>,
-  errors: [UnknownAzureError],
+  input: __S(2048, __c64, 0) as any as S.Schema<RegenerateAccountKeyRequest>,
+  output: __S(5888, __c184, 0) as any as S.Schema<ApiKeys>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8287,9 +9887,10 @@ export const ResumeDeployment: API.OperationMethod<
   ResumeDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c64, 0) as any as S.Schema<ResumeDeploymentRequest>,
-  output: __S(4320, __c135, 0) as any as S.Schema<ResumeDeploymentResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2080, __c65, 0) as any as S.Schema<ResumeDeploymentRequest>,
+  output: __S(4352, __c136, 0) as any as S.Schema<ResumeDeploymentResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8304,9 +9905,10 @@ export const StartAgentDeployment: API.OperationMethod<
   StartAgentDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<StartAgentDeploymentRequest>,
+  input: __S(2112, __c66, 0) as any as S.Schema<StartAgentDeploymentRequest>,
   output: __S(320, __c10, 0) as any as S.Schema<StartAgentDeploymentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8321,9 +9923,10 @@ export const StopAgentDeployment: API.OperationMethod<
   StopAgentDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2112, __c66, 0) as any as S.Schema<StopAgentDeploymentRequest>,
+  input: __S(2144, __c67, 0) as any as S.Schema<StopAgentDeploymentRequest>,
   output: __S(320, __c10, 0) as any as S.Schema<StopAgentDeploymentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8338,9 +9941,10 @@ export const SubscriptionRaiPolicyCreateOrUpdate: API.OperationMethod<
   SubscriptionRaiPolicyCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2144, __c67, 0) as any as S.Schema<SubscriptionRaiPolicyCreateOrUpdateRequest>,
-  output: __S(5298, __c165, 18) as any as S.Schema<SubscriptionRaiPolicyCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2176, __c68, 0) as any as S.Schema<SubscriptionRaiPolicyCreateOrUpdateRequest>,
+  output: __S(5330, __c166, 18) as any as S.Schema<SubscriptionRaiPolicyCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8355,13 +9959,14 @@ export const TestRaiExternalSafetyProviderCreateOrUpdate: API.OperationMethod<
   TestRaiExternalSafetyProviderCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c68, 0) as any as S.Schema<TestRaiExternalSafetyProviderCreateOrUpdateRequest>,
+  input: __S(2208, __c69, 0) as any as S.Schema<TestRaiExternalSafetyProviderCreateOrUpdateRequest>,
   output: __S(
-    5217,
-    __c163,
+    5249,
+    __c164,
     1,
   ) as any as S.Schema<TestRaiExternalSafetyProviderCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8376,9 +9981,10 @@ export const UpdateAccount: API.OperationMethod<
   UpdateAccountError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c69, 0) as any as S.Schema<UpdateAccountRequest>,
-  output: __S(385, __c12, 1) as any as S.Schema<UpdateAccountResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2240, __c70, 0) as any as S.Schema<UpdateAccountRequest>,
+  output: __S(386, __c12, 2) as any as S.Schema<UpdateAccountResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8393,9 +9999,10 @@ export const UpdateAccountConnection: API.OperationMethod<
   UpdateAccountConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<UpdateAccountConnectionRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<UpdateAccountConnectionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2272, __c71, 0) as any as S.Schema<UpdateAccountConnectionRequest>,
+  output: __S(1036, __c32, 12) as any as S.Schema<UpdateAccountConnectionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8410,9 +10017,10 @@ export const UpdateCommitmentPlanPlan: API.OperationMethod<
   UpdateCommitmentPlanPlanError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c71, 0) as any as S.Schema<UpdateCommitmentPlanPlanRequest>,
-  output: __S(2273, __c71, 1) as any as S.Schema<UpdateCommitmentPlanPlanResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2368, __c74, 0) as any as S.Schema<UpdateCommitmentPlanPlanRequest>,
+  output: __S(2369, __c74, 1) as any as S.Schema<UpdateCommitmentPlanPlanResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8427,9 +10035,10 @@ export const UpdateDefenderForAISettings: API.OperationMethod<
   UpdateDefenderForAISettingsError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2368, __c74, 0) as any as S.Schema<UpdateDefenderForAISettingsRequest>,
+  input: __S(2400, __c75, 0) as any as S.Schema<UpdateDefenderForAISettingsRequest>,
   output: __S(2337, __c73, 1) as any as S.Schema<UpdateDefenderForAISettingsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8444,9 +10053,10 @@ export const UpdateDeployment: API.OperationMethod<
   UpdateDeploymentError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2400, __c75, 0) as any as S.Schema<UpdateDeploymentRequest>,
-  output: __S(2401, __c75, 1) as any as S.Schema<UpdateDeploymentResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2432, __c76, 0) as any as S.Schema<UpdateDeploymentRequest>,
+  output: __S(2433, __c76, 1) as any as S.Schema<UpdateDeploymentResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8461,9 +10071,10 @@ export const UpdateProject: API.OperationMethod<
   UpdateProjectError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c76, 0) as any as S.Schema<UpdateProjectRequest>,
-  output: __S(2433, __c76, 1) as any as S.Schema<UpdateProjectResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2464, __c77, 0) as any as S.Schema<UpdateProjectRequest>,
+  output: __S(2465, __c77, 1) as any as S.Schema<UpdateProjectResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8478,9 +10089,10 @@ export const UpdateProjectConnection: API.OperationMethod<
   UpdateProjectConnectionError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2464, __c77, 0) as any as S.Schema<UpdateProjectConnectionRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<UpdateProjectConnectionResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2496, __c78, 0) as any as S.Schema<UpdateProjectConnectionRequest>,
+  output: __S(1036, __c32, 12) as any as S.Schema<UpdateProjectConnectionResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8495,9 +10107,10 @@ export const UpdateQuotaTier: API.OperationMethod<
   UpdateQuotaTierError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2496, __c78, 0) as any as S.Schema<UpdateQuotaTierRequest>,
-  output: __S(4994, __c156, 2) as any as S.Schema<UpdateQuotaTierResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2528, __c79, 0) as any as S.Schema<UpdateQuotaTierRequest>,
+  output: __S(5026, __c157, 2) as any as S.Schema<UpdateQuotaTierResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8534,7 +10147,7 @@ function __c0(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/capabilityHosts/{capabilityHostName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "AccountCapabilityHostsCreateOrUpdateRequest" });
@@ -8621,7 +10234,7 @@ function __c5(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}/addRaiBlocklistItems",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "AddRaiBlocklistItemBatchRequest" });
@@ -8668,18 +10281,18 @@ function __c8(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(384, __c12, 0)),
+          properties: S.optional(__S(385, __c12, 1)),
           tags: S.optional(__S(64, __c2, 0)),
           location: S.optional(S.String),
           kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
           identity: S.optional(__S(289, __c9, 1)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CreateAccountRequest" });
@@ -8730,15 +10343,33 @@ function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            qnaRuntimeEndpoint: S.optional(S.String),
+            qnaAzureSearchEndpointKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+            qnaAzureSearchEndpointId: S.optional(S.String),
+            statisticsEnabled: S.optional(S.Boolean),
+            eventHubConnectionString: S.optional(S.String.pipe(T.SensitiveValue({}))),
+            storageAccountConnectionString: S.optional(S.String.pipe(T.SensitiveValue({}))),
+            aadClientId: S.optional(S.String),
+            aadTenantId: S.optional(S.String),
+            superUser: S.optional(S.String),
+            websiteName: S.optional(S.String),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "ApiProperties" });
+    case 1:
+      return S.suspend(() =>
         S.Struct({
-          migrationToken: S.optional(S.String),
+          migrationToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
           customSubDomainName: S.optional(S.String),
-          networkAcls: S.optional(__S(580, __c18, 4)),
-          encryption: S.optional(__S(581, __c18, 5)),
-          userOwnedStorage: S.optional(__S(583, __c18, 7)),
-          amlWorkspace: S.optional(__S(582, __c18, 6)),
+          networkAcls: S.optional(__S(612, __c19, 4)),
+          encryption: S.optional(__S(613, __c19, 5)),
+          userOwnedStorage: S.optional(__S(615, __c19, 7)),
+          amlWorkspace: S.optional(__S(614, __c19, 6)),
           publicNetworkAccess: S.optional(S.String),
-          apiProperties: S.optional(__S(584, __c18, 8)),
+          apiProperties: S.optional(__S(384, __c12, 0)),
           dynamicThrottlingEnabled: S.optional(S.Boolean),
           storedCompletionsDisabled: S.optional(S.Boolean),
           a365LoggingEnabled: S.optional(S.Boolean),
@@ -8746,27 +10377,28 @@ function __c12(j: number): any {
           allowedFqdnList: S.optional(__S(128, __c4, 0)),
           disableLocalAuth: S.optional(S.Boolean),
           restore: S.optional(S.Boolean),
-          locations: S.optional(__S(587, __c18, 11)),
-          raiMonitorConfig: S.optional(__S(588, __c18, 12)),
-          networkInjections: S.optional(__S(590, __c18, 14)),
+          locations: S.optional(__S(618, __c19, 10)),
+          raiMonitorConfig: S.optional(__S(619, __c19, 11)),
+          networkInjections: S.optional(__S(621, __c19, 13)),
           allowProjectManagement: S.optional(S.Boolean),
           defaultProject: S.optional(S.String),
           associatedProjects: S.optional(__S(128, __c4, 0)),
+          trustedCertificateSources: S.optional(S.NullOr(__S(625, __c19, 17))),
         }),
       ).annotate({ identifier: "AccountPropertiesInput" });
-    case 1:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(597, __c18, 21)),
+          properties: S.optional(__S(633, __c19, 25)),
           tags: S.optional(__S(64, __c2, 0)),
           location: S.optional(S.String),
           etag: S.optional(S.String),
           kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
           identity: S.optional(__S(354, __c11, 2)),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
           locationHeader: S.optional(S.String.pipe(T.Header("location"))),
@@ -8873,13 +10505,19 @@ function __c17(j: number): any {
 function __c18(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(__S(544, __c17, 0));
+  }
+}
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           value: S.String,
         }),
       ).annotate({ identifier: "IpRule" });
     case 1:
-      return S.Array(__S(576, __c18, 0));
+      return S.Array(__S(608, __c19, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -8889,14 +10527,14 @@ function __c18(j: number): any {
         }),
       ).annotate({ identifier: "VirtualNetworkRule" });
     case 3:
-      return S.Array(__S(578, __c18, 2));
+      return S.Array(__S(610, __c19, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           defaultAction: S.optional(S.String),
           bypass: S.optional(S.String),
-          ipRules: S.optional(__S(577, __c18, 1)),
-          virtualNetworkRules: S.optional(__S(579, __c18, 3)),
+          ipRules: S.optional(__S(609, __c19, 1)),
+          virtualNetworkRules: S.optional(__S(611, __c19, 3)),
         }),
       ).annotate({ identifier: "NetworkRuleSet" });
     case 5:
@@ -8914,26 +10552,8 @@ function __c18(j: number): any {
         }),
       ).annotate({ identifier: "UserOwnedStorage" });
     case 7:
-      return S.Array(__S(582, __c18, 6));
+      return S.Array(__S(614, __c19, 6));
     case 8:
-      return S.suspend(() =>
-        S.StructWithRest(
-          S.Struct({
-            qnaRuntimeEndpoint: S.optional(S.String),
-            qnaAzureSearchEndpointKey: S.optional(S.String),
-            qnaAzureSearchEndpointId: S.optional(S.String),
-            statisticsEnabled: S.optional(S.Boolean),
-            eventHubConnectionString: S.optional(S.String),
-            storageAccountConnectionString: S.optional(S.String),
-            aadClientId: S.optional(S.String),
-            aadTenantId: S.optional(S.String),
-            superUser: S.optional(S.String),
-            websiteName: S.optional(S.String),
-          }),
-          [S.Record(S.String, S.Unknown)],
-        ),
-      ).annotate({ identifier: "ApiProperties" });
-    case 9:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
@@ -8941,23 +10561,23 @@ function __c18(j: number): any {
           customsubdomain: S.optional(S.String),
         }),
       ).annotate({ identifier: "RegionSetting" });
+    case 9:
+      return S.Array(__S(616, __c19, 8));
     case 10:
-      return S.Array(__S(585, __c18, 9));
-    case 11:
       return S.suspend(() =>
         S.Struct({
           routingMethod: S.optional(S.String),
-          regions: S.optional(__S(586, __c18, 10)),
+          regions: S.optional(__S(617, __c19, 9)),
         }),
       ).annotate({ identifier: "MultiRegionSettings" });
-    case 12:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           adxStorageResourceId: S.optional(S.String),
           identityClientId: S.optional(S.String),
         }),
       ).annotate({ identifier: "RaiMonitorConfig" });
-    case 13:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           scenario: S.optional(S.String),
@@ -8965,18 +10585,37 @@ function __c18(j: number): any {
           useMicrosoftManagedNetwork: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "NetworkInjection" });
+    case 13:
+      return S.Array(__S(620, __c19, 12));
     case 14:
-      return S.Array(__S(589, __c18, 13));
+      return S.suspend(() =>
+        S.Struct({
+          secretName: S.String,
+          secretVersion: S.String,
+        }),
+      ).annotate({ identifier: "CertificateBundleReference" });
     case 15:
+      return S.Array(__S(622, __c19, 14));
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          resourceId: S.String,
+          certificateBundleReferences: __S(623, __c19, 15),
+        }),
+      ).annotate({ identifier: "TrustedCertificateSource" });
+    case 17:
+      return S.Array(__S(624, __c19, 16));
+    case 18:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
           value: S.optional(S.String),
         }),
       ).annotate({ identifier: "SkuCapability" });
-    case 16:
-      return S.Array(__S(591, __c18, 15));
-    case 17:
+    case 19:
+      return S.Array(__S(626, __c19, 18));
+    case 20:
       return S.suspend(() =>
         S.Struct({
           countOfDowngrades: S.optional(S.Number),
@@ -8984,16 +10623,16 @@ function __c18(j: number): any {
           lastChangeDate: S.optional(S.String),
         }),
       ).annotate({ identifier: "SkuChangeInfo" });
-    case 18:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           commitmentPlanId: S.optional(S.String),
           commitmentPlanLocation: S.optional(S.String),
         }),
       ).annotate({ identifier: "CommitmentPlanAssociation" });
-    case 19:
-      return S.Array(__S(594, __c18, 18));
-    case 20:
+    case 22:
+      return S.Array(__S(629, __c19, 21));
+    case 23:
       return S.suspend(() =>
         S.Struct({
           action: S.optional(S.String),
@@ -9001,24 +10640,37 @@ function __c18(j: number): any {
           expiration: S.optional(S.String),
         }),
       ).annotate({ identifier: "AbusePenalty" });
-    case 21:
+    case 24:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            qnaRuntimeEndpoint: S.optional(S.String),
+            qnaAzureSearchEndpointId: S.optional(S.String),
+            statisticsEnabled: S.optional(S.Boolean),
+            aadClientId: S.optional(S.String),
+            aadTenantId: S.optional(S.String),
+            superUser: S.optional(S.String),
+            websiteName: S.optional(S.String),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "ApiPropertiesRead" });
+    case 25:
       return S.suspend(() =>
         S.Struct({
           provisioningState: S.optional(S.String),
           endpoint: S.optional(S.String),
           internalId: S.optional(S.String),
-          capabilities: S.optional(__S(592, __c18, 16)),
+          capabilities: S.optional(__S(627, __c19, 19)),
           isMigrated: S.optional(S.Boolean),
-          migrationToken: S.optional(S.String),
-          skuChangeInfo: S.optional(__S(593, __c18, 17)),
+          skuChangeInfo: S.optional(__S(628, __c19, 20)),
           customSubDomainName: S.optional(S.String),
-          networkAcls: S.optional(__S(580, __c18, 4)),
-          encryption: S.optional(__S(581, __c18, 5)),
-          userOwnedStorage: S.optional(__S(583, __c18, 7)),
-          amlWorkspace: S.optional(__S(582, __c18, 6)),
-          privateEndpointConnections: S.optional(__S(608, __c19, 0)),
+          networkAcls: S.optional(__S(612, __c19, 4)),
+          encryption: S.optional(__S(613, __c19, 5)),
+          userOwnedStorage: S.optional(__S(615, __c19, 7)),
+          amlWorkspace: S.optional(__S(614, __c19, 6)),
+          privateEndpointConnections: S.optional(__S(576, __c18, 0)),
           publicNetworkAccess: S.optional(S.String),
-          apiProperties: S.optional(__S(584, __c18, 8)),
           dateCreated: S.optional(S.String),
           callRateLimit: S.optional(__S(420, __c13, 4)),
           dynamicThrottlingEnabled: S.optional(S.Boolean),
@@ -9032,22 +10684,18 @@ function __c18(j: number): any {
           restore: S.optional(S.Boolean),
           deletionDate: S.optional(S.String),
           scheduledPurgeDate: S.optional(S.String),
-          locations: S.optional(__S(587, __c18, 11)),
-          commitmentPlanAssociations: S.optional(__S(595, __c18, 19)),
-          abusePenalty: S.optional(__S(596, __c18, 20)),
-          raiMonitorConfig: S.optional(__S(588, __c18, 12)),
-          networkInjections: S.optional(__S(590, __c18, 14)),
+          locations: S.optional(__S(618, __c19, 10)),
+          commitmentPlanAssociations: S.optional(__S(630, __c19, 22)),
+          abusePenalty: S.optional(__S(631, __c19, 23)),
+          raiMonitorConfig: S.optional(__S(619, __c19, 11)),
+          networkInjections: S.optional(__S(621, __c19, 13)),
           allowProjectManagement: S.optional(S.Boolean),
           defaultProject: S.optional(S.String),
           associatedProjects: S.optional(__S(128, __c4, 0)),
+          trustedCertificateSources: S.optional(S.NullOr(__S(625, __c19, 17))),
+          apiProperties: S.optional(__S(632, __c19, 24)),
         }),
-      ).annotate({ identifier: "AccountProperties" });
-  }
-}
-function __c19(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(544, __c17, 0));
+      ).annotate({ identifier: "AccountPropertiesRead" });
   }
 }
 function __c20(j: number): any {
@@ -9061,9 +10709,34 @@ function __c20(j: number): any {
         }).pipe(
           T.Http({
             method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/privateEndpointConnections",
+            code: 200,
+            apiVersion: "2026-11-01",
+          }),
+        ),
+      ).annotate({ identifier: "ListPrivateEndpointConnectionsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          value: S.optional(__S(576, __c18, 0)),
+        }),
+      ).annotate({ identifier: "PrivateEndpointConnectionListResult" });
+  }
+}
+function __c21(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/privateLinkResources",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "ListPrivateLinkResourcesRequest" });
@@ -9083,46 +10756,17 @@ function __c20(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(641, __c20, 1)),
+          properties: S.optional(__S(673, __c21, 1)),
         }),
       ).annotate({ identifier: "PrivateLinkResource" });
     case 3:
-      return S.Array(__S(642, __c20, 2));
+      return S.Array(__S(674, __c21, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(643, __c20, 3)),
+          value: S.optional(__S(675, __c21, 3)),
         }),
       ).annotate({ identifier: "PrivateLinkResourceListResult" });
-  }
-}
-function __c21(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          projectName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/capabilityHosts",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "ListProjectCapabilityHostsRequest" });
-    case 1:
-      return S.Array(__S(4864, __c152, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.NullOr(S.String)),
-          value: S.optional(__S(673, __c21, 1)),
-        }),
-      ).annotate({ identifier: "ProjectCapabilityHostResourceArmPaginatedResult" });
   }
 }
 function __c22(j: number): any {
@@ -9134,18 +10778,26 @@ function __c22(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
-          target: S.optional(S.String.pipe(T.Query())),
-          category: S.optional(S.String.pipe(T.Query())),
-          includeAll: S.optional(S.Boolean.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/connections",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/capabilityHosts",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListProjectConnectionsRequest" });
+      ).annotate({ identifier: "ListProjectCapabilityHostsRequest" });
+    case 1:
+      return S.Array(__S(4896, __c153, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.NullOr(S.String)),
+          value: __S(705, __c22, 1),
+        }),
+      ).annotate({ identifier: "ProjectCapabilityHostResourceArmPaginatedResult" });
   }
 }
 function __c23(j: number): any {
@@ -9156,24 +10808,21 @@ function __c23(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          projectName: S.String.pipe(T.Label()),
+          target: S.optional(S.String.pipe(T.Query())),
+          category: S.optional(S.String.pipe(T.Query())),
+          includeAll: S.optional(S.Boolean.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/connections",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListProjectsRequest" });
-    case 1:
-      return S.Array(__S(4768, __c149, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.String),
-          value: S.optional(__S(737, __c23, 1)),
-        }),
-      ).annotate({ identifier: "ProjectListResult" });
+      ).annotate({ identifier: "ListProjectConnectionsRequest" });
   }
 }
 function __c24(j: number): any {
@@ -9182,24 +10831,28 @@ function __c24(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/quotaTiers",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListQuotaTierBySubscriptionRequest" });
+      ).annotate({ identifier: "ListProjectsRequest" });
     case 1:
-      return S.Array(__S(4994, __c156, 2));
+      return S.Array(__S(4800, __c150, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(769, __c24, 1)),
+          value: __S(769, __c24, 1),
         }),
-      ).annotate({ identifier: "QuotaTierListResult" });
+      ).annotate({ identifier: "ProjectListResult" });
   }
 }
 function __c25(j: number): any {
@@ -9208,27 +10861,26 @@ function __c25(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          raiBlocklistName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}/raiBlocklistItems",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/quotaTiers",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListRaiBlocklistItemsRequest" });
+      ).annotate({ identifier: "ListQuotaTierBySubscriptionRequest" });
     case 1:
-      return S.Array(__S(5088, __c159, 0));
+      return S.Array(__S(5026, __c157, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(801, __c25, 1)),
+          value: __S(801, __c25, 1),
         }),
-      ).annotate({ identifier: "RaiBlockListItemsResult" });
+      ).annotate({ identifier: "QuotaTierListResult" });
   }
 }
 function __c26(j: number): any {
@@ -9239,12 +10891,45 @@ function __c26(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          raiBlocklistName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}/raiBlocklistItems",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListRaiBlocklistItemsRequest" });
+    case 1:
+      return S.Array(__S(5120, __c160, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+          value: __S(833, __c26, 1),
+        }),
+      ).annotate({ identifier: "RaiBlockListItemsResult" });
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRaiBlocklistsRequest" });
@@ -9254,36 +10939,9 @@ function __c26(j: number): any {
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(833, __c26, 1)),
+          value: __S(865, __c27, 1),
         }),
       ).annotate({ identifier: "RaiBlockListResult" });
-  }
-}
-function __c27(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          location: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/raiContentFilters",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "ListRaiContentFiltersRequest" });
-    case 1:
-      return S.Array(__S(5153, __c161, 1));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.String),
-          value: S.optional(__S(865, __c27, 1)),
-        }),
-      ).annotate({ identifier: "RaiContentFilterListResult" });
   }
 }
 function __c28(j: number): any {
@@ -9292,24 +10950,27 @@ function __c28(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          location: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/raiExternalSafetyProviders",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/raiContentFilters",
             code: 200,
-            apiVersion: "2026-07-15-preview",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListRaiExternalSafetyProvidersRequest" });
+      ).annotate({ identifier: "ListRaiContentFiltersRequest" });
     case 1:
-      return S.Array(__S(5217, __c163, 1));
+      return S.Array(__S(5185, __c162, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(897, __c28, 1)),
+          value: __S(897, __c28, 1),
         }),
-      ).annotate({ identifier: "RaiExternalSafetyProviderResult" });
+      ).annotate({ identifier: "RaiContentFilterListResult" });
   }
 }
 function __c29(j: number): any {
@@ -9318,26 +10979,26 @@ function __c29(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiPolicies",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/raiExternalSafetyProviders",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-07-15-preview",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListRaiPoliciesRequest" });
+      ).annotate({ identifier: "ListRaiExternalSafetyProvidersRequest" });
     case 1:
-      return S.Array(__S(5298, __c165, 18));
+      return S.Array(__S(5249, __c164, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(929, __c29, 1)),
+          value: __S(929, __c29, 1),
         }),
-      ).annotate({ identifier: "RaiPolicyListResult" });
+      ).annotate({ identifier: "RaiExternalSafetyProviderResult" });
   }
 }
 function __c30(j: number): any {
@@ -9349,13 +11010,13 @@ function __c30(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           connectionName: S.String.pipe(T.Label()),
-          properties: __S(992, __c31, 0),
+          properties: __S(1011, __c31, 19),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CreateAccountConnectionRequest" });
@@ -9377,9 +11038,238 @@ function __c31(j: number): any {
           sharedUserList: S.optional(__S(128, __c4, 0)),
           target: S.optional(S.String),
           useWorkspaceManagedIdentity: S.optional(S.Boolean),
-          credentials: S.optional(S.Unknown),
         }),
-      ).annotate({ identifier: "ConnectionPropertiesV2Input" });
+      ).annotate({ identifier: "AADAuthTypeConnectionPropertiesInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          accessKeyId: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          secretAccessKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "ConnectionAccessKey" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(993, __c31, 1)),
+        }),
+      ).annotate({ identifier: "AccessKeyAuthTypeConnectionPropertiesInput" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          key: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "ConnectionAccountKey" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(995, __c31, 3)),
+        }),
+      ).annotate({ identifier: "AccountKeyAuthTypeConnectionPropertiesInput" });
+    case 5:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.SensitiveValue({})));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          keys: S.optional(__S(997, __c31, 5)),
+        }),
+      ).annotate({ identifier: "CustomKeys" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(998, __c31, 6)),
+        }),
+      ).annotate({ identifier: "CustomKeysConnectionPropertiesInput" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(1024, __c32, 0)),
+        }),
+      ).annotate({ identifier: "ManagedIdentityAuthTypeConnectionPropertiesInput" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          authUrl: S.optional(S.String),
+          clientId: S.optional(S.String),
+          clientSecret: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          developerToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          refreshToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          tenantId: S.optional(S.String),
+          username: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectionOAuth2" });
+    case 10:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(1001, __c31, 9)),
+        }),
+      ).annotate({ identifier: "OAuth2AuthTypeConnectionPropertiesInput" });
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          pat: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "ConnectionPersonalAccessToken" });
+    case 12:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(1003, __c31, 11)),
+        }),
+      ).annotate({ identifier: "PATAuthTypeConnectionPropertiesInput" });
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          sas: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "ConnectionSharedAccessSignature" });
+    case 14:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(1005, __c31, 13)),
+        }),
+      ).annotate({ identifier: "SASAuthTypeConnectionPropertiesInput" });
+    case 15:
+      return S.suspend(() =>
+        S.Struct({
+          clientId: S.optional(S.String),
+          clientSecret: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          tenantId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectionServicePrincipal" });
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(1007, __c31, 15)),
+        }),
+      ).annotate({ identifier: "ServicePrincipalAuthTypeConnectionPropertiesInput" });
+    case 17:
+      return S.suspend(() =>
+        S.Struct({
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          securityToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          username: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectionUsernamePassword" });
+    case 18:
+      return S.suspend(() =>
+        S.Struct({
+          authType: S.String,
+          category: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          credentials: S.optional(__S(1009, __c31, 17)),
+        }),
+      ).annotate({ identifier: "UsernamePasswordAuthTypeConnectionPropertiesInput" });
+    case 19:
+      return S.Union([
+        __S(992, __c31, 0),
+        __S(994, __c31, 2),
+        __S(996, __c31, 4),
+        __S(996, __c31, 4),
+        __S(999, __c31, 7),
+        __S(1000, __c31, 8),
+        __S(992, __c31, 0),
+        __S(1002, __c31, 10),
+        __S(1004, __c31, 12),
+        __S(1006, __c31, 14),
+        __S(1008, __c31, 16),
+        __S(1010, __c31, 18),
+      ]);
   }
 }
 function __c32(j: number): any {
@@ -9387,7 +11277,13 @@ function __c32(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          authType: S.String,
+          clientId: S.optional(S.String),
+          resourceId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectionManagedIdentity" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
           category: S.optional(S.String),
           createdByWorkspaceArmId: S.optional(S.String),
           error: S.optional(S.String),
@@ -9400,16 +11296,155 @@ function __c32(j: number): any {
           sharedUserList: S.optional(__S(128, __c4, 0)),
           target: S.optional(S.String),
           useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          authType: S.String,
         }),
-      ).annotate({ identifier: "ConnectionPropertiesV2" });
-    case 1:
+      ).annotate({ identifier: "AadAuthTypeConnectionPropertiesRead" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          accessKeyId: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "ConnectionAccessKeyRead" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          createdByWorkspaceArmId: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          group: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          authType: S.String,
+          credentials: S.optional(__S(1026, __c32, 2)),
+        }),
+      ).annotate({ identifier: "AccessKeyAuthTypeConnectionPropertiesRead" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          createdByWorkspaceArmId: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          group: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          authType: S.String,
+          credentials: S.optional(__S(1024, __c32, 0)),
+        }),
+      ).annotate({ identifier: "ManagedIdentityAuthTypeConnectionPropertiesRead" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          authUrl: S.optional(S.String),
+          clientId: S.optional(S.String),
+          tenantId: S.optional(S.String),
+          username: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectionOauth2Read" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          createdByWorkspaceArmId: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          group: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          authType: S.String,
+          credentials: S.optional(__S(1029, __c32, 5)),
+        }),
+      ).annotate({ identifier: "Oauth2AuthTypeConnectionPropertiesRead" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          clientId: S.optional(S.String),
+          tenantId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectionServicePrincipalRead" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          createdByWorkspaceArmId: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          group: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          authType: S.String,
+          credentials: S.optional(__S(1031, __c32, 7)),
+        }),
+      ).annotate({ identifier: "ServicePrincipalAuthTypeConnectionPropertiesRead" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          username: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectionUsernamePasswordRead" });
+    case 10:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          createdByWorkspaceArmId: S.optional(S.String),
+          error: S.optional(S.String),
+          expiryTime: S.optional(S.String),
+          group: S.optional(S.String),
+          isSharedToAll: S.optional(S.Boolean),
+          metadata: S.optional(__S(64, __c2, 0)),
+          peRequirement: S.optional(S.String),
+          peStatus: S.optional(S.String),
+          sharedUserList: S.optional(__S(128, __c4, 0)),
+          target: S.optional(S.String),
+          useWorkspaceManagedIdentity: S.optional(S.Boolean),
+          authType: S.String,
+          credentials: S.optional(__S(1033, __c32, 9)),
+        }),
+      ).annotate({ identifier: "UsernamePasswordAuthTypeConnectionPropertiesRead" });
+    case 11:
+      return S.Union([
+        __S(1025, __c32, 1),
+        __S(1027, __c32, 3),
+        __S(1025, __c32, 1),
+        __S(1025, __c32, 1),
+        __S(1025, __c32, 1),
+        __S(1028, __c32, 4),
+        __S(1025, __c32, 1),
+        __S(1030, __c32, 6),
+        __S(1025, __c32, 1),
+        __S(1025, __c32, 1),
+        __S(1032, __c32, 8),
+        __S(1034, __c32, 10),
+      ]);
+    case 12:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(1024, __c32, 0),
+          properties: __S(1035, __c32, 11),
         }),
       ).annotate({ identifier: "CreateAccountConnectionResponse" });
   }
@@ -9422,24 +11457,26 @@ function __c33(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiToolLabels",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiPolicies",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListRaiToolLabelsRequest" });
+      ).annotate({ identifier: "ListRaiPoliciesRequest" });
     case 1:
-      return S.Array(__S(5348, __c167, 4));
+      return S.Array(__S(5330, __c166, 18));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(1057, __c33, 1)),
+          value: __S(1057, __c33, 1),
         }),
-      ).annotate({ identifier: "RaiToolLabelResult" });
+      ).annotate({ identifier: "RaiPolicyListResult" });
   }
 }
 function __c34(j: number): any {
@@ -9450,24 +11487,26 @@ function __c34(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raitopics",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiToolLabels",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListRaiTopicsRequest" });
+      ).annotate({ identifier: "ListRaiToolLabelsRequest" });
     case 1:
-      return S.Array(__S(5409, __c169, 1));
+      return S.Array(__S(5380, __c168, 4));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(1089, __c34, 1)),
+          value: __S(1089, __c34, 1),
         }),
-      ).annotate({ identifier: "RaiTopicResult" });
+      ).annotate({ identifier: "RaiToolLabelResult" });
   }
 }
 function __c35(j: number): any {
@@ -9476,12 +11515,44 @@ function __c35(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raitopics",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListRaiTopicsRequest" });
+    case 1:
+      return S.Array(__S(5441, __c170, 1));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+          value: __S(1121, __c35, 1),
+        }),
+      ).annotate({ identifier: "RaiTopicResult" });
+  }
+}
+function __c36(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/skus",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListResourceSkusRequest" });
@@ -9497,12 +11568,12 @@ function __c35(j: number): any {
         S.Struct({
           type: S.optional(S.String),
           values: S.optional(__S(128, __c4, 0)),
-          restrictionInfo: S.optional(__S(1121, __c35, 1)),
+          restrictionInfo: S.optional(__S(1153, __c36, 1)),
           reasonCode: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResourceSkuRestrictions" });
     case 3:
-      return S.Array(__S(1122, __c35, 2));
+      return S.Array(__S(1154, __c36, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -9511,21 +11582,21 @@ function __c35(j: number): any {
           tier: S.optional(S.String),
           kind: S.optional(S.String),
           locations: S.optional(__S(128, __c4, 0)),
-          restrictions: S.optional(__S(1123, __c35, 3)),
+          restrictions: S.optional(__S(1155, __c36, 3)),
         }),
       ).annotate({ identifier: "ResourceSku" });
     case 5:
-      return S.Array(__S(1124, __c35, 4));
+      return S.Array(__S(1156, __c36, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          value: __S(1125, __c35, 5),
+          value: __S(1157, __c36, 5),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResourceSkuListResult" });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9533,18 +11604,20 @@ function __c36(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           location: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/usages",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListUsagesRequest" });
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9558,7 +11631,7 @@ function __c37(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/networkSecurityPerimeterConfigurations/{nspConfigurationName}/reconcile",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "NetworkSecurityPerimeterConfigurationsReconcileRequest" });
@@ -9569,14 +11642,14 @@ function __c37(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(4619, __c144, 11)),
+          properties: S.optional(__S(4651, __c145, 11)),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
           location: S.optional(S.String.pipe(T.Header())),
         }),
       ).annotate({ identifier: "NetworkSecurityPerimeterConfigurationsReconcileResponse" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9586,7 +11659,7 @@ function __c38(j: number): any {
           accountName: S.String.pipe(T.Label()),
           managedNetworkName: S.String.pipe(T.Label()),
           ruleName: S.String.pipe(T.Label()),
-          properties: __S(1248, __c39, 0),
+          properties: __S(1283, __c40, 3),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -9603,14 +11676,14 @@ function __c38(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(4416, __c138, 0),
+          properties: __S(4453, __c139, 5),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
           location: S.optional(S.String.pipe(T.Header())),
         }),
       ).annotate({ identifier: "OutboundRuleCreateOrUpdateResponse" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9618,12 +11691,33 @@ function __c39(j: number): any {
           category: S.optional(S.String),
           status: S.optional(S.String),
           type: S.String,
-          destination: S.optional(S.Unknown),
+          destination: S.optional(S.String),
         }),
-      ).annotate({ identifier: "OutboundRuleInput" });
+      ).annotate({ identifier: "FqdnOutboundRuleInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          status: S.optional(S.String),
+          type: S.String,
+          destination: S.optional(__S(4449, __c139, 1)),
+          fqdns: S.optional(__S(128, __c4, 0)),
+        }),
+      ).annotate({ identifier: "PrivateEndpointOutboundRuleInput" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          status: S.optional(S.String),
+          type: S.String,
+          destination: S.optional(__S(4451, __c139, 3)),
+        }),
+      ).annotate({ identifier: "ServiceTagOutboundRuleInput" });
+    case 3:
+      return S.Union([__S(1280, __c40, 0), __S(1281, __c40, 1), __S(1282, __c40, 2)]);
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9632,7 +11726,7 @@ function __c40(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           managedNetworkName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1344, __c42, 0)),
+          properties: S.optional(__S(1376, __c43, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -9644,28 +11738,28 @@ function __c40(j: number): any {
       ).annotate({ identifier: "PatchManagedNetworkSettingsRequest" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
-      return S.Record(S.String, __S(1248, __c39, 0));
+      return S.Record(S.String, __S(1283, __c40, 3));
     case 1:
       return S.suspend(() =>
         S.Struct({
           isolationMode: S.optional(S.String),
-          outboundRules: S.optional(S.NullOr(__S(1312, __c41, 0))),
-          status: S.optional(__S(4480, __c140, 0)),
+          outboundRules: S.optional(S.NullOr(__S(1344, __c42, 0))),
+          status: S.optional(__S(4512, __c141, 0)),
           firewallSku: S.optional(S.String),
           managedNetworkKind: S.optional(S.String),
         }),
       ).annotate({ identifier: "ManagedNetworkSettingsExInput" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          managedNetwork: S.optional(__S(1313, __c41, 1)),
+          managedNetwork: S.optional(__S(1345, __c42, 1)),
         }),
       ).annotate({ identifier: "ManagedNetworkSettingsPropertiesInput" });
     case 1:
@@ -9675,14 +11769,14 @@ function __c42(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(4515, __c141, 3)),
+          properties: S.optional(__S(4547, __c142, 3)),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
           location: S.optional(S.String.pipe(T.Header())),
         }),
       ).annotate({ identifier: "PatchManagedNetworkSettingsResponse" });
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9696,13 +11790,13 @@ function __c43(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}/pause",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "PauseDeploymentRequest" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9711,13 +11805,15 @@ function __c44(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           managedNetworkName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1313, __c41, 1)),
+          properties: S.optional(__S(1345, __c42, 1)),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/managedNetworks/{managedNetworkName}/batchOutboundRules",
             code: 200,
             apiVersion: "2026-07-15-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "PostOutboundRuleRequest" });
@@ -9725,55 +11821,11 @@ function __c44(j: number): any {
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6912, __c216, 0)),
+          value: __S(6976, __c218, 0),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
           location: S.optional(S.String.pipe(T.Header())),
         }),
       ).annotate({ identifier: "PostOutboundRuleResponse" });
-  }
-}
-function __c45(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          privateEndpoint: S.optional(__S(320, __c10, 0)),
-          privateLinkServiceConnectionState: __S(512, __c16, 0),
-          groupIds: S.optional(__S(128, __c4, 0)),
-        }),
-      ).annotate({ identifier: "PrivateEndpointConnectionPropertiesInput" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          privateEndpointConnectionName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1440, __c45, 0)),
-          location: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "PrivateEndpointConnectionsCreateOrUpdateRequest" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.optional(S.String),
-          name: S.optional(S.String),
-          type: S.optional(S.String),
-          systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(513, __c16, 1)),
-          etag: S.optional(S.String),
-          location: S.optional(S.String),
-          retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
-          locationHeader: S.optional(S.String.pipe(T.Header("location"))),
-        }),
-      ).annotate({ identifier: "PrivateEndpointConnectionsCreateOrUpdateResponse" });
   }
 }
 function __c46(j: number): any {
@@ -9794,7 +11846,7 @@ function __c46(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CreateProjectRequest" });
@@ -9811,7 +11863,8 @@ function __c46(j: number): any {
           etag: S.optional(S.String),
           identity: S.optional(__S(354, __c11, 2)),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
-          locationHeader: S.optional(S.String.pipe(T.Header("location"))),
+          azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
+          locationHeader: S.optional(S.String.pipe(T.Header("Location"))),
         }),
       ).annotate({ identifier: "CreateProjectResponse" });
   }
@@ -9846,6 +11899,50 @@ function __c49(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          privateEndpoint: S.optional(__S(320, __c10, 0)),
+          privateLinkServiceConnectionState: __S(512, __c16, 0),
+          groupIds: S.optional(__S(128, __c4, 0)),
+        }),
+      ).annotate({ identifier: "PrivateEndpointConnectionPropertiesInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          privateEndpointConnectionName: S.String.pipe(T.Label()),
+          properties: S.optional(__S(1568, __c49, 0)),
+          location: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "PUT",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
+            code: 200,
+            apiVersion: "2026-11-01",
+          }),
+        ),
+      ).annotate({ identifier: "PrivateEndpointConnectionsCreateOrUpdateRequest" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.String),
+          name: S.optional(S.String),
+          type: S.optional(S.String),
+          systemData: S.optional(__S(32, __c1, 0)),
+          properties: S.optional(__S(513, __c16, 1)),
+          etag: S.optional(S.String),
+          location: S.optional(S.String),
+          retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
+          locationHeader: S.optional(S.String.pipe(T.Header("location"))),
+        }),
+      ).annotate({ identifier: "PrivateEndpointConnectionsCreateOrUpdateResponse" });
+  }
+}
+function __c50(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           aiServicesConnections: S.optional(S.NullOr(__S(128, __c4, 0))),
           vectorStoreConnections: S.optional(S.NullOr(__S(128, __c4, 0))),
           storageConnections: S.optional(S.NullOr(__S(128, __c4, 0))),
@@ -9860,13 +11957,13 @@ function __c49(j: number): any {
           accountName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           capabilityHostName: S.String.pipe(T.Label()),
-          properties: __S(1568, __c49, 0),
+          properties: __S(1600, __c50, 0),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/capabilityHosts/{capabilityHostName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "ProjectCapabilityHostsCreateOrUpdateRequest" });
@@ -9877,13 +11974,13 @@ function __c49(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(4896, __c153, 0),
+          properties: __S(4928, __c154, 0),
           azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
         }),
       ).annotate({ identifier: "ProjectCapabilityHostsCreateOrUpdateResponse" });
   }
 }
-function __c50(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9911,7 +12008,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "ProvisionManagedNetworkProvisionManagedNetworkResponse" });
   }
 }
-function __c51(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9925,13 +12022,13 @@ function __c51(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/resourceGroups/{resourceGroupName}/deletedAccounts/{accountName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "PurgeDeletedAccountRequest" });
   }
 }
-function __c52(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9940,7 +12037,7 @@ function __c52(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           managedNetworkName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1344, __c42, 0)),
+          properties: S.optional(__S(1376, __c43, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -9952,26 +12049,26 @@ function __c52(j: number): any {
       ).annotate({ identifier: "PutManagedNetworkSettingsRequest" });
   }
 }
-function __c53(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           default: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1728, __c54, 0)),
+          properties: S.optional(__S(1760, __c55, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/quotaTiers/{default}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "QuotaTiersCreateOrUpdateRequest" });
   }
 }
-function __c54(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9981,7 +12078,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "QuotaTierPropertiesInput" });
   }
 }
-function __c55(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9998,13 +12095,13 @@ function __c55(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}/raiBlocklistItems/{raiBlocklistItemName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "RaiBlocklistItemsCreateOrUpdateRequest" });
   }
 }
-function __c56(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10020,20 +12117,20 @@ function __c56(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "RaiBlocklistsCreateOrUpdateRequest" });
   }
 }
-function __c57(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           safetyProviderName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1856, __c58, 0)),
+          properties: S.optional(__S(1888, __c59, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -10045,7 +12142,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "RaiExternalSafetyProviderCreateOrUpdateRequest" });
   }
 }
-function __c58(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10061,28 +12158,6 @@ function __c58(j: number): any {
       ).annotate({ identifier: "RaiExternalSafetyProviderSchemaPropertiesInput" });
   }
 }
-function __c59(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          raiPolicyName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(5297, __c165, 17)),
-          tags: S.optional(__S(64, __c2, 0)),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiPolicies/{raiPolicyName}",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "RaiPoliciesCreateOrUpdateRequest" });
-  }
-}
 function __c60(j: number): any {
   switch (j) {
     case 0:
@@ -10091,18 +12166,18 @@ function __c60(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
-          raiToolConnectionName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(5347, __c167, 3)),
+          raiPolicyName: S.String.pipe(T.Label()),
+          properties: S.optional(__S(5329, __c166, 17)),
           tags: S.optional(__S(64, __c2, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiToolLabels/{raiToolConnectionName}",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiPolicies/{raiPolicyName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
-      ).annotate({ identifier: "RaiToolLabelsCreateOrUpdateRequest" });
+      ).annotate({ identifier: "RaiPoliciesCreateOrUpdateRequest" });
   }
 }
 function __c61(j: number): any {
@@ -10115,13 +12190,13 @@ function __c61(j: number): any {
           accountName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           connectionName: S.String.pipe(T.Label()),
-          properties: __S(992, __c31, 0),
+          properties: __S(1011, __c31, 19),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CreateProjectConnectionRequest" });
@@ -10135,21 +12210,43 @@ function __c62(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          raiToolConnectionName: S.String.pipe(T.Label()),
+          properties: S.optional(__S(5379, __c168, 3)),
+          tags: S.optional(__S(64, __c2, 0)),
+        }).pipe(
+          T.Http({
+            method: "PUT",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiToolLabels/{raiToolConnectionName}",
+            code: 200,
+            apiVersion: "2026-11-01",
+          }),
+        ),
+      ).annotate({ identifier: "RaiToolLabelsCreateOrUpdateRequest" });
+  }
+}
+function __c63(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
           raiTopicName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(5408, __c169, 0)),
+          properties: S.optional(__S(5440, __c170, 0)),
           tags: S.optional(__S(64, __c2, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raitopics/{raiTopicName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "RaiTopicsCreateOrUpdateRequest" });
   }
 }
-function __c63(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10163,13 +12260,13 @@ function __c63(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/regenerateKey",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "RegenerateAccountKeyRequest" });
   }
 }
-function __c64(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10183,13 +12280,13 @@ function __c64(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}/resume",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "ResumeDeploymentRequest" });
   }
 }
-function __c65(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10211,7 +12308,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "StartAgentDeploymentRequest" });
   }
 }
-function __c66(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10233,14 +12330,14 @@ function __c66(j: number): any {
       ).annotate({ identifier: "StopAgentDeploymentRequest" });
   }
 }
-function __c67(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           raiPolicyName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(5297, __c165, 17)),
+          properties: S.optional(__S(5329, __c166, 17)),
           tags: S.optional(__S(64, __c2, 0)),
         }).pipe(
           T.Http({
@@ -10253,27 +12350,6 @@ function __c67(j: number): any {
       ).annotate({ identifier: "SubscriptionRaiPolicyCreateOrUpdateRequest" });
   }
 }
-function __c68(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          safetyProviderName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1856, __c58, 0)),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/testRaiExternalSafetyProvider/{safetyProviderName}",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "TestRaiExternalSafetyProviderCreateOrUpdateRequest" });
-  }
-}
 function __c69(j: number): any {
   switch (j) {
     case 0:
@@ -10282,21 +12358,17 @@ function __c69(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(384, __c12, 0)),
-          tags: S.optional(__S(64, __c2, 0)),
-          location: S.optional(S.String),
-          kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
-          identity: S.optional(__S(289, __c9, 1)),
+          safetyProviderName: S.String.pipe(T.Label()),
+          properties: S.optional(__S(1888, __c59, 0)),
         }).pipe(
           T.Http({
-            method: "PATCH",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}",
+            method: "PUT",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/testRaiExternalSafetyProvider/{safetyProviderName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
-      ).annotate({ identifier: "UpdateAccountRequest" });
+      ).annotate({ identifier: "TestRaiExternalSafetyProviderCreateOrUpdateRequest" });
   }
 }
 function __c70(j: number): any {
@@ -10307,17 +12379,21 @@ function __c70(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
-          connectionName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(992, __c31, 0)),
+          properties: S.optional(__S(385, __c12, 1)),
+          tags: S.optional(__S(64, __c2, 0)),
+          location: S.optional(S.String),
+          kind: S.optional(S.String),
+          sku: S.optional(__S(5568, __c174, 0)),
+          identity: S.optional(__S(289, __c9, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/connections/{connectionName}",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
-      ).annotate({ identifier: "UpdateAccountConnectionRequest" });
+      ).annotate({ identifier: "UpdateAccountRequest" });
   }
 }
 function __c71(j: number): any {
@@ -10327,35 +12403,18 @@ function __c71(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
-          commitmentPlanName: S.String.pipe(T.Label()),
-          tags: S.optional(__S(64, __c2, 0)),
-          sku: S.optional(__S(5536, __c173, 0)),
+          accountName: S.String.pipe(T.Label()),
+          connectionName: S.String.pipe(T.Label()),
+          properties: S.optional(__S(1011, __c31, 19)),
         }).pipe(
           T.Http({
             method: "PATCH",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
-      ).annotate({ identifier: "UpdateCommitmentPlanPlanRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.optional(S.String),
-          name: S.optional(S.String),
-          type: S.optional(S.String),
-          systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5569, __c174, 1)),
-          tags: S.optional(__S(64, __c2, 0)),
-          location: S.optional(S.String),
-          etag: S.optional(S.String),
-          kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
-          retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
-          locationHeader: S.optional(S.String.pipe(T.Header("location"))),
-        }),
-      ).annotate({ identifier: "UpdateCommitmentPlanPlanResponse" });
+      ).annotate({ identifier: "UpdateAccountConnectionRequest" });
   }
 }
 function __c72(j: number): any {
@@ -10374,7 +12433,7 @@ function __c72(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/defenderForAISettings/{defenderForAISettingName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DefenderForAISettingsCreateOrUpdateRequest" });
@@ -10409,19 +12468,35 @@ function __c74(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          defenderForAISettingName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(2336, __c73, 0)),
+          commitmentPlanName: S.String.pipe(T.Label()),
           tags: S.optional(__S(64, __c2, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/defenderForAISettings/{defenderForAISettingName}",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
-      ).annotate({ identifier: "UpdateDefenderForAISettingsRequest" });
+      ).annotate({ identifier: "UpdateCommitmentPlanPlanRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.String),
+          name: S.optional(S.String),
+          type: S.optional(S.String),
+          systemData: S.optional(__S(32, __c1, 0)),
+          properties: S.optional(__S(5601, __c175, 1)),
+          tags: S.optional(__S(64, __c2, 0)),
+          location: S.optional(S.String),
+          etag: S.optional(S.String),
+          kind: S.optional(S.String),
+          sku: S.optional(__S(5568, __c174, 0)),
+          retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
+          locationHeader: S.optional(S.String.pipe(T.Header("location"))),
+        }),
+      ).annotate({ identifier: "UpdateCommitmentPlanPlanResponse" });
   }
 }
 function __c75(j: number): any {
@@ -10432,15 +12507,37 @@ function __c75(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          defenderForAISettingName: S.String.pipe(T.Label()),
+          properties: S.optional(__S(2336, __c73, 0)),
+          tags: S.optional(__S(64, __c2, 0)),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/defenderForAISettings/{defenderForAISettingName}",
+            code: 200,
+            apiVersion: "2026-11-01",
+          }),
+        ),
+      ).annotate({ identifier: "UpdateDefenderForAISettingsRequest" });
+  }
+}
+function __c76(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
           deploymentName: S.String.pipe(T.Label()),
           tags: S.optional(__S(64, __c2, 0)),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "UpdateDeploymentRequest" });
@@ -10451,8 +12548,8 @@ function __c75(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(3556, __c111, 4)),
-          sku: S.optional(__S(5536, __c173, 0)),
+          properties: S.optional(__S(3588, __c112, 4)),
+          sku: S.optional(__S(5568, __c174, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
@@ -10461,7 +12558,7 @@ function __c75(j: number): any {
       ).annotate({ identifier: "UpdateDeploymentResponse" });
   }
 }
-function __c76(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10479,7 +12576,7 @@ function __c76(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "UpdateProjectRequest" });
@@ -10500,7 +12597,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "UpdateProjectResponse" });
   }
 }
-function __c77(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10510,38 +12607,38 @@ function __c77(j: number): any {
           accountName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           connectionName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(992, __c31, 0)),
+          properties: S.optional(__S(1011, __c31, 19)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "UpdateProjectConnectionRequest" });
   }
 }
-function __c78(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           default: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1728, __c54, 0)),
+          properties: S.optional(__S(1760, __c55, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/quotaTiers/{default}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "UpdateQuotaTierRequest" });
   }
 }
-function __c79(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10554,13 +12651,13 @@ function __c79(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteAccountRequest" });
   }
 }
-function __c80(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10571,7 +12668,7 @@ function __c80(j: number): any {
       ).annotate({ identifier: "DeleteAccountResponse" });
   }
 }
-function __c81(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10585,13 +12682,13 @@ function __c81(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/capabilityHosts/{capabilityHostName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteAccountCapabilityHostRequest" });
   }
 }
-function __c82(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10601,7 +12698,7 @@ function __c82(j: number): any {
       ).annotate({ identifier: "DeleteAccountCapabilityHostResponse" });
   }
 }
-function __c83(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10615,13 +12712,13 @@ function __c83(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteAccountConnectionRequest" });
   }
 }
-function __c84(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10642,7 +12739,7 @@ function __c84(j: number): any {
       ).annotate({ identifier: "DeleteAgentApplicationRequest" });
   }
 }
-function __c85(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10664,7 +12761,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "DeleteAgentDeploymentRequest" });
   }
 }
-function __c86(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10684,11 +12781,11 @@ function __c86(j: number): any {
           tags: S.optional(S.NullOr(__S(64, __c2, 0))),
           displayName: S.optional(S.NullOr(S.String)),
           baseUrl: S.optional(S.NullOr(S.String)),
-          agents: S.optional(S.NullOr(__S(2816, __c88, 0))),
-          agentIdentityBlueprint: S.optional(S.NullOr(__S(2752, __c86, 0))),
-          defaultInstanceIdentity: S.optional(S.NullOr(__S(2752, __c86, 0))),
-          authorizationPolicy: S.optional(S.NullOr(__S(2817, __c88, 1))),
-          trafficRoutingPolicy: S.optional(S.NullOr(__S(2820, __c88, 4))),
+          agents: S.optional(S.NullOr(__S(2848, __c89, 0))),
+          agentIdentityBlueprint: S.optional(S.NullOr(__S(2784, __c87, 0))),
+          defaultInstanceIdentity: S.optional(S.NullOr(__S(2784, __c87, 0))),
+          authorizationPolicy: S.optional(S.NullOr(__S(2850, __c89, 2))),
+          trafficRoutingPolicy: S.optional(S.NullOr(__S(2853, __c89, 5))),
         }),
       ).annotate({ identifier: "AgenticApplicationPropertiesInput" });
     case 2:
@@ -10699,7 +12796,7 @@ function __c86(j: number): any {
           accountName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           name: S.String.pipe(T.Label()),
-          properties: __S(2753, __c86, 1),
+          properties: __S(2785, __c87, 1),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -10716,14 +12813,14 @@ function __c86(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(2822, __c88, 6),
+          properties: __S(2855, __c89, 7),
           azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
           location: S.optional(S.String.pipe(T.Header())),
         }),
       ).annotate({ identifier: "AgentApplicationsCreateOrUpdateResponse" });
   }
 }
-function __c87(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10734,17 +12831,19 @@ function __c87(j: number): any {
       ).annotate({ identifier: "AgentReferenceProperties" });
   }
 }
-function __c88(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(2784, __c87, 0));
+      return S.Array(__S(2816, __c88, 0));
     case 1:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
         }),
-      ).annotate({ identifier: "ApplicationAuthorizationPolicy" });
+      ).annotate({ identifier: "ChannelsBuiltInAuthorizationPolicy" });
     case 2:
+      return S.Union([__S(2849, __c89, 1), __S(2849, __c89, 1), __S(2849, __c89, 1)]);
+    case 3:
       return S.suspend(() =>
         S.Struct({
           ruleId: S.optional(S.NullOr(S.String)),
@@ -10753,16 +12852,16 @@ function __c88(j: number): any {
           trafficPercentage: S.optional(S.Number),
         }),
       ).annotate({ identifier: "TrafficRoutingRule" });
-    case 3:
-      return S.Array(__S(2818, __c88, 2));
     case 4:
+      return S.Array(__S(2851, __c89, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           protocol: S.optional(S.String),
-          rules: S.optional(S.NullOr(__S(2819, __c88, 3))),
+          rules: S.optional(S.NullOr(__S(2852, __c89, 4))),
         }),
       ).annotate({ identifier: "ApplicationTrafficRoutingPolicy" });
-    case 5:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -10774,25 +12873,25 @@ function __c88(j: number): any {
           provisioningState: S.optional(S.String),
         }),
       ).annotate({ identifier: "AssignedIdentity" });
-    case 6:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           description: S.optional(S.NullOr(S.String)),
           tags: S.optional(S.NullOr(__S(64, __c2, 0))),
           displayName: S.optional(S.NullOr(S.String)),
           baseUrl: S.optional(S.NullOr(S.String)),
-          agents: S.optional(S.NullOr(__S(2816, __c88, 0))),
-          agentIdentityBlueprint: S.optional(S.NullOr(__S(2821, __c88, 5))),
-          defaultInstanceIdentity: S.optional(S.NullOr(__S(2821, __c88, 5))),
-          authorizationPolicy: S.optional(S.NullOr(__S(2817, __c88, 1))),
-          trafficRoutingPolicy: S.optional(S.NullOr(__S(2820, __c88, 4))),
+          agents: S.optional(S.NullOr(__S(2848, __c89, 0))),
+          agentIdentityBlueprint: S.optional(S.NullOr(__S(2854, __c89, 6))),
+          defaultInstanceIdentity: S.optional(S.NullOr(__S(2854, __c89, 6))),
+          authorizationPolicy: S.optional(S.NullOr(__S(2850, __c89, 2))),
+          trafficRoutingPolicy: S.optional(S.NullOr(__S(2853, __c89, 5))),
           provisioningState: S.optional(S.String),
           isEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "AgenticApplicationProperties" });
   }
 }
-function __c89(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10806,13 +12905,13 @@ function __c89(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/commitmentPlans/{commitmentPlanName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteCommitmentPlanRequest" });
   }
 }
-function __c90(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10826,13 +12925,13 @@ function __c90(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}/accountAssociations/{commitmentPlanAssociationName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteCommitmentPlanAssociationRequest" });
   }
 }
-function __c91(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10845,13 +12944,13 @@ function __c91(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteCommitmentPlanPlanRequest" });
   }
 }
-function __c92(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10865,13 +12964,13 @@ function __c92(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteDeploymentRequest" });
   }
 }
-function __c93(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10885,13 +12984,13 @@ function __c93(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/encryptionScopes/{encryptionScopeName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteEncryptionScopeRequest" });
   }
 }
-function __c94(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10911,7 +13010,7 @@ function __c94(j: number): any {
       ).annotate({ identifier: "DeleteManagedNetworkSettingsRequest" });
   }
 }
-function __c95(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10932,7 +13031,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "DeleteOutboundRuleRequest" });
   }
 }
-function __c96(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10946,13 +13045,13 @@ function __c96(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeletePrivateEndpointConnectionRequest" });
   }
 }
-function __c97(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10966,13 +13065,21 @@ function __c97(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteProjectRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
+          location: S.optional(S.String.pipe(T.Header("Location"))),
+          retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
+        }),
+      ).annotate({ identifier: "DeleteProjectResponse" });
   }
 }
-function __c98(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10987,13 +13094,13 @@ function __c98(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/capabilityHosts/{capabilityHostName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteProjectCapabilityHostRequest" });
   }
 }
-function __c99(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11003,12 +13110,29 @@ function __c99(j: number): any {
           displayName: S.optional(S.NullOr(S.String)),
           deploymentId: S.optional(S.NullOr(S.String)),
           state: S.optional(S.NullOr(S.String)),
-          protocols: S.optional(S.NullOr(__S(3201, __c100, 1))),
-          agents: S.optional(S.NullOr(__S(3203, __c100, 3))),
+          protocols: S.optional(S.NullOr(__S(3233, __c101, 1))),
+          agents: S.optional(S.NullOr(__S(3235, __c101, 3))),
+          deploymentType: S.String,
+          minReplicas: S.optional(S.Number),
+          maxReplicas: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "HostedAgentDeploymentInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          description: S.optional(S.NullOr(S.String)),
+          tags: S.optional(S.NullOr(__S(64, __c2, 0))),
+          displayName: S.optional(S.NullOr(S.String)),
+          deploymentId: S.optional(S.NullOr(S.String)),
+          state: S.optional(S.NullOr(S.String)),
+          protocols: S.optional(S.NullOr(__S(3233, __c101, 1))),
+          agents: S.optional(S.NullOr(__S(3235, __c101, 3))),
           deploymentType: S.String,
         }),
-      ).annotate({ identifier: "AgentDeploymentPropertiesInput" });
-    case 1:
+      ).annotate({ identifier: "ManagedAgentDeploymentInput" });
+    case 2:
+      return S.Union([__S(3200, __c100, 0), __S(3201, __c100, 1)]);
+    case 3:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
@@ -11017,7 +13141,7 @@ function __c99(j: number): any {
           projectName: S.String.pipe(T.Label()),
           appName: S.String.pipe(T.Label()),
           deploymentName: S.String.pipe(T.Label()),
-          properties: __S(3168, __c99, 0),
+          properties: __S(3202, __c100, 2),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -11027,21 +13151,21 @@ function __c99(j: number): any {
           }),
         ),
       ).annotate({ identifier: "AgentDeploymentsCreateOrUpdateRequest" });
-    case 2:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(3204, __c100, 4),
+          properties: __S(3238, __c101, 6),
           azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
           location: S.optional(S.String.pipe(T.Header())),
         }),
       ).annotate({ identifier: "AgentDeploymentsCreateOrUpdateResponse" });
   }
 }
-function __c100(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11051,7 +13175,7 @@ function __c100(j: number): any {
         }),
       ).annotate({ identifier: "AgentProtocolVersion" });
     case 1:
-      return S.Array(__S(3200, __c100, 0));
+      return S.Array(__S(3232, __c101, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -11061,7 +13185,7 @@ function __c100(j: number): any {
         }),
       ).annotate({ identifier: "VersionedAgentReference" });
     case 3:
-      return S.Array(__S(3202, __c100, 2));
+      return S.Array(__S(3234, __c101, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -11070,15 +13194,33 @@ function __c100(j: number): any {
           displayName: S.optional(S.NullOr(S.String)),
           deploymentId: S.optional(S.NullOr(S.String)),
           state: S.optional(S.NullOr(S.String)),
-          protocols: S.optional(S.NullOr(__S(3201, __c100, 1))),
-          agents: S.optional(S.NullOr(__S(3203, __c100, 3))),
+          protocols: S.optional(S.NullOr(__S(3233, __c101, 1))),
+          agents: S.optional(S.NullOr(__S(3235, __c101, 3))),
+          deploymentType: S.String,
+          provisioningState: S.optional(S.String),
+          minReplicas: S.optional(S.Number),
+          maxReplicas: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "HostedAgentDeployment" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          description: S.optional(S.NullOr(S.String)),
+          tags: S.optional(S.NullOr(__S(64, __c2, 0))),
+          displayName: S.optional(S.NullOr(S.String)),
+          deploymentId: S.optional(S.NullOr(S.String)),
+          state: S.optional(S.NullOr(S.String)),
+          protocols: S.optional(S.NullOr(__S(3233, __c101, 1))),
+          agents: S.optional(S.NullOr(__S(3235, __c101, 3))),
           deploymentType: S.String,
           provisioningState: S.optional(S.String),
         }),
-      ).annotate({ identifier: "AgentDeploymentProperties" });
+      ).annotate({ identifier: "ManagedAgentDeployment" });
+    case 6:
+      return S.Union([__S(3236, __c101, 4), __S(3237, __c101, 5)]);
   }
 }
-function __c101(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11093,13 +13235,13 @@ function __c101(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteProjectConnectionRequest" });
   }
 }
-function __c102(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11113,13 +13255,13 @@ function __c102(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteRaiBlocklistRequest" });
   }
 }
-function __c103(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11134,13 +13276,13 @@ function __c103(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}/raiBlocklistItems/{raiBlocklistItemName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteRaiBlocklistItemRequest" });
   }
 }
-function __c104(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11155,13 +13297,13 @@ function __c104(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}/deleteRaiBlocklistItems",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteRaiBlocklistItemBatchRequest" });
   }
 }
-function __c105(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11179,7 +13321,7 @@ function __c105(j: number): any {
       ).annotate({ identifier: "DeleteRaiExternalSafetyProviderRequest" });
   }
 }
-function __c106(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11193,13 +13335,13 @@ function __c106(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiPolicies/{raiPolicyName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteRaiPolicyRequest" });
   }
 }
-function __c107(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11213,13 +13355,13 @@ function __c107(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiToolLabels/{raiToolConnectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteRaiToolLabelRequest" });
   }
 }
-function __c108(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11233,13 +13375,13 @@ function __c108(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raitopics/{raiTopicName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeleteRaiTopicRequest" });
   }
 }
-function __c109(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11257,7 +13399,7 @@ function __c109(j: number): any {
       ).annotate({ identifier: "DeleteSubscriptionRaiPolicyRequest" });
   }
 }
-function __c110(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11269,18 +13411,18 @@ function __c110(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          model: S.optional(__S(3616, __c113, 0)),
+          model: S.optional(__S(3648, __c114, 0)),
           contextCacheContainerId: S.optional(S.String),
-          scaleSettings: S.optional(__S(3520, __c110, 0)),
+          scaleSettings: S.optional(__S(3552, __c111, 0)),
           raiPolicyName: S.optional(S.String),
           versionUpgradeOption: S.optional(S.String),
           currentCapacity: S.optional(S.Number),
-          capacitySettings: S.optional(__S(3552, __c111, 0)),
+          capacitySettings: S.optional(__S(3584, __c112, 0)),
           parentDeploymentName: S.optional(S.String),
           spilloverDeploymentName: S.optional(S.String),
           serviceTier: S.optional(S.NullOr(S.String)),
           deploymentState: S.optional(S.NullOr(S.String)),
-          routing: S.optional(__S(3554, __c111, 2)),
+          routing: S.optional(__S(3586, __c112, 2)),
         }),
       ).annotate({ identifier: "DeploymentPropertiesInput" });
     case 2:
@@ -11290,15 +13432,15 @@ function __c110(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           deploymentName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(3521, __c110, 1)),
-          sku: S.optional(__S(5536, __c173, 0)),
+          properties: S.optional(__S(3553, __c111, 1)),
+          sku: S.optional(__S(5568, __c174, 0)),
           tags: S.optional(__S(64, __c2, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "DeploymentsCreateOrUpdateRequest" });
@@ -11309,8 +13451,8 @@ function __c110(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(3556, __c111, 4)),
-          sku: S.optional(__S(5536, __c173, 0)),
+          properties: S.optional(__S(3588, __c112, 4)),
+          sku: S.optional(__S(5568, __c174, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
@@ -11319,7 +13461,7 @@ function __c110(j: number): any {
       ).annotate({ identifier: "DeploymentsCreateOrUpdateResponse" });
   }
 }
-function __c111(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11329,12 +13471,12 @@ function __c111(j: number): any {
         }),
       ).annotate({ identifier: "DeploymentCapacitySettings" });
     case 1:
-      return S.Array(__S(3616, __c113, 0));
+      return S.Array(__S(3648, __c114, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           mode: S.optional(S.String),
-          models: S.optional(__S(3553, __c111, 1)),
+          models: S.optional(__S(3585, __c112, 1)),
         }),
       ).annotate({ identifier: "DeploymentRouting" });
     case 3:
@@ -11349,9 +13491,9 @@ function __c111(j: number): any {
       return S.suspend(() =>
         S.Struct({
           provisioningState: S.optional(S.String),
-          model: S.optional(__S(3616, __c113, 0)),
+          model: S.optional(__S(3648, __c114, 0)),
           contextCacheContainerId: S.optional(S.String),
-          scaleSettings: S.optional(__S(3555, __c111, 3)),
+          scaleSettings: S.optional(__S(3587, __c112, 3)),
           capabilities: S.optional(__S(64, __c2, 0)),
           raiPolicyName: S.optional(S.String),
           callRateLimit: S.optional(__S(420, __c13, 4)),
@@ -11359,17 +13501,17 @@ function __c111(j: number): any {
           versionUpgradeOption: S.optional(S.String),
           dynamicThrottlingEnabled: S.optional(S.Boolean),
           currentCapacity: S.optional(S.Number),
-          capacitySettings: S.optional(__S(3552, __c111, 0)),
+          capacitySettings: S.optional(__S(3584, __c112, 0)),
           parentDeploymentName: S.optional(S.String),
           spilloverDeploymentName: S.optional(S.String),
           serviceTier: S.optional(S.NullOr(S.String)),
           deploymentState: S.optional(S.NullOr(S.String)),
-          routing: S.optional(__S(3554, __c111, 2)),
+          routing: S.optional(__S(3586, __c112, 2)),
         }),
       ).annotate({ identifier: "DeploymentProperties" });
   }
 }
-function __c112(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11382,24 +13524,24 @@ function __c112(j: number): any {
       return S.suspend(() =>
         S.Struct({
           requestPerMinute: S.optional(S.Number),
-          requestParameters: S.optional(__S(3584, __c112, 0)),
+          requestParameters: S.optional(__S(3616, __c113, 0)),
         }),
       ).annotate({ identifier: "ModelCapacityCalculatorWorkload" });
     case 2:
-      return S.Array(__S(3585, __c112, 1));
+      return S.Array(__S(3617, __c113, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          model: S.optional(__S(3616, __c113, 0)),
+          model: S.optional(__S(3648, __c114, 0)),
           skuName: S.optional(S.String),
-          workloads: S.optional(__S(3586, __c112, 2)),
+          workloads: S.optional(__S(3618, __c113, 2)),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/calculateModelCapacity",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CalculateModelCapacityRequest" });
@@ -11413,14 +13555,14 @@ function __c112(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          model: S.optional(__S(3616, __c113, 0)),
+          model: S.optional(__S(3648, __c114, 0)),
           skuName: S.optional(S.String),
-          estimatedCapacity: S.optional(__S(3588, __c112, 4)),
+          estimatedCapacity: S.optional(__S(3620, __c113, 4)),
         }),
       ).annotate({ identifier: "CalculateModelCapacityResult" });
   }
 }
-function __c113(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11435,7 +13577,7 @@ function __c113(j: number): any {
       ).annotate({ identifier: "DeploymentModel" });
   }
 }
-function __c114(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11456,7 +13598,7 @@ function __c114(j: number): any {
       ).annotate({ identifier: "DisableAgentApplicationRequest" });
   }
 }
-function __c115(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11477,7 +13619,7 @@ function __c115(j: number): any {
       ).annotate({ identifier: "EnableAgentApplicationRequest" });
   }
 }
-function __c116(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11494,20 +13636,20 @@ function __c116(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           encryptionScopeName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(3712, __c116, 0)),
+          properties: S.optional(__S(3744, __c117, 0)),
           tags: S.optional(__S(64, __c2, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/encryptionScopes/{encryptionScopeName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "EncryptionScopesCreateOrUpdateRequest" });
   }
 }
-function __c117(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11525,14 +13667,14 @@ function __c117(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(3744, __c117, 0)),
+          properties: S.optional(__S(3776, __c118, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "EncryptionScopesCreateOrUpdateResponse" });
   }
 }
-function __c118(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11545,13 +13687,13 @@ function __c118(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetAccountRequest" });
   }
 }
-function __c119(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11560,18 +13702,18 @@ function __c119(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(597, __c18, 21)),
+          properties: S.optional(__S(633, __c19, 25)),
           tags: S.optional(__S(64, __c2, 0)),
           location: S.optional(S.String),
           etag: S.optional(S.String),
           kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
           identity: S.optional(__S(354, __c11, 2)),
         }),
       ).annotate({ identifier: "GetAccountResponse" });
   }
 }
-function __c120(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11585,13 +13727,13 @@ function __c120(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/capabilityHosts/{capabilityHostName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetAccountCapabilityHostRequest" });
   }
 }
-function __c121(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11605,7 +13747,7 @@ function __c121(j: number): any {
       ).annotate({ identifier: "GetAccountCapabilityHostResponse" });
   }
 }
-function __c122(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11619,13 +13761,13 @@ function __c122(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetAccountConnectionRequest" });
   }
 }
-function __c123(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11646,7 +13788,7 @@ function __c123(j: number): any {
       ).annotate({ identifier: "GetAgentApplicationRequest" });
   }
 }
-function __c124(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11655,12 +13797,12 @@ function __c124(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(2822, __c88, 6),
+          properties: __S(2855, __c89, 7),
         }),
       ).annotate({ identifier: "GetAgentApplicationResponse" });
   }
 }
-function __c125(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11682,7 +13824,7 @@ function __c125(j: number): any {
       ).annotate({ identifier: "GetAgentDeploymentRequest" });
   }
 }
-function __c126(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11691,12 +13833,12 @@ function __c126(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(3204, __c100, 4),
+          properties: __S(3238, __c101, 6),
         }),
       ).annotate({ identifier: "GetAgentDeploymentResponse" });
   }
 }
-function __c127(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11710,13 +13852,13 @@ function __c127(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/commitmentPlans/{commitmentPlanName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetCommitmentPlanRequest" });
   }
 }
-function __c128(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11730,13 +13872,13 @@ function __c128(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}/accountAssociations/{commitmentPlanAssociationName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetCommitmentPlanAssociationRequest" });
   }
 }
-function __c129(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11745,14 +13887,14 @@ function __c129(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(6176, __c193, 0)),
+          properties: S.optional(__S(6208, __c194, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "GetCommitmentPlanAssociationResponse" });
   }
 }
-function __c130(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11766,7 +13908,7 @@ function __c130(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/checkDomainAvailability",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CheckDomainAvailabilityRequest" });
@@ -11782,7 +13924,7 @@ function __c130(j: number): any {
       ).annotate({ identifier: "DomainAvailability" });
   }
 }
-function __c131(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11795,13 +13937,13 @@ function __c131(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetCommitmentPlanPlanRequest" });
   }
 }
-function __c132(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11815,13 +13957,13 @@ function __c132(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/defenderForAISettings/{defenderForAISettingName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetDefenderForAISettingsRequest" });
   }
 }
-function __c133(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11835,13 +13977,13 @@ function __c133(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/resourceGroups/{resourceGroupName}/deletedAccounts/{accountName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetDeletedAccountRequest" });
   }
 }
-function __c134(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11855,13 +13997,13 @@ function __c134(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetDeploymentRequest" });
   }
 }
-function __c135(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11870,15 +14012,15 @@ function __c135(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(3556, __c111, 4)),
-          sku: S.optional(__S(5536, __c173, 0)),
+          properties: S.optional(__S(3588, __c112, 4)),
+          sku: S.optional(__S(5568, __c174, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "GetDeploymentResponse" });
   }
 }
-function __c136(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11892,13 +14034,13 @@ function __c136(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/encryptionScopes/{encryptionScopeName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetEncryptionScopeRequest" });
   }
 }
-function __c137(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11918,7 +14060,7 @@ function __c137(j: number): any {
       ).annotate({ identifier: "GetManagedNetworkSettingsRequest" });
   }
 }
-function __c138(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11928,12 +14070,54 @@ function __c138(j: number): any {
           type: S.String,
           errorInformation: S.optional(S.String),
           parentRuleNames: S.optional(__S(128, __c4, 0)),
-          destination: S.optional(S.Unknown),
+          destination: S.optional(S.String),
         }),
-      ).annotate({ identifier: "OutboundRule" });
+      ).annotate({ identifier: "FqdnOutboundRule" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          serviceResourceId: S.optional(S.String),
+          subresourceTarget: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PrivateEndpointOutboundRuleDestination" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          status: S.optional(S.String),
+          type: S.String,
+          errorInformation: S.optional(S.String),
+          parentRuleNames: S.optional(__S(128, __c4, 0)),
+          destination: S.optional(__S(4449, __c139, 1)),
+          fqdns: S.optional(__S(128, __c4, 0)),
+        }),
+      ).annotate({ identifier: "PrivateEndpointOutboundRule" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          serviceTag: S.optional(S.String),
+          protocol: S.optional(S.String),
+          portRanges: S.optional(S.String),
+          action: S.optional(S.String),
+          addressPrefixes: S.optional(__S(128, __c4, 0)),
+        }),
+      ).annotate({ identifier: "ServiceTagOutboundRuleDestination" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          category: S.optional(S.String),
+          status: S.optional(S.String),
+          type: S.String,
+          errorInformation: S.optional(S.String),
+          parentRuleNames: S.optional(__S(128, __c4, 0)),
+          destination: S.optional(__S(4451, __c139, 3)),
+        }),
+      ).annotate({ identifier: "ServiceTagOutboundRule" });
+    case 5:
+      return S.Union([__S(4448, __c139, 0), __S(4450, __c139, 2), __S(4452, __c139, 4)]);
   }
 }
-function __c139(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11942,12 +14126,12 @@ function __c139(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(4515, __c141, 3)),
+          properties: S.optional(__S(4547, __c142, 3)),
         }),
       ).annotate({ identifier: "GetManagedNetworkSettingsResponse" });
   }
 }
-function __c140(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11957,10 +14141,10 @@ function __c140(j: number): any {
       ).annotate({ identifier: "ManagedNetworkProvisionStatus" });
   }
 }
-function __c141(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
-      return S.Record(S.String, __S(4416, __c138, 0));
+      return S.Record(S.String, __S(4453, __c139, 5));
     case 1:
       return S.Array(S.String);
     case 2:
@@ -11968,25 +14152,25 @@ function __c141(j: number): any {
         S.Struct({
           isolationMode: S.optional(S.String),
           networkId: S.optional(S.String),
-          outboundRules: S.optional(S.NullOr(__S(4512, __c141, 0))),
-          status: S.optional(__S(4480, __c140, 0)),
+          outboundRules: S.optional(S.NullOr(__S(4544, __c142, 0))),
+          status: S.optional(__S(4512, __c141, 0)),
           firewallSku: S.optional(S.String),
           managedNetworkKind: S.optional(S.String),
           firewallPublicIpAddress: S.optional(S.NullOr(S.String)),
           provisioningState: S.optional(S.String),
-          changeableIsolationModes: S.optional(__S(4513, __c141, 1)),
+          changeableIsolationModes: S.optional(__S(4545, __c142, 1)),
         }),
       ).annotate({ identifier: "ManagedNetworkSettingsEx" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          managedNetwork: S.optional(__S(4514, __c141, 2)),
+          managedNetwork: S.optional(__S(4546, __c142, 2)),
           provisioningState: S.optional(S.String),
         }),
       ).annotate({ identifier: "ManagedNetworkSettingsProperties" });
   }
 }
-function __c142(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12000,13 +14184,13 @@ function __c142(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/networkSecurityPerimeterConfigurations/{nspConfigurationName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetNetworkSecurityPerimeterConfigurationRequest" });
   }
 }
-function __c143(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12015,12 +14199,12 @@ function __c143(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(4619, __c144, 11)),
+          properties: S.optional(__S(4651, __c145, 11)),
         }),
       ).annotate({ identifier: "GetNetworkSecurityPerimeterConfigurationResponse" });
   }
 }
-function __c144(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(480, __c15, 0));
@@ -12033,14 +14217,14 @@ function __c144(j: number): any {
         }),
       ).annotate({ identifier: "NetworkSecurityPerimeter" });
     case 2:
-      return S.Array(__S(4609, __c144, 1));
+      return S.Array(__S(4641, __c145, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           direction: S.optional(S.String),
           addressPrefixes: S.optional(__S(128, __c4, 0)),
-          subscriptions: S.optional(__S(4608, __c144, 0)),
-          networkSecurityPerimeters: S.optional(__S(4610, __c144, 2)),
+          subscriptions: S.optional(__S(4640, __c145, 0)),
+          networkSecurityPerimeters: S.optional(__S(4642, __c145, 2)),
           fullyQualifiedDomainNames: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "NetworkSecurityPerimeterAccessRuleProperties" });
@@ -12048,11 +14232,11 @@ function __c144(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
-          properties: S.optional(__S(4611, __c144, 3)),
+          properties: S.optional(__S(4643, __c145, 3)),
         }),
       ).annotate({ identifier: "NetworkSecurityPerimeterAccessRule" });
     case 5:
-      return S.Array(__S(4612, __c144, 4));
+      return S.Array(__S(4644, __c145, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -12060,18 +14244,18 @@ function __c144(j: number): any {
           severity: S.optional(S.String),
           description: S.optional(S.String),
           suggestedResourceIds: S.optional(__S(128, __c4, 0)),
-          suggestedAccessRules: S.optional(__S(4613, __c144, 5)),
+          suggestedAccessRules: S.optional(__S(4645, __c145, 5)),
         }),
       ).annotate({ identifier: "ProvisioningIssueProperties" });
     case 7:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
-          properties: S.optional(__S(4614, __c144, 6)),
+          properties: S.optional(__S(4646, __c145, 6)),
         }),
       ).annotate({ identifier: "ProvisioningIssue" });
     case 8:
-      return S.Array(__S(4615, __c144, 7));
+      return S.Array(__S(4647, __c145, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -12084,7 +14268,7 @@ function __c144(j: number): any {
         S.Struct({
           name: S.optional(S.String),
           accessRulesVersion: S.optional(S.Number),
-          accessRules: S.optional(__S(4613, __c144, 5)),
+          accessRules: S.optional(__S(4645, __c145, 5)),
           diagnosticSettingsVersion: S.optional(S.Number),
           enabledLogCategories: S.optional(__S(128, __c4, 0)),
         }),
@@ -12093,15 +14277,15 @@ function __c144(j: number): any {
       return S.suspend(() =>
         S.Struct({
           provisioningState: S.optional(S.String),
-          provisioningIssues: S.optional(__S(4616, __c144, 8)),
-          networkSecurityPerimeter: S.optional(__S(4609, __c144, 1)),
-          resourceAssociation: S.optional(__S(4617, __c144, 9)),
-          profile: S.optional(__S(4618, __c144, 10)),
+          provisioningIssues: S.optional(__S(4648, __c145, 8)),
+          networkSecurityPerimeter: S.optional(__S(4641, __c145, 1)),
+          resourceAssociation: S.optional(__S(4649, __c145, 9)),
+          profile: S.optional(__S(4650, __c145, 10)),
         }),
       ).annotate({ identifier: "NetworkSecurityPerimeterConfigurationProperties" });
   }
 }
-function __c145(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12122,7 +14306,7 @@ function __c145(j: number): any {
       ).annotate({ identifier: "GetOutboundRuleRequest" });
   }
 }
-function __c146(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12131,12 +14315,12 @@ function __c146(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(4416, __c138, 0),
+          properties: __S(4453, __c139, 5),
         }),
       ).annotate({ identifier: "GetOutboundRuleResponse" });
   }
 }
-function __c147(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12150,13 +14334,13 @@ function __c147(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetPrivateEndpointConnectionRequest" });
   }
 }
-function __c148(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12170,13 +14354,13 @@ function __c148(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetProjectRequest" });
   }
 }
-function __c149(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12194,7 +14378,7 @@ function __c149(j: number): any {
       ).annotate({ identifier: "GetProjectResponse" });
   }
 }
-function __c150(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12209,7 +14393,7 @@ function __c150(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/checkSkuAvailability",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CheckSkuAvailabilityRequest" });
@@ -12225,16 +14409,16 @@ function __c150(j: number): any {
         }),
       ).annotate({ identifier: "SkuAvailability" });
     case 2:
-      return S.Array(__S(4801, __c150, 1));
+      return S.Array(__S(4833, __c151, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(4802, __c150, 2)),
+          value: S.optional(__S(4834, __c151, 2)),
         }),
       ).annotate({ identifier: "SkuAvailabilityListResult" });
   }
 }
-function __c151(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12249,13 +14433,13 @@ function __c151(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/capabilityHosts/{capabilityHostName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetProjectCapabilityHostRequest" });
   }
 }
-function __c152(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12264,12 +14448,12 @@ function __c152(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(4896, __c153, 0),
+          properties: __S(4928, __c154, 0),
         }),
       ).annotate({ identifier: "GetProjectCapabilityHostResponse" });
   }
 }
-function __c153(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12283,7 +14467,7 @@ function __c153(j: number): any {
       ).annotate({ identifier: "ProjectCapabilityHostProperties" });
   }
 }
-function __c154(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12298,13 +14482,13 @@ function __c154(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/connections/{connectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetProjectConnectionRequest" });
   }
 }
-function __c155(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12316,13 +14500,13 @@ function __c155(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/quotaTiers/{default}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetQuotaTierRequest" });
   }
 }
-function __c156(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12339,7 +14523,7 @@ function __c156(j: number): any {
           currentTierName: S.optional(S.String),
           tierUpgradePolicy: S.optional(S.String),
           assignmentDate: S.optional(S.String),
-          tierUpgradeEligibilityInfo: S.optional(S.NullOr(__S(4992, __c156, 0))),
+          tierUpgradeEligibilityInfo: S.optional(S.NullOr(__S(5024, __c157, 0))),
         }),
       ).annotate({ identifier: "QuotaTierProperties" });
     case 2:
@@ -12349,12 +14533,12 @@ function __c156(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(4993, __c156, 1)),
+          properties: S.optional(__S(5025, __c157, 1)),
         }),
       ).annotate({ identifier: "GetQuotaTierResponse" });
   }
 }
-function __c157(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12368,13 +14552,13 @@ function __c157(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetRaiBlocklistRequest" });
   }
 }
-function __c158(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12389,13 +14573,13 @@ function __c158(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiBlocklists/{raiBlocklistName}/raiBlocklistItems/{raiBlocklistItemName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetRaiBlocklistItemRequest" });
   }
 }
-function __c159(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12411,7 +14595,7 @@ function __c159(j: number): any {
       ).annotate({ identifier: "GetRaiBlocklistItemResponse" });
   }
 }
-function __c160(j: number): any {
+function __c161(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12424,13 +14608,13 @@ function __c160(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/raiContentFilters/{filterName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetRaiContentFilterRequest" });
   }
 }
-function __c161(j: number): any {
+function __c162(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12447,12 +14631,12 @@ function __c161(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5152, __c161, 0)),
+          properties: S.optional(__S(5184, __c162, 0)),
         }),
       ).annotate({ identifier: "GetRaiContentFilterResponse" });
   }
 }
-function __c162(j: number): any {
+function __c163(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12470,7 +14654,7 @@ function __c162(j: number): any {
       ).annotate({ identifier: "GetRaiExternalSafetyProviderRequest" });
   }
 }
-function __c163(j: number): any {
+function __c164(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12493,14 +14677,14 @@ function __c163(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5216, __c163, 0)),
+          properties: S.optional(__S(5248, __c164, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "GetRaiExternalSafetyProviderResponse" });
   }
 }
-function __c164(j: number): any {
+function __c165(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12514,13 +14698,13 @@ function __c164(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiPolicies/{raiPolicyName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetRaiPolicyRequest" });
   }
 }
-function __c165(j: number): any {
+function __c166(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12534,7 +14718,7 @@ function __c165(j: number): any {
         }),
       ).annotate({ identifier: "RaiPolicyContentFilter" });
     case 1:
-      return S.Array(__S(5280, __c165, 0));
+      return S.Array(__S(5312, __c166, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -12544,7 +14728,7 @@ function __c165(j: number): any {
         }),
       ).annotate({ identifier: "CustomBlocklistConfig" });
     case 3:
-      return S.Array(__S(5282, __c165, 2));
+      return S.Array(__S(5314, __c166, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -12554,7 +14738,7 @@ function __c165(j: number): any {
         }),
       ).annotate({ identifier: "SafetyProviderConfig" });
     case 5:
-      return S.Array(__S(5284, __c165, 4));
+      return S.Array(__S(5316, __c166, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -12580,8 +14764,8 @@ function __c165(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          secretRef: S.optional(__S(5287, __c165, 7)),
-          managedIdentityRef: S.optional(__S(5288, __c165, 8)),
+          secretRef: S.optional(__S(5319, __c166, 7)),
+          managedIdentityRef: S.optional(__S(5320, __c166, 8)),
         }),
       ).annotate({ identifier: "RaiEgressHeaderValueRef" });
     case 10:
@@ -12589,12 +14773,12 @@ function __c165(j: number): any {
         S.Struct({
           operation: S.String,
           name: S.String,
-          value: S.optional(S.String),
-          valueRef: S.optional(__S(5289, __c165, 9)),
+          value: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          valueRef: S.optional(__S(5321, __c166, 9)),
         }),
       ).annotate({ identifier: "RaiEgressHeaderTransform" });
     case 11:
-      return S.Array(__S(5290, __c165, 10));
+      return S.Array(__S(5322, __c166, 10));
     case 12:
       return S.suspend(() =>
         S.Struct({
@@ -12607,8 +14791,8 @@ function __c165(j: number): any {
       return S.suspend(() =>
         S.Struct({
           actionType: S.String,
-          headers: S.optional(__S(5291, __c165, 11)),
-          rewrite: S.optional(__S(5292, __c165, 12)),
+          headers: S.optional(__S(5323, __c166, 11)),
+          rewrite: S.optional(__S(5324, __c166, 12)),
         }),
       ).annotate({ identifier: "RaiEgressRuleAction" });
     case 14:
@@ -12617,19 +14801,19 @@ function __c165(j: number): any {
           name: S.String,
           description: S.optional(S.String),
           ruleType: S.String,
-          match: S.optional(__S(5286, __c165, 6)),
-          action: __S(5293, __c165, 13),
+          match: S.optional(__S(5318, __c166, 6)),
+          action: __S(5325, __c166, 13),
         }),
       ).annotate({ identifier: "RaiEgressRule" });
     case 15:
-      return S.Array(__S(5294, __c165, 14));
+      return S.Array(__S(5326, __c166, 14));
     case 16:
       return S.suspend(() =>
         S.Struct({
           mode: S.optional(S.String),
           defaultAction: S.optional(S.String),
           description: S.optional(S.String),
-          rules: S.optional(__S(5295, __c165, 15)),
+          rules: S.optional(__S(5327, __c166, 15)),
         }),
       ).annotate({ identifier: "RaiEgressPolicyConfig" });
     case 17:
@@ -12638,10 +14822,10 @@ function __c165(j: number): any {
           type: S.optional(S.String),
           mode: S.optional(S.String),
           basePolicyName: S.optional(S.String),
-          contentFilters: S.optional(__S(5281, __c165, 1)),
-          customBlocklists: S.optional(__S(5283, __c165, 3)),
-          safetyProviders: S.optional(__S(5285, __c165, 5)),
-          egressPolicy: S.optional(__S(5296, __c165, 16)),
+          contentFilters: S.optional(__S(5313, __c166, 1)),
+          customBlocklists: S.optional(__S(5315, __c166, 3)),
+          safetyProviders: S.optional(__S(5317, __c166, 5)),
+          egressPolicy: S.optional(__S(5328, __c166, 16)),
         }),
       ).annotate({ identifier: "RaiPolicyProperties" });
     case 18:
@@ -12651,14 +14835,14 @@ function __c165(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5297, __c165, 17)),
+          properties: S.optional(__S(5329, __c166, 17)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "GetRaiPolicyResponse" });
   }
 }
-function __c166(j: number): any {
+function __c167(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12672,13 +14856,13 @@ function __c166(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raiToolLabels/{raiToolConnectionName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetRaiToolLabelRequest" });
   }
 }
-function __c167(j: number): any {
+function __c168(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12694,13 +14878,13 @@ function __c167(j: number): any {
         }),
       ).annotate({ identifier: "RaiToolLabelPropertiesProjectScopesItem" });
     case 2:
-      return S.Array(__S(5345, __c167, 1));
+      return S.Array(__S(5377, __c168, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           toolConnectionName: S.String,
-          accountScope: S.optional(__S(5344, __c167, 0)),
-          projectScopes: S.optional(__S(5346, __c167, 2)),
+          accountScope: S.optional(__S(5376, __c168, 0)),
+          projectScopes: S.optional(__S(5378, __c168, 2)),
         }),
       ).annotate({ identifier: "RaiToolLabelProperties" });
     case 4:
@@ -12710,14 +14894,14 @@ function __c167(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5347, __c167, 3)),
+          properties: S.optional(__S(5379, __c168, 3)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "GetRaiToolLabelResponse" });
   }
 }
-function __c168(j: number): any {
+function __c169(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12731,13 +14915,13 @@ function __c168(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/raitopics/{raiTopicName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "GetRaiTopicRequest" });
   }
 }
-function __c169(j: number): any {
+function __c170(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12759,14 +14943,14 @@ function __c169(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5408, __c169, 0)),
+          properties: S.optional(__S(5440, __c170, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "GetRaiTopicResponse" });
   }
 }
-function __c170(j: number): any {
+function __c171(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12775,23 +14959,23 @@ function __c170(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           commitmentPlanName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(5505, __c172, 1)),
+          properties: S.optional(__S(5537, __c173, 1)),
           tags: S.optional(__S(64, __c2, 0)),
           location: S.optional(S.String),
           kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/commitmentPlans/{commitmentPlanName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CommitmentPlansCreateOrUpdateRequest" });
   }
 }
-function __c171(j: number): any {
+function __c172(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12800,17 +14984,17 @@ function __c171(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5569, __c174, 1)),
+          properties: S.optional(__S(5601, __c175, 1)),
           tags: S.optional(__S(64, __c2, 0)),
           location: S.optional(S.String),
           etag: S.optional(S.String),
           kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
         }),
       ).annotate({ identifier: "CommitmentPlansCreateOrUpdateResponse" });
   }
 }
-function __c172(j: number): any {
+function __c173(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12825,14 +15009,14 @@ function __c172(j: number): any {
           commitmentPlanGuid: S.optional(S.String),
           hostingModel: S.optional(S.String),
           planType: S.optional(S.String),
-          current: S.optional(__S(5504, __c172, 0)),
+          current: S.optional(__S(5536, __c173, 0)),
           autoRenew: S.optional(S.Boolean),
-          next: S.optional(__S(5504, __c172, 0)),
+          next: S.optional(__S(5536, __c173, 0)),
         }),
       ).annotate({ identifier: "CommitmentPlanPropertiesInput" });
   }
 }
-function __c173(j: number): any {
+function __c174(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12846,14 +15030,14 @@ function __c173(j: number): any {
       ).annotate({ identifier: "Sku" });
   }
 }
-function __c174(j: number): any {
+function __c175(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           tier: S.optional(S.String),
           count: S.optional(S.Number),
-          quota: S.optional(__S(5600, __c175, 0)),
+          quota: S.optional(__S(5632, __c176, 0)),
           startDate: S.optional(S.String),
           endDate: S.optional(S.String),
         }),
@@ -12865,16 +15049,16 @@ function __c174(j: number): any {
           commitmentPlanGuid: S.optional(S.String),
           hostingModel: S.optional(S.String),
           planType: S.optional(S.String),
-          current: S.optional(__S(5568, __c174, 0)),
+          current: S.optional(__S(5600, __c175, 0)),
           autoRenew: S.optional(S.Boolean),
-          next: S.optional(__S(5568, __c174, 0)),
-          last: S.optional(__S(5568, __c174, 0)),
+          next: S.optional(__S(5600, __c175, 0)),
+          last: S.optional(__S(5600, __c175, 0)),
           provisioningIssues: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "CommitmentPlanProperties" });
   }
 }
-function __c175(j: number): any {
+function __c176(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12885,7 +15069,7 @@ function __c175(j: number): any {
       ).annotate({ identifier: "CommitmentQuota" });
   }
 }
-function __c176(j: number): any {
+function __c177(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12903,63 +15087,37 @@ function __c176(j: number): any {
       ).annotate({ identifier: "GetSubscriptionRaiPolicyRequest" });
   }
 }
-function __c177(j: number): any {
+function __c178(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAccountByResourceGroupRequest" });
   }
 }
-function __c178(j: number): any {
+function __c179(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(3808, __c119, 0));
+      return S.Array(__S(3840, __c120, 0));
     case 1:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(5696, __c178, 0)),
+          value: __S(5728, __c179, 0),
         }),
       ).annotate({ identifier: "AccountListResult" });
-  }
-}
-function __c179(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/capabilityHosts",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "ListAccountCapabilityHostsRequest" });
-    case 1:
-      return S.Array(__S(3872, __c121, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.NullOr(S.String)),
-          value: S.optional(__S(5729, __c179, 1)),
-        }),
-      ).annotate({ identifier: "CapabilityHostResourceArmPaginatedResult" });
   }
 }
 function __c180(j: number): any {
@@ -12970,34 +15128,66 @@ function __c180(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
-          target: S.optional(S.String.pipe(T.Query())),
-          category: S.optional(S.String.pipe(T.Query())),
-          includeAll: S.optional(S.Boolean.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/connections",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/capabilityHosts",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListAccountConnectionsRequest" });
+      ).annotate({ identifier: "ListAccountCapabilityHostsRequest" });
+    case 1:
+      return S.Array(__S(3904, __c122, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.NullOr(S.String)),
+          value: __S(5761, __c180, 1),
+        }),
+      ).annotate({ identifier: "CapabilityHostResourceArmPaginatedResult" });
   }
 }
 function __c181(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(1025, __c32, 1));
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          target: S.optional(S.String.pipe(T.Query())),
+          category: S.optional(S.String.pipe(T.Query())),
+          includeAll: S.optional(S.Boolean.pipe(T.Query())),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/connections",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListAccountConnectionsRequest" });
+  }
+}
+function __c182(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(1036, __c32, 12));
     case 1:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(5792, __c181, 0)),
+          value: __S(5824, __c182, 0),
         }),
       ).annotate({ identifier: "ConnectionPropertiesV2BasicResourceArmPaginatedResult" });
   }
 }
-function __c182(j: number): any {
+function __c183(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13010,21 +15200,10 @@ function __c182(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/listKeys",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "ListAccountKeysRequest" });
-  }
-}
-function __c183(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          key1: S.optional(S.String),
-          key2: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ApiKeys" });
   }
 }
 function __c184(j: number): any {
@@ -13032,30 +15211,43 @@ function __c184(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          key1: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          key2: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "ApiKeys" });
+  }
+}
+function __c185(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/models",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAccountModelsRequest" });
     case 1:
-      return S.Array(__S(5959, __c186, 7));
+      return S.Array(__S(5991, __c187, 7));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(5889, __c184, 1)),
+          value: __S(5921, __c185, 1),
         }),
       ).annotate({ identifier: "AccountModelListResult" });
   }
 }
-function __c185(j: number): any {
+function __c186(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Number);
@@ -13066,12 +15258,12 @@ function __c185(j: number): any {
           maximum: S.optional(S.Number),
           step: S.optional(S.Number),
           default: S.optional(S.Number),
-          allowedValues: S.optional(__S(5920, __c185, 0)),
+          allowedValues: S.optional(__S(5952, __c186, 0)),
         }),
       ).annotate({ identifier: "CapacityConfig" });
   }
 }
-function __c186(j: number): any {
+function __c187(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(420, __c13, 4));
@@ -13084,20 +15276,20 @@ function __c186(j: number): any {
         }),
       ).annotate({ identifier: "BillingMeterInfo" });
     case 2:
-      return S.Array(__S(5953, __c186, 1));
+      return S.Array(__S(5985, __c187, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
           usageName: S.optional(S.String),
           deprecationDate: S.optional(S.String),
-          capacity: S.optional(__S(5921, __c185, 1)),
-          rateLimits: S.optional(__S(5952, __c186, 0)),
-          cost: S.optional(__S(5954, __c186, 2)),
+          capacity: S.optional(__S(5953, __c186, 1)),
+          rateLimits: S.optional(__S(5984, __c187, 0)),
+          cost: S.optional(__S(5986, __c187, 2)),
         }),
       ).annotate({ identifier: "ModelSku" });
     case 4:
-      return S.Array(__S(5955, __c186, 3));
+      return S.Array(__S(5987, __c187, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -13125,14 +15317,14 @@ function __c186(j: number): any {
           source: S.optional(S.String),
           sourceAccount: S.optional(S.String),
           callRateLimit: S.optional(__S(420, __c13, 4)),
-          baseModel: S.optional(__S(3616, __c113, 0)),
+          baseModel: S.optional(__S(3648, __c114, 0)),
           isDefaultVersion: S.optional(S.Boolean),
-          skus: S.optional(__S(5956, __c186, 4)),
+          skus: S.optional(__S(5988, __c187, 4)),
           maxCapacity: S.optional(S.Number),
           capabilities: S.optional(__S(64, __c2, 0)),
           finetuneCapabilities: S.optional(__S(64, __c2, 0)),
-          deprecation: S.optional(__S(5957, __c186, 5)),
-          replacementConfig: S.optional(__S(5958, __c186, 6)),
+          deprecation: S.optional(__S(5989, __c187, 5)),
+          replacementConfig: S.optional(__S(5990, __c187, 6)),
           modelCatalogAssetId: S.optional(S.String),
           lifecycleStatus: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
@@ -13140,24 +15332,26 @@ function __c186(j: number): any {
       ).annotate({ identifier: "AccountModel" });
   }
 }
-function __c187(j: number): any {
+function __c188(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/accounts",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAccountsRequest" });
   }
 }
-function __c188(j: number): any {
+function __c189(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13170,7 +15364,7 @@ function __c188(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/skus",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "ListAccountSkusRequest" });
@@ -13178,20 +15372,20 @@ function __c188(j: number): any {
       return S.suspend(() =>
         S.Struct({
           resourceType: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
         }),
       ).annotate({ identifier: "AccountSku" });
     case 2:
-      return S.Array(__S(6017, __c188, 1));
+      return S.Array(__S(6049, __c189, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(6018, __c188, 2)),
+          value: S.optional(__S(6050, __c189, 2)),
         }),
       ).annotate({ identifier: "AccountSkuListResult" });
   }
 }
-function __c189(j: number): any {
+function __c190(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13205,13 +15399,13 @@ function __c189(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/usages",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "ListAccountUsagesRequest" });
   }
 }
-function __c190(j: number): any {
+function __c191(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13223,8 +15417,10 @@ function __c190(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
+          id: S.optional(S.String),
+          type: S.optional(S.String),
           unit: S.optional(S.String),
-          name: S.optional(__S(6080, __c190, 0)),
+          name: S.optional(__S(6112, __c191, 0)),
           quotaPeriod: S.optional(S.String),
           limit: S.optional(S.Number),
           currentValue: S.optional(S.Number),
@@ -13235,17 +15431,17 @@ function __c190(j: number): any {
         }),
       ).annotate({ identifier: "Usage" });
     case 2:
-      return S.Array(__S(6081, __c190, 1));
+      return S.Array(__S(6113, __c191, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6082, __c190, 2)),
+          value: __S(6114, __c191, 2),
         }),
       ).annotate({ identifier: "UsageListResult" });
   }
 }
-function __c191(j: number): any {
+function __c192(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13271,21 +15467,21 @@ function __c191(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: __S(2784, __c87, 0),
+          properties: __S(2816, __c88, 0),
         }),
       ).annotate({ identifier: "AgentReference" });
     case 2:
-      return S.Array(__S(6113, __c191, 1));
+      return S.Array(__S(6145, __c192, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.NullOr(S.String)),
-          value: S.optional(S.NullOr(__S(6114, __c191, 2))),
+          value: S.optional(S.NullOr(__S(6146, __c192, 2))),
         }),
       ).annotate({ identifier: "AgentReferenceResourceArmPaginatedResult" });
   }
 }
-function __c192(j: number): any {
+function __c193(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13294,14 +15490,14 @@ function __c192(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           commitmentPlanName: S.String.pipe(T.Label()),
           commitmentPlanAssociationName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(6176, __c193, 0)),
+          properties: S.optional(__S(6208, __c194, 0)),
           tags: S.optional(__S(64, __c2, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}/accountAssociations/{commitmentPlanAssociationName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CommitmentPlansCreateOrUpdateAssociationRequest" });
@@ -13312,7 +15508,7 @@ function __c192(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(6176, __c193, 0)),
+          properties: S.optional(__S(6208, __c194, 0)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
@@ -13321,7 +15517,7 @@ function __c192(j: number): any {
       ).annotate({ identifier: "CommitmentPlansCreateOrUpdateAssociationResponse" });
   }
 }
-function __c193(j: number): any {
+function __c194(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13331,7 +15527,7 @@ function __c193(j: number): any {
       ).annotate({ identifier: "CommitmentPlanAccountAssociationProperties" });
   }
 }
-function __c194(j: number): any {
+function __c195(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13347,27 +15543,29 @@ function __c194(j: number): any {
           searchText: S.optional(S.String.pipe(T.Query())),
           orderBy: S.optional(S.String.pipe(T.Query())),
           orderByAsc: S.optional(S.Boolean.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/applications",
             code: 200,
             apiVersion: "2026-07-15-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAgentApplicationsRequest" });
     case 1:
-      return S.Array(__S(3968, __c124, 0));
+      return S.Array(__S(4000, __c125, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.NullOr(S.String)),
-          value: S.optional(__S(6209, __c194, 1)),
+          value: __S(6241, __c195, 1),
         }),
       ).annotate({ identifier: "AgentApplicationResourceArmPaginatedResult" });
   }
 }
-function __c195(j: number): any {
+function __c196(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13382,52 +15580,26 @@ function __c195(j: number): any {
           names: S.optional(__S(128, __c4, 0).pipe(T.Query())),
           orderBy: S.optional(S.String.pipe(T.Query())),
           orderByAsc: S.optional(S.Boolean.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/applications/{appName}/agentDeployments",
             code: 200,
             apiVersion: "2026-07-15-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAgentDeploymentsRequest" });
     case 1:
-      return S.Array(__S(4032, __c126, 0));
+      return S.Array(__S(4064, __c127, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.NullOr(S.String)),
-          value: S.optional(__S(6241, __c195, 1)),
+          value: __S(6273, __c196, 1),
         }),
       ).annotate({ identifier: "AgentDeploymentResourceArmPaginatedResult" });
-  }
-}
-function __c196(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          commitmentPlanName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}/accountAssociations",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "ListCommitmentPlanAssociationsRequest" });
-    case 1:
-      return S.Array(__S(4128, __c129, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.String),
-          value: S.optional(__S(6273, __c196, 1)),
-        }),
-      ).annotate({ identifier: "CommitmentPlanAccountAssociationListResult" });
   }
 }
 function __c197(j: number): any {
@@ -13437,45 +15609,60 @@ function __c197(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          commitmentPlanName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}/accountAssociations",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListCommitmentPlanPlansByResourceGroupRequest" });
+      ).annotate({ identifier: "ListCommitmentPlanAssociationsRequest" });
+    case 1:
+      return S.Array(__S(4160, __c130, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+          value: __S(6305, __c197, 1),
+        }),
+      ).annotate({ identifier: "CommitmentPlanAccountAssociationListResult" });
   }
 }
 function __c198(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(5472, __c171, 0));
-    case 1:
       return S.suspend(() =>
         S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6336, __c198, 0)),
-        }),
-      ).annotate({ identifier: "CommitmentPlanListResult" });
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListCommitmentPlanPlansByResourceGroupRequest" });
   }
 }
 function __c199(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(__S(5504, __c172, 0));
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/commitmentPlans",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "ListCommitmentPlanPlansBySubscriptionRequest" });
+          nextLink: S.optional(S.String),
+          value: __S(6368, __c199, 0),
+        }),
+      ).annotate({ identifier: "CommitmentPlanListResult" });
   }
 }
 function __c200(j: number): any {
@@ -13484,17 +15671,17 @@ function __c200(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/commitmentPlans",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/commitmentPlans",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListCommitmentPlansRequest" });
+      ).annotate({ identifier: "ListCommitmentPlanPlansBySubscriptionRequest" });
   }
 }
 function __c201(j: number): any {
@@ -13503,13 +15690,36 @@ function __c201(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/commitmentPlans",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListCommitmentPlansRequest" });
+  }
+}
+function __c202(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
           location: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/commitmentTiers",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCommitmentTiersRequest" });
@@ -13529,22 +15739,22 @@ function __c201(j: number): any {
           planType: S.optional(S.String),
           tier: S.optional(S.String),
           maxCount: S.optional(S.Number),
-          quota: S.optional(__S(5600, __c175, 0)),
-          cost: S.optional(__S(6433, __c201, 1)),
+          quota: S.optional(__S(5632, __c176, 0)),
+          cost: S.optional(__S(6465, __c202, 1)),
         }),
       ).annotate({ identifier: "CommitmentTier" });
     case 3:
-      return S.Array(__S(6434, __c201, 2));
+      return S.Array(__S(6466, __c202, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6435, __c201, 3)),
+          value: __S(6467, __c202, 3),
         }),
       ).annotate({ identifier: "CommitmentTierListResult" });
   }
 }
-function __c202(j: number): any {
+function __c203(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13552,12 +15762,14 @@ function __c202(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/defenderForAISettings",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDefenderForAISettingsRequest" });
@@ -13567,26 +15779,9 @@ function __c202(j: number): any {
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6465, __c202, 1)),
+          value: __S(6497, __c203, 1),
         }),
       ).annotate({ identifier: "DefenderForAISettingResult" });
-  }
-}
-function __c203(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/deletedAccounts",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "ListDeletedAccountsRequest" });
   }
 }
 function __c204(j: number): any {
@@ -13595,26 +15790,17 @@ function __c204(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/deletedAccounts",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListDeploymentsRequest" });
-    case 1:
-      return S.Array(__S(4320, __c135, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.String),
-          value: S.optional(__S(6529, __c204, 1)),
-        }),
-      ).annotate({ identifier: "DeploymentListResult" });
+      ).annotate({ identifier: "ListDeletedAccountsRequest" });
   }
 }
 function __c205(j: number): any {
@@ -13624,18 +15810,48 @@ function __c205(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListDeploymentsRequest" });
+    case 1:
+      return S.Array(__S(4352, __c136, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+          value: __S(6561, __c205, 1),
+        }),
+      ).annotate({ identifier: "DeploymentListResult" });
+  }
+}
+function __c206(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
           commitmentPlanName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(5505, __c172, 1)),
+          properties: S.optional(__S(5537, __c173, 1)),
           tags: S.optional(__S(64, __c2, 0)),
           location: S.optional(S.String),
           kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/commitmentPlans/{commitmentPlanName}",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
           }),
         ),
       ).annotate({ identifier: "CommitmentPlansCreateOrUpdatePlanRequest" });
@@ -13646,53 +15862,16 @@ function __c205(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(5569, __c174, 1)),
+          properties: S.optional(__S(5601, __c175, 1)),
           tags: S.optional(__S(64, __c2, 0)),
           location: S.optional(S.String),
           etag: S.optional(S.String),
           kind: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
+          sku: S.optional(__S(5568, __c174, 0)),
           azureAsyncOperation: S.optional(S.String.pipe(T.Header("Azure-AsyncOperation"))),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
         }),
       ).annotate({ identifier: "CommitmentPlansCreateOrUpdatePlanResponse" });
-  }
-}
-function __c206(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          deploymentName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}/skus",
-            code: 200,
-            apiVersion: "2026-09-01",
-          }),
-        ),
-      ).annotate({ identifier: "ListDeploymentSkusRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          resourceType: S.optional(S.String),
-          sku: S.optional(__S(5536, __c173, 0)),
-          capacity: S.optional(__S(5921, __c185, 1)),
-        }),
-      ).annotate({ identifier: "SkuResource" });
-    case 2:
-      return S.Array(__S(6593, __c206, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.String),
-          value: S.optional(__S(6594, __c206, 2)),
-        }),
-      ).annotate({ identifier: "DeploymentSkuListResult" });
   }
 }
 function __c207(j: number): any {
@@ -13703,27 +15882,68 @@ function __c207(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          deploymentName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/deployments/{deploymentName}/skus",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListDeploymentSkusRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          resourceType: S.optional(S.String),
+          sku: S.optional(__S(5568, __c174, 0)),
+          capacity: S.optional(__S(5953, __c186, 1)),
+        }),
+      ).annotate({ identifier: "SkuResource" });
+    case 2:
+      return S.Array(__S(6625, __c207, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+          value: __S(6626, __c207, 2),
+        }),
+      ).annotate({ identifier: "DeploymentSkuListResult" });
+  }
+}
+function __c208(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/encryptionScopes",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListEncryptionScopesRequest" });
     case 1:
-      return S.Array(__S(3745, __c117, 1));
+      return S.Array(__S(3777, __c118, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6625, __c207, 1)),
+          value: __S(6657, __c208, 1),
         }),
       ).annotate({ identifier: "EncryptionScopeListResult" });
   }
 }
-function __c208(j: number): any {
+function __c209(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13733,23 +15953,25 @@ function __c208(j: number): any {
           modelFormat: S.String.pipe(T.Query()),
           modelName: S.String.pipe(T.Query()),
           modelVersion: S.String.pipe(T.Query()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/modelCapacities",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListLocationBasedModelCapacitiesRequest" });
   }
 }
-function __c209(j: number): any {
+function __c210(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          model: S.optional(__S(3616, __c113, 0)),
+          model: S.optional(__S(3648, __c114, 0)),
           skuName: S.optional(S.String),
           availableCapacity: S.optional(S.Number),
           availableFinetuneCapacity: S.optional(S.Number),
@@ -13765,46 +15987,18 @@ function __c209(j: number): any {
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
           location: S.optional(S.String),
-          properties: S.optional(__S(6688, __c209, 0)),
+          properties: S.optional(__S(6720, __c210, 0)),
         }),
       ).annotate({ identifier: "ModelCapacityListResultValueItem" });
     case 2:
-      return S.Array(__S(6689, __c209, 1));
+      return S.Array(__S(6721, __c210, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6690, __c209, 2)),
+          value: __S(6722, __c210, 2),
         }),
       ).annotate({ identifier: "ModelCapacityListResult" });
-  }
-}
-function __c210(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/managedNetworks",
-            code: 200,
-            apiVersion: "2026-07-15-preview",
-          }),
-        ),
-      ).annotate({ identifier: "ListManagedNetworkSettingsRequest" });
-    case 1:
-      return S.Array(__S(4448, __c139, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.String),
-          value: S.optional(__S(6721, __c210, 1)),
-        }),
-      ).annotate({ identifier: "ManagedNetworkListResult" });
   }
 }
 function __c211(j: number): any {
@@ -13813,18 +16007,61 @@ function __c211(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          modelFormat: S.String.pipe(T.Query()),
-          modelName: S.String.pipe(T.Query()),
-          modelVersion: S.String.pipe(T.Query()),
+          offer: S.String.pipe(T.Query()),
+          acceleratorType: S.optional(S.String.pipe(T.Query())),
+          deploymentId: S.optional(S.String.pipe(T.Query())),
+          location: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/modelCapacities",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/managedComputeCapacities",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListModelCapacitiesRequest" });
+      ).annotate({ identifier: "ListManagedComputeCapacitiesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          modelInstanceAcceleratorCount: S.optional(S.Number),
+          totalAvailableCapacity: S.optional(S.Number),
+          largestDeploymentCapacity: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DeploymentSizeCapacity" });
+    case 2:
+      return S.Array(__S(6753, __c211, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          acceleratorType: S.optional(S.String),
+          offerScope: S.optional(S.String),
+          scopeId: S.optional(S.String),
+          availableAccelerators: S.optional(S.Number),
+          totalAvailableAccelerators: S.optional(S.Number),
+          deploymentSizeCapacities: S.optional(__S(6754, __c211, 2)),
+        }),
+      ).annotate({ identifier: "ManagedComputeCapacityProperties" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.String),
+          name: S.optional(S.String),
+          type: S.optional(S.String),
+          systemData: S.optional(__S(32, __c1, 0)),
+          properties: S.optional(__S(6755, __c211, 3)),
+        }),
+      ).annotate({ identifier: "ManagedComputeCapacity" });
+    case 5:
+      return S.Array(__S(6756, __c211, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+          value: __S(6757, __c211, 5),
+        }),
+      ).annotate({ identifier: "ManagedComputeCapacityListResult" });
   }
 }
 function __c212(j: number): any {
@@ -13833,34 +16070,28 @@ function __c212(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          location: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/models",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/managedNetworks",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-07-15-preview",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListModelsRequest" });
+      ).annotate({ identifier: "ListManagedNetworkSettingsRequest" });
     case 1:
-      return S.suspend(() =>
-        S.Struct({
-          model: S.optional(__S(5959, __c186, 7)),
-          kind: S.optional(S.String),
-          skuName: S.optional(S.String),
-          description: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "Model" });
+      return S.Array(__S(4480, __c140, 0));
     case 2:
-      return S.Array(__S(6785, __c212, 1));
-    case 3:
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(6786, __c212, 2)),
+          value: __S(6785, __c212, 1),
         }),
-      ).annotate({ identifier: "ModelListResult" });
+      ).annotate({ identifier: "ManagedNetworkListResult" });
   }
 }
 function __c213(j: number): any {
@@ -13869,38 +16100,103 @@ function __c213(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
+          modelFormat: S.String.pipe(T.Query()),
+          modelName: S.String.pipe(T.Query()),
+          modelVersion: S.String.pipe(T.Query()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/networkSecurityPerimeterConfigurations",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/modelCapacities",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListNetworkSecurityPerimeterConfigurationsRequest" });
-    case 1:
-      return S.Array(__S(4576, __c143, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          value: S.optional(__S(6817, __c213, 1)),
-          nextLink: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "NetworkSecurityPerimeterConfigurationList" });
+      ).annotate({ identifier: "ListModelCapacitiesRequest" });
   }
 }
 function __c214(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          location: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/providers/Microsoft.CognitiveServices/locations/{location}/models",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListModelsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          model: S.optional(__S(5991, __c187, 7)),
+          kind: S.optional(S.String),
+          skuName: S.optional(S.String),
+          description: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "Model" });
+    case 2:
+      return S.Array(__S(6849, __c214, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+          value: __S(6850, __c214, 2),
+        }),
+      ).annotate({ identifier: "ModelListResult" });
+  }
+}
+function __c215(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          subscriptionId: S.String.pipe(T.Label()),
+          resourceGroupName: S.String.pipe(T.Label()),
+          accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/networkSecurityPerimeterConfigurations",
+            code: 200,
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
+          }),
+        ),
+      ).annotate({ identifier: "ListNetworkSecurityPerimeterConfigurationsRequest" });
+    case 1:
+      return S.Array(__S(4608, __c144, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          value: __S(6881, __c215, 1),
+          nextLink: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "NetworkSecurityPerimeterConfigurationList" });
+  }
+}
+function __c216(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.CognitiveServices/operations",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -13918,53 +16214,20 @@ function __c214(j: number): any {
         S.Struct({
           name: S.optional(S.String),
           isDataAction: S.optional(S.Boolean),
-          display: S.optional(__S(6849, __c214, 1)),
+          display: S.optional(__S(6913, __c216, 1)),
           origin: S.optional(S.String),
           actionType: S.optional(S.String),
         }),
       ).annotate({ identifier: "Operation" });
     case 3:
-      return S.Array(__S(6850, __c214, 2));
+      return S.Array(__S(6914, __c216, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(6851, __c214, 3)),
+          value: __S(6915, __c216, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
-  }
-}
-function __c215(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          subscriptionId: S.String.pipe(T.Label()),
-          resourceGroupName: S.String.pipe(T.Label()),
-          accountName: S.String.pipe(T.Label()),
-          managedNetworkName: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/managedNetworks/{managedNetworkName}/outboundRules",
-            code: 200,
-            apiVersion: "2026-07-15-preview",
-          }),
-        ),
-      ).annotate({ identifier: "ListOutboundRuleRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          nextLink: S.optional(S.String),
-          value: S.optional(__S(6912, __c216, 0)),
-        }),
-      ).annotate({ identifier: "OutboundRuleListResult" });
-  }
-}
-function __c216(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(4672, __c146, 0));
   }
 }
 function __c217(j: number): any {
@@ -13975,21 +16238,31 @@ function __c217(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          managedNetworkName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
-            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/privateEndpointConnections",
+            uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/managedNetworks/{managedNetworkName}/outboundRules",
             code: 200,
-            apiVersion: "2026-09-01",
+            apiVersion: "2026-07-15-preview",
+            nextLink: "nextLink",
           }),
         ),
-      ).annotate({ identifier: "ListPrivateEndpointConnectionsRequest" });
+      ).annotate({ identifier: "ListOutboundRuleRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(608, __c19, 0)),
+          nextLink: S.optional(S.String),
+          value: __S(6976, __c218, 0),
         }),
-      ).annotate({ identifier: "PrivateEndpointConnectionListResult" });
+      ).annotate({ identifier: "OutboundRuleListResult" });
+  }
+}
+function __c218(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(4704, __c147, 0));
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

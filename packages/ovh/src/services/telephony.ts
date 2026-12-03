@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownOvhError } from "../errors.ts";
+import { OvhServiceErrors } from "../errors.ts";
 import { OvhProtocol, type OvhOpError, type OvhOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -39,7 +39,7 @@ export interface BlockTelephonyLineRequest {
   billingAccount: string;
   serviceName: string;
   /** The block mode : outgoing, incoming, both (default: both) */
-  mode?: TelephonyLineBlockingMode | (string & {});
+  mode?: TelephonyLineBlockingMode | (string & {}) | undefined;
 }
 export interface BlockTelephonyLineResponse {}
 export interface CancelTelephonyLineConvertToNumberRequest {
@@ -61,7 +61,7 @@ export interface CancelTelephonyPortabilityRequest {
   /** The ID of the portability */
   id: number;
   /** The cancellation reason */
-  reason?: string;
+  reason?: string | undefined;
 }
 export interface CancelTelephonyPortabilityResponse {}
 export interface CancelTelephonyProcedureRequest {
@@ -108,14 +108,14 @@ export type TelephonyOfferTaskTypeEnum = "line" | "offer" | "option" | "phone";
 /** Operation on a telephony offer */
 export interface TelephonyOfferTask {
   /** Actual action that will be executed */
-  action?: TelephonyOfferTaskActionEnum;
+  action?: TelephonyOfferTaskActionEnum | undefined;
   /** Planned execution date */
-  executionDate?: string;
+  executionDate?: string | undefined;
   /** Current status of the task */
-  status?: TelephonyTaskStatusEnum;
-  taskId?: number;
+  status?: TelephonyTaskStatusEnum | undefined;
+  taskId?: number | undefined;
   /** Type of operation that will be executed */
-  type?: TelephonyOfferTaskTypeEnum;
+  type?: TelephonyOfferTaskTypeEnum | undefined;
 }
 export interface ConvertTelephonyNumberToLineRequest {
   /** The name of your billingAccount */
@@ -138,21 +138,21 @@ export interface CreateTelephonyAbbreviatedNumberRequest {
 /** Abbreviated number */
 export interface TelephonyAbbreviatedNumberGroup {
   /** The abbreviated number which must start with "7" and must have a length of 3 or 4 digits */
-  abbreviatedNumber?: number;
+  abbreviatedNumber?: number | undefined;
   /** The destination of the abbreviated number */
-  destinationNumber?: string;
-  name?: string;
-  surname?: string;
+  destinationNumber?: string | undefined;
+  name?: string | undefined;
+  surname?: string | undefined;
 }
 export interface CreateTelephonyAliasChangeContactRequest {
   /** Your line number */
   serviceName: string;
   /** The contact to set as admin contact */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** The contact to set as billing contact */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** The contact to set as tech contact */
-  contactTech?: string;
+  contactTech?: string | undefined;
 }
 export type CreateTelephonyAliasChangeContactResponseBodyList = Array<number>;
 export type CreateTelephonyAliasChangeContactResponse =
@@ -175,11 +175,11 @@ export interface CreateTelephonyChangeContactRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   /** The contact to set as admin contact */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** The contact to set as billing contact */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** The contact to set as tech contact */
-  contactTech?: string;
+  contactTech?: string | undefined;
 }
 export type CreateTelephonyChangeContactResponseBodyList = Array<number>;
 export type CreateTelephonyChangeContactResponse = CreateTelephonyChangeContactResponseBodyList;
@@ -193,15 +193,15 @@ export interface CreateTelephonyConferenceAnnounceUploadRequest {
 /** Operation on a telephony service */
 export interface TelephonyTask {
   /** Action associated with the task */
-  action?: string;
+  action?: string | undefined;
   /** Potential failure reason of the task */
-  message?: string | null;
+  message?: string | null | undefined;
   /** Object potentially created at the end of the task */
-  objectCreated?: string | null;
-  serviceType?: string;
+  objectCreated?: string | null | undefined;
+  serviceType?: string | undefined;
   /** Status of the task */
-  status?: TelephonyTaskStatusEnum;
-  taskId?: number;
+  status?: TelephonyTaskStatusEnum | undefined;
+  taskId?: number | undefined;
 }
 export interface CreateTelephonyConferenceParticipantDeafRequest {
   /** The name of your billingAccount */
@@ -238,7 +238,7 @@ export interface CreateTelephonyConferenceRoomRequest {
   billingAccount: string;
   serviceName: string;
   /** The room number (a random number will be generated if not specified) */
-  roomNumber?: number;
+  roomNumber?: number | undefined;
 }
 /** Available language for your conference */
 export type TelephonyConferenceLanguageEnum = "de" | "en" | "es" | "fr" | "it";
@@ -247,33 +247,33 @@ export type TelephonyConferenceReportStatusEnum = "customer" | "none" | "other";
 /** Conference room */
 export interface TelephonyConferenceRoom {
   /** Whether announce file is played before entrance */
-  announceFile?: boolean;
+  announceFile?: boolean | undefined;
   /** The announce file name */
-  announceFilename?: string | null;
+  announceFilename?: string | null | undefined;
   /** The announce sound id */
-  announceSoundId?: number | null;
+  announceSoundId?: number | null | undefined;
   /** Whether anonymous participants are allowed */
-  anonymousRejection?: boolean;
+  anonymousRejection?: boolean | undefined;
   /** Whether participants enter conference room muted */
-  enterMuted?: boolean;
+  enterMuted?: boolean | undefined;
   /** The events channel hash */
-  eventsChannel?: string;
+  eventsChannel?: string | undefined;
   /** The expiration date of the conference room. */
-  expirationDate?: string | null;
+  expirationDate?: string | null | undefined;
   /** The conference sounds language */
-  language?: TelephonyConferenceLanguageEnum;
+  language?: TelephonyConferenceLanguageEnum | undefined;
   /** The conference pin number */
-  pin?: string;
+  pin?: string | Redacted.Redacted<string> | undefined;
   /** Whether conference is recorded */
-  recordStatus?: boolean;
+  recordStatus?: boolean | undefined;
   /** The email address to send conference report to */
-  reportEmail?: string | null;
+  reportEmail?: string | null | undefined;
   /** The status of the reporting */
-  reportStatus?: TelephonyConferenceReportStatusEnum;
+  reportStatus?: TelephonyConferenceReportStatusEnum | undefined;
   /** The conference room number */
-  roomNumber?: number;
+  roomNumber?: number | undefined;
   /** True if you want to receive a white-labelled mail report of your conference */
-  whiteLabelReport?: boolean;
+  whiteLabelReport?: boolean | undefined;
 }
 export interface CreateTelephonyConferenceRoomParticipantDeafRequest {
   /** The name of your billingAccount */
@@ -327,11 +327,11 @@ export interface CreateTelephonyConferenceRoomWebAccessRequest {
 /** List public web access of your conference */
 export interface TelephonyConferenceWebAccess {
   /** The id of the conference web access */
-  id?: number;
+  id?: number | undefined;
   /** The type of the conference web access : read or write */
-  type?: TelephonyConferenceWebAccessTypeEnum;
+  type?: TelephonyConferenceWebAccessTypeEnum | undefined;
   /** The URL of the conference web access */
-  url?: string;
+  url?: string | undefined;
 }
 export interface CreateTelephonyConferenceWebAccessRequest {
   /** The name of your billingAccount */
@@ -354,7 +354,7 @@ export interface CreateTelephonyEasyHuntingHuntingAgentRequest {
   billingAccount: string;
   serviceName: string;
   /** The agent's description */
-  description?: string;
+  description?: string | undefined;
   /** The number of the agent */
   number: string;
   /** The maximum of simultaneous calls that the agent will receive from the hunting */
@@ -370,23 +370,23 @@ export interface CreateTelephonyEasyHuntingHuntingAgentRequest {
 export type TelephonyOvhPabxHuntingAgentTypeEnum = "external" | "internal";
 /** Calls agent */
 export interface TelephonyOvhPabxHuntingAgent {
-  agentId?: number;
+  agentId?: number | undefined;
   /** The id of the current break status of the agent */
-  breakStatus?: number | null;
+  breakStatus?: number | null | undefined;
   /** The agent's description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** The number of the agent */
-  number?: string;
+  number?: string | undefined;
   /** The maximum of simultaneous calls that the agent will receive from the hunting */
-  simultaneousLines?: number;
+  simultaneousLines?: number | undefined;
   /** The current status of the agent */
-  status?: TelephonyOvhPabxHuntingAgentStatusEnum;
+  status?: TelephonyOvhPabxHuntingAgentStatusEnum | undefined;
   /** The waiting timeout (in seconds) before hangup an assigned called */
-  timeout?: number;
+  timeout?: number | undefined;
   /** The agent's type */
-  type?: TelephonyOvhPabxHuntingAgentTypeEnum;
+  type?: TelephonyOvhPabxHuntingAgentTypeEnum | undefined;
   /** The wrap up time (in seconds) after the calls */
-  wrapUpTime?: number;
+  wrapUpTime?: number | undefined;
 }
 export interface CreateTelephonyEasyHuntingHuntingAgentBannerAccessRequest {
   /** The name of your billingAccount */
@@ -397,10 +397,10 @@ export interface CreateTelephonyEasyHuntingHuntingAgentBannerAccessRequest {
 /** The web access for your cloudpabx */
 export interface TelephonyBannerAccess {
   /** The creation date of this access */
-  creationDate?: string;
-  id?: number;
+  creationDate?: string | undefined;
+  id?: number | undefined;
   /** The url of the web access */
-  url?: string;
+  url?: string | undefined;
 }
 export interface CreateTelephonyEasyHuntingHuntingAgentCallEavesdropRequest {
   /** The name of your billingAccount */
@@ -482,31 +482,31 @@ export interface CreateTelephonyEasyHuntingHuntingAgentQueueRequest {
 }
 /** Agent assigned to a queue */
 export interface TelephonyOvhPabxHuntingAgentQueue {
-  agentId?: number;
+  agentId?: number | undefined;
   /** The position in the queue */
-  position?: number;
-  queueId?: number;
+  position?: number | undefined;
+  queueId?: number | undefined;
 }
 export interface CreateTelephonyEasyHuntingHuntingCustomStatusRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
   /** The color (in hexadecimal) of the status that will be displayed on agent banner web application */
-  color?: string;
+  color?: string | undefined;
   /** A short description of the status */
-  description?: string;
+  description?: string | undefined;
   /** The name of the status (Pause, Mission, etc...) */
   name: string;
 }
 /** Custom statuses of your callcenter agents */
 export interface TelephonyOvhPabxCustomStatus {
   /** The color (in hexadecimal) of the status that will be displayed on agent banner web application */
-  color?: string | null;
+  color?: string | null | undefined;
   /** A short description of the status */
-  description?: string | null;
-  id?: number;
+  description?: string | null | undefined;
+  id?: number | undefined;
   /** The name of the status (Pause, Mission, etc...) */
-  name?: string;
+  name?: string | undefined;
 }
 export interface CreateTelephonyEasyHuntingHuntingEventTokenRequest {
   /** The name of your billingAccount */
@@ -546,29 +546,35 @@ export interface CreateTelephonyEasyHuntingHuntingQueueRequest {
   billingAccount: string;
   serviceName: string;
   /** Action executed when there is no member in queue */
-  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {});
+  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {}) | undefined;
   /** The additionnal parameter of the on closure action */
-  actionOnClosureParam?: string;
+  actionOnClosureParam?: string | undefined;
   /** Action executed when caller enters a full queue */
-  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {});
+  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {}) | undefined;
   /** The additionnal parameter of the overflow action */
-  actionOnOverflowParam?: string;
+  actionOnOverflowParam?: string | undefined;
   /** Allow the caller to disable call record by pressing a key */
-  askForRecordDisabling?: boolean;
+  askForRecordDisabling?: boolean | undefined;
   /** The name of the queue */
-  description?: string;
+  description?: string | undefined;
   /** The maximum of people waiting in the queue */
-  maxMember?: number;
+  maxMember?: number | undefined;
   /** The maximum waiting time (in seconds) in the queue */
-  maxWaitTime?: number;
+  maxWaitTime?: number | undefined;
   /** Enable record on calls in queue */
-  record?: boolean;
+  record?: boolean | undefined;
   /** Key to press to disable record */
-  recordDisablingDigit?: TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum | (number & {});
+  recordDisablingDigit?:
+    | TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum
+    | (number & {})
+    | undefined;
   /** Language of the sound played to the caller to inform that he can disable record */
-  recordDisablingLanguage?: TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum | (string & {});
+  recordDisablingLanguage?:
+    | TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum
+    | (string & {})
+    | undefined;
   /** The id of the OvhPabxSound played to caller when on hold */
-  soundOnHold?: number;
+  soundOnHold?: number | undefined;
   /** The calls dispatching strategy */
   strategy: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {});
 }
@@ -589,36 +595,39 @@ export type TelephonyOvhPabxIvrMenuKeyEnum =
 /** Calls queue */
 export interface TelephonyOvhPabxHuntingQueue {
   /** Action executed when there is no member in queue */
-  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | null;
+  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | null | undefined;
   /** The additionnal parameter of the on closure action */
-  actionOnClosureParam?: string | null;
+  actionOnClosureParam?: string | null | undefined;
   /** Action executed when caller enters a full queue */
-  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | null;
+  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | null | undefined;
   /** The additionnal parameter of the overflow action */
-  actionOnOverflowParam?: string | null;
+  actionOnOverflowParam?: string | null | undefined;
   /** Allow the caller to disable call record by pressing a key */
-  askForRecordDisabling?: boolean | null;
+  askForRecordDisabling?: boolean | null | undefined;
   /** The key that tells the IVR that digit-entry is finished. Also used as a "repeat" key in the menus when no input is expected. */
-  confirmKey?: TelephonyOvhPabxIvrMenuKeyEnum | null;
+  confirmKey?: TelephonyOvhPabxIvrMenuKeyEnum | null | undefined;
   /** The name of the queue */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Follow the calls forwarding */
-  followCallForwards?: boolean | null;
+  followCallForwards?: boolean | null | undefined;
   /** The maximum of people waiting in the queue */
-  maxMember?: number;
+  maxMember?: number | undefined;
   /** The maximum waiting time (in seconds) in the queue */
-  maxWaitTime?: number;
-  queueId?: number;
+  maxWaitTime?: number | undefined;
+  queueId?: number | undefined;
   /** Enable record on calls in queue */
-  record?: boolean | null;
+  record?: boolean | null | undefined;
   /** Key to press to disable record */
-  recordDisablingDigit?: TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum | null;
+  recordDisablingDigit?: TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum | null | undefined;
   /** Language of the sound played to the caller to inform that he can disable record */
-  recordDisablingLanguage?: TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum | null;
+  recordDisablingLanguage?:
+    | TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum
+    | null
+    | undefined;
   /** The id of the OvhPabxSound played to caller when on hold */
-  soundOnHold?: number | null;
+  soundOnHold?: number | null | undefined;
   /** The calls dispatching strategy */
-  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum;
+  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | undefined;
 }
 export interface CreateTelephonyEasyHuntingHuntingQueueAgentRequest {
   /** The name of your billingAccount */
@@ -687,31 +696,31 @@ export interface CreateTelephonyEasyHuntingScreenListConditionConditionRequest {
   billingAccount: string;
   serviceName: string;
   /** Add a screenlist based on the presented caller number */
-  callerIdNumber?: string;
+  callerIdNumber?: string | undefined;
   /** Add a screenlist based on the destination number */
-  destinationNumber?: string;
+  destinationNumber?: string | undefined;
   /** Type of screenlist */
   screenListType: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | (string & {});
 }
 /** Screenlist condition */
 export interface TelephonyEasyHuntingScreenListsConditions {
   /** Screenlist based on the presented caller number */
-  callerIdNumber?: string | null;
-  conditionId?: number;
+  callerIdNumber?: string | null | undefined;
+  conditionId?: number | undefined;
   /** Screenlist based on the destination number */
-  destinationNumber?: string | null;
+  destinationNumber?: string | null | undefined;
   /** Type of screenlist */
-  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum;
+  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | undefined;
 }
 export interface CreateTelephonyEasyHuntingSoundUploadRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
   /** ID of the /me/document file you want to import */
-  documentId?: string;
-  name?: string;
+  documentId?: string | undefined;
+  name?: string | undefined;
   /** URL of the file you want to import (instead of /me/document ID) */
-  url?: string;
+  url?: string | undefined;
 }
 /** Policy of the time condition */
 export type TelephonyTimeConditionsPolicyEnum = "available" | "slot1" | "slot2" | "slot3";
@@ -739,15 +748,15 @@ export interface CreateTelephonyEasyHuntingTimeConditionConditionRequest {
 }
 /** Easy hunting time conditions */
 export interface TelephonyEasyHuntingTimeConditions {
-  conditionId?: number;
+  conditionId?: number | undefined;
   /** The policy of time condition */
-  policy?: TelephonyTimeConditionsPolicyEnum;
+  policy?: TelephonyTimeConditionsPolicyEnum | undefined;
   /** The time of the day when the extension will start to be executed */
-  timeFrom?: string;
+  timeFrom?: string | undefined;
   /** The time of the day when the extension will stop to be executed */
-  timeTo?: string;
+  timeTo?: string | undefined;
   /** The day of the week when the extension will be executed */
-  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum;
+  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum | undefined;
 }
 export interface CreateTelephonyEventTokenRequest {
   /** The name of your billingAccount */
@@ -771,40 +780,40 @@ export interface CreateTelephonyFaxCampaignRequest {
   /** The id of the /me/document pdf you want to send */
   documentId: string;
   /** The quality of the fax you want to send */
-  faxQuality?: TelephonyFaxQualityEnum | (string & {});
+  faxQuality?: TelephonyFaxQualityEnum | (string & {}) | undefined;
   /** The name of the fax campaign */
   name: string;
   /** If recipientsType is set to document, the id of the document containing the recipients phone numbers */
-  recipientsDocId?: string;
+  recipientsDocId?: string | undefined;
   /** If recipientsType is set to list, the list of recipients phone numbers */
-  recipientsList?: CreateTelephonyFaxCampaignRequestRecipientsListList;
+  recipientsList?: CreateTelephonyFaxCampaignRequestRecipientsListList | undefined;
   /** Method to set the campaign recipient */
   recipientsType: TelephonyFaxCampaignRecipientsTypeEnum | (string & {});
   /** Sending date of the campaign (when sendType is scheduled) */
-  sendDate?: string;
+  sendDate?: string | undefined;
   /** Sending type of the campaign */
   sendType: TelephonyFaxCampaignSendTypeEnum | (string & {});
 }
 /** Fax campaigns */
 export interface TelephonyFaxCampaign {
   /** The count of failed faxes in the campaign */
-  countFailed?: number;
+  countFailed?: number | undefined;
   /** The count of success faxes in the campaign */
-  countSuccess?: number;
+  countSuccess?: number | undefined;
   /** The total count of faxes in the campaign */
-  countTotal?: number;
+  countTotal?: number | undefined;
   /** The end date of the fax campaign */
-  dateEnd?: string | null;
+  dateEnd?: string | null | undefined;
   /** The start date of the fax campaign */
-  dateStart?: string | null;
+  dateStart?: string | null | undefined;
   /** The id of the fax campaign */
-  id?: number;
+  id?: number | undefined;
   /** The name of the fax campaign */
-  name?: string;
+  name?: string | undefined;
   /** The reference of the fax campaign */
-  reference?: string;
+  reference?: string | undefined;
   /** The status of the fax campaign */
-  status?: string;
+  status?: string | undefined;
 }
 /** List of numbers not allowed to send a fax */
 export type CreateTelephonyFaxScreenListRequestBlacklistedNumbersList = Array<string>;
@@ -821,15 +830,15 @@ export interface CreateTelephonyFaxScreenListRequest {
   billingAccount: string;
   serviceName: string;
   /** List of numbers not allowed to send a fax */
-  blacklistedNumbers?: CreateTelephonyFaxScreenListRequestBlacklistedNumbersList;
+  blacklistedNumbers?: CreateTelephonyFaxScreenListRequestBlacklistedNumbersList | undefined;
   /** List of logins (TSI or ID) not allowed to send a fax */
-  blacklistedTSI?: CreateTelephonyFaxScreenListRequestBlacklistedTSIList;
+  blacklistedTSI?: CreateTelephonyFaxScreenListRequestBlacklistedTSIList | undefined;
   /** Which list is active (blackist, whitelist or none) */
-  filteringList?: TelephonyFaxScreenListTypeEnum | (string & {});
+  filteringList?: TelephonyFaxScreenListTypeEnum | (string & {}) | undefined;
   /** List of numbers allowed to send a fax */
-  whitelistedNumbers?: CreateTelephonyFaxScreenListRequestWhitelistedNumbersList;
+  whitelistedNumbers?: CreateTelephonyFaxScreenListRequestWhitelistedNumbersList | undefined;
   /** List of logins (TSI or ID) allowed to send a fax */
-  whitelistedTSI?: CreateTelephonyFaxScreenListRequestWhitelistedTSIList;
+  whitelistedTSI?: CreateTelephonyFaxScreenListRequestWhitelistedTSIList | undefined;
 }
 /** List of numbers not allowed to send a fax */
 export type TelephonyFaxScreenBlacklistedNumbersList = Array<string>;
@@ -842,34 +851,34 @@ export type TelephonyFaxScreenWhitelistedTSIList = Array<string>;
 /** Fax ScreenLists */
 export interface TelephonyFaxScreen {
   /** List of numbers not allowed to send a fax */
-  blacklistedNumbers?: TelephonyFaxScreenBlacklistedNumbersList | null;
+  blacklistedNumbers?: TelephonyFaxScreenBlacklistedNumbersList | null | undefined;
   /** List of logins (TSI or ID) not allowed to send a fax */
-  blacklistedTSI?: TelephonyFaxScreenBlacklistedTSIList | null;
+  blacklistedTSI?: TelephonyFaxScreenBlacklistedTSIList | null | undefined;
   /** Number of the fax service */
-  callNumber?: string;
+  callNumber?: string | undefined;
   /** Country code of the fax service */
-  countryCode?: string;
+  countryCode?: string | undefined;
   /** Which list is active (blackist, whitelist or none) */
-  filteringList?: TelephonyFaxScreenListTypeEnum | null;
-  serviceName?: string;
+  filteringList?: TelephonyFaxScreenListTypeEnum | null | undefined;
+  serviceName?: string | undefined;
   /** List of numbers allowed to send a fax */
-  whitelistedNumbers?: TelephonyFaxScreenWhitelistedNumbersList | null;
+  whitelistedNumbers?: TelephonyFaxScreenWhitelistedNumbersList | null | undefined;
   /** List of logins (TSI or ID) allowed to send a fax */
-  whitelistedTSI?: TelephonyFaxScreenWhitelistedTSIList | null;
+  whitelistedTSI?: TelephonyFaxScreenWhitelistedTSIList | null | undefined;
 }
 export interface CreateTelephonyFaxSettingsChangePasswordRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
   /** The password, if not specified, a random password will be generated */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
 }
 export type CreateTelephonyFaxSettingsChangePasswordResponse = string;
 export interface CreateTelephonyHistoryRepaymentConsumptionRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   /** The number of the bill */
-  billingNumber?: string;
+  billingNumber?: string | undefined;
 }
 export type OrderCurrencyCodeEnum =
   | "AUD"
@@ -889,22 +898,22 @@ export type OrderCurrencyCodeEnum =
   | "points";
 /** Price with it's currency and textual representation */
 export interface OrderPrice {
-  currencyCode?: OrderCurrencyCodeEnum | (string & {});
-  text?: string;
-  value?: number;
+  currencyCode?: OrderCurrencyCodeEnum | (string & {}) | undefined;
+  text?: string | undefined;
+  value?: number | undefined;
 }
 /** Billing progress status */
 export type TelephonyBillStatusEnum = "doing" | "done" | "error" | "todo";
 /** Previous repayment bill */
 export interface TelephonyHistoryRepaymentConsumption {
   /** the number of the bill */
-  billingNumber?: string;
+  billingNumber?: string | undefined;
   /** date of the bill */
-  date?: string;
+  date?: string | undefined;
   /** the amout which is repayed */
-  price?: OrderPrice;
+  price?: OrderPrice | undefined;
   /** status of the bill */
-  status?: TelephonyBillStatusEnum;
+  status?: TelephonyBillStatusEnum | undefined;
 }
 export interface CreateTelephonyLineAbbreviatedNumberRequest {
   /** The name of your billingAccount */
@@ -920,11 +929,11 @@ export interface CreateTelephonyLineAbbreviatedNumberRequest {
 /** Abbreviated number */
 export interface TelephonyAbbreviatedNumber {
   /** The abbreviated number which must start with "2" and must have a length of 3 or 4 digits */
-  abbreviatedNumber?: number;
+  abbreviatedNumber?: number | undefined;
   /** The destination of the abbreviated number */
-  destinationNumber?: string;
-  name?: string;
-  surname?: string;
+  destinationNumber?: string | undefined;
+  name?: string | undefined;
+  surname?: string | undefined;
 }
 /** Action for list antihack */
 export type TelephonyAntihackActionEnum =
@@ -939,7 +948,7 @@ export interface CreateTelephonyLineAntihackRequest {
   /** Type of action */
   action: TelephonyAntihackActionEnum | (string & {});
   /** Number or short number restricted */
-  restricted?: string;
+  restricted?: string | undefined;
 }
 export interface CreateTelephonyLineAntihackResponse {}
 export interface CreateTelephonyLineAssociateDeviceRequest {
@@ -947,11 +956,11 @@ export interface CreateTelephonyLineAssociateDeviceRequest {
   billingAccount: string;
   serviceName: string;
   /** The public phone IP address allowed to get phone's configuration */
-  ipAddress?: string;
+  ipAddress?: string | undefined;
   /** The mac address of the device you want to associate to the line (format: AABBCCDDEEFF) */
   macAddress: string;
   /** The slot or line position on the device (from 1 to N. N is the maximum number of lines/slots available on the device) */
-  slot?: number;
+  slot?: number | undefined;
 }
 export interface CreateTelephonyLineAssociateDeviceResponse {}
 /** Types of dialplan available for callsGenerator. */
@@ -964,32 +973,32 @@ export interface CreateTelephonyLineAutomaticCallRequest {
   billingAccount: string;
   serviceName: string;
   /** Number to call if transfer in dialplan selected */
-  bridgeNumberDialplan?: string;
+  bridgeNumberDialplan?: string | undefined;
   /** Number to call */
   calledNumber: string;
   /** Optional, number where the call come from */
-  callingNumber?: string;
+  callingNumber?: string | undefined;
   /** Dialplan used for the call */
   dialplan: TelephonyCallsGeneratorDialplanEnum | (string & {});
   /** For anonymous call */
   isAnonymous: boolean;
   /** Name of the audioFile (if needed) with extention. This audio file must have been upload previously */
-  playbackAudioFileDialplan?: string;
+  playbackAudioFileDialplan?: string | undefined;
   /** Timeout (in seconds). Default is 20 seconds */
-  timeout?: number;
+  timeout?: number | undefined;
   /** Text to read if TTS on dialplan selected */
-  ttsTextDialplan?: string;
+  ttsTextDialplan?: string | undefined;
 }
 export type CreateTelephonyLineAutomaticCallResponse = string;
 export interface CreateTelephonyLineChangeContactRequest {
   /** Your line number */
   serviceName: string;
   /** The contact to set as admin contact */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** The contact to set as billing contact */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** The contact to set as tech contact */
-  contactTech?: string;
+  contactTech?: string | undefined;
 }
 export type CreateTelephonyLineChangeContactResponseBodyList = Array<number>;
 export type CreateTelephonyLineChangeContactResponse =
@@ -999,7 +1008,7 @@ export interface CreateTelephonyLineChangePasswordRequest {
   billingAccount: string;
   serviceName: string;
   /** The password */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
 }
 export interface CreateTelephonyLineChangePasswordResponse {}
 export interface CreateTelephonyLineClick2CallRequest {
@@ -1007,9 +1016,9 @@ export interface CreateTelephonyLineClick2CallRequest {
   billingAccount: string;
   serviceName: string;
   calledNumber: string;
-  callingNumber?: string;
+  callingNumber?: string | undefined;
   /** Activate the calling number in intercom mode automatically (pick up and speaker automatic activation). */
-  intercom?: boolean;
+  intercom?: boolean | undefined;
 }
 export interface CreateTelephonyLineClick2CallResponse {}
 export interface CreateTelephonyLineClick2CallUserRequest {
@@ -1039,7 +1048,7 @@ export interface CreateTelephonyLineClick2CallUserClick2CallRequest {
   /** Id of the object */
   id: number;
   calledNumber: string;
-  callingNumber?: string;
+  callingNumber?: string | undefined;
 }
 export interface CreateTelephonyLineClick2CallUserClick2CallResponse {}
 export interface CreateTelephonyLineDissociateDeviceRequest {
@@ -1047,15 +1056,15 @@ export interface CreateTelephonyLineDissociateDeviceRequest {
   billingAccount: string;
   serviceName: string;
   /** The public phone IP address allowed to get phone's configuration */
-  ipAddress?: string;
+  ipAddress?: string | undefined;
   /** The mac address of the device you want to dissociate from the line (format: AABBCCDDEEFF) */
   macAddress: string;
 }
 export interface CreateTelephonyLineDissociateDeviceResponse {}
 /** Key and value, with proper key strings */
 export interface ComplexTypeSafeKeyValueString {
-  key?: string;
-  value?: string;
+  key?: string | undefined;
+  value?: string | undefined;
 }
 /** Name value pairs of provisioning options */
 export type CreateTelephonyLinePhoneChangePhoneConfigurationRequestNewConfigurationsList =
@@ -1065,9 +1074,11 @@ export interface CreateTelephonyLinePhoneChangePhoneConfigurationRequest {
   billingAccount: string;
   serviceName: string;
   /** Automatically reboot phone when applying the configuration */
-  autoReboot?: boolean;
+  autoReboot?: boolean | undefined;
   /** Name value pairs of provisioning options */
-  newConfigurations?: CreateTelephonyLinePhoneChangePhoneConfigurationRequestNewConfigurationsList;
+  newConfigurations?:
+    | CreateTelephonyLinePhoneChangePhoneConfigurationRequestNewConfigurationsList
+    | undefined;
 }
 export interface CreateTelephonyLinePhoneChangePhoneConfigurationResponse {}
 export interface CreateTelephonyLinePhonePhonebookRequest {
@@ -1087,17 +1098,17 @@ export interface CreateTelephonyLinePhonePhonebookPhonebookContactRequest {
   /** Group name of the phonebook */
   group: string;
   /** Home mobile phone number of the contact */
-  homeMobile?: string;
+  homeMobile?: string | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string;
+  homePhone?: string | undefined;
   /** Name of the contact */
   name: string;
   /** Contact surname */
   surname: string;
   /** Mobile phone office number of the contact */
-  workMobile?: string;
+  workMobile?: string | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string;
+  workPhone?: string | undefined;
 }
 export type CreateTelephonyLinePhonePhonebookPhonebookContactResponse = number;
 /** Return merchandise authorisation type */
@@ -1109,18 +1120,18 @@ export interface CreateTelephonyLinePhoneRmaRequest {
   billingAccount: string;
   serviceName: string;
   /** Use /supply/mondialRelay entry point to specify a relay point and ignore shipping contact address information entry. */
-  mondialRelayId?: string;
+  mondialRelayId?: string | undefined;
   /** New merchandise brand in case of exchange */
-  newMerchandise?: string;
+  newMerchandise?: string | undefined;
   /** Shipping contact information id from /me entry point */
-  shippingContactId?: number;
+  shippingContactId?: number | undefined;
   /** Typology process of merchandise return */
   type: TelephonyRmaPublicTypeEnum | (string & {});
 }
 /** Post-creation return information structure */
 export interface TelephonyRmaReturn {
   /** Voucher reference identifier of the return merchandise authorisation */
-  id?: string;
+  id?: string | undefined;
 }
 /** Types of return merchandise authorisation you can change to */
 export type TelephonyRmaChangeTypeEnum = "resiliate" | "toSip";
@@ -1139,12 +1150,12 @@ export interface CreateTelephonyLineSoftphoneTokenRequest {
   billingAccount: string;
   serviceName: string;
   /** Email to receive the generated provisioning token */
-  email?: string;
+  email?: string | undefined;
 }
 /** Softphone provisioning token */
 export interface TelephonySoftphoneToken {
   /** Provisioning token used to register device */
-  token?: string;
+  token?: string | Redacted.Redacted<string> | undefined;
 }
 /** Tones type */
 export type TelephonyTonesTypeEnum = "callWaiting" | "endCall" | "onHold" | "ringback";
@@ -1153,10 +1164,10 @@ export interface CreateTelephonyLineToneToneUploadRequest {
   billingAccount: string;
   serviceName: string;
   /** ID of the /me/document file you want to import */
-  documentId?: string;
+  documentId?: string | undefined;
   type: TelephonyTonesTypeEnum | (string & {});
   /** URL of the file you want to import (instead of /me/document ID) */
-  url?: string;
+  url?: string | undefined;
 }
 export interface CreateTelephonyLineTrafficExtractRequest {
   /** The name of your billingAccount */
@@ -1170,17 +1181,17 @@ export interface CreateTelephonyLineTrafficExtractRequest {
 /** Traffic extracts (SIP) of your line */
 export interface TelephonyTrafficExtract {
   /** The start date of the traffic extract */
-  dateEnd?: string;
+  dateEnd?: string | undefined;
   /** The start date of the traffic extract */
-  dateStart?: string;
+  dateStart?: string | undefined;
   /** The PCAP file size of the traffic extract */
-  fileSize?: number;
+  fileSize?: number | undefined;
   /** The PCAP URL of the traffic extract */
-  fileUrl?: string;
+  fileUrl?: string | undefined;
   /** The id of the traffic extract */
-  id?: number;
+  id?: number | undefined;
   /** The status of the extract */
-  status?: TelephonyTaskStatusEnum;
+  status?: TelephonyTaskStatusEnum | undefined;
 }
 /** All existing types of line or alias */
 export type TelephonyTypeEnum =
@@ -1224,20 +1235,20 @@ export interface CreateTelephonyOutplanNotificationRequest {
   /** The blocking type of the associate lines */
   block: TelephonyOutplanNotificationBlockEnum | (string & {});
   /** Override the nichandle email for this notification */
-  notifyEmail?: string;
+  notifyEmail?: string | undefined;
   /** The notification percentage of maximum outplan */
   percentage: number;
 }
 /** The outplan notifications configured for your billing account */
 export interface TelephonyConsumptionThreshold {
   /** The blocking type of the associate lines */
-  block?: TelephonyOutplanNotificationBlockEnum;
+  block?: TelephonyOutplanNotificationBlockEnum | undefined;
   /** The id of the notification */
-  id?: number;
+  id?: number | undefined;
   /** Override the nichandle email for this notification */
-  notifyEmail?: string;
+  notifyEmail?: string | undefined;
   /** The notification percentage of maximum outplan */
-  percentage?: number;
+  percentage?: number | undefined;
 }
 /** Displayed number */
 export type TelephonyOvhPabxDialplanNumberPresentationEnum = "alias" | "both" | "caller";
@@ -1257,15 +1268,15 @@ export interface CreateTelephonyOvhPabxDialplanRequest {
 /** Dialplan */
 export interface TelephonyOvhPabxDialplan {
   /** Reject (hangup) anonymous calls */
-  anonymousRejection?: boolean;
-  dialplanId?: number;
-  lastUpdate?: string;
+  anonymousRejection?: boolean | undefined;
+  dialplanId?: number | undefined;
+  lastUpdate?: string | undefined;
   /** The dialplan name */
-  name?: string;
+  name?: string | undefined;
   /** The presented number when bridging calls */
-  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum;
+  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum | undefined;
   /** The timeout (in seconds) when bridging calls */
-  transferTimeout?: number;
+  transferTimeout?: number | undefined;
 }
 /** Scheculer category */
 export type TelephonySchedulerCategoryEnum =
@@ -1283,21 +1294,24 @@ export interface CreateTelephonyOvhPabxDialplanExtensionRequest {
   /** The position of the extension in the dialplan (the extensions are executed following this order) */
   position: number;
   /** Additionnal conditions will be used from this chosen scheduler category */
-  schedulerCategory?: TelephonySchedulerCategoryEnum | (string & {});
+  schedulerCategory?: TelephonySchedulerCategoryEnum | (string & {}) | undefined;
   /** The type of the screenlist */
-  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | (string & {});
+  screenListType?:
+    | TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum
+    | (string & {})
+    | undefined;
 }
 /** Dialplan extension */
 export interface TelephonyOvhPabxDialplanExtension {
   /** True if the extension is enabled */
-  enabled?: boolean;
-  extensionId?: number;
+  enabled?: boolean | undefined;
+  extensionId?: number | undefined;
   /** The position of the extension in the dialplan (the extensions are executed following this order) */
-  position?: number;
+  position?: number | undefined;
   /** Additionnal conditions are used from this chosen scheduler category */
-  schedulerCategory?: TelephonySchedulerCategoryEnum | null;
+  schedulerCategory?: TelephonySchedulerCategoryEnum | null | undefined;
   /** The type of the screenlist */
-  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | null;
+  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | null | undefined;
 }
 export interface CreateTelephonyOvhPabxDialplanExtensionConditionScreenListRequest {
   /** The name of your billingAccount */
@@ -1306,21 +1320,24 @@ export interface CreateTelephonyOvhPabxDialplanExtensionConditionScreenListReque
   dialplanId: number;
   extensionId: number;
   /** Add a screenlist based on the presented caller number */
-  callerIdNumber?: string;
+  callerIdNumber?: string | undefined;
   /** Add a screenlist based on the destination number */
-  destinationNumber?: string;
+  destinationNumber?: string | undefined;
   /** Type of screenlist */
-  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | (string & {});
+  screenListType?:
+    | TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum
+    | (string & {})
+    | undefined;
 }
 /** Screenlist condition */
 export interface TelephonyOvhPabxDialplanExtensionConditionScreenList {
   /** Screenlist based on the presented caller number */
-  callerIdNumber?: string | null;
-  conditionId?: number;
+  callerIdNumber?: string | null | undefined;
+  conditionId?: number | undefined;
   /** Screenlist based on the destination number */
-  destinationNumber?: string | null;
+  destinationNumber?: string | null | undefined;
   /** Type of screenlist */
-  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | null;
+  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | null | undefined;
 }
 export interface CreateTelephonyOvhPabxDialplanExtensionConditionTimeRequest {
   /** The name of your billingAccount */
@@ -1337,13 +1354,13 @@ export interface CreateTelephonyOvhPabxDialplanExtensionConditionTimeRequest {
 }
 /** Time condition */
 export interface TelephonyOvhPabxDialplanExtensionConditionTime {
-  conditionId?: number;
+  conditionId?: number | undefined;
   /** The time of the day when the extension will start to be executed */
-  timeFrom?: string;
+  timeFrom?: string | undefined;
   /** The time of the day when the extension will stop to be executed */
-  timeTo?: string;
+  timeTo?: string | undefined;
   /** The day of the week when the extension will be executed */
-  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum;
+  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum | undefined;
 }
 /** Dialplan rule action */
 export type TelephonyOvhPabxDialplanExtensionRuleActionEnum =
@@ -1367,7 +1384,7 @@ export interface CreateTelephonyOvhPabxDialplanExtensionRuleRequest {
   /** The action made by the rule */
   action: TelephonyOvhPabxDialplanExtensionRuleActionEnum | (string & {});
   /** The parameter of the chosen action */
-  actionParam?: string;
+  actionParam?: string | undefined;
   /** If true, the rule will be executed only when the result of the conditions is false */
   negativeAction: boolean;
   /** The position of the rule in the extension (the rules are executed following this order) */
@@ -1376,21 +1393,21 @@ export interface CreateTelephonyOvhPabxDialplanExtensionRuleRequest {
 /** Dialplan rule */
 export interface TelephonyOvhPabxDialplanExtensionRule {
   /** The action made by the rule */
-  action?: TelephonyOvhPabxDialplanExtensionRuleActionEnum;
+  action?: TelephonyOvhPabxDialplanExtensionRuleActionEnum | undefined;
   /** The parameter of the chosen action */
-  actionParam?: string | null;
+  actionParam?: string | null | undefined;
   /** If true, the rule will be executed only when the result of the conditions is false */
-  negativeAction?: boolean;
+  negativeAction?: boolean | undefined;
   /** The position of the rule in the extension (the rules are executed following this order) */
-  position?: number;
-  ruleId?: number;
+  position?: number | undefined;
+  ruleId?: number | undefined;
 }
 export interface CreateTelephonyOvhPabxHuntingAgentRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
   /** The agent's description */
-  description?: string;
+  description?: string | undefined;
   /** The number of the agent */
   number: string;
   /** The maximum of simultaneous calls that the agent will receive from the hunting */
@@ -1480,9 +1497,9 @@ export interface CreateTelephonyOvhPabxHuntingCustomStatusRequest {
   billingAccount: string;
   serviceName: string;
   /** The color (in hexadecimal) of the status that will be displayed on agent banner web application */
-  color?: string;
+  color?: string | undefined;
   /** A short description of the status */
-  description?: string;
+  description?: string | undefined;
   /** The name of the status (Pause, Mission, etc...) */
   name: string;
 }
@@ -1499,29 +1516,35 @@ export interface CreateTelephonyOvhPabxHuntingQueueRequest {
   billingAccount: string;
   serviceName: string;
   /** Action executed when there is no member in queue */
-  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {});
+  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {}) | undefined;
   /** The additionnal parameter of the on closure action */
-  actionOnClosureParam?: string;
+  actionOnClosureParam?: string | undefined;
   /** Action executed when caller enters a full queue */
-  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {});
+  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {}) | undefined;
   /** The additionnal parameter of the overflow action */
-  actionOnOverflowParam?: string;
+  actionOnOverflowParam?: string | undefined;
   /** Allow the caller to disable call record by pressing a key */
-  askForRecordDisabling?: boolean;
+  askForRecordDisabling?: boolean | undefined;
   /** The name of the queue */
-  description?: string;
+  description?: string | undefined;
   /** The maximum of people waiting in the queue */
-  maxMember?: number;
+  maxMember?: number | undefined;
   /** The maximum waiting time (in seconds) in the queue */
-  maxWaitTime?: number;
+  maxWaitTime?: number | undefined;
   /** Enable record on calls in queue */
-  record?: boolean;
+  record?: boolean | undefined;
   /** Key to press to disable record */
-  recordDisablingDigit?: TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum | (number & {});
+  recordDisablingDigit?:
+    | TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum
+    | (number & {})
+    | undefined;
   /** Language of the sound played to the caller to inform that he can disable record */
-  recordDisablingLanguage?: TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum | (string & {});
+  recordDisablingLanguage?:
+    | TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum
+    | (string & {})
+    | undefined;
   /** The id of the OvhPabxSound played to caller when on hold */
-  soundOnHold?: number;
+  soundOnHold?: number | undefined;
   /** The calls dispatching strategy */
   strategy: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {});
 }
@@ -1586,37 +1609,37 @@ export interface CreateTelephonyOvhPabxMenuRequest {
   billingAccount: string;
   serviceName: string;
   /** The id of the OvhPabxSound played to greet */
-  greetSound?: number;
+  greetSound?: number | undefined;
   /** The text to speech sound played to greet */
-  greetSoundTts?: number;
+  greetSoundTts?: number | undefined;
   /** The timeout in milliseconds before considering the DTMF entry as done */
-  interDigitTimeout?: number;
+  interDigitTimeout?: number | undefined;
   /** The id of the OvhPabxSound played when the caller uses an invalid DTMF */
-  invalidSound?: number;
+  invalidSound?: number | undefined;
   /** The text to speech sound played when the caller uses an invalid DTMF */
-  invalidSoundTts?: number;
+  invalidSoundTts?: number | undefined;
   /** The name of the menu */
   name: string;
   /** The timeout in milliseconds before ending the menu when no DTMF is received */
-  timeout?: number;
+  timeout?: number | undefined;
 }
 /** IVR Menu */
 export interface TelephonyOvhPabxMenu {
   /** The id of the OvhPabxSound played to greet */
-  greetSound?: number | null;
+  greetSound?: number | null | undefined;
   /** The text to speech sound played to greet */
-  greetSoundTts?: number | null;
+  greetSoundTts?: number | null | undefined;
   /** The timeout in milliseconds before considering the DTMF entry as done */
-  interDigitTimeout?: number;
+  interDigitTimeout?: number | undefined;
   /** The id of the OvhPabxSound played when the caller uses an invalid DTMF */
-  invalidSound?: number | null;
+  invalidSound?: number | null | undefined;
   /** The text to speech sound played when the caller uses an invalid DTMF */
-  invalidSoundTts?: number | null;
-  menuId?: number;
+  invalidSoundTts?: number | null | undefined;
+  menuId?: number | undefined;
   /** The name of the menu */
-  name?: string;
+  name?: string | undefined;
   /** The timeout in milliseconds before ending the menu when no DTMF is received */
-  timeout?: number;
+  timeout?: number | undefined;
 }
 /** IVR menu action */
 export type TelephonyOvhPabxIvrMenuEntryActionEnum =
@@ -1637,7 +1660,7 @@ export interface CreateTelephonyOvhPabxMenuEntryRequest {
   /** The action triggered by the DTMF */
   action: TelephonyOvhPabxIvrMenuEntryActionEnum | (string & {});
   /** The additionnal parameter of the action */
-  actionParam?: string;
+  actionParam?: string | undefined;
   /** The DTMF that triggers the action */
   dtmf: string;
   /** The position of the entry in the menu */
@@ -1646,25 +1669,25 @@ export interface CreateTelephonyOvhPabxMenuEntryRequest {
 /** IVR menu entry */
 export interface TelephonyOvhPabxMenuEntry {
   /** The action triggered by the DTMF */
-  action?: TelephonyOvhPabxIvrMenuEntryActionEnum;
+  action?: TelephonyOvhPabxIvrMenuEntryActionEnum | undefined;
   /** The additionnal parameter of the action */
-  actionParam?: string;
+  actionParam?: string | undefined;
   /** The DTMF that triggers the action */
-  dtmf?: string;
-  entryId?: number;
+  dtmf?: string | undefined;
+  entryId?: number | undefined;
   /** The position of the entry in the menu */
-  position?: number;
+  position?: number | undefined;
 }
 export interface CreateTelephonyOvhPabxSoundUploadRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
   /** ID of the /me/document file you want to import */
-  documentId?: string;
+  documentId?: string | undefined;
   /** The name you want to give to your file */
-  name?: string;
+  name?: string | undefined;
   /** URL of the file you want to import (instead of /me/document ID) */
-  url?: string;
+  url?: string | undefined;
 }
 /** Voice to use for your text to speech */
 export type TelephonyOvhPabxTtsVoiceEnum = "Bruce" | "Helene" | "Jenny" | "Loic";
@@ -1673,7 +1696,7 @@ export interface CreateTelephonyOvhPabxTtsRequest {
   billingAccount: string;
   serviceName: string;
   text: string;
-  voice?: TelephonyOvhPabxTtsVoiceEnum | (string & {});
+  voice?: TelephonyOvhPabxTtsVoiceEnum | (string & {}) | undefined;
 }
 export interface CreateTelephonyOvhPabxTtsResponse {}
 export interface CreateTelephonyPhonebookRequest {
@@ -1691,17 +1714,17 @@ export interface CreateTelephonyPhonebookPhonebookContactRequest {
   /** Group name of the phonebook */
   group: string;
   /** Home mobile phone number of the contact */
-  homeMobile?: string;
+  homeMobile?: string | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string;
+  homePhone?: string | undefined;
   /** Name of the contact */
   name: string;
   /** Contact surname */
   surname: string;
   /** Mobile phone office number of the contact */
-  workMobile?: string;
+  workMobile?: string | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string;
+  workPhone?: string | undefined;
 }
 export type CreateTelephonyPhonebookPhonebookContactResponse = number;
 export interface CreateTelephonyPortabilityChangeDateRequest {
@@ -1719,24 +1742,24 @@ export interface CreateTelephonyPortabilityDocumentRequest {
   /** The ID of the portability */
   id: number;
   /** Description of the document */
-  description?: string;
+  description?: string | undefined;
   /** Document's name */
   name: string;
 }
 /** Document linked to a portability */
 export interface TelephonyPortabilityDocument {
   /** Description of the document */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Identifier of the document */
-  documentId?: number;
+  documentId?: number | undefined;
   /** URL to get document */
-  getUrl?: string;
+  getUrl?: string | undefined;
   /** Name of the document */
-  name?: string;
+  name?: string | undefined;
   /** URL to upload document */
-  putUrl?: string | null;
+  putUrl?: string | null | undefined;
   /** Document size (in bytes) */
-  size?: number;
+  size?: number | undefined;
 }
 /** List of parameters to use to fix error */
 export type CreateTelephonyPortabilityRelaunchRequestParametersList =
@@ -1752,15 +1775,15 @@ export interface CreateTelephonyPortabilityRelaunchRequest {
 export interface CreateTelephonyPortabilityRelaunchResponse {}
 export interface CreateTelephonyProcedureRequest {
   /** Account's BIC */
-  bic?: string;
+  bic?: string | undefined;
   /** Account's IBAN */
-  iban?: string;
+  iban?: string | undefined;
   /** Account owner's address */
-  ownerAddress?: string;
+  ownerAddress?: string | undefined;
   /** Account owner's name */
-  ownerName?: string;
+  ownerName?: string | undefined;
   /** The ID of your registered SEPA account payment mean. */
-  paymentMeanID?: number;
+  paymentMeanID?: number | undefined;
 }
 /** Telephony procedure status */
 export type TelephonyProcedureStatusEnum =
@@ -1772,15 +1795,15 @@ export type TelephonyProcedureStatusEnum =
 /** Procedure linked to your account */
 export interface TelephonyProcedure {
   /** The date at which the procedure was closed. */
-  finishDate?: string | null;
+  finishDate?: string | null | undefined;
   /** Procedure ID */
-  id?: number;
+  id?: number | undefined;
   /** The URL of the procedure document. */
-  pdfUrl?: string;
+  pdfUrl?: string | undefined;
   /** The date at which the procedure was opened. */
-  requestDate?: string;
+  requestDate?: string | undefined;
   /** The current status of the procedure. */
-  status?: TelephonyProcedureStatusEnum;
+  status?: TelephonyProcedureStatusEnum | undefined;
 }
 export interface CreateTelephonyRedirectChangeDestinationRequest {
   /** The name of your billingAccount */
@@ -1799,21 +1822,21 @@ export interface CreateTelephonyRsvaScheduleRateCodeRequest {
 /** Detailed informations related to this number */
 export interface TelephonyDetailedRateCodeInformation {
   /** Cancelable datetime deadline for the new scheduled rateCode */
-  cancelLimitDatetime?: string | null;
+  cancelLimitDatetime?: string | null | undefined;
   /** Effective datetime */
-  effectiveDatetime?: string | null;
+  effectiveDatetime?: string | null | undefined;
   /** Price per call */
-  pricePerCallWithoutTax?: OrderPrice;
+  pricePerCallWithoutTax?: OrderPrice | undefined;
   /** Price in minute */
-  pricePerMinuteWithoutTax?: OrderPrice;
+  pricePerMinuteWithoutTax?: OrderPrice | undefined;
   /** Scheduled rate code */
-  rateCode?: string;
+  rateCode?: string | undefined;
   /** Repayment per call */
-  repaymentPricePerCallWithoutTax?: OrderPrice;
+  repaymentPricePerCallWithoutTax?: OrderPrice | undefined;
   /** Repayment per minute */
-  repaymentPricePerMinuteWithoutTax?: OrderPrice;
+  repaymentPricePerMinuteWithoutTax?: OrderPrice | undefined;
   /** Fees concerning rateCode update */
-  updateRateCodePriceWithoutTax?: OrderPrice | null;
+  updateRateCodePriceWithoutTax?: OrderPrice | null | undefined;
 }
 export interface CreateTelephonySchedulerEventRequest {
   /** The name of your billingAccount */
@@ -1826,11 +1849,11 @@ export interface CreateTelephonySchedulerEventRequest {
   /** The beginning date of the event */
   dateStart: string;
   /** The descritpion of the event */
-  description?: string;
+  description?: string | undefined;
   /** The title of the event */
   title: string;
   /** The unique ICS event identifier */
-  uid?: string;
+  uid?: string | undefined;
 }
 export interface CreateTelephonySchedulerEventResponse {}
 /** Nature of screen list */
@@ -1851,7 +1874,7 @@ export interface CreateTelephonyScreenScreenListRequest {
   billingAccount: string;
   serviceName: string;
   /** The callNumber of the generic screen list */
-  callNumber?: string;
+  callNumber?: string | undefined;
   /** The nature of the generic screen list */
   nature: TelephonyScreenListNatureEnum | (string & {});
   /** The type of the generic screen list */
@@ -1884,26 +1907,26 @@ export interface CreateTelephonyServiceOfferChangeRequest {
 export interface CreateTelephonyServiceOfferChangeResponse {}
 export interface CreateTelephonySoundRequest {
   /** Sound description */
-  description?: string;
+  description?: string | undefined;
   /** Sound filename */
   filename: string;
 }
 /** Sounds attached to this telephony account */
 export interface TelephonySound {
   /** Sound creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Sound description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Sound filename */
-  filename?: string;
+  filename?: string | undefined;
   /** URL to get sound file */
-  getUrl?: string;
+  getUrl?: string | undefined;
   /** Sound ID */
-  id?: number;
+  id?: number | undefined;
   /** URL to upload sound file */
-  putUrl?: string | null;
+  putUrl?: string | null | undefined;
   /** Sound file size (in bytes) */
-  size?: number;
+  size?: number | undefined;
 }
 /** Day of the time condition */
 export type TelephonyTimeConditionsDayEnum =
@@ -1930,22 +1953,22 @@ export interface CreateTelephonyTimeConditionConditionRequest {
 }
 /** Time conditions */
 export interface TelephonyTimeCondition {
-  day?: TelephonyTimeConditionsDayEnum;
-  hourBegin?: string;
-  hourEnd?: string;
-  id?: number;
-  policy?: TelephonyTimeConditionsPolicyEnum;
-  status?: string;
+  day?: TelephonyTimeConditionsDayEnum | undefined;
+  hourBegin?: string | undefined;
+  hourEnd?: string | undefined;
+  id?: number | undefined;
+  policy?: TelephonyTimeConditionsPolicyEnum | undefined;
+  status?: string | undefined;
 }
 export interface CreateTelephonyTrunkChangeContactRequest {
   /** Your trunk number */
   serviceName: string;
   /** The contact to set as admin contact */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** The contact to set as billing contact */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** The contact to set as tech contact */
-  contactTech?: string;
+  contactTech?: string | undefined;
 }
 export type CreateTelephonyTrunkChangeContactResponseBodyList = Array<number>;
 export type CreateTelephonyTrunkChangeContactResponse =
@@ -1956,7 +1979,7 @@ export interface CreateTelephonyTrunkExternalDisplayedNumberRequest {
   /** Name of the service */
   serviceName: string;
   /** External displayed number auto-validation. Only available for partner. Must be owner of the number. */
-  autoValidation?: boolean;
+  autoValidation?: boolean | undefined;
   /** External displayed number to create, in international format */
   number: string;
 }
@@ -1969,13 +1992,13 @@ export type TelephonyTrunkExternalDisplayedNumberStatusEnum =
 /** External displayed number linked to a trunk */
 export interface TelephonyTrunkExternalDisplayedNumber {
   /** Creation date */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** External displayed number linked to a trunk */
-  number?: string;
+  number?: string | undefined;
   /** Validation status */
-  status?: TelephonyTrunkExternalDisplayedNumberStatusEnum;
+  status?: TelephonyTrunkExternalDisplayedNumberStatusEnum | undefined;
   /** Validation date */
-  validatedAt?: string | null;
+  validatedAt?: string | null | undefined;
 }
 /** Folder type */
 export type TelephonyVoicemailMessageFolderGreetingEnum = "busy" | "greet" | "temp" | "unavail";
@@ -2015,9 +2038,9 @@ export interface CreateTelephonyVxmlSettingsLogRequest {
 /** Temporary url informations */
 export interface TelephonyTemporaryLogsLink {
   /** Temporary url expiration date */
-  expirationDate?: string;
+  expirationDate?: string | undefined;
   /** Temporary url */
-  url?: string;
+  url?: string | undefined;
 }
 /** Termination reason */
 export type TelephonyTerminationReasonEnum =
@@ -2033,7 +2056,7 @@ export interface DeleteTelephonyRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   /** Termination reason details */
-  details?: string;
+  details?: string | undefined;
   /** Termination reason */
   reason: TelephonyTerminationReasonEnum | (string & {});
 }
@@ -2433,7 +2456,7 @@ export interface DeleteTelephonyServiceRequest {
   billingAccount: string;
   serviceName: string;
   /** Termination reason details */
-  details?: string;
+  details?: string | undefined;
   /** Termination reason */
   reason: TelephonyTerminationReasonEnum | (string & {});
 }
@@ -2521,26 +2544,26 @@ export interface FetchTelephonyServiceDirectoryEntrepriseInformationsRequest {
 /** Task informations about an entreprise */
 export interface TelephonyEntrepriseNumberInformations {
   /** Address of the entreprise */
-  address?: string | null;
+  address?: string | null | undefined;
   /** Entreprise's category code for directory services */
-  ape?: string | null;
+  ape?: string | null | undefined;
   /** Brand of the entreprise */
-  brand?: string | null;
+  brand?: string | null | undefined;
   /** Entreprise number */
-  entrepriseNumber?: string;
+  entrepriseNumber?: string | undefined;
   /** Is this a valid entreprise number? */
-  isValid?: boolean;
+  isValid?: boolean | undefined;
   /** Name of the entreprise */
-  name?: string;
+  name?: string | undefined;
   /** Short version of the entreprise number (FR only) */
-  siren?: string | null;
+  siren?: string | null | undefined;
 }
 /** Task about getting entreprise informations */
 export interface TelephonyEntrepriseNumberInformationsTask {
   /** Informations about the enterprise */
-  informations?: TelephonyEntrepriseNumberInformations;
+  informations?: TelephonyEntrepriseNumberInformations | undefined;
   /** Task status */
-  status?: TelephonyTaskStatusEnum;
+  status?: TelephonyTaskStatusEnum | undefined;
 }
 export interface GenerateTelephonyResellerPanelPasswordRequest {}
 export interface GenerateTelephonyResellerPanelPasswordResponse {}
@@ -2553,42 +2576,42 @@ export type IamResourceMetadataTagsMap = { [key: string]: string | undefined };
 /** IAM resource metadata embedded in services models */
 export interface IamResourceMetadata {
   /** Resource display name */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Unique identifier of the resource */
-  id?: string;
+  id?: string | undefined;
   /** Resource tags. Tags that were internally computed are prefixed with ovh: */
-  tags?: IamResourceMetadataTagsMap | null;
+  tags?: IamResourceMetadataTagsMap | null | undefined;
   /** Unique resource name used in policies */
-  urn?: string;
+  urn?: string | undefined;
 }
 /** Status of billing account */
 export type TelephonyBillingAccountStatusEnum = "closed" | "deleted" | "enabled" | "expired";
 /** Billing Account */
 export interface TelephonyBillingAccountWithIAM {
   /** Allowed outplan */
-  allowedOutplan?: OrderPrice;
+  allowedOutplan?: OrderPrice | undefined;
   /** Name of the billing account */
-  billingAccount?: string;
+  billingAccount?: string | undefined;
   /** Allowed threshold credit */
-  creditThreshold?: OrderPrice;
+  creditThreshold?: OrderPrice | undefined;
   /** Current outplan */
-  currentOutplan?: OrderPrice;
+  currentOutplan?: OrderPrice | undefined;
   /** Description of the billing account */
-  description?: string;
+  description?: string | undefined;
   /** Check if the billing account contains at least one special number */
-  hasSpecialNumbers?: boolean;
+  hasSpecialNumbers?: boolean | undefined;
   /** Hide called numbers in end-of-month call details CSV */
-  hiddenExternalNumber?: boolean;
+  hiddenExternalNumber?: boolean | undefined;
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
+  iam?: IamResourceMetadata | null | undefined;
   /** Override number display for calls between services of your billing account */
-  overrideDisplayedNumber?: boolean;
+  overrideDisplayedNumber?: boolean | undefined;
   /** Security deposit amount */
-  securityDeposit?: OrderPrice;
+  securityDeposit?: OrderPrice | undefined;
   /** Current status of billing account */
-  status?: TelephonyBillingAccountStatusEnum;
+  status?: TelephonyBillingAccountStatusEnum | undefined;
   /** Is the billing account trusted */
-  trusted?: boolean;
+  trusted?: boolean | undefined;
 }
 export interface GetTelephonyAbbreviatedNumberRequest {
   /** The name of your billingAccount */
@@ -2603,8 +2626,8 @@ export interface GetTelephonyAliasRequest {
 /** Telephony service */
 export interface TelephonyTelephonyGenericServiceWithIAM {
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
-  serviceName?: string;
+  iam?: IamResourceMetadata | null | undefined;
+  serviceName?: string | undefined;
 }
 export interface GetTelephonyAliasServiceInfosRequest {
   /** Your line number */
@@ -2615,15 +2638,15 @@ export type ServicesServicePossibleRenewPeriodList = Array<number>;
 /** Map a possible renew for a specific service */
 export interface ServiceRenewType {
   /** The service is automatically renewed */
-  automatic?: boolean;
+  automatic?: boolean | undefined;
   /** The service will be deleted at expiration */
-  deleteAtExpiration?: boolean;
+  deleteAtExpiration?: boolean | undefined;
   /** The service forced to be renewed */
-  forced?: boolean;
+  forced?: boolean | undefined;
   /** The service needs to be manually renewed and paid */
-  manualPayment?: boolean | null;
+  manualPayment?: boolean | null | undefined;
   /** period of renew in month */
-  period?: number | null;
+  period?: number | null | undefined;
 }
 /** Detailed renewal type of a service */
 export type ServiceRenewalTypeEnum =
@@ -2645,21 +2668,21 @@ export type ServiceStateEnum =
 /** Details about a Service */
 export interface ServicesService {
   /** Indicates that the service can be set up to be deleted at expiration */
-  canDeleteAtExpiration?: boolean;
-  contactAdmin?: string;
-  contactBilling?: string;
-  contactTech?: string;
-  creation?: string;
-  domain?: string;
-  engagedUpTo?: string | null;
-  expiration?: string;
+  canDeleteAtExpiration?: boolean | undefined;
+  contactAdmin?: string | undefined;
+  contactBilling?: string | undefined;
+  contactTech?: string | undefined;
+  creation?: string | undefined;
+  domain?: string | undefined;
+  engagedUpTo?: string | null | undefined;
+  expiration?: string | undefined;
   /** All the possible renew period of your service in month */
-  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null;
+  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null | undefined;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
-  renewalType?: ServiceRenewalTypeEnum;
-  serviceId?: number;
-  status?: ServiceStateEnum;
+  renew?: ServiceRenewType | null | undefined;
+  renewalType?: ServiceRenewalTypeEnum | undefined;
+  serviceId?: number | undefined;
+  status?: ServiceStateEnum | undefined;
 }
 export interface GetTelephonyBillingAccountSiteRequest {
   /** The name of your billingAccount */
@@ -2675,31 +2698,31 @@ export interface GetTelephonyCarrierSipRequest {
 export type TelephonyTypeServiceEnum = "alias" | "line";
 /** CarrierSip */
 export interface TelephonyCarrierSip {
-  description?: string;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  description?: string | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyCarrierSipCdrsRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
   /** The month you want to extract (format: YYYY-MM). Current month if not specified. */
-  month?: string;
+  month?: string | undefined;
 }
 /** Document linked to a telephony service */
 export interface TelephonyDocument {
   /** Description of the document */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Identifier of the document */
-  id?: string;
+  id?: string | undefined;
   /** Name of the document */
-  name?: string;
+  name?: string | undefined;
   /** Document size (in bytes) */
-  size?: number;
+  size?: number | undefined;
   /** URL to get document */
-  url?: string;
+  url?: string | undefined;
   /** Document validation date */
-  validationDate?: string | null;
+  validationDate?: string | null | undefined;
 }
 export interface GetTelephonyCarrierSipEndpointRequest {
   /** The name of your billingAccount */
@@ -2713,19 +2736,19 @@ export type TelephonyCarrierSipEndpointProtocolEnum = "tcp" | "tls" | "udp";
 /** Carrier SIP Endpoints */
 export interface TelephonyCarrierSipCustomerEndpoint {
   /** Should we send incoming calls to this endpoint */
-  enableIncomingCalls?: boolean;
+  enableIncomingCalls?: boolean | undefined;
   /** SIP Endpoint id */
-  id?: number;
+  id?: number | undefined;
   /** SIP Endpoint IP */
-  ip?: string;
+  ip?: string | undefined;
   /** SIP Endpoint port */
-  port?: number;
+  port?: number | undefined;
   /** SIP Endpoint priority (DNS SRV) */
-  priority?: number;
+  priority?: number | undefined;
   /** The protocol of the endpoint (udp/tcp/tls) */
-  protocol?: TelephonyCarrierSipEndpointProtocolEnum;
+  protocol?: TelephonyCarrierSipEndpointProtocolEnum | undefined;
   /** SIP Endpoint weight (DNS SRV) */
-  weight?: number;
+  weight?: number | undefined;
 }
 export interface GetTelephonyCarrierSipSettingsRequest {
   /** The name of your billingAccount */
@@ -2735,11 +2758,11 @@ export interface GetTelephonyCarrierSipSettingsRequest {
 /** Carrier SIP Properties */
 export interface TelephonyCarrierSipDetails {
   /** The carrier SIP trunk description */
-  description?: string;
+  description?: string | undefined;
   /** The maximum call establishments per second on your carrier sip service */
-  maxCallsPerSecond?: number;
+  maxCallsPerSecond?: number | undefined;
   /** The maximum concurrent calls on your carrier sip service */
-  maxConcurrentCalls?: number;
+  maxConcurrentCalls?: number | undefined;
 }
 export interface GetTelephonyCarrierSipVnoRequest {
   /** The name of your billingAccount */
@@ -2751,9 +2774,9 @@ export interface GetTelephonyCarrierSipVnoRequest {
 /** Carrier SIP VNO mandate */
 export interface TelephonyCarrierSipVnoMandate {
   /** Date at which the associated ranges will be routed. */
-  applicationDate?: string;
+  applicationDate?: string | undefined;
   /** The reference written on your VNO contract. */
-  contractReference?: string;
+  contractReference?: string | undefined;
 }
 export interface GetTelephonyCarrierSipVnoRangeRequest {
   /** The name of your billingAccount */
@@ -2767,9 +2790,9 @@ export interface GetTelephonyCarrierSipVnoRangeRequest {
 /** Carrier SIP VNO range */
 export interface TelephonyCarrierSipVnoRange {
   /** The carrier SIP trunk description. */
-  description?: string;
+  description?: string | undefined;
   /** The phone range prefix. */
-  prefix?: string;
+  prefix?: string | undefined;
 }
 export interface GetTelephonyConferenceRequest {
   /** The name of your billingAccount */
@@ -2779,10 +2802,10 @@ export interface GetTelephonyConferenceRequest {
 export type TelephonyConferenceOffersList = Array<string>;
 /** Conference */
 export interface TelephonyConference {
-  description?: string;
-  offers?: TelephonyConferenceOffersList;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  description?: string | undefined;
+  offers?: TelephonyConferenceOffersList | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyConferenceHistoryRequest {
   /** The name of your billingAccount */
@@ -2794,32 +2817,32 @@ export interface GetTelephonyConferenceHistoryRequest {
 /** Event of a conference (participant left/join) */
 export interface TelephonyConferenceHistoryEvent {
   /** The caller id of the participant */
-  callerid?: string;
+  callerid?: string | undefined;
   /** The date of the conference event */
-  date?: string;
+  date?: string | undefined;
   /** The nature of the event : left/join */
-  type?: string;
+  type?: string | undefined;
 }
 /** The events of the conference (participants joining/left) */
 export type TelephonyConferenceHistoryEventsList = Array<TelephonyConferenceHistoryEvent>;
 /** List past conferences on your number */
 export interface TelephonyConferenceHistory {
   /** The count of connections to the conference */
-  countConnections?: number;
+  countConnections?: number | undefined;
   /** The count of unique participants of the conference */
-  countParticipants?: number;
+  countParticipants?: number | undefined;
   /** The date the conference began */
-  dateBegin?: string;
+  dateBegin?: string | undefined;
   /** The date the conference end */
-  dateEnd?: string;
+  dateEnd?: string | undefined;
   /** The duration of the conference in seconds */
-  duration?: number;
+  duration?: number | undefined;
   /** The events of the conference (participants joining/left) */
-  events?: TelephonyConferenceHistoryEventsList;
+  events?: TelephonyConferenceHistoryEventsList | undefined;
   /** The id of the conference history */
-  id?: number;
+  id?: number | undefined;
   /** The audio record url if you set recording */
-  recordUrl?: string | null;
+  recordUrl?: string | null | undefined;
 }
 export interface GetTelephonyConferenceInformationsRequest {
   /** The name of your billingAccount */
@@ -2829,11 +2852,11 @@ export interface GetTelephonyConferenceInformationsRequest {
 /** Conference realtime informations structure */
 export interface TelephonyConferenceInformations {
   /** The date when the conference began */
-  dateStart?: string;
+  dateStart?: string | undefined;
   /** Whether or not the conference room is locked */
-  locked?: boolean;
+  locked?: boolean | undefined;
   /** The current participants count in your conference room */
-  membersCount?: number;
+  membersCount?: number | undefined;
 }
 export interface GetTelephonyConferenceParticipantRequest {
   /** The name of your billingAccount */
@@ -2845,23 +2868,23 @@ export interface GetTelephonyConferenceParticipantRequest {
 /** Conference service */
 export interface TelephonyConferenceParticipants {
   /** The arrival datetime of the participant in the conference. */
-  arrivalDateTime?: string;
+  arrivalDateTime?: string | undefined;
   /** The caller name of the participant */
-  callerName?: string;
+  callerName?: string | undefined;
   /** The caller number of the participant */
-  callerNumber?: string;
+  callerNumber?: string | undefined;
   /** The current level of the participant audio transmission */
-  energy?: number;
+  energy?: number | undefined;
   /** Whether the participant is active in the room */
-  floor?: boolean;
+  floor?: boolean | undefined;
   /** Whether the participant can hear the conference */
-  hear?: boolean;
+  hear?: boolean | undefined;
   /** The id of the participant */
-  id?: number;
+  id?: number | undefined;
   /** Whether the participant can talk in the conference */
-  speak?: boolean;
+  speak?: boolean | undefined;
   /** Whether the participant is talking */
-  talking?: boolean;
+  talking?: boolean | undefined;
 }
 export interface GetTelephonyConferenceRoomRequest {
   /** The name of your billingAccount */
@@ -2896,11 +2919,11 @@ export interface GetTelephonyConferenceRoomsStatsRequest {
 /** Get realtime statistics about all rooms of your conference number */
 export interface TelephonyConferenceRoomsStatistics {
   /** The total numbers of rooms currently active in the conference number */
-  activeRoomsCount?: number;
+  activeRoomsCount?: number | undefined;
   /** The total number of unique participants in the conference number (aggregated from all rooms) */
-  participantsCount?: number;
+  participantsCount?: number | undefined;
   /** The number of rooms available in the conference number */
-  roomsCount?: number;
+  roomsCount?: number | undefined;
 }
 export interface GetTelephonyConferenceRoomWebAccessRequest {
   /** The name of your billingAccount */
@@ -2919,31 +2942,31 @@ export interface GetTelephonyConferenceSettingsRequest {
 /** Conference properties */
 export interface TelephonyConferenceProperties {
   /** Whether announce file is played before entrance */
-  announceFile?: boolean;
+  announceFile?: boolean | undefined;
   /** The announce file name */
-  announceFilename?: string | null;
+  announceFilename?: string | null | undefined;
   /** The announce sound id */
-  announceSoundId?: number | null;
+  announceSoundId?: number | null | undefined;
   /** Whether anonymous participants are allowed */
-  anonymousRejection?: boolean;
+  anonymousRejection?: boolean | undefined;
   /** Whether participants enter conference room muted */
-  enterMuted?: boolean;
+  enterMuted?: boolean | undefined;
   /** The events channel hash */
-  eventsChannel?: string;
+  eventsChannel?: string | undefined;
   /** The conference sounds language */
-  language?: TelephonyConferenceLanguageEnum;
+  language?: TelephonyConferenceLanguageEnum | undefined;
   /** The conference pin number */
-  pin?: string;
+  pin?: string | Redacted.Redacted<string> | undefined;
   /** Whether conference is recorded */
-  recordStatus?: boolean;
+  recordStatus?: boolean | undefined;
   /** The email address to send conference report to */
-  reportEmail?: string | null;
+  reportEmail?: string | null | undefined;
   /** The status of the reporting */
-  reportStatus?: TelephonyConferenceReportStatusEnum;
+  reportStatus?: TelephonyConferenceReportStatusEnum | undefined;
   /** The conference room number */
-  roomNumber?: number;
+  roomNumber?: number | undefined;
   /** True if you want to receive a white-labelled mail report of your conference */
-  whiteLabelReport?: boolean;
+  whiteLabelReport?: boolean | undefined;
 }
 export interface GetTelephonyConferenceWebAccessRequest {
   /** The name of your billingAccount */
@@ -2959,11 +2982,11 @@ export interface GetTelephonyDdiRequest {
 }
 /** DDI (direct dial-in) service */
 export interface TelephonyDdi {
-  description?: string;
-  destination?: string | null;
-  featureType?: TelephonyTypeEnum;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  description?: string | undefined;
+  destination?: string | null | undefined;
+  featureType?: TelephonyTypeEnum | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyEasyHuntingRequest {
   /** The name of your billingAccount */
@@ -2973,34 +2996,34 @@ export interface GetTelephonyEasyHuntingRequest {
 /** OVH easy calls queues */
 export interface TelephonyEasyHunting {
   /** Reject (hangup) anonymous calls */
-  anonymousRejection?: boolean;
+  anonymousRejection?: boolean | undefined;
   /** Description of the service */
-  description?: string;
+  description?: string | undefined;
   /** Feature of the service */
-  featureType?: TelephonyTypeEnum;
+  featureType?: TelephonyTypeEnum | undefined;
   /** Does the service have extended CCS options enabled? */
-  isCCS?: boolean;
+  isCCS?: boolean | undefined;
   /** Max wait time when caller is in queue (in seconds) */
-  maxWaitTime?: number;
+  maxWaitTime?: number | undefined;
   /** Max number of callers in queue */
-  queueSize?: number;
-  serviceName?: string;
+  queueSize?: number | undefined;
+  serviceName?: string | undefined;
   /** General type of the service */
-  serviceType?: TelephonyTypeServiceEnum;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
   /** The presented number when bridging calls */
-  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum;
+  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum | undefined;
   /** Enable/Disable the status change IVR on your callcenter. The IVR is enabled by default. */
-  statusIvrEnabled?: boolean;
+  statusIvrEnabled?: boolean | undefined;
   /** The calls dispatching strategy */
-  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum;
+  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | undefined;
   /** Tone played just before call is hang up */
-  toneOnClosing?: number | null;
+  toneOnClosing?: number | null | undefined;
   /** Tone played when caller is put on hold */
-  toneOnHold?: number | null;
+  toneOnHold?: number | null | undefined;
   /** Tone played when call is picked up */
-  toneOnOpening?: number | null;
+  toneOnOpening?: number | null | undefined;
   /** The voicemail used by the EasyPABX */
-  voicemail?: string | null;
+  voicemail?: string | null | undefined;
 }
 export interface GetTelephonyEasyHuntingHuntingRequest {
   /** The name of your billingAccount */
@@ -3010,13 +3033,13 @@ export interface GetTelephonyEasyHuntingHuntingRequest {
 /** PABX Hunting */
 export interface TelephonyOvhPabxHunting {
   /** The templated url of your CRM, opened by the banner application of your cloudpabx */
-  crmUrlTemplate?: string | null;
+  crmUrlTemplate?: string | null | undefined;
   /** Enable G729 codec on your callcenter */
-  g729?: boolean | null;
+  g729?: boolean | null | undefined;
   /** The name of your callcenter offer */
-  name?: string;
+  name?: string | undefined;
   /** Enable/Disable the status change IVR on your callcenter. The IVR is enabled by default. */
-  statusIvrEnabled?: boolean;
+  statusIvrEnabled?: boolean | undefined;
 }
 export interface GetTelephonyEasyHuntingHuntingAgentRequest {
   /** The name of your billingAccount */
@@ -3043,26 +3066,26 @@ export type TelephonyOvhPabxHuntingLiveCallsStateEnum = "Answered" | "Waiting";
 /** Live statistics of the queue */
 export interface TelephonyOvhPabxHuntingQueueLiveCalls {
   /** Name or number of the agent who answered the call */
-  agent?: string;
+  agent?: string | undefined;
   /** Answer date of the call */
-  answered?: string | null;
+  answered?: string | null | undefined;
   /** Begin date of the call */
-  begin?: string;
+  begin?: string | undefined;
   /** Name of the caller (or anonymous if unknown) */
-  callerIdName?: string;
+  callerIdName?: string | undefined;
   /** Phone number of the caller (or anonymous if unknown) */
-  callerIdNumber?: string;
+  callerIdNumber?: string | undefined;
   /** Phone number called (in case of an outgoing call) */
-  destinationNumber?: string;
+  destinationNumber?: string | undefined;
   /** End date of the call */
-  end?: string | null;
-  id?: number;
+  end?: string | null | undefined;
+  id?: number | undefined;
   /** Whether or not the call is on hold */
-  onHold?: boolean | null;
+  onHold?: boolean | null | undefined;
   /** Name of the queue of the call */
-  queue?: string;
+  queue?: string | undefined;
   /** Current state of the call */
-  state?: TelephonyOvhPabxHuntingLiveCallsStateEnum;
+  state?: TelephonyOvhPabxHuntingLiveCallsStateEnum | undefined;
 }
 export interface GetTelephonyEasyHuntingHuntingAgentEventTokenRequest {
   /** The name of your billingAccount */
@@ -3072,7 +3095,7 @@ export interface GetTelephonyEasyHuntingHuntingAgentEventTokenRequest {
 }
 /** Token associated to the service for live event */
 export interface TelephonyEventToken {
-  token?: string;
+  token?: string | Redacted.Redacted<string> | undefined;
 }
 export interface GetTelephonyEasyHuntingHuntingAgentLiveStatusRequest {
   /** The name of your billingAccount */
@@ -3090,13 +3113,13 @@ export type TelephonyOvhPabxHuntingLiveAgentStatusEnum =
 /** Live statistics of the queue */
 export interface TelephonyOvhPabxHuntingAgentLiveStatus {
   /** The number of calls this agent took on the current day */
-  answeredCalls?: number;
+  answeredCalls?: number | undefined;
   /** Last status change date */
-  lastStatusChange?: string;
+  lastStatusChange?: string | undefined;
   /** Current status of the agent */
-  status?: TelephonyOvhPabxHuntingLiveAgentStatusEnum;
+  status?: TelephonyOvhPabxHuntingLiveAgentStatusEnum | undefined;
   /** The total duration in seconds of the calls this agent took on the current day */
-  totalCallDuration?: number;
+  totalCallDuration?: number | undefined;
 }
 export interface GetTelephonyEasyHuntingHuntingAgentQueueRequest {
   /** The name of your billingAccount */
@@ -3160,17 +3183,17 @@ export interface GetTelephonyEasyHuntingHuntingQueueLiveStatisticsRequest {
 /** Live statistics of the queue */
 export interface TelephonyOvhPabxHuntingQueueLiveStatistics {
   /** Total of calls answered */
-  callsAnswered?: number;
+  callsAnswered?: number | undefined;
   /** Total of calls lost */
-  callsLost?: number;
+  callsLost?: number | undefined;
   /** Total of calls */
-  callsTotal?: number;
+  callsTotal?: number | undefined;
   /** Last reset datetime of queue's statistics */
-  lastReset?: string;
+  lastReset?: string | undefined;
   /** Total call duration in seconds */
-  totalCallDuration?: number;
+  totalCallDuration?: number | undefined;
   /** Total waiting duration in seconds */
-  totalWaitingDuration?: number;
+  totalWaitingDuration?: number | undefined;
 }
 export interface GetTelephonyEasyHuntingRecordRequest {
   /** The name of your billingAccount */
@@ -3181,22 +3204,22 @@ export interface GetTelephonyEasyHuntingRecordRequest {
 /** The PABX records */
 export interface TelephonyOvhPabxRecord {
   /** The agent number of the recorded call */
-  agent?: string | null;
+  agent?: string | null | undefined;
   /** The end date of the recorded call */
-  callEnd?: string | null;
+  callEnd?: string | null | undefined;
   /** The begin date of the recorded call */
-  callStart?: string;
+  callStart?: string | undefined;
   /** The caller name of the recorded call */
-  callerIdName?: string;
+  callerIdName?: string | undefined;
   /** The caller number of the recorded call */
-  callerIdNumber?: string;
+  callerIdNumber?: string | undefined;
   /** The destination number of the recorded call */
-  destinationNumber?: string | null;
+  destinationNumber?: string | null | undefined;
   /** The duration in seconds of the recorded call */
-  duration?: number;
+  duration?: number | undefined;
   /** The record sound url */
-  fileUrl?: string;
-  id?: number;
+  fileUrl?: string | undefined;
+  id?: number | undefined;
 }
 export interface GetTelephonyEasyHuntingScreenListConditionConditionRequest {
   /** The name of your billingAccount */
@@ -3216,7 +3239,7 @@ export type TelephonyEasyHuntingScreenListsConditionsStatusEnum =
   | "incomingWhiteList";
 /** Easy hunting screen lists conditions options */
 export interface TelephonyEasyHuntingScreenListsConditionsSettings {
-  status?: TelephonyEasyHuntingScreenListsConditionsStatusEnum;
+  status?: TelephonyEasyHuntingScreenListsConditionsStatusEnum | undefined;
 }
 export interface GetTelephonyEasyHuntingSoundRequest {
   /** The name of your billingAccount */
@@ -3227,8 +3250,8 @@ export interface GetTelephonyEasyHuntingSoundRequest {
 /** The PABX sounds */
 export interface TelephonyOvhPabxSound {
   /** The sound filename */
-  name?: string;
-  soundId?: number;
+  name?: string | undefined;
+  soundId?: number | undefined;
 }
 export interface GetTelephonyEasyHuntingTimeConditionConditionRequest {
   /** The name of your billingAccount */
@@ -3246,23 +3269,23 @@ export type TelephonyTimeConditionsSettingsForwardTypeEnum = "number" | "voicema
 /** Easy hunting time conditions options */
 export interface TelephonyEasyHuntingTimeConditionsSettings {
   /** Status of time conditions */
-  enable?: boolean;
+  enable?: boolean | undefined;
   /** Number associated to the first slot action */
-  slot1Number?: string | null;
+  slot1Number?: string | null | undefined;
   /** Action type executed when the first slot is used */
-  slot1Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | null;
+  slot1Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | null | undefined;
   /** Number associated to the second slot action */
-  slot2Number?: string | null;
+  slot2Number?: string | null | undefined;
   /** Action type executed when the second slot is used */
-  slot2Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | null;
+  slot2Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | null | undefined;
   /** Number associated to the third slot action */
-  slot3Number?: string | null;
+  slot3Number?: string | null | undefined;
   /** Action type executed when the third slot is used */
-  slot3Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | null;
+  slot3Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | null | undefined;
   /** Number associated to the unavailable slot action */
-  unavailableNumber?: string | null;
+  unavailableNumber?: string | null | undefined;
   /** Action type executed when the unavailable slot is used */
-  unavailableType?: TelephonyTimeConditionsSettingsForwardTypeEnum | null;
+  unavailableType?: TelephonyTimeConditionsSettingsForwardTypeEnum | null | undefined;
 }
 export interface GetTelephonyEventTokenRequest {
   /** The name of your billingAccount */
@@ -3278,25 +3301,25 @@ export type TelephonyLineNotificationsLogsFrequencyEnum = "Never" | "Once a day"
 /** Error logging notifications options */
 export interface TelephonyLineNotificationsLogsOptions {
   /** Email address where to send notifications */
-  email?: string | null;
+  email?: string | null | undefined;
   /** Frequency at which the notifications will be send */
-  frequency?: TelephonyLineNotificationsLogsFrequencyEnum | (string & {}) | null;
+  frequency?: TelephonyLineNotificationsLogsFrequencyEnum | (string & {}) | null | undefined;
   /** Send a blank notification if there is no diagnosticReports entries for the period */
-  sendIfNull?: boolean | null;
+  sendIfNull?: boolean | null | undefined;
 }
 export interface TelephonyLineNotificationsOptions {
   /** Error logging notifications options */
-  logs?: TelephonyLineNotificationsLogsOptions | null;
+  logs?: TelephonyLineNotificationsLogsOptions | null | undefined;
 }
 export type TelephonyFaxOffersList = Array<string>;
 /** Fax service */
 export interface TelephonyFax {
-  description?: string;
+  description?: string | undefined;
   /** Send notifications about Line's diagnosticReports */
-  notifications?: TelephonyLineNotificationsOptions | null;
-  offers?: TelephonyFaxOffersList;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  notifications?: TelephonyLineNotificationsOptions | null | undefined;
+  offers?: TelephonyFaxOffersList | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyFaxCampaignRequest {
   /** The name of your billingAccount */
@@ -3322,18 +3345,18 @@ export type TelephonyFaxMailFormatEnum = "html" | "text";
 export type TelephonyFaxPropertiesRedirectionEmailList = Array<string>;
 /** Fax properties */
 export interface TelephonyFaxProperties {
-  callNumber?: string;
-  countryCode?: string;
-  faxMaxCall?: TelephonyFaxSendingTries;
-  faxQuality?: TelephonyFaxQualityEnum;
-  faxTagLine?: string;
-  fromEmail?: string;
-  fromName?: string;
-  mailFormat?: TelephonyFaxMailFormatEnum;
-  receiver?: string;
-  redirectionEmail?: TelephonyFaxPropertiesRedirectionEmailList;
-  rejectAnonymous?: boolean;
-  sender?: string;
+  callNumber?: string | undefined;
+  countryCode?: string | undefined;
+  faxMaxCall?: TelephonyFaxSendingTries | undefined;
+  faxQuality?: TelephonyFaxQualityEnum | undefined;
+  faxTagLine?: string | undefined;
+  fromEmail?: string | undefined;
+  fromName?: string | undefined;
+  mailFormat?: TelephonyFaxMailFormatEnum | undefined;
+  receiver?: string | undefined;
+  redirectionEmail?: TelephonyFaxPropertiesRedirectionEmailList | undefined;
+  rejectAnonymous?: boolean | undefined;
+  sender?: string | undefined;
 }
 export interface GetTelephonyHasSpecialNumbersRequest {
   /** The name of your billingAccount */
@@ -3347,10 +3370,10 @@ export interface GetTelephonyHistoryConsumptionRequest {
 }
 /** Previous billed consumptions */
 export interface TelephonyHistoryConsumption {
-  date?: string;
-  price?: OrderPrice;
-  priceOutplan?: OrderPrice;
-  status?: TelephonyBillStatusEnum;
+  date?: string | undefined;
+  price?: OrderPrice | undefined;
+  priceOutplan?: OrderPrice | undefined;
+  status?: TelephonyBillStatusEnum | undefined;
 }
 /** Document suffix */
 export type TelephonyBillDocument = "csv" | "pdf" | "received.csv" | "xml";
@@ -3365,10 +3388,10 @@ export interface GetTelephonyHistoryConsumptionFileRequest {
 export type TelephonyPcsFileStatusEnum = "doing" | "done" | "error" | "todo";
 /** Telephony API related file hosted */
 export interface TelephonyPcsFile {
-  filename?: string;
-  status?: TelephonyPcsFileStatusEnum;
-  url?: string;
-  urlExpirationDatetime?: string;
+  filename?: string | undefined;
+  status?: TelephonyPcsFileStatusEnum | undefined;
+  url?: string | undefined;
+  urlExpirationDatetime?: string | undefined;
 }
 export interface GetTelephonyHistoryRepaymentConsumptionRequest {
   /** The name of your billingAccount */
@@ -3391,11 +3414,11 @@ export interface GetTelephonyHistoryTollfreeConsumptionRequest {
 /** Previous tollfree bill */
 export interface TelephonyHistoryTollfreeConsumption {
   /** date of the bill */
-  date?: string;
+  date?: string | undefined;
   /** the amount which is paid by the called number */
-  price?: OrderPrice;
+  price?: OrderPrice | undefined;
   /** status of the bill */
-  status?: TelephonyBillStatusEnum;
+  status?: TelephonyBillStatusEnum | undefined;
 }
 export interface GetTelephonyHistoryTollfreeConsumptionDocumentRequest {
   /** The name of your billingAccount */
@@ -3497,33 +3520,33 @@ export type TelephonyCallsGeneratorHangupCauseEnum =
 /** Automatic Call made by Call Generator on this line */
 export interface TelephonyCallsGenerated {
   /** answer date */
-  answerDatetime?: string | null;
+  answerDatetime?: string | null | undefined;
   /** Application and dialplan running for call */
-  application?: string | null;
+  application?: string | null | undefined;
   /** end status of application */
-  applicationResult?: string | null;
+  applicationResult?: string | null | undefined;
   /** billingNumber (service used) */
-  billingNumber?: string;
+  billingNumber?: string | undefined;
   /** creation date of the call */
-  callCreatedDatetime?: string | null;
+  callCreatedDatetime?: string | null | undefined;
   /** call duration on seconds */
-  callDuration?: number | null;
+  callDuration?: number | null | undefined;
   /** number called */
-  callee?: string | null;
+  callee?: string | null | undefined;
   /** number where the call come from */
-  caller?: string | null;
+  caller?: string | null | undefined;
   /** DTMF received during the call separate by commas */
-  dtmf?: string | null;
+  dtmf?: string | null | undefined;
   /** hangup cause */
-  hangupCause?: TelephonyCallsGeneratorHangupCauseEnum | null;
+  hangupCause?: TelephonyCallsGeneratorHangupCauseEnum | null | undefined;
   /** hangup date */
-  hangupDatetime?: string | null;
+  hangupDatetime?: string | null | undefined;
   /** Generated call identifier */
-  identifier?: string;
+  identifier?: string | undefined;
   /** original call uuid if it's a transfer */
-  transferFrom?: string | null;
+  transferFrom?: string | null | undefined;
   /** unique call id */
-  uuid?: string;
+  uuid?: string | undefined;
 }
 export interface GetTelephonyLineByServiceNameRequest {
   /** The name of your billingAccount */
@@ -3533,34 +3556,34 @@ export interface GetTelephonyLineByServiceNameRequest {
 /** Informations related to a line offer */
 export interface TelephonyLineOffer {
   /** The offer description */
-  description?: string;
+  description?: string | undefined;
   /** The offer name */
-  name?: string;
+  name?: string | undefined;
   /** Offer price per month */
-  price?: OrderPrice | null;
+  price?: OrderPrice | null | undefined;
 }
 /** The line offers (Deprecated, prefer "name" in getPublicOffer) */
 export type TelephonyLineOffersList = Array<string>;
 /** Line service */
 export interface TelephonyLine {
   /** Ability to manage SIP password on this service */
-  canChangePassword?: boolean;
-  description?: string;
+  canChangePassword?: boolean | undefined;
+  description?: string | undefined;
   /** The position of the line when attached to a device (0 if the line is not attached to a device) */
-  deviceSlot?: number;
+  deviceSlot?: number | undefined;
   /** The line offers */
-  getPublicOffer?: TelephonyLineOffer;
+  getPublicOffer?: TelephonyLineOffer | undefined;
   /** The infrastructure where is configured the line */
-  infrastructure?: string;
+  infrastructure?: string | undefined;
   /** Is this line attached to a phone that belongs to another line? */
-  isAttachedToOtherLinesPhone?: boolean;
+  isAttachedToOtherLinesPhone?: boolean | undefined;
   /** Send notifications about Line's diagnosticReports */
-  notifications?: TelephonyLineNotificationsOptions | null;
+  notifications?: TelephonyLineNotificationsOptions | null | undefined;
   /** The line offers (Deprecated, prefer "name" in getPublicOffer) */
-  offers?: TelephonyLineOffersList;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
-  simultaneousLines?: number;
+  offers?: TelephonyLineOffersList | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
+  simultaneousLines?: number | undefined;
 }
 export interface GetTelephonyLineClick2CallUserRequest {
   /** The name of your billingAccount */
@@ -3572,11 +3595,11 @@ export interface GetTelephonyLineClick2CallUserRequest {
 /** User of the click 2 call */
 export interface TelephonyClick2CallUser {
   /** Date when user was created */
-  creationDateTime?: string;
+  creationDateTime?: string | undefined;
   /** Contact identifier */
-  id?: number;
+  id?: number | undefined;
   /** login of the click 2 call user */
-  login?: string;
+  login?: string | undefined;
 }
 export interface GetTelephonyLineEventRequest {
   /** The name of your billingAccount */
@@ -3600,21 +3623,21 @@ export type TelephonyRealtimeEventProtocol = "mgcp" | "sip";
 /** Events triggered by the line */
 export interface TelephonyEvent {
   /** Called referer, could be the msisdn or the label name */
-  calledIdentifier?: string;
+  calledIdentifier?: string | undefined;
   /** Calling referer, could be the msisdn or the label name */
-  callingIdentifier?: string;
+  callingIdentifier?: string | undefined;
   /** Datetime call establishment */
-  dateTime?: string;
+  dateTime?: string | undefined;
   /** Incoming or outgoing call */
-  direction?: TelephonyRealtimeEventDirection;
+  direction?: TelephonyRealtimeEventDirection | undefined;
   /** Duration of the call */
-  duration?: number;
+  duration?: number | undefined;
   /** Type of event */
-  eventType?: TelephonyRealtimeEventType;
+  eventType?: TelephonyRealtimeEventType | undefined;
   /** Uniq identifier of the call */
-  id?: string;
+  id?: string | undefined;
   /** Protocol (mgcp or sip) */
-  protocol?: TelephonyRealtimeEventProtocol;
+  protocol?: TelephonyRealtimeEventProtocol | undefined;
 }
 export interface GetTelephonyLineMaximumAvailableSimultaneousLinesRequest {
   /** The name of your billingAccount */
@@ -3655,75 +3678,75 @@ export type TelephonyLineOptionLanguageEnum =
   | "Spanish";
 /** Line options */
 export interface TelephonyLineOptions {
-  absentSubscriber?: boolean;
+  absentSubscriber?: boolean | undefined;
   /** Reject anonymous calls */
-  anonymousCallRejection?: boolean;
+  anonymousCallRejection?: boolean | undefined;
   /** Whether or not the line has restriction on incoming calls */
-  callRestrictionIncoming?: boolean;
+  callRestrictionIncoming?: boolean | undefined;
   /** Whether or not the line has restriction on outgoing calls */
-  callRestrictionOutgoing?: boolean;
+  callRestrictionOutgoing?: boolean | undefined;
   /** If the line receives a new call and the line is already in communication, this new call is dispatched once the current call is completed */
-  callWaiting?: boolean;
+  callWaiting?: boolean | undefined;
   /** Codecs preferences */
-  codecs?: string;
+  codecs?: string | undefined;
   /** The default voicemail of the line. It can be the voicemail of any line of your account. */
-  defaultVoicemail?: string;
-  displayNumber?: string;
-  doNotDisturb?: boolean;
+  defaultVoicemail?: string | undefined;
+  displayNumber?: string | undefined;
+  doNotDisturb?: boolean | undefined;
   /** The domain to configure in your SIP client. */
-  domain?: string;
+  domain?: string | undefined;
   /** Enable calls forward when the line is unavailable */
-  forwardBackup?: boolean;
+  forwardBackup?: boolean | undefined;
   /** Nature of the forward when the line is unavailable */
-  forwardBackupNature?: TelephonyLineOptionForwardNatureTypeEnum;
+  forwardBackupNature?: TelephonyLineOptionForwardNatureTypeEnum | undefined;
   /** Destination of the forward when the line is unavailable */
-  forwardBackupNumber?: string;
+  forwardBackupNumber?: string | undefined;
   /** Enable calls forward when the line is busy */
-  forwardBusy?: boolean;
+  forwardBusy?: boolean | undefined;
   /** Nature of the forward when the line is busy */
-  forwardBusyNature?: TelephonyLineOptionForwardNatureTypeEnum;
+  forwardBusyNature?: TelephonyLineOptionForwardNatureTypeEnum | undefined;
   /** Destination of the forward when the line is busy */
-  forwardBusyNumber?: string;
+  forwardBusyNumber?: string | undefined;
   /** Enable calls forward on no-reply */
-  forwardNoReply?: boolean;
+  forwardNoReply?: boolean | undefined;
   /** Delay before forward on no-reply */
-  forwardNoReplyDelay?: number;
+  forwardNoReplyDelay?: number | undefined;
   /** Nature of the forward on no-reply */
-  forwardNoReplyNature?: TelephonyLineOptionForwardNatureTypeEnum;
+  forwardNoReplyNature?: TelephonyLineOptionForwardNatureTypeEnum | undefined;
   /** Destination of the forward on no-reply */
-  forwardNoReplyNumber?: string;
+  forwardNoReplyNumber?: string | undefined;
   /** Enable unconditional calls forward */
-  forwardUnconditional?: boolean;
+  forwardUnconditional?: boolean | undefined;
   /** Nature of the unconditional forward */
-  forwardUnconditionalNature?: TelephonyLineOptionForwardNatureTypeEnum;
+  forwardUnconditionalNature?: TelephonyLineOptionForwardNatureTypeEnum | undefined;
   /** Destination of the unconditional forward */
-  forwardUnconditionalNumber?: string;
+  forwardUnconditionalNumber?: string | undefined;
   /** Do not display your number */
-  identificationRestriction?: boolean;
+  identificationRestriction?: boolean | undefined;
   /** Intercom mode: takes automatically the call with the loudspeaker */
-  intercom?: TelephonyLineOptionIntercomEnum;
+  intercom?: TelephonyLineOptionIntercomEnum | undefined;
   /** The ip restrictions of your line */
-  ipRestrictions?: TelephonyLineOptionsIpRestrictionsList;
+  ipRestrictions?: TelephonyLineOptionsIpRestrictionsList | undefined;
   /** Language of the line */
-  language?: TelephonyLineOptionLanguageEnum;
+  language?: TelephonyLineOptionLanguageEnum | undefined;
   /** Disallow outgoing calls */
-  lockOutCall?: boolean;
+  lockOutCall?: boolean | undefined;
   /** Disallow outgoing calls password */
-  lockOutCallPassword?: string | Redacted.Redacted<string> | null;
+  lockOutCallPassword?: string | Redacted.Redacted<string> | null | undefined;
   /** The outbound proxy to configure in your SIP client. */
-  proxy?: string;
+  proxy?: string | undefined;
   /** Enable or disable record of outgoing calls */
-  recordOutgoingCallsBeta?: boolean;
+  recordOutgoingCallsBeta?: boolean | undefined;
   /** Sound ID of on-call-waiting tone */
-  toneOnCallWaitingSoundId?: number | null;
+  toneOnCallWaitingSoundId?: number | null | undefined;
   /** Sound ID of on-hold tone */
-  toneOnHoldSoundId?: number | null;
+  toneOnHoldSoundId?: number | null | undefined;
   /** Sound ID of ringback tone */
-  toneRingbackSoundId?: number | null;
+  toneRingbackSoundId?: number | null | undefined;
   /** Voicemail number to dial from any other line */
-  voicemailExternalNumber?: string;
+  voicemailExternalNumber?: string | undefined;
   /** Voicemail short number to dial from the line */
-  voicemailInternalNumber?: string;
+  voicemailInternalNumber?: string | undefined;
 }
 export interface GetTelephonyLinePhoneRequest {
   /** The name of your billingAccount */
@@ -3736,8 +3759,8 @@ export type TelephonyPhoneConfigurationPropertyEnumList = Array<string>;
 export type TelephonyPhoneConfigurationLevelEnum = "admin" | "expert";
 /** Start and end points (inclusive) of a range */
 export interface ComplexTypeRangeLong {
-  from?: number;
-  to?: number;
+  from?: number | undefined;
+  to?: number | undefined;
 }
 /** Phone configuration type enum */
 export type TelephonyPhoneConfigurationTypeEnum =
@@ -3750,25 +3773,25 @@ export type TelephonyPhoneConfigurationTypeEnum =
 /** Phone configuration property */
 export interface TelephonyPhoneConfigurationProperty {
   /** Default property value */
-  default?: string | null;
+  default?: string | null | undefined;
   /** Property description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Property value possibilities */
-  enum?: TelephonyPhoneConfigurationPropertyEnumList | null;
+  enum?: TelephonyPhoneConfigurationPropertyEnumList | null | undefined;
   /** The property group */
-  group?: string | null;
+  group?: string | null | undefined;
   /** Provisioning level */
-  level?: TelephonyPhoneConfigurationLevelEnum | null;
+  level?: TelephonyPhoneConfigurationLevelEnum | null | undefined;
   /** Max string chars */
-  maxlength?: number | null;
+  maxlength?: number | null | undefined;
   /** The property name */
-  name?: string | null;
+  name?: string | null | undefined;
   /** Range property value */
-  rangeValue?: ComplexTypeRangeLong | null;
+  rangeValue?: ComplexTypeRangeLong | null | undefined;
   /** Provisioning type */
-  type?: TelephonyPhoneConfigurationTypeEnum | null;
+  type?: TelephonyPhoneConfigurationTypeEnum | null | undefined;
   /** Current property value */
-  value?: string | null;
+  value?: string | null | undefined;
 }
 /** Current phone properties */
 export type TelephonyPhonePhoneConfigurationList = Array<TelephonyPhoneConfigurationProperty>;
@@ -3777,23 +3800,23 @@ export type TelephonyProtocolEnum = "mgcp" | "sip";
 /** Plug & Phone */
 export interface TelephonyPhone {
   /** Brand name */
-  brand?: string;
+  brand?: string | undefined;
   /** The phone description */
-  description?: string;
+  description?: string | undefined;
   /** Mac Address */
-  macAddress?: string;
+  macAddress?: string | undefined;
   /** Maximum simultaneous calls managed by the phone */
-  maxSimultaneousCalls?: number;
+  maxSimultaneousCalls?: number | undefined;
   /** Maximum number of lines managed by a phone */
-  maxline?: number;
+  maxline?: number | undefined;
   /** The ip restriction of your MGCP phone */
-  mgcpIpRestriction?: string | null;
+  mgcpIpRestriction?: string | null | undefined;
   /** Current phone properties */
-  phoneConfiguration?: TelephonyPhonePhoneConfigurationList;
+  phoneConfiguration?: TelephonyPhonePhoneConfigurationList | undefined;
   /** Phone protocol */
-  protocol?: TelephonyProtocolEnum;
+  protocol?: TelephonyProtocolEnum | undefined;
   /** The phone user password */
-  userPassword?: string | Redacted.Redacted<string> | null;
+  userPassword?: string | Redacted.Redacted<string> | null | undefined;
 }
 export interface GetTelephonyLinePhoneAdminCredentialsRequest {
   /** The name of your billingAccount */
@@ -3803,9 +3826,9 @@ export interface GetTelephonyLinePhoneAdminCredentialsRequest {
 /** Credentials to access the web interface of the phone */
 export interface TelephonyPhoneCredentials {
   /** Username to access the web interface of the phone */
-  login?: string | null;
+  login?: string | null | undefined;
   /** Password to access the web interface of the phone */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
 }
 export interface GetTelephonyLinePhoneFunctionKeyRequest {
   /** The name of your billingAccount */
@@ -3817,17 +3840,17 @@ export interface GetTelephonyLinePhoneFunctionKeyRequest {
 /** Plug & Phone function key */
 export interface TelephonyFunctionKey {
   /** The default function used by the key */
-  default?: string | null;
+  default?: string | null | undefined;
   /** The function active on the key */
-  function?: string | null;
+  function?: string | null | undefined;
   /** The number of the function key */
-  keyNum?: number;
+  keyNum?: number | undefined;
   /** The key label */
-  label?: string;
+  label?: string | undefined;
   /** The function parameter */
-  parameter?: string | null;
+  parameter?: string | null | undefined;
   /** The key type */
-  type?: string;
+  type?: string | undefined;
 }
 export interface GetTelephonyLinePhonePhonebookRequest {
   /** The name of your billingAccount */
@@ -3839,13 +3862,13 @@ export interface GetTelephonyLinePhonePhonebookRequest {
 /** Phone book */
 export interface TelephonyPhonebook {
   /** Identifier of the phonebook */
-  bookKey?: string;
+  bookKey?: string | undefined;
   /** Set if phonebook is readonly */
-  isReadonly?: boolean;
+  isReadonly?: boolean | undefined;
   /** Phonebook name */
-  name?: string;
+  name?: string | undefined;
   /** Phone key identifier between the phone and phonebooks */
-  phoneKey?: string;
+  phoneKey?: string | undefined;
 }
 /** Export file format */
 export type TelephonyContactsExportFormatsEnum = "csv";
@@ -3870,21 +3893,21 @@ export interface GetTelephonyLinePhonePhonebookPhonebookContactRequest {
 /** Phone book contact */
 export interface TelephonyPhonebookContact {
   /** Group name of the phonebook */
-  group?: string;
+  group?: string | undefined;
   /** Home mobile phone number of the contact */
-  homeMobile?: string | null;
+  homeMobile?: string | null | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string | null;
+  homePhone?: string | null | undefined;
   /** Contact identifier */
-  id?: number;
+  id?: number | undefined;
   /** Contact name */
-  name?: string;
+  name?: string | undefined;
   /** Contact surname */
-  surname?: string;
+  surname?: string | undefined;
   /** Mobile phone office number of the contact */
-  workMobile?: string | null;
+  workMobile?: string | null | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string | null;
+  workPhone?: string | null | undefined;
 }
 export interface GetTelephonyLinePhoneRmaRequest {
   /** The name of your billingAccount */
@@ -4162,22 +4185,22 @@ export type CoreTypesCountryEnum =
 /** Contact informations structure */
 export interface TelephonyContact {
   /** Contact address */
-  address?: string | null;
+  address?: string | null | undefined;
   /** Contact city */
-  city?: string | null;
+  city?: string | null | undefined;
   /** Contact country */
-  country?: CoreTypesCountryEnum | (string & {}) | null;
-  email?: string | null;
+  country?: CoreTypesCountryEnum | (string & {}) | null | undefined;
+  email?: string | null | undefined;
   /** Contact firstname */
-  firstname?: string | null;
+  firstname?: string | null | undefined;
   /** Contact name */
-  name?: string | null;
+  name?: string | null | undefined;
   /** Contact organisation */
-  organisation?: string | null;
+  organisation?: string | null | undefined;
   /** Contact phone */
-  phone?: string | null;
+  phone?: string | null | undefined;
   /** Contact zip */
-  zip?: string | null;
+  zip?: string | null | undefined;
 }
 /** Return merchandise authorisation step */
 export type TelephonyRmaStatusEnum = "closed" | "open" | "received";
@@ -4195,15 +4218,15 @@ export type TelephonyRmaStepStatusEnum = "done" | "todo";
 /** Informations related to the current RMA step status */
 export interface TelephonyRmaStep {
   /** A brief description of the step */
-  description?: string;
+  description?: string | undefined;
   /** The date when this step was done */
-  doneDate?: string | null;
+  doneDate?: string | null | undefined;
   /** Additional informations about the step */
-  infos?: string | null;
+  infos?: string | null | undefined;
   /** The name of the RMA step */
-  name?: TelephonyRmaStepNameEnum;
+  name?: TelephonyRmaStepNameEnum | undefined;
   /** Status of the step */
-  status?: TelephonyRmaStepStatusEnum;
+  status?: TelephonyRmaStepStatusEnum | undefined;
 }
 /** Indicates the current status of the RMA with a list of steps */
 export type TelephonyRmaStepsList = Array<TelephonyRmaStep>;
@@ -4223,33 +4246,33 @@ export type TelephonyRmaTypeEnum =
 /** Current Return Merchandise Authorisation */
 export interface TelephonyRma {
   /** Is the RMA cancellable? */
-  cancellable?: boolean;
+  cancellable?: boolean | undefined;
   /** Creation datetime of the return merchandise authorisation ticket */
-  creationDatetime?: string;
+  creationDatetime?: string | undefined;
   /** Merchandise reference */
-  equipmentReference?: string;
+  equipmentReference?: string | undefined;
   /** Return merchandise authorisation identifier */
-  id?: string;
+  id?: string | undefined;
   /** New merchandise brand in case of exchange */
-  newMerchandise?: string | null;
+  newMerchandise?: string | null | undefined;
   /** Offer type of the new merchandise in case of exchange */
-  offerTypeNew?: TelephonyRmaOfferTypeEnum | null;
+  offerTypeNew?: TelephonyRmaOfferTypeEnum | null | undefined;
   /** Offer type of the return merchandise */
-  offerTypeOld?: TelephonyRmaOfferTypeEnum;
+  offerTypeOld?: TelephonyRmaOfferTypeEnum | undefined;
   /** Process determined for merchandise returned */
-  process?: TelephonyRmaReplaceTypeEnum;
+  process?: TelephonyRmaReplaceTypeEnum | undefined;
   /** Reception datetime of the return merchandise authorisation ticket */
-  receptionDatetime?: string | null;
+  receptionDatetime?: string | null | undefined;
   /** Contact information related to the delivery shipping in case of exchange */
-  shippingContact?: TelephonyContact;
+  shippingContact?: TelephonyContact | undefined;
   /** Return merchandise authorisation step */
-  status?: TelephonyRmaStatusEnum;
+  status?: TelephonyRmaStatusEnum | undefined;
   /** Indicates the current status of the RMA with a list of steps */
-  steps?: TelephonyRmaStepsList;
+  steps?: TelephonyRmaStepsList | undefined;
   /** Termination datetime of the return merchandise authorisation ticket */
-  terminationDatetime?: string | null;
+  terminationDatetime?: string | null | undefined;
   /** Typology process of merchandise return */
-  type?: TelephonyRmaTypeEnum;
+  type?: TelephonyRmaTypeEnum | undefined;
 }
 export interface GetTelephonyLinePhoneSupportsPhonebookRequest {
   /** The name of your billingAccount */
@@ -4276,15 +4299,15 @@ export interface GetTelephonyLineSimultaneousChannelsDetailsRequest {
 /** Details about simultaneous channels of this line */
 export interface TelephonySimultaneousChannelsDetails {
   /** Basic quantity of simultaneous channels included in the line. */
-  basic?: number;
+  basic?: number | undefined;
   /** Current quantity of simultaneous channels. */
-  current?: number;
+  current?: number | undefined;
   /** Extra quantity of simultaneous channels added to the line. */
-  extra?: number;
+  extra?: number | undefined;
   /** Maximum quantity of simultaneous channels the line can have. */
-  maximum?: number;
+  maximum?: number | undefined;
   /** Quantity of simultaneous channels going to be deleted at the end of the billing cycle. */
-  toBeDeleted?: number;
+  toBeDeleted?: number | undefined;
 }
 export interface GetTelephonyLineSoftphoneBetaRequest {
   /** The name of your billingAccount */
@@ -4318,11 +4341,11 @@ export type TelephonySoftphoneInfrastructureEnum = "LEGACY" | "NOWI";
 /** Softphone status */
 export interface TelephonySoftphoneStatus {
   /** Line beta softphone activation status */
-  activation?: boolean;
+  activation?: boolean | undefined;
   /** Line eligibility to softphone */
-  eligibility?: boolean;
+  eligibility?: boolean | undefined;
   /** Line infrastructure */
-  infrastructure?: TelephonySoftphoneInfrastructureEnum;
+  infrastructure?: TelephonySoftphoneInfrastructureEnum | undefined;
 }
 export interface GetTelephonyLineSoftphoneThemeRequest {
   /** The name of your billingAccount */
@@ -4332,9 +4355,9 @@ export interface GetTelephonyLineSoftphoneThemeRequest {
 /** Softphone theme information */
 export interface TelephonySoftphoneTheme {
   /** Theme main color code */
-  color?: string;
+  color?: string | undefined;
   /** Theme ID */
-  themeId?: number;
+  themeId?: number | undefined;
 }
 export interface GetTelephonyLineTonesRequest {
   /** The name of your billingAccount */
@@ -4348,13 +4371,13 @@ export type TelephonyTonesOnHoldEnum = "Custom sound" | "None" | "Predefined 1" 
 /** Line tones */
 export interface TelephonyTones {
   /** Tone played when caller is waiting in queue */
-  callWaiting?: TelephonyTonesEnum;
+  callWaiting?: TelephonyTonesEnum | undefined;
   /** Tone played when callee is ending call */
-  endCall?: TelephonyTonesEnum;
+  endCall?: TelephonyTonesEnum | undefined;
   /** Tone played when caller is put on hold */
-  onHold?: TelephonyTonesOnHoldEnum;
+  onHold?: TelephonyTonesOnHoldEnum | undefined;
   /** Ringback tone */
-  ringback?: TelephonyTonesEnum;
+  ringback?: TelephonyTonesEnum | undefined;
 }
 export interface GetTelephonyLineTrafficExtractRequest {
   /** The name of your billingAccount */
@@ -4372,14 +4395,14 @@ export interface GetTelephonyNumberRequest {
 /** Additional number */
 export interface TelephonyNumber {
   /** Description of the service */
-  description?: string;
+  description?: string | undefined;
   /** Feature enabled on the number */
-  featureType?: TelephonyTypeEnum;
+  featureType?: TelephonyTypeEnum | undefined;
   /** Parent of the service (if it is part of a pool) */
-  partOfPool?: string | null;
+  partOfPool?: string | null | undefined;
   /** Name of the service */
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyOfferTaskRequest {
   /** The name of your billingAccount */
@@ -4400,14 +4423,14 @@ export interface GetTelephonyOvhPabxRequest {
 /** OVH calls queues and OVH IVRs (Interactive Voice Response) */
 export interface TelephonyOvhPabx {
   /** Description of the service */
-  description?: string;
+  description?: string | undefined;
   /** Feature of the service */
-  featureType?: TelephonyTypeEnum;
+  featureType?: TelephonyTypeEnum | undefined;
   /** Does the service have extended CCS options enabled? */
-  isCCS?: boolean;
-  serviceName?: string;
+  isCCS?: boolean | undefined;
+  serviceName?: string | undefined;
   /** General type of the service */
-  serviceType?: TelephonyTypeServiceEnum;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyOvhPabxDialplanRequest {
   /** The name of your billingAccount */
@@ -4575,11 +4598,11 @@ export interface GetTelephonyOvhPabxTtsRequest {
 }
 /** The PABX Text To Speech sounds */
 export interface TelephonyOvhPabxTts {
-  id?: number;
+  id?: number | undefined;
   /** The text that will be played */
-  text?: string;
+  text?: string | undefined;
   /** The voice used to say text */
-  voice?: TelephonyOvhPabxTtsVoiceEnum;
+  voice?: TelephonyOvhPabxTtsVoiceEnum | undefined;
 }
 export interface GetTelephonyPhonebookRequest {
   /** The name of your billingAccount */
@@ -4590,9 +4613,9 @@ export interface GetTelephonyPhonebookRequest {
 /** Phone book on group */
 export interface TelephonyPhonebookMaster {
   /** Identifier of the phonebook */
-  bookKey?: string;
+  bookKey?: string | undefined;
   /** Phone book name */
-  name?: string;
+  name?: string | undefined;
 }
 export interface GetTelephonyPhonebookExportRequest {
   /** The name of your billingAccount */
@@ -4619,25 +4642,25 @@ export interface GetTelephonyPortabilityRequest {
 /** Customer informations about a portability */
 export interface TelephonyPortabilityCustomerInfos {
   /** Building of the customer's address */
-  building?: string | null;
+  building?: string | null | undefined;
   /** City of the customer's address */
-  city?: string;
+  city?: string | undefined;
   /** Door of the customer's address */
-  door?: string | null;
+  door?: string | null | undefined;
   /** Floor of the customer's address */
-  floor?: string | null;
+  floor?: string | null | undefined;
   /** Name of the customer */
-  name?: string;
+  name?: string | undefined;
   /** SIRET of the customer */
-  siret?: string | null;
+  siret?: string | null | undefined;
   /** Stair of the customer's address */
-  stair?: string | null;
+  stair?: string | null | undefined;
   /** Street name of the customer's address */
-  streetName?: string;
+  streetName?: string | undefined;
   /** Street number of the customer's address */
-  streetNumber?: string;
+  streetNumber?: string | undefined;
   /** ZIP code of the customer's address */
-  zip?: string;
+  zip?: string | undefined;
 }
 /** Codes representing the error in current portability */
 export type TelephonyPortabilityErrorCodesList = Array<string>;
@@ -4648,31 +4671,31 @@ export type TelephonyPortabilityCountryEnum = "belgium" | "france" | "switzerlan
 /** Portability informations */
 export interface TelephonyPortability {
   /** The billing account where the numbers will be inserted */
-  billingAccount?: string;
+  billingAccount?: string | undefined;
   /** The portability's creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Customer informations about this portability */
-  customerInfos?: TelephonyPortabilityCustomerInfos;
+  customerInfos?: TelephonyPortabilityCustomerInfos | undefined;
   /** The date when the portability will be done and when numbers will be ported */
-  desiredExecutionDate?: string | null;
+  desiredExecutionDate?: string | null | undefined;
   /** Indicates that portability is in error */
-  error?: boolean;
+  error?: boolean | undefined;
   /** Codes representing the error in current portability */
-  errorCodes?: TelephonyPortabilityErrorCodesList;
+  errorCodes?: TelephonyPortabilityErrorCodesList | undefined;
   /** The ID of the portability */
-  id?: number;
+  id?: number | undefined;
   /** Show the redirection that will be configured when the portability will be done */
-  lineToRedirectTo?: string | null;
+  lineToRedirectTo?: string | null | undefined;
   /** The list of numbers that is going to be ported */
-  numbersList?: TelephonyPortabilityNumbersListList;
+  numbersList?: TelephonyPortabilityNumbersListList | undefined;
   /** The operator that currently holds the numbers */
-  operator?: string;
+  operator?: string | undefined;
   /** The ID of the portability order */
-  orderId?: number;
+  orderId?: number | undefined;
   /** Country that defines the portability kind */
-  portabilityCountry?: TelephonyPortabilityCountryEnum;
+  portabilityCountry?: TelephonyPortabilityCountryEnum | undefined;
   /** RIO of the portability (France only) */
-  rio?: string | null;
+  rio?: string | null | undefined;
 }
 export interface GetTelephonyPortabilityCanBeCancelledRequest {
   /** The name of your billingAccount */
@@ -4716,11 +4739,11 @@ export interface GetTelephonyRedirectRequest {
 }
 /** Redirect service */
 export interface TelephonyRedirect {
-  description?: string;
-  destination?: string | null;
-  featureType?: TelephonyTypeEnum;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  description?: string | undefined;
+  destination?: string | null | undefined;
+  featureType?: TelephonyTypeEnum | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyResellerPanelStatusRequest {}
 /** Status of password update */
@@ -4728,9 +4751,9 @@ export type TelephonyResellerPanelPasswordUpdateStatusEnum = "doing" | "done" | 
 /** Describe the status of the reseller panel, if it is activated and if there is a password update ongoing */
 export interface TelephonyResellerPanelStatus {
   /** Whether the reseller panel is enabled or not */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Password update task status */
-  passwordUpdateStatus?: TelephonyResellerPanelPasswordUpdateStatusEnum | null;
+  passwordUpdateStatus?: TelephonyResellerPanelPasswordUpdateStatusEnum | null | undefined;
 }
 export interface GetTelephonyRsvaRequest {
   /** The name of your billingAccount */
@@ -4751,8 +4774,8 @@ export type TelephonyPortabilitySpecialNumberCategoryEnum =
   | "relationship";
 /** French value added services subject to the RSVA reform (Référentiel des numéros SVA) */
 export interface TelephonyRsva {
-  serviceName?: string;
-  typology?: TelephonyPortabilitySpecialNumberCategoryEnum | null;
+  serviceName?: string | undefined;
+  typology?: TelephonyPortabilitySpecialNumberCategoryEnum | null | undefined;
 }
 export interface GetTelephonyRsvaCurrentRateCodeRequest {
   /** The name of your billingAccount */
@@ -4779,8 +4802,8 @@ export type TelephonyTimeZone =
   | "Europe/Zurich";
 /** Scheduler capable services */
 export interface TelephonyScheduler {
-  serviceName?: string;
-  timeZone?: TelephonyTimeZone;
+  serviceName?: string | undefined;
+  timeZone?: TelephonyTimeZone | undefined;
 }
 export interface GetTelephonySchedulerEventRequest {
   /** The name of your billingAccount */
@@ -4792,15 +4815,15 @@ export interface GetTelephonySchedulerEventRequest {
 /** Scheduled event */
 export interface TelephonySchedulerEvent {
   /** The category of the event */
-  categories?: TelephonySchedulerCategoryEnum;
+  categories?: TelephonySchedulerCategoryEnum | undefined;
   /** The ending date of the event */
-  dateEnd?: string;
+  dateEnd?: string | undefined;
   /** The beginning date of the event */
-  dateStart?: string;
-  description?: string | null;
-  title?: string;
+  dateStart?: string | undefined;
+  description?: string | null | undefined;
+  title?: string | undefined;
   /** The unique ICS event identifier */
-  uid?: string;
+  uid?: string | undefined;
 }
 export interface GetTelephonyScreenRequest {
   /** The name of your billingAccount */
@@ -4811,9 +4834,9 @@ export interface GetTelephonyScreenRequest {
 export type TelephonyScreenListChoosingEnum = "blacklist" | "disabled" | "whitelist";
 /** ScreenList capable services */
 export interface TelephonyScreen {
-  incomingScreenList?: TelephonyScreenListChoosingEnum;
-  outgoingScreenList?: TelephonyScreenListChoosingEnum;
-  serviceName?: string;
+  incomingScreenList?: TelephonyScreenListChoosingEnum | undefined;
+  outgoingScreenList?: TelephonyScreenListChoosingEnum | undefined;
+  serviceName?: string | undefined;
 }
 export interface GetTelephonyScreenScreenListRequest {
   /** The name of your billingAccount */
@@ -4824,11 +4847,11 @@ export interface GetTelephonyScreenScreenListRequest {
 }
 /** Screen list */
 export interface TelephonyScreenList {
-  callNumber?: string;
-  id?: number;
-  nature?: TelephonyScreenListNatureEnum;
-  status?: string;
-  type?: TelephonyScreenListTypeEnum;
+  callNumber?: string | undefined;
+  id?: number | undefined;
+  nature?: TelephonyScreenListNatureEnum | undefined;
+  status?: string | undefined;
+  type?: TelephonyScreenListTypeEnum | undefined;
 }
 export interface GetTelephonyServiceRequest {
   /** The name of your billingAccount */
@@ -4846,26 +4869,26 @@ export type TelephonyTelephonyServicePropertiesList = Array<TelephonyPropertyEnu
 /** Telephony service */
 export interface TelephonyTelephonyService {
   /** MAC address of the associated device if there is one. */
-  associatedDeviceMac?: string | null;
+  associatedDeviceMac?: string | null | undefined;
   /** The country of the number */
-  country?: TelephonyServiceNumberCountryEnum;
+  country?: TelephonyServiceNumberCountryEnum | undefined;
   /** The country code of the number */
-  countryCode?: TelephonyNumberCountryCodeEnum;
+  countryCode?: TelephonyNumberCountryCodeEnum | undefined;
   /** Current outplan */
-  currentOutplan?: OrderPrice;
-  description?: string;
-  featureType?: TelephonyTypeEnum;
+  currentOutplan?: OrderPrice | undefined;
+  description?: string | undefined;
+  featureType?: TelephonyTypeEnum | undefined;
   /** The service offers */
-  getPublicOffer?: TelephonyLineOffer;
+  getPublicOffer?: TelephonyLineOffer | undefined;
   /** Does this service have fax capabilities? */
-  hasFaxCapabilities?: boolean;
-  offers?: TelephonyTelephonyServiceOffersList;
-  properties?: TelephonyTelephonyServicePropertiesList;
+  hasFaxCapabilities?: boolean | undefined;
+  offers?: TelephonyTelephonyServiceOffersList | undefined;
+  properties?: TelephonyTelephonyServicePropertiesList | undefined;
   /** The identifier to use to port the number */
-  rio?: string;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
-  simultaneousLines?: number;
+  rio?: string | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
+  simultaneousLines?: number | undefined;
 }
 export interface GetTelephonyServiceDirectoryRequest {
   /** The name of your billingAccount */
@@ -4876,44 +4899,44 @@ export interface GetTelephonyServiceDirectoryRequest {
 export type NichandleGenderEnum = "female" | "male";
 /** Directory Informations */
 export interface TelephonyDirectoryInfo {
-  PJSocialNomination?: string;
-  address?: string;
-  addressExtra?: string;
-  ape?: string;
-  areaCode?: number;
-  birthDate?: string | null;
-  cedex?: string;
-  city?: string;
-  country?: string;
-  directoryServiceCode?: string;
-  displayFirstName?: boolean;
-  displayMarketingDirectory?: boolean;
-  displayOnlyCity?: boolean;
-  displaySearchReverse?: boolean;
-  displayUniversalDirectory?: boolean;
-  email?: string;
-  firstName?: string;
-  gender?: NichandleGenderEnum | null;
-  inseeCode?: number;
-  legalForm?: string;
-  lineDescription?: string;
-  modificationDate?: string;
-  modificationType?: string;
-  name?: string;
-  number?: string;
-  occupation?: string;
-  postBox?: string;
-  postCode?: string;
-  receivePJDirectory?: boolean;
-  siret?: string;
-  socialNomination?: string;
-  socialNominationExtra?: string;
-  status?: string;
-  urbanDistrict?: string;
-  wayName?: string;
-  wayNumber?: string;
-  wayNumberExtra?: string;
-  wayType?: string;
+  PJSocialNomination?: string | undefined;
+  address?: string | undefined;
+  addressExtra?: string | undefined;
+  ape?: string | undefined;
+  areaCode?: number | undefined;
+  birthDate?: string | null | undefined;
+  cedex?: string | undefined;
+  city?: string | undefined;
+  country?: string | undefined;
+  directoryServiceCode?: string | undefined;
+  displayFirstName?: boolean | undefined;
+  displayMarketingDirectory?: boolean | undefined;
+  displayOnlyCity?: boolean | undefined;
+  displaySearchReverse?: boolean | undefined;
+  displayUniversalDirectory?: boolean | undefined;
+  email?: string | undefined;
+  firstName?: string | undefined;
+  gender?: NichandleGenderEnum | null | undefined;
+  inseeCode?: number | undefined;
+  legalForm?: string | undefined;
+  lineDescription?: string | undefined;
+  modificationDate?: string | undefined;
+  modificationType?: string | undefined;
+  name?: string | undefined;
+  number?: string | undefined;
+  occupation?: string | undefined;
+  postBox?: string | undefined;
+  postCode?: string | undefined;
+  receivePJDirectory?: boolean | undefined;
+  siret?: string | undefined;
+  socialNomination?: string | undefined;
+  socialNominationExtra?: string | undefined;
+  status?: string | undefined;
+  urbanDistrict?: string | undefined;
+  wayName?: string | undefined;
+  wayNumber?: string | undefined;
+  wayNumberExtra?: string | undefined;
+  wayType?: string | undefined;
 }
 export interface GetTelephonyServiceEventCallbackRequest {
   /** The name of your billingAccount */
@@ -4923,9 +4946,9 @@ export interface GetTelephonyServiceEventCallbackRequest {
 /** Callback url for each event */
 export interface TelephonyEventCallback {
   /** Email notification address in case of url calling failure */
-  emailError?: string | null;
+  emailError?: string | null | undefined;
   /** Url called for each event */
-  url?: string | null;
+  url?: string | null | undefined;
 }
 export interface GetTelephonyServiceEventTokenRequest {
   /** The name of your billingAccount */
@@ -4942,13 +4965,13 @@ export interface GetTelephonyServiceFaxConsumptionRequest {
 export type TelephonyFaxConsumptionWayTypeEnum = "received" | "sent";
 /** Fax delivery record */
 export interface TelephonyFaxConsumption {
-  called?: string | null;
-  calling?: string | null;
-  consumptionId?: number;
-  creationDatetime?: string;
-  pages?: number;
-  priceWithoutTax?: OrderPrice;
-  wayType?: TelephonyFaxConsumptionWayTypeEnum;
+  called?: string | null | undefined;
+  calling?: string | null | undefined;
+  consumptionId?: number | undefined;
+  creationDatetime?: string | undefined;
+  pages?: number | undefined;
+  priceWithoutTax?: OrderPrice | undefined;
+  wayType?: TelephonyFaxConsumptionWayTypeEnum | undefined;
 }
 export interface GetTelephonyServiceInfosRequest {
   /** The name of your billingAccount */
@@ -4962,7 +4985,7 @@ export interface GetTelephonyServiceOfferChangeRequest {
 /** Offer change */
 export interface TelephonyOfferChange {
   /** The current offer will be replace by this one on the next renew. */
-  offer?: string;
+  offer?: string | undefined;
 }
 export interface GetTelephonyServiceOfferTaskRequest {
   /** The name of your billingAccount */
@@ -4984,21 +5007,21 @@ export type TelephonyVoiceConsumptionPlanTypeEnum = "outplan" | "priceplan";
 export type TelephonyVoiceConsumptionWayTypeEnum = "incoming" | "outgoing" | "transfer";
 /** Call delivery record of the previous month */
 export interface TelephonyPreviousVoiceConsumption {
-  called?: string | null;
-  calling?: string | null;
-  consumptionId?: number;
+  called?: string | null | undefined;
+  calling?: string | null | undefined;
+  consumptionId?: number | undefined;
   /** Country suffix destination */
-  countrySuffix?: string;
-  creationDatetime?: string;
+  countrySuffix?: string | undefined;
+  creationDatetime?: string | undefined;
   /** Description of the destination */
-  designation?: string;
-  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum;
-  duration?: number;
+  designation?: string | undefined;
+  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum | undefined;
+  duration?: number | undefined;
   /** Information about hangup cause */
-  hangupNature?: string | null;
-  planType?: TelephonyVoiceConsumptionPlanTypeEnum;
-  priceWithoutTax?: OrderPrice;
-  wayType?: TelephonyVoiceConsumptionWayTypeEnum;
+  hangupNature?: string | null | undefined;
+  planType?: TelephonyVoiceConsumptionPlanTypeEnum | undefined;
+  priceWithoutTax?: OrderPrice | undefined;
+  wayType?: TelephonyVoiceConsumptionWayTypeEnum | undefined;
 }
 export interface GetTelephonyServiceRepaymentConsumptionRequest {
   /** The name of your billingAccount */
@@ -5009,21 +5032,21 @@ export interface GetTelephonyServiceRepaymentConsumptionRequest {
 /** Call which are repayable */
 export interface TelephonyRepaymentConsumption {
   /** Called number of the call */
-  called?: string | null;
+  called?: string | null | undefined;
   /** Calling number of the call */
-  calling?: string | null;
-  consumptionId?: number;
+  calling?: string | null | undefined;
+  consumptionId?: number | undefined;
   /** the Datetime of the start of the call */
-  creationDatetime?: string | null;
-  dialed?: string | null;
+  creationDatetime?: string | null | undefined;
+  dialed?: string | null | undefined;
   /** Duration of the call */
-  duration?: number | null;
+  duration?: number | null | undefined;
   /** Calling number's operator */
-  operator?: string | null;
+  operator?: string | null | undefined;
   /** Price repayed with the call */
-  price?: number | null;
+  price?: number | null | undefined;
   /** Is the call repayable right now */
-  repayable?: boolean | null;
+  repayable?: boolean | null | undefined;
 }
 export interface GetTelephonyServiceTaskRequest {
   /** The name of your billingAccount */
@@ -5039,28 +5062,28 @@ export interface GetTelephonyServiceVoiceConsumptionRequest {
 }
 /** Call delivery record */
 export interface TelephonyVoiceConsumption {
-  called?: string | null;
-  calling?: string | null;
-  consumptionId?: number;
+  called?: string | null | undefined;
+  calling?: string | null | undefined;
+  consumptionId?: number | undefined;
   /** Country suffix destination */
-  countrySuffix?: string;
-  creationDatetime?: string;
+  countrySuffix?: string | undefined;
+  creationDatetime?: string | undefined;
   /** Description of the destination */
-  designation?: string;
-  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum;
-  dialed?: string | null;
-  duration?: number;
+  designation?: string | undefined;
+  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum | undefined;
+  dialed?: string | null | undefined;
+  duration?: number | undefined;
   /** Information about hangup cause */
-  hangupNature?: string | null;
-  planType?: TelephonyVoiceConsumptionPlanTypeEnum;
-  priceWithoutTax?: OrderPrice;
-  wayType?: TelephonyVoiceConsumptionWayTypeEnum;
+  hangupNature?: string | null | undefined;
+  planType?: TelephonyVoiceConsumptionPlanTypeEnum | undefined;
+  priceWithoutTax?: OrderPrice | undefined;
+  wayType?: TelephonyVoiceConsumptionWayTypeEnum | undefined;
 }
 export interface GetTelephonySoftphoneBetaEligibilityRequest {}
 /** Softphone beta eligibility */
 export interface TelephonySoftphoneBetaEligibility {
   /** Whether the account is eligible to the Softphone beta offer */
-  eligibility?: boolean;
+  eligibility?: boolean | undefined;
 }
 export interface GetTelephonySoftphoneLogoRequest {
   /** The name of your billingAccount */
@@ -5070,13 +5093,13 @@ export interface GetTelephonySoftphoneStoreLinksRequest {}
 /** Softphone application stores links */
 export interface TelephonySoftphoneStoreLinks {
   /** Android application store link */
-  android?: string;
+  android?: string | undefined;
   /** iOS application store link */
-  ios?: string;
+  ios?: string | undefined;
   /** MacOS application store link */
-  macos?: string;
+  macos?: string | undefined;
   /** Windows application store link */
-  windows?: string;
+  windows?: string | undefined;
 }
 export interface GetTelephonySoftphoneThemeRequest {
   /** Theme ID */
@@ -5097,13 +5120,13 @@ export interface GetTelephonySpareRequest {
 /** Spare properties */
 export interface SpareTelephonyTelephonySpareWithIAM {
   /** Phone brand model */
-  brand?: string;
+  brand?: string | undefined;
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
+  iam?: IamResourceMetadata | null | undefined;
   /** Mac address */
-  macAddress?: string;
+  macAddress?: string | undefined;
   /** Phone protocol */
-  protocol?: TelephonyProtocolEnum;
+  protocol?: TelephonyProtocolEnum | undefined;
 }
 export interface GetTelephonySpareServiceInfosRequest {
   /** The internal name of your spare */
@@ -5121,7 +5144,7 @@ export interface GetTelephonyTimeConditionRequest {
 }
 /** Time conditions capable services */
 export interface TelephonyGenericScreen {
-  serviceName?: string;
+  serviceName?: string | undefined;
 }
 export interface GetTelephonyTimeConditionConditionRequest {
   /** The name of your billingAccount */
@@ -5162,25 +5185,25 @@ export type TelephonyTimeConditionsTimeoutEnum =
 /** Time conditions options */
 export interface TelephonyTimeConditionOptions {
   /** Number associated to the first slot action */
-  slot1Number?: string;
+  slot1Number?: string | undefined;
   /** Action type executed when the first slot is used */
-  slot1Type?: TelephonyTimeConditionsSlotTypeEnum;
+  slot1Type?: TelephonyTimeConditionsSlotTypeEnum | undefined;
   /** Number associated to the second slot action */
-  slot2Number?: string;
+  slot2Number?: string | undefined;
   /** Action type executed when the second slot is used */
-  slot2Type?: TelephonyTimeConditionsSlotTypeEnum;
+  slot2Type?: TelephonyTimeConditionsSlotTypeEnum | undefined;
   /** Number associated to the third slot action */
-  slot3Number?: string;
+  slot3Number?: string | undefined;
   /** Action type executed when the third slot is used */
-  slot3Type?: TelephonyTimeConditionsSlotTypeEnum;
+  slot3Type?: TelephonyTimeConditionsSlotTypeEnum | undefined;
   /** Status of time conditions */
-  status?: TelephonyTimeConditionsGlobalStatusEnum;
+  status?: TelephonyTimeConditionsGlobalStatusEnum | undefined;
   /** Timeout value of the time condition */
-  timeout?: TelephonyTimeConditionsTimeoutEnum | null;
+  timeout?: TelephonyTimeConditionsTimeoutEnum | null | undefined;
   /** Number associated to the unavailable slot action */
-  unavailableNumber?: string;
+  unavailableNumber?: string | undefined;
   /** Action type executed when the unavailable slot is used */
-  unavailableType?: TelephonyTimeConditionsSlotTypeEnum;
+  unavailableType?: TelephonyTimeConditionsSlotTypeEnum | undefined;
 }
 export interface GetTelephonyTrunkRequest {
   /** Your trunk number */
@@ -5195,11 +5218,11 @@ export interface GetTelephonyTrunkByServiceNameRequest {
 /** Trunk service */
 export interface TelephonyTrunk {
   /** Description of the service */
-  description?: string;
+  description?: string | undefined;
   /** Name of the service */
-  serviceName?: string;
+  serviceName?: string | undefined;
   /** Type of the service */
-  serviceType?: TelephonyTypeServiceEnum;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyTrunkExternalDisplayedNumberRequest {
   /** The name of your billingAccount */
@@ -5221,10 +5244,10 @@ export interface GetTelephonyVoicemailRequest {
 export type TelephonyVoicemailOffersList = Array<string>;
 /** Voicemail service */
 export interface TelephonyVoicemail {
-  description?: string;
-  offers?: TelephonyVoicemailOffersList;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  description?: string | undefined;
+  offers?: TelephonyVoicemailOffersList | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyVoicemailDirectoryRequest {
   /** The name of your billingAccount */
@@ -5244,17 +5267,17 @@ export type TelephonyVoicemailMessageFolderDirectoryEnum =
 /** Voicemail message */
 export interface TelephonyVoicemailMessages {
   /** Callee number in international format */
-  callee?: string;
+  callee?: string | undefined;
   /** Caller number in international format */
-  caller?: string;
+  caller?: string | undefined;
   /** Message datetime creation */
-  creationDatetime?: string;
+  creationDatetime?: string | undefined;
   /** Voicemessage directory */
-  dir?: TelephonyVoicemailMessageFolderDirectoryEnum;
+  dir?: TelephonyVoicemailMessageFolderDirectoryEnum | undefined;
   /** Message duration (in seconds) */
-  duration?: number;
+  duration?: number | undefined;
   /** Uniq voicemail message identifier */
-  id?: number;
+  id?: number | undefined;
 }
 /** Voicemail audio format */
 export type TelephonyServiceVoicemailAudioFormatEnum =
@@ -5271,7 +5294,7 @@ export interface GetTelephonyVoicemailDirectoryDownloadRequest {
   /** Id of the object */
   id: number;
   /** File format wanted */
-  format?: TelephonyServiceVoicemailAudioFormatEnum | (string & {});
+  format?: TelephonyServiceVoicemailAudioFormatEnum | (string & {}) | undefined;
 }
 export interface GetTelephonyVoicemailGreetingRequest {
   /** The name of your billingAccount */
@@ -5283,11 +5306,11 @@ export interface GetTelephonyVoicemailGreetingRequest {
 /** Voicemail greeting */
 export interface TelephonyVoicemailGreetings {
   /** Callee number in international format */
-  callee?: string;
+  callee?: string | undefined;
   /** Customized greeting voicemail directory */
-  dir?: TelephonyVoicemailMessageFolderGreetingEnum;
+  dir?: TelephonyVoicemailMessageFolderGreetingEnum | undefined;
   /** Uniq customized greeting identifier */
-  id?: number;
+  id?: number | undefined;
 }
 export interface GetTelephonyVoicemailGreetingDownloadRequest {
   /** The name of your billingAccount */
@@ -5296,7 +5319,7 @@ export interface GetTelephonyVoicemailGreetingDownloadRequest {
   /** Id of the object */
   id: number;
   /** File format wanted */
-  format?: TelephonyServiceVoicemailAudioFormatEnum | (string & {});
+  format?: TelephonyServiceVoicemailAudioFormatEnum | (string & {}) | undefined;
 }
 export interface GetTelephonyVoicemailSettingsRequest {
   /** The name of your billingAccount */
@@ -5309,8 +5332,8 @@ export type TelephonyVoicemailGreetingEnum = "default" | "full" | "short";
 export type TelephonyServiceVoicemailMailOptionEnum = "attachment" | "simple";
 /** Voicemail configuration */
 export interface TelephonyServiceVoicemailNotifications {
-  email?: string;
-  type?: TelephonyServiceVoicemailMailOptionEnum | (string & {});
+  email?: string | undefined;
+  type?: TelephonyServiceVoicemailMailOptionEnum | (string & {}) | undefined;
 }
 /** Email addresses to notify when a new voicemail is left */
 export type TelephonyVoicemailPropertiesRedirectionEmailsList =
@@ -5318,35 +5341,35 @@ export type TelephonyVoicemailPropertiesRedirectionEmailsList =
 /** Voicemail Properties */
 export interface TelephonyVoicemailProperties {
   /** Name of the voicemail panel announce file */
-  annouceMessage?: string;
+  annouceMessage?: string | undefined;
   /** Format of the voicemail audio file attached to emails */
-  audioFormat?: TelephonyServiceVoicemailAudioFormatEnum;
+  audioFormat?: TelephonyServiceVoicemailAudioFormatEnum | undefined;
   /** Don't allow callers to leave voicemails */
-  doNotRecord?: boolean;
+  doNotRecord?: boolean | undefined;
   /** Force password request to access the voicemail panel */
-  forcePassword?: boolean;
+  forcePassword?: boolean | undefined;
   /** Email address from which emails will be sent */
-  fromEmail?: string;
+  fromEmail?: string | undefined;
   /** Name from which emails will be sent */
-  fromName?: string;
+  fromName?: string | undefined;
   /** Sound ID of the long greeeting */
-  fullGreetingSoundId?: number | null;
+  fullGreetingSoundId?: number | null | undefined;
   /** Type of the greeting to play */
-  greetingType?: TelephonyVoicemailGreetingEnum;
+  greetingType?: TelephonyVoicemailGreetingEnum | undefined;
   /** Current voicemail version */
-  isNewVersion?: boolean;
+  isNewVersion?: boolean | undefined;
   /** Don't delete voicemails after they've been sent by email */
-  keepMessage?: boolean;
+  keepMessage?: boolean | undefined;
   /** Email addresses to notify when a new voicemail is left */
-  redirectionEmails?: TelephonyVoicemailPropertiesRedirectionEmailsList;
+  redirectionEmails?: TelephonyVoicemailPropertiesRedirectionEmailsList | undefined;
   /** Sound ID of the short greeting played before an automated message */
-  shortGreetingSoundId?: number | null;
+  shortGreetingSoundId?: number | null | undefined;
   /** Play the temporary greeting instead of the regular one */
-  temporaryGreetingActivated?: boolean;
+  temporaryGreetingActivated?: boolean | undefined;
   /** Sound ID of the temporary greeeting */
-  temporaryGreetingSoundId?: number | null;
+  temporaryGreetingSoundId?: number | null | undefined;
   /** Quantity of unread voicemails */
-  unreadMessages?: number;
+  unreadMessages?: number | undefined;
 }
 export interface GetTelephonyVoicemailSettingsRoutingRequest {
   /** The name of your billingAccount */
@@ -5362,9 +5385,9 @@ export interface GetTelephonyVoicemailSettingsVoicemailNumbersRequest {
 /** Internal and external numbers for voicemail service */
 export interface TelephonyVoicemailNumbers {
   /** The external voicemail number */
-  external?: string;
+  external?: string | undefined;
   /** The internal voicemail number */
-  internal?: string;
+  internal?: string | undefined;
 }
 export interface GetTelephonyVxmlRequest {
   /** The name of your billingAccount */
@@ -5374,10 +5397,10 @@ export interface GetTelephonyVxmlRequest {
 export type TelephonyVxmlOffersList = Array<string>;
 /** Vxml services */
 export interface TelephonyVxml {
-  description?: string;
-  offers?: TelephonyVxmlOffersList;
-  serviceName?: string;
-  serviceType?: TelephonyTypeServiceEnum;
+  description?: string | undefined;
+  offers?: TelephonyVxmlOffersList | undefined;
+  serviceName?: string | undefined;
+  serviceType?: TelephonyTypeServiceEnum | undefined;
 }
 export interface GetTelephonyVxmlSettingsRequest {
   /** The name of your billingAccount */
@@ -5386,8 +5409,8 @@ export interface GetTelephonyVxmlSettingsRequest {
 }
 /** Vxml Properties */
 export interface TelephonyVxmlProperties {
-  url?: string;
-  urlRecord?: string;
+  url?: string | undefined;
+  urlRecord?: string | undefined;
 }
 export interface ImportTelephonyLinePhonePhonebookRequest {
   /** The name of your billingAccount */
@@ -5421,7 +5444,7 @@ export type ListTelephonyRequestIamTagsMap = {
 };
 export interface ListTelephonyRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListTelephonyRequestIamTagsMap;
+  iamTags?: ListTelephonyRequestIamTagsMap | undefined;
 }
 export type ListTelephonyResponseBodyList = Array<string>;
 export type ListTelephonyResponse = ListTelephonyResponseBodyList;
@@ -5433,20 +5456,20 @@ export type ListTelephonyAbbreviatedNumberResponseBodyList = Array<number>;
 export type ListTelephonyAbbreviatedNumberResponse = ListTelephonyAbbreviatedNumberResponseBodyList;
 export interface ListTelephonyAccessoriesRequest {
   /** Phone brand */
-  brand?: string;
+  brand?: string | undefined;
   /** The country */
   country: TelephonyServiceNumberCountryEnum | (string & {});
 }
 /** Informations related to a line offer */
 export interface TelephonyAccessoryOffer {
   /** The accessory description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** The accessory name */
-  name?: string;
+  name?: string | undefined;
   /** Accessory price */
-  price?: OrderPrice;
+  price?: OrderPrice | undefined;
   /** An URL to accessory details */
-  url?: string | null;
+  url?: string | null | undefined;
 }
 export type ListTelephonyAccessoriesResponseBodyList = Array<TelephonyAccessoryOffer>;
 export type ListTelephonyAccessoriesResponse = ListTelephonyAccessoriesResponseBodyList;
@@ -5456,7 +5479,7 @@ export type ListTelephonyAliasesRequestIamTagsMap = {
 };
 export interface ListTelephonyAliasesRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListTelephonyAliasesRequestIamTagsMap;
+  iamTags?: ListTelephonyAliasesRequestIamTagsMap | undefined;
 }
 export type ListTelephonyAliasesResponseBodyList = Array<string>;
 export type ListTelephonyAliasesResponse = ListTelephonyAliasesResponseBodyList;
@@ -5484,13 +5507,13 @@ export interface ListTelephonyAvailableDefaultSipDomainsRequest {
 export type TelephonyDefaultSipDomainsListList = Array<string>;
 export interface TelephonyDefaultSipDomains {
   /** Country */
-  country?: TelephonyServiceNumberCountryEnum;
+  country?: TelephonyServiceNumberCountryEnum | undefined;
   /** Current SIP domain */
-  currentDomain?: string;
+  currentDomain?: string | undefined;
   /** List of available SIP domains */
-  list?: TelephonyDefaultSipDomainsListList;
+  list?: TelephonyDefaultSipDomainsListList | undefined;
   /** Type of the VoIP product concerned */
-  productType?: TelephonySipDomainProductTypeEnum;
+  productType?: TelephonySipDomainProductTypeEnum | undefined;
 }
 export type ListTelephonyAvailableDefaultSipDomainsResponseBodyList =
   Array<TelephonyDefaultSipDomains>;
@@ -5514,18 +5537,18 @@ export type TelephonyCarrierSipClusterZoneRegionEnum = "rbx" | "sbg";
 /** The information about a carrier sip cluster zone */
 export interface TelephonyCarrierSipClusterZone {
   /** The list of media (RTP) ips of this zone */
-  mediaIps?: TelephonyCarrierSipClusterZoneMediaIpsList;
+  mediaIps?: TelephonyCarrierSipClusterZoneMediaIpsList | undefined;
   /** The region of the cluster (rbx, sbg,...) */
-  region?: TelephonyCarrierSipClusterZoneRegionEnum;
+  region?: TelephonyCarrierSipClusterZoneRegionEnum | undefined;
 }
 /** The availability zones of the cluster */
 export type TelephonyCarrierSipClusterInfoZonesList = Array<TelephonyCarrierSipClusterZone>;
 /** The information about the Carrier SIP cluster attached to your service */
 export interface TelephonyCarrierSipClusterInfo {
   /** The name of the cluster */
-  name?: string;
+  name?: string | undefined;
   /** The availability zones of the cluster */
-  zones?: TelephonyCarrierSipClusterInfoZonesList;
+  zones?: TelephonyCarrierSipClusterInfoZonesList | undefined;
 }
 export interface ListTelephonyCarrierSipEndpointsRequest {
   /** The name of your billingAccount */
@@ -5563,9 +5586,9 @@ export interface ListTelephonyConferenceHistoriesRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of dateBegin property (>=) */
-  dateBegin_from?: string;
+  dateBegin_from?: string | undefined;
   /** Filter the value of dateBegin property (<=) */
-  dateBegin_to?: string;
+  dateBegin_to?: string | undefined;
 }
 export type ListTelephonyConferenceHistoriesResponseBodyList = Array<number>;
 export type ListTelephonyConferenceHistoriesResponse =
@@ -5585,9 +5608,9 @@ export interface ListTelephonyConferenceRoomHistoriesRequest {
   /** The conference room number */
   roomNumber: number;
   /** Filter the value of dateBegin property (>=) */
-  dateBegin_from?: string;
+  dateBegin_from?: string | undefined;
   /** Filter the value of dateBegin property (<=) */
-  dateBegin_to?: string;
+  dateBegin_to?: string | undefined;
 }
 export type ListTelephonyConferenceRoomHistoriesResponseBodyList = Array<number>;
 export type ListTelephonyConferenceRoomHistoriesResponse =
@@ -5654,11 +5677,11 @@ export interface ListTelephonyDirectoryCitiesRequest {
 /** Represents a city */
 export interface TelephonyCity {
   /** The identifier of the city */
-  administrationCode?: string | null;
+  administrationCode?: string | null | undefined;
   /** The name of the city */
-  name?: string;
+  name?: string | undefined;
   /** The zip code of the city */
-  zipCode?: string;
+  zipCode?: string | undefined;
 }
 export type ListTelephonyDirectoryCitiesResponseBodyList = Array<TelephonyCity>;
 export type ListTelephonyDirectoryCitiesResponse = ListTelephonyDirectoryCitiesResponseBodyList;
@@ -5741,7 +5764,10 @@ export interface ListTelephonyEasyHuntingScreenListConditionConditionsRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of screenListType property (=) */
-  screenListType?: TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum | (string & {});
+  screenListType?:
+    | TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum
+    | (string & {})
+    | undefined;
 }
 export type ListTelephonyEasyHuntingScreenListConditionConditionsResponseBodyList = Array<number>;
 export type ListTelephonyEasyHuntingScreenListConditionConditionsResponse =
@@ -5758,7 +5784,7 @@ export interface ListTelephonyEasyHuntingTimeConditionConditionsRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of policy property (=) */
-  policy?: TelephonyTimeConditionsPolicyEnum | (string & {});
+  policy?: TelephonyTimeConditionsPolicyEnum | (string & {}) | undefined;
 }
 export type ListTelephonyEasyHuntingTimeConditionConditionsResponseBodyList = Array<number>;
 export type ListTelephonyEasyHuntingTimeConditionConditionsResponse =
@@ -5781,9 +5807,9 @@ export type TelephonyFaxCampaignDetailSuccessList = Array<string>;
 export type TelephonyFaxCampaignDetailTodoList = Array<string>;
 /** Detail of a fax campaign */
 export interface TelephonyFaxCampaignDetail {
-  failed?: TelephonyFaxCampaignDetailFailedList;
-  success?: TelephonyFaxCampaignDetailSuccessList;
-  todo?: TelephonyFaxCampaignDetailTodoList;
+  failed?: TelephonyFaxCampaignDetailFailedList | undefined;
+  success?: TelephonyFaxCampaignDetailSuccessList | undefined;
+  todo?: TelephonyFaxCampaignDetailTodoList | undefined;
 }
 export interface ListTelephonyFaxCampaignsRequest {
   /** The name of your billingAccount */
@@ -5879,8 +5905,8 @@ export interface ListTelephonyLineIpsRequest {
 }
 /** A ip value associated to a datetime */
 export interface TelephonyDatetimeAndIpvalue {
-  datetime?: string;
-  ip?: string | null;
+  datetime?: string | undefined;
+  ip?: string | null | undefined;
 }
 export type ListTelephonyLineIpsResponseBodyList = Array<TelephonyDatetimeAndIpvalue>;
 export type ListTelephonyLineIpsResponse = ListTelephonyLineIpsResponseBodyList;
@@ -5892,19 +5918,19 @@ export interface ListTelephonyLineLastRegistrationsRequest {
 /** Informations about a SIP registration (i.e. IP, port, User-Agent...) */
 export interface TelephonyRegistrationInformations {
   /** SIP registration's date */
-  datetime?: string;
+  datetime?: string | undefined;
   /** SIP registration's domain */
-  domain?: string | null;
+  domain?: string | null | undefined;
   /** SIP registration's IP */
-  ip?: string;
+  ip?: string | undefined;
   /** SIP registration's local device IP */
-  localIp?: string | null;
+  localIp?: string | null | undefined;
   /** SIP registration's local device port */
-  localPort?: number | null;
+  localPort?: number | null | undefined;
   /** SIP registration's port */
-  port?: number | null;
+  port?: number | null | undefined;
   /** SIP registration's User-Agent */
-  userAgent?: string | null;
+  userAgent?: string | null | undefined;
 }
 export type ListTelephonyLineLastRegistrationsResponseBodyList =
   Array<TelephonyRegistrationInformations>;
@@ -5918,9 +5944,9 @@ export interface ListTelephonyLineListAssociablePhonesRequest {
 /** Current lines configured on the phone */
 export interface TelephonyLinePhoneAssociableConfiguredLines {
   /** The line description */
-  description?: string;
+  description?: string | undefined;
   /** Service name of the line */
-  serviceName?: string;
+  serviceName?: string | undefined;
 }
 /** Current lines configured on the phone */
 export type TelephonyLinePhoneAssociableAssociatedLinesList =
@@ -5928,13 +5954,13 @@ export type TelephonyLinePhoneAssociableAssociatedLinesList =
 /** Informations related to associable phone capabilities */
 export interface TelephonyLinePhoneAssociable {
   /** Current lines configured on the phone */
-  associatedLines?: TelephonyLinePhoneAssociableAssociatedLinesList;
+  associatedLines?: TelephonyLinePhoneAssociableAssociatedLinesList | undefined;
   /** Brand name of the phone */
-  brand?: string;
+  brand?: string | undefined;
   /** Maximum quantity of lines managed by the phone */
-  maxLines?: number;
+  maxLines?: number | undefined;
   /** Phone protocol */
-  protocol?: TelephonyProtocolEnum;
+  protocol?: TelephonyProtocolEnum | undefined;
 }
 export type ListTelephonyLineListAssociablePhonesResponseBodyList =
   Array<TelephonyLinePhoneAssociable>;
@@ -5949,19 +5975,19 @@ export interface ListTelephonyLineOfferPhonesRequest {
 /** Informations related to phone capabilities */
 export interface TelephonyLinePhone {
   /** Brand name of the phone */
-  brand?: string;
+  brand?: string | undefined;
   /** The phone description */
-  description?: string;
+  description?: string | undefined;
   /** Setup fees */
-  fees?: OrderPrice | null;
+  fees?: OrderPrice | null | undefined;
   /** Maximum number of lines managed by a phone */
-  maxline?: number;
+  maxline?: number | undefined;
   /** Type of purchase */
-  offerType?: TelephonyRmaOfferTypeEnum;
+  offerType?: TelephonyRmaOfferTypeEnum | undefined;
   /** Telephony price */
-  price?: OrderPrice;
+  price?: OrderPrice | undefined;
   /** Phone protocol */
-  protocol?: TelephonyProtocolEnum;
+  protocol?: TelephonyProtocolEnum | undefined;
 }
 export type ListTelephonyLineOfferPhonesResponseBodyList = Array<TelephonyLinePhone>;
 export type ListTelephonyLineOfferPhonesResponse = ListTelephonyLineOfferPhonesResponseBodyList;
@@ -6005,13 +6031,13 @@ export interface ListTelephonyLinePhoneMerchandiseAvailableRequest {
 /** Informations related to a telephone offer */
 export interface TelephonyHardwareOffer {
   /** The telephony description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** The telephony name */
-  name?: string;
+  name?: string | undefined;
   /** Telephony price */
-  price?: OrderPrice;
+  price?: OrderPrice | undefined;
   /** An URL to telephony details */
-  url?: string | null;
+  url?: string | null | undefined;
 }
 export type ListTelephonyLinePhoneMerchandiseAvailableResponseBodyList =
   Array<TelephonyHardwareOffer>;
@@ -6055,7 +6081,7 @@ export type ListTelephonyLinesRequestIamTagsMap = {
 };
 export interface ListTelephonyLinesRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListTelephonyLinesRequestIamTagsMap;
+  iamTags?: ListTelephonyLinesRequestIamTagsMap | undefined;
 }
 export type ListTelephonyLinesResponseBodyList = Array<string>;
 export type ListTelephonyLinesResponse = ListTelephonyLinesResponseBodyList;
@@ -6067,15 +6093,15 @@ export interface ListTelephonyLineSoftphoneDevicesRequest {
 /** List of softphone devices */
 export interface TelephonySoftphoneDevices {
   /** Device ID */
-  id?: string;
+  id?: string | undefined;
   /** Device name */
-  name?: string;
+  name?: string | undefined;
   /** Device operating system */
-  os?: string;
+  os?: string | undefined;
   /** Last device register date */
-  updateTime?: string;
+  updateTime?: string | undefined;
   /** Device user agent */
-  userAgent?: string;
+  userAgent?: string | undefined;
 }
 export type ListTelephonyLineSoftphoneDevicesResponseBodyList = Array<TelephonySoftphoneDevices>;
 export type ListTelephonyLineSoftphoneDevicesResponse =
@@ -6102,9 +6128,9 @@ export interface ListTelephonyNumberConvertToLineAvailableOffersRequest {
 }
 /** A contract */
 export interface OrderContract {
-  content?: string;
-  name?: string;
-  url?: string;
+  content?: string | undefined;
+  name?: string | undefined;
+  url?: string | undefined;
 }
 /** Informations related to a line contracts */
 export type TelephonyLineOffersAndContractsContractsList = Array<OrderContract>;
@@ -6113,13 +6139,13 @@ export type TelephonyLineOffersAndContractsOffersList = Array<TelephonyLineOffer
 /** Informations related to a line offer */
 export interface TelephonyLineOffersAndContracts {
   /** Informations related to a line contracts */
-  contracts?: TelephonyLineOffersAndContractsContractsList;
+  contracts?: TelephonyLineOffersAndContractsContractsList | undefined;
   /** Informations related to a line offer */
-  offers?: TelephonyLineOffersAndContractsOffersList;
+  offers?: TelephonyLineOffersAndContractsOffersList | undefined;
 }
 export interface ListTelephonyNumberDetailedZonesRequest {
   /** Enter a part of a city name or a zip for specific zne returns */
-  axiom?: string;
+  axiom?: string | undefined;
   /** The country */
   country: TelephonyNumberCountryEnum | (string & {});
 }
@@ -6136,25 +6162,25 @@ export type TelephonyNumberDetailedZoneZneListList = Array<string>;
 /** A geographic zone from a country */
 export interface TelephonyNumberDetailedZone {
   /** The searched value */
-  askedCity?: string | null;
+  askedCity?: string | null | undefined;
   /** The city of the zone */
-  city?: string;
+  city?: string | undefined;
   /** The country of the zone */
-  country?: TelephonyNumberCountryEnum;
+  country?: TelephonyNumberCountryEnum | undefined;
   /** The number's range of this zone, in international format */
-  internationalNumber?: string;
+  internationalNumber?: string | undefined;
   /** The criteria that matched the searched value */
-  matchingCriteria?: TelephonyNumberDetailedZoneMatchingCriteriaEnum | null;
+  matchingCriteria?: TelephonyNumberDetailedZoneMatchingCriteriaEnum | null | undefined;
   /** The number's range of this zone */
-  number?: string;
+  number?: string | undefined;
   /** The country code of the number's range */
-  prefix?: TelephonyNumberCountryCodeEnum;
+  prefix?: TelephonyNumberCountryCodeEnum | undefined;
   /** The type of number's range of this zone */
-  type?: TelephonyNumberDetailedZoneTypeEnum;
+  type?: TelephonyNumberDetailedZoneTypeEnum | undefined;
   /** The zip code of the zone */
-  zipCode?: string | null;
+  zipCode?: string | null | undefined;
   /** The list of ZNE of this zone */
-  zneList?: TelephonyNumberDetailedZoneZneListList;
+  zneList?: TelephonyNumberDetailedZoneZneListList | undefined;
 }
 export type ListTelephonyNumberDetailedZonesResponseBodyList = Array<TelephonyNumberDetailedZone>;
 export type ListTelephonyNumberDetailedZonesResponse =
@@ -6171,25 +6197,25 @@ export interface ListTelephonyNumberSpecificNumbersRequest {
   /** The country */
   country: TelephonyNumberCountryEnum | (string & {});
   /** The range (special number) */
-  range?: string;
+  range?: string | undefined;
   /** The type of number */
   type: TelephonyNumberTypeEnum | (string & {});
   /** The zone (geographic number) */
-  zone?: string;
+  zone?: string | undefined;
 }
 /** Specific number available */
 export interface TelephonySpecificNumber {
   /** Set if number is premium */
-  isPremium?: boolean;
+  isPremium?: boolean | undefined;
   /** The number */
-  number?: string;
+  number?: string | undefined;
 }
 export type ListTelephonyNumberSpecificNumbersResponseBodyList = Array<TelephonySpecificNumber>;
 export type ListTelephonyNumberSpecificNumbersResponse =
   ListTelephonyNumberSpecificNumbersResponseBodyList;
 export interface ListTelephonyNumberZonesRequest {
   /** Enter a part of a city name or a zip for specific zne returns */
-  axiom?: string;
+  axiom?: string | undefined;
   /** The country */
   country: TelephonyNumberCountryEnum | (string & {});
 }
@@ -6199,11 +6225,11 @@ export interface ListTelephonyOfferTaskRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   /** Filter the value of action property (=) */
-  action?: TelephonyOfferTaskActionEnum | (string & {});
+  action?: TelephonyOfferTaskActionEnum | (string & {}) | undefined;
   /** Filter the value of status property (=) */
-  status?: TelephonyTaskStatusEnum | (string & {});
+  status?: TelephonyTaskStatusEnum | (string & {}) | undefined;
   /** Filter the value of type property (=) */
-  type?: TelephonyOfferTaskTypeEnum | (string & {});
+  type?: TelephonyOfferTaskTypeEnum | (string & {}) | undefined;
 }
 export type ListTelephonyOfferTaskResponseBodyList = Array<number>;
 export type ListTelephonyOfferTaskResponse = ListTelephonyOfferTaskResponseBodyList;
@@ -6214,9 +6240,9 @@ export interface ListTelephonyOldPhoneRequest {
 /** Informations related to phone */
 export interface TelephonyOldPhone {
   /** Mac address of the phone */
-  mac?: string;
+  mac?: string | undefined;
   /** Model of the phone */
-  model?: string;
+  model?: string | undefined;
 }
 export type ListTelephonyOldPhoneResponseBodyList = Array<TelephonyOldPhone>;
 export type ListTelephonyOldPhoneResponse = ListTelephonyOldPhoneResponseBodyList;
@@ -6419,9 +6445,13 @@ export type TelephonyPortabilityFixErrorPossibleParametersOptionalParametersList
 /** Possible parameters to provide to fix portability errors */
 export interface TelephonyPortabilityFixErrorPossibleParameters {
   /** Mandatory parameter list */
-  mandatoryParameters?: TelephonyPortabilityFixErrorPossibleParametersMandatoryParametersList;
+  mandatoryParameters?:
+    | TelephonyPortabilityFixErrorPossibleParametersMandatoryParametersList
+    | undefined;
   /** Optional parameter list */
-  optionalParameters?: TelephonyPortabilityFixErrorPossibleParametersOptionalParametersList;
+  optionalParameters?:
+    | TelephonyPortabilityFixErrorPossibleParametersOptionalParametersList
+    | undefined;
 }
 export interface ListTelephonyPortabilityStatusRequest {
   /** The name of your billingAccount */
@@ -6434,18 +6464,18 @@ export type TelephonyPortabilityStepDurationUnitEnum = "NA" | "day" | "hour" | "
 /** Represent the delay between two portability steps */
 export interface TelephonyPortabilityStepDuration {
   /** The quantity of delay */
-  quantity?: number;
+  quantity?: number | undefined;
   /** The delay's unit */
-  unit?: TelephonyPortabilityStepDurationUnitEnum;
+  unit?: TelephonyPortabilityStepDurationUnitEnum | undefined;
 }
 /** Additional informations about the portability step */
 export interface TelephonyPortabilityStepInfos {
   /** The last portability due date that has been proposed */
-  lastProposedDate?: string | null;
+  lastProposedDate?: string | null | undefined;
   /** If the step status is "error", it is the reason */
-  reason?: string | null;
+  reason?: string | null | undefined;
   /** A code representing the reason */
-  reasonType?: string | null;
+  reasonType?: string | null | undefined;
 }
 /** List of possible step name */
 export type TelephonyPortabilityStepNameEnum =
@@ -6475,17 +6505,17 @@ export type TelephonyPortabilityStepStatusEnum =
 /** A step in the portability process */
 export interface TelephonyPortabilityStep {
   /** A brief description of the step */
-  description?: string | null;
+  description?: string | null | undefined;
   /** The date when this step was done */
-  doneDate?: string | null;
+  doneDate?: string | null | undefined;
   /** The theoric delay between the previous step's done date and this step's done date */
-  duration?: TelephonyPortabilityStepDuration;
+  duration?: TelephonyPortabilityStepDuration | undefined;
   /** Additional informations about the step */
-  infos?: TelephonyPortabilityStepInfos | null;
+  infos?: TelephonyPortabilityStepInfos | null | undefined;
   /** The name of the portability step */
-  name?: TelephonyPortabilityStepNameEnum;
+  name?: TelephonyPortabilityStepNameEnum | undefined;
   /** Indicates if the step is to do, currently doing or done */
-  status?: TelephonyPortabilityStepStatusEnum;
+  status?: TelephonyPortabilityStepStatusEnum | undefined;
 }
 export type ListTelephonyPortabilityStatusResponseBodyList = Array<TelephonyPortabilityStep>;
 export type ListTelephonyPortabilityStatusResponse = ListTelephonyPortabilityStatusResponseBodyList;
@@ -6512,11 +6542,11 @@ export interface ListTelephonyRsvaAllowedRateCodesRequest {
 /** Informations related to the rate code */
 export interface TelephonyRateCodeInformation {
   /** The Rsva rate code */
-  code?: string;
+  code?: string | undefined;
   /** Price per call */
-  pricePerCallWithoutTax?: OrderPrice;
+  pricePerCallWithoutTax?: OrderPrice | undefined;
   /** Price per minute */
-  pricePerMinuteWithoutTax?: OrderPrice;
+  pricePerMinuteWithoutTax?: OrderPrice | undefined;
 }
 export type ListTelephonyRsvaAllowedRateCodesResponseBodyList = Array<TelephonyRateCodeInformation>;
 export type ListTelephonyRsvaAllowedRateCodesResponse =
@@ -6532,15 +6562,15 @@ export interface ListTelephonySchedulerEventsRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of categories property (=) */
-  categories?: TelephonySchedulerCategoryEnum | (string & {});
+  categories?: TelephonySchedulerCategoryEnum | (string & {}) | undefined;
   /** Filter the value of dateEnd property (>=) */
-  dateEnd_from?: string;
+  dateEnd_from?: string | undefined;
   /** Filter the value of dateEnd property (<=) */
-  dateEnd_to?: string;
+  dateEnd_to?: string | undefined;
   /** Filter the value of dateStart property (>=) */
-  dateStart_from?: string;
+  dateStart_from?: string | undefined;
   /** Filter the value of dateStart property (<=) */
-  dateStart_to?: string;
+  dateStart_to?: string | undefined;
 }
 export type ListTelephonySchedulerEventsResponseBodyList = Array<string>;
 export type ListTelephonySchedulerEventsResponse = ListTelephonySchedulerEventsResponseBodyList;
@@ -6566,11 +6596,11 @@ export type TelephonyTelephonySearchServiceTypeEnum = "alias" | "line" | "trunk"
 /** Informations related to a telephony service */
 export interface TelephonyTelephonySearchService {
   /** The billing account of the service */
-  billingAccount?: string | null;
+  billingAccount?: string | null | undefined;
   /** The service domain */
-  domain?: string;
+  domain?: string | undefined;
   /** The offer description */
-  type?: TelephonyTelephonySearchServiceTypeEnum;
+  type?: TelephonyTelephonySearchServiceTypeEnum | undefined;
 }
 export type ListTelephonySearchServicesResponseBodyList = Array<TelephonyTelephonySearchService>;
 export type ListTelephonySearchServicesResponse = ListTelephonySearchServicesResponseBodyList;
@@ -6588,11 +6618,11 @@ export interface ListTelephonyServiceDirectoryGetDirectoryServiceCodeRequest {
 }
 /** Directory Informations */
 export interface TelephonyDirectoryHeadingPJ {
-  apeCode?: string;
-  apeDescription?: string;
-  directoryServiceCode?: number;
-  directoryServiceDescription?: string;
-  notification?: string;
+  apeCode?: string | undefined;
+  apeDescription?: string | undefined;
+  directoryServiceCode?: number | undefined;
+  directoryServiceDescription?: string | undefined;
+  notification?: string | undefined;
 }
 export type ListTelephonyServiceDirectoryGetDirectoryServiceCodeResponseBodyList =
   Array<TelephonyDirectoryHeadingPJ>;
@@ -6605,8 +6635,8 @@ export interface ListTelephonyServiceDirectoryGetWayTypesRequest {
 }
 /** Directory way type */
 export interface TelephonyDirectoryWayType {
-  abbreviatedName?: string;
-  wayName?: string;
+  abbreviatedName?: string | undefined;
+  wayName?: string | undefined;
 }
 export type ListTelephonyServiceDirectoryGetWayTypesResponseBodyList =
   Array<TelephonyDirectoryWayType>;
@@ -6617,11 +6647,11 @@ export interface ListTelephonyServiceFaxConsumptionRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Filter the value of wayType property (=) */
-  wayType?: TelephonyFaxConsumptionWayTypeEnum | (string & {});
+  wayType?: TelephonyFaxConsumptionWayTypeEnum | (string & {}) | undefined;
 }
 export type ListTelephonyServiceFaxConsumptionResponseBodyList = Array<number>;
 export type ListTelephonyServiceFaxConsumptionResponse =
@@ -6639,11 +6669,11 @@ export interface ListTelephonyServiceOfferTaskRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of action property (=) */
-  action?: TelephonyOfferTaskActionEnum | (string & {});
+  action?: TelephonyOfferTaskActionEnum | (string & {}) | undefined;
   /** Filter the value of status property (=) */
-  status?: TelephonyTaskStatusEnum | (string & {});
+  status?: TelephonyTaskStatusEnum | (string & {}) | undefined;
   /** Filter the value of type property (=) */
-  type?: TelephonyOfferTaskTypeEnum | (string & {});
+  type?: TelephonyOfferTaskTypeEnum | (string & {}) | undefined;
 }
 export type ListTelephonyServiceOfferTaskResponseBodyList = Array<number>;
 export type ListTelephonyServiceOfferTaskResponse = ListTelephonyServiceOfferTaskResponseBodyList;
@@ -6652,15 +6682,15 @@ export interface ListTelephonyServicePreviousVoiceConsumptionRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Filter the value of destinationType property (=) */
-  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum | (string & {});
+  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum | (string & {}) | undefined;
   /** Filter the value of planType property (=) */
-  planType?: TelephonyVoiceConsumptionPlanTypeEnum | (string & {});
+  planType?: TelephonyVoiceConsumptionPlanTypeEnum | (string & {}) | undefined;
   /** Filter the value of wayType property (=) */
-  wayType?: TelephonyVoiceConsumptionWayTypeEnum | (string & {});
+  wayType?: TelephonyVoiceConsumptionWayTypeEnum | (string & {}) | undefined;
 }
 export type ListTelephonyServicePreviousVoiceConsumptionResponseBodyList = Array<number>;
 export type ListTelephonyServicePreviousVoiceConsumptionResponse =
@@ -6670,9 +6700,9 @@ export interface ListTelephonyServiceRepaymentConsumptionRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
 }
 export type ListTelephonyServiceRepaymentConsumptionResponseBodyList = Array<number>;
 export type ListTelephonyServiceRepaymentConsumptionResponse =
@@ -6682,11 +6712,11 @@ export interface ListTelephonyServiceTaskRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of action property (=) */
-  action?: string;
+  action?: string | undefined;
   /** Filter the value of serviceType property (=) */
-  serviceType?: string;
+  serviceType?: string | undefined;
   /** Filter the value of status property (=) */
-  status?: TelephonyTaskStatusEnum | (string & {});
+  status?: TelephonyTaskStatusEnum | (string & {}) | undefined;
 }
 export type ListTelephonyServiceTaskResponseBodyList = Array<number>;
 export type ListTelephonyServiceTaskResponse = ListTelephonyServiceTaskResponseBodyList;
@@ -6695,15 +6725,15 @@ export interface ListTelephonyServiceVoiceConsumptionRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Filter the value of destinationType property (=) */
-  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum | (string & {});
+  destinationType?: TelephonyVoiceConsumptionDestinationTypeEnum | (string & {}) | undefined;
   /** Filter the value of planType property (=) */
-  planType?: TelephonyVoiceConsumptionPlanTypeEnum | (string & {});
+  planType?: TelephonyVoiceConsumptionPlanTypeEnum | (string & {}) | undefined;
   /** Filter the value of wayType property (=) */
-  wayType?: TelephonyVoiceConsumptionWayTypeEnum | (string & {});
+  wayType?: TelephonyVoiceConsumptionWayTypeEnum | (string & {}) | undefined;
 }
 export type ListTelephonyServiceVoiceConsumptionResponseBodyList = Array<number>;
 export type ListTelephonyServiceVoiceConsumptionResponse =
@@ -6720,7 +6750,7 @@ export type ListTelephonySpareRequestIamTagsMap = {
 };
 export interface ListTelephonySpareRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListTelephonySpareRequestIamTagsMap;
+  iamTags?: ListTelephonySpareRequestIamTagsMap | undefined;
 }
 export type ListTelephonySpareResponseBodyList = Array<string>;
 export type ListTelephonySpareResponse = ListTelephonySpareResponseBodyList;
@@ -6738,11 +6768,11 @@ export interface ListTelephonyTaskRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   /** Filter the value of action property (=) */
-  action?: string;
+  action?: string | undefined;
   /** Filter the value of serviceType property (=) */
-  serviceType?: string;
+  serviceType?: string | undefined;
   /** Filter the value of status property (=) */
-  status?: TelephonyTaskStatusEnum | (string & {});
+  status?: TelephonyTaskStatusEnum | (string & {}) | undefined;
 }
 export type ListTelephonyTaskResponseBodyList = Array<number>;
 export type ListTelephonyTaskResponse = ListTelephonyTaskResponseBodyList;
@@ -6777,11 +6807,11 @@ export interface ListTelephonyTrunkChannelsPacksRepartitionRequest {
 /** Details for a channels pack */
 export interface TelephonyTrunkSimultaneousPack {
   /** The number of channels included in the pack */
-  channels?: number;
+  channels?: number | undefined;
   /** The quantity of packs present in the combination */
-  quantity?: number;
+  quantity?: number | undefined;
   /** The unit price of the channels pack */
-  unitPrice?: OrderPrice;
+  unitPrice?: OrderPrice | undefined;
 }
 /** The repartition of the packs */
 export type TelephonyTrunkSimultaneousPacksRepartitionPacksRepartitionList =
@@ -6789,11 +6819,11 @@ export type TelephonyTrunkSimultaneousPacksRepartitionPacksRepartitionList =
 /** Repartition of simultaneous channels packs for a trunk */
 export interface TelephonyTrunkSimultaneousPacksRepartition {
   /** The optimized quantity of channels to order */
-  optimizedChannelsQuantity?: number;
+  optimizedChannelsQuantity?: number | undefined;
   /** The repartition of the packs */
-  packsRepartition?: TelephonyTrunkSimultaneousPacksRepartitionPacksRepartitionList;
+  packsRepartition?: TelephonyTrunkSimultaneousPacksRepartitionPacksRepartitionList | undefined;
   /** The total price of the channels packs combination */
-  totalPrice?: OrderPrice;
+  totalPrice?: OrderPrice | undefined;
 }
 export interface ListTelephonyTrunkExternalDisplayedNumberRequest {
   /** The name of your billingAccount */
@@ -6810,7 +6840,7 @@ export type ListTelephonyTrunksRequestIamTagsMap = {
 };
 export interface ListTelephonyTrunksRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListTelephonyTrunksRequestIamTagsMap;
+  iamTags?: ListTelephonyTrunksRequestIamTagsMap | undefined;
 }
 export type ListTelephonyTrunksResponseBodyList = Array<string>;
 export type ListTelephonyTrunksResponse = ListTelephonyTrunksResponseBodyList;
@@ -6825,7 +6855,7 @@ export interface ListTelephonyVoicemailDirectoriesRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of dir property (=) */
-  dir?: TelephonyVoicemailMessageFolderDirectoryEnum | (string & {});
+  dir?: TelephonyVoicemailMessageFolderDirectoryEnum | (string & {}) | undefined;
 }
 export type ListTelephonyVoicemailDirectoriesResponseBodyList = Array<number>;
 export type ListTelephonyVoicemailDirectoriesResponse =
@@ -6835,7 +6865,7 @@ export interface ListTelephonyVoicemailGreetingsRequest {
   billingAccount: string;
   serviceName: string;
   /** Filter the value of dir property (=) */
-  dir?: TelephonyVoicemailMessageFolderGreetingEnum | (string & {});
+  dir?: TelephonyVoicemailMessageFolderGreetingEnum | (string & {}) | undefined;
 }
 export type ListTelephonyVoicemailGreetingsResponseBodyList = Array<number>;
 export type ListTelephonyVoicemailGreetingsResponse =
@@ -6904,13 +6934,13 @@ export interface PutTelephonyRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   /** Allowed threshold credit */
-  creditThreshold?: OrderPrice;
+  creditThreshold?: OrderPrice | undefined;
   /** Description of the billing account */
-  description?: string;
+  description?: string | undefined;
   /** Hide called numbers in end-of-month call details CSV */
-  hiddenExternalNumber?: boolean;
+  hiddenExternalNumber?: boolean | undefined;
   /** Override number display for calls between services of your billing account */
-  overrideDisplayedNumber?: boolean;
+  overrideDisplayedNumber?: boolean | undefined;
 }
 export interface PutTelephonyResponse {}
 export interface PutTelephonyAbbreviatedNumberRequest {
@@ -6919,16 +6949,16 @@ export interface PutTelephonyAbbreviatedNumberRequest {
   /** The abbreviated number which must start with "7" and must have a length of 3 or 4 digits */
   abbreviatedNumber: number;
   /** The destination of the abbreviated number */
-  destinationNumber?: string;
-  name?: string;
-  surname?: string;
+  destinationNumber?: string | undefined;
+  name?: string | undefined;
+  surname?: string | undefined;
 }
 export interface PutTelephonyAbbreviatedNumberResponse {}
 export interface PutTelephonyAliasServiceInfosRequest {
   /** Your line number */
   serviceName: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutTelephonyAliasServiceInfosResponse {}
 export interface PutTelephonyCarrierSipSettingsRequest {
@@ -6936,7 +6966,7 @@ export interface PutTelephonyCarrierSipSettingsRequest {
   billingAccount: string;
   serviceName: string;
   /** The carrier SIP trunk description */
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyCarrierSipSettingsResponse {}
 export interface PutTelephonyCarrierSipVnoRangeRequest {
@@ -6948,7 +6978,7 @@ export interface PutTelephonyCarrierSipVnoRangeRequest {
   /** The phone range prefix. */
   prefix: string;
   /** The carrier SIP trunk description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyCarrierSipVnoRangeResponse {}
 export interface PutTelephonyConferenceRoomRequest {
@@ -6958,27 +6988,27 @@ export interface PutTelephonyConferenceRoomRequest {
   /** The conference room number */
   roomNumber: number;
   /** Whether announce file is played before entrance */
-  announceFile?: boolean;
+  announceFile?: boolean | undefined;
   /** The announce sound id */
-  announceSoundId?: number | null;
+  announceSoundId?: number | null | undefined;
   /** Whether anonymous participants are allowed */
-  anonymousRejection?: boolean;
+  anonymousRejection?: boolean | undefined;
   /** Whether participants enter conference room muted */
-  enterMuted?: boolean;
+  enterMuted?: boolean | undefined;
   /** The expiration date of the conference room. */
-  expirationDate?: string | null;
+  expirationDate?: string | null | undefined;
   /** The conference sounds language */
-  language?: TelephonyConferenceLanguageEnum | (string & {});
+  language?: TelephonyConferenceLanguageEnum | (string & {}) | undefined;
   /** The conference pin number */
-  pin?: string;
+  pin?: string | Redacted.Redacted<string> | undefined;
   /** Whether conference is recorded */
-  recordStatus?: boolean;
+  recordStatus?: boolean | undefined;
   /** The email address to send conference report to */
-  reportEmail?: string | null;
+  reportEmail?: string | null | undefined;
   /** The status of the reporting */
-  reportStatus?: TelephonyConferenceReportStatusEnum | (string & {});
+  reportStatus?: TelephonyConferenceReportStatusEnum | (string & {}) | undefined;
   /** True if you want to receive a white-labelled mail report of your conference */
-  whiteLabelReport?: boolean;
+  whiteLabelReport?: boolean | undefined;
 }
 export interface PutTelephonyConferenceRoomResponse {}
 export interface PutTelephonyConferenceSettingsRequest {
@@ -6986,32 +7016,32 @@ export interface PutTelephonyConferenceSettingsRequest {
   billingAccount: string;
   serviceName: string;
   /** Whether announce file is played before entrance */
-  announceFile?: boolean;
+  announceFile?: boolean | undefined;
   /** The announce sound id */
-  announceSoundId?: number | null;
+  announceSoundId?: number | null | undefined;
   /** Whether anonymous participants are allowed */
-  anonymousRejection?: boolean;
+  anonymousRejection?: boolean | undefined;
   /** Whether participants enter conference room muted */
-  enterMuted?: boolean;
+  enterMuted?: boolean | undefined;
   /** The conference sounds language */
-  language?: TelephonyConferenceLanguageEnum | (string & {});
+  language?: TelephonyConferenceLanguageEnum | (string & {}) | undefined;
   /** The conference pin number */
-  pin?: string;
+  pin?: string | Redacted.Redacted<string> | undefined;
   /** Whether conference is recorded */
-  recordStatus?: boolean;
+  recordStatus?: boolean | undefined;
   /** The email address to send conference report to */
-  reportEmail?: string | null;
+  reportEmail?: string | null | undefined;
   /** The status of the reporting */
-  reportStatus?: TelephonyConferenceReportStatusEnum | (string & {});
+  reportStatus?: TelephonyConferenceReportStatusEnum | (string & {}) | undefined;
   /** True if you want to receive a white-labelled mail report of your conference */
-  whiteLabelReport?: boolean;
+  whiteLabelReport?: boolean | undefined;
 }
 export interface PutTelephonyConferenceSettingsResponse {}
 export interface PutTelephonyDdiRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyDdiResponse {}
 export interface PutTelephonyEasyHuntingRequest {
@@ -7019,27 +7049,27 @@ export interface PutTelephonyEasyHuntingRequest {
   billingAccount: string;
   serviceName: string;
   /** Reject (hangup) anonymous calls */
-  anonymousRejection?: boolean;
+  anonymousRejection?: boolean | undefined;
   /** Description of the service */
-  description?: string;
+  description?: string | undefined;
   /** Max wait time when caller is in queue (in seconds) */
-  maxWaitTime?: number;
+  maxWaitTime?: number | undefined;
   /** Max number of callers in queue */
-  queueSize?: number;
+  queueSize?: number | undefined;
   /** The presented number when bridging calls */
-  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum | (string & {});
+  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum | (string & {}) | undefined;
   /** Enable/Disable the status change IVR on your callcenter. The IVR is enabled by default. */
-  statusIvrEnabled?: boolean;
+  statusIvrEnabled?: boolean | undefined;
   /** The calls dispatching strategy */
-  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {});
+  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {}) | undefined;
   /** Tone played just before call is hang up */
-  toneOnClosing?: number | null;
+  toneOnClosing?: number | null | undefined;
   /** Tone played when caller is put on hold */
-  toneOnHold?: number | null;
+  toneOnHold?: number | null | undefined;
   /** Tone played when call is picked up */
-  toneOnOpening?: number | null;
+  toneOnOpening?: number | null | undefined;
   /** The voicemail used by the EasyPABX */
-  voicemail?: string | null;
+  voicemail?: string | null | undefined;
 }
 export interface PutTelephonyEasyHuntingResponse {}
 export interface PutTelephonyEasyHuntingHuntingRequest {
@@ -7047,11 +7077,11 @@ export interface PutTelephonyEasyHuntingHuntingRequest {
   billingAccount: string;
   serviceName: string;
   /** The templated url of your CRM, opened by the banner application of your cloudpabx */
-  crmUrlTemplate?: string | null;
+  crmUrlTemplate?: string | null | undefined;
   /** Enable G729 codec on your callcenter */
-  g729?: boolean | null;
+  g729?: boolean | null | undefined;
   /** Enable/Disable the status change IVR on your callcenter. The IVR is enabled by default. */
-  statusIvrEnabled?: boolean;
+  statusIvrEnabled?: boolean | undefined;
 }
 export interface PutTelephonyEasyHuntingHuntingResponse {}
 export interface PutTelephonyEasyHuntingHuntingAgentRequest {
@@ -7060,19 +7090,19 @@ export interface PutTelephonyEasyHuntingHuntingAgentRequest {
   serviceName: string;
   agentId: number;
   /** The id of the current break status of the agent */
-  breakStatus?: number | null;
+  breakStatus?: number | null | undefined;
   /** The agent's description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** The number of the agent */
-  number?: string;
+  number?: string | undefined;
   /** The maximum of simultaneous calls that the agent will receive from the hunting */
-  simultaneousLines?: number;
+  simultaneousLines?: number | undefined;
   /** The current status of the agent */
-  status?: TelephonyOvhPabxHuntingAgentStatusEnum | (string & {});
+  status?: TelephonyOvhPabxHuntingAgentStatusEnum | (string & {}) | undefined;
   /** The waiting timeout (in seconds) before hangup an assigned called */
-  timeout?: number;
+  timeout?: number | undefined;
   /** The wrap up time (in seconds) after the calls */
-  wrapUpTime?: number;
+  wrapUpTime?: number | undefined;
 }
 export interface PutTelephonyEasyHuntingHuntingAgentResponse {}
 export interface PutTelephonyEasyHuntingHuntingAgentQueueRequest {
@@ -7082,7 +7112,7 @@ export interface PutTelephonyEasyHuntingHuntingAgentQueueRequest {
   agentId: number;
   queueId: number;
   /** The position in the queue */
-  position?: number;
+  position?: number | undefined;
 }
 export interface PutTelephonyEasyHuntingHuntingAgentQueueResponse {}
 export interface PutTelephonyEasyHuntingHuntingQueueRequest {
@@ -7091,41 +7121,43 @@ export interface PutTelephonyEasyHuntingHuntingQueueRequest {
   serviceName: string;
   queueId: number;
   /** Action executed when there is no member in queue */
-  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null;
+  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null | undefined;
   /** The additionnal parameter of the on closure action */
-  actionOnClosureParam?: string | null;
+  actionOnClosureParam?: string | null | undefined;
   /** Action executed when caller enters a full queue */
-  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null;
+  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null | undefined;
   /** The additionnal parameter of the overflow action */
-  actionOnOverflowParam?: string | null;
+  actionOnOverflowParam?: string | null | undefined;
   /** Allow the caller to disable call record by pressing a key */
-  askForRecordDisabling?: boolean | null;
+  askForRecordDisabling?: boolean | null | undefined;
   /** The key that tells the IVR that digit-entry is finished. Also used as a "repeat" key in the menus when no input is expected. */
-  confirmKey?: TelephonyOvhPabxIvrMenuKeyEnum | (string & {}) | null;
+  confirmKey?: TelephonyOvhPabxIvrMenuKeyEnum | (string & {}) | null | undefined;
   /** The name of the queue */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Follow the calls forwarding */
-  followCallForwards?: boolean | null;
+  followCallForwards?: boolean | null | undefined;
   /** The maximum of people waiting in the queue */
-  maxMember?: number;
+  maxMember?: number | undefined;
   /** The maximum waiting time (in seconds) in the queue */
-  maxWaitTime?: number;
+  maxWaitTime?: number | undefined;
   /** Enable record on calls in queue */
-  record?: boolean | null;
+  record?: boolean | null | undefined;
   /** Key to press to disable record */
   recordDisablingDigit?:
     | TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum
     | (number & {})
-    | null;
+    | null
+    | undefined;
   /** Language of the sound played to the caller to inform that he can disable record */
   recordDisablingLanguage?:
     | TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum
     | (string & {})
-    | null;
+    | null
+    | undefined;
   /** The id of the OvhPabxSound played to caller when on hold */
-  soundOnHold?: number | null;
+  soundOnHold?: number | null | undefined;
   /** The calls dispatching strategy */
-  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {});
+  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyEasyHuntingHuntingQueueResponse {}
 export interface PutTelephonyEasyHuntingHuntingQueueAgentRequest {
@@ -7135,7 +7167,7 @@ export interface PutTelephonyEasyHuntingHuntingQueueAgentRequest {
   queueId: number;
   agentId: number;
   /** The position in the queue */
-  position?: number;
+  position?: number | undefined;
 }
 export interface PutTelephonyEasyHuntingHuntingQueueAgentResponse {}
 export interface PutTelephonyEasyHuntingScreenListConditionConditionRequest {
@@ -7144,16 +7176,16 @@ export interface PutTelephonyEasyHuntingScreenListConditionConditionRequest {
   serviceName: string;
   conditionId: number;
   /** Screenlist based on the presented caller number */
-  callerIdNumber?: string | null;
+  callerIdNumber?: string | null | undefined;
   /** Screenlist based on the destination number */
-  destinationNumber?: string | null;
+  destinationNumber?: string | null | undefined;
 }
 export interface PutTelephonyEasyHuntingScreenListConditionConditionResponse {}
 export interface PutTelephonyEasyHuntingScreenListConditionsRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  status?: TelephonyEasyHuntingScreenListsConditionsStatusEnum | (string & {});
+  status?: TelephonyEasyHuntingScreenListsConditionsStatusEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyEasyHuntingScreenListConditionsResponse {}
 export interface PutTelephonyEasyHuntingTimeConditionConditionRequest {
@@ -7162,13 +7194,13 @@ export interface PutTelephonyEasyHuntingTimeConditionConditionRequest {
   serviceName: string;
   conditionId: number;
   /** The policy of time condition */
-  policy?: TelephonyTimeConditionsPolicyEnum | (string & {});
+  policy?: TelephonyTimeConditionsPolicyEnum | (string & {}) | undefined;
   /** The time of the day when the extension will start to be executed */
-  timeFrom?: string;
+  timeFrom?: string | undefined;
   /** The time of the day when the extension will stop to be executed */
-  timeTo?: string;
+  timeTo?: string | undefined;
   /** The day of the week when the extension will be executed */
-  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum | (string & {});
+  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyEasyHuntingTimeConditionConditionResponse {}
 export interface PutTelephonyEasyHuntingTimeConditionsRequest {
@@ -7176,32 +7208,36 @@ export interface PutTelephonyEasyHuntingTimeConditionsRequest {
   billingAccount: string;
   serviceName: string;
   /** Status of time conditions */
-  enable?: boolean;
+  enable?: boolean | undefined;
   /** Number associated to the first slot action */
-  slot1Number?: string | null;
+  slot1Number?: string | null | undefined;
   /** Action type executed when the first slot is used */
-  slot1Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | (string & {}) | null;
+  slot1Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | (string & {}) | null | undefined;
   /** Number associated to the second slot action */
-  slot2Number?: string | null;
+  slot2Number?: string | null | undefined;
   /** Action type executed when the second slot is used */
-  slot2Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | (string & {}) | null;
+  slot2Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | (string & {}) | null | undefined;
   /** Number associated to the third slot action */
-  slot3Number?: string | null;
+  slot3Number?: string | null | undefined;
   /** Action type executed when the third slot is used */
-  slot3Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | (string & {}) | null;
+  slot3Type?: TelephonyTimeConditionsSettingsForwardTypeEnum | (string & {}) | null | undefined;
   /** Number associated to the unavailable slot action */
-  unavailableNumber?: string | null;
+  unavailableNumber?: string | null | undefined;
   /** Action type executed when the unavailable slot is used */
-  unavailableType?: TelephonyTimeConditionsSettingsForwardTypeEnum | (string & {}) | null;
+  unavailableType?:
+    | TelephonyTimeConditionsSettingsForwardTypeEnum
+    | (string & {})
+    | null
+    | undefined;
 }
 export interface PutTelephonyEasyHuntingTimeConditionsResponse {}
 export interface PutTelephonyFaxRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  description?: string;
+  description?: string | undefined;
   /** Send notifications about Line's diagnosticReports */
-  notifications?: TelephonyLineNotificationsOptions | null;
+  notifications?: TelephonyLineNotificationsOptions | null | undefined;
 }
 export interface PutTelephonyFaxResponse {}
 /** List of numbers not allowed to send a fax */
@@ -7217,13 +7253,13 @@ export interface PutTelephonyFaxScreenListsRequest {
   billingAccount: string;
   serviceName: string;
   /** List of numbers not allowed to send a fax */
-  blacklistedNumbers?: PutTelephonyFaxScreenListsRequestBlacklistedNumbersList | null;
+  blacklistedNumbers?: PutTelephonyFaxScreenListsRequestBlacklistedNumbersList | null | undefined;
   /** List of logins (TSI or ID) not allowed to send a fax */
-  blacklistedTSI?: PutTelephonyFaxScreenListsRequestBlacklistedTSIList | null;
+  blacklistedTSI?: PutTelephonyFaxScreenListsRequestBlacklistedTSIList | null | undefined;
   /** List of numbers allowed to send a fax */
-  whitelistedNumbers?: PutTelephonyFaxScreenListsRequestWhitelistedNumbersList | null;
+  whitelistedNumbers?: PutTelephonyFaxScreenListsRequestWhitelistedNumbersList | null | undefined;
   /** List of logins (TSI or ID) allowed to send a fax */
-  whitelistedTSI?: PutTelephonyFaxScreenListsRequestWhitelistedTSIList | null;
+  whitelistedTSI?: PutTelephonyFaxScreenListsRequestWhitelistedTSIList | null | undefined;
 }
 export interface PutTelephonyFaxScreenListsResponse {}
 export type PutTelephonyFaxSettingsRequestRedirectionEmailList = Array<string>;
@@ -7231,25 +7267,25 @@ export interface PutTelephonyFaxSettingsRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  faxMaxCall?: TelephonyFaxSendingTries | (number & {});
-  faxQuality?: TelephonyFaxQualityEnum | (string & {});
-  faxTagLine?: string;
-  fromEmail?: string;
-  fromName?: string;
-  mailFormat?: TelephonyFaxMailFormatEnum | (string & {});
-  receiver?: string;
-  redirectionEmail?: PutTelephonyFaxSettingsRequestRedirectionEmailList;
-  rejectAnonymous?: boolean;
-  sender?: string;
+  faxMaxCall?: TelephonyFaxSendingTries | (number & {}) | undefined;
+  faxQuality?: TelephonyFaxQualityEnum | (string & {}) | undefined;
+  faxTagLine?: string | undefined;
+  fromEmail?: string | undefined;
+  fromName?: string | undefined;
+  mailFormat?: TelephonyFaxMailFormatEnum | (string & {}) | undefined;
+  receiver?: string | undefined;
+  redirectionEmail?: PutTelephonyFaxSettingsRequestRedirectionEmailList | undefined;
+  rejectAnonymous?: boolean | undefined;
+  sender?: string | undefined;
 }
 export interface PutTelephonyFaxSettingsResponse {}
 export interface PutTelephonyLineRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  description?: string;
+  description?: string | undefined;
   /** Send notifications about Line's diagnosticReports */
-  notifications?: TelephonyLineNotificationsOptions | null;
+  notifications?: TelephonyLineNotificationsOptions | null | undefined;
 }
 export interface PutTelephonyLineResponse {}
 export interface PutTelephonyLineAbbreviatedNumberRequest {
@@ -7259,9 +7295,9 @@ export interface PutTelephonyLineAbbreviatedNumberRequest {
   /** The abbreviated number which must start with "2" and must have a length of 3 or 4 digits */
   abbreviatedNumber: number;
   /** The destination of the abbreviated number */
-  destinationNumber?: string;
-  name?: string;
-  surname?: string;
+  destinationNumber?: string | undefined;
+  name?: string | undefined;
+  surname?: string | undefined;
 }
 export interface PutTelephonyLineAbbreviatedNumberResponse {}
 /** The ip restrictions of your line */
@@ -7270,69 +7306,69 @@ export interface PutTelephonyLineOptionsRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  absentSubscriber?: boolean;
+  absentSubscriber?: boolean | undefined;
   /** Reject anonymous calls */
-  anonymousCallRejection?: boolean;
+  anonymousCallRejection?: boolean | undefined;
   /** Whether or not the line has restriction on incoming calls */
-  callRestrictionIncoming?: boolean;
+  callRestrictionIncoming?: boolean | undefined;
   /** Whether or not the line has restriction on outgoing calls */
-  callRestrictionOutgoing?: boolean;
+  callRestrictionOutgoing?: boolean | undefined;
   /** If the line receives a new call and the line is already in communication, this new call is dispatched once the current call is completed */
-  callWaiting?: boolean;
+  callWaiting?: boolean | undefined;
   /** Codecs preferences */
-  codecs?: string;
+  codecs?: string | undefined;
   /** The default voicemail of the line. It can be the voicemail of any line of your account. */
-  defaultVoicemail?: string;
-  displayNumber?: string;
-  doNotDisturb?: boolean;
+  defaultVoicemail?: string | undefined;
+  displayNumber?: string | undefined;
+  doNotDisturb?: boolean | undefined;
   /** The domain to configure in your SIP client. */
-  domain?: string;
+  domain?: string | undefined;
   /** Enable calls forward when the line is unavailable */
-  forwardBackup?: boolean;
+  forwardBackup?: boolean | undefined;
   /** Nature of the forward when the line is unavailable */
-  forwardBackupNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {});
+  forwardBackupNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {}) | undefined;
   /** Destination of the forward when the line is unavailable */
-  forwardBackupNumber?: string;
+  forwardBackupNumber?: string | undefined;
   /** Enable calls forward when the line is busy */
-  forwardBusy?: boolean;
+  forwardBusy?: boolean | undefined;
   /** Nature of the forward when the line is busy */
-  forwardBusyNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {});
+  forwardBusyNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {}) | undefined;
   /** Destination of the forward when the line is busy */
-  forwardBusyNumber?: string;
+  forwardBusyNumber?: string | undefined;
   /** Enable calls forward on no-reply */
-  forwardNoReply?: boolean;
+  forwardNoReply?: boolean | undefined;
   /** Delay before forward on no-reply */
-  forwardNoReplyDelay?: number;
+  forwardNoReplyDelay?: number | undefined;
   /** Nature of the forward on no-reply */
-  forwardNoReplyNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {});
+  forwardNoReplyNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {}) | undefined;
   /** Destination of the forward on no-reply */
-  forwardNoReplyNumber?: string;
+  forwardNoReplyNumber?: string | undefined;
   /** Enable unconditional calls forward */
-  forwardUnconditional?: boolean;
+  forwardUnconditional?: boolean | undefined;
   /** Nature of the unconditional forward */
-  forwardUnconditionalNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {});
+  forwardUnconditionalNature?: TelephonyLineOptionForwardNatureTypeEnum | (string & {}) | undefined;
   /** Destination of the unconditional forward */
-  forwardUnconditionalNumber?: string;
+  forwardUnconditionalNumber?: string | undefined;
   /** Do not display your number */
-  identificationRestriction?: boolean;
+  identificationRestriction?: boolean | undefined;
   /** Intercom mode: takes automatically the call with the loudspeaker */
-  intercom?: TelephonyLineOptionIntercomEnum | (string & {});
+  intercom?: TelephonyLineOptionIntercomEnum | (string & {}) | undefined;
   /** The ip restrictions of your line */
-  ipRestrictions?: PutTelephonyLineOptionsRequestIpRestrictionsList;
+  ipRestrictions?: PutTelephonyLineOptionsRequestIpRestrictionsList | undefined;
   /** Language of the line */
-  language?: TelephonyLineOptionLanguageEnum | (string & {});
+  language?: TelephonyLineOptionLanguageEnum | (string & {}) | undefined;
   /** Disallow outgoing calls */
-  lockOutCall?: boolean;
+  lockOutCall?: boolean | undefined;
   /** Disallow outgoing calls password */
-  lockOutCallPassword?: string | Redacted.Redacted<string> | null;
+  lockOutCallPassword?: string | Redacted.Redacted<string> | null | undefined;
   /** Enable or disable record of outgoing calls */
-  recordOutgoingCallsBeta?: boolean;
+  recordOutgoingCallsBeta?: boolean | undefined;
   /** Sound ID of on-call-waiting tone */
-  toneOnCallWaitingSoundId?: number | null;
+  toneOnCallWaitingSoundId?: number | null | undefined;
   /** Sound ID of on-hold tone */
-  toneOnHoldSoundId?: number | null;
+  toneOnHoldSoundId?: number | null | undefined;
   /** Sound ID of ringback tone */
-  toneRingbackSoundId?: number | null;
+  toneRingbackSoundId?: number | null | undefined;
 }
 export interface PutTelephonyLineOptionsResponse {}
 export interface PutTelephonyLinePhoneRequest {
@@ -7340,7 +7376,7 @@ export interface PutTelephonyLinePhoneRequest {
   billingAccount: string;
   serviceName: string;
   /** The ip restriction of your MGCP phone */
-  mgcpIpRestriction?: string | null;
+  mgcpIpRestriction?: string | null | undefined;
 }
 export interface PutTelephonyLinePhoneResponse {}
 export interface PutTelephonyLinePhoneFunctionKeyRequest {
@@ -7350,9 +7386,9 @@ export interface PutTelephonyLinePhoneFunctionKeyRequest {
   /** The number of the function key */
   keyNum: number;
   /** The function active on the key */
-  function?: string | null;
+  function?: string | null | undefined;
   /** The function parameter */
-  parameter?: string | null;
+  parameter?: string | null | undefined;
 }
 export interface PutTelephonyLinePhoneFunctionKeyResponse {}
 export interface PutTelephonyLinePhonePhonebookRequest {
@@ -7362,9 +7398,9 @@ export interface PutTelephonyLinePhonePhonebookRequest {
   /** Identifier of the phonebook */
   bookKey: string;
   /** Set if phonebook is readonly */
-  isReadonly?: boolean;
+  isReadonly?: boolean | undefined;
   /** Phonebook name */
-  name?: string;
+  name?: string | undefined;
 }
 export interface PutTelephonyLinePhonePhonebookResponse {}
 export interface PutTelephonyLinePhonePhonebookPhonebookContactRequest {
@@ -7376,19 +7412,19 @@ export interface PutTelephonyLinePhonePhonebookPhonebookContactRequest {
   /** Contact identifier */
   id: number;
   /** Group name of the phonebook */
-  group?: string;
+  group?: string | undefined;
   /** Home mobile phone number of the contact */
-  homeMobile?: string | null;
+  homeMobile?: string | null | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string | null;
+  homePhone?: string | null | undefined;
   /** Contact name */
-  name?: string;
+  name?: string | undefined;
   /** Contact surname */
-  surname?: string;
+  surname?: string | undefined;
   /** Mobile phone office number of the contact */
-  workMobile?: string | null;
+  workMobile?: string | null | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string | null;
+  workPhone?: string | null | undefined;
 }
 export interface PutTelephonyLinePhonePhonebookPhonebookContactResponse {}
 export interface PutTelephonyLinePhoneRmaRequest {
@@ -7398,16 +7434,16 @@ export interface PutTelephonyLinePhoneRmaRequest {
   /** Return merchandise authorisation identifier */
   id: string;
   /** Process determined for merchandise returned */
-  process?: TelephonyRmaReplaceTypeEnum | (string & {});
+  process?: TelephonyRmaReplaceTypeEnum | (string & {}) | undefined;
   /** Contact information related to the delivery shipping in case of exchange */
-  shippingContact?: TelephonyContact;
+  shippingContact?: TelephonyContact | undefined;
 }
 export interface PutTelephonyLinePhoneRmaResponse {}
 export interface PutTelephonyLineServiceInfosRequest {
   /** Your line number */
   serviceName: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutTelephonyLineServiceInfosResponse {}
 export interface PutTelephonyLineSoftphoneBetaRequest {
@@ -7438,13 +7474,13 @@ export interface PutTelephonyLineTonesRequest {
   billingAccount: string;
   serviceName: string;
   /** Tone played when caller is waiting in queue */
-  callWaiting?: TelephonyTonesEnum | (string & {});
+  callWaiting?: TelephonyTonesEnum | (string & {}) | undefined;
   /** Tone played when callee is ending call */
-  endCall?: TelephonyTonesEnum | (string & {});
+  endCall?: TelephonyTonesEnum | (string & {}) | undefined;
   /** Tone played when caller is put on hold */
-  onHold?: TelephonyTonesOnHoldEnum | (string & {});
+  onHold?: TelephonyTonesOnHoldEnum | (string & {}) | undefined;
   /** Ringback tone */
-  ringback?: TelephonyTonesEnum | (string & {});
+  ringback?: TelephonyTonesEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyLineTonesResponse {}
 export interface PutTelephonyNumberRequest {
@@ -7453,7 +7489,7 @@ export interface PutTelephonyNumberRequest {
   /** Name of the service */
   serviceName: string;
   /** Description of the service */
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyNumberResponse {}
 export interface PutTelephonyOfferTaskRequest {
@@ -7461,7 +7497,7 @@ export interface PutTelephonyOfferTaskRequest {
   billingAccount: string;
   taskId: number;
   /** Planned execution date */
-  executionDate?: string;
+  executionDate?: string | undefined;
 }
 export interface PutTelephonyOfferTaskResponse {}
 export interface PutTelephonyOvhPabxRequest {
@@ -7469,7 +7505,7 @@ export interface PutTelephonyOvhPabxRequest {
   billingAccount: string;
   serviceName: string;
   /** Description of the service */
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyOvhPabxResponse {}
 export interface PutTelephonyOvhPabxDialplanRequest {
@@ -7478,13 +7514,13 @@ export interface PutTelephonyOvhPabxDialplanRequest {
   serviceName: string;
   dialplanId: number;
   /** Reject (hangup) anonymous calls */
-  anonymousRejection?: boolean;
+  anonymousRejection?: boolean | undefined;
   /** The dialplan name */
-  name?: string;
+  name?: string | undefined;
   /** The presented number when bridging calls */
-  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum | (string & {});
+  showCallerNumber?: TelephonyOvhPabxDialplanNumberPresentationEnum | (string & {}) | undefined;
   /** The timeout (in seconds) when bridging calls */
-  transferTimeout?: number;
+  transferTimeout?: number | undefined;
 }
 export interface PutTelephonyOvhPabxDialplanResponse {}
 export interface PutTelephonyOvhPabxDialplanExtensionRequest {
@@ -7494,16 +7530,17 @@ export interface PutTelephonyOvhPabxDialplanExtensionRequest {
   dialplanId: number;
   extensionId: number;
   /** True if the extension is enabled */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** The position of the extension in the dialplan (the extensions are executed following this order) */
-  position?: number;
+  position?: number | undefined;
   /** Additionnal conditions are used from this chosen scheduler category */
-  schedulerCategory?: TelephonySchedulerCategoryEnum | (string & {}) | null;
+  schedulerCategory?: TelephonySchedulerCategoryEnum | (string & {}) | null | undefined;
   /** The type of the screenlist */
   screenListType?:
     | TelephonyOvhPabxDialplanExtensionConditionScreenListTypeEnum
     | (string & {})
-    | null;
+    | null
+    | undefined;
 }
 export interface PutTelephonyOvhPabxDialplanExtensionResponse {}
 export interface PutTelephonyOvhPabxDialplanExtensionConditionTimeRequest {
@@ -7514,11 +7551,11 @@ export interface PutTelephonyOvhPabxDialplanExtensionConditionTimeRequest {
   extensionId: number;
   conditionId: number;
   /** The time of the day when the extension will start to be executed */
-  timeFrom?: string;
+  timeFrom?: string | undefined;
   /** The time of the day when the extension will stop to be executed */
-  timeTo?: string;
+  timeTo?: string | undefined;
   /** The day of the week when the extension will be executed */
-  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum | (string & {});
+  weekDay?: TelephonyOvhPabxDialplanExtensionConditionTimeWeekDayEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyOvhPabxDialplanExtensionConditionTimeResponse {}
 export interface PutTelephonyOvhPabxDialplanExtensionRuleRequest {
@@ -7529,13 +7566,13 @@ export interface PutTelephonyOvhPabxDialplanExtensionRuleRequest {
   extensionId: number;
   ruleId: number;
   /** The action made by the rule */
-  action?: TelephonyOvhPabxDialplanExtensionRuleActionEnum | (string & {});
+  action?: TelephonyOvhPabxDialplanExtensionRuleActionEnum | (string & {}) | undefined;
   /** The parameter of the chosen action */
-  actionParam?: string | null;
+  actionParam?: string | null | undefined;
   /** If true, the rule will be executed only when the result of the conditions is false */
-  negativeAction?: boolean;
+  negativeAction?: boolean | undefined;
   /** The position of the rule in the extension (the rules are executed following this order) */
-  position?: number;
+  position?: number | undefined;
 }
 export interface PutTelephonyOvhPabxDialplanExtensionRuleResponse {}
 export interface PutTelephonyOvhPabxHuntingRequest {
@@ -7543,11 +7580,11 @@ export interface PutTelephonyOvhPabxHuntingRequest {
   billingAccount: string;
   serviceName: string;
   /** The templated url of your CRM, opened by the banner application of your cloudpabx */
-  crmUrlTemplate?: string | null;
+  crmUrlTemplate?: string | null | undefined;
   /** Enable G729 codec on your callcenter */
-  g729?: boolean | null;
+  g729?: boolean | null | undefined;
   /** Enable/Disable the status change IVR on your callcenter. The IVR is enabled by default. */
-  statusIvrEnabled?: boolean;
+  statusIvrEnabled?: boolean | undefined;
 }
 export interface PutTelephonyOvhPabxHuntingResponse {}
 export interface PutTelephonyOvhPabxHuntingAgentRequest {
@@ -7556,19 +7593,19 @@ export interface PutTelephonyOvhPabxHuntingAgentRequest {
   serviceName: string;
   agentId: number;
   /** The id of the current break status of the agent */
-  breakStatus?: number | null;
+  breakStatus?: number | null | undefined;
   /** The agent's description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** The number of the agent */
-  number?: string;
+  number?: string | undefined;
   /** The maximum of simultaneous calls that the agent will receive from the hunting */
-  simultaneousLines?: number;
+  simultaneousLines?: number | undefined;
   /** The current status of the agent */
-  status?: TelephonyOvhPabxHuntingAgentStatusEnum | (string & {});
+  status?: TelephonyOvhPabxHuntingAgentStatusEnum | (string & {}) | undefined;
   /** The waiting timeout (in seconds) before hangup an assigned called */
-  timeout?: number;
+  timeout?: number | undefined;
   /** The wrap up time (in seconds) after the calls */
-  wrapUpTime?: number;
+  wrapUpTime?: number | undefined;
 }
 export interface PutTelephonyOvhPabxHuntingAgentResponse {}
 export interface PutTelephonyOvhPabxHuntingAgentQueueRequest {
@@ -7578,7 +7615,7 @@ export interface PutTelephonyOvhPabxHuntingAgentQueueRequest {
   agentId: number;
   queueId: number;
   /** The position in the queue */
-  position?: number;
+  position?: number | undefined;
 }
 export interface PutTelephonyOvhPabxHuntingAgentQueueResponse {}
 export interface PutTelephonyOvhPabxHuntingQueueRequest {
@@ -7587,41 +7624,43 @@ export interface PutTelephonyOvhPabxHuntingQueueRequest {
   serviceName: string;
   queueId: number;
   /** Action executed when there is no member in queue */
-  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null;
+  actionOnClosure?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null | undefined;
   /** The additionnal parameter of the on closure action */
-  actionOnClosureParam?: string | null;
+  actionOnClosureParam?: string | null | undefined;
   /** Action executed when caller enters a full queue */
-  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null;
+  actionOnOverflow?: TelephonyOvhPabxQueueActionEnum | (string & {}) | null | undefined;
   /** The additionnal parameter of the overflow action */
-  actionOnOverflowParam?: string | null;
+  actionOnOverflowParam?: string | null | undefined;
   /** Allow the caller to disable call record by pressing a key */
-  askForRecordDisabling?: boolean | null;
+  askForRecordDisabling?: boolean | null | undefined;
   /** The key that tells the IVR that digit-entry is finished. Also used as a "repeat" key in the menus when no input is expected. */
-  confirmKey?: TelephonyOvhPabxIvrMenuKeyEnum | (string & {}) | null;
+  confirmKey?: TelephonyOvhPabxIvrMenuKeyEnum | (string & {}) | null | undefined;
   /** The name of the queue */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Follow the calls forwarding */
-  followCallForwards?: boolean | null;
+  followCallForwards?: boolean | null | undefined;
   /** The maximum of people waiting in the queue */
-  maxMember?: number;
+  maxMember?: number | undefined;
   /** The maximum waiting time (in seconds) in the queue */
-  maxWaitTime?: number;
+  maxWaitTime?: number | undefined;
   /** Enable record on calls in queue */
-  record?: boolean | null;
+  record?: boolean | null | undefined;
   /** Key to press to disable record */
   recordDisablingDigit?:
     | TelephonyOvhPabxHuntingQueueRecordDisablingDigitEnum
     | (number & {})
-    | null;
+    | null
+    | undefined;
   /** Language of the sound played to the caller to inform that he can disable record */
   recordDisablingLanguage?:
     | TelephonyOvhPabxHuntingQueueRecordDisablingLanguageEnum
     | (string & {})
-    | null;
+    | null
+    | undefined;
   /** The id of the OvhPabxSound played to caller when on hold */
-  soundOnHold?: number | null;
+  soundOnHold?: number | null | undefined;
   /** The calls dispatching strategy */
-  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {});
+  strategy?: TelephonyOvhPabxHuntingQueueStrategyEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyOvhPabxHuntingQueueResponse {}
 export interface PutTelephonyOvhPabxHuntingQueueAgentRequest {
@@ -7631,7 +7670,7 @@ export interface PutTelephonyOvhPabxHuntingQueueAgentRequest {
   queueId: number;
   agentId: number;
   /** The position in the queue */
-  position?: number;
+  position?: number | undefined;
 }
 export interface PutTelephonyOvhPabxHuntingQueueAgentResponse {}
 export interface PutTelephonyOvhPabxMenuRequest {
@@ -7640,19 +7679,19 @@ export interface PutTelephonyOvhPabxMenuRequest {
   serviceName: string;
   menuId: number;
   /** The id of the OvhPabxSound played to greet */
-  greetSound?: number | null;
+  greetSound?: number | null | undefined;
   /** The text to speech sound played to greet */
-  greetSoundTts?: number | null;
+  greetSoundTts?: number | null | undefined;
   /** The timeout in milliseconds before considering the DTMF entry as done */
-  interDigitTimeout?: number;
+  interDigitTimeout?: number | undefined;
   /** The id of the OvhPabxSound played when the caller uses an invalid DTMF */
-  invalidSound?: number | null;
+  invalidSound?: number | null | undefined;
   /** The text to speech sound played when the caller uses an invalid DTMF */
-  invalidSoundTts?: number | null;
+  invalidSoundTts?: number | null | undefined;
   /** The name of the menu */
-  name?: string;
+  name?: string | undefined;
   /** The timeout in milliseconds before ending the menu when no DTMF is received */
-  timeout?: number;
+  timeout?: number | undefined;
 }
 export interface PutTelephonyOvhPabxMenuResponse {}
 export interface PutTelephonyOvhPabxMenuEntryRequest {
@@ -7662,11 +7701,11 @@ export interface PutTelephonyOvhPabxMenuEntryRequest {
   menuId: number;
   entryId: number;
   /** The action triggered by the DTMF */
-  action?: TelephonyOvhPabxIvrMenuEntryActionEnum | (string & {});
+  action?: TelephonyOvhPabxIvrMenuEntryActionEnum | (string & {}) | undefined;
   /** The additionnal parameter of the action */
-  actionParam?: string;
+  actionParam?: string | undefined;
   /** The DTMF that triggers the action */
-  dtmf?: string;
+  dtmf?: string | undefined;
 }
 export interface PutTelephonyOvhPabxMenuEntryResponse {}
 export interface PutTelephonyOvhPabxTtsRequest {
@@ -7675,9 +7714,9 @@ export interface PutTelephonyOvhPabxTtsRequest {
   serviceName: string;
   id: number;
   /** The text that will be played */
-  text?: string;
+  text?: string | undefined;
   /** The voice used to say text */
-  voice?: TelephonyOvhPabxTtsVoiceEnum | (string & {});
+  voice?: TelephonyOvhPabxTtsVoiceEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyOvhPabxTtsResponse {}
 export interface PutTelephonyPhonebookRequest {
@@ -7686,7 +7725,7 @@ export interface PutTelephonyPhonebookRequest {
   /** Identifier of the phonebook */
   bookKey: string;
   /** Phone book name */
-  name?: string;
+  name?: string | undefined;
 }
 export interface PutTelephonyPhonebookResponse {}
 export interface PutTelephonyPhonebookPhonebookContactRequest {
@@ -7697,19 +7736,19 @@ export interface PutTelephonyPhonebookPhonebookContactRequest {
   /** Contact identifier */
   id: number;
   /** Group name of the phonebook */
-  group?: string;
+  group?: string | undefined;
   /** Home mobile phone number of the contact */
-  homeMobile?: string | null;
+  homeMobile?: string | null | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string | null;
+  homePhone?: string | null | undefined;
   /** Contact name */
-  name?: string;
+  name?: string | undefined;
   /** Contact surname */
-  surname?: string;
+  surname?: string | undefined;
   /** Mobile phone office number of the contact */
-  workMobile?: string | null;
+  workMobile?: string | null | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string | null;
+  workPhone?: string | null | undefined;
 }
 export interface PutTelephonyPhonebookPhonebookContactResponse {}
 export interface PutTelephonyPortabilityDocumentRequest {
@@ -7720,30 +7759,30 @@ export interface PutTelephonyPortabilityDocumentRequest {
   /** Identifier of the document */
   documentId: number;
   /** Description of the document */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Name of the document */
-  name?: string;
+  name?: string | undefined;
 }
 export interface PutTelephonyPortabilityDocumentResponse {}
 export interface PutTelephonyRedirectRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyRedirectResponse {}
 export interface PutTelephonyRsvaRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  typology?: TelephonyPortabilitySpecialNumberCategoryEnum | (string & {}) | null;
+  typology?: TelephonyPortabilitySpecialNumberCategoryEnum | (string & {}) | null | undefined;
 }
 export interface PutTelephonyRsvaResponse {}
 export interface PutTelephonySchedulerRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  timeZone?: TelephonyTimeZone | (string & {});
+  timeZone?: TelephonyTimeZone | (string & {}) | undefined;
 }
 export interface PutTelephonySchedulerResponse {}
 export interface PutTelephonySchedulerEventRequest {
@@ -7753,66 +7792,66 @@ export interface PutTelephonySchedulerEventRequest {
   /** The unique ICS event identifier */
   uid: string;
   /** The category of the event */
-  categories?: TelephonySchedulerCategoryEnum | (string & {});
+  categories?: TelephonySchedulerCategoryEnum | (string & {}) | undefined;
   /** The ending date of the event */
-  dateEnd?: string;
+  dateEnd?: string | undefined;
   /** The beginning date of the event */
-  dateStart?: string;
-  description?: string | null;
-  title?: string;
+  dateStart?: string | undefined;
+  description?: string | null | undefined;
+  title?: string | undefined;
 }
 export interface PutTelephonySchedulerEventResponse {}
 export interface PutTelephonyScreenRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  incomingScreenList?: TelephonyScreenListChoosingEnum | (string & {});
-  outgoingScreenList?: TelephonyScreenListChoosingEnum | (string & {});
+  incomingScreenList?: TelephonyScreenListChoosingEnum | (string & {}) | undefined;
+  outgoingScreenList?: TelephonyScreenListChoosingEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyScreenResponse {}
 export interface PutTelephonyServiceRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyServiceResponse {}
 export interface PutTelephonyServiceDirectoryRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  PJSocialNomination?: string;
-  address?: string;
-  addressExtra?: string;
-  ape?: string;
-  birthDate?: string | null;
-  cedex?: string;
-  city?: string;
-  country?: string;
-  directoryServiceCode?: string;
-  displayFirstName?: boolean;
-  displayMarketingDirectory?: boolean;
-  displayOnlyCity?: boolean;
-  displaySearchReverse?: boolean;
-  displayUniversalDirectory?: boolean;
-  email?: string;
-  firstName?: string;
-  gender?: NichandleGenderEnum | (string & {}) | null;
-  legalForm?: string;
-  lineDescription?: string;
-  name?: string;
-  occupation?: string;
-  postBox?: string;
-  postCode?: string;
-  receivePJDirectory?: boolean;
-  siret?: string;
-  socialNomination?: string;
-  socialNominationExtra?: string;
-  urbanDistrict?: string;
-  wayName?: string;
-  wayNumber?: string;
-  wayNumberExtra?: string;
-  wayType?: string;
+  PJSocialNomination?: string | undefined;
+  address?: string | undefined;
+  addressExtra?: string | undefined;
+  ape?: string | undefined;
+  birthDate?: string | null | undefined;
+  cedex?: string | undefined;
+  city?: string | undefined;
+  country?: string | undefined;
+  directoryServiceCode?: string | undefined;
+  displayFirstName?: boolean | undefined;
+  displayMarketingDirectory?: boolean | undefined;
+  displayOnlyCity?: boolean | undefined;
+  displaySearchReverse?: boolean | undefined;
+  displayUniversalDirectory?: boolean | undefined;
+  email?: string | undefined;
+  firstName?: string | undefined;
+  gender?: NichandleGenderEnum | (string & {}) | null | undefined;
+  legalForm?: string | undefined;
+  lineDescription?: string | undefined;
+  name?: string | undefined;
+  occupation?: string | undefined;
+  postBox?: string | undefined;
+  postCode?: string | undefined;
+  receivePJDirectory?: boolean | undefined;
+  siret?: string | undefined;
+  socialNomination?: string | undefined;
+  socialNominationExtra?: string | undefined;
+  urbanDistrict?: string | undefined;
+  wayName?: string | undefined;
+  wayNumber?: string | undefined;
+  wayNumberExtra?: string | undefined;
+  wayType?: string | undefined;
 }
 export interface PutTelephonyServiceDirectoryResponse {}
 export interface PutTelephonyServiceEventCallbackRequest {
@@ -7820,16 +7859,16 @@ export interface PutTelephonyServiceEventCallbackRequest {
   billingAccount: string;
   serviceName: string;
   /** Email notification address in case of url calling failure */
-  emailError?: string | null;
+  emailError?: string | null | undefined;
   /** Url called for each event */
-  url?: string | null;
+  url?: string | null | undefined;
 }
 export interface PutTelephonyServiceEventCallbackResponse {}
 export interface PutTelephonyServiceInfosRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutTelephonyServiceInfosResponse {}
 export interface PutTelephonyServiceOfferTaskRequest {
@@ -7838,7 +7877,7 @@ export interface PutTelephonyServiceOfferTaskRequest {
   serviceName: string;
   taskId: number;
   /** Planned execution date */
-  executionDate?: string;
+  executionDate?: string | undefined;
 }
 export interface PutTelephonyServiceOfferTaskResponse {}
 export interface PutTelephonySoftphoneLogoRequest {
@@ -7859,16 +7898,16 @@ export interface PutTelephonySoundRequest {
   /** Sound ID */
   id: number;
   /** Sound description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Sound filename */
-  filename?: string;
+  filename?: string | undefined;
 }
 export interface PutTelephonySoundResponse {}
 export interface PutTelephonySpareServiceInfosRequest {
   /** The internal name of your spare */
   spare: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutTelephonySpareServiceInfosResponse {}
 export interface PutTelephonyTimeConditionConditionRequest {
@@ -7877,11 +7916,11 @@ export interface PutTelephonyTimeConditionConditionRequest {
   serviceName: string;
   /** Id of the object */
   id: number;
-  day?: TelephonyTimeConditionsDayEnum | (string & {});
-  hourBegin?: string;
-  hourEnd?: string;
-  policy?: TelephonyTimeConditionsPolicyEnum | (string & {});
-  status?: string;
+  day?: TelephonyTimeConditionsDayEnum | (string & {}) | undefined;
+  hourBegin?: string | undefined;
+  hourEnd?: string | undefined;
+  policy?: TelephonyTimeConditionsPolicyEnum | (string & {}) | undefined;
+  status?: string | undefined;
 }
 export interface PutTelephonyTimeConditionConditionResponse {}
 export interface PutTelephonyTimeConditionOptionsRequest {
@@ -7889,39 +7928,39 @@ export interface PutTelephonyTimeConditionOptionsRequest {
   billingAccount: string;
   serviceName: string;
   /** Number associated to the first slot action */
-  slot1Number?: string;
+  slot1Number?: string | undefined;
   /** Action type executed when the first slot is used */
-  slot1Type?: TelephonyTimeConditionsSlotTypeEnum | (string & {});
+  slot1Type?: TelephonyTimeConditionsSlotTypeEnum | (string & {}) | undefined;
   /** Number associated to the second slot action */
-  slot2Number?: string;
+  slot2Number?: string | undefined;
   /** Action type executed when the second slot is used */
-  slot2Type?: TelephonyTimeConditionsSlotTypeEnum | (string & {});
+  slot2Type?: TelephonyTimeConditionsSlotTypeEnum | (string & {}) | undefined;
   /** Number associated to the third slot action */
-  slot3Number?: string;
+  slot3Number?: string | undefined;
   /** Action type executed when the third slot is used */
-  slot3Type?: TelephonyTimeConditionsSlotTypeEnum | (string & {});
+  slot3Type?: TelephonyTimeConditionsSlotTypeEnum | (string & {}) | undefined;
   /** Status of time conditions */
-  status?: TelephonyTimeConditionsGlobalStatusEnum | (string & {});
+  status?: TelephonyTimeConditionsGlobalStatusEnum | (string & {}) | undefined;
   /** Timeout value of the time condition */
-  timeout?: TelephonyTimeConditionsTimeoutEnum | (number & {}) | null;
+  timeout?: TelephonyTimeConditionsTimeoutEnum | (number & {}) | null | undefined;
   /** Number associated to the unavailable slot action */
-  unavailableNumber?: string;
+  unavailableNumber?: string | undefined;
   /** Action type executed when the unavailable slot is used */
-  unavailableType?: TelephonyTimeConditionsSlotTypeEnum | (string & {});
+  unavailableType?: TelephonyTimeConditionsSlotTypeEnum | (string & {}) | undefined;
 }
 export interface PutTelephonyTimeConditionOptionsResponse {}
 export interface PutTelephonyTrunkServiceInfosRequest {
   /** Your trunk number */
   serviceName: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutTelephonyTrunkServiceInfosResponse {}
 export interface PutTelephonyVoicemailRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutTelephonyVoicemailResponse {}
 /** Email addresses to notify when a new voicemail is left */
@@ -7932,37 +7971,37 @@ export interface PutTelephonyVoicemailSettingsRequest {
   billingAccount: string;
   serviceName: string;
   /** Format of the voicemail audio file attached to emails */
-  audioFormat?: TelephonyServiceVoicemailAudioFormatEnum | (string & {});
+  audioFormat?: TelephonyServiceVoicemailAudioFormatEnum | (string & {}) | undefined;
   /** Don't allow callers to leave voicemails */
-  doNotRecord?: boolean;
+  doNotRecord?: boolean | undefined;
   /** Force password request to access the voicemail panel */
-  forcePassword?: boolean;
+  forcePassword?: boolean | undefined;
   /** Email address from which emails will be sent */
-  fromEmail?: string;
+  fromEmail?: string | undefined;
   /** Name from which emails will be sent */
-  fromName?: string;
+  fromName?: string | undefined;
   /** Sound ID of the long greeeting */
-  fullGreetingSoundId?: number | null;
+  fullGreetingSoundId?: number | null | undefined;
   /** Type of the greeting to play */
-  greetingType?: TelephonyVoicemailGreetingEnum | (string & {});
+  greetingType?: TelephonyVoicemailGreetingEnum | (string & {}) | undefined;
   /** Don't delete voicemails after they've been sent by email */
-  keepMessage?: boolean;
+  keepMessage?: boolean | undefined;
   /** Email addresses to notify when a new voicemail is left */
-  redirectionEmails?: PutTelephonyVoicemailSettingsRequestRedirectionEmailsList;
+  redirectionEmails?: PutTelephonyVoicemailSettingsRequestRedirectionEmailsList | undefined;
   /** Sound ID of the short greeting played before an automated message */
-  shortGreetingSoundId?: number | null;
+  shortGreetingSoundId?: number | null | undefined;
   /** Play the temporary greeting instead of the regular one */
-  temporaryGreetingActivated?: boolean;
+  temporaryGreetingActivated?: boolean | undefined;
   /** Sound ID of the temporary greeeting */
-  temporaryGreetingSoundId?: number | null;
+  temporaryGreetingSoundId?: number | null | undefined;
 }
 export interface PutTelephonyVoicemailSettingsResponse {}
 export interface PutTelephonyVxmlSettingsRequest {
   /** The name of your billingAccount */
   billingAccount: string;
   serviceName: string;
-  url?: string;
-  urlRecord?: string;
+  url?: string | undefined;
+  urlRecord?: string | undefined;
 }
 export interface PutTelephonyVxmlSettingsResponse {}
 export interface RebootTelephonyLinePhoneRequest {
@@ -8003,13 +8042,13 @@ export interface ResetTelephonyFaxScreenListRequest {
   billingAccount: string;
   serviceName: string;
   /** List of black numbers */
-  blacklistedNumbers?: boolean;
+  blacklistedNumbers?: boolean | undefined;
   /** List of black login (TSI or ID) */
-  blacklistedTSI?: boolean;
+  blacklistedTSI?: boolean | undefined;
   /** List of white numbers */
-  whitelistedNumbers?: boolean;
+  whitelistedNumbers?: boolean | undefined;
   /** List of white login (TSI or ID) */
-  whitelistedTSI?: boolean;
+  whitelistedTSI?: boolean | undefined;
 }
 export interface ResetTelephonyFaxScreenListResponse {}
 export interface ResetTelephonyLinePhoneConfigRequest {
@@ -8022,20 +8061,20 @@ export interface ResetTelephonyLinePhoneConfigRequest {
 /** Relevant informations about reset code */
 export interface TelephonyResetPhoneCodeInfo {
   /** Activation code */
-  activationCode?: string | null;
+  activationCode?: string | null | undefined;
   /** Key book url */
-  keyBook?: string | null;
+  keyBook?: string | null | undefined;
   /** Server url */
-  serverURL?: string | null;
+  serverURL?: string | null | undefined;
 }
 /** How the phone had been reset */
 export type TelephonyResetPhoneMethodEnum = "code" | "http";
 /** Relevant informations of the phone reset */
 export interface TelephonyResetPhoneInfo {
   /** Reset code informations */
-  resetCodeInfo?: TelephonyResetPhoneCodeInfo | null;
+  resetCodeInfo?: TelephonyResetPhoneCodeInfo | null | undefined;
   /** Which way had been used to reset the phone */
-  resetPhoneMethod?: TelephonyResetPhoneMethodEnum;
+  resetPhoneMethod?: TelephonyResetPhoneMethodEnum | undefined;
 }
 /** List of recipients of your fax */
 export type SendTelephonyFaxSettingsFaxRequestRecipientsList = Array<string>;
@@ -8044,7 +8083,7 @@ export interface SendTelephonyFaxSettingsFaxRequest {
   billingAccount: string;
   serviceName: string;
   /** If you want to schedule your fax later, you can specify a date */
-  dateSchedule?: string;
+  dateSchedule?: string | undefined;
   /** Url of the pdf document you want to send */
   pdfUrl: string;
   /** List of recipients of your fax */
@@ -8169,9 +8208,9 @@ export interface ValidateTelephonyTrunkExternalDisplayedNumberRequest {
 /** Trunk external displayed number validation */
 export interface TelephonyTrunkExternalDisplayedNumberValidation {
   /** telephony.Task id of the validation phone call */
-  phoneCallTaskId?: number;
+  phoneCallTaskId?: number | undefined;
   /** Validation code to type during phone call */
-  validationCode?: string;
+  validationCode?: string | undefined;
 }
 export type ActivateTelephonyLineNewPhoneError = OvhOpError;
 /** Allow to activate new phone, in case of phone switch */
@@ -8183,7 +8222,8 @@ export const activateTelephonyLineNewPhone: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<ActivateTelephonyLineNewPhoneRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<ActivateTelephonyLineNewPhoneResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8200,7 +8240,8 @@ export const blockTelephonyLine: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(16, __c2, 0) as any as S.Schema<BlockTelephonyLineRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<BlockTelephonyLineResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8217,7 +8258,8 @@ export const cancelTelephonyLineConvertToNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1040, __c130, 0) as any as S.Schema<CancelTelephonyLineConvertToNumberRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelTelephonyLineConvertToNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8234,7 +8276,8 @@ export const cancelTelephonyNumberConvertToLine: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2096, __c262, 0) as any as S.Schema<CancelTelephonyNumberConvertToLineRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelTelephonyNumberConvertToLineResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8251,7 +8294,8 @@ export const cancelTelephonyPortability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3056, __c382, 0) as any as S.Schema<CancelTelephonyPortabilityRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelTelephonyPortabilityResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8268,7 +8312,8 @@ export const cancelTelephonyProcedure: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3984, __c498, 0) as any as S.Schema<CancelTelephonyProcedureRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelTelephonyProcedureResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8285,7 +8330,8 @@ export const cancelTelephonyRsvaScheduledRateCode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4912, __c614, 0) as any as S.Schema<CancelTelephonyRsvaScheduledRateCodeRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelTelephonyRsvaScheduledRateCodeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8302,7 +8348,8 @@ export const cancelTelephonyServiceTermination: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5016, __c627, 0) as any as S.Schema<CancelTelephonyServiceTerminationRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelTelephonyServiceTerminationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8319,7 +8366,8 @@ export const cancelTelephonyTermination: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5160, __c645, 0) as any as S.Schema<CancelTelephonyTerminationRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelTelephonyTerminationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8336,7 +8384,8 @@ export const convertTelephonyLineToNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5256, __c657, 0) as any as S.Schema<ConvertTelephonyLineToNumberRequest>,
   output: __S(5264, __c658, 0) as any as S.Schema<TelephonyOfferTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8353,7 +8402,8 @@ export const convertTelephonyNumberToLine: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c3, 0) as any as S.Schema<ConvertTelephonyNumberToLineRequest>,
   output: __S(5264, __c658, 0) as any as S.Schema<TelephonyOfferTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8370,7 +8420,8 @@ export const createTelephonyAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c17, 0) as any as S.Schema<CreateTelephonyAbbreviatedNumberRequest>,
   output: __S(144, __c18, 0) as any as S.Schema<TelephonyAbbreviatedNumberGroup>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8387,7 +8438,8 @@ export const createTelephonyAliasChangeContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(264, __c33, 0) as any as S.Schema<CreateTelephonyAliasChangeContactRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<CreateTelephonyAliasChangeContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8404,7 +8456,8 @@ export const createTelephonyBillingAccountSite: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c46, 0) as any as S.Schema<CreateTelephonyBillingAccountSiteRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyBillingAccountSiteResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8421,7 +8474,8 @@ export const createTelephonyCanTransferSecurityDeposit: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(456, __c57, 0) as any as S.Schema<CreateTelephonyCanTransferSecurityDepositRequest>,
   output: __S(464, __c58, 0) as any as S.Schema<CreateTelephonyCanTransferSecurityDepositResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8438,7 +8492,8 @@ export const createTelephonyChangeContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(552, __c69, 0) as any as S.Schema<CreateTelephonyChangeContactRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<CreateTelephonyChangeContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8455,7 +8510,8 @@ export const createTelephonyConferenceAnnounceUpload: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(640, __c80, 0) as any as S.Schema<CreateTelephonyConferenceAnnounceUploadRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8472,7 +8528,8 @@ export const createTelephonyConferenceParticipantDeaf: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(736, __c92, 0) as any as S.Schema<CreateTelephonyConferenceParticipantDeafRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8489,7 +8546,8 @@ export const createTelephonyConferenceParticipantEnergy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(824, __c103, 0) as any as S.Schema<CreateTelephonyConferenceParticipantEnergyRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8506,7 +8564,8 @@ export const createTelephonyConferenceParticipantKick: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(912, __c114, 0) as any as S.Schema<CreateTelephonyConferenceParticipantKickRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8523,7 +8582,8 @@ export const createTelephonyConferenceParticipantUndeaf: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1048, __c131, 0) as any as S.Schema<CreateTelephonyConferenceParticipantUndeafRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8540,7 +8600,8 @@ export const createTelephonyConferenceRoom: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1160, __c145, 0) as any as S.Schema<CreateTelephonyConferenceRoomRequest>,
   output: __S(1168, __c146, 0) as any as S.Schema<TelephonyConferenceRoom>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8561,7 +8622,8 @@ export const createTelephonyConferenceRoomParticipantDeaf: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyConferenceRoomParticipantDeafRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8582,7 +8644,8 @@ export const createTelephonyConferenceRoomParticipantEnergy: API.OperationMethod
     0,
   ) as any as S.Schema<CreateTelephonyConferenceRoomParticipantEnergyRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8603,7 +8666,8 @@ export const createTelephonyConferenceRoomParticipantKick: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyConferenceRoomParticipantKickRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8624,7 +8688,8 @@ export const createTelephonyConferenceRoomParticipantUndeaf: API.OperationMethod
     0,
   ) as any as S.Schema<CreateTelephonyConferenceRoomParticipantUndeafRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8641,7 +8706,8 @@ export const createTelephonyConferenceRoomWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1688, __c211, 0) as any as S.Schema<CreateTelephonyConferenceRoomWebAccessRequest>,
   output: __S(1696, __c212, 0) as any as S.Schema<TelephonyConferenceWebAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8658,7 +8724,8 @@ export const createTelephonyConferenceWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1800, __c225, 0) as any as S.Schema<CreateTelephonyConferenceWebAccessRequest>,
   output: __S(1696, __c212, 0) as any as S.Schema<TelephonyConferenceWebAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8675,7 +8742,8 @@ export const createTelephonyDdiChangeDestination: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1912, __c239, 0) as any as S.Schema<CreateTelephonyDdiChangeDestinationRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8692,7 +8760,8 @@ export const createTelephonyEasyHuntingHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2000, __c250, 0) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentRequest>,
   output: __S(2008, __c251, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgent>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8713,7 +8782,8 @@ export const createTelephonyEasyHuntingHuntingAgentBannerAccess: API.OperationMe
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentBannerAccessRequest>,
   output: __S(2112, __c264, 0) as any as S.Schema<TelephonyBannerAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8734,7 +8804,8 @@ export const createTelephonyEasyHuntingHuntingAgentCallEavesdrop: API.OperationM
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentCallEavesdropRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8755,7 +8826,8 @@ export const createTelephonyEasyHuntingHuntingAgentCallHangup: API.OperationMeth
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentCallHangupRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8776,7 +8848,8 @@ export const createTelephonyEasyHuntingHuntingAgentCallHold: API.OperationMethod
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentCallHoldRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8797,7 +8870,8 @@ export const createTelephonyEasyHuntingHuntingAgentCallIntercept: API.OperationM
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentCallInterceptRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8818,7 +8892,8 @@ export const createTelephonyEasyHuntingHuntingAgentCallWhisper: API.OperationMet
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentCallWhisperRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8843,7 +8918,8 @@ export const createTelephonyEasyHuntingHuntingAgentEventToken: API.OperationMeth
     __c332,
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8864,7 +8940,8 @@ export const createTelephonyEasyHuntingHuntingAgentQueue: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingAgentQueueRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8885,7 +8962,8 @@ export const createTelephonyEasyHuntingHuntingCustomStatus: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingCustomStatusRequest>,
   output: __S(2880, __c360, 0) as any as S.Schema<TelephonyOvhPabxCustomStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8910,7 +8988,8 @@ export const createTelephonyEasyHuntingHuntingEventToken: API.OperationMethod<
     __c332,
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8927,7 +9006,8 @@ export const createTelephonyEasyHuntingHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3064, __c383, 0) as any as S.Schema<CreateTelephonyEasyHuntingHuntingQueueRequest>,
   output: __S(3072, __c384, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8948,7 +9028,8 @@ export const createTelephonyEasyHuntingHuntingQueueAgent: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingQueueAgentRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8969,7 +9050,8 @@ export const createTelephonyEasyHuntingHuntingQueueLiveCallEavesdrop: API.Operat
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingQueueLiveCallEavesdropRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8990,7 +9072,8 @@ export const createTelephonyEasyHuntingHuntingQueueLiveCallHangup: API.Operation
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingQueueLiveCallHangupRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9011,7 +9094,8 @@ export const createTelephonyEasyHuntingHuntingQueueLiveCallHold: API.OperationMe
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingQueueLiveCallHoldRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9032,7 +9116,8 @@ export const createTelephonyEasyHuntingHuntingQueueLiveCallIntercept: API.Operat
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingQueueLiveCallInterceptRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9053,7 +9138,8 @@ export const createTelephonyEasyHuntingHuntingQueueLiveCallWhisper: API.Operatio
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingHuntingQueueLiveCallWhisperRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9074,7 +9160,8 @@ export const createTelephonyEasyHuntingScreenListConditionCondition: API.Operati
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingScreenListConditionConditionRequest>,
   output: __S(3712, __c464, 0) as any as S.Schema<TelephonyEasyHuntingScreenListsConditions>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9091,7 +9178,8 @@ export const createTelephonyEasyHuntingSoundUpload: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3800, __c475, 0) as any as S.Schema<CreateTelephonyEasyHuntingSoundUploadRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9112,7 +9200,8 @@ export const createTelephonyEasyHuntingTimeConditionCondition: API.OperationMeth
     0,
   ) as any as S.Schema<CreateTelephonyEasyHuntingTimeConditionConditionRequest>,
   output: __S(3896, __c487, 0) as any as S.Schema<TelephonyEasyHuntingTimeConditions>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9129,7 +9218,8 @@ export const createTelephonyEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3992, __c499, 0) as any as S.Schema<CreateTelephonyEventTokenRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<CreateTelephonyEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9146,7 +9236,8 @@ export const createTelephonyFaxCampaign: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4080, __c510, 0) as any as S.Schema<CreateTelephonyFaxCampaignRequest>,
   output: __S(4088, __c511, 0) as any as S.Schema<TelephonyFaxCampaign>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9163,7 +9254,8 @@ export const createTelephonyFaxScreenList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4184, __c523, 0) as any as S.Schema<CreateTelephonyFaxScreenListRequest>,
   output: __S(4192, __c524, 0) as any as S.Schema<TelephonyFaxScreen>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9180,7 +9272,8 @@ export const createTelephonyFaxSettingsChangePassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4280, __c535, 0) as any as S.Schema<CreateTelephonyFaxSettingsChangePasswordRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<CreateTelephonyFaxSettingsChangePasswordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9197,7 +9290,8 @@ export const createTelephonyHistoryRepaymentConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4368, __c546, 0) as any as S.Schema<CreateTelephonyHistoryRepaymentConsumptionRequest>,
   output: __S(4384, __c548, 0) as any as S.Schema<TelephonyHistoryRepaymentConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9214,7 +9308,8 @@ export const createTelephonyLineAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4472, __c559, 0) as any as S.Schema<CreateTelephonyLineAbbreviatedNumberRequest>,
   output: __S(144, __c18, 0) as any as S.Schema<TelephonyAbbreviatedNumber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9231,7 +9326,8 @@ export const createTelephonyLineAntihack: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4560, __c570, 0) as any as S.Schema<CreateTelephonyLineAntihackRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyLineAntihackResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9248,7 +9344,8 @@ export const createTelephonyLineAssociateDevice: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4648, __c581, 0) as any as S.Schema<CreateTelephonyLineAssociateDeviceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyLineAssociateDeviceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9265,7 +9362,8 @@ export const createTelephonyLineAutomaticCall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4736, __c592, 0) as any as S.Schema<CreateTelephonyLineAutomaticCallRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<CreateTelephonyLineAutomaticCallResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9282,7 +9380,8 @@ export const createTelephonyLineChangeContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4824, __c603, 0) as any as S.Schema<CreateTelephonyLineChangeContactRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<CreateTelephonyLineChangeContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9299,7 +9398,8 @@ export const createTelephonyLineChangePassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4920, __c615, 0) as any as S.Schema<CreateTelephonyLineChangePasswordRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyLineChangePasswordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9316,7 +9416,8 @@ export const createTelephonyLineClick2Call: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4928, __c616, 0) as any as S.Schema<CreateTelephonyLineClick2CallRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyLineClick2CallResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9333,7 +9434,8 @@ export const createTelephonyLineClick2CallUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4936, __c617, 0) as any as S.Schema<CreateTelephonyLineClick2CallUserRequest>,
   output: __S(4944, __c618, 0) as any as S.Schema<CreateTelephonyLineClick2CallUserResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9358,7 +9460,8 @@ export const createTelephonyLineClick2CallUserChangePassword: API.OperationMetho
     __c1,
     0,
   ) as any as S.Schema<CreateTelephonyLineClick2CallUserChangePasswordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9379,7 +9482,8 @@ export const createTelephonyLineClick2CallUserClick2Call: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyLineClick2CallUserClick2CallRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyLineClick2CallUserClick2CallResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9396,7 +9500,8 @@ export const createTelephonyLineDissociateDevice: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4968, __c621, 0) as any as S.Schema<CreateTelephonyLineDissociateDeviceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyLineDissociateDeviceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9421,7 +9526,8 @@ export const createTelephonyLinePhoneChangePhoneConfiguration: API.OperationMeth
     __c1,
     0,
   ) as any as S.Schema<CreateTelephonyLinePhoneChangePhoneConfigurationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9438,7 +9544,8 @@ export const createTelephonyLinePhonePhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4992, __c624, 0) as any as S.Schema<CreateTelephonyLinePhonePhonebookRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<CreateTelephonyLinePhonePhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9463,7 +9570,8 @@ export const createTelephonyLinePhonePhonebookPhonebookContact: API.OperationMet
     __c618,
     0,
   ) as any as S.Schema<CreateTelephonyLinePhonePhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9480,7 +9588,8 @@ export const createTelephonyLinePhoneRma: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5008, __c626, 0) as any as S.Schema<CreateTelephonyLinePhoneRmaRequest>,
   output: __S(5009, __c626, 1) as any as S.Schema<TelephonyRmaReturn>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9497,7 +9606,8 @@ export const createTelephonyLinePhoneRmaChangeType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5024, __c628, 0) as any as S.Schema<CreateTelephonyLinePhoneRmaChangeTypeRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyLinePhoneRmaChangeTypeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9514,7 +9624,8 @@ export const createTelephonyLineSoftphoneToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5032, __c629, 0) as any as S.Schema<CreateTelephonyLineSoftphoneTokenRequest>,
   output: __S(5040, __c630, 0) as any as S.Schema<TelephonySoftphoneToken>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9531,7 +9642,8 @@ export const createTelephonyLineToneToneUpload: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5048, __c631, 0) as any as S.Schema<CreateTelephonyLineToneToneUploadRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9548,7 +9660,8 @@ export const createTelephonyLineTrafficExtract: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5056, __c632, 0) as any as S.Schema<CreateTelephonyLineTrafficExtractRequest>,
   output: __S(5064, __c633, 0) as any as S.Schema<TelephonyTrafficExtract>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9565,7 +9678,8 @@ export const createTelephonyNumberChangeFeatureType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5072, __c634, 0) as any as S.Schema<CreateTelephonyNumberChangeFeatureTypeRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9582,7 +9696,8 @@ export const createTelephonyOutplanNotification: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5080, __c635, 0) as any as S.Schema<CreateTelephonyOutplanNotificationRequest>,
   output: __S(5088, __c636, 0) as any as S.Schema<TelephonyConsumptionThreshold>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9599,7 +9714,8 @@ export const createTelephonyOvhPabxDialplan: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5096, __c637, 0) as any as S.Schema<CreateTelephonyOvhPabxDialplanRequest>,
   output: __S(5104, __c638, 0) as any as S.Schema<TelephonyOvhPabxDialplan>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9616,7 +9732,8 @@ export const createTelephonyOvhPabxDialplanExtension: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5112, __c639, 0) as any as S.Schema<CreateTelephonyOvhPabxDialplanExtensionRequest>,
   output: __S(5120, __c640, 0) as any as S.Schema<TelephonyOvhPabxDialplanExtension>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9641,7 +9758,8 @@ export const createTelephonyOvhPabxDialplanExtensionConditionScreenList: API.Ope
     __c642,
     0,
   ) as any as S.Schema<TelephonyOvhPabxDialplanExtensionConditionScreenList>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9662,7 +9780,8 @@ export const createTelephonyOvhPabxDialplanExtensionConditionTime: API.Operation
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxDialplanExtensionConditionTimeRequest>,
   output: __S(5152, __c644, 0) as any as S.Schema<TelephonyOvhPabxDialplanExtensionConditionTime>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9683,7 +9802,8 @@ export const createTelephonyOvhPabxDialplanExtensionRule: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxDialplanExtensionRuleRequest>,
   output: __S(5176, __c647, 0) as any as S.Schema<TelephonyOvhPabxDialplanExtensionRule>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9700,7 +9820,8 @@ export const createTelephonyOvhPabxHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5184, __c648, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentRequest>,
   output: __S(2008, __c251, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgent>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9721,7 +9842,8 @@ export const createTelephonyOvhPabxHuntingAgentBannerAccess: API.OperationMethod
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentBannerAccessRequest>,
   output: __S(2112, __c264, 0) as any as S.Schema<TelephonyBannerAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9742,7 +9864,8 @@ export const createTelephonyOvhPabxHuntingAgentCallEavesdrop: API.OperationMetho
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentCallEavesdropRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9763,7 +9886,8 @@ export const createTelephonyOvhPabxHuntingAgentCallHangup: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentCallHangupRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9780,7 +9904,8 @@ export const createTelephonyOvhPabxHuntingAgentCallHold: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5216, __c652, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentCallHoldRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9801,7 +9926,8 @@ export const createTelephonyOvhPabxHuntingAgentCallIntercept: API.OperationMetho
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentCallInterceptRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9822,7 +9948,8 @@ export const createTelephonyOvhPabxHuntingAgentCallWhisper: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentCallWhisperRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9847,7 +9974,8 @@ export const createTelephonyOvhPabxHuntingAgentEventToken: API.OperationMethod<
     __c332,
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9864,7 +9992,8 @@ export const createTelephonyOvhPabxHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5248, __c656, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingAgentQueueRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9881,7 +10010,8 @@ export const createTelephonyOvhPabxHuntingCustomStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5272, __c659, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingCustomStatusRequest>,
   output: __S(2880, __c360, 0) as any as S.Schema<TelephonyOvhPabxCustomStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9898,7 +10028,8 @@ export const createTelephonyOvhPabxHuntingEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5280, __c660, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingEventTokenRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9915,7 +10046,8 @@ export const createTelephonyOvhPabxHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5288, __c661, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingQueueRequest>,
   output: __S(3072, __c384, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9932,7 +10064,8 @@ export const createTelephonyOvhPabxHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5296, __c662, 0) as any as S.Schema<CreateTelephonyOvhPabxHuntingQueueAgentRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9953,7 +10086,8 @@ export const createTelephonyOvhPabxHuntingQueueLiveCallEavesdrop: API.OperationM
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingQueueLiveCallEavesdropRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9974,7 +10108,8 @@ export const createTelephonyOvhPabxHuntingQueueLiveCallHangup: API.OperationMeth
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingQueueLiveCallHangupRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9995,7 +10130,8 @@ export const createTelephonyOvhPabxHuntingQueueLiveCallHold: API.OperationMethod
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingQueueLiveCallHoldRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10016,7 +10152,8 @@ export const createTelephonyOvhPabxHuntingQueueLiveCallIntercept: API.OperationM
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingQueueLiveCallInterceptRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10037,7 +10174,8 @@ export const createTelephonyOvhPabxHuntingQueueLiveCallWhisper: API.OperationMet
     0,
   ) as any as S.Schema<CreateTelephonyOvhPabxHuntingQueueLiveCallWhisperRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10054,7 +10192,8 @@ export const createTelephonyOvhPabxMenu: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5344, __c668, 0) as any as S.Schema<CreateTelephonyOvhPabxMenuRequest>,
   output: __S(5352, __c669, 0) as any as S.Schema<TelephonyOvhPabxMenu>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10071,7 +10210,8 @@ export const createTelephonyOvhPabxMenuEntry: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c4, 0) as any as S.Schema<CreateTelephonyOvhPabxMenuEntryRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<TelephonyOvhPabxMenuEntry>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10088,7 +10228,8 @@ export const createTelephonyOvhPabxSoundUpload: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c6, 0) as any as S.Schema<CreateTelephonyOvhPabxSoundUploadRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10105,7 +10246,8 @@ export const createTelephonyOvhPabxTts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c7, 0) as any as S.Schema<CreateTelephonyOvhPabxTtsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyOvhPabxTtsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10122,7 +10264,8 @@ export const createTelephonyPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<CreateTelephonyPhonebookRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<CreateTelephonyPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10139,7 +10282,8 @@ export const createTelephonyPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(72, __c9, 0) as any as S.Schema<CreateTelephonyPhonebookPhonebookContactRequest>,
   output: __S(4944, __c618, 0) as any as S.Schema<CreateTelephonyPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10156,7 +10300,8 @@ export const createTelephonyPortabilityChangeDate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c10, 0) as any as S.Schema<CreateTelephonyPortabilityChangeDateRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyPortabilityChangeDateResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10173,7 +10318,8 @@ export const createTelephonyPortabilityDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(88, __c11, 0) as any as S.Schema<CreateTelephonyPortabilityDocumentRequest>,
   output: __S(96, __c12, 0) as any as S.Schema<TelephonyPortabilityDocument>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10190,7 +10336,8 @@ export const createTelephonyPortabilityRelaunch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(104, __c13, 0) as any as S.Schema<CreateTelephonyPortabilityRelaunchRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyPortabilityRelaunchResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10207,7 +10354,8 @@ export const createTelephonyProcedure: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c14, 0) as any as S.Schema<CreateTelephonyProcedureRequest>,
   output: __S(120, __c15, 0) as any as S.Schema<TelephonyProcedure>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10224,7 +10372,8 @@ export const createTelephonyRedirectChangeDestination: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c16, 0) as any as S.Schema<CreateTelephonyRedirectChangeDestinationRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10241,7 +10390,8 @@ export const createTelephonyRsvaScheduleRateCode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(152, __c19, 0) as any as S.Schema<CreateTelephonyRsvaScheduleRateCodeRequest>,
   output: __S(160, __c20, 0) as any as S.Schema<TelephonyDetailedRateCodeInformation>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10258,7 +10408,8 @@ export const createTelephonySchedulerEvent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c21, 0) as any as S.Schema<CreateTelephonySchedulerEventRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonySchedulerEventResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10275,7 +10426,8 @@ export const createTelephonyScreenScreenList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c22, 0) as any as S.Schema<CreateTelephonyScreenScreenListRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyScreenScreenListResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10292,7 +10444,8 @@ export const createTelephonyServiceChangeOfBillingAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c23, 0) as any as S.Schema<CreateTelephonyServiceChangeOfBillingAccountRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyServiceChangeOfBillingAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10309,7 +10462,8 @@ export const createTelephonyServiceEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c24, 0) as any as S.Schema<CreateTelephonyServiceEventTokenRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<CreateTelephonyServiceEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10326,7 +10480,8 @@ export const createTelephonyServiceOfferChange: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(200, __c25, 0) as any as S.Schema<CreateTelephonyServiceOfferChangeRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyServiceOfferChangeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10343,7 +10498,8 @@ export const createTelephonySound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c26, 0) as any as S.Schema<CreateTelephonySoundRequest>,
   output: __S(216, __c27, 0) as any as S.Schema<TelephonySound>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10360,7 +10516,8 @@ export const createTelephonyTimeConditionCondition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c28, 0) as any as S.Schema<CreateTelephonyTimeConditionConditionRequest>,
   output: __S(232, __c29, 0) as any as S.Schema<TelephonyTimeCondition>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10377,7 +10534,8 @@ export const createTelephonyTrunkChangeContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c30, 0) as any as S.Schema<CreateTelephonyTrunkChangeContactRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<CreateTelephonyTrunkChangeContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10394,7 +10552,8 @@ export const createTelephonyTrunkExternalDisplayedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c31, 0) as any as S.Schema<CreateTelephonyTrunkExternalDisplayedNumberRequest>,
   output: __S(256, __c32, 0) as any as S.Schema<TelephonyTrunkExternalDisplayedNumber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10411,7 +10570,8 @@ export const createTelephonyVoicemailGreeting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c36, 0) as any as S.Schema<CreateTelephonyVoicemailGreetingRequest>,
   output: __S(4944, __c618, 0) as any as S.Schema<CreateTelephonyVoicemailGreetingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10436,7 +10596,8 @@ export const createTelephonyVoicemailSettingsChangePassword: API.OperationMethod
     __c1,
     0,
   ) as any as S.Schema<CreateTelephonyVoicemailSettingsChangePasswordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10457,7 +10618,8 @@ export const createTelephonyVoicemailSettingsChangeRouting: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateTelephonyVoicemailSettingsChangeRoutingRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateTelephonyVoicemailSettingsChangeRoutingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10474,7 +10636,8 @@ export const createTelephonyVxmlSettingsLog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(312, __c39, 0) as any as S.Schema<CreateTelephonyVxmlSettingsLogRequest>,
   output: __S(313, __c39, 1) as any as S.Schema<TelephonyTemporaryLogsLink>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10491,7 +10654,8 @@ export const deleteTelephony: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(320, __c40, 0) as any as S.Schema<DeleteTelephonyRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10508,7 +10672,8 @@ export const deleteTelephonyAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(328, __c41, 0) as any as S.Schema<DeleteTelephonyAbbreviatedNumberRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyAbbreviatedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10525,7 +10690,8 @@ export const deleteTelephonyConferenceRoomWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(336, __c42, 0) as any as S.Schema<DeleteTelephonyConferenceRoomWebAccessRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyConferenceRoomWebAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10542,7 +10708,8 @@ export const deleteTelephonyConferenceWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(344, __c43, 0) as any as S.Schema<DeleteTelephonyConferenceWebAccessRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyConferenceWebAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10559,7 +10726,8 @@ export const deleteTelephonyEasyHuntingHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c44, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10584,7 +10752,8 @@ export const deleteTelephonyEasyHuntingHuntingAgentBannerAccess: API.OperationMe
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingAgentBannerAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10609,7 +10778,8 @@ export const deleteTelephonyEasyHuntingHuntingAgentEventToken: API.OperationMeth
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingAgentEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10626,7 +10796,8 @@ export const deleteTelephonyEasyHuntingHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(384, __c48, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingAgentQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingAgentQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10647,7 +10818,8 @@ export const deleteTelephonyEasyHuntingHuntingCustomStatus: API.OperationMethod<
     0,
   ) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingCustomStatusRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingCustomStatusResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10664,7 +10836,8 @@ export const deleteTelephonyEasyHuntingHuntingEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(400, __c50, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingEventTokenRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10681,7 +10854,8 @@ export const deleteTelephonyEasyHuntingHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(408, __c51, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10698,7 +10872,8 @@ export const deleteTelephonyEasyHuntingHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(416, __c52, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingQueueAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingHuntingQueueAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10715,7 +10890,8 @@ export const deleteTelephonyEasyHuntingRecord: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(424, __c53, 0) as any as S.Schema<DeleteTelephonyEasyHuntingRecordRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingRecordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10740,7 +10916,8 @@ export const deleteTelephonyEasyHuntingScreenListConditionCondition: API.Operati
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyEasyHuntingScreenListConditionConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10757,7 +10934,8 @@ export const deleteTelephonyEasyHuntingSound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(440, __c55, 0) as any as S.Schema<DeleteTelephonyEasyHuntingSoundRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEasyHuntingSoundResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10782,7 +10960,8 @@ export const deleteTelephonyEasyHuntingTimeConditionCondition: API.OperationMeth
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyEasyHuntingTimeConditionConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10799,7 +10978,8 @@ export const deleteTelephonyEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(472, __c59, 0) as any as S.Schema<DeleteTelephonyEventTokenRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10816,7 +10996,8 @@ export const deleteTelephonyFaxCampaign: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c60, 0) as any as S.Schema<DeleteTelephonyFaxCampaignRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyFaxCampaignResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10833,7 +11014,8 @@ export const deleteTelephonyFaxScreenLists: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(488, __c61, 0) as any as S.Schema<DeleteTelephonyFaxScreenListsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyFaxScreenListsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10850,7 +11032,8 @@ export const deleteTelephonyLineAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(496, __c62, 0) as any as S.Schema<DeleteTelephonyLineAbbreviatedNumberRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLineAbbreviatedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10867,7 +11050,8 @@ export const deleteTelephonyLineClick2CallUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(504, __c63, 0) as any as S.Schema<DeleteTelephonyLineClick2CallUserRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLineClick2CallUserResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10884,7 +11068,8 @@ export const deleteTelephonyLinePhonePhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(512, __c64, 0) as any as S.Schema<DeleteTelephonyLinePhonePhonebookRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLinePhonePhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10909,7 +11094,8 @@ export const deleteTelephonyLinePhonePhonebookPhonebookContact: API.OperationMet
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyLinePhonePhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10926,7 +11112,8 @@ export const deleteTelephonyLinePhoneRma: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(528, __c66, 0) as any as S.Schema<DeleteTelephonyLinePhoneRmaRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLinePhoneRmaResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10943,7 +11130,8 @@ export const deleteTelephonyLineRecord: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(536, __c67, 0) as any as S.Schema<DeleteTelephonyLineRecordRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLineRecordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10960,7 +11148,8 @@ export const deleteTelephonyLineSoftphoneDevice: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(544, __c68, 0) as any as S.Schema<DeleteTelephonyLineSoftphoneDeviceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLineSoftphoneDeviceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10977,7 +11166,8 @@ export const deleteTelephonyLineSoftphoneLogo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(560, __c70, 0) as any as S.Schema<DeleteTelephonyLineSoftphoneLogoRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLineSoftphoneLogoResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10994,7 +11184,8 @@ export const deleteTelephonyLineSoftphoneTheme: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(568, __c71, 0) as any as S.Schema<DeleteTelephonyLineSoftphoneThemeRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLineSoftphoneThemeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11011,7 +11202,8 @@ export const deleteTelephonyLineTrafficExtract: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(576, __c72, 0) as any as S.Schema<DeleteTelephonyLineTrafficExtractRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyLineTrafficExtractResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11028,7 +11220,8 @@ export const deleteTelephonyOutplanNotification: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(584, __c73, 0) as any as S.Schema<DeleteTelephonyOutplanNotificationRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOutplanNotificationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11045,7 +11238,8 @@ export const deleteTelephonyOvhPabxDialplan: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(592, __c74, 0) as any as S.Schema<DeleteTelephonyOvhPabxDialplanRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxDialplanResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11062,7 +11256,8 @@ export const deleteTelephonyOvhPabxDialplanExtension: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(600, __c75, 0) as any as S.Schema<DeleteTelephonyOvhPabxDialplanExtensionRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxDialplanExtensionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11087,7 +11282,8 @@ export const deleteTelephonyOvhPabxDialplanExtensionConditionScreenList: API.Ope
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyOvhPabxDialplanExtensionConditionScreenListResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11112,7 +11308,8 @@ export const deleteTelephonyOvhPabxDialplanExtensionConditionTime: API.Operation
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyOvhPabxDialplanExtensionConditionTimeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11129,7 +11326,8 @@ export const deleteTelephonyOvhPabxDialplanExtensionRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(624, __c78, 0) as any as S.Schema<DeleteTelephonyOvhPabxDialplanExtensionRuleRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxDialplanExtensionRuleResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11146,7 +11344,8 @@ export const deleteTelephonyOvhPabxHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(632, __c79, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11171,7 +11370,8 @@ export const deleteTelephonyOvhPabxHuntingAgentBannerAccess: API.OperationMethod
     __c1,
     0,
   ) as any as S.Schema<DeleteTelephonyOvhPabxHuntingAgentBannerAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11188,7 +11388,8 @@ export const deleteTelephonyOvhPabxHuntingAgentEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(664, __c83, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingAgentEventTokenRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingAgentEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11205,7 +11406,8 @@ export const deleteTelephonyOvhPabxHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(672, __c84, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingAgentQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingAgentQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11222,7 +11424,8 @@ export const deleteTelephonyOvhPabxHuntingCustomStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(680, __c85, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingCustomStatusRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingCustomStatusResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11239,7 +11442,8 @@ export const deleteTelephonyOvhPabxHuntingEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(688, __c86, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingEventTokenRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11256,7 +11460,8 @@ export const deleteTelephonyOvhPabxHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(696, __c87, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11273,7 +11478,8 @@ export const deleteTelephonyOvhPabxHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(704, __c88, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingQueueAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxHuntingQueueAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11290,7 +11496,8 @@ export const deleteTelephonyOvhPabxMenu: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(712, __c89, 0) as any as S.Schema<DeleteTelephonyOvhPabxMenuRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxMenuResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11307,7 +11514,8 @@ export const deleteTelephonyOvhPabxMenuEntry: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(720, __c90, 0) as any as S.Schema<DeleteTelephonyOvhPabxMenuEntryRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxMenuEntryResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11324,7 +11532,8 @@ export const deleteTelephonyOvhPabxRecord: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(728, __c91, 0) as any as S.Schema<DeleteTelephonyOvhPabxRecordRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxRecordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11341,7 +11550,8 @@ export const deleteTelephonyOvhPabxSound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(744, __c93, 0) as any as S.Schema<DeleteTelephonyOvhPabxSoundRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxSoundResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11358,7 +11568,8 @@ export const deleteTelephonyOvhPabxTts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(752, __c94, 0) as any as S.Schema<DeleteTelephonyOvhPabxTtsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyOvhPabxTtsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11375,7 +11586,8 @@ export const deleteTelephonyPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(760, __c95, 0) as any as S.Schema<DeleteTelephonyPhonebookRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11392,7 +11604,8 @@ export const deleteTelephonyPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(768, __c96, 0) as any as S.Schema<DeleteTelephonyPhonebookPhonebookContactRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11409,7 +11622,8 @@ export const deleteTelephonyPortabilityDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(776, __c97, 0) as any as S.Schema<DeleteTelephonyPortabilityDocumentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyPortabilityDocumentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11426,7 +11640,8 @@ export const deleteTelephonySchedulerEvent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(784, __c98, 0) as any as S.Schema<DeleteTelephonySchedulerEventRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonySchedulerEventResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11443,7 +11658,8 @@ export const deleteTelephonyScreenScreenList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(792, __c99, 0) as any as S.Schema<DeleteTelephonyScreenScreenListRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyScreenScreenListResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11460,7 +11676,8 @@ export const deleteTelephonyService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(800, __c100, 0) as any as S.Schema<DeleteTelephonyServiceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyServiceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11477,7 +11694,8 @@ export const deleteTelephonyServiceEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(808, __c101, 0) as any as S.Schema<DeleteTelephonyServiceEventTokenRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyServiceEventTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11494,7 +11712,8 @@ export const deleteTelephonyServiceOfferChange: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(816, __c102, 0) as any as S.Schema<DeleteTelephonyServiceOfferChangeRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyServiceOfferChangeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11511,7 +11730,8 @@ export const deleteTelephonySoftphoneLogo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(832, __c104, 0) as any as S.Schema<DeleteTelephonySoftphoneLogoRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonySoftphoneLogoResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11528,7 +11748,8 @@ export const deleteTelephonySound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(840, __c105, 0) as any as S.Schema<DeleteTelephonySoundRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonySoundResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11545,7 +11766,8 @@ export const deleteTelephonySpare: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(848, __c106, 0) as any as S.Schema<DeleteTelephonySpareRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonySpareResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11562,7 +11784,8 @@ export const deleteTelephonyTimeConditionCondition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(856, __c107, 0) as any as S.Schema<DeleteTelephonyTimeConditionConditionRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyTimeConditionConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11579,7 +11802,8 @@ export const deleteTelephonyTrunkExternalDisplayedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(864, __c108, 0) as any as S.Schema<DeleteTelephonyTrunkExternalDisplayedNumberRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyTrunkExternalDisplayedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11596,7 +11820,8 @@ export const deleteTelephonyVoicemailDirectory: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(872, __c109, 0) as any as S.Schema<DeleteTelephonyVoicemailDirectoryRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyVoicemailDirectoryResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11613,7 +11838,8 @@ export const deleteTelephonyVoicemailGreeting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(880, __c110, 0) as any as S.Schema<DeleteTelephonyVoicemailGreetingRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTelephonyVoicemailGreetingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11630,7 +11856,8 @@ export const disconnectTelephonyLineSoftphoneDevice: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(888, __c111, 0) as any as S.Schema<DisconnectTelephonyLineSoftphoneDeviceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DisconnectTelephonyLineSoftphoneDeviceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11647,7 +11874,8 @@ export const executeTelephonyPortability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(896, __c112, 0) as any as S.Schema<ExecuteTelephonyPortabilityRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<ExecuteTelephonyPortabilityResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11668,7 +11896,8 @@ export const fetchTelephonyServiceDirectoryEntrepriseInformations: API.Operation
     0,
   ) as any as S.Schema<FetchTelephonyServiceDirectoryEntrepriseInformationsRequest>,
   output: __S(906, __c113, 2) as any as S.Schema<TelephonyEntrepriseNumberInformationsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11685,7 +11914,8 @@ export const generateTelephonyResellerPanelPassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(920, __c115, 0) as any as S.Schema<GenerateTelephonyResellerPanelPasswordRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<GenerateTelephonyResellerPanelPasswordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11702,7 +11932,8 @@ export const getTelephony: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(928, __c116, 0) as any as S.Schema<GetTelephonyRequest>,
   output: __S(929, __c116, 1) as any as S.Schema<TelephonyBillingAccountWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11719,7 +11950,8 @@ export const getTelephonyAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(944, __c118, 0) as any as S.Schema<GetTelephonyAbbreviatedNumberRequest>,
   output: __S(144, __c18, 0) as any as S.Schema<TelephonyAbbreviatedNumberGroup>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11736,7 +11968,8 @@ export const getTelephonyAlias: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(952, __c119, 0) as any as S.Schema<GetTelephonyAliasRequest>,
   output: __S(960, __c120, 0) as any as S.Schema<TelephonyTelephonyGenericServiceWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11753,7 +11986,8 @@ export const getTelephonyAliasServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(968, __c121, 0) as any as S.Schema<GetTelephonyAliasServiceInfosRequest>,
   output: __S(976, __c122, 0) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11770,7 +12004,8 @@ export const getTelephonyBillingAccountSite: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(992, __c124, 0) as any as S.Schema<GetTelephonyBillingAccountSiteRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<GetTelephonyBillingAccountSiteResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11787,7 +12022,8 @@ export const getTelephonyCarrierSip: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1000, __c125, 0) as any as S.Schema<GetTelephonyCarrierSipRequest>,
   output: __S(1008, __c126, 0) as any as S.Schema<TelephonyCarrierSip>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11804,7 +12040,8 @@ export const getTelephonyCarrierSipCdrs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1016, __c127, 0) as any as S.Schema<GetTelephonyCarrierSipCdrsRequest>,
   output: __S(1017, __c127, 1) as any as S.Schema<TelephonyDocument>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11821,7 +12058,8 @@ export const getTelephonyCarrierSipEndpoint: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1024, __c128, 0) as any as S.Schema<GetTelephonyCarrierSipEndpointRequest>,
   output: __S(1025, __c128, 1) as any as S.Schema<TelephonyCarrierSipCustomerEndpoint>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11838,7 +12076,8 @@ export const getTelephonyCarrierSipSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1032, __c129, 0) as any as S.Schema<GetTelephonyCarrierSipSettingsRequest>,
   output: __S(1033, __c129, 1) as any as S.Schema<TelephonyCarrierSipDetails>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11855,7 +12094,8 @@ export const getTelephonyCarrierSipVno: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1056, __c132, 0) as any as S.Schema<GetTelephonyCarrierSipVnoRequest>,
   output: __S(1057, __c132, 1) as any as S.Schema<TelephonyCarrierSipVnoMandate>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11872,7 +12112,8 @@ export const getTelephonyCarrierSipVnoRange: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1064, __c133, 0) as any as S.Schema<GetTelephonyCarrierSipVnoRangeRequest>,
   output: __S(1065, __c133, 1) as any as S.Schema<TelephonyCarrierSipVnoRange>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11889,7 +12130,8 @@ export const getTelephonyConference: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1072, __c134, 0) as any as S.Schema<GetTelephonyConferenceRequest>,
   output: __S(1080, __c135, 0) as any as S.Schema<TelephonyConference>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11906,7 +12148,8 @@ export const getTelephonyConferenceHistory: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1088, __c136, 0) as any as S.Schema<GetTelephonyConferenceHistoryRequest>,
   output: __S(1098, __c137, 2) as any as S.Schema<TelephonyConferenceHistory>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11923,7 +12166,8 @@ export const getTelephonyConferenceInformations: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1104, __c138, 0) as any as S.Schema<GetTelephonyConferenceInformationsRequest>,
   output: __S(1105, __c138, 1) as any as S.Schema<TelephonyConferenceInformations>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11940,7 +12184,8 @@ export const getTelephonyConferenceParticipant: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1112, __c139, 0) as any as S.Schema<GetTelephonyConferenceParticipantRequest>,
   output: __S(1120, __c140, 0) as any as S.Schema<TelephonyConferenceParticipants>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11957,7 +12202,8 @@ export const getTelephonyConferenceRoom: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1128, __c141, 0) as any as S.Schema<GetTelephonyConferenceRoomRequest>,
   output: __S(1168, __c146, 0) as any as S.Schema<TelephonyConferenceRoom>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11974,7 +12220,8 @@ export const getTelephonyConferenceRoomHistory: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1136, __c142, 0) as any as S.Schema<GetTelephonyConferenceRoomHistoryRequest>,
   output: __S(1098, __c137, 2) as any as S.Schema<TelephonyConferenceHistory>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11991,7 +12238,8 @@ export const getTelephonyConferenceRoomParticipant: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1144, __c143, 0) as any as S.Schema<GetTelephonyConferenceRoomParticipantRequest>,
   output: __S(1120, __c140, 0) as any as S.Schema<TelephonyConferenceParticipants>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12008,7 +12256,8 @@ export const getTelephonyConferenceRoomsStats: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1152, __c144, 0) as any as S.Schema<GetTelephonyConferenceRoomsStatsRequest>,
   output: __S(1153, __c144, 1) as any as S.Schema<TelephonyConferenceRoomsStatistics>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12025,7 +12274,8 @@ export const getTelephonyConferenceRoomWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1176, __c147, 0) as any as S.Schema<GetTelephonyConferenceRoomWebAccessRequest>,
   output: __S(1696, __c212, 0) as any as S.Schema<TelephonyConferenceWebAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12042,7 +12292,8 @@ export const getTelephonyConferenceSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1184, __c148, 0) as any as S.Schema<GetTelephonyConferenceSettingsRequest>,
   output: __S(1185, __c148, 1) as any as S.Schema<TelephonyConferenceProperties>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12059,7 +12310,8 @@ export const getTelephonyConferenceWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1192, __c149, 0) as any as S.Schema<GetTelephonyConferenceWebAccessRequest>,
   output: __S(1696, __c212, 0) as any as S.Schema<TelephonyConferenceWebAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12076,7 +12328,8 @@ export const getTelephonyDdi: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1200, __c150, 0) as any as S.Schema<GetTelephonyDdiRequest>,
   output: __S(1208, __c151, 0) as any as S.Schema<TelephonyDdi>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12093,7 +12346,8 @@ export const getTelephonyEasyHunting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1216, __c152, 0) as any as S.Schema<GetTelephonyEasyHuntingRequest>,
   output: __S(1217, __c152, 1) as any as S.Schema<TelephonyEasyHunting>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12110,7 +12364,8 @@ export const getTelephonyEasyHuntingHunting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1224, __c153, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingRequest>,
   output: __S(1232, __c154, 0) as any as S.Schema<TelephonyOvhPabxHunting>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12127,7 +12382,8 @@ export const getTelephonyEasyHuntingHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1240, __c155, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingAgentRequest>,
   output: __S(2008, __c251, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgent>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12148,7 +12404,8 @@ export const getTelephonyEasyHuntingHuntingAgentBannerAccess: API.OperationMetho
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingHuntingAgentBannerAccessRequest>,
   output: __S(2112, __c264, 0) as any as S.Schema<TelephonyBannerAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12165,7 +12422,8 @@ export const getTelephonyEasyHuntingHuntingAgentCall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1256, __c157, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingAgentCallRequest>,
   output: __S(1264, __c158, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueueLiveCalls>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12186,7 +12444,8 @@ export const getTelephonyEasyHuntingHuntingAgentEventToken: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingHuntingAgentEventTokenRequest>,
   output: __S(5040, __c630, 0) as any as S.Schema<TelephonyEventToken>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12207,7 +12466,8 @@ export const getTelephonyEasyHuntingHuntingAgentLiveStatus: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingHuntingAgentLiveStatusRequest>,
   output: __S(1296, __c162, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentLiveStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12224,7 +12484,8 @@ export const getTelephonyEasyHuntingHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1304, __c163, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingAgentQueueRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12245,7 +12506,8 @@ export const getTelephonyEasyHuntingHuntingAgentQueueLiveStatus: API.OperationMe
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingHuntingAgentQueueLiveStatusRequest>,
   output: __S(1296, __c162, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentLiveStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12262,7 +12524,8 @@ export const getTelephonyEasyHuntingHuntingCustomStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1320, __c165, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingCustomStatusRequest>,
   output: __S(2880, __c360, 0) as any as S.Schema<TelephonyOvhPabxCustomStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12279,7 +12542,8 @@ export const getTelephonyEasyHuntingHuntingEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1328, __c166, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingEventTokenRequest>,
   output: __S(5040, __c630, 0) as any as S.Schema<TelephonyEventToken>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12296,7 +12560,8 @@ export const getTelephonyEasyHuntingHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1336, __c167, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingQueueRequest>,
   output: __S(3072, __c384, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12313,7 +12578,8 @@ export const getTelephonyEasyHuntingHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1344, __c168, 0) as any as S.Schema<GetTelephonyEasyHuntingHuntingQueueAgentRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12334,7 +12600,8 @@ export const getTelephonyEasyHuntingHuntingQueueAgentLiveStatus: API.OperationMe
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingHuntingQueueAgentLiveStatusRequest>,
   output: __S(1296, __c162, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentLiveStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12355,7 +12622,8 @@ export const getTelephonyEasyHuntingHuntingQueueLiveCall: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingHuntingQueueLiveCallRequest>,
   output: __S(1264, __c158, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueueLiveCalls>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12376,7 +12644,8 @@ export const getTelephonyEasyHuntingHuntingQueueLiveStatistics: API.OperationMet
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingHuntingQueueLiveStatisticsRequest>,
   output: __S(1376, __c172, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueueLiveStatistics>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12393,7 +12662,8 @@ export const getTelephonyEasyHuntingRecord: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1392, __c174, 0) as any as S.Schema<GetTelephonyEasyHuntingRecordRequest>,
   output: __S(1400, __c175, 0) as any as S.Schema<TelephonyOvhPabxRecord>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12414,7 +12684,8 @@ export const getTelephonyEasyHuntingScreenListConditionCondition: API.OperationM
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingScreenListConditionConditionRequest>,
   output: __S(3712, __c464, 0) as any as S.Schema<TelephonyEasyHuntingScreenListsConditions>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12439,7 +12710,8 @@ export const getTelephonyEasyHuntingScreenListConditions: API.OperationMethod<
     __c177,
     1,
   ) as any as S.Schema<TelephonyEasyHuntingScreenListsConditionsSettings>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12456,7 +12728,8 @@ export const getTelephonyEasyHuntingSound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1424, __c178, 0) as any as S.Schema<GetTelephonyEasyHuntingSoundRequest>,
   output: __S(1432, __c179, 0) as any as S.Schema<TelephonyOvhPabxSound>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12477,7 +12750,8 @@ export const getTelephonyEasyHuntingTimeConditionCondition: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyEasyHuntingTimeConditionConditionRequest>,
   output: __S(3896, __c487, 0) as any as S.Schema<TelephonyEasyHuntingTimeConditions>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12494,7 +12768,8 @@ export const getTelephonyEasyHuntingTimeConditions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1448, __c181, 0) as any as S.Schema<GetTelephonyEasyHuntingTimeConditionsRequest>,
   output: __S(1449, __c181, 1) as any as S.Schema<TelephonyEasyHuntingTimeConditionsSettings>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12511,7 +12786,8 @@ export const getTelephonyEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1456, __c182, 0) as any as S.Schema<GetTelephonyEventTokenRequest>,
   output: __S(5040, __c630, 0) as any as S.Schema<TelephonyEventToken>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12528,7 +12804,8 @@ export const getTelephonyFax: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1464, __c183, 0) as any as S.Schema<GetTelephonyFaxRequest>,
   output: __S(1465, __c183, 1) as any as S.Schema<TelephonyFax>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12545,7 +12822,8 @@ export const getTelephonyFaxCampaign: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1480, __c185, 0) as any as S.Schema<GetTelephonyFaxCampaignRequest>,
   output: __S(4088, __c511, 0) as any as S.Schema<TelephonyFaxCampaign>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12562,7 +12840,8 @@ export const getTelephonyFaxScreenLists: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1488, __c186, 0) as any as S.Schema<GetTelephonyFaxScreenListsRequest>,
   output: __S(4192, __c524, 0) as any as S.Schema<TelephonyFaxScreen>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12579,7 +12858,8 @@ export const getTelephonyFaxSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1504, __c188, 0) as any as S.Schema<GetTelephonyFaxSettingsRequest>,
   output: __S(1505, __c188, 1) as any as S.Schema<TelephonyFaxProperties>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12596,7 +12876,8 @@ export const getTelephonyHasSpecialNumbers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1512, __c189, 0) as any as S.Schema<GetTelephonyHasSpecialNumbersRequest>,
   output: __S(464, __c58, 0) as any as S.Schema<GetTelephonyHasSpecialNumbersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12613,7 +12894,8 @@ export const getTelephonyHistoryConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1520, __c190, 0) as any as S.Schema<GetTelephonyHistoryConsumptionRequest>,
   output: __S(1521, __c190, 1) as any as S.Schema<TelephonyHistoryConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12630,7 +12912,8 @@ export const getTelephonyHistoryConsumptionFile: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1528, __c191, 0) as any as S.Schema<GetTelephonyHistoryConsumptionFileRequest>,
   output: __S(1536, __c192, 0) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12647,7 +12930,8 @@ export const getTelephonyHistoryRepaymentConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1544, __c193, 0) as any as S.Schema<GetTelephonyHistoryRepaymentConsumptionRequest>,
   output: __S(4384, __c548, 0) as any as S.Schema<TelephonyHistoryRepaymentConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12668,7 +12952,8 @@ export const getTelephonyHistoryRepaymentConsumptionDocument: API.OperationMetho
     0,
   ) as any as S.Schema<GetTelephonyHistoryRepaymentConsumptionDocumentRequest>,
   output: __S(1536, __c192, 0) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12685,7 +12970,8 @@ export const getTelephonyHistoryTollfreeConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1560, __c195, 0) as any as S.Schema<GetTelephonyHistoryTollfreeConsumptionRequest>,
   output: __S(1561, __c195, 1) as any as S.Schema<TelephonyHistoryTollfreeConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12706,7 +12992,8 @@ export const getTelephonyHistoryTollfreeConsumptionDocument: API.OperationMethod
     0,
   ) as any as S.Schema<GetTelephonyHistoryTollfreeConsumptionDocumentRequest>,
   output: __S(1536, __c192, 0) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12723,7 +13010,8 @@ export const getTelephonyLine: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1576, __c197, 0) as any as S.Schema<GetTelephonyLineRequest>,
   output: __S(960, __c120, 0) as any as S.Schema<TelephonyTelephonyGenericServiceWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12740,7 +13028,8 @@ export const getTelephonyLineAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1584, __c198, 0) as any as S.Schema<GetTelephonyLineAbbreviatedNumberRequest>,
   output: __S(144, __c18, 0) as any as S.Schema<TelephonyAbbreviatedNumber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12757,7 +13046,8 @@ export const getTelephonyLineActivateNewPhone: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1600, __c200, 0) as any as S.Schema<GetTelephonyLineActivateNewPhoneRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<GetTelephonyLineActivateNewPhoneResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12774,7 +13064,8 @@ export const getTelephonyLineAutomaticCall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1608, __c201, 0) as any as S.Schema<GetTelephonyLineAutomaticCallRequest>,
   output: __S(1609, __c201, 1) as any as S.Schema<TelephonyCallsGenerated>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12791,7 +13082,8 @@ export const getTelephonyLineByServiceName: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1616, __c202, 0) as any as S.Schema<GetTelephonyLineByServiceNameRequest>,
   output: __S(1617, __c202, 1) as any as S.Schema<TelephonyLine>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12808,7 +13100,8 @@ export const getTelephonyLineClick2CallUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1632, __c204, 0) as any as S.Schema<GetTelephonyLineClick2CallUserRequest>,
   output: __S(1633, __c204, 1) as any as S.Schema<TelephonyClick2CallUser>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12825,7 +13118,8 @@ export const getTelephonyLineEvent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1640, __c205, 0) as any as S.Schema<GetTelephonyLineEventRequest>,
   output: __S(1641, __c205, 1) as any as S.Schema<TelephonyEvent>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12850,7 +13144,8 @@ export const getTelephonyLineMaximumAvailableSimultaneousLines: API.OperationMet
     __c618,
     0,
   ) as any as S.Schema<GetTelephonyLineMaximumAvailableSimultaneousLinesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12867,7 +13162,8 @@ export const getTelephonyLineOffer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1656, __c207, 0) as any as S.Schema<GetTelephonyLineOfferRequest>,
   output: __S(1624, __c203, 0) as any as S.Schema<TelephonyLineOffer>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12884,7 +13180,8 @@ export const getTelephonyLineOptionDefaultCodecs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1664, __c208, 0) as any as S.Schema<GetTelephonyLineOptionDefaultCodecsRequest>,
   output: __S(2656, __c332, 0) as any as S.Schema<GetTelephonyLineOptionDefaultCodecsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12901,7 +13198,8 @@ export const getTelephonyLineOptions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1672, __c209, 0) as any as S.Schema<GetTelephonyLineOptionsRequest>,
   output: __S(1673, __c209, 1) as any as S.Schema<TelephonyLineOptions>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12918,7 +13216,8 @@ export const getTelephonyLinePhone: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1680, __c210, 0) as any as S.Schema<GetTelephonyLinePhoneRequest>,
   output: __S(1684, __c210, 4) as any as S.Schema<TelephonyPhone>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12935,7 +13234,8 @@ export const getTelephonyLinePhoneAdminCredentials: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1704, __c213, 0) as any as S.Schema<GetTelephonyLinePhoneAdminCredentialsRequest>,
   output: __S(1705, __c213, 1) as any as S.Schema<TelephonyPhoneCredentials>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12952,7 +13252,8 @@ export const getTelephonyLinePhoneFunctionKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1712, __c214, 0) as any as S.Schema<GetTelephonyLinePhoneFunctionKeyRequest>,
   output: __S(1713, __c214, 1) as any as S.Schema<TelephonyFunctionKey>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12969,7 +13270,8 @@ export const getTelephonyLinePhonePhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1720, __c215, 0) as any as S.Schema<GetTelephonyLinePhonePhonebookRequest>,
   output: __S(1721, __c215, 1) as any as S.Schema<TelephonyPhonebook>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12986,7 +13288,8 @@ export const getTelephonyLinePhonePhonebookExport: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1728, __c216, 0) as any as S.Schema<GetTelephonyLinePhonePhonebookExportRequest>,
   output: __S(1536, __c192, 0) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13007,7 +13310,8 @@ export const getTelephonyLinePhonePhonebookPhonebookContact: API.OperationMethod
     0,
   ) as any as S.Schema<GetTelephonyLinePhonePhonebookPhonebookContactRequest>,
   output: __S(1744, __c218, 0) as any as S.Schema<TelephonyPhonebookContact>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13024,7 +13328,8 @@ export const getTelephonyLinePhoneRma: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1752, __c219, 0) as any as S.Schema<GetTelephonyLinePhoneRmaRequest>,
   output: __S(1755, __c219, 3) as any as S.Schema<TelephonyRma>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13041,7 +13346,8 @@ export const getTelephonyLinePhoneSupportsPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1768, __c221, 0) as any as S.Schema<GetTelephonyLinePhoneSupportsPhonebookRequest>,
   output: __S(464, __c58, 0) as any as S.Schema<GetTelephonyLinePhoneSupportsPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13058,7 +13364,8 @@ export const getTelephonyLineRecord: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1776, __c222, 0) as any as S.Schema<GetTelephonyLineRecordRequest>,
   output: __S(1400, __c175, 0) as any as S.Schema<TelephonyOvhPabxRecord>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13075,7 +13382,8 @@ export const getTelephonyLineServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1784, __c223, 0) as any as S.Schema<GetTelephonyLineServiceInfosRequest>,
   output: __S(976, __c122, 0) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13096,7 +13404,8 @@ export const getTelephonyLineSimultaneousChannelsDetails: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyLineSimultaneousChannelsDetailsRequest>,
   output: __S(1793, __c224, 1) as any as S.Schema<TelephonySimultaneousChannelsDetails>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13113,7 +13422,8 @@ export const getTelephonyLineSoftphoneBeta: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1808, __c226, 0) as any as S.Schema<GetTelephonyLineSoftphoneBetaRequest>,
   output: __S(1816, __c227, 0) as any as S.Schema<TelephonySoftphoneBetaStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13130,7 +13440,8 @@ export const getTelephonyLineSoftphoneLogo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1824, __c228, 0) as any as S.Schema<GetTelephonyLineSoftphoneLogoRequest>,
   output: __S(1832, __c229, 0) as any as S.Schema<TelephonySoftphoneLogo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13147,7 +13458,8 @@ export const getTelephonyLineSoftphoneStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1840, __c230, 0) as any as S.Schema<GetTelephonyLineSoftphoneStatusRequest>,
   output: __S(1841, __c230, 1) as any as S.Schema<TelephonySoftphoneStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13164,7 +13476,8 @@ export const getTelephonyLineSoftphoneTheme: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1848, __c231, 0) as any as S.Schema<GetTelephonyLineSoftphoneThemeRequest>,
   output: __S(1856, __c232, 0) as any as S.Schema<TelephonySoftphoneTheme>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13181,7 +13494,8 @@ export const getTelephonyLineTones: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1864, __c233, 0) as any as S.Schema<GetTelephonyLineTonesRequest>,
   output: __S(1865, __c233, 1) as any as S.Schema<TelephonyTones>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13198,7 +13512,8 @@ export const getTelephonyLineTrafficExtract: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1872, __c234, 0) as any as S.Schema<GetTelephonyLineTrafficExtractRequest>,
   output: __S(5064, __c633, 0) as any as S.Schema<TelephonyTrafficExtract>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13215,7 +13530,8 @@ export const getTelephonyNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1880, __c235, 0) as any as S.Schema<GetTelephonyNumberRequest>,
   output: __S(1881, __c235, 1) as any as S.Schema<TelephonyNumber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13232,7 +13548,8 @@ export const getTelephonyOfferTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1888, __c236, 0) as any as S.Schema<GetTelephonyOfferTaskRequest>,
   output: __S(5264, __c658, 0) as any as S.Schema<TelephonyOfferTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13249,7 +13566,8 @@ export const getTelephonyOutplanNotification: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1896, __c237, 0) as any as S.Schema<GetTelephonyOutplanNotificationRequest>,
   output: __S(5088, __c636, 0) as any as S.Schema<TelephonyConsumptionThreshold>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13266,7 +13584,8 @@ export const getTelephonyOvhPabx: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1904, __c238, 0) as any as S.Schema<GetTelephonyOvhPabxRequest>,
   output: __S(1905, __c238, 1) as any as S.Schema<TelephonyOvhPabx>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13283,7 +13602,8 @@ export const getTelephonyOvhPabxDialplan: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1920, __c240, 0) as any as S.Schema<GetTelephonyOvhPabxDialplanRequest>,
   output: __S(5104, __c638, 0) as any as S.Schema<TelephonyOvhPabxDialplan>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13300,7 +13620,8 @@ export const getTelephonyOvhPabxDialplanExtension: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1928, __c241, 0) as any as S.Schema<GetTelephonyOvhPabxDialplanExtensionRequest>,
   output: __S(5120, __c640, 0) as any as S.Schema<TelephonyOvhPabxDialplanExtension>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13325,7 +13646,8 @@ export const getTelephonyOvhPabxDialplanExtensionConditionScreenList: API.Operat
     __c642,
     0,
   ) as any as S.Schema<TelephonyOvhPabxDialplanExtensionConditionScreenList>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13346,7 +13668,8 @@ export const getTelephonyOvhPabxDialplanExtensionConditionTime: API.OperationMet
     0,
   ) as any as S.Schema<GetTelephonyOvhPabxDialplanExtensionConditionTimeRequest>,
   output: __S(5152, __c644, 0) as any as S.Schema<TelephonyOvhPabxDialplanExtensionConditionTime>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13363,7 +13686,8 @@ export const getTelephonyOvhPabxDialplanExtensionRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1952, __c244, 0) as any as S.Schema<GetTelephonyOvhPabxDialplanExtensionRuleRequest>,
   output: __S(5176, __c647, 0) as any as S.Schema<TelephonyOvhPabxDialplanExtensionRule>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13380,7 +13704,8 @@ export const getTelephonyOvhPabxHunting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1960, __c245, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingRequest>,
   output: __S(1232, __c154, 0) as any as S.Schema<TelephonyOvhPabxHunting>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13397,7 +13722,8 @@ export const getTelephonyOvhPabxHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1968, __c246, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingAgentRequest>,
   output: __S(2008, __c251, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgent>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13418,7 +13744,8 @@ export const getTelephonyOvhPabxHuntingAgentBannerAccess: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyOvhPabxHuntingAgentBannerAccessRequest>,
   output: __S(2112, __c264, 0) as any as S.Schema<TelephonyBannerAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13435,7 +13762,8 @@ export const getTelephonyOvhPabxHuntingAgentCall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1984, __c248, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingAgentCallRequest>,
   output: __S(1264, __c158, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueueLiveCalls>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13452,7 +13780,8 @@ export const getTelephonyOvhPabxHuntingAgentEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1992, __c249, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingAgentEventTokenRequest>,
   output: __S(5040, __c630, 0) as any as S.Schema<TelephonyEventToken>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13469,7 +13798,8 @@ export const getTelephonyOvhPabxHuntingAgentLiveStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2016, __c252, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingAgentLiveStatusRequest>,
   output: __S(1296, __c162, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentLiveStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13486,7 +13816,8 @@ export const getTelephonyOvhPabxHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2024, __c253, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingAgentQueueRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13507,7 +13838,8 @@ export const getTelephonyOvhPabxHuntingAgentQueueLiveStatus: API.OperationMethod
     0,
   ) as any as S.Schema<GetTelephonyOvhPabxHuntingAgentQueueLiveStatusRequest>,
   output: __S(1296, __c162, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentLiveStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13524,7 +13856,8 @@ export const getTelephonyOvhPabxHuntingCustomStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2040, __c255, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingCustomStatusRequest>,
   output: __S(2880, __c360, 0) as any as S.Schema<TelephonyOvhPabxCustomStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13541,7 +13874,8 @@ export const getTelephonyOvhPabxHuntingEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2048, __c256, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingEventTokenRequest>,
   output: __S(5040, __c630, 0) as any as S.Schema<TelephonyEventToken>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13558,7 +13892,8 @@ export const getTelephonyOvhPabxHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2056, __c257, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingQueueRequest>,
   output: __S(3072, __c384, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13575,7 +13910,8 @@ export const getTelephonyOvhPabxHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2064, __c258, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingQueueAgentRequest>,
   output: __S(2784, __c348, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentQueue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13596,7 +13932,8 @@ export const getTelephonyOvhPabxHuntingQueueAgentLiveStatus: API.OperationMethod
     0,
   ) as any as S.Schema<GetTelephonyOvhPabxHuntingQueueAgentLiveStatusRequest>,
   output: __S(1296, __c162, 0) as any as S.Schema<TelephonyOvhPabxHuntingAgentLiveStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13613,7 +13950,8 @@ export const getTelephonyOvhPabxHuntingQueueLiveCall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2080, __c260, 0) as any as S.Schema<GetTelephonyOvhPabxHuntingQueueLiveCallRequest>,
   output: __S(1264, __c158, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueueLiveCalls>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13634,7 +13972,8 @@ export const getTelephonyOvhPabxHuntingQueueLiveStatistics: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyOvhPabxHuntingQueueLiveStatisticsRequest>,
   output: __S(1376, __c172, 0) as any as S.Schema<TelephonyOvhPabxHuntingQueueLiveStatistics>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13651,7 +13990,8 @@ export const getTelephonyOvhPabxMenu: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2120, __c265, 0) as any as S.Schema<GetTelephonyOvhPabxMenuRequest>,
   output: __S(5352, __c669, 0) as any as S.Schema<TelephonyOvhPabxMenu>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13668,7 +14008,8 @@ export const getTelephonyOvhPabxMenuEntry: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2128, __c266, 0) as any as S.Schema<GetTelephonyOvhPabxMenuEntryRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<TelephonyOvhPabxMenuEntry>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13685,7 +14026,8 @@ export const getTelephonyOvhPabxRecord: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2136, __c267, 0) as any as S.Schema<GetTelephonyOvhPabxRecordRequest>,
   output: __S(1400, __c175, 0) as any as S.Schema<TelephonyOvhPabxRecord>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13702,7 +14044,8 @@ export const getTelephonyOvhPabxSound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2144, __c268, 0) as any as S.Schema<GetTelephonyOvhPabxSoundRequest>,
   output: __S(1432, __c179, 0) as any as S.Schema<TelephonyOvhPabxSound>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13719,7 +14062,8 @@ export const getTelephonyOvhPabxTts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2152, __c269, 0) as any as S.Schema<GetTelephonyOvhPabxTtsRequest>,
   output: __S(2153, __c269, 1) as any as S.Schema<TelephonyOvhPabxTts>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13736,7 +14080,8 @@ export const getTelephonyPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2160, __c270, 0) as any as S.Schema<GetTelephonyPhonebookRequest>,
   output: __S(2161, __c270, 1) as any as S.Schema<TelephonyPhonebookMaster>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13753,7 +14098,8 @@ export const getTelephonyPhonebookExport: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2168, __c271, 0) as any as S.Schema<GetTelephonyPhonebookExportRequest>,
   output: __S(1536, __c192, 0) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13770,7 +14116,8 @@ export const getTelephonyPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2176, __c272, 0) as any as S.Schema<GetTelephonyPhonebookPhonebookContactRequest>,
   output: __S(1744, __c218, 0) as any as S.Schema<TelephonyPhonebookContact>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13787,7 +14134,8 @@ export const getTelephonyPortability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2184, __c273, 0) as any as S.Schema<GetTelephonyPortabilityRequest>,
   output: __S(2186, __c273, 2) as any as S.Schema<TelephonyPortability>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13804,7 +14152,8 @@ export const getTelephonyPortabilityCanBeCancelled: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2192, __c274, 0) as any as S.Schema<GetTelephonyPortabilityCanBeCancelledRequest>,
   output: __S(464, __c58, 0) as any as S.Schema<GetTelephonyPortabilityCanBeCancelledResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13821,7 +14170,8 @@ export const getTelephonyPortabilityCanBeExecuted: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2208, __c276, 0) as any as S.Schema<GetTelephonyPortabilityCanBeExecutedRequest>,
   output: __S(464, __c58, 0) as any as S.Schema<GetTelephonyPortabilityCanBeExecutedResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13838,7 +14188,8 @@ export const getTelephonyPortabilityDateCanBeChanged: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2216, __c277, 0) as any as S.Schema<GetTelephonyPortabilityDateCanBeChangedRequest>,
   output: __S(464, __c58, 0) as any as S.Schema<GetTelephonyPortabilityDateCanBeChangedResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13855,7 +14206,8 @@ export const getTelephonyPortabilityDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2224, __c278, 0) as any as S.Schema<GetTelephonyPortabilityDocumentRequest>,
   output: __S(96, __c12, 0) as any as S.Schema<TelephonyPortabilityDocument>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13872,7 +14224,8 @@ export const getTelephonyProcedure: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2232, __c279, 0) as any as S.Schema<GetTelephonyProcedureRequest>,
   output: __S(120, __c15, 0) as any as S.Schema<TelephonyProcedure>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13889,7 +14242,8 @@ export const getTelephonyProcedureRequired: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2240, __c280, 0) as any as S.Schema<GetTelephonyProcedureRequiredRequest>,
   output: __S(464, __c58, 0) as any as S.Schema<GetTelephonyProcedureRequiredResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13906,7 +14260,8 @@ export const getTelephonyRedirect: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2248, __c281, 0) as any as S.Schema<GetTelephonyRedirectRequest>,
   output: __S(1208, __c151, 0) as any as S.Schema<TelephonyRedirect>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13923,7 +14278,8 @@ export const getTelephonyResellerPanelStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2256, __c282, 0) as any as S.Schema<GetTelephonyResellerPanelStatusRequest>,
   output: __S(2257, __c282, 1) as any as S.Schema<TelephonyResellerPanelStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13940,7 +14296,8 @@ export const getTelephonyRsva: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2264, __c283, 0) as any as S.Schema<GetTelephonyRsvaRequest>,
   output: __S(2265, __c283, 1) as any as S.Schema<TelephonyRsva>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13957,7 +14314,8 @@ export const getTelephonyRsvaCurrentRateCode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2272, __c284, 0) as any as S.Schema<GetTelephonyRsvaCurrentRateCodeRequest>,
   output: __S(160, __c20, 0) as any as S.Schema<TelephonyDetailedRateCodeInformation>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13974,7 +14332,8 @@ export const getTelephonyRsvaScheduledRateCode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2280, __c285, 0) as any as S.Schema<GetTelephonyRsvaScheduledRateCodeRequest>,
   output: __S(160, __c20, 0) as any as S.Schema<TelephonyDetailedRateCodeInformation>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13991,7 +14350,8 @@ export const getTelephonyScheduler: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2296, __c287, 0) as any as S.Schema<GetTelephonySchedulerRequest>,
   output: __S(2297, __c287, 1) as any as S.Schema<TelephonyScheduler>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14008,7 +14368,8 @@ export const getTelephonySchedulerEvent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2304, __c288, 0) as any as S.Schema<GetTelephonySchedulerEventRequest>,
   output: __S(2305, __c288, 1) as any as S.Schema<TelephonySchedulerEvent>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14025,7 +14386,8 @@ export const getTelephonyScreen: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2312, __c289, 0) as any as S.Schema<GetTelephonyScreenRequest>,
   output: __S(2313, __c289, 1) as any as S.Schema<TelephonyScreen>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14042,7 +14404,8 @@ export const getTelephonyScreenScreenList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2320, __c290, 0) as any as S.Schema<GetTelephonyScreenScreenListRequest>,
   output: __S(2321, __c290, 1) as any as S.Schema<TelephonyScreenList>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14059,7 +14422,8 @@ export const getTelephonyService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2328, __c291, 0) as any as S.Schema<GetTelephonyServiceRequest>,
   output: __S(2330, __c291, 2) as any as S.Schema<TelephonyTelephonyService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14076,7 +14440,8 @@ export const getTelephonyServiceDirectory: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2336, __c292, 0) as any as S.Schema<GetTelephonyServiceDirectoryRequest>,
   output: __S(2337, __c292, 1) as any as S.Schema<TelephonyDirectoryInfo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14093,7 +14458,8 @@ export const getTelephonyServiceEventCallback: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2344, __c293, 0) as any as S.Schema<GetTelephonyServiceEventCallbackRequest>,
   output: __S(2345, __c293, 1) as any as S.Schema<TelephonyEventCallback>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14110,7 +14476,8 @@ export const getTelephonyServiceEventToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2352, __c294, 0) as any as S.Schema<GetTelephonyServiceEventTokenRequest>,
   output: __S(5040, __c630, 0) as any as S.Schema<TelephonyEventToken>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14127,7 +14494,8 @@ export const getTelephonyServiceFaxConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2360, __c295, 0) as any as S.Schema<GetTelephonyServiceFaxConsumptionRequest>,
   output: __S(2361, __c295, 1) as any as S.Schema<TelephonyFaxConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14144,7 +14512,8 @@ export const getTelephonyServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2368, __c296, 0) as any as S.Schema<GetTelephonyServiceInfosRequest>,
   output: __S(976, __c122, 0) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14161,7 +14530,8 @@ export const getTelephonyServiceOfferChange: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2384, __c298, 0) as any as S.Schema<GetTelephonyServiceOfferChangeRequest>,
   output: __S(2385, __c298, 1) as any as S.Schema<TelephonyOfferChange>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14178,7 +14548,8 @@ export const getTelephonyServiceOfferTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2392, __c299, 0) as any as S.Schema<GetTelephonyServiceOfferTaskRequest>,
   output: __S(5264, __c658, 0) as any as S.Schema<TelephonyOfferTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14199,7 +14570,8 @@ export const getTelephonyServicePreviousVoiceConsumption: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyServicePreviousVoiceConsumptionRequest>,
   output: __S(2401, __c300, 1) as any as S.Schema<TelephonyPreviousVoiceConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14216,7 +14588,8 @@ export const getTelephonyServiceRepaymentConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2408, __c301, 0) as any as S.Schema<GetTelephonyServiceRepaymentConsumptionRequest>,
   output: __S(2409, __c301, 1) as any as S.Schema<TelephonyRepaymentConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14233,7 +14606,8 @@ export const getTelephonyServiceTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2416, __c302, 0) as any as S.Schema<GetTelephonyServiceTaskRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14250,7 +14624,8 @@ export const getTelephonyServiceVoiceConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2424, __c303, 0) as any as S.Schema<GetTelephonyServiceVoiceConsumptionRequest>,
   output: __S(2425, __c303, 1) as any as S.Schema<TelephonyVoiceConsumption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14267,7 +14642,8 @@ export const getTelephonySoftphoneBetaEligibility: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2432, __c304, 0) as any as S.Schema<GetTelephonySoftphoneBetaEligibilityRequest>,
   output: __S(2433, __c304, 1) as any as S.Schema<TelephonySoftphoneBetaEligibility>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14284,7 +14660,8 @@ export const getTelephonySoftphoneLogo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2440, __c305, 0) as any as S.Schema<GetTelephonySoftphoneLogoRequest>,
   output: __S(1832, __c229, 0) as any as S.Schema<TelephonySoftphoneLogo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14301,7 +14678,8 @@ export const getTelephonySoftphoneStoreLinks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2448, __c306, 0) as any as S.Schema<GetTelephonySoftphoneStoreLinksRequest>,
   output: __S(2449, __c306, 1) as any as S.Schema<TelephonySoftphoneStoreLinks>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14318,7 +14696,8 @@ export const getTelephonySoftphoneTheme: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2456, __c307, 0) as any as S.Schema<GetTelephonySoftphoneThemeRequest>,
   output: __S(1856, __c232, 0) as any as S.Schema<TelephonySoftphoneTheme>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14335,7 +14714,8 @@ export const getTelephonySoftphoneTheme2: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2472, __c309, 0) as any as S.Schema<GetTelephonySoftphoneThemeRequest2>,
   output: __S(1856, __c232, 0) as any as S.Schema<TelephonySoftphoneTheme>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14352,7 +14732,8 @@ export const getTelephonySound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2480, __c310, 0) as any as S.Schema<GetTelephonySoundRequest>,
   output: __S(216, __c27, 0) as any as S.Schema<TelephonySound>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14369,7 +14750,8 @@ export const getTelephonySpare: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2488, __c311, 0) as any as S.Schema<GetTelephonySpareRequest>,
   output: __S(2489, __c311, 1) as any as S.Schema<SpareTelephonyTelephonySpareWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14386,7 +14768,8 @@ export const getTelephonySpareServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2496, __c312, 0) as any as S.Schema<GetTelephonySpareServiceInfosRequest>,
   output: __S(976, __c122, 0) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14403,7 +14786,8 @@ export const getTelephonyTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2504, __c313, 0) as any as S.Schema<GetTelephonyTaskRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14420,7 +14804,8 @@ export const getTelephonyTimeCondition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2512, __c314, 0) as any as S.Schema<GetTelephonyTimeConditionRequest>,
   output: __S(2513, __c314, 1) as any as S.Schema<TelephonyGenericScreen>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14437,7 +14822,8 @@ export const getTelephonyTimeConditionCondition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2520, __c315, 0) as any as S.Schema<GetTelephonyTimeConditionConditionRequest>,
   output: __S(232, __c29, 0) as any as S.Schema<TelephonyTimeCondition>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14454,7 +14840,8 @@ export const getTelephonyTimeConditionOptions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2528, __c316, 0) as any as S.Schema<GetTelephonyTimeConditionOptionsRequest>,
   output: __S(2529, __c316, 1) as any as S.Schema<TelephonyTimeConditionOptions>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14471,7 +14858,8 @@ export const getTelephonyTrunk: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2536, __c317, 0) as any as S.Schema<GetTelephonyTrunkRequest>,
   output: __S(960, __c120, 0) as any as S.Schema<TelephonyTelephonyGenericServiceWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14488,7 +14876,8 @@ export const getTelephonyTrunkByServiceName: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2544, __c318, 0) as any as S.Schema<GetTelephonyTrunkByServiceNameRequest>,
   output: __S(1008, __c126, 0) as any as S.Schema<TelephonyTrunk>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14505,7 +14894,8 @@ export const getTelephonyTrunkExternalDisplayedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2560, __c320, 0) as any as S.Schema<GetTelephonyTrunkExternalDisplayedNumberRequest>,
   output: __S(256, __c32, 0) as any as S.Schema<TelephonyTrunkExternalDisplayedNumber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14522,7 +14912,8 @@ export const getTelephonyTrunkServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2568, __c321, 0) as any as S.Schema<GetTelephonyTrunkServiceInfosRequest>,
   output: __S(976, __c122, 0) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14539,7 +14930,8 @@ export const getTelephonyVoicemail: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2576, __c322, 0) as any as S.Schema<GetTelephonyVoicemailRequest>,
   output: __S(1080, __c135, 0) as any as S.Schema<TelephonyVoicemail>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14556,7 +14948,8 @@ export const getTelephonyVoicemailDirectory: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2584, __c323, 0) as any as S.Schema<GetTelephonyVoicemailDirectoryRequest>,
   output: __S(2585, __c323, 1) as any as S.Schema<TelephonyVoicemailMessages>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14573,7 +14966,8 @@ export const getTelephonyVoicemailDirectoryDownload: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2592, __c324, 0) as any as S.Schema<GetTelephonyVoicemailDirectoryDownloadRequest>,
   output: __S(1536, __c192, 0) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14590,7 +14984,8 @@ export const getTelephonyVoicemailGreeting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2600, __c325, 0) as any as S.Schema<GetTelephonyVoicemailGreetingRequest>,
   output: __S(2601, __c325, 1) as any as S.Schema<TelephonyVoicemailGreetings>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14607,7 +15002,8 @@ export const getTelephonyVoicemailGreetingDownload: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2608, __c326, 0) as any as S.Schema<GetTelephonyVoicemailGreetingDownloadRequest>,
   output: __S(1536, __c192, 0) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14624,7 +15020,8 @@ export const getTelephonyVoicemailSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2616, __c327, 0) as any as S.Schema<GetTelephonyVoicemailSettingsRequest>,
   output: __S(2617, __c327, 1) as any as S.Schema<TelephonyVoicemailProperties>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14641,7 +15038,8 @@ export const getTelephonyVoicemailSettingsRouting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2632, __c329, 0) as any as S.Schema<GetTelephonyVoicemailSettingsRoutingRequest>,
   output: __S(2633, __c329, 1) as any as S.Schema<GetTelephonyVoicemailSettingsRoutingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14662,7 +15060,8 @@ export const getTelephonyVoicemailSettingsVoicemailNumbers: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTelephonyVoicemailSettingsVoicemailNumbersRequest>,
   output: __S(2641, __c330, 1) as any as S.Schema<TelephonyVoicemailNumbers>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14679,7 +15078,8 @@ export const getTelephonyVxml: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2664, __c333, 0) as any as S.Schema<GetTelephonyVxmlRequest>,
   output: __S(1080, __c135, 0) as any as S.Schema<TelephonyVxml>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14696,7 +15096,8 @@ export const getTelephonyVxmlSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2672, __c334, 0) as any as S.Schema<GetTelephonyVxmlSettingsRequest>,
   output: __S(2673, __c334, 1) as any as S.Schema<TelephonyVxmlProperties>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14713,7 +15114,8 @@ export const importTelephonyLinePhonePhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2680, __c335, 0) as any as S.Schema<ImportTelephonyLinePhonePhonebookRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14730,7 +15132,8 @@ export const importTelephonyPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2688, __c336, 0) as any as S.Schema<ImportTelephonyPhonebookRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14747,7 +15150,8 @@ export const importTelephonySchedulerIcsCalendar: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2696, __c337, 0) as any as S.Schema<ImportTelephonySchedulerIcsCalendarRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14764,7 +15168,8 @@ export const listTelephony: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2704, __c338, 0) as any as S.Schema<ListTelephonyRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14781,7 +15186,8 @@ export const listTelephonyAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2728, __c341, 0) as any as S.Schema<ListTelephonyAbbreviatedNumberRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyAbbreviatedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14798,7 +15204,8 @@ export const listTelephonyAccessories: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2736, __c342, 0) as any as S.Schema<ListTelephonyAccessoriesRequest>,
   output: __S(2746, __c343, 2) as any as S.Schema<ListTelephonyAccessoriesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14815,7 +15222,8 @@ export const listTelephonyAliases: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2752, __c344, 0) as any as S.Schema<ListTelephonyAliasesRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyAliasesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14832,7 +15240,8 @@ export const listTelephonyAllowedCreditThreshold: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2760, __c345, 0) as any as S.Schema<ListTelephonyAllowedCreditThresholdRequest>,
   output: __S(2769, __c346, 1) as any as S.Schema<ListTelephonyAllowedCreditThresholdResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14849,7 +15258,8 @@ export const listTelephonyAmountSecurityDeposit: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2792, __c349, 0) as any as S.Schema<ListTelephonyAmountSecurityDepositRequest>,
   output: __S(2769, __c346, 1) as any as S.Schema<ListTelephonyAmountSecurityDepositResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14866,7 +15276,8 @@ export const listTelephonyAvailableDefaultSipDomains: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2800, __c350, 0) as any as S.Schema<ListTelephonyAvailableDefaultSipDomainsRequest>,
   output: __S(2803, __c350, 3) as any as S.Schema<ListTelephonyAvailableDefaultSipDomainsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14883,7 +15294,8 @@ export const listTelephonyCarrierSip: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2808, __c351, 0) as any as S.Schema<ListTelephonyCarrierSipRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyCarrierSipResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14900,7 +15312,8 @@ export const listTelephonyCarrierSipClusterDetails: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2816, __c352, 0) as any as S.Schema<ListTelephonyCarrierSipClusterDetailsRequest>,
   output: __S(2819, __c352, 3) as any as S.Schema<TelephonyCarrierSipClusterInfo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14917,7 +15330,8 @@ export const listTelephonyCarrierSipEndpoints: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2824, __c353, 0) as any as S.Schema<ListTelephonyCarrierSipEndpointsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyCarrierSipEndpointsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14934,7 +15348,8 @@ export const listTelephonyCarrierSipVno: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2832, __c354, 0) as any as S.Schema<ListTelephonyCarrierSipVnoRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyCarrierSipVnoResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14951,7 +15366,8 @@ export const listTelephonyCarrierSipVnoRanges: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2840, __c355, 0) as any as S.Schema<ListTelephonyCarrierSipVnoRangesRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyCarrierSipVnoRangesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14968,7 +15384,8 @@ export const listTelephonyConference: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2848, __c356, 0) as any as S.Schema<ListTelephonyConferenceRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyConferenceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -14985,7 +15402,8 @@ export const listTelephonyConferenceHistories: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2856, __c357, 0) as any as S.Schema<ListTelephonyConferenceHistoriesRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyConferenceHistoriesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15002,7 +15420,8 @@ export const listTelephonyConferenceParticipants: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2864, __c358, 0) as any as S.Schema<ListTelephonyConferenceParticipantsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyConferenceParticipantsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15019,7 +15438,8 @@ export const listTelephonyConferenceRoomHistories: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2888, __c361, 0) as any as S.Schema<ListTelephonyConferenceRoomHistoriesRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyConferenceRoomHistoriesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15036,7 +15456,8 @@ export const listTelephonyConferenceRoomParticipants: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2896, __c362, 0) as any as S.Schema<ListTelephonyConferenceRoomParticipantsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyConferenceRoomParticipantsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15053,7 +15474,8 @@ export const listTelephonyConferenceRooms: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2904, __c363, 0) as any as S.Schema<ListTelephonyConferenceRoomsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyConferenceRoomsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15070,7 +15492,8 @@ export const listTelephonyConferenceRoomWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2912, __c364, 0) as any as S.Schema<ListTelephonyConferenceRoomWebAccessRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyConferenceRoomWebAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15087,7 +15510,8 @@ export const listTelephonyConferenceWebAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2920, __c365, 0) as any as S.Schema<ListTelephonyConferenceWebAccessRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyConferenceWebAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15104,7 +15528,8 @@ export const listTelephonyCurrentOrderIds: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2928, __c366, 0) as any as S.Schema<ListTelephonyCurrentOrderIdsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyCurrentOrderIdsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15121,7 +15546,8 @@ export const listTelephonyDdi: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2936, __c367, 0) as any as S.Schema<ListTelephonyDdiRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyDdiResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15138,7 +15564,8 @@ export const listTelephonyDirectoryAvailableZipCodes: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2944, __c368, 0) as any as S.Schema<ListTelephonyDirectoryAvailableZipCodesRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyDirectoryAvailableZipCodesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15155,7 +15582,8 @@ export const listTelephonyDirectoryCities: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2952, __c369, 0) as any as S.Schema<ListTelephonyDirectoryCitiesRequest>,
   output: __S(2955, __c369, 3) as any as S.Schema<ListTelephonyDirectoryCitiesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15172,7 +15600,8 @@ export const listTelephonyEasyHunting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2960, __c370, 0) as any as S.Schema<ListTelephonyEasyHuntingRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyEasyHuntingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15189,7 +15618,8 @@ export const listTelephonyEasyHuntingHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2976, __c372, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingAgentRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15206,7 +15636,8 @@ export const listTelephonyEasyHuntingHuntingAgentCalls: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2984, __c373, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingAgentCallsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingAgentCallsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15223,7 +15654,8 @@ export const listTelephonyEasyHuntingHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2992, __c374, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingAgentQueueRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingAgentQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15248,7 +15680,8 @@ export const listTelephonyEasyHuntingHuntingCustomStatus: API.OperationMethod<
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyEasyHuntingHuntingCustomStatusResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15265,7 +15698,8 @@ export const listTelephonyEasyHuntingHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3008, __c376, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingQueueRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15282,7 +15716,8 @@ export const listTelephonyEasyHuntingHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3016, __c377, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingQueueAgentRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyEasyHuntingHuntingQueueAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15307,7 +15742,8 @@ export const listTelephonyEasyHuntingHuntingQueueLiveCalls: API.OperationMethod<
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyEasyHuntingHuntingQueueLiveCallsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15324,7 +15760,8 @@ export const listTelephonyEasyHuntingRecords: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3032, __c379, 0) as any as S.Schema<ListTelephonyEasyHuntingRecordsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyEasyHuntingRecordsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15349,7 +15786,8 @@ export const listTelephonyEasyHuntingScreenListConditionConditions: API.Operatio
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyEasyHuntingScreenListConditionConditionsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15366,7 +15804,8 @@ export const listTelephonyEasyHuntingSound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3048, __c381, 0) as any as S.Schema<ListTelephonyEasyHuntingSoundRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyEasyHuntingSoundResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15391,7 +15830,8 @@ export const listTelephonyEasyHuntingTimeConditionConditions: API.OperationMetho
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyEasyHuntingTimeConditionConditionsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15408,7 +15848,8 @@ export const listTelephonyFax: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3088, __c386, 0) as any as S.Schema<ListTelephonyFaxRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyFaxResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15425,7 +15866,8 @@ export const listTelephonyFaxCampaignDetail: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3096, __c387, 0) as any as S.Schema<ListTelephonyFaxCampaignDetailRequest>,
   output: __S(3097, __c387, 1) as any as S.Schema<TelephonyFaxCampaignDetail>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15442,7 +15884,8 @@ export const listTelephonyFaxCampaigns: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3104, __c388, 0) as any as S.Schema<ListTelephonyFaxCampaignsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyFaxCampaignsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15459,7 +15902,8 @@ export const listTelephonyFaxOffers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3112, __c389, 0) as any as S.Schema<ListTelephonyFaxOffersRequest>,
   output: __S(3128, __c391, 0) as any as S.Schema<ListTelephonyFaxOffersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15476,7 +15920,8 @@ export const listTelephonyHistoryConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3136, __c392, 0) as any as S.Schema<ListTelephonyHistoryConsumptionRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyHistoryConsumptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15493,7 +15938,8 @@ export const listTelephonyHistoryRepaymentConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3144, __c393, 0) as any as S.Schema<ListTelephonyHistoryRepaymentConsumptionRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyHistoryRepaymentConsumptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15510,7 +15956,8 @@ export const listTelephonyHistoryTollfreeConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3152, __c394, 0) as any as S.Schema<ListTelephonyHistoryTollfreeConsumptionRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyHistoryTollfreeConsumptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15527,7 +15974,8 @@ export const listTelephonyLine: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3160, __c395, 0) as any as S.Schema<ListTelephonyLineRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLineResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15544,7 +15992,8 @@ export const listTelephonyLineAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3168, __c396, 0) as any as S.Schema<ListTelephonyLineAbbreviatedNumberRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyLineAbbreviatedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15561,7 +16010,8 @@ export const listTelephonyLineAntihack: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3184, __c398, 0) as any as S.Schema<ListTelephonyLineAntihackRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLineAntihackResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15578,7 +16028,8 @@ export const listTelephonyLineAutomaticCall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3192, __c399, 0) as any as S.Schema<ListTelephonyLineAutomaticCallRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLineAutomaticCallResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15595,7 +16046,8 @@ export const listTelephonyLineAvailableSipDomains: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3200, __c400, 0) as any as S.Schema<ListTelephonyLineAvailableSipDomainsRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLineAvailableSipDomainsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15612,7 +16064,8 @@ export const listTelephonyLineClick2CallUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3208, __c401, 0) as any as S.Schema<ListTelephonyLineClick2CallUserRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyLineClick2CallUserResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15629,7 +16082,8 @@ export const listTelephonyLineEvents: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3216, __c402, 0) as any as S.Schema<ListTelephonyLineEventsRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLineEventsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15646,7 +16100,8 @@ export const listTelephonyLineIps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3224, __c403, 0) as any as S.Schema<ListTelephonyLineIpsRequest>,
   output: __S(3227, __c403, 3) as any as S.Schema<ListTelephonyLineIpsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15663,7 +16118,8 @@ export const listTelephonyLineLastRegistrations: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3232, __c404, 0) as any as S.Schema<ListTelephonyLineLastRegistrationsRequest>,
   output: __S(3235, __c404, 3) as any as S.Schema<ListTelephonyLineLastRegistrationsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15680,7 +16136,8 @@ export const listTelephonyLineListAssociablePhones: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3240, __c405, 0) as any as S.Schema<ListTelephonyLineListAssociablePhonesRequest>,
   output: __S(3245, __c405, 5) as any as S.Schema<ListTelephonyLineListAssociablePhonesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15697,7 +16154,8 @@ export const listTelephonyLineOfferPhones: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3248, __c406, 0) as any as S.Schema<ListTelephonyLineOfferPhonesRequest>,
   output: __S(3251, __c406, 3) as any as S.Schema<ListTelephonyLineOfferPhonesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15714,7 +16172,8 @@ export const listTelephonyLineOffers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3256, __c407, 0) as any as S.Schema<ListTelephonyLineOffersRequest>,
   output: __S(3128, __c391, 0) as any as S.Schema<ListTelephonyLineOffersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15731,7 +16190,8 @@ export const listTelephonyLineOptionAvailableCodecs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3272, __c409, 0) as any as S.Schema<ListTelephonyLineOptionAvailableCodecsRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLineOptionAvailableCodecsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15748,7 +16208,8 @@ export const listTelephonyLinePhoneFunctionKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3280, __c410, 0) as any as S.Schema<ListTelephonyLinePhoneFunctionKeyRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyLinePhoneFunctionKeyResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15773,7 +16234,8 @@ export const listTelephonyLinePhoneFunctionKeyAvailableFunction: API.OperationMe
     __c339,
     0,
   ) as any as S.Schema<ListTelephonyLinePhoneFunctionKeyAvailableFunctionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15794,7 +16256,8 @@ export const listTelephonyLinePhoneMerchandiseAvailable: API.OperationMethod<
     __c343,
     2,
   ) as any as S.Schema<ListTelephonyLinePhoneMerchandiseAvailableResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15811,7 +16274,8 @@ export const listTelephonyLinePhonePhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3304, __c413, 0) as any as S.Schema<ListTelephonyLinePhonePhonebookRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLinePhonePhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15836,7 +16300,8 @@ export const listTelephonyLinePhonePhonebookPhonebookContact: API.OperationMetho
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyLinePhonePhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15853,7 +16318,8 @@ export const listTelephonyLinePhoneRma: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3320, __c415, 0) as any as S.Schema<ListTelephonyLinePhoneRmaRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLinePhoneRmaResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15870,7 +16336,8 @@ export const listTelephonyLineRecords: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3328, __c416, 0) as any as S.Schema<ListTelephonyLineRecordsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyLineRecordsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15887,7 +16354,8 @@ export const listTelephonyLines: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3336, __c417, 0) as any as S.Schema<ListTelephonyLinesRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyLinesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15904,7 +16372,8 @@ export const listTelephonyLineSoftphoneDevices: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3344, __c418, 0) as any as S.Schema<ListTelephonyLineSoftphoneDevicesRequest>,
   output: __S(3347, __c418, 3) as any as S.Schema<ListTelephonyLineSoftphoneDevicesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15921,7 +16390,8 @@ export const listTelephonyLineTrafficExtracts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3360, __c420, 0) as any as S.Schema<ListTelephonyLineTrafficExtractsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyLineTrafficExtractsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15938,7 +16408,8 @@ export const listTelephonyNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3368, __c421, 0) as any as S.Schema<ListTelephonyNumberRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15959,7 +16430,8 @@ export const listTelephonyNumberConvertToLineAvailableOffers: API.OperationMetho
     0,
   ) as any as S.Schema<ListTelephonyNumberConvertToLineAvailableOffersRequest>,
   output: __S(3379, __c422, 3) as any as S.Schema<TelephonyLineOffersAndContracts>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15976,7 +16448,8 @@ export const listTelephonyNumberDetailedZones: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3384, __c423, 0) as any as S.Schema<ListTelephonyNumberDetailedZonesRequest>,
   output: __S(3387, __c423, 3) as any as S.Schema<ListTelephonyNumberDetailedZonesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -15993,7 +16466,8 @@ export const listTelephonyNumberRanges: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3392, __c424, 0) as any as S.Schema<ListTelephonyNumberRangesRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyNumberRangesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16010,7 +16484,8 @@ export const listTelephonyNumberSpecificNumbers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3400, __c425, 0) as any as S.Schema<ListTelephonyNumberSpecificNumbersRequest>,
   output: __S(3403, __c425, 3) as any as S.Schema<ListTelephonyNumberSpecificNumbersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16027,7 +16502,8 @@ export const listTelephonyNumberZones: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3408, __c426, 0) as any as S.Schema<ListTelephonyNumberZonesRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyNumberZonesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16044,7 +16520,8 @@ export const listTelephonyOfferTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3416, __c427, 0) as any as S.Schema<ListTelephonyOfferTaskRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOfferTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16061,7 +16538,8 @@ export const listTelephonyOldPhone: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3424, __c428, 0) as any as S.Schema<ListTelephonyOldPhoneRequest>,
   output: __S(3427, __c428, 3) as any as S.Schema<ListTelephonyOldPhoneResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16078,7 +16556,8 @@ export const listTelephonyOutplanNotification: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3432, __c429, 0) as any as S.Schema<ListTelephonyOutplanNotificationRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOutplanNotificationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16095,7 +16574,8 @@ export const listTelephonyOvhPabx: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3448, __c431, 0) as any as S.Schema<ListTelephonyOvhPabxRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyOvhPabxResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16112,7 +16592,8 @@ export const listTelephonyOvhPabxDialplan: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3456, __c432, 0) as any as S.Schema<ListTelephonyOvhPabxDialplanRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxDialplanResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16129,7 +16610,8 @@ export const listTelephonyOvhPabxDialplanExtension: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3464, __c433, 0) as any as S.Schema<ListTelephonyOvhPabxDialplanExtensionRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxDialplanExtensionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16154,7 +16636,8 @@ export const listTelephonyOvhPabxDialplanExtensionConditionScreenList: API.Opera
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyOvhPabxDialplanExtensionConditionScreenListResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16179,7 +16662,8 @@ export const listTelephonyOvhPabxDialplanExtensionConditionTime: API.OperationMe
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyOvhPabxDialplanExtensionConditionTimeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16196,7 +16680,8 @@ export const listTelephonyOvhPabxDialplanExtensionRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3488, __c436, 0) as any as S.Schema<ListTelephonyOvhPabxDialplanExtensionRuleRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxDialplanExtensionRuleResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16213,7 +16698,8 @@ export const listTelephonyOvhPabxHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3496, __c437, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingAgentRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16230,7 +16716,8 @@ export const listTelephonyOvhPabxHuntingAgentCalls: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3504, __c438, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingAgentCallsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingAgentCallsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16247,7 +16734,8 @@ export const listTelephonyOvhPabxHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3512, __c439, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingAgentQueueRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingAgentQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16264,7 +16752,8 @@ export const listTelephonyOvhPabxHuntingCustomStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3520, __c440, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingCustomStatusRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingCustomStatusResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16281,7 +16770,8 @@ export const listTelephonyOvhPabxHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3536, __c442, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingQueueRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16298,7 +16788,8 @@ export const listTelephonyOvhPabxHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3544, __c443, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingQueueAgentRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingQueueAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16315,7 +16806,8 @@ export const listTelephonyOvhPabxHuntingQueueLiveCalls: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3552, __c444, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingQueueLiveCallsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxHuntingQueueLiveCallsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16332,7 +16824,8 @@ export const listTelephonyOvhPabxMenu: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3560, __c445, 0) as any as S.Schema<ListTelephonyOvhPabxMenuRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxMenuResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16349,7 +16842,8 @@ export const listTelephonyOvhPabxMenuEntry: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3568, __c446, 0) as any as S.Schema<ListTelephonyOvhPabxMenuEntryRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxMenuEntryResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16366,7 +16860,8 @@ export const listTelephonyOvhPabxRecords: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3576, __c447, 0) as any as S.Schema<ListTelephonyOvhPabxRecordsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxRecordsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16383,7 +16878,8 @@ export const listTelephonyOvhPabxSound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3584, __c448, 0) as any as S.Schema<ListTelephonyOvhPabxSoundRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxSoundResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16400,7 +16896,8 @@ export const listTelephonyOvhPabxTts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3592, __c449, 0) as any as S.Schema<ListTelephonyOvhPabxTtsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyOvhPabxTtsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16417,7 +16914,8 @@ export const listTelephonyPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3600, __c450, 0) as any as S.Schema<ListTelephonyPhonebookRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16434,7 +16932,8 @@ export const listTelephonyPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3608, __c451, 0) as any as S.Schema<ListTelephonyPhonebookPhonebookContactRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16451,7 +16950,8 @@ export const listTelephonyPortability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3624, __c453, 0) as any as S.Schema<ListTelephonyPortabilityRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyPortabilityResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16468,7 +16968,8 @@ export const listTelephonyPortabilityDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3632, __c454, 0) as any as S.Schema<ListTelephonyPortabilityDocumentRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyPortabilityDocumentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16485,7 +16986,8 @@ export const listTelephonyPortabilityRelaunch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3640, __c455, 0) as any as S.Schema<ListTelephonyPortabilityRelaunchRequest>,
   output: __S(3641, __c455, 1) as any as S.Schema<TelephonyPortabilityFixErrorPossibleParameters>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16502,7 +17004,8 @@ export const listTelephonyPortabilityStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3648, __c456, 0) as any as S.Schema<ListTelephonyPortabilityStatusRequest>,
   output: __S(3653, __c456, 5) as any as S.Schema<ListTelephonyPortabilityStatusResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16519,7 +17022,8 @@ export const listTelephonyProcedure: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3656, __c457, 0) as any as S.Schema<ListTelephonyProcedureRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyProcedureResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16536,7 +17040,8 @@ export const listTelephonyRedirect: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3664, __c458, 0) as any as S.Schema<ListTelephonyRedirectRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyRedirectResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16553,7 +17058,8 @@ export const listTelephonyRsva: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3672, __c459, 0) as any as S.Schema<ListTelephonyRsvaRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyRsvaResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16570,7 +17076,8 @@ export const listTelephonyRsvaAllowedRateCodes: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3680, __c460, 0) as any as S.Schema<ListTelephonyRsvaAllowedRateCodesRequest>,
   output: __S(3683, __c460, 3) as any as S.Schema<ListTelephonyRsvaAllowedRateCodesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16587,7 +17094,8 @@ export const listTelephonyScheduler: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3688, __c461, 0) as any as S.Schema<ListTelephonySchedulerRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonySchedulerResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16604,7 +17112,8 @@ export const listTelephonySchedulerEvents: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3696, __c462, 0) as any as S.Schema<ListTelephonySchedulerEventsRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonySchedulerEventsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16621,7 +17130,8 @@ export const listTelephonyScreen: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3720, __c465, 0) as any as S.Schema<ListTelephonyScreenRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyScreenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16638,7 +17148,8 @@ export const listTelephonyScreenScreenLists: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3728, __c466, 0) as any as S.Schema<ListTelephonyScreenScreenListsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyScreenScreenListsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16655,7 +17166,8 @@ export const listTelephonySearchServices: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3736, __c467, 0) as any as S.Schema<ListTelephonySearchServicesRequest>,
   output: __S(3739, __c467, 3) as any as S.Schema<ListTelephonySearchServicesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16672,7 +17184,8 @@ export const listTelephonyService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3744, __c468, 0) as any as S.Schema<ListTelephonyServiceRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyServiceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16697,7 +17210,8 @@ export const listTelephonyServiceDirectoryGetDirectoryServiceCode: API.Operation
     __c469,
     3,
   ) as any as S.Schema<ListTelephonyServiceDirectoryGetDirectoryServiceCodeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16714,7 +17228,8 @@ export const listTelephonyServiceDirectoryGetWayTypes: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3760, __c470, 0) as any as S.Schema<ListTelephonyServiceDirectoryGetWayTypesRequest>,
   output: __S(3763, __c470, 3) as any as S.Schema<ListTelephonyServiceDirectoryGetWayTypesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16731,7 +17246,8 @@ export const listTelephonyServiceFaxConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3768, __c471, 0) as any as S.Schema<ListTelephonyServiceFaxConsumptionRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyServiceFaxConsumptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16748,7 +17264,8 @@ export const listTelephonyServiceOfferChanges: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3776, __c472, 0) as any as S.Schema<ListTelephonyServiceOfferChangesRequest>,
   output: __S(3128, __c391, 0) as any as S.Schema<ListTelephonyServiceOfferChangesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16765,7 +17282,8 @@ export const listTelephonyServiceOfferTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3784, __c473, 0) as any as S.Schema<ListTelephonyServiceOfferTaskRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyServiceOfferTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16790,7 +17308,8 @@ export const listTelephonyServicePreviousVoiceConsumption: API.OperationMethod<
     __c35,
     0,
   ) as any as S.Schema<ListTelephonyServicePreviousVoiceConsumptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16807,7 +17326,8 @@ export const listTelephonyServiceRepaymentConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3808, __c476, 0) as any as S.Schema<ListTelephonyServiceRepaymentConsumptionRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyServiceRepaymentConsumptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16824,7 +17344,8 @@ export const listTelephonyServiceTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3816, __c477, 0) as any as S.Schema<ListTelephonyServiceTaskRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyServiceTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16841,7 +17362,8 @@ export const listTelephonyServiceVoiceConsumption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3824, __c478, 0) as any as S.Schema<ListTelephonyServiceVoiceConsumptionRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyServiceVoiceConsumptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16858,7 +17380,8 @@ export const listTelephonySoftphoneThemes: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3832, __c479, 0) as any as S.Schema<ListTelephonySoftphoneThemesRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonySoftphoneThemesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16875,7 +17398,8 @@ export const listTelephonySounds: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3840, __c480, 0) as any as S.Schema<ListTelephonySoundsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonySoundsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16892,7 +17416,8 @@ export const listTelephonySpare: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3848, __c481, 0) as any as S.Schema<ListTelephonySpareRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonySpareResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16909,7 +17434,8 @@ export const listTelephonySpareBrands: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3856, __c482, 0) as any as S.Schema<ListTelephonySpareBrandsRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonySpareBrandsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16926,7 +17452,8 @@ export const listTelephonySpareCompatibleReplacement: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3864, __c483, 0) as any as S.Schema<ListTelephonySpareCompatibleReplacementRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonySpareCompatibleReplacementResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16943,7 +17470,8 @@ export const listTelephonyTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3872, __c484, 0) as any as S.Schema<ListTelephonyTaskRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16960,7 +17488,8 @@ export const listTelephonyTimeCondition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3880, __c485, 0) as any as S.Schema<ListTelephonyTimeConditionRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyTimeConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16977,7 +17506,8 @@ export const listTelephonyTimeConditionCondition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3904, __c488, 0) as any as S.Schema<ListTelephonyTimeConditionConditionRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyTimeConditionConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -16994,7 +17524,8 @@ export const listTelephonyTrunk: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3912, __c489, 0) as any as S.Schema<ListTelephonyTrunkRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyTrunkResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17011,7 +17542,8 @@ export const listTelephonyTrunkChannelsPacksRepartition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3920, __c490, 0) as any as S.Schema<ListTelephonyTrunkChannelsPacksRepartitionRequest>,
   output: __S(3923, __c490, 3) as any as S.Schema<TelephonyTrunkSimultaneousPacksRepartition>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17032,7 +17564,8 @@ export const listTelephonyTrunkExternalDisplayedNumber: API.OperationMethod<
     __c339,
     0,
   ) as any as S.Schema<ListTelephonyTrunkExternalDisplayedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17049,7 +17582,8 @@ export const listTelephonyTrunks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3936, __c492, 0) as any as S.Schema<ListTelephonyTrunksRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyTrunksResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17066,7 +17600,8 @@ export const listTelephonyVoicemail: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3944, __c493, 0) as any as S.Schema<ListTelephonyVoicemailRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyVoicemailResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17083,7 +17618,8 @@ export const listTelephonyVoicemailDirectories: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3952, __c494, 0) as any as S.Schema<ListTelephonyVoicemailDirectoriesRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyVoicemailDirectoriesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17100,7 +17636,8 @@ export const listTelephonyVoicemailGreetings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3960, __c495, 0) as any as S.Schema<ListTelephonyVoicemailGreetingsRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<ListTelephonyVoicemailGreetingsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17117,7 +17654,8 @@ export const listTelephonyVxml: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3968, __c496, 0) as any as S.Schema<ListTelephonyVxmlRequest>,
   output: __S(2712, __c339, 0) as any as S.Schema<ListTelephonyVxmlResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17134,7 +17672,8 @@ export const lockTelephonyConference: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3976, __c497, 0) as any as S.Schema<LockTelephonyConferenceRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17151,7 +17690,8 @@ export const lockTelephonyConferenceRoom: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4000, __c500, 0) as any as S.Schema<LockTelephonyConferenceRoomRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17168,7 +17708,8 @@ export const migrateTelephonyVoicemailOnNewVersion: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4008, __c501, 0) as any as S.Schema<MigrateTelephonyVoicemailOnNewVersionRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<MigrateTelephonyVoicemailOnNewVersionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17185,7 +17726,8 @@ export const moveTelephonyVoicemailDirectory: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4016, __c502, 0) as any as S.Schema<MoveTelephonyVoicemailDirectoryRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<MoveTelephonyVoicemailDirectoryResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17202,7 +17744,8 @@ export const moveTelephonyVoicemailGreeting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4024, __c503, 0) as any as S.Schema<MoveTelephonyVoicemailGreetingRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<MoveTelephonyVoicemailGreetingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17219,7 +17762,8 @@ export const muteTelephonyConferenceParticipant: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4032, __c504, 0) as any as S.Schema<MuteTelephonyConferenceParticipantRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17236,7 +17780,8 @@ export const muteTelephonyConferenceRoomsParticipant: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4040, __c505, 0) as any as S.Schema<MuteTelephonyConferenceRoomsParticipantRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17253,7 +17798,8 @@ export const putTelephony: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4048, __c506, 0) as any as S.Schema<PutTelephonyRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17270,7 +17816,8 @@ export const putTelephonyAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4056, __c507, 0) as any as S.Schema<PutTelephonyAbbreviatedNumberRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyAbbreviatedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17287,7 +17834,8 @@ export const putTelephonyAliasServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4064, __c508, 0) as any as S.Schema<PutTelephonyAliasServiceInfosRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyAliasServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17304,7 +17852,8 @@ export const putTelephonyCarrierSipSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4072, __c509, 0) as any as S.Schema<PutTelephonyCarrierSipSettingsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyCarrierSipSettingsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17321,7 +17870,8 @@ export const putTelephonyCarrierSipVnoRange: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4104, __c513, 0) as any as S.Schema<PutTelephonyCarrierSipVnoRangeRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyCarrierSipVnoRangeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17338,7 +17888,8 @@ export const putTelephonyConferenceRoom: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4112, __c514, 0) as any as S.Schema<PutTelephonyConferenceRoomRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyConferenceRoomResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17355,7 +17906,8 @@ export const putTelephonyConferenceSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4120, __c515, 0) as any as S.Schema<PutTelephonyConferenceSettingsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyConferenceSettingsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17372,7 +17924,8 @@ export const putTelephonyDdi: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4128, __c516, 0) as any as S.Schema<PutTelephonyDdiRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyDdiResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17389,7 +17942,8 @@ export const putTelephonyEasyHunting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4136, __c517, 0) as any as S.Schema<PutTelephonyEasyHuntingRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17406,7 +17960,8 @@ export const putTelephonyEasyHuntingHunting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4144, __c518, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17423,7 +17978,8 @@ export const putTelephonyEasyHuntingHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4152, __c519, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17440,7 +17996,8 @@ export const putTelephonyEasyHuntingHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4160, __c520, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingAgentQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingAgentQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17457,7 +18014,8 @@ export const putTelephonyEasyHuntingHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4168, __c521, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17474,7 +18032,8 @@ export const putTelephonyEasyHuntingHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4176, __c522, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingQueueAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingHuntingQueueAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17499,7 +18058,8 @@ export const putTelephonyEasyHuntingScreenListConditionCondition: API.OperationM
     __c1,
     0,
   ) as any as S.Schema<PutTelephonyEasyHuntingScreenListConditionConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17520,7 +18080,8 @@ export const putTelephonyEasyHuntingScreenListConditions: API.OperationMethod<
     0,
   ) as any as S.Schema<PutTelephonyEasyHuntingScreenListConditionsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingScreenListConditionsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17541,7 +18102,8 @@ export const putTelephonyEasyHuntingTimeConditionCondition: API.OperationMethod<
     0,
   ) as any as S.Schema<PutTelephonyEasyHuntingTimeConditionConditionRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingTimeConditionConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17558,7 +18120,8 @@ export const putTelephonyEasyHuntingTimeConditions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4224, __c528, 0) as any as S.Schema<PutTelephonyEasyHuntingTimeConditionsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyEasyHuntingTimeConditionsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17575,7 +18138,8 @@ export const putTelephonyFax: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4232, __c529, 0) as any as S.Schema<PutTelephonyFaxRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyFaxResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17592,7 +18156,8 @@ export const putTelephonyFaxScreenLists: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4240, __c530, 0) as any as S.Schema<PutTelephonyFaxScreenListsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyFaxScreenListsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17609,7 +18174,8 @@ export const putTelephonyFaxSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4248, __c531, 0) as any as S.Schema<PutTelephonyFaxSettingsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyFaxSettingsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17626,7 +18192,8 @@ export const putTelephonyLine: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4256, __c532, 0) as any as S.Schema<PutTelephonyLineRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLineResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17643,7 +18210,8 @@ export const putTelephonyLineAbbreviatedNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4264, __c533, 0) as any as S.Schema<PutTelephonyLineAbbreviatedNumberRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLineAbbreviatedNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17660,7 +18228,8 @@ export const putTelephonyLineOptions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4272, __c534, 0) as any as S.Schema<PutTelephonyLineOptionsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLineOptionsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17677,7 +18246,8 @@ export const putTelephonyLinePhone: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4288, __c536, 0) as any as S.Schema<PutTelephonyLinePhoneRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLinePhoneResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17694,7 +18264,8 @@ export const putTelephonyLinePhoneFunctionKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4296, __c537, 0) as any as S.Schema<PutTelephonyLinePhoneFunctionKeyRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLinePhoneFunctionKeyResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17711,7 +18282,8 @@ export const putTelephonyLinePhonePhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4304, __c538, 0) as any as S.Schema<PutTelephonyLinePhonePhonebookRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLinePhonePhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17736,7 +18308,8 @@ export const putTelephonyLinePhonePhonebookPhonebookContact: API.OperationMethod
     __c1,
     0,
   ) as any as S.Schema<PutTelephonyLinePhonePhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17753,7 +18326,8 @@ export const putTelephonyLinePhoneRma: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4320, __c540, 0) as any as S.Schema<PutTelephonyLinePhoneRmaRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLinePhoneRmaResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17770,7 +18344,8 @@ export const putTelephonyLineServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4328, __c541, 0) as any as S.Schema<PutTelephonyLineServiceInfosRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLineServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17787,7 +18362,8 @@ export const putTelephonyLineSoftphoneBeta: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4336, __c542, 0) as any as S.Schema<PutTelephonyLineSoftphoneBetaRequest>,
   output: __S(1816, __c227, 0) as any as S.Schema<TelephonySoftphoneBetaStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17804,7 +18380,8 @@ export const putTelephonyLineSoftphoneLogo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4344, __c543, 0) as any as S.Schema<PutTelephonyLineSoftphoneLogoRequest>,
   output: __S(1832, __c229, 0) as any as S.Schema<TelephonySoftphoneLogo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17821,7 +18398,8 @@ export const putTelephonyLineSoftphoneTheme: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4352, __c544, 0) as any as S.Schema<PutTelephonyLineSoftphoneThemeRequest>,
   output: __S(1856, __c232, 0) as any as S.Schema<TelephonySoftphoneTheme>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17838,7 +18416,8 @@ export const putTelephonyLineTones: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4360, __c545, 0) as any as S.Schema<PutTelephonyLineTonesRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyLineTonesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17855,7 +18434,8 @@ export const putTelephonyNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4392, __c549, 0) as any as S.Schema<PutTelephonyNumberRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyNumberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17872,7 +18452,8 @@ export const putTelephonyOfferTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4400, __c550, 0) as any as S.Schema<PutTelephonyOfferTaskRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOfferTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17889,7 +18470,8 @@ export const putTelephonyOvhPabx: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4408, __c551, 0) as any as S.Schema<PutTelephonyOvhPabxRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17906,7 +18488,8 @@ export const putTelephonyOvhPabxDialplan: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4416, __c552, 0) as any as S.Schema<PutTelephonyOvhPabxDialplanRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxDialplanResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17923,7 +18506,8 @@ export const putTelephonyOvhPabxDialplanExtension: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4424, __c553, 0) as any as S.Schema<PutTelephonyOvhPabxDialplanExtensionRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxDialplanExtensionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17948,7 +18532,8 @@ export const putTelephonyOvhPabxDialplanExtensionConditionTime: API.OperationMet
     __c1,
     0,
   ) as any as S.Schema<PutTelephonyOvhPabxDialplanExtensionConditionTimeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17965,7 +18550,8 @@ export const putTelephonyOvhPabxDialplanExtensionRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4440, __c555, 0) as any as S.Schema<PutTelephonyOvhPabxDialplanExtensionRuleRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxDialplanExtensionRuleResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17982,7 +18568,8 @@ export const putTelephonyOvhPabxHunting: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4448, __c556, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17999,7 +18586,8 @@ export const putTelephonyOvhPabxHuntingAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4456, __c557, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18016,7 +18604,8 @@ export const putTelephonyOvhPabxHuntingAgentQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4464, __c558, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingAgentQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingAgentQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18033,7 +18622,8 @@ export const putTelephonyOvhPabxHuntingQueue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4480, __c560, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingQueueRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingQueueResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18050,7 +18640,8 @@ export const putTelephonyOvhPabxHuntingQueueAgent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4488, __c561, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingQueueAgentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxHuntingQueueAgentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18067,7 +18658,8 @@ export const putTelephonyOvhPabxMenu: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4496, __c562, 0) as any as S.Schema<PutTelephonyOvhPabxMenuRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxMenuResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18084,7 +18676,8 @@ export const putTelephonyOvhPabxMenuEntry: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4504, __c563, 0) as any as S.Schema<PutTelephonyOvhPabxMenuEntryRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxMenuEntryResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18101,7 +18694,8 @@ export const putTelephonyOvhPabxTts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4512, __c564, 0) as any as S.Schema<PutTelephonyOvhPabxTtsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyOvhPabxTtsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18118,7 +18712,8 @@ export const putTelephonyPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4520, __c565, 0) as any as S.Schema<PutTelephonyPhonebookRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18135,7 +18730,8 @@ export const putTelephonyPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4528, __c566, 0) as any as S.Schema<PutTelephonyPhonebookPhonebookContactRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18152,7 +18748,8 @@ export const putTelephonyPortabilityDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4536, __c567, 0) as any as S.Schema<PutTelephonyPortabilityDocumentRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyPortabilityDocumentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18169,7 +18766,8 @@ export const putTelephonyRedirect: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4544, __c568, 0) as any as S.Schema<PutTelephonyRedirectRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyRedirectResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18186,7 +18784,8 @@ export const putTelephonyRsva: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4552, __c569, 0) as any as S.Schema<PutTelephonyRsvaRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyRsvaResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18203,7 +18802,8 @@ export const putTelephonyScheduler: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4568, __c571, 0) as any as S.Schema<PutTelephonySchedulerRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonySchedulerResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18220,7 +18820,8 @@ export const putTelephonySchedulerEvent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4576, __c572, 0) as any as S.Schema<PutTelephonySchedulerEventRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonySchedulerEventResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18237,7 +18838,8 @@ export const putTelephonyScreen: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4584, __c573, 0) as any as S.Schema<PutTelephonyScreenRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyScreenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18254,7 +18856,8 @@ export const putTelephonyService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4592, __c574, 0) as any as S.Schema<PutTelephonyServiceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyServiceResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18271,7 +18874,8 @@ export const putTelephonyServiceDirectory: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4600, __c575, 0) as any as S.Schema<PutTelephonyServiceDirectoryRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyServiceDirectoryResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18288,7 +18892,8 @@ export const putTelephonyServiceEventCallback: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4608, __c576, 0) as any as S.Schema<PutTelephonyServiceEventCallbackRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyServiceEventCallbackResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18305,7 +18910,8 @@ export const putTelephonyServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4616, __c577, 0) as any as S.Schema<PutTelephonyServiceInfosRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18322,7 +18928,8 @@ export const putTelephonyServiceOfferTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4624, __c578, 0) as any as S.Schema<PutTelephonyServiceOfferTaskRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyServiceOfferTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18339,7 +18946,8 @@ export const putTelephonySoftphoneLogo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4632, __c579, 0) as any as S.Schema<PutTelephonySoftphoneLogoRequest>,
   output: __S(1832, __c229, 0) as any as S.Schema<TelephonySoftphoneLogo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18356,7 +18964,8 @@ export const putTelephonySoftphoneTheme: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4640, __c580, 0) as any as S.Schema<PutTelephonySoftphoneThemeRequest>,
   output: __S(1856, __c232, 0) as any as S.Schema<TelephonySoftphoneTheme>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18373,7 +18982,8 @@ export const putTelephonySound: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4656, __c582, 0) as any as S.Schema<PutTelephonySoundRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonySoundResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18390,7 +19000,8 @@ export const putTelephonySpareServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4664, __c583, 0) as any as S.Schema<PutTelephonySpareServiceInfosRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonySpareServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18407,7 +19018,8 @@ export const putTelephonyTimeConditionCondition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4672, __c584, 0) as any as S.Schema<PutTelephonyTimeConditionConditionRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyTimeConditionConditionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18424,7 +19036,8 @@ export const putTelephonyTimeConditionOptions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4680, __c585, 0) as any as S.Schema<PutTelephonyTimeConditionOptionsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyTimeConditionOptionsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18441,7 +19054,8 @@ export const putTelephonyTrunkServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4688, __c586, 0) as any as S.Schema<PutTelephonyTrunkServiceInfosRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyTrunkServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18458,7 +19072,8 @@ export const putTelephonyVoicemail: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4696, __c587, 0) as any as S.Schema<PutTelephonyVoicemailRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyVoicemailResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18475,7 +19090,8 @@ export const putTelephonyVoicemailSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4704, __c588, 0) as any as S.Schema<PutTelephonyVoicemailSettingsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyVoicemailSettingsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18492,7 +19108,8 @@ export const putTelephonyVxmlSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4712, __c589, 0) as any as S.Schema<PutTelephonyVxmlSettingsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutTelephonyVxmlSettingsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18509,7 +19126,8 @@ export const rebootTelephonyLinePhone: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4720, __c590, 0) as any as S.Schema<RebootTelephonyLinePhoneRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18526,7 +19144,8 @@ export const refreshTelephonyLinePhoneScreen: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4728, __c591, 0) as any as S.Schema<RefreshTelephonyLinePhoneScreenRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18543,7 +19162,8 @@ export const regenerateTelephonyLineSoftphoneBetaToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4744, __c593, 0) as any as S.Schema<RegenerateTelephonyLineSoftphoneBetaTokenRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<RegenerateTelephonyLineSoftphoneBetaTokenResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18560,7 +19180,8 @@ export const removeTelephonyLineSimultaneousLines: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4752, __c594, 0) as any as S.Schema<RemoveTelephonyLineSimultaneousLinesRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<RemoveTelephonyLineSimultaneousLinesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18577,7 +19198,8 @@ export const replaceTelephonySpare: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4760, __c595, 0) as any as S.Schema<ReplaceTelephonySpareRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<ReplaceTelephonySpareResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18594,7 +19216,8 @@ export const resetTelephonyFaxScreenList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4768, __c596, 0) as any as S.Schema<ResetTelephonyFaxScreenListRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<ResetTelephonyFaxScreenListResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18611,7 +19234,8 @@ export const resetTelephonyLinePhoneConfig: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4776, __c597, 0) as any as S.Schema<ResetTelephonyLinePhoneConfigRequest>,
   output: __S(4778, __c597, 2) as any as S.Schema<TelephonyResetPhoneInfo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18628,7 +19252,8 @@ export const sendTelephonyFaxSettingsFax: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4784, __c598, 0) as any as S.Schema<SendTelephonyFaxSettingsFaxRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18645,7 +19270,8 @@ export const setTelephonyDefaultSipDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4792, __c599, 0) as any as S.Schema<SetTelephonyDefaultSipDomainRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<SetTelephonyDefaultSipDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18662,7 +19288,8 @@ export const startTelephonyFaxCampaign: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4800, __c600, 0) as any as S.Schema<StartTelephonyFaxCampaignRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<StartTelephonyFaxCampaignResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18679,7 +19306,8 @@ export const stopTelephonyFaxCampaign: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4808, __c601, 0) as any as S.Schema<StopTelephonyFaxCampaignRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<StopTelephonyFaxCampaignResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18700,7 +19328,8 @@ export const transferTelephonyEasyHuntingHuntingAgentCall: API.OperationMethod<
     0,
   ) as any as S.Schema<TransferTelephonyEasyHuntingHuntingAgentCallRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18721,7 +19350,8 @@ export const transferTelephonyEasyHuntingHuntingQueueLiveCall: API.OperationMeth
     0,
   ) as any as S.Schema<TransferTelephonyEasyHuntingHuntingQueueLiveCallRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18738,7 +19368,8 @@ export const transferTelephonyOvhPabxHuntingAgentCall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4840, __c605, 0) as any as S.Schema<TransferTelephonyOvhPabxHuntingAgentCallRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18759,7 +19390,8 @@ export const transferTelephonyOvhPabxHuntingQueueLiveCall: API.OperationMethod<
     0,
   ) as any as S.Schema<TransferTelephonyOvhPabxHuntingQueueLiveCallRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18776,7 +19408,8 @@ export const transferTelephonySecurityDeposit: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4856, __c607, 0) as any as S.Schema<TransferTelephonySecurityDepositRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<TransferTelephonySecurityDepositResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18793,7 +19426,8 @@ export const unblockTelephonyLine: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4864, __c608, 0) as any as S.Schema<UnblockTelephonyLineRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<UnblockTelephonyLineResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18810,7 +19444,8 @@ export const unlockTelephonyConference: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4872, __c609, 0) as any as S.Schema<UnlockTelephonyConferenceRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18827,7 +19462,8 @@ export const unlockTelephonyConferenceRoom: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4880, __c610, 0) as any as S.Schema<UnlockTelephonyConferenceRoomRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18844,7 +19480,8 @@ export const unmuteTelephonyConferenceParticipant: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4888, __c611, 0) as any as S.Schema<UnmuteTelephonyConferenceParticipantRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18861,7 +19498,8 @@ export const unmuteTelephonyConferenceRoomsParticipant: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4896, __c612, 0) as any as S.Schema<UnmuteTelephonyConferenceRoomsParticipantRequest>,
   output: __S(648, __c81, 0) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18882,7 +19520,8 @@ export const validateTelephonyTrunkExternalDisplayedNumber: API.OperationMethod<
     0,
   ) as any as S.Schema<ValidateTelephonyTrunkExternalDisplayedNumberRequest>,
   output: __S(4905, __c613, 1) as any as S.Schema<TelephonyTrunkExternalDisplayedNumberValidation>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21502,7 +22141,7 @@ function __c146(j: number): any {
           eventsChannel: S.optional(S.String),
           expirationDate: S.optional(S.NullOr(S.String)),
           language: S.optional(S.String),
-          pin: S.optional(S.String),
+          pin: S.optional(S.String.pipe(T.SensitiveValue({}))),
           recordStatus: S.optional(S.Boolean),
           reportEmail: S.optional(S.NullOr(S.String)),
           reportStatus: S.optional(S.String),
@@ -21556,7 +22195,7 @@ function __c148(j: number): any {
           enterMuted: S.optional(S.Boolean),
           eventsChannel: S.optional(S.String),
           language: S.optional(S.String),
-          pin: S.optional(S.String),
+          pin: S.optional(S.String.pipe(T.SensitiveValue({}))),
           recordStatus: S.optional(S.Boolean),
           reportEmail: S.optional(S.NullOr(S.String)),
           reportStatus: S.optional(S.String),
@@ -28478,7 +29117,7 @@ function __c514(j: number): any {
           enterMuted: S.optional(S.Boolean),
           expirationDate: S.optional(S.NullOr(S.String)),
           language: S.optional(S.String),
-          pin: S.optional(S.String),
+          pin: S.optional(S.String.pipe(T.SensitiveValue({}))),
           recordStatus: S.optional(S.Boolean),
           reportEmail: S.optional(S.NullOr(S.String)),
           reportStatus: S.optional(S.String),
@@ -28505,7 +29144,7 @@ function __c515(j: number): any {
           anonymousRejection: S.optional(S.Boolean),
           enterMuted: S.optional(S.Boolean),
           language: S.optional(S.String),
-          pin: S.optional(S.String),
+          pin: S.optional(S.String.pipe(T.SensitiveValue({}))),
           recordStatus: S.optional(S.Boolean),
           reportEmail: S.optional(S.NullOr(S.String)),
           reportStatus: S.optional(S.String),
@@ -30826,7 +31465,7 @@ function __c630(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          token: S.optional(S.String),
+          token: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "TelephonySoftphoneToken" });
   }

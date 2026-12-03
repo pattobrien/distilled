@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -179,7 +181,7 @@ export class InternalServiceException
     "InternalServiceException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidArnException
   extends /*@__PURE__*/ S.TaggedError<InvalidArnException>()(
     "InvalidArnException",
@@ -227,7 +229,7 @@ export class LimitExceededException
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withBadRequestError, C.withThrottlingError, C.withRetryableError) {}
 export class LinkNameAlreadyInUseException
   extends /*@__PURE__*/ S.TaggedError<LinkNameAlreadyInUseException>()(
     "LinkNameAlreadyInUseException",
@@ -309,8 +311,8 @@ export class ValidationException
 export type Arn = string;
 export type FacetName = string;
 export interface SchemaFacet {
-  SchemaArn?: string;
-  FacetName?: string;
+  SchemaArn?: string | undefined;
+  FacetName?: string | undefined;
 }
 export type AttributeName = string;
 export interface AttributeKey {
@@ -326,37 +328,37 @@ export type DatetimeAttributeValue = Date;
 export type TypedAttributeValue =
   | {
       StringValue: string;
-      BinaryValue?: never;
-      BooleanValue?: never;
-      NumberValue?: never;
-      DatetimeValue?: never;
+      BinaryValue?: undefined;
+      BooleanValue?: undefined;
+      NumberValue?: undefined;
+      DatetimeValue?: undefined;
     }
   | {
-      StringValue?: never;
+      StringValue?: undefined;
       BinaryValue: Uint8Array;
-      BooleanValue?: never;
-      NumberValue?: never;
-      DatetimeValue?: never;
+      BooleanValue?: undefined;
+      NumberValue?: undefined;
+      DatetimeValue?: undefined;
     }
   | {
-      StringValue?: never;
-      BinaryValue?: never;
+      StringValue?: undefined;
+      BinaryValue?: undefined;
       BooleanValue: boolean;
-      NumberValue?: never;
-      DatetimeValue?: never;
+      NumberValue?: undefined;
+      DatetimeValue?: undefined;
     }
   | {
-      StringValue?: never;
-      BinaryValue?: never;
-      BooleanValue?: never;
+      StringValue?: undefined;
+      BinaryValue?: undefined;
+      BooleanValue?: undefined;
       NumberValue: string;
-      DatetimeValue?: never;
+      DatetimeValue?: undefined;
     }
   | {
-      StringValue?: never;
-      BinaryValue?: never;
-      BooleanValue?: never;
-      NumberValue?: never;
+      StringValue?: undefined;
+      BinaryValue?: undefined;
+      BooleanValue?: undefined;
+      NumberValue?: undefined;
       DatetimeValue: Date;
     };
 export interface AttributeKeyAndValue {
@@ -366,12 +368,12 @@ export interface AttributeKeyAndValue {
 export type AttributeKeyAndValueList = AttributeKeyAndValue[];
 export type SelectorObjectReference = string;
 export interface ObjectReference {
-  Selector?: string;
+  Selector?: string | undefined;
 }
 export interface AddFacetToObjectRequest {
   DirectoryArn: string;
   SchemaFacet: SchemaFacet;
-  ObjectAttributeList?: AttributeKeyAndValue[];
+  ObjectAttributeList?: AttributeKeyAndValue[] | undefined;
   ObjectReference: ObjectReference;
 }
 export interface AddFacetToObjectResponse {}
@@ -380,8 +382,8 @@ export interface ApplySchemaRequest {
   DirectoryArn: string;
 }
 export interface ApplySchemaResponse {
-  AppliedSchemaArn?: string;
-  DirectoryArn?: string;
+  AppliedSchemaArn?: string | undefined;
+  DirectoryArn?: string | undefined;
 }
 export type LinkName = string;
 export interface AttachObjectRequest {
@@ -392,7 +394,7 @@ export interface AttachObjectRequest {
 }
 export type ObjectIdentifier = string;
 export interface AttachObjectResponse {
-  AttachedObjectIdentifier?: string;
+  AttachedObjectIdentifier?: string | undefined;
 }
 export interface AttachPolicyRequest {
   DirectoryArn: string;
@@ -406,7 +408,7 @@ export interface AttachToIndexRequest {
   TargetReference: ObjectReference;
 }
 export interface AttachToIndexResponse {
-  AttachedObjectIdentifier?: string;
+  AttachedObjectIdentifier?: string | undefined;
 }
 export type TypedLinkName = string;
 export interface TypedLinkSchemaAndFacetName {
@@ -432,30 +434,30 @@ export interface TypedLinkSpecifier {
   IdentityAttributeValues: AttributeNameAndValue[];
 }
 export interface AttachTypedLinkResponse {
-  TypedLinkSpecifier?: TypedLinkSpecifier;
+  TypedLinkSpecifier?: TypedLinkSpecifier | undefined;
 }
 export type NextToken = string;
 export type NumberResults = number;
 export interface BatchListObjectAttributes {
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
-  FacetFilter?: SchemaFacet;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  FacetFilter?: SchemaFacet | undefined;
 }
 export interface BatchListObjectChildren {
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchListAttachedIndices {
   TargetReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchListObjectParentPaths {
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchGetObjectInformation {
   ObjectReference: ObjectReference;
@@ -468,23 +470,23 @@ export interface BatchGetObjectAttributes {
 }
 export interface BatchListObjectParents {
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchListObjectPolicies {
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchListPolicyAttachments {
   PolicyReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchLookupPolicy {
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type RangeMode =
   | "FIRST"
@@ -495,168 +497,168 @@ export type RangeMode =
   | (string & {});
 export interface TypedAttributeValueRange {
   StartMode: RangeMode;
-  StartValue?: TypedAttributeValue;
+  StartValue?: TypedAttributeValue | undefined;
   EndMode: RangeMode;
-  EndValue?: TypedAttributeValue;
+  EndValue?: TypedAttributeValue | undefined;
 }
 export interface ObjectAttributeRange {
-  AttributeKey?: AttributeKey;
-  Range?: TypedAttributeValueRange;
+  AttributeKey?: AttributeKey | undefined;
+  Range?: TypedAttributeValueRange | undefined;
 }
 export type ObjectAttributeRangeList = ObjectAttributeRange[];
 export interface BatchListIndex {
-  RangesOnIndexedValues?: ObjectAttributeRange[];
+  RangesOnIndexedValues?: ObjectAttributeRange[] | undefined;
   IndexReference: ObjectReference;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface TypedLinkAttributeRange {
-  AttributeName?: string;
+  AttributeName?: string | undefined;
   Range: TypedAttributeValueRange;
 }
 export type TypedLinkAttributeRangeList = TypedLinkAttributeRange[];
 export interface BatchListOutgoingTypedLinks {
   ObjectReference: ObjectReference;
-  FilterAttributeRanges?: TypedLinkAttributeRange[];
-  FilterTypedLink?: TypedLinkSchemaAndFacetName;
-  NextToken?: string;
-  MaxResults?: number;
+  FilterAttributeRanges?: TypedLinkAttributeRange[] | undefined;
+  FilterTypedLink?: TypedLinkSchemaAndFacetName | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchListIncomingTypedLinks {
   ObjectReference: ObjectReference;
-  FilterAttributeRanges?: TypedLinkAttributeRange[];
-  FilterTypedLink?: TypedLinkSchemaAndFacetName;
-  NextToken?: string;
-  MaxResults?: number;
+  FilterAttributeRanges?: TypedLinkAttributeRange[] | undefined;
+  FilterTypedLink?: TypedLinkSchemaAndFacetName | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BatchGetLinkAttributes {
   TypedLinkSpecifier: TypedLinkSpecifier;
   AttributeNames: string[];
 }
 export interface BatchReadOperation {
-  ListObjectAttributes?: BatchListObjectAttributes;
-  ListObjectChildren?: BatchListObjectChildren;
-  ListAttachedIndices?: BatchListAttachedIndices;
-  ListObjectParentPaths?: BatchListObjectParentPaths;
-  GetObjectInformation?: BatchGetObjectInformation;
-  GetObjectAttributes?: BatchGetObjectAttributes;
-  ListObjectParents?: BatchListObjectParents;
-  ListObjectPolicies?: BatchListObjectPolicies;
-  ListPolicyAttachments?: BatchListPolicyAttachments;
-  LookupPolicy?: BatchLookupPolicy;
-  ListIndex?: BatchListIndex;
-  ListOutgoingTypedLinks?: BatchListOutgoingTypedLinks;
-  ListIncomingTypedLinks?: BatchListIncomingTypedLinks;
-  GetLinkAttributes?: BatchGetLinkAttributes;
+  ListObjectAttributes?: BatchListObjectAttributes | undefined;
+  ListObjectChildren?: BatchListObjectChildren | undefined;
+  ListAttachedIndices?: BatchListAttachedIndices | undefined;
+  ListObjectParentPaths?: BatchListObjectParentPaths | undefined;
+  GetObjectInformation?: BatchGetObjectInformation | undefined;
+  GetObjectAttributes?: BatchGetObjectAttributes | undefined;
+  ListObjectParents?: BatchListObjectParents | undefined;
+  ListObjectPolicies?: BatchListObjectPolicies | undefined;
+  ListPolicyAttachments?: BatchListPolicyAttachments | undefined;
+  LookupPolicy?: BatchLookupPolicy | undefined;
+  ListIndex?: BatchListIndex | undefined;
+  ListOutgoingTypedLinks?: BatchListOutgoingTypedLinks | undefined;
+  ListIncomingTypedLinks?: BatchListIncomingTypedLinks | undefined;
+  GetLinkAttributes?: BatchGetLinkAttributes | undefined;
 }
 export type BatchReadOperationList = BatchReadOperation[];
 export type ConsistencyLevel = "SERIALIZABLE" | "EVENTUAL" | (string & {});
 export interface BatchReadRequest {
   DirectoryArn: string;
   Operations: BatchReadOperation[];
-  ConsistencyLevel?: ConsistencyLevel;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface BatchListObjectAttributesResponse {
-  Attributes?: AttributeKeyAndValue[];
-  NextToken?: string;
+  Attributes?: AttributeKeyAndValue[] | undefined;
+  NextToken?: string | undefined;
 }
 export type LinkNameToObjectIdentifierMap = { [key: string]: string | undefined };
 export interface BatchListObjectChildrenResponse {
-  Children?: { [key: string]: string | undefined };
-  NextToken?: string;
+  Children?: { [key: string]: string | undefined } | undefined;
+  NextToken?: string | undefined;
 }
 export type SchemaFacetList = SchemaFacet[];
 export interface BatchGetObjectInformationResponse {
-  SchemaFacets?: SchemaFacet[];
-  ObjectIdentifier?: string;
+  SchemaFacets?: SchemaFacet[] | undefined;
+  ObjectIdentifier?: string | undefined;
 }
 export interface BatchGetObjectAttributesResponse {
-  Attributes?: AttributeKeyAndValue[];
+  Attributes?: AttributeKeyAndValue[] | undefined;
 }
 export interface IndexAttachment {
-  IndexedAttributes?: AttributeKeyAndValue[];
-  ObjectIdentifier?: string;
+  IndexedAttributes?: AttributeKeyAndValue[] | undefined;
+  ObjectIdentifier?: string | undefined;
 }
 export type IndexAttachmentList = IndexAttachment[];
 export interface BatchListAttachedIndicesResponse {
-  IndexAttachments?: IndexAttachment[];
-  NextToken?: string;
+  IndexAttachments?: IndexAttachment[] | undefined;
+  NextToken?: string | undefined;
 }
 export type PathString = string;
 export type ObjectIdentifierList = string[];
 export interface PathToObjectIdentifiers {
-  Path?: string;
-  ObjectIdentifiers?: string[];
+  Path?: string | undefined;
+  ObjectIdentifiers?: string[] | undefined;
 }
 export type PathToObjectIdentifiersList = PathToObjectIdentifiers[];
 export interface BatchListObjectParentPathsResponse {
-  PathToObjectIdentifiersList?: PathToObjectIdentifiers[];
-  NextToken?: string;
+  PathToObjectIdentifiersList?: PathToObjectIdentifiers[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface BatchListObjectPoliciesResponse {
-  AttachedPolicyIds?: string[];
-  NextToken?: string;
+  AttachedPolicyIds?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface BatchListPolicyAttachmentsResponse {
-  ObjectIdentifiers?: string[];
-  NextToken?: string;
+  ObjectIdentifiers?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export type PolicyType = string;
 export interface PolicyAttachment {
-  PolicyId?: string;
-  ObjectIdentifier?: string;
-  PolicyType?: string;
+  PolicyId?: string | undefined;
+  ObjectIdentifier?: string | undefined;
+  PolicyType?: string | undefined;
 }
 export type PolicyAttachmentList = PolicyAttachment[];
 export interface PolicyToPath {
-  Path?: string;
-  Policies?: PolicyAttachment[];
+  Path?: string | undefined;
+  Policies?: PolicyAttachment[] | undefined;
 }
 export type PolicyToPathList = PolicyToPath[];
 export interface BatchLookupPolicyResponse {
-  PolicyToPathList?: PolicyToPath[];
-  NextToken?: string;
+  PolicyToPathList?: PolicyToPath[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface BatchListIndexResponse {
-  IndexAttachments?: IndexAttachment[];
-  NextToken?: string;
+  IndexAttachments?: IndexAttachment[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TypedLinkSpecifierList = TypedLinkSpecifier[];
 export interface BatchListOutgoingTypedLinksResponse {
-  TypedLinkSpecifiers?: TypedLinkSpecifier[];
-  NextToken?: string;
+  TypedLinkSpecifiers?: TypedLinkSpecifier[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface BatchListIncomingTypedLinksResponse {
-  LinkSpecifiers?: TypedLinkSpecifier[];
-  NextToken?: string;
+  LinkSpecifiers?: TypedLinkSpecifier[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface BatchGetLinkAttributesResponse {
-  Attributes?: AttributeKeyAndValue[];
+  Attributes?: AttributeKeyAndValue[] | undefined;
 }
 export interface ObjectIdentifierAndLinkNameTuple {
-  ObjectIdentifier?: string;
-  LinkName?: string;
+  ObjectIdentifier?: string | undefined;
+  LinkName?: string | undefined;
 }
 export type ObjectIdentifierAndLinkNameList = ObjectIdentifierAndLinkNameTuple[];
 export interface BatchListObjectParentsResponse {
-  ParentLinks?: ObjectIdentifierAndLinkNameTuple[];
-  NextToken?: string;
+  ParentLinks?: ObjectIdentifierAndLinkNameTuple[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface BatchReadSuccessfulResponse {
-  ListObjectAttributes?: BatchListObjectAttributesResponse;
-  ListObjectChildren?: BatchListObjectChildrenResponse;
-  GetObjectInformation?: BatchGetObjectInformationResponse;
-  GetObjectAttributes?: BatchGetObjectAttributesResponse;
-  ListAttachedIndices?: BatchListAttachedIndicesResponse;
-  ListObjectParentPaths?: BatchListObjectParentPathsResponse;
-  ListObjectPolicies?: BatchListObjectPoliciesResponse;
-  ListPolicyAttachments?: BatchListPolicyAttachmentsResponse;
-  LookupPolicy?: BatchLookupPolicyResponse;
-  ListIndex?: BatchListIndexResponse;
-  ListOutgoingTypedLinks?: BatchListOutgoingTypedLinksResponse;
-  ListIncomingTypedLinks?: BatchListIncomingTypedLinksResponse;
-  GetLinkAttributes?: BatchGetLinkAttributesResponse;
-  ListObjectParents?: BatchListObjectParentsResponse;
+  ListObjectAttributes?: BatchListObjectAttributesResponse | undefined;
+  ListObjectChildren?: BatchListObjectChildrenResponse | undefined;
+  GetObjectInformation?: BatchGetObjectInformationResponse | undefined;
+  GetObjectAttributes?: BatchGetObjectAttributesResponse | undefined;
+  ListAttachedIndices?: BatchListAttachedIndicesResponse | undefined;
+  ListObjectParentPaths?: BatchListObjectParentPathsResponse | undefined;
+  ListObjectPolicies?: BatchListObjectPoliciesResponse | undefined;
+  ListPolicyAttachments?: BatchListPolicyAttachmentsResponse | undefined;
+  LookupPolicy?: BatchLookupPolicyResponse | undefined;
+  ListIndex?: BatchListIndexResponse | undefined;
+  ListOutgoingTypedLinks?: BatchListOutgoingTypedLinksResponse | undefined;
+  ListIncomingTypedLinks?: BatchListIncomingTypedLinksResponse | undefined;
+  GetLinkAttributes?: BatchGetLinkAttributesResponse | undefined;
+  ListObjectParents?: BatchListObjectParentsResponse | undefined;
 }
 export type BatchReadExceptionType =
   | "ValidationException"
@@ -675,24 +677,24 @@ export type BatchReadExceptionType =
   | (string & {});
 export type ExceptionMessage = string;
 export interface BatchReadException {
-  Type?: BatchReadExceptionType;
-  Message?: string;
+  Type?: BatchReadExceptionType | undefined;
+  Message?: string | undefined;
 }
 export interface BatchReadOperationResponse {
-  SuccessfulResponse?: BatchReadSuccessfulResponse;
-  ExceptionResponse?: BatchReadException;
+  SuccessfulResponse?: BatchReadSuccessfulResponse | undefined;
+  ExceptionResponse?: BatchReadException | undefined;
 }
 export type BatchReadOperationResponseList = BatchReadOperationResponse[];
 export interface BatchReadResponse {
-  Responses?: BatchReadOperationResponse[];
+  Responses?: BatchReadOperationResponse[] | undefined;
 }
 export type BatchReferenceName = string;
 export interface BatchCreateObject {
   SchemaFacet: SchemaFacet[];
   ObjectAttributeList: AttributeKeyAndValue[];
-  ParentReference?: ObjectReference;
-  LinkName?: string;
-  BatchReferenceName?: string;
+  ParentReference?: ObjectReference | undefined;
+  LinkName?: string | undefined;
+  BatchReferenceName?: string | undefined;
 }
 export interface BatchAttachObject {
   ParentReference: ObjectReference;
@@ -702,16 +704,16 @@ export interface BatchAttachObject {
 export interface BatchDetachObject {
   ParentReference: ObjectReference;
   LinkName: string;
-  BatchReferenceName?: string;
+  BatchReferenceName?: string | undefined;
 }
 export type UpdateActionType = "CREATE_OR_UPDATE" | "DELETE" | (string & {});
 export interface ObjectAttributeAction {
-  ObjectAttributeActionType?: UpdateActionType;
-  ObjectAttributeUpdateValue?: TypedAttributeValue;
+  ObjectAttributeActionType?: UpdateActionType | undefined;
+  ObjectAttributeUpdateValue?: TypedAttributeValue | undefined;
 }
 export interface ObjectAttributeUpdate {
-  ObjectAttributeKey?: AttributeKey;
-  ObjectAttributeAction?: ObjectAttributeAction;
+  ObjectAttributeKey?: AttributeKey | undefined;
+  ObjectAttributeAction?: ObjectAttributeAction | undefined;
 }
 export type ObjectAttributeUpdateList = ObjectAttributeUpdate[];
 export interface BatchUpdateObjectAttributes {
@@ -742,9 +744,9 @@ export type AttributeKeyList = AttributeKey[];
 export interface BatchCreateIndex {
   OrderedIndexedAttributeList: AttributeKey[];
   IsUnique: boolean;
-  ParentReference?: ObjectReference;
-  LinkName?: string;
-  BatchReferenceName?: string;
+  ParentReference?: ObjectReference | undefined;
+  LinkName?: string | undefined;
+  BatchReferenceName?: string | undefined;
 }
 export interface BatchAttachToIndex {
   IndexReference: ObjectReference;
@@ -764,12 +766,12 @@ export interface BatchDetachTypedLink {
   TypedLinkSpecifier: TypedLinkSpecifier;
 }
 export interface LinkAttributeAction {
-  AttributeActionType?: UpdateActionType;
-  AttributeUpdateValue?: TypedAttributeValue;
+  AttributeActionType?: UpdateActionType | undefined;
+  AttributeUpdateValue?: TypedAttributeValue | undefined;
 }
 export interface LinkAttributeUpdate {
-  AttributeKey?: AttributeKey;
-  AttributeAction?: LinkAttributeAction;
+  AttributeKey?: AttributeKey | undefined;
+  AttributeAction?: LinkAttributeAction | undefined;
 }
 export type LinkAttributeUpdateList = LinkAttributeUpdate[];
 export interface BatchUpdateLinkAttributes {
@@ -777,21 +779,21 @@ export interface BatchUpdateLinkAttributes {
   AttributeUpdates: LinkAttributeUpdate[];
 }
 export interface BatchWriteOperation {
-  CreateObject?: BatchCreateObject;
-  AttachObject?: BatchAttachObject;
-  DetachObject?: BatchDetachObject;
-  UpdateObjectAttributes?: BatchUpdateObjectAttributes;
-  DeleteObject?: BatchDeleteObject;
-  AddFacetToObject?: BatchAddFacetToObject;
-  RemoveFacetFromObject?: BatchRemoveFacetFromObject;
-  AttachPolicy?: BatchAttachPolicy;
-  DetachPolicy?: BatchDetachPolicy;
-  CreateIndex?: BatchCreateIndex;
-  AttachToIndex?: BatchAttachToIndex;
-  DetachFromIndex?: BatchDetachFromIndex;
-  AttachTypedLink?: BatchAttachTypedLink;
-  DetachTypedLink?: BatchDetachTypedLink;
-  UpdateLinkAttributes?: BatchUpdateLinkAttributes;
+  CreateObject?: BatchCreateObject | undefined;
+  AttachObject?: BatchAttachObject | undefined;
+  DetachObject?: BatchDetachObject | undefined;
+  UpdateObjectAttributes?: BatchUpdateObjectAttributes | undefined;
+  DeleteObject?: BatchDeleteObject | undefined;
+  AddFacetToObject?: BatchAddFacetToObject | undefined;
+  RemoveFacetFromObject?: BatchRemoveFacetFromObject | undefined;
+  AttachPolicy?: BatchAttachPolicy | undefined;
+  DetachPolicy?: BatchDetachPolicy | undefined;
+  CreateIndex?: BatchCreateIndex | undefined;
+  AttachToIndex?: BatchAttachToIndex | undefined;
+  DetachFromIndex?: BatchDetachFromIndex | undefined;
+  AttachTypedLink?: BatchAttachTypedLink | undefined;
+  DetachTypedLink?: BatchDetachTypedLink | undefined;
+  UpdateLinkAttributes?: BatchUpdateLinkAttributes | undefined;
 }
 export type BatchWriteOperationList = BatchWriteOperation[];
 export interface BatchWriteRequest {
@@ -799,16 +801,16 @@ export interface BatchWriteRequest {
   Operations: BatchWriteOperation[];
 }
 export interface BatchCreateObjectResponse {
-  ObjectIdentifier?: string;
+  ObjectIdentifier?: string | undefined;
 }
 export interface BatchAttachObjectResponse {
-  attachedObjectIdentifier?: string;
+  attachedObjectIdentifier?: string | undefined;
 }
 export interface BatchDetachObjectResponse {
-  detachedObjectIdentifier?: string;
+  detachedObjectIdentifier?: string | undefined;
 }
 export interface BatchUpdateObjectAttributesResponse {
-  ObjectIdentifier?: string;
+  ObjectIdentifier?: string | undefined;
 }
 export interface BatchDeleteObjectResponse {}
 export interface BatchAddFacetToObjectResponse {}
@@ -816,39 +818,39 @@ export interface BatchRemoveFacetFromObjectResponse {}
 export interface BatchAttachPolicyResponse {}
 export interface BatchDetachPolicyResponse {}
 export interface BatchCreateIndexResponse {
-  ObjectIdentifier?: string;
+  ObjectIdentifier?: string | undefined;
 }
 export interface BatchAttachToIndexResponse {
-  AttachedObjectIdentifier?: string;
+  AttachedObjectIdentifier?: string | undefined;
 }
 export interface BatchDetachFromIndexResponse {
-  DetachedObjectIdentifier?: string;
+  DetachedObjectIdentifier?: string | undefined;
 }
 export interface BatchAttachTypedLinkResponse {
-  TypedLinkSpecifier?: TypedLinkSpecifier;
+  TypedLinkSpecifier?: TypedLinkSpecifier | undefined;
 }
 export interface BatchDetachTypedLinkResponse {}
 export interface BatchUpdateLinkAttributesResponse {}
 export interface BatchWriteOperationResponse {
-  CreateObject?: BatchCreateObjectResponse;
-  AttachObject?: BatchAttachObjectResponse;
-  DetachObject?: BatchDetachObjectResponse;
-  UpdateObjectAttributes?: BatchUpdateObjectAttributesResponse;
-  DeleteObject?: BatchDeleteObjectResponse;
-  AddFacetToObject?: BatchAddFacetToObjectResponse;
-  RemoveFacetFromObject?: BatchRemoveFacetFromObjectResponse;
-  AttachPolicy?: BatchAttachPolicyResponse;
-  DetachPolicy?: BatchDetachPolicyResponse;
-  CreateIndex?: BatchCreateIndexResponse;
-  AttachToIndex?: BatchAttachToIndexResponse;
-  DetachFromIndex?: BatchDetachFromIndexResponse;
-  AttachTypedLink?: BatchAttachTypedLinkResponse;
-  DetachTypedLink?: BatchDetachTypedLinkResponse;
-  UpdateLinkAttributes?: BatchUpdateLinkAttributesResponse;
+  CreateObject?: BatchCreateObjectResponse | undefined;
+  AttachObject?: BatchAttachObjectResponse | undefined;
+  DetachObject?: BatchDetachObjectResponse | undefined;
+  UpdateObjectAttributes?: BatchUpdateObjectAttributesResponse | undefined;
+  DeleteObject?: BatchDeleteObjectResponse | undefined;
+  AddFacetToObject?: BatchAddFacetToObjectResponse | undefined;
+  RemoveFacetFromObject?: BatchRemoveFacetFromObjectResponse | undefined;
+  AttachPolicy?: BatchAttachPolicyResponse | undefined;
+  DetachPolicy?: BatchDetachPolicyResponse | undefined;
+  CreateIndex?: BatchCreateIndexResponse | undefined;
+  AttachToIndex?: BatchAttachToIndexResponse | undefined;
+  DetachFromIndex?: BatchDetachFromIndexResponse | undefined;
+  AttachTypedLink?: BatchAttachTypedLinkResponse | undefined;
+  DetachTypedLink?: BatchDetachTypedLinkResponse | undefined;
+  UpdateLinkAttributes?: BatchUpdateLinkAttributesResponse | undefined;
 }
 export type BatchWriteOperationResponseList = BatchWriteOperationResponse[];
 export interface BatchWriteResponse {
-  Responses?: BatchWriteOperationResponse[];
+  Responses?: BatchWriteOperationResponse[] | undefined;
 }
 export type DirectoryName = string;
 export interface CreateDirectoryRequest {
@@ -881,15 +883,15 @@ export type RuleParameterKey = string;
 export type RuleParameterValue = string;
 export type RuleParameterMap = { [key: string]: string | undefined };
 export interface Rule {
-  Type?: RuleType;
-  Parameters?: { [key: string]: string | undefined };
+  Type?: RuleType | undefined;
+  Parameters?: { [key: string]: string | undefined } | undefined;
 }
 export type RuleMap = { [key: string]: Rule | undefined };
 export interface FacetAttributeDefinition {
   Type: FacetAttributeType;
-  DefaultValue?: TypedAttributeValue;
-  IsImmutable?: boolean;
-  Rules?: { [key: string]: Rule | undefined };
+  DefaultValue?: TypedAttributeValue | undefined;
+  IsImmutable?: boolean | undefined;
+  Rules?: { [key: string]: Rule | undefined } | undefined;
 }
 export interface FacetAttributeReference {
   TargetFacetName: string;
@@ -898,9 +900,9 @@ export interface FacetAttributeReference {
 export type RequiredAttributeBehavior = "REQUIRED_ALWAYS" | "NOT_REQUIRED" | (string & {});
 export interface FacetAttribute {
   Name: string;
-  AttributeDefinition?: FacetAttributeDefinition;
-  AttributeReference?: FacetAttributeReference;
-  RequiredBehavior?: RequiredAttributeBehavior;
+  AttributeDefinition?: FacetAttributeDefinition | undefined;
+  AttributeReference?: FacetAttributeReference | undefined;
+  RequiredBehavior?: RequiredAttributeBehavior | undefined;
 }
 export type FacetAttributeList = FacetAttribute[];
 export type ObjectType = "NODE" | "LEAF_NODE" | "POLICY" | "INDEX" | (string & {});
@@ -908,44 +910,44 @@ export type FacetStyle = "STATIC" | "DYNAMIC" | (string & {});
 export interface CreateFacetRequest {
   SchemaArn: string;
   Name: string;
-  Attributes?: FacetAttribute[];
-  ObjectType?: ObjectType;
-  FacetStyle?: FacetStyle;
+  Attributes?: FacetAttribute[] | undefined;
+  ObjectType?: ObjectType | undefined;
+  FacetStyle?: FacetStyle | undefined;
 }
 export interface CreateFacetResponse {}
 export interface CreateIndexRequest {
   DirectoryArn: string;
   OrderedIndexedAttributeList: AttributeKey[];
   IsUnique: boolean;
-  ParentReference?: ObjectReference;
-  LinkName?: string;
+  ParentReference?: ObjectReference | undefined;
+  LinkName?: string | undefined;
 }
 export interface CreateIndexResponse {
-  ObjectIdentifier?: string;
+  ObjectIdentifier?: string | undefined;
 }
 export interface CreateObjectRequest {
   DirectoryArn: string;
   SchemaFacets: SchemaFacet[];
-  ObjectAttributeList?: AttributeKeyAndValue[];
-  ParentReference?: ObjectReference;
-  LinkName?: string;
+  ObjectAttributeList?: AttributeKeyAndValue[] | undefined;
+  ParentReference?: ObjectReference | undefined;
+  LinkName?: string | undefined;
 }
 export interface CreateObjectResponse {
-  ObjectIdentifier?: string;
+  ObjectIdentifier?: string | undefined;
 }
 export type SchemaName = string;
 export interface CreateSchemaRequest {
   Name: string;
 }
 export interface CreateSchemaResponse {
-  SchemaArn?: string;
+  SchemaArn?: string | undefined;
 }
 export interface TypedLinkAttributeDefinition {
   Name: string;
   Type: FacetAttributeType;
-  DefaultValue?: TypedAttributeValue;
-  IsImmutable?: boolean;
-  Rules?: { [key: string]: Rule | undefined };
+  DefaultValue?: TypedAttributeValue | undefined;
+  IsImmutable?: boolean | undefined;
+  Rules?: { [key: string]: Rule | undefined } | undefined;
   RequiredBehavior: RequiredAttributeBehavior;
 }
 export type TypedLinkAttributeDefinitionList = TypedLinkAttributeDefinition[];
@@ -979,7 +981,7 @@ export interface DeleteSchemaRequest {
   SchemaArn: string;
 }
 export interface DeleteSchemaResponse {
-  SchemaArn?: string;
+  SchemaArn?: string | undefined;
 }
 export interface DeleteTypedLinkFacetRequest {
   SchemaArn: string;
@@ -992,7 +994,7 @@ export interface DetachFromIndexRequest {
   TargetReference: ObjectReference;
 }
 export interface DetachFromIndexResponse {
-  DetachedObjectIdentifier?: string;
+  DetachedObjectIdentifier?: string | undefined;
 }
 export interface DetachObjectRequest {
   DirectoryArn: string;
@@ -1000,7 +1002,7 @@ export interface DetachObjectRequest {
   LinkName: string;
 }
 export interface DetachObjectResponse {
-  DetachedObjectIdentifier?: string;
+  DetachedObjectIdentifier?: string | undefined;
 }
 export interface DetachPolicyRequest {
   DirectoryArn: string;
@@ -1029,17 +1031,17 @@ export interface GetAppliedSchemaVersionRequest {
   SchemaArn: string;
 }
 export interface GetAppliedSchemaVersionResponse {
-  AppliedSchemaArn?: string;
+  AppliedSchemaArn?: string | undefined;
 }
 export interface GetDirectoryRequest {
   DirectoryArn: string;
 }
 export type DirectoryState = "ENABLED" | "DISABLED" | "DELETED" | (string & {});
 export interface Directory {
-  Name?: string;
-  DirectoryArn?: string;
-  State?: DirectoryState;
-  CreationDateTime?: Date;
+  Name?: string | undefined;
+  DirectoryArn?: string | undefined;
+  State?: DirectoryState | undefined;
+  CreationDateTime?: Date | undefined;
 }
 export interface GetDirectoryResponse {
   Directory: Directory;
@@ -1049,304 +1051,304 @@ export interface GetFacetRequest {
   Name: string;
 }
 export interface Facet {
-  Name?: string;
-  ObjectType?: ObjectType;
-  FacetStyle?: FacetStyle;
+  Name?: string | undefined;
+  ObjectType?: ObjectType | undefined;
+  FacetStyle?: FacetStyle | undefined;
 }
 export interface GetFacetResponse {
-  Facet?: Facet;
+  Facet?: Facet | undefined;
 }
 export interface GetLinkAttributesRequest {
   DirectoryArn: string;
   TypedLinkSpecifier: TypedLinkSpecifier;
   AttributeNames: string[];
-  ConsistencyLevel?: ConsistencyLevel;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface GetLinkAttributesResponse {
-  Attributes?: AttributeKeyAndValue[];
+  Attributes?: AttributeKeyAndValue[] | undefined;
 }
 export interface GetObjectAttributesRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  ConsistencyLevel?: ConsistencyLevel;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
   SchemaFacet: SchemaFacet;
   AttributeNames: string[];
 }
 export interface GetObjectAttributesResponse {
-  Attributes?: AttributeKeyAndValue[];
+  Attributes?: AttributeKeyAndValue[] | undefined;
 }
 export interface GetObjectInformationRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  ConsistencyLevel?: ConsistencyLevel;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface GetObjectInformationResponse {
-  SchemaFacets?: SchemaFacet[];
-  ObjectIdentifier?: string;
+  SchemaFacets?: SchemaFacet[] | undefined;
+  ObjectIdentifier?: string | undefined;
 }
 export interface GetSchemaAsJsonRequest {
   SchemaArn: string;
 }
 export type SchemaJsonDocument = string;
 export interface GetSchemaAsJsonResponse {
-  Name?: string;
-  Document?: string;
+  Name?: string | undefined;
+  Document?: string | undefined;
 }
 export interface GetTypedLinkFacetInformationRequest {
   SchemaArn: string;
   Name: string;
 }
 export interface GetTypedLinkFacetInformationResponse {
-  IdentityAttributeOrder?: string[];
+  IdentityAttributeOrder?: string[] | undefined;
 }
 export interface ListAppliedSchemaArnsRequest {
   DirectoryArn: string;
-  SchemaArn?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  SchemaArn?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type Arns = string[];
 export interface ListAppliedSchemaArnsResponse {
-  SchemaArns?: string[];
-  NextToken?: string;
+  SchemaArns?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAttachedIndicesRequest {
   DirectoryArn: string;
   TargetReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface ListAttachedIndicesResponse {
-  IndexAttachments?: IndexAttachment[];
-  NextToken?: string;
+  IndexAttachments?: IndexAttachment[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListDevelopmentSchemaArnsRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListDevelopmentSchemaArnsResponse {
-  SchemaArns?: string[];
-  NextToken?: string;
+  SchemaArns?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListDirectoriesRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  state?: DirectoryState;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  state?: DirectoryState | undefined;
 }
 export type DirectoryList = Directory[];
 export interface ListDirectoriesResponse {
   Directories: Directory[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListFacetAttributesRequest {
   SchemaArn: string;
   Name: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListFacetAttributesResponse {
-  Attributes?: FacetAttribute[];
-  NextToken?: string;
+  Attributes?: FacetAttribute[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListFacetNamesRequest {
   SchemaArn: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type FacetNameList = string[];
 export interface ListFacetNamesResponse {
-  FacetNames?: string[];
-  NextToken?: string;
+  FacetNames?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListIncomingTypedLinksRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  FilterAttributeRanges?: TypedLinkAttributeRange[];
-  FilterTypedLink?: TypedLinkSchemaAndFacetName;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
+  FilterAttributeRanges?: TypedLinkAttributeRange[] | undefined;
+  FilterTypedLink?: TypedLinkSchemaAndFacetName | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface ListIncomingTypedLinksResponse {
-  LinkSpecifiers?: TypedLinkSpecifier[];
-  NextToken?: string;
+  LinkSpecifiers?: TypedLinkSpecifier[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListIndexRequest {
   DirectoryArn: string;
-  RangesOnIndexedValues?: ObjectAttributeRange[];
+  RangesOnIndexedValues?: ObjectAttributeRange[] | undefined;
   IndexReference: ObjectReference;
-  MaxResults?: number;
-  NextToken?: string;
-  ConsistencyLevel?: ConsistencyLevel;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface ListIndexResponse {
-  IndexAttachments?: IndexAttachment[];
-  NextToken?: string;
+  IndexAttachments?: IndexAttachment[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListManagedSchemaArnsRequest {
-  SchemaArn?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  SchemaArn?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListManagedSchemaArnsResponse {
-  SchemaArns?: string[];
-  NextToken?: string;
+  SchemaArns?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListObjectAttributesRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
-  FacetFilter?: SchemaFacet;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
+  FacetFilter?: SchemaFacet | undefined;
 }
 export interface ListObjectAttributesResponse {
-  Attributes?: AttributeKeyAndValue[];
-  NextToken?: string;
+  Attributes?: AttributeKeyAndValue[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListObjectChildrenRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface ListObjectChildrenResponse {
-  Children?: { [key: string]: string | undefined };
-  NextToken?: string;
+  Children?: { [key: string]: string | undefined } | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListObjectParentPathsRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListObjectParentPathsResponse {
-  PathToObjectIdentifiersList?: PathToObjectIdentifiers[];
-  NextToken?: string;
+  PathToObjectIdentifiersList?: PathToObjectIdentifiers[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListObjectParentsRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
-  IncludeAllLinksToEachParent?: boolean;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
+  IncludeAllLinksToEachParent?: boolean | undefined;
 }
 export type ObjectIdentifierToLinkNameMap = { [key: string]: string | undefined };
 export interface ListObjectParentsResponse {
-  Parents?: { [key: string]: string | undefined };
-  NextToken?: string;
-  ParentLinks?: ObjectIdentifierAndLinkNameTuple[];
+  Parents?: { [key: string]: string | undefined } | undefined;
+  NextToken?: string | undefined;
+  ParentLinks?: ObjectIdentifierAndLinkNameTuple[] | undefined;
 }
 export interface ListObjectPoliciesRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface ListObjectPoliciesResponse {
-  AttachedPolicyIds?: string[];
-  NextToken?: string;
+  AttachedPolicyIds?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListOutgoingTypedLinksRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  FilterAttributeRanges?: TypedLinkAttributeRange[];
-  FilterTypedLink?: TypedLinkSchemaAndFacetName;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
+  FilterAttributeRanges?: TypedLinkAttributeRange[] | undefined;
+  FilterTypedLink?: TypedLinkSchemaAndFacetName | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface ListOutgoingTypedLinksResponse {
-  TypedLinkSpecifiers?: TypedLinkSpecifier[];
-  NextToken?: string;
+  TypedLinkSpecifiers?: TypedLinkSpecifier[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPolicyAttachmentsRequest {
   DirectoryArn: string;
   PolicyReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
-  ConsistencyLevel?: ConsistencyLevel;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ConsistencyLevel?: ConsistencyLevel | undefined;
 }
 export interface ListPolicyAttachmentsResponse {
-  ObjectIdentifiers?: string[];
-  NextToken?: string;
+  ObjectIdentifiers?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPublishedSchemaArnsRequest {
-  SchemaArn?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  SchemaArn?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListPublishedSchemaArnsResponse {
-  SchemaArns?: string[];
-  NextToken?: string;
+  SchemaArns?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TagsNumberResults = number;
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
-  NextToken?: string;
+  Tags?: Tag[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTypedLinkFacetAttributesRequest {
   SchemaArn: string;
   Name: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListTypedLinkFacetAttributesResponse {
-  Attributes?: TypedLinkAttributeDefinition[];
-  NextToken?: string;
+  Attributes?: TypedLinkAttributeDefinition[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTypedLinkFacetNamesRequest {
   SchemaArn: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type TypedLinkNameList = string[];
 export interface ListTypedLinkFacetNamesResponse {
-  FacetNames?: string[];
-  NextToken?: string;
+  FacetNames?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface LookupPolicyRequest {
   DirectoryArn: string;
   ObjectReference: ObjectReference;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface LookupPolicyResponse {
-  PolicyToPathList?: PolicyToPath[];
-  NextToken?: string;
+  PolicyToPathList?: PolicyToPath[] | undefined;
+  NextToken?: string | undefined;
 }
 export type Version = string;
 export interface PublishSchemaRequest {
   DevelopmentSchemaArn: string;
   Version: string;
-  MinorVersion?: string;
-  Name?: string;
+  MinorVersion?: string | undefined;
+  Name?: string | undefined;
 }
 export interface PublishSchemaResponse {
-  PublishedSchemaArn?: string;
+  PublishedSchemaArn?: string | undefined;
 }
 export interface PutSchemaFromJsonRequest {
   SchemaArn: string;
   Document: string;
 }
 export interface PutSchemaFromJsonResponse {
-  Arn?: string;
+  Arn?: string | undefined;
 }
 export interface RemoveFacetFromObjectRequest {
   DirectoryArn: string;
@@ -1366,15 +1368,15 @@ export interface UntagResourceRequest {
 }
 export interface UntagResourceResponse {}
 export interface FacetAttributeUpdate {
-  Attribute?: FacetAttribute;
-  Action?: UpdateActionType;
+  Attribute?: FacetAttribute | undefined;
+  Action?: UpdateActionType | undefined;
 }
 export type FacetAttributeUpdateList = FacetAttributeUpdate[];
 export interface UpdateFacetRequest {
   SchemaArn: string;
   Name: string;
-  AttributeUpdates?: FacetAttributeUpdate[];
-  ObjectType?: ObjectType;
+  AttributeUpdates?: FacetAttributeUpdate[] | undefined;
+  ObjectType?: ObjectType | undefined;
 }
 export interface UpdateFacetResponse {}
 export interface UpdateLinkAttributesRequest {
@@ -1389,14 +1391,14 @@ export interface UpdateObjectAttributesRequest {
   AttributeUpdates: ObjectAttributeUpdate[];
 }
 export interface UpdateObjectAttributesResponse {
-  ObjectIdentifier?: string;
+  ObjectIdentifier?: string | undefined;
 }
 export interface UpdateSchemaRequest {
   SchemaArn: string;
   Name: string;
 }
 export interface UpdateSchemaResponse {
-  SchemaArn?: string;
+  SchemaArn?: string | undefined;
 }
 export interface TypedLinkFacetAttributeUpdate {
   Attribute: TypedLinkAttributeDefinition;
@@ -1413,20 +1415,20 @@ export interface UpdateTypedLinkFacetResponse {}
 export interface UpgradeAppliedSchemaRequest {
   PublishedSchemaArn: string;
   DirectoryArn: string;
-  DryRun?: boolean;
+  DryRun?: boolean | undefined;
 }
 export interface UpgradeAppliedSchemaResponse {
-  UpgradedSchemaArn?: string;
-  DirectoryArn?: string;
+  UpgradedSchemaArn?: string | undefined;
+  DirectoryArn?: string | undefined;
 }
 export interface UpgradePublishedSchemaRequest {
   DevelopmentSchemaArn: string;
   PublishedSchemaArn: string;
   MinorVersion: string;
-  DryRun?: boolean;
+  DryRun?: boolean | undefined;
 }
 export interface UpgradePublishedSchemaResponse {
-  UpgradedSchemaArn?: string;
+  UpgradedSchemaArn?: string | undefined;
 }
 export type BatchOperationIndex = number;
 export type BatchWriteExceptionType =
@@ -1464,7 +1466,7 @@ export type AddFacetToObjectError =
  * Adds a new Facet to an object. An object can have more than one facet applied on it.
  */
 export const addFacetToObject: API.OperationMethod<
-  AddFacetToObjectRequest,
+  AddFacetToObjectRequest & RegionInput,
   AddFacetToObjectResponse,
   AddFacetToObjectError,
   Credentials | HttpClient.HttpClient
@@ -1482,6 +1484,7 @@ export const addFacetToObject: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddFacetToObject",
@@ -1505,7 +1508,7 @@ export type ApplySchemaError =
  * name and version as that of the published schema.
  */
 export const applySchema: API.OperationMethod<
-  ApplySchemaRequest,
+  ApplySchemaRequest & RegionInput,
   ApplySchemaResponse,
   ApplySchemaError,
   Credentials | HttpClient.HttpClient
@@ -1523,6 +1526,7 @@ export const applySchema: API.OperationMethod<
     SchemaAlreadyExistsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ApplySchema",
@@ -1552,7 +1556,7 @@ export type AttachObjectError =
  * - Using `ObjectIdentifier`
  */
 export const attachObject: API.OperationMethod<
-  AttachObjectRequest,
+  AttachObjectRequest & RegionInput,
   AttachObjectResponse,
   AttachObjectError,
   Credentials | HttpClient.HttpClient
@@ -1572,6 +1576,7 @@ export const attachObject: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AttachObject",
@@ -1595,7 +1600,7 @@ export type AttachPolicyError =
  * policies.
  */
 export const attachPolicy: API.OperationMethod<
-  AttachPolicyRequest,
+  AttachPolicyRequest & RegionInput,
   AttachPolicyResponse,
   AttachPolicyError,
   Credentials | HttpClient.HttpClient
@@ -1613,6 +1618,7 @@ export const attachPolicy: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AttachPolicy",
@@ -1638,7 +1644,7 @@ export type AttachToIndexError =
  * Attaches the specified object to the specified index.
  */
 export const attachToIndex: API.OperationMethod<
-  AttachToIndexRequest,
+  AttachToIndexRequest & RegionInput,
   AttachToIndexResponse,
   AttachToIndexError,
   Credentials | HttpClient.HttpClient
@@ -1659,6 +1665,7 @@ export const attachToIndex: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AttachToIndex",
@@ -1682,7 +1689,7 @@ export type AttachTypedLinkError =
  * Attaches a typed link to a specified source and target object. For more information, see Typed Links.
  */
 export const attachTypedLink: API.OperationMethod<
-  AttachTypedLinkRequest,
+  AttachTypedLinkRequest & RegionInput,
   AttachTypedLinkResponse,
   AttachTypedLinkError,
   Credentials | HttpClient.HttpClient
@@ -1701,6 +1708,7 @@ export const attachTypedLink: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AttachTypedLink",
@@ -1721,7 +1729,7 @@ export type BatchReadError =
  * Performs all the read operations in a batch.
  */
 export const batchRead: API.OperationMethod<
-  BatchReadRequest,
+  BatchReadRequest & RegionInput,
   BatchReadResponse,
   BatchReadError,
   Credentials | HttpClient.HttpClient
@@ -1737,6 +1745,7 @@ export const batchRead: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchRead",
@@ -1759,7 +1768,7 @@ export type BatchWriteError =
  * none.
  */
 export const batchWrite: API.OperationMethod<
-  BatchWriteRequest,
+  BatchWriteRequest & RegionInput,
   BatchWriteResponse,
   BatchWriteError,
   Credentials | HttpClient.HttpClient
@@ -1776,6 +1785,7 @@ export const batchWrite: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchWrite",
@@ -1801,7 +1811,7 @@ export type CreateDirectoryError =
  * `QuickStartSchema`. For more information, see Managed Schema in the *Amazon Cloud Directory Developer Guide*.
  */
 export const createDirectory: API.OperationMethod<
-  CreateDirectoryRequest,
+  CreateDirectoryRequest & RegionInput,
   CreateDirectoryResponse,
   CreateDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -1818,6 +1828,7 @@ export const createDirectory: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDirectory",
@@ -1842,7 +1853,7 @@ export type CreateFacetError =
  * in development or applied schemas.
  */
 export const createFacet: API.OperationMethod<
-  CreateFacetRequest,
+  CreateFacetRequest & RegionInput,
   CreateFacetResponse,
   CreateFacetError,
   Credentials | HttpClient.HttpClient
@@ -1861,6 +1872,7 @@ export const createFacet: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFacet",
@@ -1885,7 +1897,7 @@ export type CreateIndexError =
  * Creates an index object. See Indexing and search for more information.
  */
 export const createIndex: API.OperationMethod<
-  CreateIndexRequest,
+  CreateIndexRequest & RegionInput,
   CreateIndexResponse,
   CreateIndexError,
   Credentials | HttpClient.HttpClient
@@ -1905,6 +1917,7 @@ export const createIndex: API.OperationMethod<
     UnsupportedIndexTypeException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateIndex",
@@ -1932,7 +1945,7 @@ export type CreateObjectError =
  * policy object, if the facet from which you create the object is a policy facet.
  */
 export const createObject: API.OperationMethod<
-  CreateObjectRequest,
+  CreateObjectRequest & RegionInput,
   CreateObjectResponse,
   CreateObjectError,
   Credentials | HttpClient.HttpClient
@@ -1952,6 +1965,7 @@ export const createObject: API.OperationMethod<
     UnsupportedIndexTypeException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateObject",
@@ -1984,7 +1998,7 @@ export type CreateSchemaError =
  * facets. You can apply only published schemas to directories.
  */
 export const createSchema: API.OperationMethod<
-  CreateSchemaRequest,
+  CreateSchemaRequest & RegionInput,
   CreateSchemaResponse,
   CreateSchemaError,
   Credentials | HttpClient.HttpClient
@@ -2000,6 +2014,7 @@ export const createSchema: API.OperationMethod<
     SchemaAlreadyExistsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSchema",
@@ -2023,7 +2038,7 @@ export type CreateTypedLinkFacetError =
  * Creates a TypedLinkFacet. For more information, see Typed Links.
  */
 export const createTypedLinkFacet: API.OperationMethod<
-  CreateTypedLinkFacetRequest,
+  CreateTypedLinkFacetRequest & RegionInput,
   CreateTypedLinkFacetResponse,
   CreateTypedLinkFacetError,
   Credentials | HttpClient.HttpClient
@@ -2042,6 +2057,7 @@ export const createTypedLinkFacet: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTypedLinkFacet",
@@ -2066,7 +2082,7 @@ export type DeleteDirectoryError =
  * when deleting directories.
  */
 export const deleteDirectory: API.OperationMethod<
-  DeleteDirectoryRequest,
+  DeleteDirectoryRequest & RegionInput,
   DeleteDirectoryResponse,
   DeleteDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -2084,6 +2100,7 @@ export const deleteDirectory: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDirectory",
@@ -2108,7 +2125,7 @@ export type DeleteFacetError =
  * deletion.
  */
 export const deleteFacet: API.OperationMethod<
-  DeleteFacetRequest,
+  DeleteFacetRequest & RegionInput,
   DeleteFacetResponse,
   DeleteFacetError,
   Credentials | HttpClient.HttpClient
@@ -2126,6 +2143,7 @@ export const deleteFacet: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFacet",
@@ -2149,7 +2167,7 @@ export type DeleteObjectError =
  * parents can be deleted. The maximum number of attributes that can be deleted during an object deletion is 30. For more information, see Amazon Cloud Directory Limits.
  */
 export const deleteObject: API.OperationMethod<
-  DeleteObjectRequest,
+  DeleteObjectRequest & RegionInput,
   DeleteObjectResponse,
   DeleteObjectError,
   Credentials | HttpClient.HttpClient
@@ -2167,6 +2185,7 @@ export const deleteObject: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteObject",
@@ -2188,7 +2207,7 @@ export type DeleteSchemaError =
  * Deletes a given schema. Schemas in a development and published state can only be deleted.
  */
 export const deleteSchema: API.OperationMethod<
-  DeleteSchemaRequest,
+  DeleteSchemaRequest & RegionInput,
   DeleteSchemaResponse,
   DeleteSchemaError,
   Credentials | HttpClient.HttpClient
@@ -2205,6 +2224,7 @@ export const deleteSchema: API.OperationMethod<
     StillContainsLinksException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSchema",
@@ -2226,7 +2246,7 @@ export type DeleteTypedLinkFacetError =
  * Deletes a TypedLinkFacet. For more information, see Typed Links.
  */
 export const deleteTypedLinkFacet: API.OperationMethod<
-  DeleteTypedLinkFacetRequest,
+  DeleteTypedLinkFacetRequest & RegionInput,
   DeleteTypedLinkFacetResponse,
   DeleteTypedLinkFacetError,
   Credentials | HttpClient.HttpClient
@@ -2243,6 +2263,7 @@ export const deleteTypedLinkFacet: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTypedLinkFacet",
@@ -2266,7 +2287,7 @@ export type DetachFromIndexError =
  * Detaches the specified object from the specified index.
  */
 export const detachFromIndex: API.OperationMethod<
-  DetachFromIndexRequest,
+  DetachFromIndexRequest & RegionInput,
   DetachFromIndexResponse,
   DetachFromIndexError,
   Credentials | HttpClient.HttpClient
@@ -2285,6 +2306,7 @@ export const detachFromIndex: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DetachFromIndex",
@@ -2308,7 +2330,7 @@ export type DetachObjectError =
  * parent is specified by the link name.
  */
 export const detachObject: API.OperationMethod<
-  DetachObjectRequest,
+  DetachObjectRequest & RegionInput,
   DetachObjectResponse,
   DetachObjectError,
   Credentials | HttpClient.HttpClient
@@ -2326,6 +2348,7 @@ export const detachObject: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DetachObject",
@@ -2348,7 +2371,7 @@ export type DetachPolicyError =
  * Detaches a policy from an object.
  */
 export const detachPolicy: API.OperationMethod<
-  DetachPolicyRequest,
+  DetachPolicyRequest & RegionInput,
   DetachPolicyResponse,
   DetachPolicyError,
   Credentials | HttpClient.HttpClient
@@ -2366,6 +2389,7 @@ export const detachPolicy: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DetachPolicy",
@@ -2388,7 +2412,7 @@ export type DetachTypedLinkError =
  * Detaches a typed link from a specified source and target object. For more information, see Typed Links.
  */
 export const detachTypedLink: API.OperationMethod<
-  DetachTypedLinkRequest,
+  DetachTypedLinkRequest & RegionInput,
   DetachTypedLinkResponse,
   DetachTypedLinkError,
   Credentials | HttpClient.HttpClient
@@ -2406,6 +2430,7 @@ export const detachTypedLink: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DetachTypedLink",
@@ -2428,7 +2453,7 @@ export type DisableDirectoryError =
  * Only enabled directories can be disabled. Disabled directories may be reenabled.
  */
 export const disableDirectory: API.OperationMethod<
-  DisableDirectoryRequest,
+  DisableDirectoryRequest & RegionInput,
   DisableDirectoryResponse,
   DisableDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -2445,6 +2470,7 @@ export const disableDirectory: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableDirectory",
@@ -2467,7 +2493,7 @@ export type EnableDirectoryError =
  * enabled, the directory can then be read and written to.
  */
 export const enableDirectory: API.OperationMethod<
-  EnableDirectoryRequest,
+  EnableDirectoryRequest & RegionInput,
   EnableDirectoryResponse,
   EnableDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -2484,6 +2510,7 @@ export const enableDirectory: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableDirectory",
@@ -2504,7 +2531,7 @@ export type GetAppliedSchemaVersionError =
  * Returns current applied schema version ARN, including the minor version in use.
  */
 export const getAppliedSchemaVersion: API.OperationMethod<
-  GetAppliedSchemaVersionRequest,
+  GetAppliedSchemaVersionRequest & RegionInput,
   GetAppliedSchemaVersionResponse,
   GetAppliedSchemaVersionError,
   Credentials | HttpClient.HttpClient
@@ -2520,6 +2547,7 @@ export const getAppliedSchemaVersion: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAppliedSchemaVersion",
@@ -2539,7 +2567,7 @@ export type GetDirectoryError =
  * Retrieves metadata about a directory.
  */
 export const getDirectory: API.OperationMethod<
-  GetDirectoryRequest,
+  GetDirectoryRequest & RegionInput,
   GetDirectoryResponse,
   GetDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -2554,6 +2582,7 @@ export const getDirectory: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDirectory",
@@ -2576,7 +2605,7 @@ export type GetFacetError =
  * facets -- published, development, or applied.
  */
 export const getFacet: API.OperationMethod<
-  GetFacetRequest,
+  GetFacetRequest & RegionInput,
   GetFacetResponse,
   GetFacetError,
   Credentials | HttpClient.HttpClient
@@ -2593,6 +2622,7 @@ export const getFacet: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFacet",
@@ -2615,7 +2645,7 @@ export type GetLinkAttributesError =
  * Retrieves attributes that are associated with a typed link.
  */
 export const getLinkAttributes: API.OperationMethod<
-  GetLinkAttributesRequest,
+  GetLinkAttributesRequest & RegionInput,
   GetLinkAttributesResponse,
   GetLinkAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2633,6 +2663,7 @@ export const getLinkAttributes: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLinkAttributes",
@@ -2655,7 +2686,7 @@ export type GetObjectAttributesError =
  * Retrieves attributes within a facet that are associated with an object.
  */
 export const getObjectAttributes: API.OperationMethod<
-  GetObjectAttributesRequest,
+  GetObjectAttributesRequest & RegionInput,
   GetObjectAttributesResponse,
   GetObjectAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2673,6 +2704,7 @@ export const getObjectAttributes: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectAttributes",
@@ -2694,7 +2726,7 @@ export type GetObjectInformationError =
  * Retrieves metadata about an object.
  */
 export const getObjectInformation: API.OperationMethod<
-  GetObjectInformationRequest,
+  GetObjectInformationRequest & RegionInput,
   GetObjectInformationResponse,
   GetObjectInformationError,
   Credentials | HttpClient.HttpClient
@@ -2711,6 +2743,7 @@ export const getObjectInformation: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectInformation",
@@ -2731,7 +2764,7 @@ export type GetSchemaAsJsonError =
  * Retrieves a JSON representation of the schema. See JSON Schema Format for more information.
  */
 export const getSchemaAsJson: API.OperationMethod<
-  GetSchemaAsJsonRequest,
+  GetSchemaAsJsonRequest & RegionInput,
   GetSchemaAsJsonResponse,
   GetSchemaAsJsonError,
   Credentials | HttpClient.HttpClient
@@ -2747,6 +2780,7 @@ export const getSchemaAsJson: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSchemaAsJson",
@@ -2769,7 +2803,7 @@ export type GetTypedLinkFacetInformationError =
  * Returns the identity attribute order for a specific TypedLinkFacet. For more information, see Typed Links.
  */
 export const getTypedLinkFacetInformation: API.OperationMethod<
-  GetTypedLinkFacetInformationRequest,
+  GetTypedLinkFacetInformationRequest & RegionInput,
   GetTypedLinkFacetInformationResponse,
   GetTypedLinkFacetInformationError,
   Credentials | HttpClient.HttpClient
@@ -2787,6 +2821,7 @@ export const getTypedLinkFacetInformation: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTypedLinkFacetInformation",
@@ -2808,7 +2843,7 @@ export type ListAppliedSchemaArnsError =
  * Lists schema major versions applied to a directory. If `SchemaArn` is provided, lists the minor version.
  */
 export const listAppliedSchemaArns: API.PaginatedOperationMethod<
-  ListAppliedSchemaArnsRequest,
+  ListAppliedSchemaArnsRequest & RegionInput,
   ListAppliedSchemaArnsResponse,
   ListAppliedSchemaArnsError,
   Credentials | HttpClient.HttpClient,
@@ -2826,6 +2861,7 @@ export const listAppliedSchemaArns: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAppliedSchemaArns",
@@ -2852,7 +2888,7 @@ export type ListAttachedIndicesError =
  * Lists indices attached to the specified object.
  */
 export const listAttachedIndices: API.PaginatedOperationMethod<
-  ListAttachedIndicesRequest,
+  ListAttachedIndicesRequest & RegionInput,
   ListAttachedIndicesResponse,
   ListAttachedIndicesError,
   Credentials | HttpClient.HttpClient,
@@ -2870,6 +2906,7 @@ export const listAttachedIndices: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAttachedIndices",
@@ -2897,7 +2934,7 @@ export type ListDevelopmentSchemaArnsError =
  * state.
  */
 export const listDevelopmentSchemaArns: API.PaginatedOperationMethod<
-  ListDevelopmentSchemaArnsRequest,
+  ListDevelopmentSchemaArnsRequest & RegionInput,
   ListDevelopmentSchemaArnsResponse,
   ListDevelopmentSchemaArnsError,
   Credentials | HttpClient.HttpClient,
@@ -2915,6 +2952,7 @@ export const listDevelopmentSchemaArns: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDevelopmentSchemaArns",
@@ -2940,7 +2978,7 @@ export type ListDirectoriesError =
  * Lists directories created within an account.
  */
 export const listDirectories: API.PaginatedOperationMethod<
-  ListDirectoriesRequest,
+  ListDirectoriesRequest & RegionInput,
   ListDirectoriesResponse,
   ListDirectoriesError,
   Credentials | HttpClient.HttpClient,
@@ -2957,6 +2995,7 @@ export const listDirectories: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDirectories",
@@ -2984,7 +3023,7 @@ export type ListFacetAttributesError =
  * Retrieves attributes attached to the facet.
  */
 export const listFacetAttributes: API.PaginatedOperationMethod<
-  ListFacetAttributesRequest,
+  ListFacetAttributesRequest & RegionInput,
   ListFacetAttributesResponse,
   ListFacetAttributesError,
   Credentials | HttpClient.HttpClient,
@@ -3003,6 +3042,7 @@ export const listFacetAttributes: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFacetAttributes",
@@ -3029,7 +3069,7 @@ export type ListFacetNamesError =
  * Retrieves the names of facets that exist in a schema.
  */
 export const listFacetNames: API.PaginatedOperationMethod<
-  ListFacetNamesRequest,
+  ListFacetNamesRequest & RegionInput,
   ListFacetNamesResponse,
   ListFacetNamesError,
   Credentials | HttpClient.HttpClient,
@@ -3047,6 +3087,7 @@ export const listFacetNames: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFacetNames",
@@ -3077,7 +3118,7 @@ export type ListIncomingTypedLinksError =
  * attributes. For more information, see Typed Links.
  */
 export const listIncomingTypedLinks: API.OperationMethod<
-  ListIncomingTypedLinksRequest,
+  ListIncomingTypedLinksRequest & RegionInput,
   ListIncomingTypedLinksResponse,
   ListIncomingTypedLinksError,
   Credentials | HttpClient.HttpClient
@@ -3096,6 +3137,7 @@ export const listIncomingTypedLinks: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIncomingTypedLinks",
@@ -3120,7 +3162,7 @@ export type ListIndexError =
  * Lists objects attached to the specified index.
  */
 export const listIndex: API.PaginatedOperationMethod<
-  ListIndexRequest,
+  ListIndexRequest & RegionInput,
   ListIndexResponse,
   ListIndexError,
   Credentials | HttpClient.HttpClient,
@@ -3141,6 +3183,7 @@ export const listIndex: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIndex",
@@ -3165,7 +3208,7 @@ export type ListManagedSchemaArnsError =
  * Lists the major version families of each managed schema. If a major version ARN is provided as SchemaArn, the minor version revisions in that family are listed instead.
  */
 export const listManagedSchemaArns: API.PaginatedOperationMethod<
-  ListManagedSchemaArnsRequest,
+  ListManagedSchemaArnsRequest & RegionInput,
   ListManagedSchemaArnsResponse,
   ListManagedSchemaArnsError,
   Credentials | HttpClient.HttpClient,
@@ -3181,6 +3224,7 @@ export const listManagedSchemaArns: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListManagedSchemaArns",
@@ -3209,7 +3253,7 @@ export type ListObjectAttributesError =
  * Lists all attributes that are associated with an object.
  */
 export const listObjectAttributes: API.PaginatedOperationMethod<
-  ListObjectAttributesRequest,
+  ListObjectAttributesRequest & RegionInput,
   ListObjectAttributesResponse,
   ListObjectAttributesError,
   Credentials | HttpClient.HttpClient,
@@ -3229,6 +3273,7 @@ export const listObjectAttributes: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectAttributes",
@@ -3258,7 +3303,7 @@ export type ListObjectChildrenError =
  * object.
  */
 export const listObjectChildren: API.PaginatedOperationMethod<
-  ListObjectChildrenRequest,
+  ListObjectChildrenRequest & RegionInput,
   ListObjectChildrenResponse,
   ListObjectChildrenError,
   Credentials | HttpClient.HttpClient,
@@ -3278,6 +3323,7 @@ export const listObjectChildren: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectChildren",
@@ -3313,7 +3359,7 @@ export type ListObjectParentPathsError =
  * target object.
  */
 export const listObjectParentPaths: API.PaginatedOperationMethod<
-  ListObjectParentPathsRequest,
+  ListObjectParentPathsRequest & RegionInput,
   ListObjectParentPathsResponse,
   ListObjectParentPathsError,
   Credentials | HttpClient.HttpClient,
@@ -3332,6 +3378,7 @@ export const listObjectParentPaths: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectParentPaths",
@@ -3361,7 +3408,7 @@ export type ListObjectParentsError =
  * fashion.
  */
 export const listObjectParents: API.PaginatedOperationMethod<
-  ListObjectParentsRequest,
+  ListObjectParentsRequest & RegionInput,
   ListObjectParentsResponse,
   ListObjectParentsError,
   Credentials | HttpClient.HttpClient,
@@ -3381,6 +3428,7 @@ export const listObjectParents: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectParents",
@@ -3408,7 +3456,7 @@ export type ListObjectPoliciesError =
  * Returns policies attached to an object in pagination fashion.
  */
 export const listObjectPolicies: API.PaginatedOperationMethod<
-  ListObjectPoliciesRequest,
+  ListObjectPoliciesRequest & RegionInput,
   ListObjectPoliciesResponse,
   ListObjectPoliciesError,
   Credentials | HttpClient.HttpClient,
@@ -3427,6 +3475,7 @@ export const listObjectPolicies: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectPolicies",
@@ -3457,7 +3506,7 @@ export type ListOutgoingTypedLinksError =
  * attributes. For more information, see Typed Links.
  */
 export const listOutgoingTypedLinks: API.OperationMethod<
-  ListOutgoingTypedLinksRequest,
+  ListOutgoingTypedLinksRequest & RegionInput,
   ListOutgoingTypedLinksResponse,
   ListOutgoingTypedLinksError,
   Credentials | HttpClient.HttpClient
@@ -3476,6 +3525,7 @@ export const listOutgoingTypedLinks: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOutgoingTypedLinks",
@@ -3499,7 +3549,7 @@ export type ListPolicyAttachmentsError =
  * Returns all of the `ObjectIdentifiers` to which a given policy is attached.
  */
 export const listPolicyAttachments: API.PaginatedOperationMethod<
-  ListPolicyAttachmentsRequest,
+  ListPolicyAttachmentsRequest & RegionInput,
   ListPolicyAttachmentsResponse,
   ListPolicyAttachmentsError,
   Credentials | HttpClient.HttpClient,
@@ -3519,6 +3569,7 @@ export const listPolicyAttachments: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicyAttachments",
@@ -3545,7 +3596,7 @@ export type ListPublishedSchemaArnsError =
  * Lists the major version families of each published schema. If a major version ARN is provided as `SchemaArn`, the minor version revisions in that family are listed instead.
  */
 export const listPublishedSchemaArns: API.PaginatedOperationMethod<
-  ListPublishedSchemaArnsRequest,
+  ListPublishedSchemaArnsRequest & RegionInput,
   ListPublishedSchemaArnsResponse,
   ListPublishedSchemaArnsError,
   Credentials | HttpClient.HttpClient,
@@ -3563,6 +3614,7 @@ export const listPublishedSchemaArns: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPublishedSchemaArns",
@@ -3591,7 +3643,7 @@ export type ListTagsForResourceError =
  * call.
  */
 export const listTagsForResource: API.PaginatedOperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient,
@@ -3609,6 +3661,7 @@ export const listTagsForResource: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3636,7 +3689,7 @@ export type ListTypedLinkFacetAttributesError =
  * Returns a paginated list of all attribute definitions for a particular TypedLinkFacet. For more information, see Typed Links.
  */
 export const listTypedLinkFacetAttributes: API.PaginatedOperationMethod<
-  ListTypedLinkFacetAttributesRequest,
+  ListTypedLinkFacetAttributesRequest & RegionInput,
   ListTypedLinkFacetAttributesResponse,
   ListTypedLinkFacetAttributesError,
   Credentials | HttpClient.HttpClient,
@@ -3655,6 +3708,7 @@ export const listTypedLinkFacetAttributes: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTypedLinkFacetAttributes",
@@ -3682,7 +3736,7 @@ export type ListTypedLinkFacetNamesError =
  * For more information, see Typed Links.
  */
 export const listTypedLinkFacetNames: API.PaginatedOperationMethod<
-  ListTypedLinkFacetNamesRequest,
+  ListTypedLinkFacetNamesRequest & RegionInput,
   ListTypedLinkFacetNamesResponse,
   ListTypedLinkFacetNamesError,
   Credentials | HttpClient.HttpClient,
@@ -3700,6 +3754,7 @@ export const listTypedLinkFacetNames: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTypedLinkFacetNames",
@@ -3732,7 +3787,7 @@ export type LookupPolicyError =
  * information, see Policies.
  */
 export const lookupPolicy: API.PaginatedOperationMethod<
-  LookupPolicyRequest,
+  LookupPolicyRequest & RegionInput,
   LookupPolicyResponse,
   LookupPolicyError,
   Credentials | HttpClient.HttpClient,
@@ -3751,6 +3806,7 @@ export const lookupPolicy: API.PaginatedOperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "LookupPolicy",
@@ -3777,7 +3833,7 @@ export type PublishSchemaError =
  * Publishes a development schema with a major version and a recommended minor version.
  */
 export const publishSchema: API.OperationMethod<
-  PublishSchemaRequest,
+  PublishSchemaRequest & RegionInput,
   PublishSchemaResponse,
   PublishSchemaError,
   Credentials | HttpClient.HttpClient
@@ -3794,6 +3850,7 @@ export const publishSchema: API.OperationMethod<
     SchemaAlreadyPublishedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PublishSchema",
@@ -3815,7 +3872,7 @@ export type PutSchemaFromJsonError =
  * Allows a schema to be updated using JSON upload. Only available for development schemas. See JSON Schema Format for more information.
  */
 export const putSchemaFromJson: API.OperationMethod<
-  PutSchemaFromJsonRequest,
+  PutSchemaFromJsonRequest & RegionInput,
   PutSchemaFromJsonResponse,
   PutSchemaFromJsonError,
   Credentials | HttpClient.HttpClient
@@ -3832,6 +3889,7 @@ export const putSchemaFromJson: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutSchemaFromJson",
@@ -3854,7 +3912,7 @@ export type RemoveFacetFromObjectError =
  * Removes the specified facet from the specified object.
  */
 export const removeFacetFromObject: API.OperationMethod<
-  RemoveFacetFromObjectRequest,
+  RemoveFacetFromObjectRequest & RegionInput,
   RemoveFacetFromObjectResponse,
   RemoveFacetFromObjectError,
   Credentials | HttpClient.HttpClient
@@ -3872,6 +3930,7 @@ export const removeFacetFromObject: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveFacetFromObject",
@@ -3893,7 +3952,7 @@ export type TagResourceError =
  * An API operation for adding tags to a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3910,6 +3969,7 @@ export const tagResource: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3931,7 +3991,7 @@ export type UntagResourceError =
  * An API operation for removing tags from a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3948,6 +4008,7 @@ export const untagResource: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3978,7 +4039,7 @@ export type UpdateFacetError =
  * - Deletes existing `Attributes`, `Rules`, or `ObjectTypes`.
  */
 export const updateFacet: API.OperationMethod<
-  UpdateFacetRequest,
+  UpdateFacetRequest & RegionInput,
   UpdateFacetResponse,
   UpdateFacetError,
   Credentials | HttpClient.HttpClient
@@ -3998,6 +4059,7 @@ export const updateFacet: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFacet",
@@ -4020,7 +4082,7 @@ export type UpdateLinkAttributesError =
  * Updates a given typed link's attributes. Attributes to be updated must not contribute to the typed link's identity, as defined by its `IdentityAttributeOrder`.
  */
 export const updateLinkAttributes: API.OperationMethod<
-  UpdateLinkAttributesRequest,
+  UpdateLinkAttributesRequest & RegionInput,
   UpdateLinkAttributesResponse,
   UpdateLinkAttributesError,
   Credentials | HttpClient.HttpClient
@@ -4038,6 +4100,7 @@ export const updateLinkAttributes: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateLinkAttributes",
@@ -4061,7 +4124,7 @@ export type UpdateObjectAttributesError =
  * Updates a given object's attributes.
  */
 export const updateObjectAttributes: API.OperationMethod<
-  UpdateObjectAttributesRequest,
+  UpdateObjectAttributesRequest & RegionInput,
   UpdateObjectAttributesResponse,
   UpdateObjectAttributesError,
   Credentials | HttpClient.HttpClient
@@ -4080,6 +4143,7 @@ export const updateObjectAttributes: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateObjectAttributes",
@@ -4101,7 +4165,7 @@ export type UpdateSchemaError =
  * updated.
  */
 export const updateSchema: API.OperationMethod<
-  UpdateSchemaRequest,
+  UpdateSchemaRequest & RegionInput,
   UpdateSchemaResponse,
   UpdateSchemaError,
   Credentials | HttpClient.HttpClient
@@ -4117,6 +4181,7 @@ export const updateSchema: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSchema",
@@ -4141,7 +4206,7 @@ export type UpdateTypedLinkFacetError =
  * Updates a TypedLinkFacet. For more information, see Typed Links.
  */
 export const updateTypedLinkFacet: API.OperationMethod<
-  UpdateTypedLinkFacetRequest,
+  UpdateTypedLinkFacetRequest & RegionInput,
   UpdateTypedLinkFacetResponse,
   UpdateTypedLinkFacetError,
   Credentials | HttpClient.HttpClient
@@ -4161,6 +4226,7 @@ export const updateTypedLinkFacet: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTypedLinkFacet",
@@ -4183,7 +4249,7 @@ export type UpgradeAppliedSchemaError =
  * Upgrades a single directory in-place using the `PublishedSchemaArn` with schema updates found in `MinorVersion`. Backwards-compatible minor version upgrades are instantaneously available for readers on all objects in the directory. Note: This is a synchronous API call and upgrades only one schema on a given directory per call. To upgrade multiple directories from one schema, you would need to call this API on each directory.
  */
 export const upgradeAppliedSchema: API.OperationMethod<
-  UpgradeAppliedSchemaRequest,
+  UpgradeAppliedSchemaRequest & RegionInput,
   UpgradeAppliedSchemaResponse,
   UpgradeAppliedSchemaError,
   Credentials | HttpClient.HttpClient
@@ -4201,6 +4267,7 @@ export const upgradeAppliedSchema: API.OperationMethod<
     SchemaAlreadyExistsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpgradeAppliedSchema",
@@ -4223,7 +4290,7 @@ export type UpgradePublishedSchemaError =
  * Upgrades a published schema under a new minor version revision using the current contents of `DevelopmentSchemaArn`.
  */
 export const upgradePublishedSchema: API.OperationMethod<
-  UpgradePublishedSchemaRequest,
+  UpgradePublishedSchemaRequest & RegionInput,
   UpgradePublishedSchemaResponse,
   UpgradePublishedSchemaError,
   Credentials | HttpClient.HttpClient
@@ -4241,6 +4308,7 @@ export const upgradePublishedSchema: API.OperationMethod<
     RetryableConflictException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpgradePublishedSchema",

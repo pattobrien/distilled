@@ -8,7 +8,9 @@ import type * as stream from "effect/Stream";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { awsServiceErrorsWith } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -95,7 +97,12 @@ export class AccessDeniedException
 export class ConflictException
   extends /*@__PURE__*/ S.TaggedError<ConflictException>()(
     "ConflictException",
-    { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    {
+      message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()),
+      reason: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.suspend(() => S.String).annotate({ identifier: "ConflictExceptionReason" }),
+      ),
+    },
     /*@__PURE__*/ T.HttpError(409),
   ).pipe(C.withConflictError) {}
 export class ContentSizeExceededException
@@ -147,7 +154,7 @@ export class ValidationException
   extends /*@__PURE__*/ S.TaggedError<ValidationException>()("ValidationException", {
     message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()),
     fieldList: /*@__PURE__*/ S.optional(
-      /*@__PURE__*/ S.suspend(() => __S(2881, __c90, 1)).annotate({
+      /*@__PURE__*/ S.suspend(() => __S(2977, __c93, 1)).annotate({
         identifier: "ValidationExceptionFieldList",
       }),
     ),
@@ -161,54 +168,91 @@ export interface SourceAwsConfiguration {
   accountId: string;
   accountType: SourceAccountType;
   assumableRoleArn: string;
-  externalId?: string;
-  agentElevatedRoleArn?: string;
-  agentElevatedRoleArnStatus?: ValidationStatus;
+  externalId?: string | undefined;
+  agentElevatedRoleArn?: string | undefined;
+  agentElevatedRoleArnStatus?: ValidationStatus | undefined;
+}
+export type OrgUnitId = string;
+export type AwsAccountId = string;
+export type AccountIdList = string[];
+export interface SourceAwsOrgUnit {
+  organizationalUnitId: string;
+  accountIds?: string[] | undefined;
+}
+export type OrgSourceAccountReasonCode =
+  | "accountSuspended"
+  | "accountNotInScope"
+  | "managementAccountNotSupported"
+  | "stackInstanceInoperable"
+  | "accessDenied"
+  | "deploymentFailed"
+  | "secondaryAccountLimitExceeded"
+  | (string & {});
+export type OrgSourceIssueMessage = string | redacted.Redacted<string>;
+export interface OrgSourceIssue {
+  reasonCode: OrgSourceAccountReasonCode;
+  accountCount: number;
+  accountIds: string[];
+  message?: string | redacted.Redacted<string> | undefined;
+}
+export type OrgSourceIssueList = OrgSourceIssue[];
+export interface OrgSourceDeploymentState {
+  deployedAccountCount?: number | undefined;
+  issues?: OrgSourceIssue[] | undefined;
+  lastEvaluatedAt?: Date | undefined;
+}
+export interface SourceAwsOrgConfiguration {
+  accountType: SourceAccountType;
+  organizationalUnit: SourceAwsOrgUnit;
+  deploymentState?: OrgSourceDeploymentState | undefined;
 }
 export type MonitorAccountType = "monitor" | (string & {});
 export interface AWSConfiguration {
   assumableRoleArn: string;
   accountId: string;
   accountType: MonitorAccountType;
-  agentElevatedRoleArn?: string;
-  agentElevatedRoleArnStatus?: ValidationStatus;
+  agentElevatedRoleArn?: string | undefined;
+  agentElevatedRoleArnStatus?: ValidationStatus | undefined;
+  serviceManagementRoleArn?: string | undefined;
 }
 export type GithubRepoOwnerType = "organization" | "user" | (string & {});
+export type AssociationId = string;
 export interface GitHubConfiguration {
   repoName: string;
   repoId: string;
   owner: string;
   ownerType: GithubRepoOwnerType;
-  instanceIdentifier?: string;
-  runtimeRoleArn?: string;
+  instanceIdentifier?: string | undefined;
+  runtimeRoleArn?: string | undefined;
+  releaseManagementAssociationId?: string | undefined;
 }
 export interface SlackChannel {
-  channelName?: string;
+  channelName?: string | undefined;
   channelId: string;
 }
 export interface SlackTransmissionTarget {
   opsOncallTarget: SlackChannel;
-  opsSRETarget?: SlackChannel;
+  opsSRETarget?: SlackChannel | undefined;
 }
 export interface SlackBidirectionalConfiguration {
   roleArn: string;
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }
 export interface SlackConfiguration {
   workspaceId: string;
   workspaceName: string;
   transmissionTarget: SlackTransmissionTarget;
-  bidirectional?: SlackBidirectionalConfiguration;
+  bidirectional?: SlackBidirectionalConfiguration | undefined;
 }
 export type DynatraceResourceList = string[];
 export interface DynatraceConfiguration {
   envId: string;
-  resources?: string[];
+  resources?: string[] | undefined;
 }
 export type ServiceNowAuthenticationScopeList = string[];
 export interface ServiceNowConfiguration {
-  instanceId?: string;
-  authScopes?: string[];
+  instanceId?: string | undefined;
+  authScopes?: string[] | undefined;
 }
 export interface MCPServerNewRelicConfiguration {
   accountId: string;
@@ -217,22 +261,23 @@ export interface MCPServerNewRelicConfiguration {
 export type ToolClassification = "READ_ONLY" | "MUTATIVE" | "DESTRUCTIVE" | (string & {});
 export interface MCPToolDetail {
   name: string;
-  toolClassification?: ToolClassification;
+  toolClassification?: ToolClassification | undefined;
 }
 export type MCPToolDetailsList = MCPToolDetail[];
 export interface MCPServerDatadogConfiguration {
-  enabledElevatedTools?: MCPToolDetail[];
+  enabledElevatedTools?: MCPToolDetail[] | undefined;
 }
 export type MCPToolsList = string[];
 export interface MCPServerConfiguration {
   tools: string[];
-  toolDetails?: MCPToolDetail[];
+  toolDetails?: MCPToolDetail[] | undefined;
 }
 export interface GitLabConfiguration {
   projectId: string;
   projectPath: string;
-  instanceIdentifier?: string;
-  runtimeRoleArn?: string;
+  instanceIdentifier?: string | undefined;
+  runtimeRoleArn?: string | undefined;
+  releaseManagementAssociationId?: string | undefined;
 }
 export interface MCPServerSplunkConfiguration {}
 export interface EventChannelConfiguration {}
@@ -246,9 +291,9 @@ export interface AzureDevOpsConfiguration {
 }
 export interface MCPServerGrafanaConfiguration {
   endpoint: string;
-  organizationId?: string;
-  tools?: string[];
-  enabledElevatedTools?: MCPToolDetail[];
+  organizationId?: string | undefined;
+  tools?: string[] | undefined;
+  enabledElevatedTools?: MCPToolDetail[] | undefined;
 }
 export type PagerDutyServicesList = string[];
 export type EmailAddress = string | redacted.Redacted<string>;
@@ -258,413 +303,575 @@ export interface PagerDutyConfiguration {
 }
 export interface MCPServerSigV4Configuration {
   tools: string[];
-  toolDetails?: MCPToolDetail[];
+  toolDetails?: MCPToolDetail[] | undefined;
 }
 export interface RemoteAgentConfiguration {}
 export interface RemoteAgentSigV4Configuration {}
+export type Guid = string;
+export type MSTeamsChannelId = string;
+export interface MSTeamsChannel {
+  channelName: string;
+  channelId: string;
+}
+export interface MSTeamsTransmissionTarget {
+  opsOncallTarget?: MSTeamsChannel | undefined;
+  opsSRETarget?: MSTeamsChannel | undefined;
+}
+export interface MSTeamsBidirectionalConfiguration {
+  roleArn: string;
+  enabled?: boolean | undefined;
+}
+export interface MSTeamsConfiguration {
+  teamId: string;
+  teamName: string;
+  transmissionTarget: MSTeamsTransmissionTarget;
+  bidirectional?: MSTeamsBidirectionalConfiguration | undefined;
+}
+export type DisplayName = string;
+export type PrivateConnectionName = string;
+export interface PrivateNetworkAccess {
+  privateConnectionName: string;
+  runtimeRoleArn: string;
+}
+export type NetworkAccessConfiguration = { privateAccess: PrivateNetworkAccess };
+export interface ReleaseManagementConfiguration {
+  name: string;
+  networkAccess: NetworkAccessConfiguration;
+}
 export type ServiceConfiguration =
   | {
       sourceAws: SourceAwsConfiguration;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg: SourceAwsOrgConfiguration;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
+    }
+  | {
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
       aws: AWSConfiguration;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
       github: GitHubConfiguration;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
       slack: SlackConfiguration;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
       dynatrace: DynatraceConfiguration;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
       servicenow: ServiceNowConfiguration;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
       mcpservernewrelic: MCPServerNewRelicConfiguration;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
       mcpserverdatadog: MCPServerDatadogConfiguration;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
       mcpserver: MCPServerConfiguration;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
       gitlab: GitLabConfiguration;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
       mcpserversplunk: MCPServerSplunkConfiguration;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
       eventChannel: EventChannelConfiguration;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
       azure: AzureConfiguration;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
       azuredevops: AzureDevOpsConfiguration;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
       mcpservergrafana: MCPServerGrafanaConfiguration;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
       pagerduty: PagerDutyConfiguration;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
       mcpserversigv4: MCPServerSigV4Configuration;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
       remoteagent: RemoteAgentConfiguration;
-      remoteagentsigv4?: never;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement?: undefined;
     }
   | {
-      sourceAws?: never;
-      aws?: never;
-      github?: never;
-      slack?: never;
-      dynatrace?: never;
-      servicenow?: never;
-      mcpservernewrelic?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      eventChannel?: never;
-      azure?: never;
-      azuredevops?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
       remoteagentsigv4: RemoteAgentSigV4Configuration;
+      msteams?: undefined;
+      releaseManagement?: undefined;
+    }
+  | {
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams: MSTeamsConfiguration;
+      releaseManagement?: undefined;
+    }
+  | {
+      sourceAws?: undefined;
+      sourceAwsOrg?: undefined;
+      aws?: undefined;
+      github?: undefined;
+      slack?: undefined;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpservernewrelic?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      eventChannel?: undefined;
+      azure?: undefined;
+      azuredevops?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
+      msteams?: undefined;
+      releaseManagement: ReleaseManagementConfiguration;
     };
 export type CapabilityType =
   | "RELEASE_READINESS_REVIEW"
   | "RELEASE_READINESS_REVIEW_AUTOMATED_TESTING"
+  | "CODE_CHANGE_RISK_ANALYSIS"
+  | "CODE_CHANGE_RISK_ANALYSIS_AUTOMATED_TESTING"
   | (string & {});
 export type TriggerEvent = "PULL_REQUEST_READY_FOR_REVIEW" | "PULL_REQUEST_DRAFT" | (string & {});
 export type TriggerEventList = TriggerEvent[];
@@ -674,45 +881,46 @@ export interface PatternFilter {
   patterns: string[];
 }
 export interface TriggerFilterGroup {
-  events?: TriggerEvent[];
-  targetBranches?: PatternFilter;
+  events?: TriggerEvent[] | undefined;
+  targetBranches?: PatternFilter | undefined;
 }
 export type TriggerFilterGroups = TriggerFilterGroup[];
 export interface CapabilityConfiguration {
-  enabled?: boolean;
-  triggerFilterGroups?: TriggerFilterGroup[];
+  enabled?: boolean | undefined;
+  triggerFilterGroups?: TriggerFilterGroup[] | undefined;
 }
-export type AssociationCapabilities = { [key in CapabilityType]?: CapabilityConfiguration };
+export type AssociationCapabilities = {
+  [key in CapabilityType]?: CapabilityConfiguration | undefined;
+};
 export interface AssociateServiceInput {
   agentSpaceId: string;
   serviceId: string;
   configuration: ServiceConfiguration;
-  capabilities?: { [key: string]: CapabilityConfiguration | undefined };
+  capabilities?: { [key: string]: CapabilityConfiguration | undefined } | undefined;
 }
-export type AssociationId = string;
 export interface Association {
   agentSpaceId: string;
   createdAt: Date;
   updatedAt: Date;
-  status?: ValidationStatus;
+  status?: ValidationStatus | undefined;
   associationId: string;
   serviceId: string;
   configuration: ServiceConfiguration;
-  capabilities?: { [key: string]: CapabilityConfiguration | undefined };
+  capabilities?: { [key: string]: CapabilityConfiguration | undefined } | undefined;
 }
 export type WebhookType = "hmac" | "apikey" | "gitlab" | "pagerduty" | (string & {});
 export type WebhookSecret = string | redacted.Redacted<string>;
 export type ApiKeyValue = string | redacted.Redacted<string>;
 export interface GenericWebhook {
-  webhookUrl?: string;
-  webhookId?: string;
-  webhookType?: WebhookType;
-  webhookSecret?: string | redacted.Redacted<string>;
-  apiKey?: string | redacted.Redacted<string>;
+  webhookUrl?: string | undefined;
+  webhookId?: string | undefined;
+  webhookType?: WebhookType | undefined;
+  webhookSecret?: string | redacted.Redacted<string> | undefined;
+  apiKey?: string | redacted.Redacted<string> | undefined;
 }
 export interface AssociateServiceOutput {
   association: Association;
-  webhook?: GenericWebhook;
+  webhook?: GenericWebhook | undefined;
 }
 export type AgentSpaceName = string;
 export type Description = string | redacted.Redacted<string>;
@@ -722,40 +930,45 @@ export type TagKey = string;
 export type TagValue = string;
 export type Tags = { [key: string]: string | undefined };
 export type AgentSpacePreferenceKey = "elevatedActionsEnabled" | (string & {});
-export type AgentSpacePreferences = { [key in AgentSpacePreferenceKey]?: boolean };
+export type AgentSpacePreferences = { [key in AgentSpacePreferenceKey]?: boolean | undefined };
+export type AwsSourceMode = "standalone" | "organization" | (string & {});
 export interface CreateAgentSpaceInput {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  locale?: string;
-  kmsKeyArn?: string;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
-  preferences?: { [key: string]: boolean | undefined };
+  description?: string | redacted.Redacted<string> | undefined;
+  locale?: string | undefined;
+  kmsKeyArn?: string | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  preferences?: { [key: string]: boolean | undefined } | undefined;
+  awsSourceMode?: AwsSourceMode | undefined;
 }
 export interface AgentSpace {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  locale?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  locale?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
   agentSpaceId: string;
-  preferences?: { [key: string]: boolean | undefined };
+  preferences?: { [key: string]: boolean | undefined } | undefined;
+  awsSourceMode?: AwsSourceMode | undefined;
 }
 export interface CreateAgentSpaceOutput {
   agentSpace: AgentSpace;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type AgentSpaceIdentifier = string;
 export type AssetType = string;
 export type AssetFilePath = string;
 export type AssetFileBytes = Uint8Array;
 export type AssetFileText = string;
-export type AssetFileBody = { bytes: Uint8Array; text?: never } | { bytes?: never; text: string };
+export type AssetFileBody =
+  | { bytes: Uint8Array; text?: undefined }
+  | { bytes?: undefined; text: string };
 export interface AssetFileContent {
   path: string;
   body: AssetFileBody;
-  metadata?: any;
+  metadata?: any | undefined;
 }
 export type AssetZipBytes = Uint8Array;
 export interface AssetZipContent {
@@ -766,15 +979,15 @@ export interface AssetSourceUrlContent {
   url: string;
 }
 export type AssetContent =
-  | { file: AssetFileContent; zip?: never; sourceUrl?: never }
-  | { file?: never; zip: AssetZipContent; sourceUrl?: never }
-  | { file?: never; zip?: never; sourceUrl: AssetSourceUrlContent };
+  | { file: AssetFileContent; zip?: undefined; sourceUrl?: undefined }
+  | { file?: undefined; zip: AssetZipContent; sourceUrl?: undefined }
+  | { file?: undefined; zip?: undefined; sourceUrl: AssetSourceUrlContent };
 export interface CreateAssetRequest {
   agentSpaceId: string;
   assetType: string;
-  metadata?: any;
+  metadata?: any | undefined;
   content: AssetContent;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export type ResourceId = string;
 export interface Asset {
@@ -793,13 +1006,13 @@ export interface CreateAssetFileRequest {
   assetId: string;
   path: string;
   content: AssetFileBody;
-  metadata?: any;
-  clientToken?: string;
+  metadata?: any | undefined;
+  clientToken?: string | undefined;
 }
 export interface AssetFile {
   path: string;
   content: AssetFileBody;
-  metadata?: any;
+  metadata?: any | undefined;
   version: number;
   createdAt: Date;
   updatedAt: Date;
@@ -809,7 +1022,7 @@ export interface CreateAssetFileResponse {
 }
 export interface ReferenceInput {
   system: string;
-  title?: string;
+  title?: string | undefined;
   referenceId: string;
   referenceUrl: string;
   associationId: string;
@@ -819,22 +1032,23 @@ export type TaskType =
   | "EVALUATION"
   | "RELEASE_READINESS_REVIEW"
   | "RELEASE_TESTING"
+  | "CODE_CHANGE_RISK_ANALYSIS"
   | (string & {});
 export type BacklogTaskTitle = string;
 export type BacklogTaskDescription = string;
 export type Priority = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "MINIMAL" | (string & {});
 export interface CreateBacklogTaskRequest {
   agentSpaceId: string;
-  reference?: ReferenceInput;
+  reference?: ReferenceInput | undefined;
   taskType: TaskType;
   title: string;
-  description?: string;
+  description?: string | undefined;
   priority: Priority;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface ReferenceOutput {
   system: string;
-  title?: string;
+  title?: string | undefined;
   referenceId: string;
   referenceUrl: string;
   associationId: string;
@@ -856,21 +1070,21 @@ export type BackLogTimestamp = Date;
 export interface Task {
   agentSpaceId: string;
   taskId: string;
-  executionId?: string;
+  executionId?: string | undefined;
   title: string;
-  description?: string;
-  reference?: ReferenceOutput;
+  description?: string | undefined;
+  reference?: ReferenceOutput | undefined;
   taskType: TaskType;
   priority: Priority;
   status: TaskStatus;
   createdAt: Date;
   updatedAt: Date;
   version: number;
-  supportMetadata?: any;
-  metadata?: any;
-  primaryTaskId?: string;
-  statusReason?: string;
-  hasLinkedTasks?: boolean;
+  supportMetadata?: any | undefined;
+  metadata?: any | undefined;
+  primaryTaskId?: string | undefined;
+  statusReason?: string | undefined;
+  hasLinkedTasks?: boolean | undefined;
 }
 export interface CreateBacklogTaskResponse {
   task: Task;
@@ -878,14 +1092,13 @@ export interface CreateBacklogTaskResponse {
 export type UserType = "IAM" | "IDC" | "IDP" | (string & {});
 export interface CreateChatRequest {
   agentSpaceId: string;
-  userId?: string;
-  userType?: UserType;
+  userId?: string | undefined;
+  userType?: UserType | undefined;
 }
 export interface CreateChatResponse {
   executionId: string;
   createdAt: Date;
 }
-export type PrivateConnectionName = string;
 export type IpAddressOrDnsName = string;
 export type VpcId = string;
 export type SubnetId = string;
@@ -902,25 +1115,25 @@ export interface ServiceManagedInput {
   hostAddress: string;
   vpcId: string;
   subnetIds: string[];
-  securityGroupIds?: string[];
-  ipAddressType?: IpAddressType;
-  ipv4AddressesPerEni?: number;
-  portRanges?: string[];
-  certificate?: string;
-  dnsResolution?: ResourceConfigDnsResolution;
+  securityGroupIds?: string[] | undefined;
+  ipAddressType?: IpAddressType | undefined;
+  ipv4AddressesPerEni?: number | undefined;
+  portRanges?: string[] | undefined;
+  certificate?: string | undefined;
+  dnsResolution?: ResourceConfigDnsResolution | undefined;
 }
 export type ResourceConfigurationArn = string;
 export interface SelfManagedInput {
   resourceConfigurationId: string;
-  certificate?: string;
+  certificate?: string | undefined;
 }
 export type PrivateConnectionMode =
-  | { serviceManaged: ServiceManagedInput; selfManaged?: never }
-  | { serviceManaged?: never; selfManaged: SelfManagedInput };
+  | { serviceManaged: ServiceManagedInput; selfManaged?: undefined }
+  | { serviceManaged?: undefined; selfManaged: SelfManagedInput };
 export interface CreatePrivateConnectionInput {
   name: string;
   mode: PrivateConnectionMode;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type PrivateConnectionType = "SELF_MANAGED" | "SERVICE_MANAGED" | (string & {});
 export type ResourceGatewayArn = string;
@@ -935,20 +1148,53 @@ export type FailureMessage = string;
 export interface CreatePrivateConnectionOutput {
   name: string;
   type: PrivateConnectionType;
-  resourceGatewayId?: string;
-  hostAddress?: string;
-  vpcId?: string;
-  resourceConfigurationId?: string;
+  resourceGatewayId?: string | undefined;
+  hostAddress?: string | undefined;
+  vpcId?: string | undefined;
+  resourceConfigurationId?: string | undefined;
   status: PrivateConnectionStatus;
-  certificateExpiryTime?: Date;
-  dnsResolution?: ResourceConfigDnsResolution;
-  failureMessage?: string;
-  tags?: { [key: string]: string | undefined };
+  certificateExpiryTime?: Date | undefined;
+  dnsResolution?: ResourceConfigDnsResolution | undefined;
+  failureMessage?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type TriggerType = string;
 export type ScheduleExpression = string;
-export interface ScheduleCondition {
+export interface CronSchedule {
   expression: string;
+}
+export type TimeOfDay = string;
+export interface DailyRecurrence {}
+export type DayOfWeek =
+  | "MONDAY"
+  | "TUESDAY"
+  | "WEDNESDAY"
+  | "THURSDAY"
+  | "FRIDAY"
+  | "SATURDAY"
+  | "SUNDAY"
+  | (string & {});
+export interface WeeklyRecurrence {
+  dayOfWeek: DayOfWeek;
+}
+export interface MonthlyRecurrence {
+  dayOfMonth: number;
+}
+export type Recurrence =
+  | { daily: DailyRecurrence; weekly?: undefined; monthly?: undefined }
+  | { daily?: undefined; weekly: WeeklyRecurrence; monthly?: undefined }
+  | { daily?: undefined; weekly?: undefined; monthly: MonthlyRecurrence };
+export interface TimeRangeSchedule {
+  startAfter: string;
+  startBefore: string;
+  recurrence: Recurrence;
+}
+export type ScheduleSpec =
+  | { cron: CronSchedule; timeRange?: undefined }
+  | { cron?: undefined; timeRange: TimeRangeSchedule };
+export interface ScheduleCondition {
+  expression?: string | undefined;
+  spec?: ScheduleSpec | undefined;
 }
 export type TriggerCondition = { schedule: ScheduleCondition };
 export type TriggerAction = unknown;
@@ -958,8 +1204,8 @@ export interface CreateTriggerRequest {
   type: string;
   condition: TriggerCondition;
   action: any;
-  status?: string;
-  clientToken?: string;
+  status?: string | undefined;
+  clientToken?: string | undefined;
 }
 export interface Trigger {
   triggerId: string;
@@ -1011,20 +1257,20 @@ export interface DescribePrivateConnectionInput {
 export interface DescribePrivateConnectionOutput {
   name: string;
   type: PrivateConnectionType;
-  resourceGatewayId?: string;
-  hostAddress?: string;
-  vpcId?: string;
-  resourceConfigurationId?: string;
+  resourceGatewayId?: string | undefined;
+  hostAddress?: string | undefined;
+  vpcId?: string | undefined;
+  resourceConfigurationId?: string | undefined;
   status: PrivateConnectionStatus;
-  certificateExpiryTime?: Date;
-  dnsResolution?: ResourceConfigDnsResolution;
-  failureMessage?: string;
-  tags?: { [key: string]: string | undefined };
+  certificateExpiryTime?: Date | undefined;
+  dnsResolution?: ResourceConfigDnsResolution | undefined;
+  failureMessage?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type AuthFlow = "iam" | "idc" | "idp" | (string & {});
 export interface DisableOperatorAppInput {
   agentSpaceId: string;
-  authFlow?: AuthFlow;
+  authFlow?: AuthFlow | undefined;
 }
 export interface DisableOperatorAppResponse {}
 export interface DisassociateServiceInput {
@@ -1038,24 +1284,24 @@ export interface EnableOperatorAppInput {
   agentSpaceId: string;
   authFlow: AuthFlow;
   operatorAppRoleArn: string;
-  idcInstanceArn?: string;
-  issuerUrl?: string;
-  idpClientId?: string;
-  idpClientSecret?: string | redacted.Redacted<string>;
-  provider?: string;
+  idcInstanceArn?: string | undefined;
+  issuerUrl?: string | undefined;
+  idpClientId?: string | undefined;
+  idpClientSecret?: string | redacted.Redacted<string> | undefined;
+  provider?: string | undefined;
 }
 export type OperatorAppUrl = string;
 export interface IamAuthConfiguration {
   operatorAppRoleArn: string;
   createdAt: Date;
-  updatedAt?: Date;
+  updatedAt?: Date | undefined;
 }
 export interface IdcAuthConfiguration {
   operatorAppRoleArn: string;
   idcInstanceArn: string;
-  idcApplicationArn?: string;
+  idcApplicationArn?: string | undefined;
   createdAt: Date;
-  updatedAt?: Date;
+  updatedAt?: Date | undefined;
 }
 export interface IdpAuthConfiguration {
   issuerUrl: string;
@@ -1063,14 +1309,14 @@ export interface IdpAuthConfiguration {
   operatorAppRoleArn: string;
   provider: string;
   createdAt: Date;
-  updatedAt?: Date;
+  updatedAt?: Date | undefined;
 }
 export interface EnableOperatorAppOutput {
   agentSpaceId: string;
-  operatorAppUrl?: string;
-  iam?: IamAuthConfiguration;
-  idc?: IdcAuthConfiguration;
-  idp?: IdpAuthConfiguration;
+  operatorAppUrl?: string | undefined;
+  iam?: IamAuthConfiguration | undefined;
+  idc?: IdcAuthConfiguration | undefined;
+  idp?: IdpAuthConfiguration | undefined;
 }
 export interface GetAccountUsageInput {}
 export interface UsageMetric {
@@ -1078,24 +1324,27 @@ export interface UsageMetric {
   usage: number;
 }
 export interface GetAccountUsageOutput {
-  monthlyAccountInvestigationHours?: UsageMetric;
-  monthlyAccountEvaluationHours?: UsageMetric;
-  monthlyAccountSystemLearningHours?: UsageMetric;
-  monthlyAccountOnDemandHours?: UsageMetric;
+  monthlyAccountInvestigationHours?: UsageMetric | undefined;
+  monthlyAccountEvaluationHours?: UsageMetric | undefined;
+  monthlyAccountSystemLearningHours?: UsageMetric | undefined;
+  monthlyAccountOnDemandHours?: UsageMetric | undefined;
+  monthlyAccountGraderHours?: UsageMetric | undefined;
   usagePeriodStartTime: Date;
   usagePeriodEndTime: Date;
 }
+export type IncludedData = "METADATA_ONLY" | "ALL_DATA" | (string & {});
 export interface GetAgentSpaceInput {
   agentSpaceId: string;
+  includedData?: IncludedData | undefined;
 }
 export interface GetAgentSpaceOutput {
   agentSpace: AgentSpace;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetAssetRequest {
   agentSpaceId: string;
   assetId: string;
-  assetVersion?: number;
+  assetVersion?: number | undefined;
 }
 export interface GetAssetResponse {
   asset: Asset;
@@ -1103,7 +1352,7 @@ export interface GetAssetResponse {
 export interface GetAssetContentRequest {
   agentSpaceId: string;
   assetId: string;
-  assetVersion?: number;
+  assetVersion?: number | undefined;
 }
 export interface GetAssetContentResponse {
   content: AssetZipContent;
@@ -1113,7 +1362,7 @@ export interface GetAssetFileRequest {
   agentSpaceId: string;
   assetId: string;
   path: string;
-  assetVersion?: number;
+  assetVersion?: number | undefined;
 }
 export interface GetAssetFileResponse {
   file: AssetFile;
@@ -1132,23 +1381,35 @@ export interface GetBacklogTaskRequest {
 export interface GetBacklogTaskResponse {
   task: Task;
 }
+export interface GetChatRequest {
+  agentSpaceId: string;
+  executionId: string;
+}
+export type ChatArchiveStatus = "ACTIVE" | "ARCHIVED" | (string & {});
+export interface GetChatResponse {
+  executionId: string;
+  summary?: string | undefined;
+  createdAt: Date;
+  updatedAt: Date;
+  archiveStatus: ChatArchiveStatus;
+}
 export interface GetOperatorAppInput {
   agentSpaceId: string;
 }
 export interface GetOperatorAppOutput {
-  operatorAppUrl?: string;
-  iam?: IamAuthConfiguration;
-  idc?: IdcAuthConfiguration;
-  idp?: IdpAuthConfiguration;
+  operatorAppUrl?: string | undefined;
+  iam?: IamAuthConfiguration | undefined;
+  idc?: IdcAuthConfiguration | undefined;
+  idp?: IdpAuthConfiguration | undefined;
 }
 export interface GetRecommendationRequest {
   agentSpaceId: string;
   recommendationId: string;
-  recommendationVersion?: number;
+  recommendationVersion?: number | undefined;
 }
 export interface RecommendationContent {
   summary: string;
-  spec?: string;
+  spec?: string | undefined;
 }
 export type RecommendationStatus =
   | "PROPOSED"
@@ -1163,15 +1424,15 @@ export interface Recommendation {
   agentSpaceArn: string;
   recommendationId: string;
   taskId: string;
-  goalId?: string;
+  goalId?: string | undefined;
   title: string;
   content: RecommendationContent;
   status: RecommendationStatus;
   priority: RecommendationPriority;
-  goalVersion?: number;
-  additionalContext?: string;
-  rankPosition?: number;
-  rankedAt?: Date;
+  goalVersion?: number | undefined;
+  additionalContext?: string | undefined;
+  rankPosition?: number | undefined;
+  rankedAt?: Date | undefined;
   createdAt: Date;
   updatedAt: Date;
   version: number;
@@ -1187,6 +1448,7 @@ export type Service =
   | "slack"
   | "azure"
   | "azuredevops"
+  | "msteams"
   | "dynatrace"
   | "servicenow"
   | "pagerduty"
@@ -1207,7 +1469,7 @@ export type DocumentList = any[];
 export interface RegisteredGithubServiceDetails {
   owner: string;
   ownerType: GithubRepoOwnerType;
-  targetUrl?: string;
+  targetUrl?: string | undefined;
 }
 export interface RegisteredSlackServiceDetails {
   teamId: string;
@@ -1218,34 +1480,37 @@ export type MCPServerAuthorizationMethod =
   | "oauth-3lo"
   | "api-key"
   | "bearer-token"
+  | "custom-headers"
   | (string & {});
+export type CustomHeaderName = string;
+export type CustomHeaderNames = string[];
 export interface RegisteredMCPServerDetails {
   name: string;
   endpoint: string;
   authorizationMethod: MCPServerAuthorizationMethod;
-  description?: string | redacted.Redacted<string>;
-  apiKeyHeader?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  apiKeyHeader?: string | undefined;
+  customHeaderNames?: string[] | undefined;
 }
 export type ServiceNowInstanceUrl = string;
 export interface RegisteredServiceNowDetails {
-  instanceUrl?: string;
+  instanceUrl?: string | undefined;
 }
 export type GitLabTokenType = "personal" | "group" | (string & {});
 export interface RegisteredGitLabServiceDetails {
   targetUrl: string;
   tokenType: GitLabTokenType;
-  groupId?: string;
+  groupId?: string | undefined;
 }
 export type NewRelicRegion = "US" | "EU" | "JP" | (string & {});
 export interface RegisteredNewRelicDetails {
   accountId: string;
   region: NewRelicRegion;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
 }
 export interface RegisteredAzureDevOpsServiceDetails {
   organizationName: string;
 }
-export type Guid = string;
 export type WebIdentityTokenAudienceList = string[];
 export interface RegisteredAzureIdentityDetails {
   tenantId: string;
@@ -1264,18 +1529,17 @@ export interface RegisteredPagerDutyDetails {
 }
 export type MCPServerName = string;
 export type SigV4Region = string;
-export type CustomHeaderName = string;
 export type CustomHeaderValue = string | redacted.Redacted<string>;
 export type CustomHeaders = { [key: string]: string | redacted.Redacted<string> | undefined };
 export interface RegisteredMCPServerSigV4Details {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   region: string;
   service: string;
   roleArn: string;
-  mcpRoleArn?: string;
-  customHeaders?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  mcpRoleArn?: string | undefined;
+  customHeaders?: { [key: string]: string | redacted.Redacted<string> | undefined } | undefined;
 }
 export type RemoteAgentName = string;
 export type RemoteAgentEndpoint = string;
@@ -1287,288 +1551,288 @@ export type RemoteAgentAuthorizationMethod =
 export interface RegisteredRemoteAgentDetails {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   authorizationMethod: RemoteAgentAuthorizationMethod;
-  apiKeyHeader?: string;
+  apiKeyHeader?: string | undefined;
 }
 export interface RegisteredRemoteAgentSigV4Details {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   region: string;
   service: string;
-  roleArn?: string;
+  roleArn?: string | undefined;
 }
 export type AdditionalServiceDetails =
   | {
       github: RegisteredGithubServiceDetails;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
+      github?: undefined;
       slack: RegisteredSlackServiceDetails;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
+      github?: undefined;
+      slack?: undefined;
       mcpserverdatadog: RegisteredMCPServerDetails;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
       mcpserver: RegisteredMCPServerDetails;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
       servicenow: RegisteredServiceNowDetails;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
       gitlab: RegisteredGitLabServiceDetails;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
       mcpserversplunk: RegisteredMCPServerDetails;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
       mcpservernewrelic: RegisteredNewRelicDetails;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
       azuredevops: RegisteredAzureDevOpsServiceDetails;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
       azureidentity: RegisteredAzureIdentityDetails;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
       mcpservergrafana: RegisteredGrafanaServerDetails;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
       pagerduty: RegisteredPagerDutyDetails;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
       mcpserversigv4: RegisteredMCPServerSigV4Details;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
       remoteagent: RegisteredRemoteAgentDetails;
-      remoteagentsigv4?: never;
+      remoteagentsigv4?: undefined;
     }
   | {
-      github?: never;
-      slack?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      servicenow?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      azuredevops?: never;
-      azureidentity?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
+      github?: undefined;
+      slack?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      servicenow?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      azuredevops?: undefined;
+      azureidentity?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
       remoteagentsigv4: RegisteredRemoteAgentSigV4Details;
     };
 export interface RegisteredService {
   serviceId: string;
   serviceType: Service;
-  name?: string;
-  accessibleResources?: any[];
-  additionalServiceDetails?: AdditionalServiceDetails;
-  kmsKeyArn?: string;
-  privateConnectionName?: string;
-  createdAt?: Date;
-  updatedAt?: Date;
+  name?: string | undefined;
+  accessibleResources?: any[] | undefined;
+  additionalServiceDetails?: AdditionalServiceDetails | undefined;
+  kmsKeyArn?: string | undefined;
+  privateConnectionName?: string | undefined;
+  createdAt?: Date | undefined;
+  updatedAt?: Date | undefined;
 }
 export interface GetServiceOutput {
   service: RegisteredService & { createdAt: Date; updatedAt: Date };
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetTriggerRequest {
   agentSpaceId: string;
@@ -1579,24 +1843,25 @@ export interface GetTriggerResponse {
 }
 export type NextToken = string;
 export interface ListAgentSpacesInput {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  includedData?: IncludedData | undefined;
 }
 export type AgentSpaceList = AgentSpace[];
 export interface ListAgentSpacesOutput {
-  nextToken?: string;
+  nextToken?: string | undefined;
   agentSpaces: AgentSpace[];
 }
 export interface ListAssetFilesRequest {
   agentSpaceId: string;
   assetId: string;
-  assetVersion?: number;
-  nextToken?: string;
-  maxResults?: number;
+  assetVersion?: number | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface AssetFileSummary {
   path: string;
-  metadata?: any;
+  metadata?: any | undefined;
   version: number;
   createdAt: Date;
   updatedAt: Date;
@@ -1604,24 +1869,24 @@ export interface AssetFileSummary {
 export type AssetFileSummaryList = AssetFileSummary[];
 export interface ListAssetFilesResponse {
   items: AssetFileSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListAssetsRequest {
   agentSpaceId: string;
-  assetType?: string;
-  updatedAfter?: Date;
-  updatedBefore?: Date;
-  nextToken?: string;
-  maxResults?: number;
+  assetType?: string | undefined;
+  updatedAfter?: Date | undefined;
+  updatedBefore?: Date | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type AssetList = Asset[];
 export interface ListAssetsResponse {
   items: Asset[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListAssetTypesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface AssetTypeSummary {
   assetType: string;
@@ -1630,13 +1895,13 @@ export interface AssetTypeSummary {
 export type AssetTypeList = AssetTypeSummary[];
 export interface ListAssetTypesResponse {
   items: AssetTypeSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListAssetVersionsRequest {
   agentSpaceId: string;
   assetId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface AssetVersionMetadata {
   version: number;
@@ -1646,67 +1911,69 @@ export interface AssetVersionMetadata {
 export type AssetVersionMetadataList = AssetVersionMetadata[];
 export interface ListAssetVersionsResponse {
   items: AssetVersionMetadata[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListAssociationsInput {
   agentSpaceId: string;
-  maxResults?: number;
-  nextToken?: string;
-  filterServiceTypes?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  filterServiceTypes?: string | undefined;
 }
 export type AssociationsList = Association[];
 export interface ListAssociationsOutput {
-  nextToken?: string;
+  nextToken?: string | undefined;
   associations: Association[];
 }
 export type PriorityList = Priority[];
 export type TaskStatusList = TaskStatus[];
 export type TaskTypeList = TaskType[];
 export interface TaskFilter {
-  createdAfter?: Date;
-  createdBefore?: Date;
-  priority?: Priority[];
-  status?: TaskStatus[];
-  taskType?: TaskType[];
-  primaryTaskId?: string;
+  createdAfter?: Date | undefined;
+  createdBefore?: Date | undefined;
+  priority?: Priority[] | undefined;
+  status?: TaskStatus[] | undefined;
+  taskType?: TaskType[] | undefined;
+  primaryTaskId?: string | undefined;
 }
 export type TaskSortField = "CREATED_AT" | "PRIORITY" | (string & {});
 export type TaskSortOrder = "ASC" | "DESC" | (string & {});
 export interface ListBacklogTasksRequest {
   agentSpaceId: string;
-  filter?: TaskFilter;
-  limit?: number;
-  nextToken?: string;
-  sortField?: TaskSortField;
-  order?: TaskSortOrder;
+  filter?: TaskFilter | undefined;
+  limit?: number | undefined;
+  nextToken?: string | undefined;
+  sortField?: TaskSortField | undefined;
+  order?: TaskSortOrder | undefined;
 }
 export type TaskList = Task[];
 export interface ListBacklogTasksResponse {
   tasks: Task[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListChatsRequest {
   agentSpaceId: string;
-  userId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  userId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  archiveStatus?: ChatArchiveStatus | undefined;
 }
 export interface ChatExecution {
   executionId: string;
   createdAt: Date;
-  updatedAt?: Date;
-  summary?: string;
+  updatedAt?: Date | undefined;
+  summary?: string | undefined;
+  archiveStatus?: ChatArchiveStatus | undefined;
 }
 export type ChatExecutionList = ChatExecution[];
 export interface ListChatsResponse {
   executions: ChatExecution[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListExecutionsRequest {
   agentSpaceId: string;
   taskId: string;
-  limit?: number;
-  nextToken?: string;
+  limit?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type JournalTimestamp = Date;
 export type ExecutionStatus =
@@ -1720,27 +1987,27 @@ export type ExecutionStatus =
 export interface Execution {
   agentSpaceId: string;
   executionId: string;
-  parentExecutionId?: string;
+  parentExecutionId?: string | undefined;
   agentSubTask: string;
   createdAt: Date;
   updatedAt: Date;
   executionStatus: ExecutionStatus;
-  agentType?: string;
-  uid?: string;
+  agentType?: string | undefined;
+  uid?: string | undefined;
 }
 export type ExecutionList = Execution[];
 export interface ListExecutionsResponse {
   executions: Execution[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type GoalStatus = "ACTIVE" | "PAUSED" | "COMPLETE" | (string & {});
 export type GoalType = "CUSTOMER_DEFINED" | "ONCALL_REPORT" | (string & {});
 export interface ListGoalsRequest {
   agentSpaceId: string;
-  status?: GoalStatus;
-  goalType?: GoalType;
-  limit?: number;
-  nextToken?: string;
+  status?: GoalStatus | undefined;
+  goalType?: GoalType | undefined;
+  limit?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface GoalContent {
   description: string;
@@ -1749,7 +2016,7 @@ export interface GoalContent {
 export type SchedulerState = "ENABLED" | "DISABLED" | (string & {});
 export interface GoalSchedule {
   state: SchedulerState;
-  expression?: string;
+  expression?: string | undefined;
 }
 export interface Goal {
   agentSpaceArn: string;
@@ -1760,25 +2027,25 @@ export interface Goal {
   goalType: GoalType;
   createdAt: Date;
   updatedAt: Date;
-  lastEvaluatedAt?: Date;
-  lastTaskId?: string;
-  lastSuccessfulTaskId?: string;
+  lastEvaluatedAt?: Date | undefined;
+  lastTaskId?: string | undefined;
+  lastSuccessfulTaskId?: string | undefined;
   version: number;
-  evaluationSchedule?: GoalSchedule;
+  evaluationSchedule?: GoalSchedule | undefined;
 }
 export type GoalList = Goal[];
 export interface ListGoalsResponse {
   goals: Goal[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type OrderType = "ASC" | "DESC" | (string & {});
 export interface ListJournalRecordsRequest {
   agentSpaceId: string;
   executionId: string;
-  limit?: number;
-  nextToken?: string;
-  recordType?: string;
-  order?: OrderType;
+  limit?: number | undefined;
+  nextToken?: string | undefined;
+  recordType?: string | undefined;
+  order?: OrderType | undefined;
 }
 export interface UserReference {
   userId: string;
@@ -1791,28 +2058,28 @@ export interface JournalRecord {
   content: any;
   createdAt: Date;
   recordType: string;
-  userReference?: UserReference;
+  userReference?: UserReference | undefined;
 }
 export type JournalRecordList = JournalRecord[];
 export interface ListJournalRecordsResponse {
   records: JournalRecord[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPendingMessagesRequest {
   agentSpaceId: string;
   executionId: string;
 }
 export type UserMessageBlock =
-  | { text: string; toolResult?: never }
-  | { text?: never; toolResult: any };
+  | { text: string; toolResult?: undefined }
+  | { text?: undefined; toolResult: any };
 export type UserMessage = UserMessageBlock[];
 export type AssistantMessageBlock =
-  | { text: string; toolUse?: never }
-  | { text?: never; toolUse: any };
+  | { text: string; toolUse?: undefined }
+  | { text?: undefined; toolUse: any };
 export type AssistantMessage = AssistantMessageBlock[];
 export type Message =
-  | { userMessage: UserMessageBlock[]; assistantMessage?: never }
-  | { userMessage?: never; assistantMessage: AssistantMessageBlock[] };
+  | { userMessage: UserMessageBlock[]; assistantMessage?: undefined }
+  | { userMessage?: undefined; assistantMessage: AssistantMessageBlock[] };
 export interface PendingMessage {
   messageId: string;
   message: Message;
@@ -1828,14 +2095,14 @@ export interface ListPrivateConnectionsInput {}
 export interface PrivateConnectionSummary {
   name: string;
   type: PrivateConnectionType;
-  resourceGatewayId?: string;
-  hostAddress?: string;
-  vpcId?: string;
-  resourceConfigurationId?: string;
+  resourceGatewayId?: string | undefined;
+  hostAddress?: string | undefined;
+  vpcId?: string | undefined;
+  resourceConfigurationId?: string | undefined;
   status: PrivateConnectionStatus;
-  certificateExpiryTime?: Date;
-  dnsResolution?: ResourceConfigDnsResolution;
-  failureMessage?: string;
+  certificateExpiryTime?: Date | undefined;
+  dnsResolution?: ResourceConfigDnsResolution | undefined;
+  failureMessage?: string | undefined;
 }
 export type PrivateConnectionSummaryList = PrivateConnectionSummary[];
 export interface ListPrivateConnectionsOutput {
@@ -1843,26 +2110,26 @@ export interface ListPrivateConnectionsOutput {
 }
 export interface ListRecommendationsRequest {
   agentSpaceId: string;
-  taskId?: string;
-  goalId?: string;
-  status?: RecommendationStatus;
-  priority?: RecommendationPriority;
-  limit?: number;
-  nextToken?: string;
+  taskId?: string | undefined;
+  goalId?: string | undefined;
+  status?: RecommendationStatus | undefined;
+  priority?: RecommendationPriority | undefined;
+  limit?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type RecommendationList = Recommendation[];
 export interface ListRecommendationsResponse {
   recommendations: Recommendation[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListServicesInput {
-  maxResults?: number;
-  nextToken?: string;
-  filterServiceType?: Service;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  filterServiceType?: Service | undefined;
 }
 export type RegisteredServicesList = RegisteredService[];
 export interface ListServicesOutput {
-  nextToken?: string;
+  nextToken?: string | undefined;
   services: (RegisteredService & { createdAt: Date; updatedAt: Date })[];
 }
 export interface ListTagsForResourceRequest {
@@ -1873,14 +2140,14 @@ export interface ListTagsForResourceResponse {
 }
 export interface ListTriggersRequest {
   agentSpaceId: string;
-  status?: string;
-  nextToken?: string;
-  maxResults?: number;
+  status?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type TriggerList = Trigger[];
 export interface ListTriggersResponse {
   items: Trigger[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListWebhooksInput {
   agentSpaceId: string;
@@ -1888,7 +2155,7 @@ export interface ListWebhooksInput {
 }
 export interface Webhook {
   webhookUrl: string;
-  webhookType?: WebhookType;
+  webhookType?: WebhookType | undefined;
   webhookId: string;
 }
 export type WebhooksList = Webhook[];
@@ -1916,9 +2183,11 @@ export type ExchangeParameterValue = string | redacted.Redacted<string>;
 export type ExchangeParameters = { [key: string]: string | redacted.Redacted<string> | undefined };
 export type ClientSecret = string | redacted.Redacted<string>;
 export interface DynatraceOAuthClientCredentialsConfig {
-  clientName?: string;
+  clientName?: string | undefined;
   clientId: string | redacted.Redacted<string>;
-  exchangeParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  exchangeParameters?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
   clientSecret: string | redacted.Redacted<string>;
 }
 export type DynatraceServiceAuthorizationConfig = {
@@ -1926,12 +2195,14 @@ export type DynatraceServiceAuthorizationConfig = {
 };
 export interface DynatraceServiceDetails {
   accountUrn: string;
-  authorizationConfig?: DynatraceServiceAuthorizationConfig;
+  authorizationConfig?: DynatraceServiceAuthorizationConfig | undefined;
 }
 export interface ServiceNowOAuthClientCredentialsConfig {
-  clientName?: string;
+  clientName?: string | undefined;
   clientId: string | redacted.Redacted<string>;
-  exchangeParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  exchangeParameters?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
   clientSecret: string | redacted.Redacted<string>;
 }
 export type ServiceNowServiceAuthorizationConfig = {
@@ -1939,7 +2210,7 @@ export type ServiceNowServiceAuthorizationConfig = {
 };
 export interface ServiceNowServiceDetails {
   instanceUrl: string;
-  authorizationConfig?: ServiceNowServiceAuthorizationConfig;
+  authorizationConfig?: ServiceNowServiceAuthorizationConfig | undefined;
 }
 export interface MCPServerAuthorizationDiscoveryConfig {
   returnToEndpoint: string;
@@ -1950,29 +2221,33 @@ export type DatadogAuthorizationConfig = {
 export interface DatadogServiceDetails {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   authorizationConfig: DatadogAuthorizationConfig;
 }
 export type OAuthScope = string;
 export type Scopes = string[];
 export interface MCPServerOAuthClientCredentialsConfig {
-  clientName?: string;
+  clientName?: string | undefined;
   clientId: string | redacted.Redacted<string>;
-  exchangeParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  exchangeParameters?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
   clientSecret: string | redacted.Redacted<string>;
   exchangeUrl: string;
-  scopes?: string[];
+  scopes?: string[] | undefined;
 }
 export interface MCPServerOAuth3LOConfig {
-  clientName?: string;
+  clientName?: string | undefined;
   clientId: string | redacted.Redacted<string>;
-  exchangeParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  exchangeParameters?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
   returnToEndpoint: string;
   authorizationUrl: string;
   exchangeUrl: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  supportCodeChallenge?: boolean;
-  scopes?: string[];
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  supportCodeChallenge?: boolean | undefined;
+  scopes?: string[] | undefined;
 }
 export interface MCPServerAPIKeyConfig {
   apiKeyName: string;
@@ -1983,48 +2258,64 @@ export type TokenValue = string | redacted.Redacted<string>;
 export interface MCPServerBearerTokenConfig {
   tokenName: string;
   tokenValue: string | redacted.Redacted<string>;
-  authorizationHeader?: string;
+  authorizationHeader?: string | undefined;
+}
+export interface MCPServerCustomHeadersConfig {
+  headers: { [key: string]: string | redacted.Redacted<string> | undefined };
 }
 export type MCPServerAuthorizationConfig =
   | {
       oAuthClientCredentials: MCPServerOAuthClientCredentialsConfig;
-      oAuth3LO?: never;
-      apiKey?: never;
-      bearerToken?: never;
-      authorizationDiscovery?: never;
+      oAuth3LO?: undefined;
+      apiKey?: undefined;
+      bearerToken?: undefined;
+      customHeaders?: undefined;
+      authorizationDiscovery?: undefined;
     }
   | {
-      oAuthClientCredentials?: never;
+      oAuthClientCredentials?: undefined;
       oAuth3LO: MCPServerOAuth3LOConfig;
-      apiKey?: never;
-      bearerToken?: never;
-      authorizationDiscovery?: never;
+      apiKey?: undefined;
+      bearerToken?: undefined;
+      customHeaders?: undefined;
+      authorizationDiscovery?: undefined;
     }
   | {
-      oAuthClientCredentials?: never;
-      oAuth3LO?: never;
+      oAuthClientCredentials?: undefined;
+      oAuth3LO?: undefined;
       apiKey: MCPServerAPIKeyConfig;
-      bearerToken?: never;
-      authorizationDiscovery?: never;
+      bearerToken?: undefined;
+      customHeaders?: undefined;
+      authorizationDiscovery?: undefined;
     }
   | {
-      oAuthClientCredentials?: never;
-      oAuth3LO?: never;
-      apiKey?: never;
+      oAuthClientCredentials?: undefined;
+      oAuth3LO?: undefined;
+      apiKey?: undefined;
       bearerToken: MCPServerBearerTokenConfig;
-      authorizationDiscovery?: never;
+      customHeaders?: undefined;
+      authorizationDiscovery?: undefined;
     }
   | {
-      oAuthClientCredentials?: never;
-      oAuth3LO?: never;
-      apiKey?: never;
-      bearerToken?: never;
+      oAuthClientCredentials?: undefined;
+      oAuth3LO?: undefined;
+      apiKey?: undefined;
+      bearerToken?: undefined;
+      customHeaders: MCPServerCustomHeadersConfig;
+      authorizationDiscovery?: undefined;
+    }
+  | {
+      oAuthClientCredentials?: undefined;
+      oAuth3LO?: undefined;
+      apiKey?: undefined;
+      bearerToken?: undefined;
+      customHeaders?: undefined;
       authorizationDiscovery: MCPServerAuthorizationDiscoveryConfig;
     };
 export interface MCPServerDetails {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   authorizationConfig: MCPServerAuthorizationConfig;
 }
 export type GitLabTokenValue = string | redacted.Redacted<string>;
@@ -2032,7 +2323,7 @@ export interface GitLabDetails {
   targetUrl: string;
   tokenType: GitLabTokenType;
   tokenValue: string | redacted.Redacted<string>;
-  groupId?: string;
+  groupId?: string | undefined;
 }
 export type NewRelicApiKey = string | redacted.Redacted<string>;
 export type NewRelicApplicationIds = string[];
@@ -2042,9 +2333,9 @@ export interface NewRelicApiKeyConfig {
   apiKey: string | redacted.Redacted<string>;
   accountId: string;
   region: NewRelicRegion;
-  applicationIds?: string[];
-  entityGuids?: string[];
-  alertPolicyIds?: string[];
+  applicationIds?: string[] | undefined;
+  entityGuids?: string[] | undefined;
+  alertPolicyIds?: string[] | undefined;
 }
 export type NewRelicServiceAuthorizationConfig = { apiKey: NewRelicApiKeyConfig };
 export interface NewRelicServiceDetails {
@@ -2052,19 +2343,21 @@ export interface NewRelicServiceDetails {
 }
 export type EventChannelType = "webhook" | (string & {});
 export interface EventChannelDetails {
-  type?: EventChannelType;
+  type?: EventChannelType | undefined;
 }
 export interface GrafanaServiceDetails {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   authorizationConfig: MCPServerAuthorizationConfig;
 }
 export type PagerDutyScopes = string[];
 export interface PagerDutyOAuthClientCredentialsConfig {
-  clientName?: string;
+  clientName?: string | undefined;
   clientId: string | redacted.Redacted<string>;
-  exchangeParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  exchangeParameters?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
   clientSecret: string | redacted.Redacted<string>;
 }
 export type PagerDutyAuthorizationConfig = {
@@ -2077,14 +2370,14 @@ export interface PagerDutyDetails {
 export interface MCPServerSigV4AuthorizationConfig {
   region: string;
   service: string;
-  roleArn?: string;
-  mcpRoleArn?: string;
-  customHeaders?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  roleArn?: string | undefined;
+  mcpRoleArn?: string | undefined;
+  customHeaders?: { [key: string]: string | redacted.Redacted<string> | undefined } | undefined;
 }
 export interface MCPServerSigV4ServiceDetails {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   authorizationConfig: MCPServerSigV4AuthorizationConfig;
 }
 export interface RemoteAgentAPIKeyConfig {
@@ -2093,287 +2386,294 @@ export interface RemoteAgentAPIKeyConfig {
   apiKeyHeader: string;
 }
 export interface RemoteAgentOAuthClientCredentialsConfig {
-  clientName?: string;
+  clientName?: string | undefined;
   clientId: string | redacted.Redacted<string>;
-  exchangeParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  exchangeParameters?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
   clientSecret: string | redacted.Redacted<string>;
   exchangeUrl: string;
-  scopes?: string[];
+  scopes?: string[] | undefined;
 }
 export interface RemoteAgentBearerTokenConfig {
   tokenName: string;
   tokenValue: string | redacted.Redacted<string>;
-  authorizationHeader?: string;
+  authorizationHeader?: string | undefined;
 }
 export type RemoteAgentAuthorizationConfig =
-  | { apiKey: RemoteAgentAPIKeyConfig; oAuthClientCredentials?: never; bearerToken?: never }
+  | { apiKey: RemoteAgentAPIKeyConfig; oAuthClientCredentials?: undefined; bearerToken?: undefined }
   | {
-      apiKey?: never;
+      apiKey?: undefined;
       oAuthClientCredentials: RemoteAgentOAuthClientCredentialsConfig;
-      bearerToken?: never;
+      bearerToken?: undefined;
     }
-  | { apiKey?: never; oAuthClientCredentials?: never; bearerToken: RemoteAgentBearerTokenConfig };
+  | {
+      apiKey?: undefined;
+      oAuthClientCredentials?: undefined;
+      bearerToken: RemoteAgentBearerTokenConfig;
+    };
 export interface RemoteAgentServiceDetails {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   authorizationConfig: RemoteAgentAuthorizationConfig;
 }
 export interface RemoteAgentSigV4AuthorizationConfig {
   region: string;
   service: string;
-  roleArn?: string;
+  roleArn?: string | undefined;
 }
 export interface RemoteAgentSigV4ServiceDetails {
   name: string;
   endpoint: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   authorizationConfig: RemoteAgentSigV4AuthorizationConfig;
 }
 export type ServiceDetails =
   | {
       dynatrace: DynatraceServiceDetails;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
+      dynatrace?: undefined;
       servicenow: ServiceNowServiceDetails;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
       mcpserverdatadog: DatadogServiceDetails;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
       mcpserver: MCPServerDetails;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
       gitlab: GitLabDetails;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
       mcpserversplunk: MCPServerDetails;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
       mcpservernewrelic: NewRelicServiceDetails;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
       eventChannel: EventChannelDetails;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
       mcpservergrafana: GrafanaServiceDetails;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
       pagerduty: PagerDutyDetails;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
       azureidentity: RegisteredAzureIdentityDetails;
-      mcpserversigv4?: never;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
       mcpserversigv4: MCPServerSigV4ServiceDetails;
-      remoteagent?: never;
-      remoteagentsigv4?: never;
+      remoteagent?: undefined;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
       remoteagent: RemoteAgentServiceDetails;
-      remoteagentsigv4?: never;
+      remoteagentsigv4?: undefined;
     }
   | {
-      dynatrace?: never;
-      servicenow?: never;
-      mcpserverdatadog?: never;
-      mcpserver?: never;
-      gitlab?: never;
-      mcpserversplunk?: never;
-      mcpservernewrelic?: never;
-      eventChannel?: never;
-      mcpservergrafana?: never;
-      pagerduty?: never;
-      azureidentity?: never;
-      mcpserversigv4?: never;
-      remoteagent?: never;
+      dynatrace?: undefined;
+      servicenow?: undefined;
+      mcpserverdatadog?: undefined;
+      mcpserver?: undefined;
+      gitlab?: undefined;
+      mcpserversplunk?: undefined;
+      mcpservernewrelic?: undefined;
+      eventChannel?: undefined;
+      mcpservergrafana?: undefined;
+      pagerduty?: undefined;
+      azureidentity?: undefined;
+      mcpserversigv4?: undefined;
+      remoteagent?: undefined;
       remoteagentsigv4: RemoteAgentSigV4ServiceDetails;
     };
+export type ServiceNameInput = string;
 export interface RegisterServiceInput {
   service: PostRegisterServiceSupportedService;
   serviceDetails: ServiceDetails;
-  kmsKeyArn?: string;
-  privateConnectionName?: string;
-  targetUrlPrivateConnectionName?: string;
-  exchangeUrlPrivateConnectionName?: string;
-  name?: string;
-  tags?: { [key: string]: string | undefined };
+  kmsKeyArn?: string | undefined;
+  privateConnectionName?: string | undefined;
+  targetUrlPrivateConnectionName?: string | undefined;
+  exchangeUrlPrivateConnectionName?: string | undefined;
+  name?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface OAuthAdditionalStepDetails {
   authorizationUrl: string;
 }
 export type AdditionalServiceRegistrationStep = { oauth: OAuthAdditionalStepDetails };
 export interface RegisterServiceOutput {
-  serviceId?: string;
-  additionalStep?: AdditionalServiceRegistrationStep;
-  kmsKeyArn?: string;
-  tags?: { [key: string]: string | undefined };
+  serviceId?: string | undefined;
+  additionalStep?: AdditionalServiceRegistrationStep | undefined;
+  kmsKeyArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ChatExecutionId = string;
 export type MessageContent = string;
@@ -2383,183 +2683,183 @@ export type ApprovalId = string;
 export type ButtonText = string;
 export type ApprovalActionType = "APPROVED" | "REJECTED" | (string & {});
 export interface ApprovalAction {
-  toolUseId?: string;
-  interruptId?: string;
-  approvalId?: string;
-  buttonText?: string;
-  action?: ApprovalActionType;
+  toolUseId?: string | undefined;
+  interruptId?: string | undefined;
+  approvalId?: string | undefined;
+  buttonText?: string | undefined;
+  action?: ApprovalActionType | undefined;
 }
 export interface SendMessageContext {
-  currentPage?: string;
-  lastMessage?: string;
-  userActionResponse?: string;
-  approvalAction?: ApprovalAction;
+  currentPage?: string | undefined;
+  lastMessage?: string | undefined;
+  userActionResponse?: string | undefined;
+  approvalAction?: ApprovalAction | undefined;
 }
 export type AssetIdList = string[];
 export interface SendMessageRequest {
   agentSpaceId: string;
   executionId: string;
   content: string;
-  context?: SendMessageContext;
-  userId?: string;
-  assetIds?: string[];
-  modelTier?: string;
+  context?: SendMessageContext | undefined;
+  userId?: string | undefined;
+  assetIds?: string[] | undefined;
+  modelTier?: string | undefined;
 }
 export interface SendMessageResponseCreatedEvent {
-  responseId?: string;
-  sequenceNumber?: number;
+  responseId?: string | undefined;
+  sequenceNumber?: number | undefined;
 }
 export interface SendMessageResponseInProgressEvent {
-  responseId?: string;
-  sequenceNumber?: number;
+  responseId?: string | undefined;
+  sequenceNumber?: number | undefined;
 }
 export interface SendMessageUsageInfo {
-  inputTokens?: number;
-  outputTokens?: number;
-  totalTokens?: number;
+  inputTokens?: number | undefined;
+  outputTokens?: number | undefined;
+  totalTokens?: number | undefined;
 }
 export interface SendMessageResponseCompletedEvent {
-  responseId?: string;
-  usage?: SendMessageUsageInfo;
-  sequenceNumber?: number;
+  responseId?: string | undefined;
+  usage?: SendMessageUsageInfo | undefined;
+  sequenceNumber?: number | undefined;
 }
 export interface SendMessageResponseFailedEvent {
-  responseId?: string;
-  errorCode?: string;
-  errorMessage?: string;
-  sequenceNumber?: number;
+  responseId?: string | undefined;
+  errorCode?: string | undefined;
+  errorMessage?: string | undefined;
+  sequenceNumber?: number | undefined;
 }
 export interface SendMessageSummaryEvent {
-  content?: string;
-  sequenceNumber?: number;
+  content?: string | undefined;
+  sequenceNumber?: number | undefined;
 }
 export interface SendMessageHeartbeatEvent {}
 export interface SendMessageContentBlockStartEvent {
-  index?: number;
-  type?: string;
-  id?: string;
-  parentId?: string;
-  sequenceNumber?: number;
+  index?: number | undefined;
+  type?: string | undefined;
+  id?: string | undefined;
+  parentId?: string | undefined;
+  sequenceNumber?: number | undefined;
 }
 export interface SendMessageTextDelta {
-  text?: string;
+  text?: string | undefined;
 }
 export interface SendMessageJsonDelta {
-  partialJson?: string;
+  partialJson?: string | undefined;
 }
 export type SendMessageContentBlockDelta =
-  | { textDelta: SendMessageTextDelta; jsonDelta?: never }
-  | { textDelta?: never; jsonDelta: SendMessageJsonDelta };
+  | { textDelta: SendMessageTextDelta; jsonDelta?: undefined }
+  | { textDelta?: undefined; jsonDelta: SendMessageJsonDelta };
 export interface SendMessageContentBlockDeltaEvent {
-  index?: number;
-  delta?: SendMessageContentBlockDelta;
-  sequenceNumber?: number;
+  index?: number | undefined;
+  delta?: SendMessageContentBlockDelta | undefined;
+  sequenceNumber?: number | undefined;
 }
 export interface SendMessageContentBlockStopEvent {
-  index?: number;
-  type?: string;
-  text?: string;
-  last?: boolean;
-  sequenceNumber?: number;
+  index?: number | undefined;
+  type?: string | undefined;
+  text?: string | undefined;
+  last?: boolean | undefined;
+  sequenceNumber?: number | undefined;
 }
 export type SendMessageEvents =
   | {
       responseCreated: SendMessageResponseCreatedEvent;
-      responseInProgress?: never;
-      responseCompleted?: never;
-      responseFailed?: never;
-      summary?: never;
-      heartbeat?: never;
-      contentBlockStart?: never;
-      contentBlockDelta?: never;
-      contentBlockStop?: never;
+      responseInProgress?: undefined;
+      responseCompleted?: undefined;
+      responseFailed?: undefined;
+      summary?: undefined;
+      heartbeat?: undefined;
+      contentBlockStart?: undefined;
+      contentBlockDelta?: undefined;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
+      responseCreated?: undefined;
       responseInProgress: SendMessageResponseInProgressEvent;
-      responseCompleted?: never;
-      responseFailed?: never;
-      summary?: never;
-      heartbeat?: never;
-      contentBlockStart?: never;
-      contentBlockDelta?: never;
-      contentBlockStop?: never;
+      responseCompleted?: undefined;
+      responseFailed?: undefined;
+      summary?: undefined;
+      heartbeat?: undefined;
+      contentBlockStart?: undefined;
+      contentBlockDelta?: undefined;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
-      responseInProgress?: never;
+      responseCreated?: undefined;
+      responseInProgress?: undefined;
       responseCompleted: SendMessageResponseCompletedEvent;
-      responseFailed?: never;
-      summary?: never;
-      heartbeat?: never;
-      contentBlockStart?: never;
-      contentBlockDelta?: never;
-      contentBlockStop?: never;
+      responseFailed?: undefined;
+      summary?: undefined;
+      heartbeat?: undefined;
+      contentBlockStart?: undefined;
+      contentBlockDelta?: undefined;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
-      responseInProgress?: never;
-      responseCompleted?: never;
+      responseCreated?: undefined;
+      responseInProgress?: undefined;
+      responseCompleted?: undefined;
       responseFailed: SendMessageResponseFailedEvent;
-      summary?: never;
-      heartbeat?: never;
-      contentBlockStart?: never;
-      contentBlockDelta?: never;
-      contentBlockStop?: never;
+      summary?: undefined;
+      heartbeat?: undefined;
+      contentBlockStart?: undefined;
+      contentBlockDelta?: undefined;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
-      responseInProgress?: never;
-      responseCompleted?: never;
-      responseFailed?: never;
+      responseCreated?: undefined;
+      responseInProgress?: undefined;
+      responseCompleted?: undefined;
+      responseFailed?: undefined;
       summary: SendMessageSummaryEvent;
-      heartbeat?: never;
-      contentBlockStart?: never;
-      contentBlockDelta?: never;
-      contentBlockStop?: never;
+      heartbeat?: undefined;
+      contentBlockStart?: undefined;
+      contentBlockDelta?: undefined;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
-      responseInProgress?: never;
-      responseCompleted?: never;
-      responseFailed?: never;
-      summary?: never;
+      responseCreated?: undefined;
+      responseInProgress?: undefined;
+      responseCompleted?: undefined;
+      responseFailed?: undefined;
+      summary?: undefined;
       heartbeat: SendMessageHeartbeatEvent;
-      contentBlockStart?: never;
-      contentBlockDelta?: never;
-      contentBlockStop?: never;
+      contentBlockStart?: undefined;
+      contentBlockDelta?: undefined;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
-      responseInProgress?: never;
-      responseCompleted?: never;
-      responseFailed?: never;
-      summary?: never;
-      heartbeat?: never;
+      responseCreated?: undefined;
+      responseInProgress?: undefined;
+      responseCompleted?: undefined;
+      responseFailed?: undefined;
+      summary?: undefined;
+      heartbeat?: undefined;
       contentBlockStart: SendMessageContentBlockStartEvent;
-      contentBlockDelta?: never;
-      contentBlockStop?: never;
+      contentBlockDelta?: undefined;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
-      responseInProgress?: never;
-      responseCompleted?: never;
-      responseFailed?: never;
-      summary?: never;
-      heartbeat?: never;
-      contentBlockStart?: never;
+      responseCreated?: undefined;
+      responseInProgress?: undefined;
+      responseCompleted?: undefined;
+      responseFailed?: undefined;
+      summary?: undefined;
+      heartbeat?: undefined;
+      contentBlockStart?: undefined;
       contentBlockDelta: SendMessageContentBlockDeltaEvent;
-      contentBlockStop?: never;
+      contentBlockStop?: undefined;
     }
   | {
-      responseCreated?: never;
-      responseInProgress?: never;
-      responseCompleted?: never;
-      responseFailed?: never;
-      summary?: never;
-      heartbeat?: never;
-      contentBlockStart?: never;
-      contentBlockDelta?: never;
+      responseCreated?: undefined;
+      responseInProgress?: undefined;
+      responseCompleted?: undefined;
+      responseFailed?: undefined;
+      summary?: undefined;
+      heartbeat?: undefined;
+      contentBlockStart?: undefined;
+      contentBlockDelta?: undefined;
       contentBlockStop: SendMessageContentBlockStopEvent;
     };
 export interface SendMessageResponse {
@@ -2578,10 +2878,11 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateAgentSpaceInput {
   agentSpaceId: string;
-  name?: string;
-  description?: string | redacted.Redacted<string>;
-  locale?: string;
-  preferences?: { [key: string]: boolean | undefined };
+  name?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
+  locale?: string | undefined;
+  preferences?: { [key: string]: boolean | undefined } | undefined;
+  awsSourceMode?: AwsSourceMode | undefined;
 }
 export interface UpdateAgentSpaceOutput {
   agentSpace: AgentSpace;
@@ -2599,10 +2900,10 @@ export interface UpdateApprovalActionRequest {
   agentSpaceId: string;
   approvalId: string;
   action: ApprovalActionType;
-  finalPattern?: ApprovalPattern;
-  reason?: string;
-  ttlSeconds?: number;
-  singleUse?: boolean;
+  finalPattern?: ApprovalPattern | undefined;
+  reason?: string | undefined;
+  ttlSeconds?: number | undefined;
+  singleUse?: boolean | undefined;
 }
 export type ApprovalStatus =
   | "PENDING"
@@ -2614,14 +2915,14 @@ export type ApprovalStatus =
 export interface UpdateApprovalActionResponse {
   approvalId: string;
   status: ApprovalStatus;
-  expiresAt?: Date;
+  expiresAt?: Date | undefined;
 }
 export interface UpdateAssetRequest {
   agentSpaceId: string;
   assetId: string;
-  metadata?: any;
-  content?: AssetContent;
-  clientToken?: string;
+  metadata?: any | undefined;
+  content?: AssetContent | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateAssetResponse {
   asset: Asset;
@@ -2630,9 +2931,9 @@ export interface UpdateAssetFileRequest {
   agentSpaceId: string;
   assetId: string;
   path: string;
-  content?: AssetFileBody;
-  metadata?: any;
-  clientToken?: string;
+  content?: AssetFileBody | undefined;
+  metadata?: any | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateAssetFileResponse {
   file: AssetFile;
@@ -2641,20 +2942,33 @@ export interface UpdateAssociationInput {
   agentSpaceId: string;
   associationId: string;
   configuration: ServiceConfiguration;
-  capabilities?: { [key: string]: CapabilityConfiguration | undefined };
+  capabilities?: { [key: string]: CapabilityConfiguration | undefined } | undefined;
 }
 export interface UpdateAssociationOutput {
   association: Association;
-  webhook?: GenericWebhook;
+  webhook?: GenericWebhook | undefined;
 }
 export interface UpdateBacklogTaskRequest {
   agentSpaceId: string;
   taskId: string;
-  taskStatus?: TaskStatus;
-  clientToken?: string;
+  taskStatus?: TaskStatus | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateBacklogTaskResponse {
   task: Task;
+}
+export interface UpdateChatRequest {
+  agentSpaceId: string;
+  executionId: string;
+  summary?: string | undefined;
+  archiveStatus?: ChatArchiveStatus | undefined;
+  clientToken?: string | undefined;
+}
+export interface UpdateChatResponse {
+  executionId: string;
+  summary?: string | undefined;
+  updatedAt: Date;
+  archiveStatus: ChatArchiveStatus;
 }
 export interface GoalScheduleInput {
   state: SchedulerState;
@@ -2662,15 +2976,15 @@ export interface GoalScheduleInput {
 export interface UpdateGoalRequest {
   agentSpaceId: string;
   goalId: string;
-  evaluationSchedule?: GoalScheduleInput;
-  clientToken?: string;
+  evaluationSchedule?: GoalScheduleInput | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateGoalResponse {
   goal: Goal;
 }
 export interface UpdateOperatorAppIdpConfigInput {
   agentSpaceId: string;
-  idpClientSecret?: string | redacted.Redacted<string>;
+  idpClientSecret?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateOperatorAppIdpConfigOutput {
   agentSpaceId: string;
@@ -2683,21 +2997,21 @@ export interface UpdatePrivateConnectionCertificateInput {
 export interface UpdatePrivateConnectionCertificateOutput {
   name: string;
   type: PrivateConnectionType;
-  resourceGatewayId?: string;
-  hostAddress?: string;
-  vpcId?: string;
-  resourceConfigurationId?: string;
+  resourceGatewayId?: string | undefined;
+  hostAddress?: string | undefined;
+  vpcId?: string | undefined;
+  resourceConfigurationId?: string | undefined;
   status: PrivateConnectionStatus;
-  certificateExpiryTime?: Date;
-  dnsResolution?: ResourceConfigDnsResolution;
-  failureMessage?: string;
+  certificateExpiryTime?: Date | undefined;
+  dnsResolution?: ResourceConfigDnsResolution | undefined;
+  failureMessage?: string | undefined;
 }
 export interface UpdateRecommendationRequest {
   agentSpaceId: string;
   recommendationId: string;
-  status?: RecommendationStatus;
-  additionalContext?: string;
-  clientToken?: string;
+  status?: RecommendationStatus | undefined;
+  additionalContext?: string | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateRecommendationResponse {
   recommendation: Recommendation;
@@ -2705,8 +3019,8 @@ export interface UpdateRecommendationResponse {
 export interface UpdateTriggerRequest {
   agentSpaceId: string;
   triggerId: string;
-  status?: string;
-  clientToken?: string;
+  status?: string | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateTriggerResponse {
   trigger: Trigger;
@@ -2715,6 +3029,7 @@ export interface ValidateAwsAssociationsInput {
   agentSpaceId: string;
 }
 export interface ValidateAwsAssociationsOutput {}
+export type ConflictExceptionReason = "CHAT_ARCHIVED" | (string & {});
 export interface ValidationExceptionField {
   path: string;
   message: string;
@@ -2725,28 +3040,34 @@ export type AssociateServiceError =
   | InternalServerException
   | InvalidParameterException
   | ResourceNotFoundException
-  | ThrottlingException
+  | ServiceQuotaExceededException
   | ValidationException
+  | AccessDeniedException
+  | ContentSizeExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Adds a specific service association to an AgentSpace. It overwrites the existing association of the same service. Returns 201 Created on success.
  */
 export const associateService: API.OperationMethod<
-  AssociateServiceInput,
+  AssociateServiceInput & RegionInput,
   AssociateServiceOutput,
   AssociateServiceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<AssociateServiceInput>,
-  output: __S(161, __c5, 1) as any as S.Schema<AssociateServiceOutput>,
-  errors: [
+  output: __S(193, __c6, 1) as any as S.Schema<AssociateServiceOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
     InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateService",
@@ -2760,28 +3081,34 @@ export type CreateAgentSpaceError =
   | InternalServerException
   | InvalidParameterException
   | ServiceQuotaExceededException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ContentSizeExceededException
+  | ResourceNotFoundException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Creates a new AgentSpace with the specified name and description. Duplicate space names are allowed.
  */
 export const createAgentSpace: API.OperationMethod<
-  CreateAgentSpaceInput,
+  CreateAgentSpaceInput & RegionInput,
   CreateAgentSpaceOutput,
   CreateAgentSpaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c6, 0) as any as S.Schema<CreateAgentSpaceInput>,
-  output: __S(256, __c8, 0) as any as S.Schema<CreateAgentSpaceOutput>,
-  errors: [
+  input: __S(224, __c7, 0) as any as S.Schema<CreateAgentSpaceInput>,
+  output: __S(288, __c9, 0) as any as S.Schema<CreateAgentSpaceOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
     InvalidParameterException,
+    ResourceNotFoundException,
     ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAgentSpace",
@@ -2796,25 +3123,33 @@ export type CreateAssetError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Creates a new asset in the specified agent space
  */
 export const createAsset: API.OperationMethod<
-  CreateAssetRequest,
+  CreateAssetRequest & RegionInput,
   CreateAssetResponse,
   CreateAssetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c10, 0) as any as S.Schema<CreateAssetRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<CreateAssetResponse>,
-  errors: [
+  input: __S(352, __c11, 0) as any as S.Schema<CreateAssetRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<CreateAssetResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAsset",
@@ -2831,27 +3166,31 @@ export type CreateAssetFileError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Creates a file in an asset
  */
 export const createAssetFile: API.OperationMethod<
-  CreateAssetFileRequest,
+  CreateAssetFileRequest & RegionInput,
   CreateAssetFileResponse,
   CreateAssetFileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c16, 0) as any as S.Schema<CreateAssetFileRequest>,
-  output: __S(545, __c17, 1) as any as S.Schema<CreateAssetFileResponse>,
-  errors: [
+  input: __S(544, __c17, 0) as any as S.Schema<CreateAssetFileRequest>,
+  output: __S(577, __c18, 1) as any as S.Schema<CreateAssetFileResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
     ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAssetFile",
@@ -2867,26 +3206,32 @@ export type CreateBacklogTaskError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Creates a new backlog task in the specified agent space
  */
 export const createBacklogTask: API.OperationMethod<
-  CreateBacklogTaskRequest,
+  CreateBacklogTaskRequest & RegionInput,
   CreateBacklogTaskResponse,
   CreateBacklogTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c18, 0) as any as S.Schema<CreateBacklogTaskRequest>,
-  output: __S(640, __c20, 0) as any as S.Schema<CreateBacklogTaskResponse>,
-  errors: [
+  input: __S(608, __c19, 0) as any as S.Schema<CreateBacklogTaskRequest>,
+  output: __S(672, __c21, 0) as any as S.Schema<CreateBacklogTaskResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBacklogTask",
@@ -2900,24 +3245,34 @@ export type CreateChatError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Creates a new chat execution in the specified agent space
  */
 export const createChat: API.OperationMethod<
-  CreateChatRequest,
+  CreateChatRequest & RegionInput,
   CreateChatResponse,
   CreateChatError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<CreateChatRequest>,
-  output: __S(673, __c21, 1) as any as S.Schema<CreateChatResponse>,
-  errors: [
+  input: __S(704, __c22, 0) as any as S.Schema<CreateChatRequest>,
+  output: __S(705, __c22, 1) as any as S.Schema<CreateChatResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateChat",
@@ -2930,27 +3285,35 @@ export type CreatePrivateConnectionError =
   | AccessDeniedException
   | InternalServerException
   | InvalidParameterException
-  | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Creates a Private Connection to a target resource.
  */
 export const createPrivateConnection: API.OperationMethod<
-  CreatePrivateConnectionInput,
+  CreatePrivateConnectionInput & RegionInput,
   CreatePrivateConnectionOutput,
   CreatePrivateConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(707, __c22, 3) as any as S.Schema<CreatePrivateConnectionInput>,
-  output: __S(736, __c23, 0) as any as S.Schema<CreatePrivateConnectionOutput>,
-  errors: [
+  input: __S(739, __c23, 3) as any as S.Schema<CreatePrivateConnectionInput>,
+  output: __S(768, __c24, 0) as any as S.Schema<CreatePrivateConnectionOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
     InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePrivateConnection",
@@ -2966,26 +3329,32 @@ export type CreateTriggerError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Creates a new Trigger in the specified agent space
  */
 export const createTrigger: API.OperationMethod<
-  CreateTriggerRequest,
+  CreateTriggerRequest & RegionInput,
   CreateTriggerResponse,
   CreateTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c24, 0) as any as S.Schema<CreateTriggerRequest>,
-  output: __S(832, __c26, 0) as any as S.Schema<CreateTriggerResponse>,
-  errors: [
+  input: __S(800, __c25, 0) as any as S.Schema<CreateTriggerRequest>,
+  output: __S(864, __c27, 0) as any as S.Schema<CreateTriggerResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrigger",
@@ -2998,27 +3367,35 @@ export type DeleteAgentSpaceError =
   | ConflictException
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Deletes an AgentSpace. This operation is idempotent and returns a 204 No Content response on success.
  */
 export const deleteAgentSpace: API.OperationMethod<
-  DeleteAgentSpaceInput,
+  DeleteAgentSpaceInput & RegionInput,
   DeleteAgentSpaceOutput,
   DeleteAgentSpaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c27, 0) as any as S.Schema<DeleteAgentSpaceInput>,
+  input: __S(896, __c28, 0) as any as S.Schema<DeleteAgentSpaceInput>,
   output: __S(64, __c2, 0) as any as S.Schema<DeleteAgentSpaceOutput>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAgentSpace",
@@ -3034,26 +3411,32 @@ export type DeleteAssetError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Deletes an asset and all its files from the specified agent space
  */
 export const deleteAsset: API.OperationMethod<
-  DeleteAssetRequest,
+  DeleteAssetRequest & RegionInput,
   DeleteAssetResponse,
   DeleteAssetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c28, 0) as any as S.Schema<DeleteAssetRequest>,
+  input: __S(928, __c29, 0) as any as S.Schema<DeleteAssetRequest>,
   output: __S(64, __c2, 0) as any as S.Schema<DeleteAssetResponse>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAsset",
@@ -3068,25 +3451,33 @@ export type DeleteAssetFileError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Deletes a file from an asset
  */
 export const deleteAssetFile: API.OperationMethod<
-  DeleteAssetFileRequest,
+  DeleteAssetFileRequest & RegionInput,
   DeleteAssetFileResponse,
   DeleteAssetFileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<DeleteAssetFileRequest>,
+  input: __S(960, __c30, 0) as any as S.Schema<DeleteAssetFileRequest>,
   output: __S(64, __c2, 0) as any as S.Schema<DeleteAssetFileResponse>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAssetFile",
@@ -3099,27 +3490,35 @@ export type DeletePrivateConnectionError =
   | AccessDeniedException
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Deletes a Private Connection. The deletion is asynchronous and returns DELETE_IN_PROGRESS status.
  */
 export const deletePrivateConnection: API.OperationMethod<
-  DeletePrivateConnectionInput,
+  DeletePrivateConnectionInput & RegionInput,
   DeletePrivateConnectionOutput,
   DeletePrivateConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c30, 0) as any as S.Schema<DeletePrivateConnectionInput>,
-  output: __S(961, __c30, 1) as any as S.Schema<DeletePrivateConnectionOutput>,
-  errors: [
+  input: __S(992, __c31, 0) as any as S.Schema<DeletePrivateConnectionInput>,
+  output: __S(993, __c31, 1) as any as S.Schema<DeletePrivateConnectionOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePrivateConnection",
@@ -3135,26 +3534,32 @@ export type DeleteTriggerError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Deletes a Trigger from the specified agent space
  */
 export const deleteTrigger: API.OperationMethod<
-  DeleteTriggerRequest,
+  DeleteTriggerRequest & RegionInput,
   DeleteTriggerResponse,
   DeleteTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c31, 0) as any as S.Schema<DeleteTriggerRequest>,
+  input: __S(1024, __c32, 0) as any as S.Schema<DeleteTriggerRequest>,
   output: __S(64, __c2, 0) as any as S.Schema<DeleteTriggerResponse>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTrigger",
@@ -3167,27 +3572,35 @@ export type DeregisterServiceError =
   | ConflictException
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Deregister a service
  */
 export const deregisterService: API.OperationMethod<
-  DeregisterServiceInput,
+  DeregisterServiceInput & RegionInput,
   DeregisterServiceOutput,
   DeregisterServiceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<DeregisterServiceInput>,
+  input: __S(1056, __c33, 0) as any as S.Schema<DeregisterServiceInput>,
   output: __S(64, __c2, 0) as any as S.Schema<DeregisterServiceOutput>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterService",
@@ -3200,27 +3613,35 @@ export type DescribePrivateConnectionError =
   | AccessDeniedException
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Retrieves details of an existing Private Connection.
  */
 export const describePrivateConnection: API.OperationMethod<
-  DescribePrivateConnectionInput,
+  DescribePrivateConnectionInput & RegionInput,
   DescribePrivateConnectionOutput,
   DescribePrivateConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<DescribePrivateConnectionInput>,
-  output: __S(736, __c23, 0) as any as S.Schema<DescribePrivateConnectionOutput>,
-  errors: [
+  input: __S(1088, __c34, 0) as any as S.Schema<DescribePrivateConnectionInput>,
+  output: __S(768, __c24, 0) as any as S.Schema<DescribePrivateConnectionOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePrivateConnection",
@@ -3232,26 +3653,37 @@ export const describePrivateConnection: API.OperationMethod<
 export type DisableOperatorAppError =
   | IdentityCenterServiceException
   | InternalServerException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Disable the Operator App for the specified AgentSpace
  */
 export const disableOperatorApp: API.OperationMethod<
-  DisableOperatorAppInput,
+  DisableOperatorAppInput & RegionInput,
   DisableOperatorAppResponse,
   DisableOperatorAppError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<DisableOperatorAppInput>,
+  input: __S(1120, __c35, 0) as any as S.Schema<DisableOperatorAppInput>,
   output: __S(64, __c2, 0) as any as S.Schema<DisableOperatorAppResponse>,
-  errors: [
-    IdentityCenterServiceException,
+  errors: [IdentityCenterServiceException, ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableOperatorApp",
@@ -3263,26 +3695,36 @@ export const disableOperatorApp: API.OperationMethod<
 export type DisassociateServiceError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Deletes a specific service association from an AgentSpace. This operation is idempotent and returns a 204 No Content response on success.
  */
 export const disassociateService: API.OperationMethod<
-  DisassociateServiceInput,
+  DisassociateServiceInput & RegionInput,
   DisassociateServiceOutput,
   DisassociateServiceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<DisassociateServiceInput>,
+  input: __S(1152, __c36, 0) as any as S.Schema<DisassociateServiceInput>,
   output: __S(64, __c2, 0) as any as S.Schema<DisassociateServiceOutput>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateService",
@@ -3294,26 +3736,37 @@ export const disassociateService: API.OperationMethod<
 export type EnableOperatorAppError =
   | IdentityCenterServiceException
   | InternalServerException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Enable the Operator App to access the given AgentSpace
  */
 export const enableOperatorApp: API.OperationMethod<
-  EnableOperatorAppInput,
+  EnableOperatorAppInput & RegionInput,
   EnableOperatorAppOutput,
   EnableOperatorAppError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<EnableOperatorAppInput>,
-  output: __S(1153, __c36, 1) as any as S.Schema<EnableOperatorAppOutput>,
-  errors: [
-    IdentityCenterServiceException,
+  input: __S(1184, __c37, 0) as any as S.Schema<EnableOperatorAppInput>,
+  output: __S(1185, __c37, 1) as any as S.Schema<EnableOperatorAppOutput>,
+  errors: [IdentityCenterServiceException, ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableOperatorApp",
@@ -3328,25 +3781,33 @@ export type GetAccountUsageError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Retrieves monthly account usage metrics and limits for the AWS account.
  */
 export const getAccountUsage: API.OperationMethod<
-  GetAccountUsageInput,
+  GetAccountUsageInput & RegionInput,
   GetAccountUsageOutput,
   GetAccountUsageError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<GetAccountUsageInput>,
-  output: __S(1250, __c39, 2) as any as S.Schema<GetAccountUsageOutput>,
-  errors: [
+  input: __S(1280, __c40, 0) as any as S.Schema<GetAccountUsageInput>,
+  output: __S(1282, __c40, 2) as any as S.Schema<GetAccountUsageOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccountUsage",
@@ -3358,26 +3819,36 @@ export const getAccountUsage: API.OperationMethod<
 export type GetAgentSpaceError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Retrieves detailed information about a specific AgentSpace.
  */
 export const getAgentSpace: API.OperationMethod<
-  GetAgentSpaceInput,
+  GetAgentSpaceInput & RegionInput,
   GetAgentSpaceOutput,
   GetAgentSpaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<GetAgentSpaceInput>,
-  output: __S(256, __c8, 0) as any as S.Schema<GetAgentSpaceOutput>,
-  errors: [
+  input: __S(1312, __c41, 0) as any as S.Schema<GetAgentSpaceInput>,
+  output: __S(288, __c9, 0) as any as S.Schema<GetAgentSpaceOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAgentSpace",
@@ -3392,25 +3863,33 @@ export type GetAssetError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Gets an asset from the specified agent space
  */
 export const getAsset: API.OperationMethod<
-  GetAssetRequest,
+  GetAssetRequest & RegionInput,
   GetAssetResponse,
   GetAssetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c41, 0) as any as S.Schema<GetAssetRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<GetAssetResponse>,
-  errors: [
+  input: __S(1344, __c42, 0) as any as S.Schema<GetAssetRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<GetAssetResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAsset",
@@ -3425,25 +3904,33 @@ export type GetAssetContentError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Gets an asset's content as a zip bundle
  */
 export const getAssetContent: API.OperationMethod<
-  GetAssetContentRequest,
+  GetAssetContentRequest & RegionInput,
   GetAssetContentResponse,
   GetAssetContentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<GetAssetContentRequest>,
-  output: __S(1345, __c42, 1) as any as S.Schema<GetAssetContentResponse>,
-  errors: [
+  input: __S(1376, __c43, 0) as any as S.Schema<GetAssetContentRequest>,
+  output: __S(1377, __c43, 1) as any as S.Schema<GetAssetContentResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAssetContent",
@@ -3458,25 +3945,33 @@ export type GetAssetFileError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Gets a file from an asset
  */
 export const getAssetFile: API.OperationMethod<
-  GetAssetFileRequest,
+  GetAssetFileRequest & RegionInput,
   GetAssetFileResponse,
   GetAssetFileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<GetAssetFileRequest>,
-  output: __S(545, __c17, 1) as any as S.Schema<GetAssetFileResponse>,
-  errors: [
+  input: __S(1408, __c44, 0) as any as S.Schema<GetAssetFileRequest>,
+  output: __S(577, __c18, 1) as any as S.Schema<GetAssetFileResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAssetFile",
@@ -3488,26 +3983,36 @@ export const getAssetFile: API.OperationMethod<
 export type GetAssociationError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Retrieves given associations configured for a specific AgentSpace.
  */
 export const getAssociation: API.OperationMethod<
-  GetAssociationInput,
+  GetAssociationInput & RegionInput,
   GetAssociationOutput,
   GetAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<GetAssociationInput>,
-  output: __S(1409, __c44, 1) as any as S.Schema<GetAssociationOutput>,
-  errors: [
+  input: __S(1440, __c45, 0) as any as S.Schema<GetAssociationInput>,
+  output: __S(1441, __c45, 1) as any as S.Schema<GetAssociationOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAssociation",
@@ -3523,26 +4028,32 @@ export type GetBacklogTaskError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Gets a backlog task for the specified agent space and task id
  */
 export const getBacklogTask: API.OperationMethod<
-  GetBacklogTaskRequest,
+  GetBacklogTaskRequest & RegionInput,
   GetBacklogTaskResponse,
   GetBacklogTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<GetBacklogTaskRequest>,
-  output: __S(640, __c20, 0) as any as S.Schema<GetBacklogTaskResponse>,
-  errors: [
+  input: __S(1472, __c46, 0) as any as S.Schema<GetBacklogTaskRequest>,
+  output: __S(672, __c21, 0) as any as S.Schema<GetBacklogTaskResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBacklogTask",
@@ -3551,23 +4062,80 @@ export const getBacklogTask: API.OperationMethod<
   span: "GetBacklogTask",
 }));
 
-export type GetOperatorAppError =
+export type GetChatError =
+  | AccessDeniedException
   | InternalServerException
+  | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | CommonErrors;
+/**
+ * Retrieves the details of a chat execution, including its execution ID, summary, timestamps, and archive status.
+ */
+export const getChat: API.OperationMethod<
+  GetChatRequest & RegionInput,
+  GetChatResponse,
+  GetChatError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1504, __c47, 0) as any as S.Schema<GetChatRequest>,
+  output: __S(1505, __c47, 1) as any as S.Schema<GetChatResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
+    InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetChat",
+  endpointHostPrefix: "dp.",
+  telemetry: TELEMETRY,
+  span: "GetChat",
+}));
+
+export type GetOperatorAppError =
+  | InternalServerException
+  | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Get the full auth configuration of operator including any enabled auth flow
  */
 export const getOperatorApp: API.OperationMethod<
-  GetOperatorAppInput,
+  GetOperatorAppInput & RegionInput,
   GetOperatorAppOutput,
   GetOperatorAppError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<GetOperatorAppInput>,
-  output: __S(1473, __c46, 1) as any as S.Schema<GetOperatorAppOutput>,
-  errors: [InternalServerException, ThrottlingException, ValidationException],
+  input: __S(1536, __c48, 0) as any as S.Schema<GetOperatorAppInput>,
+  output: __S(1537, __c48, 1) as any as S.Schema<GetOperatorAppOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
+    InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOperatorApp",
@@ -3582,25 +4150,33 @@ export type GetRecommendationError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Retrieves a specific recommendation by its ID
  */
 export const getRecommendation: API.OperationMethod<
-  GetRecommendationRequest,
+  GetRecommendationRequest & RegionInput,
   GetRecommendationResponse,
   GetRecommendationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<GetRecommendationRequest>,
-  output: __S(1568, __c49, 0) as any as S.Schema<GetRecommendationResponse>,
-  errors: [
+  input: __S(1568, __c49, 0) as any as S.Schema<GetRecommendationRequest>,
+  output: __S(1632, __c51, 0) as any as S.Schema<GetRecommendationResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecommendation",
@@ -3612,26 +4188,36 @@ export const getRecommendation: API.OperationMethod<
 export type GetServiceError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Retrieves given service by it's unique identifier
  */
 export const getService: API.OperationMethod<
-  GetServiceInput,
+  GetServiceInput & RegionInput,
   GetServiceOutput,
   GetServiceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<GetServiceInput>,
-  output: __S(1601, __c50, 1) as any as S.Schema<GetServiceOutput>,
-  errors: [
+  input: __S(1664, __c52, 0) as any as S.Schema<GetServiceInput>,
+  output: __S(1665, __c52, 1) as any as S.Schema<GetServiceOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetService",
@@ -3646,25 +4232,33 @@ export type GetTriggerError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Gets a Trigger from the specified agent space
  */
 export const getTrigger: API.OperationMethod<
-  GetTriggerRequest,
+  GetTriggerRequest & RegionInput,
   GetTriggerResponse,
   GetTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<GetTriggerRequest>,
-  output: __S(832, __c26, 0) as any as S.Schema<GetTriggerResponse>,
-  errors: [
+  input: __S(1760, __c55, 0) as any as S.Schema<GetTriggerRequest>,
+  output: __S(864, __c27, 0) as any as S.Schema<GetTriggerResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrigger",
@@ -3675,22 +4269,38 @@ export const getTrigger: API.OperationMethod<
 
 export type ListAgentSpacesError =
   | InternalServerException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Lists all AgentSpaces with optional pagination.
  */
 export const listAgentSpaces: API.PaginatedOperationMethod<
-  ListAgentSpacesInput,
+  ListAgentSpacesInput & RegionInput,
   ListAgentSpacesOutput,
   ListAgentSpacesError,
   Credentials | HttpClient.HttpClient,
   AgentSpace
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1728, __c54, 0) as any as S.Schema<ListAgentSpacesInput>,
-  output: __S(1730, __c54, 2) as any as S.Schema<ListAgentSpacesOutput>,
-  errors: [InternalServerException, ThrottlingException, ValidationException],
+  input: __S(1792, __c56, 0) as any as S.Schema<ListAgentSpacesInput>,
+  output: __S(1794, __c56, 2) as any as S.Schema<ListAgentSpacesOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
+    InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAgentSpaces",
@@ -3711,26 +4321,34 @@ export type ListAssetFilesError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists files in an asset
  */
 export const listAssetFiles: API.PaginatedOperationMethod<
-  ListAssetFilesRequest,
+  ListAssetFilesRequest & RegionInput,
   ListAssetFilesResponse,
   ListAssetFilesError,
   Credentials | HttpClient.HttpClient,
   AssetFileSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<ListAssetFilesRequest>,
-  output: __S(1763, __c55, 3) as any as S.Schema<ListAssetFilesResponse>,
-  errors: [
+  input: __S(1824, __c57, 0) as any as S.Schema<ListAssetFilesRequest>,
+  output: __S(1827, __c57, 3) as any as S.Schema<ListAssetFilesResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssetFiles",
@@ -3750,25 +4368,35 @@ export type ListAssetsError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists assets in the specified agent space
  */
 export const listAssets: API.PaginatedOperationMethod<
-  ListAssetsRequest,
+  ListAssetsRequest & RegionInput,
   ListAssetsResponse,
   ListAssetsError,
   Credentials | HttpClient.HttpClient,
   Asset
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<ListAssetsRequest>,
-  output: __S(1794, __c56, 2) as any as S.Schema<ListAssetsResponse>,
-  errors: [
+  input: __S(1856, __c58, 0) as any as S.Schema<ListAssetsRequest>,
+  output: __S(1858, __c58, 2) as any as S.Schema<ListAssetsResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssets",
@@ -3788,25 +4416,35 @@ export type ListAssetTypesError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists the supported asset types
  */
 export const listAssetTypes: API.PaginatedOperationMethod<
-  ListAssetTypesRequest,
+  ListAssetTypesRequest & RegionInput,
   ListAssetTypesResponse,
   ListAssetTypesError,
   Credentials | HttpClient.HttpClient,
   AssetTypeSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<ListAssetTypesRequest>,
-  output: __S(1827, __c57, 3) as any as S.Schema<ListAssetTypesResponse>,
-  errors: [
+  input: __S(1888, __c59, 0) as any as S.Schema<ListAssetTypesRequest>,
+  output: __S(1891, __c59, 3) as any as S.Schema<ListAssetTypesResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssetTypes",
@@ -3827,26 +4465,34 @@ export type ListAssetVersionsError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists versions of an asset in the specified agent space
  */
 export const listAssetVersions: API.PaginatedOperationMethod<
-  ListAssetVersionsRequest,
+  ListAssetVersionsRequest & RegionInput,
   ListAssetVersionsResponse,
   ListAssetVersionsError,
   Credentials | HttpClient.HttpClient,
   AssetVersionMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<ListAssetVersionsRequest>,
-  output: __S(1859, __c58, 3) as any as S.Schema<ListAssetVersionsResponse>,
-  errors: [
+  input: __S(1920, __c60, 0) as any as S.Schema<ListAssetVersionsRequest>,
+  output: __S(1923, __c60, 3) as any as S.Schema<ListAssetVersionsResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssetVersions",
@@ -3864,27 +4510,37 @@ export const listAssetVersions: API.PaginatedOperationMethod<
 export type ListAssociationsError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * List all associations for given AgentSpace
  */
 export const listAssociations: API.PaginatedOperationMethod<
-  ListAssociationsInput,
+  ListAssociationsInput & RegionInput,
   ListAssociationsOutput,
   ListAssociationsError,
   Credentials | HttpClient.HttpClient,
   Association
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<ListAssociationsInput>,
-  output: __S(1890, __c59, 2) as any as S.Schema<ListAssociationsOutput>,
-  errors: [
+  input: __S(1952, __c61, 0) as any as S.Schema<ListAssociationsInput>,
+  output: __S(1954, __c61, 2) as any as S.Schema<ListAssociationsOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssociations",
@@ -3904,25 +4560,35 @@ export type ListBacklogTasksError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists backlog tasks in the specified agent space with optional filtering and sorting
  */
 export const listBacklogTasks: API.PaginatedOperationMethod<
-  ListBacklogTasksRequest,
+  ListBacklogTasksRequest & RegionInput,
   ListBacklogTasksResponse,
   ListBacklogTasksError,
   Credentials | HttpClient.HttpClient,
   Task
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1921, __c60, 1) as any as S.Schema<ListBacklogTasksRequest>,
-  output: __S(1923, __c60, 3) as any as S.Schema<ListBacklogTasksResponse>,
-  errors: [
+  input: __S(1985, __c62, 1) as any as S.Schema<ListBacklogTasksRequest>,
+  output: __S(1987, __c62, 3) as any as S.Schema<ListBacklogTasksResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBacklogTasks",
@@ -3938,28 +4604,38 @@ export const listBacklogTasks: API.PaginatedOperationMethod<
 })) as any;
 
 export type ListChatsError =
+  | AccessDeniedException
   | InternalServerException
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Retrieves a paginated list of the user's recent chat executions
  */
 export const listChats: API.OperationMethod<
-  ListChatsRequest,
+  ListChatsRequest & RegionInput,
   ListChatsResponse,
   ListChatsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1952, __c61, 0) as any as S.Schema<ListChatsRequest>,
-  output: __S(1955, __c61, 3) as any as S.Schema<ListChatsResponse>,
-  errors: [
+  input: __S(2016, __c63, 0) as any as S.Schema<ListChatsRequest>,
+  output: __S(2019, __c63, 3) as any as S.Schema<ListChatsResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListChats",
@@ -3974,26 +4650,34 @@ export type ListExecutionsError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * List executions
  */
 export const listExecutions: API.PaginatedOperationMethod<
-  ListExecutionsRequest,
+  ListExecutionsRequest & RegionInput,
   ListExecutionsResponse,
   ListExecutionsError,
   Credentials | HttpClient.HttpClient,
   Execution
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1984, __c62, 0) as any as S.Schema<ListExecutionsRequest>,
-  output: __S(1987, __c62, 3) as any as S.Schema<ListExecutionsResponse>,
-  errors: [
+  input: __S(2048, __c64, 0) as any as S.Schema<ListExecutionsRequest>,
+  output: __S(2051, __c64, 3) as any as S.Schema<ListExecutionsResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListExecutions",
@@ -4013,25 +4697,35 @@ export type ListGoalsError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists goals in the specified agent space with optional filtering
  */
 export const listGoals: API.PaginatedOperationMethod<
-  ListGoalsRequest,
+  ListGoalsRequest & RegionInput,
   ListGoalsResponse,
   ListGoalsError,
   Credentials | HttpClient.HttpClient,
   Goal
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<ListGoalsRequest>,
-  output: __S(2018, __c63, 2) as any as S.Schema<ListGoalsResponse>,
-  errors: [
+  input: __S(2080, __c65, 0) as any as S.Schema<ListGoalsRequest>,
+  output: __S(2082, __c65, 2) as any as S.Schema<ListGoalsResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGoals",
@@ -4052,26 +4746,34 @@ export type ListJournalRecordsError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * List journal records for a specific execution
  */
 export const listJournalRecords: API.PaginatedOperationMethod<
-  ListJournalRecordsRequest,
+  ListJournalRecordsRequest & RegionInput,
   ListJournalRecordsResponse,
   ListJournalRecordsError,
   Credentials | HttpClient.HttpClient,
   JournalRecord
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<ListJournalRecordsRequest>,
-  output: __S(2084, __c65, 4) as any as S.Schema<ListJournalRecordsResponse>,
-  errors: [
+  input: __S(2144, __c67, 0) as any as S.Schema<ListJournalRecordsRequest>,
+  output: __S(2148, __c67, 4) as any as S.Schema<ListJournalRecordsResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListJournalRecords",
@@ -4092,25 +4794,33 @@ export type ListPendingMessagesError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * List pending messages for a specific execution.
  */
 export const listPendingMessages: API.OperationMethod<
-  ListPendingMessagesRequest,
+  ListPendingMessagesRequest & RegionInput,
   ListPendingMessagesResponse,
   ListPendingMessagesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2112, __c66, 0) as any as S.Schema<ListPendingMessagesRequest>,
-  output: __S(2120, __c66, 8) as any as S.Schema<ListPendingMessagesResponse>,
-  errors: [
+  input: __S(2176, __c68, 0) as any as S.Schema<ListPendingMessagesRequest>,
+  output: __S(2184, __c68, 8) as any as S.Schema<ListPendingMessagesResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPendingMessages",
@@ -4122,26 +4832,36 @@ export const listPendingMessages: API.OperationMethod<
 export type ListPrivateConnectionsError =
   | AccessDeniedException
   | InternalServerException
-  | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Lists all Private Connections in the caller's account.
  */
 export const listPrivateConnections: API.OperationMethod<
-  ListPrivateConnectionsInput,
+  ListPrivateConnectionsInput & RegionInput,
   ListPrivateConnectionsOutput,
   ListPrivateConnectionsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2144, __c67, 0) as any as S.Schema<ListPrivateConnectionsInput>,
-  output: __S(2146, __c67, 2) as any as S.Schema<ListPrivateConnectionsOutput>,
-  errors: [
+  input: __S(2208, __c69, 0) as any as S.Schema<ListPrivateConnectionsInput>,
+  output: __S(2210, __c69, 2) as any as S.Schema<ListPrivateConnectionsOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPrivateConnections",
@@ -4155,24 +4875,34 @@ export type ListRecommendationsError =
   | InternalServerException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists recommendations for the specified agent space
  */
 export const listRecommendations: API.OperationMethod<
-  ListRecommendationsRequest,
+  ListRecommendationsRequest & RegionInput,
   ListRecommendationsResponse,
   ListRecommendationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c69, 0) as any as S.Schema<ListRecommendationsRequest>,
-  output: __S(2210, __c69, 2) as any as S.Schema<ListRecommendationsResponse>,
-  errors: [
+  input: __S(2272, __c71, 0) as any as S.Schema<ListRecommendationsRequest>,
+  output: __S(2274, __c71, 2) as any as S.Schema<ListRecommendationsResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecommendations",
@@ -4183,22 +4913,38 @@ export const listRecommendations: API.OperationMethod<
 
 export type ListServicesError =
   | InternalServerException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * List a list of registered service on the account level.
  */
 export const listServices: API.PaginatedOperationMethod<
-  ListServicesInput,
+  ListServicesInput & RegionInput,
   ListServicesOutput,
   ListServicesError,
   Credentials | HttpClient.HttpClient,
   RegisteredService
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<ListServicesInput>,
-  output: __S(2242, __c70, 2) as any as S.Schema<ListServicesOutput>,
-  errors: [InternalServerException, ThrottlingException, ValidationException],
+  input: __S(2304, __c72, 0) as any as S.Schema<ListServicesInput>,
+  output: __S(2306, __c72, 2) as any as S.Schema<ListServicesOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
+    InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListServices",
@@ -4218,24 +4964,34 @@ export type ListTagsForResourceError =
   | InternalServerException
   | ResourceNotFoundException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Lists tags for the specified AWS DevOps Agent resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c71, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(2273, __c71, 1) as any as S.Schema<ListTagsForResourceResponse>,
-  errors: [
+  input: __S(2336, __c73, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(2337, __c73, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
-    ValidationException,
-  ],
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -4250,26 +5006,34 @@ export type ListTriggersError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Lists Triggers in the specified agent space
  */
 export const listTriggers: API.PaginatedOperationMethod<
-  ListTriggersRequest,
+  ListTriggersRequest & RegionInput,
   ListTriggersResponse,
   ListTriggersError,
   Credentials | HttpClient.HttpClient,
   Trigger
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2304, __c72, 0) as any as S.Schema<ListTriggersRequest>,
-  output: __S(2306, __c72, 2) as any as S.Schema<ListTriggersResponse>,
-  errors: [
+  input: __S(2368, __c74, 0) as any as S.Schema<ListTriggersRequest>,
+  output: __S(2370, __c74, 2) as any as S.Schema<ListTriggersResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTriggers",
@@ -4287,26 +5051,36 @@ export const listTriggers: API.PaginatedOperationMethod<
 export type ListWebhooksError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * List all webhooks for given Association
  */
 export const listWebhooks: API.OperationMethod<
-  ListWebhooksInput,
+  ListWebhooksInput & RegionInput,
   ListWebhooksOutput,
   ListWebhooksError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2336, __c73, 0) as any as S.Schema<ListWebhooksInput>,
-  output: __S(2339, __c73, 3) as any as S.Schema<ListWebhooksOutput>,
-  errors: [
+  input: __S(2400, __c75, 0) as any as S.Schema<ListWebhooksInput>,
+  output: __S(2403, __c75, 3) as any as S.Schema<ListWebhooksOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWebhooks",
@@ -4320,24 +5094,34 @@ export type RegisterServiceError =
   | InvalidParameterException
   | ResourceNotFoundException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * This operation registers the specified service
  */
 export const registerService: API.OperationMethod<
-  RegisterServiceInput,
+  RegisterServiceInput & RegionInput,
   RegisterServiceOutput,
   RegisterServiceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2394, __c74, 26) as any as S.Schema<RegisterServiceInput>,
-  output: __S(2397, __c74, 29) as any as S.Schema<RegisterServiceOutput>,
-  errors: [
+  input: __S(2459, __c76, 27) as any as S.Schema<RegisterServiceInput>,
+  output: __S(2462, __c76, 30) as any as S.Schema<RegisterServiceOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
     InvalidParameterException,
     ResourceNotFoundException,
-    ValidationException,
-  ],
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterService",
@@ -4348,31 +5132,37 @@ export const registerService: API.OperationMethod<
 
 export type SendMessageError =
   | AccessDeniedException
+  | ConflictException
   | InternalServerException
   | ResourceNotFoundException
   | ServiceQuotaExceededException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
   | CommonErrors;
 /**
  * Sends a chat message and streams the response for the specified agent space execution
  */
 export const sendMessage: API.OperationMethod<
-  SendMessageRequest,
+  SendMessageRequest & RegionInput,
   SendMessageResponse,
   SendMessageError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2402, __c75, 2) as any as S.Schema<SendMessageRequest>,
-  output: __S(2415, __c75, 15) as any as S.Schema<SendMessageResponse>,
-  errors: [
+  input: __S(2466, __c77, 2) as any as S.Schema<SendMessageRequest>,
+  output: __S(2479, __c77, 15) as any as S.Schema<SendMessageResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
     ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendMessage",
@@ -4386,24 +5176,34 @@ export type TagResourceError =
   | InternalServerException
   | ResourceNotFoundException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Adds or overwrites tags for the specified AWS DevOps Agent resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c76, 0) as any as S.Schema<TagResourceRequest>,
+  input: __S(2496, __c78, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(64, __c2, 0) as any as S.Schema<TagResourceResponse>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
-    ValidationException,
-  ],
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -4417,24 +5217,34 @@ export type UntagResourceError =
   | InternalServerException
   | ResourceNotFoundException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Removes tags from the specified AWS DevOps Agent resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2464, __c77, 0) as any as S.Schema<UntagResourceRequest>,
+  input: __S(2528, __c79, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(64, __c2, 0) as any as S.Schema<UntagResourceResponse>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
-    ValidationException,
-  ],
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -4447,27 +5257,35 @@ export type UpdateAgentSpaceError =
   | ConflictException
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Updates the information of an existing AgentSpace.
  */
 export const updateAgentSpace: API.OperationMethod<
-  UpdateAgentSpaceInput,
+  UpdateAgentSpaceInput & RegionInput,
   UpdateAgentSpaceOutput,
   UpdateAgentSpaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2496, __c78, 0) as any as S.Schema<UpdateAgentSpaceInput>,
-  output: __S(2497, __c78, 1) as any as S.Schema<UpdateAgentSpaceOutput>,
-  errors: [
+  input: __S(2560, __c80, 0) as any as S.Schema<UpdateAgentSpaceInput>,
+  output: __S(2561, __c80, 1) as any as S.Schema<UpdateAgentSpaceOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAgentSpace",
@@ -4484,27 +5302,31 @@ export type UpdateApprovalActionError =
   | ServiceQuotaExceededException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
   | CommonErrors;
 /**
  * Updates an approval request with the terminal decision (APPROVED or REJECTED). A single operation handles both verbs via the action enum.
  */
 export const updateApprovalAction: API.OperationMethod<
-  UpdateApprovalActionRequest,
+  UpdateApprovalActionRequest & RegionInput,
   UpdateApprovalActionResponse,
   UpdateApprovalActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2529, __c79, 1) as any as S.Schema<UpdateApprovalActionRequest>,
-  output: __S(2530, __c79, 2) as any as S.Schema<UpdateApprovalActionResponse>,
-  errors: [
+  input: __S(2593, __c81, 1) as any as S.Schema<UpdateApprovalActionRequest>,
+  output: __S(2594, __c81, 2) as any as S.Schema<UpdateApprovalActionResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
     ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApprovalAction",
@@ -4520,26 +5342,32 @@ export type UpdateAssetError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Updates an asset in the specified agent space
  */
 export const updateAsset: API.OperationMethod<
-  UpdateAssetRequest,
+  UpdateAssetRequest & RegionInput,
   UpdateAssetResponse,
   UpdateAssetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2560, __c80, 0) as any as S.Schema<UpdateAssetRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<UpdateAssetResponse>,
-  errors: [
+  input: __S(2624, __c82, 0) as any as S.Schema<UpdateAssetRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<UpdateAssetResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAsset",
@@ -4556,27 +5384,31 @@ export type UpdateAssetFileError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Updates a file in an asset
  */
 export const updateAssetFile: API.OperationMethod<
-  UpdateAssetFileRequest,
+  UpdateAssetFileRequest & RegionInput,
   UpdateAssetFileResponse,
   UpdateAssetFileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<UpdateAssetFileRequest>,
-  output: __S(545, __c17, 1) as any as S.Schema<UpdateAssetFileResponse>,
-  errors: [
+  input: __S(2656, __c83, 0) as any as S.Schema<UpdateAssetFileRequest>,
+  output: __S(577, __c18, 1) as any as S.Schema<UpdateAssetFileResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
     ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAssetFile",
@@ -4586,28 +5418,38 @@ export const updateAssetFile: API.OperationMethod<
 }));
 
 export type UpdateAssociationError =
+  | ConflictException
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
+  | ServiceQuotaExceededException
   | ValidationException
+  | AccessDeniedException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Partially updates the configuration of an existing service association for an AgentSpace. Present fields are fully replaced; absent fields are left unchanged. Returns 200 OK on success.
  */
 export const updateAssociation: API.OperationMethod<
-  UpdateAssociationInput,
+  UpdateAssociationInput & RegionInput,
   UpdateAssociationOutput,
   UpdateAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2624, __c82, 0) as any as S.Schema<UpdateAssociationInput>,
-  output: __S(161, __c5, 1) as any as S.Schema<UpdateAssociationOutput>,
-  errors: [
+  input: __S(2688, __c84, 0) as any as S.Schema<UpdateAssociationInput>,
+  output: __S(193, __c6, 1) as any as S.Schema<UpdateAssociationOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAssociation",
@@ -4623,32 +5465,81 @@ export type UpdateBacklogTaskError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Update an existing backlog task.
  */
 export const updateBacklogTask: API.OperationMethod<
-  UpdateBacklogTaskRequest,
+  UpdateBacklogTaskRequest & RegionInput,
   UpdateBacklogTaskResponse,
   UpdateBacklogTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2656, __c83, 0) as any as S.Schema<UpdateBacklogTaskRequest>,
-  output: __S(640, __c20, 0) as any as S.Schema<UpdateBacklogTaskResponse>,
-  errors: [
+  input: __S(2720, __c85, 0) as any as S.Schema<UpdateBacklogTaskRequest>,
+  output: __S(672, __c21, 0) as any as S.Schema<UpdateBacklogTaskResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBacklogTask",
   endpointHostPrefix: "dp.",
   telemetry: TELEMETRY,
   span: "UpdateBacklogTask",
+}));
+
+export type UpdateChatError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | CommonErrors;
+/**
+ * Updates a chat execution. You can use this operation to change the chat execution's summary or to archive or unarchive it.
+ *
+ * Archiving a chat execution hides it from the default chat list. Unarchiving a chat execution restores it to the default chat list.
+ */
+export const updateChat: API.OperationMethod<
+  UpdateChatRequest & RegionInput,
+  UpdateChatResponse,
+  UpdateChatError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2752, __c86, 0) as any as S.Schema<UpdateChatRequest>,
+  output: __S(2753, __c86, 1) as any as S.Schema<UpdateChatResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
+    InternalServerException,
+    InvalidParameterException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+  ),
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateChat",
+  endpointHostPrefix: "dp.",
+  telemetry: TELEMETRY,
+  span: "UpdateChat",
 }));
 
 export type UpdateGoalError =
@@ -4658,26 +5549,32 @@ export type UpdateGoalError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Update an existing goal
  */
 export const updateGoal: API.OperationMethod<
-  UpdateGoalRequest,
+  UpdateGoalRequest & RegionInput,
   UpdateGoalResponse,
   UpdateGoalError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2689, __c84, 1) as any as S.Schema<UpdateGoalRequest>,
-  output: __S(2690, __c84, 2) as any as S.Schema<UpdateGoalResponse>,
-  errors: [
+  input: __S(2785, __c87, 1) as any as S.Schema<UpdateGoalRequest>,
+  output: __S(2786, __c87, 2) as any as S.Schema<UpdateGoalResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGoal",
@@ -4689,26 +5586,36 @@ export const updateGoal: API.OperationMethod<
 export type UpdateOperatorAppIdpConfigError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Update the external Identity Provider configuration for the Operator App
  */
 export const updateOperatorAppIdpConfig: API.OperationMethod<
-  UpdateOperatorAppIdpConfigInput,
+  UpdateOperatorAppIdpConfigInput & RegionInput,
   UpdateOperatorAppIdpConfigOutput,
   UpdateOperatorAppIdpConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2720, __c85, 0) as any as S.Schema<UpdateOperatorAppIdpConfigInput>,
-  output: __S(2721, __c85, 1) as any as S.Schema<UpdateOperatorAppIdpConfigOutput>,
-  errors: [
+  input: __S(2816, __c88, 0) as any as S.Schema<UpdateOperatorAppIdpConfigInput>,
+  output: __S(2817, __c88, 1) as any as S.Schema<UpdateOperatorAppIdpConfigOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateOperatorAppIdpConfig",
@@ -4721,27 +5628,35 @@ export type UpdatePrivateConnectionCertificateError =
   | AccessDeniedException
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Updates the certificate associated with a Private Connection.
  */
 export const updatePrivateConnectionCertificate: API.OperationMethod<
-  UpdatePrivateConnectionCertificateInput,
+  UpdatePrivateConnectionCertificateInput & RegionInput,
   UpdatePrivateConnectionCertificateOutput,
   UpdatePrivateConnectionCertificateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2752, __c86, 0) as any as S.Schema<UpdatePrivateConnectionCertificateInput>,
-  output: __S(2176, __c68, 0) as any as S.Schema<UpdatePrivateConnectionCertificateOutput>,
-  errors: [
+  input: __S(2848, __c89, 0) as any as S.Schema<UpdatePrivateConnectionCertificateInput>,
+  output: __S(2240, __c70, 0) as any as S.Schema<UpdatePrivateConnectionCertificateOutput>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePrivateConnectionCertificate",
@@ -4757,26 +5672,32 @@ export type UpdateRecommendationError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Updates an existing recommendation with new content, status, or metadata
  */
 export const updateRecommendation: API.OperationMethod<
-  UpdateRecommendationRequest,
+  UpdateRecommendationRequest & RegionInput,
   UpdateRecommendationResponse,
   UpdateRecommendationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2784, __c87, 0) as any as S.Schema<UpdateRecommendationRequest>,
-  output: __S(1568, __c49, 0) as any as S.Schema<UpdateRecommendationResponse>,
-  errors: [
+  input: __S(2880, __c90, 0) as any as S.Schema<UpdateRecommendationRequest>,
+  output: __S(1632, __c51, 0) as any as S.Schema<UpdateRecommendationResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
     ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRecommendation",
@@ -4791,25 +5712,33 @@ export type UpdateTriggerError =
   | ResourceNotFoundException
   | ThrottlingException
   | ValidationException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
   | CommonErrors;
 /**
  * Updates the status of an existing Trigger
  */
 export const updateTrigger: API.OperationMethod<
-  UpdateTriggerRequest,
+  UpdateTriggerRequest & RegionInput,
   UpdateTriggerResponse,
   UpdateTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2816, __c88, 0) as any as S.Schema<UpdateTriggerRequest>,
-  output: __S(832, __c26, 0) as any as S.Schema<UpdateTriggerResponse>,
-  errors: [
+  input: __S(2912, __c91, 0) as any as S.Schema<UpdateTriggerRequest>,
+  output: __S(864, __c27, 0) as any as S.Schema<UpdateTriggerResponse>,
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTrigger",
@@ -4821,26 +5750,36 @@ export const updateTrigger: API.OperationMethod<
 export type ValidateAwsAssociationsError =
   | InternalServerException
   | ResourceNotFoundException
-  | ThrottlingException
   | ValidationException
+  | AccessDeniedException
+  | ConflictException
+  | ContentSizeExceededException
+  | InvalidParameterException
+  | ServiceQuotaExceededException
+  | ThrottlingException
   | CommonErrors;
 /**
  * Validates an aws association and set status and returns a 204 No Content response on success.
  */
 export const validateAwsAssociations: API.OperationMethod<
-  ValidateAwsAssociationsInput,
+  ValidateAwsAssociationsInput & RegionInput,
   ValidateAwsAssociationsOutput,
   ValidateAwsAssociationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2848, __c89, 0) as any as S.Schema<ValidateAwsAssociationsInput>,
+  input: __S(2944, __c92, 0) as any as S.Schema<ValidateAwsAssociationsInput>,
   output: __S(64, __c2, 0) as any as S.Schema<ValidateAwsAssociationsOutput>,
-  errors: [
+  errors: [ValidationException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    ConflictException,
+    ContentSizeExceededException,
     InternalServerException,
+    InvalidParameterException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
-    ValidationException,
-  ],
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ValidateAwsAssociations",
@@ -4857,8 +5796,8 @@ function __c0(j: number): any {
         S.Struct({
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           serviceId: S.String,
-          configuration: __S(147, __c4, 19),
-          capabilities: S.optional(__S(152, __c4, 24)),
+          configuration: __S(158, __c4, 30),
+          capabilities: S.optional(__S(163, __c5, 3)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/v1/agentspaces/{agentSpaceId}/associations" }),
@@ -4905,15 +5844,47 @@ function __c4(j: number): any {
       ).annotate({ identifier: "SourceAwsConfiguration" });
     case 1:
       return S.suspend(() =>
+        S.Struct({ organizationalUnitId: S.String, accountIds: S.optional(__S(32, __c1, 0)) }),
+      ).annotate({ identifier: "SourceAwsOrgUnit" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          reasonCode: S.String,
+          accountCount: S.Number,
+          accountIds: __S(32, __c1, 0),
+          message: S.optional(SensitiveString),
+        }),
+      ).annotate({ identifier: "OrgSourceIssue" });
+    case 3:
+      return S.Array(__S(130, __c4, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          deployedAccountCount: S.optional(S.Number),
+          issues: S.optional(__S(131, __c4, 3)),
+          lastEvaluatedAt: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+        }),
+      ).annotate({ identifier: "OrgSourceDeploymentState" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          accountType: S.String,
+          organizationalUnit: __S(129, __c4, 1),
+          deploymentState: S.optional(__S(132, __c4, 4)),
+        }),
+      ).annotate({ identifier: "SourceAwsOrgConfiguration" });
+    case 6:
+      return S.suspend(() =>
         S.Struct({
           assumableRoleArn: S.String,
           accountId: S.String,
           accountType: S.String,
           agentElevatedRoleArn: S.optional(S.String),
           agentElevatedRoleArnStatus: S.optional(S.String),
+          serviceManagementRoleArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "AWSConfiguration" });
-    case 2:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           repoName: S.String,
@@ -4922,133 +5893,172 @@ function __c4(j: number): any {
           ownerType: S.String,
           instanceIdentifier: S.optional(S.String),
           runtimeRoleArn: S.optional(S.String),
+          releaseManagementAssociationId: S.optional(S.String),
         }),
       ).annotate({ identifier: "GitHubConfiguration" });
-    case 3:
+    case 8:
       return S.suspend(() =>
         S.Struct({ channelName: S.optional(S.String), channelId: S.String }),
       ).annotate({ identifier: "SlackChannel" });
-    case 4:
+    case 9:
       return S.suspend(() =>
         S.Struct({
-          opsOncallTarget: __S(131, __c4, 3),
-          opsSRETarget: S.optional(__S(131, __c4, 3)),
+          opsOncallTarget: __S(136, __c4, 8),
+          opsSRETarget: S.optional(__S(136, __c4, 8)),
         }),
       ).annotate({ identifier: "SlackTransmissionTarget" });
-    case 5:
+    case 10:
       return S.suspend(() =>
         S.Struct({ roleArn: S.String, enabled: S.optional(S.Boolean) }),
       ).annotate({ identifier: "SlackBidirectionalConfiguration" });
-    case 6:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           workspaceId: S.String,
           workspaceName: S.String,
-          transmissionTarget: __S(132, __c4, 4),
-          bidirectional: S.optional(__S(133, __c4, 5)),
+          transmissionTarget: __S(137, __c4, 9),
+          bidirectional: S.optional(__S(138, __c4, 10)),
         }),
       ).annotate({ identifier: "SlackConfiguration" });
-    case 7:
+    case 12:
       return S.suspend(() =>
         S.Struct({ envId: S.String, resources: S.optional(__S(32, __c1, 0)) }),
       ).annotate({ identifier: "DynatraceConfiguration" });
-    case 8:
+    case 13:
       return S.suspend(() =>
         S.Struct({ instanceId: S.optional(S.String), authScopes: S.optional(__S(32, __c1, 0)) }),
       ).annotate({ identifier: "ServiceNowConfiguration" });
-    case 9:
+    case 14:
       return S.suspend(() => S.Struct({ accountId: S.String, endpoint: S.String })).annotate({
         identifier: "MCPServerNewRelicConfiguration",
       });
-    case 10:
+    case 15:
       return S.suspend(() =>
         S.Struct({ name: S.String, toolClassification: S.optional(S.String) }),
       ).annotate({ identifier: "MCPToolDetail" });
-    case 11:
-      return S.Array(__S(138, __c4, 10));
-    case 12:
+    case 16:
+      return S.Array(__S(143, __c4, 15));
+    case 17:
       return S.suspend(() =>
-        S.Struct({ enabledElevatedTools: S.optional(__S(139, __c4, 11)) }),
+        S.Struct({ enabledElevatedTools: S.optional(__S(144, __c4, 16)) }),
       ).annotate({ identifier: "MCPServerDatadogConfiguration" });
-    case 13:
+    case 18:
       return S.suspend(() =>
-        S.Struct({ tools: __S(32, __c1, 0), toolDetails: S.optional(__S(139, __c4, 11)) }),
+        S.Struct({ tools: __S(32, __c1, 0), toolDetails: S.optional(__S(144, __c4, 16)) }),
       ).annotate({ identifier: "MCPServerConfiguration" });
-    case 14:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           projectId: S.String,
           projectPath: S.String,
           instanceIdentifier: S.optional(S.String),
           runtimeRoleArn: S.optional(S.String),
+          releaseManagementAssociationId: S.optional(S.String),
         }),
       ).annotate({ identifier: "GitLabConfiguration" });
-    case 15:
+    case 20:
       return S.suspend(() => S.Struct({ subscriptionId: S.String })).annotate({
         identifier: "AzureConfiguration",
       });
-    case 16:
+    case 21:
       return S.suspend(() =>
         S.Struct({ organizationName: S.String, projectId: S.String, projectName: S.String }),
       ).annotate({ identifier: "AzureDevOpsConfiguration" });
-    case 17:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           endpoint: S.String,
           organizationId: S.optional(S.String),
           tools: S.optional(__S(32, __c1, 0)),
-          enabledElevatedTools: S.optional(__S(139, __c4, 11)),
+          enabledElevatedTools: S.optional(__S(144, __c4, 16)),
         }),
       ).annotate({ identifier: "MCPServerGrafanaConfiguration" });
-    case 18:
+    case 23:
       return S.suspend(() =>
         S.Struct({ services: __S(32, __c1, 0), customerEmail: SensitiveString }),
       ).annotate({ identifier: "PagerDutyConfiguration" });
-    case 19:
+    case 24:
+      return S.suspend(() => S.Struct({ channelName: S.String, channelId: S.String })).annotate({
+        identifier: "MSTeamsChannel",
+      });
+    case 25:
+      return S.suspend(() =>
+        S.Struct({
+          opsOncallTarget: S.optional(__S(152, __c4, 24)),
+          opsSRETarget: S.optional(__S(152, __c4, 24)),
+        }),
+      ).annotate({ identifier: "MSTeamsTransmissionTarget" });
+    case 26:
+      return S.suspend(() =>
+        S.Struct({
+          teamId: S.String,
+          teamName: S.String,
+          transmissionTarget: __S(153, __c4, 25),
+          bidirectional: S.optional(__S(138, __c4, 10)),
+        }),
+      ).annotate({ identifier: "MSTeamsConfiguration" });
+    case 27:
+      return S.suspend(() =>
+        S.Struct({ privateConnectionName: S.String, runtimeRoleArn: S.String }),
+      ).annotate({ identifier: "PrivateNetworkAccess" });
+    case 28:
+      return S.Union([/*@__PURE__*/ S.Struct({ privateAccess: __S(155, __c4, 27) })]);
+    case 29:
+      return S.suspend(() =>
+        S.Struct({ name: S.String, networkAccess: __S(156, __c4, 28) }),
+      ).annotate({ identifier: "ReleaseManagementConfiguration" });
+    case 30:
       return S.Union([
         /*@__PURE__*/ S.Struct({ sourceAws: __S(128, __c4, 0) }),
-        /*@__PURE__*/ S.Struct({ aws: __S(129, __c4, 1) }),
-        /*@__PURE__*/ S.Struct({ github: __S(130, __c4, 2) }),
-        /*@__PURE__*/ S.Struct({ slack: __S(134, __c4, 6) }),
-        /*@__PURE__*/ S.Struct({ dynatrace: __S(135, __c4, 7) }),
-        /*@__PURE__*/ S.Struct({ servicenow: __S(136, __c4, 8) }),
-        /*@__PURE__*/ S.Struct({ mcpservernewrelic: __S(137, __c4, 9) }),
-        /*@__PURE__*/ S.Struct({ mcpserverdatadog: __S(140, __c4, 12) }),
-        /*@__PURE__*/ S.Struct({ mcpserver: __S(141, __c4, 13) }),
-        /*@__PURE__*/ S.Struct({ gitlab: __S(142, __c4, 14) }),
+        /*@__PURE__*/ S.Struct({ sourceAwsOrg: __S(133, __c4, 5) }),
+        /*@__PURE__*/ S.Struct({ aws: __S(134, __c4, 6) }),
+        /*@__PURE__*/ S.Struct({ github: __S(135, __c4, 7) }),
+        /*@__PURE__*/ S.Struct({ slack: __S(139, __c4, 11) }),
+        /*@__PURE__*/ S.Struct({ dynatrace: __S(140, __c4, 12) }),
+        /*@__PURE__*/ S.Struct({ servicenow: __S(141, __c4, 13) }),
+        /*@__PURE__*/ S.Struct({ mcpservernewrelic: __S(142, __c4, 14) }),
+        /*@__PURE__*/ S.Struct({ mcpserverdatadog: __S(145, __c4, 17) }),
+        /*@__PURE__*/ S.Struct({ mcpserver: __S(146, __c4, 18) }),
+        /*@__PURE__*/ S.Struct({ gitlab: __S(147, __c4, 19) }),
         /*@__PURE__*/ S.Struct({ mcpserversplunk: __S(64, __c2, 0) }),
         /*@__PURE__*/ S.Struct({ eventChannel: __S(64, __c2, 0) }),
-        /*@__PURE__*/ S.Struct({ azure: __S(143, __c4, 15) }),
-        /*@__PURE__*/ S.Struct({ azuredevops: __S(144, __c4, 16) }),
-        /*@__PURE__*/ S.Struct({ mcpservergrafana: __S(145, __c4, 17) }),
-        /*@__PURE__*/ S.Struct({ pagerduty: __S(146, __c4, 18) }),
-        /*@__PURE__*/ S.Struct({ mcpserversigv4: __S(141, __c4, 13) }),
+        /*@__PURE__*/ S.Struct({ azure: __S(148, __c4, 20) }),
+        /*@__PURE__*/ S.Struct({ azuredevops: __S(149, __c4, 21) }),
+        /*@__PURE__*/ S.Struct({ mcpservergrafana: __S(150, __c4, 22) }),
+        /*@__PURE__*/ S.Struct({ pagerduty: __S(151, __c4, 23) }),
+        /*@__PURE__*/ S.Struct({ mcpserversigv4: __S(146, __c4, 18) }),
         /*@__PURE__*/ S.Struct({ remoteagent: __S(64, __c2, 0) }),
         /*@__PURE__*/ S.Struct({ remoteagentsigv4: __S(64, __c2, 0) }),
+        /*@__PURE__*/ S.Struct({ msteams: __S(154, __c4, 26) }),
+        /*@__PURE__*/ S.Struct({ releaseManagement: __S(157, __c4, 29) }),
       ]);
-    case 20:
+    case 31:
       return S.suspend(() => S.Struct({ patterns: __S(32, __c1, 0) })).annotate({
         identifier: "PatternFilter",
       });
-    case 21:
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           events: S.optional(__S(96, __c3, 0)),
-          targetBranches: S.optional(__S(148, __c4, 20)),
+          targetBranches: S.optional(__S(159, __c4, 31)),
         }),
       ).annotate({ identifier: "TriggerFilterGroup" });
-    case 22:
-      return S.Array(__S(149, __c4, 21));
-    case 23:
+    case 1:
+      return S.Array(__S(160, __c5, 0));
+    case 2:
       return S.suspend(() =>
         S.Struct({
           enabled: S.optional(S.Boolean),
-          triggerFilterGroups: S.optional(__S(150, __c4, 22)),
+          triggerFilterGroups: S.optional(__S(161, __c5, 1)),
         }),
       ).annotate({ identifier: "CapabilityConfiguration" });
-    case 24:
-      return S.Record(S.String, /*@__PURE__*/ __S(151, __c4, 23).pipe(S.optional));
-    case 25:
+    case 3:
+      return S.Record(S.String, /*@__PURE__*/ __S(162, __c5, 2).pipe(S.optional));
+    case 4:
       return S.suspend(() =>
         S.Struct({
           agentSpaceId: S.String,
@@ -5057,13 +6067,13 @@ function __c4(j: number): any {
           status: S.optional(S.String),
           associationId: S.String,
           serviceId: S.String,
-          configuration: __S(147, __c4, 19),
-          capabilities: S.optional(__S(152, __c4, 24)),
+          configuration: __S(158, __c4, 30),
+          capabilities: S.optional(__S(163, __c5, 3)),
         }),
       ).annotate({ identifier: "Association" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5077,11 +6087,11 @@ function __c5(j: number): any {
       ).annotate({ identifier: "GenericWebhook" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ association: __S(153, __c4, 25), webhook: S.optional(__S(160, __c5, 0)) }),
+        S.Struct({ association: __S(164, __c5, 4), webhook: S.optional(__S(192, __c6, 0)) }),
       ).annotate({ identifier: "AssociateServiceOutput" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5091,29 +6101,30 @@ function __c6(j: number): any {
           locale: S.optional(S.String),
           kmsKeyArn: S.optional(S.String),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(224, __c7, 0)),
-          preferences: S.optional(__S(288, __c9, 0)),
+          tags: S.optional(__S(256, __c8, 0)),
+          preferences: S.optional(__S(320, __c10, 0)),
+          awsSourceMode: S.optional(S.String),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/v1/agentspaces" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "CreateAgentSpaceInput" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
   }
 }
-function __c8(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ agentSpace: __S(289, __c9, 1), tags: S.optional(__S(224, __c7, 0)) }),
+        S.Struct({ agentSpace: __S(321, __c10, 1), tags: S.optional(__S(256, __c8, 0)) }),
       ).annotate({ identifier: "CreateAgentSpaceOutput" });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.Boolean.pipe(S.optional));
@@ -5127,12 +6138,13 @@ function __c9(j: number): any {
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           kmsKeyArn: S.optional(S.String),
           agentSpaceId: S.String,
-          preferences: S.optional(__S(288, __c9, 0)),
+          preferences: S.optional(__S(320, __c10, 0)),
+          awsSourceMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "AgentSpace" });
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5140,7 +6152,7 @@ function __c10(j: number): any {
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           assetType: S.String,
           metadata: S.optional(S.Any),
-          content: __S(482, __c15, 2),
+          content: __S(514, __c16, 2),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -5155,7 +6167,7 @@ function __c10(j: number): any {
       ).annotate({ identifier: "CreateAssetRequest" });
   }
 }
-function __c11(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.Union([
@@ -5164,7 +6176,7 @@ function __c11(j: number): any {
       ]);
   }
 }
-function __c12(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5179,15 +6191,15 @@ function __c12(j: number): any {
       ).annotate({ identifier: "Asset" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ asset: __S(384, __c12, 0) })).annotate({
+      return S.suspend(() => S.Struct({ asset: __S(416, __c13, 0) })).annotate({
         identifier: "CreateAssetResponse",
       });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ zipFile: T.Blob })).annotate({
@@ -5195,11 +6207,11 @@ function __c14(j: number): any {
       });
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ path: S.String, body: __S(352, __c11, 0), metadata: S.optional(S.Any) }),
+        S.Struct({ path: S.String, body: __S(384, __c12, 0), metadata: S.optional(S.Any) }),
       ).annotate({ identifier: "AssetFileContent" });
     case 1:
       return S.suspend(() => S.Struct({ url: S.String })).annotate({
@@ -5207,13 +6219,13 @@ function __c15(j: number): any {
       });
     case 2:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ file: __S(480, __c15, 0) }),
-        /*@__PURE__*/ S.Struct({ zip: __S(448, __c14, 0) }),
-        /*@__PURE__*/ S.Struct({ sourceUrl: __S(481, __c15, 1) }),
+        /*@__PURE__*/ S.Struct({ file: __S(512, __c16, 0) }),
+        /*@__PURE__*/ S.Struct({ zip: __S(480, __c15, 0) }),
+        /*@__PURE__*/ S.Struct({ sourceUrl: __S(513, __c16, 1) }),
       ]);
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5221,7 +6233,7 @@ function __c16(j: number): any {
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           assetId: S.String.pipe(T.HttpLabel("assetId")),
           path: S.String.pipe(T.HttpLabel("path")),
-          content: __S(352, __c11, 0),
+          content: __S(384, __c12, 0),
           metadata: S.optional(S.Any),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -5240,13 +6252,13 @@ function __c16(j: number): any {
       ).annotate({ identifier: "CreateAssetFileRequest" });
   }
 }
-function __c17(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           path: S.String,
-          content: __S(352, __c11, 0),
+          content: __S(384, __c12, 0),
           metadata: S.optional(S.Any),
           version: S.Number,
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
@@ -5254,18 +6266,18 @@ function __c17(j: number): any {
         }),
       ).annotate({ identifier: "AssetFile" });
     case 1:
-      return S.suspend(() => S.Struct({ file: __S(544, __c17, 0) })).annotate({
+      return S.suspend(() => S.Struct({ file: __S(576, __c18, 0) })).annotate({
         identifier: "CreateAssetFileResponse",
       });
   }
 }
-function __c18(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
-          reference: S.optional(__S(608, __c19, 0)),
+          reference: S.optional(__S(640, __c20, 0)),
           taskType: S.String,
           title: S.String,
           description: S.optional(S.String),
@@ -5284,7 +6296,7 @@ function __c18(j: number): any {
       ).annotate({ identifier: "CreateBacklogTaskRequest" });
   }
 }
-function __c19(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5304,7 +6316,7 @@ function __c19(j: number): any {
           executionId: S.optional(S.String),
           title: S.String,
           description: S.optional(S.String),
-          reference: S.optional(__S(608, __c19, 0)),
+          reference: S.optional(__S(640, __c20, 0)),
           taskType: S.String,
           priority: S.String,
           status: S.String,
@@ -5320,15 +6332,15 @@ function __c19(j: number): any {
       ).annotate({ identifier: "Task" });
   }
 }
-function __c20(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ task: __S(609, __c19, 1) })).annotate({
+      return S.suspend(() => S.Struct({ task: __S(641, __c20, 1) })).annotate({
         identifier: "CreateBacklogTaskResponse",
       });
   }
 }
-function __c21(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5356,7 +6368,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "CreateChatResponse" });
   }
 }
-function __c22(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5378,15 +6390,15 @@ function __c22(j: number): any {
       ).annotate({ identifier: "SelfManagedInput" });
     case 2:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ serviceManaged: __S(704, __c22, 0) }),
-        /*@__PURE__*/ S.Struct({ selfManaged: __S(705, __c22, 1) }),
+        /*@__PURE__*/ S.Struct({ serviceManaged: __S(736, __c23, 0) }),
+        /*@__PURE__*/ S.Struct({ selfManaged: __S(737, __c23, 1) }),
       ]);
     case 3:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          mode: __S(706, __c22, 2),
-          tags: S.optional(__S(224, __c7, 0)),
+          mode: __S(738, __c23, 2),
+          tags: S.optional(__S(256, __c8, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/v1/private-connections" }),
@@ -5400,7 +6412,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "CreatePrivateConnectionInput" });
   }
 }
-function __c23(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5415,19 +6427,19 @@ function __c23(j: number): any {
           certificateExpiryTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           dnsResolution: S.optional(S.String),
           failureMessage: S.optional(S.String),
-          tags: S.optional(__S(224, __c7, 0)),
+          tags: S.optional(__S(256, __c8, 0)),
         }),
       ).annotate({ identifier: "CreatePrivateConnectionOutput" });
   }
 }
-function __c24(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           type: S.String,
-          condition: __S(801, __c25, 1),
+          condition: __S(839, __c26, 7),
           action: S.Any,
           status: S.optional(S.String),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
@@ -5444,21 +6456,48 @@ function __c24(j: number): any {
       ).annotate({ identifier: "CreateTriggerRequest" });
   }
 }
-function __c25(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ expression: S.String })).annotate({
-        identifier: "ScheduleCondition",
+        identifier: "CronSchedule",
       });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ schedule: __S(800, __c25, 0) })]);
+      return S.suspend(() => S.Struct({ dayOfWeek: S.String })).annotate({
+        identifier: "WeeklyRecurrence",
+      });
     case 2:
+      return S.suspend(() => S.Struct({ dayOfMonth: S.Number })).annotate({
+        identifier: "MonthlyRecurrence",
+      });
+    case 3:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ daily: __S(64, __c2, 0) }),
+        /*@__PURE__*/ S.Struct({ weekly: __S(833, __c26, 1) }),
+        /*@__PURE__*/ S.Struct({ monthly: __S(834, __c26, 2) }),
+      ]);
+    case 4:
+      return S.suspend(() =>
+        S.Struct({ startAfter: S.String, startBefore: S.String, recurrence: __S(835, __c26, 3) }),
+      ).annotate({ identifier: "TimeRangeSchedule" });
+    case 5:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ cron: __S(832, __c26, 0) }),
+        /*@__PURE__*/ S.Struct({ timeRange: __S(836, __c26, 4) }),
+      ]);
+    case 6:
+      return S.suspend(() =>
+        S.Struct({ expression: S.optional(S.String), spec: S.optional(__S(837, __c26, 5)) }),
+      ).annotate({ identifier: "ScheduleCondition" });
+    case 7:
+      return S.Union([/*@__PURE__*/ S.Struct({ schedule: __S(838, __c26, 6) })]);
+    case 8:
       return S.suspend(() =>
         S.Struct({
           triggerId: S.String,
           agentSpaceId: S.String,
           type: S.String,
-          condition: __S(801, __c25, 1),
+          condition: __S(839, __c26, 7),
           action: S.Any,
           status: S.String,
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
@@ -5467,15 +6506,15 @@ function __c25(j: number): any {
       ).annotate({ identifier: "Trigger" });
   }
 }
-function __c26(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ trigger: __S(802, __c25, 2) })).annotate({
+      return S.suspend(() => S.Struct({ trigger: __S(840, __c26, 8) })).annotate({
         identifier: "CreateTriggerResponse",
       });
   }
 }
-function __c27(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5492,7 +6531,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "DeleteAgentSpaceInput" });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5512,7 +6551,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "DeleteAssetRequest" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5536,7 +6575,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "DeleteAssetFileRequest" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5557,7 +6596,7 @@ function __c30(j: number): any {
       });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5580,7 +6619,7 @@ function __c31(j: number): any {
       ).annotate({ identifier: "DeleteTriggerRequest" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5597,7 +6636,7 @@ function __c32(j: number): any {
       ).annotate({ identifier: "DeregisterServiceInput" });
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5614,7 +6653,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "DescribePrivateConnectionInput" });
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5634,7 +6673,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "DisableOperatorAppInput" });
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5657,7 +6696,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "DisassociateServiceInput" });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5686,14 +6725,14 @@ function __c36(j: number): any {
         S.Struct({
           agentSpaceId: S.String,
           operatorAppUrl: S.optional(S.String),
-          iam: S.optional(__S(1184, __c37, 0)),
-          idc: S.optional(__S(1185, __c37, 1)),
-          idp: S.optional(__S(1216, __c38, 0)),
+          iam: S.optional(__S(1216, __c38, 0)),
+          idc: S.optional(__S(1217, __c38, 1)),
+          idp: S.optional(__S(1248, __c39, 0)),
         }),
       ).annotate({ identifier: "EnableOperatorAppOutput" });
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5715,7 +6754,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "IdcAuthConfiguration" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5730,7 +6769,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "IdpAuthConfiguration" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5745,21 +6784,25 @@ function __c39(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          monthlyAccountInvestigationHours: S.optional(__S(1249, __c39, 1)),
-          monthlyAccountEvaluationHours: S.optional(__S(1249, __c39, 1)),
-          monthlyAccountSystemLearningHours: S.optional(__S(1249, __c39, 1)),
-          monthlyAccountOnDemandHours: S.optional(__S(1249, __c39, 1)),
+          monthlyAccountInvestigationHours: S.optional(__S(1281, __c40, 1)),
+          monthlyAccountEvaluationHours: S.optional(__S(1281, __c40, 1)),
+          monthlyAccountSystemLearningHours: S.optional(__S(1281, __c40, 1)),
+          monthlyAccountOnDemandHours: S.optional(__S(1281, __c40, 1)),
+          monthlyAccountGraderHours: S.optional(__S(1281, __c40, 1)),
           usagePeriodStartTime: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           usagePeriodEndTime: T.DateFromString.pipe(T.TimestampFormat("date-time")),
         }),
       ).annotate({ identifier: "GetAccountUsageOutput" });
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")) }).pipe(
+        S.Struct({
+          agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
+          includedData: S.optional(S.String).pipe(T.HttpQuery("includedData")),
+        }).pipe(
           T.all(
             T.Http({ method: "GET", uri: "/v1/agentspaces/{agentSpaceId}" }),
             svc,
@@ -5772,7 +6815,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "GetAgentSpaceInput" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5793,7 +6836,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "GetAssetRequest" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5816,12 +6859,12 @@ function __c42(j: number): any {
         ),
       ).annotate({ identifier: "GetAssetContentRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ content: __S(448, __c14, 0), version: S.Number })).annotate(
+      return S.suspend(() => S.Struct({ content: __S(480, __c15, 0), version: S.Number })).annotate(
         { identifier: "GetAssetContentResponse" },
       );
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5846,7 +6889,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "GetAssetFileRequest" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5868,12 +6911,12 @@ function __c44(j: number): any {
         ),
       ).annotate({ identifier: "GetAssociationInput" });
     case 1:
-      return S.suspend(() => S.Struct({ association: __S(153, __c4, 25) })).annotate({
+      return S.suspend(() => S.Struct({ association: __S(164, __c5, 4) })).annotate({
         identifier: "GetAssociationOutput",
       });
   }
 }
-function __c45(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5893,7 +6936,40 @@ function __c45(j: number): any {
       ).annotate({ identifier: "GetBacklogTaskRequest" });
   }
 }
-function __c46(j: number): any {
+function __c47(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
+          executionId: S.String.pipe(T.HttpLabel("executionId")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "GET",
+              uri: "/agents/agent-space/{agentSpaceId}/chat/get/{executionId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetChatRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          executionId: S.String,
+          summary: S.optional(S.String),
+          createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          archiveStatus: S.String,
+        }),
+      ).annotate({ identifier: "GetChatResponse" });
+  }
+}
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5912,14 +6988,14 @@ function __c46(j: number): any {
       return S.suspend(() =>
         S.Struct({
           operatorAppUrl: S.optional(S.String),
-          iam: S.optional(__S(1184, __c37, 0)),
-          idc: S.optional(__S(1185, __c37, 1)),
-          idp: S.optional(__S(1216, __c38, 0)),
+          iam: S.optional(__S(1216, __c38, 0)),
+          idc: S.optional(__S(1217, __c38, 1)),
+          idp: S.optional(__S(1248, __c39, 0)),
         }),
       ).annotate({ identifier: "GetOperatorAppOutput" });
   }
 }
-function __c47(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5943,7 +7019,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "GetRecommendationRequest" });
   }
 }
-function __c48(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ summary: S.String, spec: S.optional(S.String) })).annotate({
@@ -5957,7 +7033,7 @@ function __c48(j: number): any {
           taskId: S.String,
           goalId: S.optional(S.String),
           title: S.String,
-          content: __S(1536, __c48, 0),
+          content: __S(1600, __c50, 0),
           status: S.String,
           priority: S.String,
           goalVersion: S.optional(S.Number),
@@ -5971,15 +7047,15 @@ function __c48(j: number): any {
       ).annotate({ identifier: "Recommendation" });
   }
 }
-function __c49(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ recommendation: __S(1537, __c48, 1) })).annotate({
+      return S.suspend(() => S.Struct({ recommendation: __S(1601, __c50, 1) })).annotate({
         identifier: "GetRecommendationResponse",
       });
   }
 }
-function __c50(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5996,11 +7072,11 @@ function __c50(j: number): any {
       ).annotate({ identifier: "GetServiceInput" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ service: __S(1646, __c51, 14), tags: S.optional(__S(224, __c7, 0)) }),
+        S.Struct({ service: __S(1710, __c53, 14), tags: S.optional(__S(256, __c8, 0)) }),
       ).annotate({ identifier: "GetServiceOutput" });
   }
 }
-function __c51(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Any);
@@ -6020,6 +7096,7 @@ function __c51(j: number): any {
           authorizationMethod: S.String,
           description: S.optional(SensitiveString),
           apiKeyHeader: S.optional(S.String),
+          customHeaderNames: S.optional(__S(32, __c1, 0)),
         }),
       ).annotate({ identifier: "RegisteredMCPServerDetails" });
     case 4:
@@ -6060,7 +7137,7 @@ function __c51(j: number): any {
           service: S.String,
           roleArn: S.String,
           mcpRoleArn: S.optional(S.String),
-          customHeaders: S.optional(__S(1665, __c52, 1)),
+          customHeaders: S.optional(__S(1729, __c54, 1)),
         }),
       ).annotate({ identifier: "RegisteredMCPServerSigV4Details" });
     case 11:
@@ -6086,21 +7163,21 @@ function __c51(j: number): any {
       ).annotate({ identifier: "RegisteredRemoteAgentSigV4Details" });
     case 13:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ github: __S(1633, __c51, 1) }),
-        /*@__PURE__*/ S.Struct({ slack: __S(1634, __c51, 2) }),
-        /*@__PURE__*/ S.Struct({ mcpserverdatadog: __S(1635, __c51, 3) }),
-        /*@__PURE__*/ S.Struct({ mcpserver: __S(1635, __c51, 3) }),
-        /*@__PURE__*/ S.Struct({ servicenow: __S(1636, __c51, 4) }),
-        /*@__PURE__*/ S.Struct({ gitlab: __S(1637, __c51, 5) }),
-        /*@__PURE__*/ S.Struct({ mcpserversplunk: __S(1635, __c51, 3) }),
-        /*@__PURE__*/ S.Struct({ mcpservernewrelic: __S(1638, __c51, 6) }),
-        /*@__PURE__*/ S.Struct({ azuredevops: __S(1639, __c51, 7) }),
-        /*@__PURE__*/ S.Struct({ azureidentity: __S(1664, __c52, 0) }),
-        /*@__PURE__*/ S.Struct({ mcpservergrafana: __S(1640, __c51, 8) }),
-        /*@__PURE__*/ S.Struct({ pagerduty: __S(1641, __c51, 9) }),
-        /*@__PURE__*/ S.Struct({ mcpserversigv4: __S(1642, __c51, 10) }),
-        /*@__PURE__*/ S.Struct({ remoteagent: __S(1643, __c51, 11) }),
-        /*@__PURE__*/ S.Struct({ remoteagentsigv4: __S(1644, __c51, 12) }),
+        /*@__PURE__*/ S.Struct({ github: __S(1697, __c53, 1) }),
+        /*@__PURE__*/ S.Struct({ slack: __S(1698, __c53, 2) }),
+        /*@__PURE__*/ S.Struct({ mcpserverdatadog: __S(1699, __c53, 3) }),
+        /*@__PURE__*/ S.Struct({ mcpserver: __S(1699, __c53, 3) }),
+        /*@__PURE__*/ S.Struct({ servicenow: __S(1700, __c53, 4) }),
+        /*@__PURE__*/ S.Struct({ gitlab: __S(1701, __c53, 5) }),
+        /*@__PURE__*/ S.Struct({ mcpserversplunk: __S(1699, __c53, 3) }),
+        /*@__PURE__*/ S.Struct({ mcpservernewrelic: __S(1702, __c53, 6) }),
+        /*@__PURE__*/ S.Struct({ azuredevops: __S(1703, __c53, 7) }),
+        /*@__PURE__*/ S.Struct({ azureidentity: __S(1728, __c54, 0) }),
+        /*@__PURE__*/ S.Struct({ mcpservergrafana: __S(1704, __c53, 8) }),
+        /*@__PURE__*/ S.Struct({ pagerduty: __S(1705, __c53, 9) }),
+        /*@__PURE__*/ S.Struct({ mcpserversigv4: __S(1706, __c53, 10) }),
+        /*@__PURE__*/ S.Struct({ remoteagent: __S(1707, __c53, 11) }),
+        /*@__PURE__*/ S.Struct({ remoteagentsigv4: __S(1708, __c53, 12) }),
       ]);
     case 14:
       return S.suspend(() =>
@@ -6108,8 +7185,8 @@ function __c51(j: number): any {
           serviceId: S.String,
           serviceType: S.String,
           name: S.optional(S.String),
-          accessibleResources: S.optional(__S(1632, __c51, 0)),
-          additionalServiceDetails: S.optional(__S(1645, __c51, 13)),
+          accessibleResources: S.optional(__S(1696, __c53, 0)),
+          additionalServiceDetails: S.optional(__S(1709, __c53, 13)),
           kmsKeyArn: S.optional(S.String),
           privateConnectionName: S.optional(S.String),
           createdAt: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
@@ -6118,7 +7195,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "RegisteredService" });
   }
 }
-function __c52(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6133,7 +7210,7 @@ function __c52(j: number): any {
       return S.Record(S.String, /*@__PURE__*/ SensitiveString.pipe(S.optional));
   }
 }
-function __c53(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6156,13 +7233,14 @@ function __c53(j: number): any {
       ).annotate({ identifier: "GetTriggerRequest" });
   }
 }
-function __c54(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+          includedData: S.optional(S.String).pipe(T.HttpQuery("includedData")),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/v1/agentspaces/list" }),
@@ -6175,14 +7253,14 @@ function __c54(j: number): any {
         ),
       ).annotate({ identifier: "ListAgentSpacesInput" });
     case 1:
-      return S.Array(__S(289, __c9, 1));
+      return S.Array(__S(321, __c10, 1));
     case 2:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), agentSpaces: __S(1729, __c54, 1) }),
+        S.Struct({ nextToken: S.optional(S.String), agentSpaces: __S(1793, __c56, 1) }),
       ).annotate({ identifier: "ListAgentSpacesOutput" });
   }
 }
-function __c55(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6217,24 +7295,24 @@ function __c55(j: number): any {
         }),
       ).annotate({ identifier: "AssetFileSummary" });
     case 2:
-      return S.Array(__S(1761, __c55, 1));
+      return S.Array(__S(1825, __c57, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ items: __S(1762, __c55, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ items: __S(1826, __c57, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAssetFilesResponse" });
   }
 }
-function __c56(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           assetType: S.optional(S.String).pipe(T.HttpQuery("assetType")),
-          updatedAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          updatedAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("updatedAfter"),
           ),
-          updatedBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          updatedBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("updatedBefore"),
           ),
           nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
@@ -6251,14 +7329,14 @@ function __c56(j: number): any {
         ),
       ).annotate({ identifier: "ListAssetsRequest" });
     case 1:
-      return S.Array(__S(384, __c12, 0));
+      return S.Array(__S(416, __c13, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ items: __S(1793, __c56, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ items: __S(1857, __c58, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAssetsResponse" });
   }
 }
-function __c57(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6274,14 +7352,14 @@ function __c57(j: number): any {
         identifier: "AssetTypeSummary",
       });
     case 2:
-      return S.Array(__S(1825, __c57, 1));
+      return S.Array(__S(1889, __c59, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ items: __S(1826, __c57, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ items: __S(1890, __c59, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAssetTypesResponse" });
   }
 }
-function __c58(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6313,14 +7391,14 @@ function __c58(j: number): any {
         }),
       ).annotate({ identifier: "AssetVersionMetadata" });
     case 2:
-      return S.Array(__S(1857, __c58, 1));
+      return S.Array(__S(1921, __c60, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ items: __S(1858, __c58, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ items: __S(1922, __c60, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAssetVersionsResponse" });
   }
 }
-function __c59(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6341,14 +7419,14 @@ function __c59(j: number): any {
         ),
       ).annotate({ identifier: "ListAssociationsInput" });
     case 1:
-      return S.Array(__S(153, __c4, 25));
+      return S.Array(__S(164, __c5, 4));
     case 2:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), associations: __S(1889, __c59, 1) }),
+        S.Struct({ nextToken: S.optional(S.String), associations: __S(1953, __c61, 1) }),
       ).annotate({ identifier: "ListAssociationsOutput" });
   }
 }
-function __c60(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6365,7 +7443,7 @@ function __c60(j: number): any {
       return S.suspend(() =>
         S.Struct({
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
-          filter: S.optional(__S(1920, __c60, 0)),
+          filter: S.optional(__S(1984, __c62, 0)),
           limit: S.optional(S.Number),
           nextToken: S.optional(S.String),
           sortField: S.optional(S.String),
@@ -6382,14 +7460,14 @@ function __c60(j: number): any {
         ),
       ).annotate({ identifier: "ListBacklogTasksRequest" });
     case 2:
-      return S.Array(__S(609, __c19, 1));
+      return S.Array(__S(641, __c20, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ tasks: __S(1922, __c60, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ tasks: __S(1986, __c62, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListBacklogTasksResponse" });
   }
 }
-function __c61(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6398,6 +7476,7 @@ function __c61(j: number): any {
           userId: S.optional(S.String).pipe(T.HttpQuery("userId")),
           maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+          archiveStatus: S.optional(S.String).pipe(T.HttpQuery("archiveStatus")),
         }).pipe(
           T.all(
             T.Http({ method: "GET", uri: "/agents/agent-space/{agentSpaceId}/chat/list" }),
@@ -6416,17 +7495,18 @@ function __c61(j: number): any {
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           updatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           summary: S.optional(S.String),
+          archiveStatus: S.optional(S.String),
         }),
       ).annotate({ identifier: "ChatExecution" });
     case 2:
-      return S.Array(__S(1953, __c61, 1));
+      return S.Array(__S(2017, __c63, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ executions: __S(1954, __c61, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ executions: __S(2018, __c63, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListChatsResponse" });
   }
 }
-function __c62(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6461,14 +7541,14 @@ function __c62(j: number): any {
         }),
       ).annotate({ identifier: "Execution" });
     case 2:
-      return S.Array(__S(1985, __c62, 1));
+      return S.Array(__S(2049, __c64, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ executions: __S(1986, __c62, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ executions: __S(2050, __c64, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListExecutionsResponse" });
   }
 }
-function __c63(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6490,14 +7570,14 @@ function __c63(j: number): any {
         ),
       ).annotate({ identifier: "ListGoalsRequest" });
     case 1:
-      return S.Array(__S(2050, __c64, 2));
+      return S.Array(__S(2114, __c66, 2));
     case 2:
       return S.suspend(() =>
-        S.Struct({ goals: __S(2017, __c63, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ goals: __S(2081, __c65, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListGoalsResponse" });
   }
 }
-function __c64(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ description: S.String, objectives: S.String })).annotate({
@@ -6513,7 +7593,7 @@ function __c64(j: number): any {
           agentSpaceArn: S.String,
           goalId: S.String,
           title: S.String,
-          content: __S(2048, __c64, 0),
+          content: __S(2112, __c66, 0),
           status: S.String,
           goalType: S.String,
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
@@ -6522,12 +7602,12 @@ function __c64(j: number): any {
           lastTaskId: S.optional(S.String),
           lastSuccessfulTaskId: S.optional(S.String),
           version: S.Number,
-          evaluationSchedule: S.optional(__S(2049, __c64, 1)),
+          evaluationSchedule: S.optional(__S(2113, __c66, 1)),
         }),
       ).annotate({ identifier: "Goal" });
   }
 }
-function __c65(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6562,18 +7642,18 @@ function __c65(j: number): any {
           content: S.Any,
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           recordType: S.String,
-          userReference: S.optional(__S(2081, __c65, 1)),
+          userReference: S.optional(__S(2145, __c67, 1)),
         }),
       ).annotate({ identifier: "JournalRecord" });
     case 3:
-      return S.Array(__S(2082, __c65, 2));
+      return S.Array(__S(2146, __c67, 2));
     case 4:
       return S.suspend(() =>
-        S.Struct({ records: __S(2083, __c65, 3), nextToken: S.optional(S.String) }),
+        S.Struct({ records: __S(2147, __c67, 3), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListJournalRecordsResponse" });
   }
 }
-function __c66(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6597,37 +7677,37 @@ function __c66(j: number): any {
         /*@__PURE__*/ S.Struct({ toolResult: S.Any }),
       ]);
     case 2:
-      return S.Array(__S(2113, __c66, 1));
+      return S.Array(__S(2177, __c68, 1));
     case 3:
       return S.Union([
         /*@__PURE__*/ S.Struct({ text: S.String }),
         /*@__PURE__*/ S.Struct({ toolUse: S.Any }),
       ]);
     case 4:
-      return S.Array(__S(2115, __c66, 3));
+      return S.Array(__S(2179, __c68, 3));
     case 5:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ userMessage: __S(2114, __c66, 2) }),
-        /*@__PURE__*/ S.Struct({ assistantMessage: __S(2116, __c66, 4) }),
+        /*@__PURE__*/ S.Struct({ userMessage: __S(2178, __c68, 2) }),
+        /*@__PURE__*/ S.Struct({ assistantMessage: __S(2180, __c68, 4) }),
       ]);
     case 6:
       return S.suspend(() =>
-        S.Struct({ messageId: S.String, message: __S(2117, __c66, 5) }),
+        S.Struct({ messageId: S.String, message: __S(2181, __c68, 5) }),
       ).annotate({ identifier: "PendingMessage" });
     case 7:
-      return S.Array(__S(2118, __c66, 6));
+      return S.Array(__S(2182, __c68, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
           agentSpaceId: S.String,
           executionId: S.String,
-          messages: __S(2119, __c66, 7),
+          messages: __S(2183, __c68, 7),
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "ListPendingMessagesResponse" });
   }
 }
-function __c67(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6643,14 +7723,14 @@ function __c67(j: number): any {
         ),
       ).annotate({ identifier: "ListPrivateConnectionsInput" });
     case 1:
-      return S.Array(__S(2176, __c68, 0));
+      return S.Array(__S(2240, __c70, 0));
     case 2:
-      return S.suspend(() => S.Struct({ privateConnections: __S(2145, __c67, 1) })).annotate({
+      return S.suspend(() => S.Struct({ privateConnections: __S(2209, __c69, 1) })).annotate({
         identifier: "ListPrivateConnectionsOutput",
       });
   }
 }
-function __c68(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6669,7 +7749,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "PrivateConnectionSummary" });
   }
 }
-function __c69(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6696,14 +7776,14 @@ function __c69(j: number): any {
         ),
       ).annotate({ identifier: "ListRecommendationsRequest" });
     case 1:
-      return S.Array(__S(1537, __c48, 1));
+      return S.Array(__S(1601, __c50, 1));
     case 2:
       return S.suspend(() =>
-        S.Struct({ recommendations: __S(2209, __c69, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ recommendations: __S(2273, __c71, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListRecommendationsResponse" });
   }
 }
-function __c70(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6716,14 +7796,14 @@ function __c70(j: number): any {
         ),
       ).annotate({ identifier: "ListServicesInput" });
     case 1:
-      return S.Array(__S(1646, __c51, 14));
+      return S.Array(__S(1710, __c53, 14));
     case 2:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), services: __S(2241, __c70, 1) }),
+        S.Struct({ nextToken: S.optional(S.String), services: __S(2305, __c72, 1) }),
       ).annotate({ identifier: "ListServicesOutput" });
   }
 }
-function __c71(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6739,12 +7819,12 @@ function __c71(j: number): any {
         ),
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ tags: __S(224, __c7, 0) })).annotate({
+      return S.suspend(() => S.Struct({ tags: __S(256, __c8, 0) })).annotate({
         identifier: "ListTagsForResourceResponse",
       });
   }
 }
-function __c72(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6765,14 +7845,14 @@ function __c72(j: number): any {
         ),
       ).annotate({ identifier: "ListTriggersRequest" });
     case 1:
-      return S.Array(__S(802, __c25, 2));
+      return S.Array(__S(840, __c26, 8));
     case 2:
       return S.suspend(() =>
-        S.Struct({ items: __S(2305, __c72, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ items: __S(2369, __c74, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListTriggersResponse" });
   }
 }
-function __c73(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6798,47 +7878,47 @@ function __c73(j: number): any {
         S.Struct({ webhookUrl: S.String, webhookType: S.optional(S.String), webhookId: S.String }),
       ).annotate({ identifier: "Webhook" });
     case 2:
-      return S.Array(__S(2337, __c73, 1));
+      return S.Array(__S(2401, __c75, 1));
     case 3:
-      return S.suspend(() => S.Struct({ webhooks: __S(2338, __c73, 2) })).annotate({
+      return S.suspend(() => S.Struct({ webhooks: __S(2402, __c75, 2) })).annotate({
         identifier: "ListWebhooksOutput",
       });
   }
 }
-function __c74(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           clientName: S.optional(S.String),
           clientId: SensitiveString,
-          exchangeParameters: S.optional(__S(1665, __c52, 1)),
+          exchangeParameters: S.optional(__S(1729, __c54, 1)),
           clientSecret: SensitiveString,
         }),
       ).annotate({ identifier: "DynatraceOAuthClientCredentialsConfig" });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ oAuthClientCredentials: __S(2368, __c74, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ oAuthClientCredentials: __S(2432, __c76, 0) })]);
     case 2:
       return S.suspend(() =>
-        S.Struct({ accountUrn: S.String, authorizationConfig: S.optional(__S(2369, __c74, 1)) }),
+        S.Struct({ accountUrn: S.String, authorizationConfig: S.optional(__S(2433, __c76, 1)) }),
       ).annotate({ identifier: "DynatraceServiceDetails" });
     case 3:
       return S.suspend(() =>
-        S.Struct({ instanceUrl: S.String, authorizationConfig: S.optional(__S(2369, __c74, 1)) }),
+        S.Struct({ instanceUrl: S.String, authorizationConfig: S.optional(__S(2433, __c76, 1)) }),
       ).annotate({ identifier: "ServiceNowServiceDetails" });
     case 4:
       return S.suspend(() => S.Struct({ returnToEndpoint: S.String })).annotate({
         identifier: "MCPServerAuthorizationDiscoveryConfig",
       });
     case 5:
-      return S.Union([/*@__PURE__*/ S.Struct({ authorizationDiscovery: __S(2372, __c74, 4) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ authorizationDiscovery: __S(2436, __c76, 4) })]);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           endpoint: S.String,
           description: S.optional(SensitiveString),
-          authorizationConfig: __S(2373, __c74, 5),
+          authorizationConfig: __S(2437, __c76, 5),
         }),
       ).annotate({ identifier: "DatadogServiceDetails" });
     case 7:
@@ -6846,7 +7926,7 @@ function __c74(j: number): any {
         S.Struct({
           clientName: S.optional(S.String),
           clientId: SensitiveString,
-          exchangeParameters: S.optional(__S(1665, __c52, 1)),
+          exchangeParameters: S.optional(__S(1729, __c54, 1)),
           clientSecret: SensitiveString,
           exchangeUrl: S.String,
           scopes: S.optional(__S(32, __c1, 0)),
@@ -6857,7 +7937,7 @@ function __c74(j: number): any {
         S.Struct({
           clientName: S.optional(S.String),
           clientId: SensitiveString,
-          exchangeParameters: S.optional(__S(1665, __c52, 1)),
+          exchangeParameters: S.optional(__S(1729, __c54, 1)),
           returnToEndpoint: S.String,
           authorizationUrl: S.String,
           exchangeUrl: S.String,
@@ -6879,23 +7959,28 @@ function __c74(j: number): any {
         }),
       ).annotate({ identifier: "MCPServerBearerTokenConfig" });
     case 11:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ oAuthClientCredentials: __S(2375, __c74, 7) }),
-        /*@__PURE__*/ S.Struct({ oAuth3LO: __S(2376, __c74, 8) }),
-        /*@__PURE__*/ S.Struct({ apiKey: __S(2377, __c74, 9) }),
-        /*@__PURE__*/ S.Struct({ bearerToken: __S(2378, __c74, 10) }),
-        /*@__PURE__*/ S.Struct({ authorizationDiscovery: __S(2372, __c74, 4) }),
-      ]);
+      return S.suspend(() => S.Struct({ headers: __S(1729, __c54, 1) })).annotate({
+        identifier: "MCPServerCustomHeadersConfig",
+      });
     case 12:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ oAuthClientCredentials: __S(2439, __c76, 7) }),
+        /*@__PURE__*/ S.Struct({ oAuth3LO: __S(2440, __c76, 8) }),
+        /*@__PURE__*/ S.Struct({ apiKey: __S(2441, __c76, 9) }),
+        /*@__PURE__*/ S.Struct({ bearerToken: __S(2442, __c76, 10) }),
+        /*@__PURE__*/ S.Struct({ customHeaders: __S(2443, __c76, 11) }),
+        /*@__PURE__*/ S.Struct({ authorizationDiscovery: __S(2436, __c76, 4) }),
+      ]);
+    case 13:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           endpoint: S.String,
           description: S.optional(SensitiveString),
-          authorizationConfig: __S(2379, __c74, 11),
+          authorizationConfig: __S(2444, __c76, 12),
         }),
       ).annotate({ identifier: "MCPServerDetails" });
-    case 13:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           targetUrl: S.String,
@@ -6904,7 +7989,7 @@ function __c74(j: number): any {
           groupId: S.optional(S.String),
         }),
       ).annotate({ identifier: "GitLabDetails" });
-    case 14:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           apiKey: SensitiveString,
@@ -6915,95 +8000,95 @@ function __c74(j: number): any {
           alertPolicyIds: S.optional(__S(32, __c1, 0)),
         }),
       ).annotate({ identifier: "NewRelicApiKeyConfig" });
-    case 15:
-      return S.Union([/*@__PURE__*/ S.Struct({ apiKey: __S(2382, __c74, 14) })]);
     case 16:
-      return S.suspend(() => S.Struct({ authorizationConfig: __S(2383, __c74, 15) })).annotate({
+      return S.Union([/*@__PURE__*/ S.Struct({ apiKey: __S(2447, __c76, 15) })]);
+    case 17:
+      return S.suspend(() => S.Struct({ authorizationConfig: __S(2448, __c76, 16) })).annotate({
         identifier: "NewRelicServiceDetails",
       });
-    case 17:
+    case 18:
       return S.suspend(() => S.Struct({ type: S.optional(S.String) })).annotate({
         identifier: "EventChannelDetails",
       });
-    case 18:
-      return S.suspend(() =>
-        S.Struct({ scopes: __S(32, __c1, 0), authorizationConfig: __S(2369, __c74, 1) }),
-      ).annotate({ identifier: "PagerDutyDetails" });
     case 19:
+      return S.suspend(() =>
+        S.Struct({ scopes: __S(32, __c1, 0), authorizationConfig: __S(2433, __c76, 1) }),
+      ).annotate({ identifier: "PagerDutyDetails" });
+    case 20:
       return S.suspend(() =>
         S.Struct({
           region: S.String,
           service: S.String,
           roleArn: S.optional(S.String),
           mcpRoleArn: S.optional(S.String),
-          customHeaders: S.optional(__S(1665, __c52, 1)),
+          customHeaders: S.optional(__S(1729, __c54, 1)),
         }),
       ).annotate({ identifier: "MCPServerSigV4AuthorizationConfig" });
-    case 20:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           endpoint: S.String,
           description: S.optional(SensitiveString),
-          authorizationConfig: __S(2387, __c74, 19),
+          authorizationConfig: __S(2452, __c76, 20),
         }),
       ).annotate({ identifier: "MCPServerSigV4ServiceDetails" });
-    case 21:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ apiKey: __S(2377, __c74, 9) }),
-        /*@__PURE__*/ S.Struct({ oAuthClientCredentials: __S(2375, __c74, 7) }),
-        /*@__PURE__*/ S.Struct({ bearerToken: __S(2378, __c74, 10) }),
-      ]);
     case 22:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ apiKey: __S(2441, __c76, 9) }),
+        /*@__PURE__*/ S.Struct({ oAuthClientCredentials: __S(2439, __c76, 7) }),
+        /*@__PURE__*/ S.Struct({ bearerToken: __S(2442, __c76, 10) }),
+      ]);
+    case 23:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           endpoint: S.String,
           description: S.optional(SensitiveString),
-          authorizationConfig: __S(2389, __c74, 21),
+          authorizationConfig: __S(2454, __c76, 22),
         }),
       ).annotate({ identifier: "RemoteAgentServiceDetails" });
-    case 23:
+    case 24:
       return S.suspend(() =>
         S.Struct({ region: S.String, service: S.String, roleArn: S.optional(S.String) }),
       ).annotate({ identifier: "RemoteAgentSigV4AuthorizationConfig" });
-    case 24:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           endpoint: S.String,
           description: S.optional(SensitiveString),
-          authorizationConfig: __S(2391, __c74, 23),
+          authorizationConfig: __S(2456, __c76, 24),
         }),
       ).annotate({ identifier: "RemoteAgentSigV4ServiceDetails" });
-    case 25:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ dynatrace: __S(2370, __c74, 2) }),
-        /*@__PURE__*/ S.Struct({ servicenow: __S(2371, __c74, 3) }),
-        /*@__PURE__*/ S.Struct({ mcpserverdatadog: __S(2374, __c74, 6) }),
-        /*@__PURE__*/ S.Struct({ mcpserver: __S(2380, __c74, 12) }),
-        /*@__PURE__*/ S.Struct({ gitlab: __S(2381, __c74, 13) }),
-        /*@__PURE__*/ S.Struct({ mcpserversplunk: __S(2380, __c74, 12) }),
-        /*@__PURE__*/ S.Struct({ mcpservernewrelic: __S(2384, __c74, 16) }),
-        /*@__PURE__*/ S.Struct({ eventChannel: __S(2385, __c74, 17) }),
-        /*@__PURE__*/ S.Struct({ mcpservergrafana: __S(2380, __c74, 12) }),
-        /*@__PURE__*/ S.Struct({ pagerduty: __S(2386, __c74, 18) }),
-        /*@__PURE__*/ S.Struct({ azureidentity: __S(1664, __c52, 0) }),
-        /*@__PURE__*/ S.Struct({ mcpserversigv4: __S(2388, __c74, 20) }),
-        /*@__PURE__*/ S.Struct({ remoteagent: __S(2390, __c74, 22) }),
-        /*@__PURE__*/ S.Struct({ remoteagentsigv4: __S(2392, __c74, 24) }),
-      ]);
     case 26:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ dynatrace: __S(2434, __c76, 2) }),
+        /*@__PURE__*/ S.Struct({ servicenow: __S(2435, __c76, 3) }),
+        /*@__PURE__*/ S.Struct({ mcpserverdatadog: __S(2438, __c76, 6) }),
+        /*@__PURE__*/ S.Struct({ mcpserver: __S(2445, __c76, 13) }),
+        /*@__PURE__*/ S.Struct({ gitlab: __S(2446, __c76, 14) }),
+        /*@__PURE__*/ S.Struct({ mcpserversplunk: __S(2445, __c76, 13) }),
+        /*@__PURE__*/ S.Struct({ mcpservernewrelic: __S(2449, __c76, 17) }),
+        /*@__PURE__*/ S.Struct({ eventChannel: __S(2450, __c76, 18) }),
+        /*@__PURE__*/ S.Struct({ mcpservergrafana: __S(2445, __c76, 13) }),
+        /*@__PURE__*/ S.Struct({ pagerduty: __S(2451, __c76, 19) }),
+        /*@__PURE__*/ S.Struct({ azureidentity: __S(1728, __c54, 0) }),
+        /*@__PURE__*/ S.Struct({ mcpserversigv4: __S(2453, __c76, 21) }),
+        /*@__PURE__*/ S.Struct({ remoteagent: __S(2455, __c76, 23) }),
+        /*@__PURE__*/ S.Struct({ remoteagentsigv4: __S(2457, __c76, 25) }),
+      ]);
+    case 27:
       return S.suspend(() =>
         S.Struct({
           service: S.String.pipe(T.HttpLabel("service")),
-          serviceDetails: __S(2393, __c74, 25),
+          serviceDetails: __S(2458, __c76, 26),
           kmsKeyArn: S.optional(S.String),
           privateConnectionName: S.optional(S.String),
           targetUrlPrivateConnectionName: S.optional(S.String),
           exchangeUrlPrivateConnectionName: S.optional(S.String),
           name: S.optional(S.String),
-          tags: S.optional(__S(224, __c7, 0)),
+          tags: S.optional(__S(256, __c8, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/v1/register/{service}" }),
@@ -7015,24 +8100,24 @@ function __c74(j: number): any {
           ),
         ),
       ).annotate({ identifier: "RegisterServiceInput" });
-    case 27:
+    case 28:
       return S.suspend(() => S.Struct({ authorizationUrl: S.String })).annotate({
         identifier: "OAuthAdditionalStepDetails",
       });
-    case 28:
-      return S.Union([/*@__PURE__*/ S.Struct({ oauth: __S(2395, __c74, 27) })]);
     case 29:
+      return S.Union([/*@__PURE__*/ S.Struct({ oauth: __S(2460, __c76, 28) })]);
+    case 30:
       return S.suspend(() =>
         S.Struct({
           serviceId: S.optional(S.String),
-          additionalStep: S.optional(__S(2396, __c74, 28)),
+          additionalStep: S.optional(__S(2461, __c76, 29)),
           kmsKeyArn: S.optional(S.String),
-          tags: S.optional(__S(224, __c7, 0)),
+          tags: S.optional(__S(256, __c8, 0)),
         }),
       ).annotate({ identifier: "RegisterServiceOutput" });
   }
 }
-function __c75(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7050,7 +8135,7 @@ function __c75(j: number): any {
           currentPage: S.optional(S.String),
           lastMessage: S.optional(S.String),
           userActionResponse: S.optional(S.String),
-          approvalAction: S.optional(__S(2400, __c75, 0)),
+          approvalAction: S.optional(__S(2464, __c77, 0)),
         }),
       ).annotate({ identifier: "SendMessageContext" });
     case 2:
@@ -7059,7 +8144,7 @@ function __c75(j: number): any {
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           executionId: S.String,
           content: S.String,
-          context: S.optional(__S(2401, __c75, 1)),
+          context: S.optional(__S(2465, __c77, 1)),
           userId: S.optional(S.String),
           assetIds: S.optional(__S(32, __c1, 0)),
           modelTier: S.optional(S.String),
@@ -7090,7 +8175,7 @@ function __c75(j: number): any {
       return S.suspend(() =>
         S.Struct({
           responseId: S.optional(S.String),
-          usage: S.optional(__S(2404, __c75, 4)),
+          usage: S.optional(__S(2468, __c77, 4)),
           sequenceNumber: S.optional(S.Number),
         }),
       ).annotate({ identifier: "SendMessageResponseCompletedEvent" });
@@ -7127,14 +8212,14 @@ function __c75(j: number): any {
       });
     case 11:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ textDelta: __S(2409, __c75, 9) }),
-        /*@__PURE__*/ S.Struct({ jsonDelta: __S(2410, __c75, 10) }),
+        /*@__PURE__*/ S.Struct({ textDelta: __S(2473, __c77, 9) }),
+        /*@__PURE__*/ S.Struct({ jsonDelta: __S(2474, __c77, 10) }),
       ]);
     case 12:
       return S.suspend(() =>
         S.Struct({
           index: S.optional(S.Number),
-          delta: S.optional(__S(2411, __c75, 11)),
+          delta: S.optional(__S(2475, __c77, 11)),
           sequenceNumber: S.optional(S.Number),
         }),
       ).annotate({ identifier: "SendMessageContentBlockDeltaEvent" });
@@ -7151,30 +8236,30 @@ function __c75(j: number): any {
     case 14:
       return T.EventStream(
         /*@__PURE__*/ S.Union([
-          /*@__PURE__*/ S.Struct({ responseCreated: __S(2403, __c75, 3) }),
-          /*@__PURE__*/ S.Struct({ responseInProgress: __S(2403, __c75, 3) }),
-          /*@__PURE__*/ S.Struct({ responseCompleted: __S(2405, __c75, 5) }),
-          /*@__PURE__*/ S.Struct({ responseFailed: __S(2406, __c75, 6) }),
-          /*@__PURE__*/ S.Struct({ summary: __S(2407, __c75, 7) }),
+          /*@__PURE__*/ S.Struct({ responseCreated: __S(2467, __c77, 3) }),
+          /*@__PURE__*/ S.Struct({ responseInProgress: __S(2467, __c77, 3) }),
+          /*@__PURE__*/ S.Struct({ responseCompleted: __S(2469, __c77, 5) }),
+          /*@__PURE__*/ S.Struct({ responseFailed: __S(2470, __c77, 6) }),
+          /*@__PURE__*/ S.Struct({ summary: __S(2471, __c77, 7) }),
           /*@__PURE__*/ S.Struct({ heartbeat: __S(64, __c2, 0) }),
-          /*@__PURE__*/ S.Struct({ contentBlockStart: __S(2408, __c75, 8) }),
-          /*@__PURE__*/ S.Struct({ contentBlockDelta: __S(2412, __c75, 12) }),
-          /*@__PURE__*/ S.Struct({ contentBlockStop: __S(2413, __c75, 13) }),
+          /*@__PURE__*/ S.Struct({ contentBlockStart: __S(2472, __c77, 8) }),
+          /*@__PURE__*/ S.Struct({ contentBlockDelta: __S(2476, __c77, 12) }),
+          /*@__PURE__*/ S.Struct({ contentBlockStop: __S(2477, __c77, 13) }),
         ]),
       );
     case 15:
       return S.suspend(() =>
-        S.Struct({ events: __S(2414, __c75, 14).pipe(T.HttpPayload()) }),
+        S.Struct({ events: __S(2478, __c77, 14).pipe(T.HttpPayload()) }),
       ).annotate({ identifier: "SendMessageResponse" });
   }
 }
-function __c76(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tags: __S(224, __c7, 0),
+          tags: __S(256, __c8, 0),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/tags/{resourceArn}" }),
@@ -7188,7 +8273,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c77(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7208,7 +8293,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c78(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7217,7 +8302,8 @@ function __c78(j: number): any {
           name: S.optional(S.String),
           description: S.optional(SensitiveString),
           locale: S.optional(S.String),
-          preferences: S.optional(__S(288, __c9, 0)),
+          preferences: S.optional(__S(320, __c10, 0)),
+          awsSourceMode: S.optional(S.String),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/v1/agentspaces/{agentSpaceId}" }),
@@ -7230,16 +8316,16 @@ function __c78(j: number): any {
         ),
       ).annotate({ identifier: "UpdateAgentSpaceInput" });
     case 1:
-      return S.suspend(() => S.Struct({ agentSpace: __S(289, __c9, 1) })).annotate({
+      return S.suspend(() => S.Struct({ agentSpace: __S(321, __c10, 1) })).annotate({
         identifier: "UpdateAgentSpaceOutput",
       });
   }
 }
-function __c79(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ tool: S.String, argumentPins: __S(224, __c7, 0) }),
+        S.Struct({ tool: S.String, argumentPins: __S(256, __c8, 0) }),
       ).annotate({ identifier: "ApprovalPattern" });
     case 1:
       return S.suspend(() =>
@@ -7247,7 +8333,7 @@ function __c79(j: number): any {
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           approvalId: S.String.pipe(T.HttpLabel("approvalId")),
           action: S.String,
-          finalPattern: S.optional(__S(2528, __c79, 0)),
+          finalPattern: S.optional(__S(2592, __c81, 0)),
           reason: S.optional(S.String),
           ttlSeconds: S.optional(S.Number),
           singleUse: S.optional(S.Boolean),
@@ -7275,7 +8361,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "UpdateApprovalActionResponse" });
   }
 }
-function __c80(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7283,7 +8369,7 @@ function __c80(j: number): any {
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           assetId: S.String.pipe(T.HttpLabel("assetId")),
           metadata: S.optional(S.Any),
-          content: S.optional(__S(482, __c15, 2)),
+          content: S.optional(__S(514, __c16, 2)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -7298,7 +8384,7 @@ function __c80(j: number): any {
       ).annotate({ identifier: "UpdateAssetRequest" });
   }
 }
-function __c81(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7306,7 +8392,7 @@ function __c81(j: number): any {
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           assetId: S.String.pipe(T.HttpLabel("assetId")),
           path: S.String.pipe(T.HttpLabel("path")),
-          content: S.optional(__S(352, __c11, 0)),
+          content: S.optional(__S(384, __c12, 0)),
           metadata: S.optional(S.Any),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -7325,15 +8411,15 @@ function __c81(j: number): any {
       ).annotate({ identifier: "UpdateAssetFileRequest" });
   }
 }
-function __c82(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           associationId: S.String.pipe(T.HttpLabel("associationId")),
-          configuration: __S(147, __c4, 19),
-          capabilities: S.optional(__S(152, __c4, 24)),
+          configuration: __S(158, __c4, 30),
+          capabilities: S.optional(__S(163, __c5, 3)),
         }).pipe(
           T.all(
             T.Http({
@@ -7350,7 +8436,7 @@ function __c82(j: number): any {
       ).annotate({ identifier: "UpdateAssociationInput" });
   }
 }
-function __c83(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7372,7 +8458,42 @@ function __c83(j: number): any {
       ).annotate({ identifier: "UpdateBacklogTaskRequest" });
   }
 }
-function __c84(j: number): any {
+function __c86(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
+          executionId: S.String.pipe(T.HttpLabel("executionId")),
+          summary: S.optional(S.String),
+          archiveStatus: S.optional(S.String),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "PATCH",
+              uri: "/agents/agent-space/{agentSpaceId}/chat/{executionId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateChatRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          executionId: S.String,
+          summary: S.optional(S.String),
+          updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          archiveStatus: S.String,
+        }),
+      ).annotate({ identifier: "UpdateChatResponse" });
+  }
+}
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ state: S.String })).annotate({
@@ -7383,7 +8504,7 @@ function __c84(j: number): any {
         S.Struct({
           agentSpaceId: S.String.pipe(T.HttpLabel("agentSpaceId")),
           goalId: S.String.pipe(T.HttpLabel("goalId")),
-          evaluationSchedule: S.optional(__S(2688, __c84, 0)),
+          evaluationSchedule: S.optional(__S(2784, __c87, 0)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -7397,12 +8518,12 @@ function __c84(j: number): any {
         ),
       ).annotate({ identifier: "UpdateGoalRequest" });
     case 2:
-      return S.suspend(() => S.Struct({ goal: __S(2050, __c64, 2) })).annotate({
+      return S.suspend(() => S.Struct({ goal: __S(2114, __c66, 2) })).annotate({
         identifier: "UpdateGoalResponse",
       });
   }
 }
-function __c85(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7422,11 +8543,11 @@ function __c85(j: number): any {
       ).annotate({ identifier: "UpdateOperatorAppIdpConfigInput" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ agentSpaceId: S.String, idp: __S(1216, __c38, 0) }),
+        S.Struct({ agentSpaceId: S.String, idp: __S(1248, __c39, 0) }),
       ).annotate({ identifier: "UpdateOperatorAppIdpConfigOutput" });
   }
 }
-function __c86(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7443,7 +8564,7 @@ function __c86(j: number): any {
       ).annotate({ identifier: "UpdatePrivateConnectionCertificateInput" });
   }
 }
-function __c87(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7469,7 +8590,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "UpdateRecommendationRequest" });
   }
 }
-function __c88(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7494,7 +8615,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "UpdateTriggerRequest" });
   }
 }
-function __c89(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7511,14 +8632,14 @@ function __c89(j: number): any {
       ).annotate({ identifier: "ValidateAwsAssociationsInput" });
   }
 }
-function __c90(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ path: S.String, message: S.String })).annotate({
         identifier: "ValidationExceptionField",
       });
     case 1:
-      return S.Array(__S(2880, __c90, 0));
+      return S.Array(__S(2976, __c93, 0));
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

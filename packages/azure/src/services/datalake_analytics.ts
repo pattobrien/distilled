@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -36,7 +36,7 @@ const TELEMETRY = {
 /** The Data Lake Store account properties to use when adding a new Data Lake Store account. */
 export interface AddDataLakeStoreProperties {
   /** The optional suffix for the Data Lake Store account. */
-  suffix?: string;
+  suffix?: string | undefined;
 }
 export interface AddDataLakeStoreAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -48,7 +48,7 @@ export interface AddDataLakeStoreAccountRequest {
   /** The name of the Data Lake Store account to add. */
   dataLakeStoreAccountName: string;
   /** The Data Lake Store account properties to use when adding a new Data Lake Store account. */
-  properties?: AddDataLakeStoreProperties;
+  properties?: AddDataLakeStoreProperties | undefined;
 }
 export interface AddDataLakeStoreAccountResponse {}
 /** The Azure Storage account properties to use when adding a new Azure Storage account. */
@@ -56,7 +56,7 @@ export interface AddStorageAccountProperties {
   /** The access key associated with this Azure Storage account that will be used to connect to it. */
   accessKey: string;
   /** The optional suffix for the storage account. */
-  suffix?: string;
+  suffix?: string | undefined;
 }
 export interface AddStorageAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -86,11 +86,11 @@ export interface CheckAccountNameAvailabilityRequest {
 /** Data Lake Analytics account name availability result information. */
 export interface NameAvailabilityInformation {
   /** The Boolean value of true or false to indicate whether the Data Lake Analytics account name is available or not. */
-  nameAvailable?: boolean;
+  nameAvailable?: boolean | undefined;
   /** The reason why the Data Lake Analytics account name is not available, if nameAvailable is false. */
-  reason?: string;
+  reason?: string | undefined;
   /** The message describing why the Data Lake Analytics account name is not available, if nameAvailable is false. */
-  message?: string;
+  message?: string | undefined;
 }
 /** The type of AAD object the object identifier refers to. */
 export type CreateOrUpdateComputePolicyPropertiesObjectType = "User" | "Group" | "ServicePrincipal";
@@ -101,9 +101,9 @@ export interface CreateOrUpdateComputePolicyProperties {
   /** The type of AAD object the object identifier refers to. */
   objectType: CreateOrUpdateComputePolicyPropertiesObjectType | (string & {});
   /** The maximum degree of parallelism per job this user can use to submit jobs. This property, the min priority per job property, or both must be passed. */
-  maxDegreeOfParallelismPerJob?: number;
+  maxDegreeOfParallelismPerJob?: number | undefined;
   /** The minimum priority per job this user can use to submit jobs. This property, the max degree of parallelism per job property, or both must be passed. */
-  minPriorityPerJob?: number;
+  minPriorityPerJob?: number | undefined;
 }
 export interface ComputePoliciesCreateOrUpdateRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -122,23 +122,23 @@ export type ComputePolicyPropertiesObjectType = "User" | "Group" | "ServicePrinc
 /** The compute policy properties. */
 export interface ComputePolicyProperties {
   /** The AAD object identifier for the entity to create a policy for. */
-  objectId?: string;
+  objectId?: string | undefined;
   /** The type of AAD object the object identifier refers to. */
-  objectType?: ComputePolicyPropertiesObjectType;
+  objectType?: ComputePolicyPropertiesObjectType | undefined;
   /** The maximum degree of parallelism per job this user can use to submit jobs. */
-  maxDegreeOfParallelismPerJob?: number;
+  maxDegreeOfParallelismPerJob?: number | undefined;
   /** The minimum priority per job this user can use to submit jobs. */
-  minPriorityPerJob?: number;
+  minPriorityPerJob?: number | undefined;
 }
 export interface ComputePoliciesCreateOrUpdateResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The compute policy properties. */
-  properties?: ComputePolicyProperties;
+  properties?: ComputePolicyProperties | undefined;
 }
 /** The resource tags. */
 export type CreateAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -147,7 +147,7 @@ export interface AddDataLakeStoreWithAccountParameters {
   /** The unique name of the Data Lake Store account to add. */
   name: string;
   /** The Data Lake Store account properties to use when adding a new Data Lake Store account. */
-  properties?: AddDataLakeStoreProperties;
+  properties?: AddDataLakeStoreProperties | undefined;
 }
 /** The list of Data Lake Store accounts associated with this account. */
 export type CreateDataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList =
@@ -210,29 +210,30 @@ export interface CreateDataLakeAnalyticsAccountProperties {
   /** The list of Data Lake Store accounts associated with this account. */
   dataLakeStoreAccounts: CreateDataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList;
   /** The list of Azure Blob Storage accounts associated with this account. */
-  storageAccounts?: CreateDataLakeAnalyticsAccountPropertiesStorageAccountsList;
+  storageAccounts?: CreateDataLakeAnalyticsAccountPropertiesStorageAccountsList | undefined;
   /** The list of compute policies associated with this account. */
-  computePolicies?: CreateDataLakeAnalyticsAccountPropertiesComputePoliciesList;
+  computePolicies?: CreateDataLakeAnalyticsAccountPropertiesComputePoliciesList | undefined;
   /** The list of firewall rules associated with this account. */
-  firewallRules?: CreateDataLakeAnalyticsAccountPropertiesFirewallRulesList;
+  firewallRules?: CreateDataLakeAnalyticsAccountPropertiesFirewallRulesList | undefined;
   /** The current state of the IP address firewall for this account. */
-  firewallState?: CreateDataLakeAnalyticsAccountPropertiesFirewallState | (string & {});
+  firewallState?: CreateDataLakeAnalyticsAccountPropertiesFirewallState | (string & {}) | undefined;
   /** The current state of allowing or disallowing IPs originating within Azure through the firewall. If the firewall is disabled, this is not enforced. */
   firewallAllowAzureIps?:
     | CreateDataLakeAnalyticsAccountPropertiesFirewallAllowAzureIps
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** The commitment tier for the next month. */
-  newTier?: CreateDataLakeAnalyticsAccountPropertiesNewTier | (string & {});
+  newTier?: CreateDataLakeAnalyticsAccountPropertiesNewTier | (string & {}) | undefined;
   /** The maximum supported jobs running under the account at the same time. */
-  maxJobCount?: number;
+  maxJobCount?: number | undefined;
   /** The maximum supported degree of parallelism for this account. */
-  maxDegreeOfParallelism?: number;
+  maxDegreeOfParallelism?: number | undefined;
   /** The maximum supported degree of parallelism per job for this account. */
-  maxDegreeOfParallelismPerJob?: number;
+  maxDegreeOfParallelismPerJob?: number | undefined;
   /** The minimum supported priority per job for this account. */
-  minPriorityPerJob?: number;
+  minPriorityPerJob?: number | undefined;
   /** The number of days that job metadata is retained. */
-  queryStoreRetention?: number;
+  queryStoreRetention?: number | undefined;
 }
 export interface CreateAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -244,7 +245,7 @@ export interface CreateAccountRequest {
   /** The resource location. */
   location: string;
   /** The resource tags. */
-  tags?: CreateAccountRequestTagsMap;
+  tags?: CreateAccountRequestTagsMap | undefined;
   /** The Data Lake Analytics account properties to use for creating. */
   properties: CreateDataLakeAnalyticsAccountProperties;
 }
@@ -270,13 +271,13 @@ export type DataLakeStoreAccountInformationProperties = AddDataLakeStoreProperti
 /** Data Lake Store account information. */
 export interface DataLakeStoreAccountInformation {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The Data Lake Store account properties. */
-  properties?: AddDataLakeStoreProperties;
+  properties?: AddDataLakeStoreProperties | undefined;
 }
 /** The list of Data Lake Store accounts associated with this account. */
 export type DataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList =
@@ -287,18 +288,18 @@ export type DataLakeAnalyticsAccountPropertiesPublicDataLakeStoreAccountsList =
 /** The Azure Storage account properties. */
 export interface StorageAccountInformationProperties {
   /** The optional suffix for the storage account. */
-  suffix?: string;
+  suffix?: string | undefined;
 }
 /** Azure Storage account information. */
 export interface StorageAccountInformation {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The Azure Storage account properties. */
-  properties?: StorageAccountInformationProperties;
+  properties?: StorageAccountInformationProperties | undefined;
 }
 /** The list of Azure Blob Storage accounts associated with this account. */
 export type DataLakeAnalyticsAccountPropertiesStorageAccountsList =
@@ -306,13 +307,13 @@ export type DataLakeAnalyticsAccountPropertiesStorageAccountsList =
 /** Data Lake Analytics compute policy information. */
 export interface ComputePolicy {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The compute policy properties. */
-  properties?: ComputePolicyProperties;
+  properties?: ComputePolicyProperties | undefined;
 }
 /** The list of compute policies associated with this account. */
 export type DataLakeAnalyticsAccountPropertiesComputePoliciesList = Array<ComputePolicy>;
@@ -321,27 +322,27 @@ export type NestedResourceProvisioningState = "Succeeded" | "Canceled" | "Failed
 /** The HiveMetastore properties. */
 export interface HiveMetastoreProperties {
   /** The serverUri for the Hive MetaStore */
-  serverUri?: string;
+  serverUri?: string | undefined;
   /** The databaseName for the Hive MetaStore */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** The runtimeVersion for the Hive MetaStore */
-  runtimeVersion?: string;
+  runtimeVersion?: string | undefined;
   /** The userName for the Hive MetaStore */
-  userName?: string;
+  userName?: string | undefined;
   /** The password for the Hive MetaStore */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
   /** The current state of the NestedResource */
-  nestedResourceProvisioningState?: NestedResourceProvisioningState;
+  nestedResourceProvisioningState?: NestedResourceProvisioningState | undefined;
 }
 export interface HiveMetastore {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The HiveMetastoreProperties rule properties. */
-  properties?: HiveMetastoreProperties;
+  properties?: HiveMetastoreProperties | undefined;
 }
 /** The list of hiveMetastores associated with this account. */
 export type DataLakeAnalyticsAccountPropertiesHiveMetastoresList = Array<HiveMetastore>;
@@ -350,40 +351,40 @@ export type VirtualNetworkRuleState = "Active" | "NetworkSourceDeleted" | "Faile
 /** The VirtualNetwork Rule properties. */
 export interface VirtualNetworkRuleProperties {
   /** The resource identifier for the subnet */
-  subnetId?: string;
+  subnetId?: string | undefined;
   /** The current state of the VirtualNetwork Rule */
-  virtualNetworkRuleState?: VirtualNetworkRuleState;
+  virtualNetworkRuleState?: VirtualNetworkRuleState | undefined;
 }
 /** Data Lake Analytics VirtualNetwork Rule information. */
 export interface VirtualNetworkRule {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The VirtualNetwork rule properties. */
-  properties?: VirtualNetworkRuleProperties;
+  properties?: VirtualNetworkRuleProperties | undefined;
 }
 /** The list of virtualNetwork rules associated with this account. */
 export type DataLakeAnalyticsAccountPropertiesVirtualNetworkRulesList = Array<VirtualNetworkRule>;
 /** The firewall rule properties. */
 export interface FirewallRuleProperties {
   /** The start IP address for the firewall rule. This can be either ipv4 or ipv6. Start and End should be in the same protocol. */
-  startIpAddress?: string;
+  startIpAddress?: string | undefined;
   /** The end IP address for the firewall rule. This can be either ipv4 or ipv6. Start and End should be in the same protocol. */
-  endIpAddress?: string;
+  endIpAddress?: string | undefined;
 }
 /** Data Lake Analytics firewall rule information. */
 export interface FirewallRule {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The firewall rule properties. */
-  properties?: FirewallRuleProperties;
+  properties?: FirewallRuleProperties | undefined;
 }
 /** The list of firewall rules associated with this account. */
 export type DataLakeAnalyticsAccountPropertiesFirewallRulesList = Array<FirewallRule>;
@@ -418,77 +419,79 @@ export type DataLakeAnalyticsAccountPropertiesDebugDataAccessLevel = "All" | "Cu
 /** The account specific properties that are associated with an underlying Data Lake Analytics account. Returned only when retrieving a specific account. */
 export interface DataLakeAnalyticsAccountProperties {
   /** The unique identifier associated with this Data Lake Analytics account. */
-  accountId?: string;
+  accountId?: string | undefined;
   /** The provisioning status of the Data Lake Analytics account. */
-  provisioningState?: DataLakeAnalyticsAccountPropertiesProvisioningState;
+  provisioningState?: DataLakeAnalyticsAccountPropertiesProvisioningState | undefined;
   /** The state of the Data Lake Analytics account. */
-  state?: DataLakeAnalyticsAccountPropertiesState;
+  state?: DataLakeAnalyticsAccountPropertiesState | undefined;
   /** The account creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The account last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** The full CName endpoint for this account. */
-  endpoint?: string;
+  endpoint?: string | undefined;
   /** The default Data Lake Store account associated with this account. */
-  defaultDataLakeStoreAccount?: string;
+  defaultDataLakeStoreAccount?: string | undefined;
   /** The list of Data Lake Store accounts associated with this account. */
-  dataLakeStoreAccounts?: DataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList;
+  dataLakeStoreAccounts?: DataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList | undefined;
   /** The list of Data Lake Store accounts associated with this account. */
-  publicDataLakeStoreAccounts?: DataLakeAnalyticsAccountPropertiesPublicDataLakeStoreAccountsList;
+  publicDataLakeStoreAccounts?:
+    | DataLakeAnalyticsAccountPropertiesPublicDataLakeStoreAccountsList
+    | undefined;
   /** The list of Azure Blob Storage accounts associated with this account. */
-  storageAccounts?: DataLakeAnalyticsAccountPropertiesStorageAccountsList;
+  storageAccounts?: DataLakeAnalyticsAccountPropertiesStorageAccountsList | undefined;
   /** The list of compute policies associated with this account. */
-  computePolicies?: DataLakeAnalyticsAccountPropertiesComputePoliciesList;
+  computePolicies?: DataLakeAnalyticsAccountPropertiesComputePoliciesList | undefined;
   /** The list of hiveMetastores associated with this account. */
-  hiveMetastores?: DataLakeAnalyticsAccountPropertiesHiveMetastoresList;
+  hiveMetastores?: DataLakeAnalyticsAccountPropertiesHiveMetastoresList | undefined;
   /** The list of virtualNetwork rules associated with this account. */
-  virtualNetworkRules?: DataLakeAnalyticsAccountPropertiesVirtualNetworkRulesList;
+  virtualNetworkRules?: DataLakeAnalyticsAccountPropertiesVirtualNetworkRulesList | undefined;
   /** The list of firewall rules associated with this account. */
-  firewallRules?: DataLakeAnalyticsAccountPropertiesFirewallRulesList;
+  firewallRules?: DataLakeAnalyticsAccountPropertiesFirewallRulesList | undefined;
   /** The current state of the IP address firewall for this account. */
-  firewallState?: DataLakeAnalyticsAccountPropertiesFirewallState;
+  firewallState?: DataLakeAnalyticsAccountPropertiesFirewallState | undefined;
   /** The current state of allowing or disallowing IPs originating within Azure through the firewall. If the firewall is disabled, this is not enforced. */
-  firewallAllowAzureIps?: DataLakeAnalyticsAccountPropertiesFirewallAllowAzureIps;
+  firewallAllowAzureIps?: DataLakeAnalyticsAccountPropertiesFirewallAllowAzureIps | undefined;
   /** The commitment tier for the next month. */
-  newTier?: DataLakeAnalyticsAccountPropertiesNewTier;
+  newTier?: DataLakeAnalyticsAccountPropertiesNewTier | undefined;
   /** The commitment tier in use for the current month. */
-  currentTier?: DataLakeAnalyticsAccountPropertiesCurrentTier;
+  currentTier?: DataLakeAnalyticsAccountPropertiesCurrentTier | undefined;
   /** The maximum supported jobs running under the account at the same time. */
-  maxJobCount?: number;
+  maxJobCount?: number | undefined;
   /** The maximum supported active jobs under the account at the same time. */
-  maxActiveJobCountPerUser?: number;
+  maxActiveJobCountPerUser?: number | undefined;
   /** The maximum supported jobs queued under the account at the same time. */
-  maxQueuedJobCountPerUser?: number;
+  maxQueuedJobCountPerUser?: number | undefined;
   /** The maximum supported active jobs under the account at the same time. */
-  maxJobRunningTimeInMin?: number;
+  maxJobRunningTimeInMin?: number | undefined;
   /** The system defined maximum supported jobs running under the account at the same time, which restricts the maximum number of running jobs the user can set for the account. */
-  systemMaxJobCount?: number;
+  systemMaxJobCount?: number | undefined;
   /** The maximum supported degree of parallelism for this account. */
-  maxDegreeOfParallelism?: number;
+  maxDegreeOfParallelism?: number | undefined;
   /** The system defined maximum supported degree of parallelism for this account, which restricts the maximum value of parallelism the user can set for the account. */
-  systemMaxDegreeOfParallelism?: number;
+  systemMaxDegreeOfParallelism?: number | undefined;
   /** The maximum supported degree of parallelism per job for this account. */
-  maxDegreeOfParallelismPerJob?: number;
+  maxDegreeOfParallelismPerJob?: number | undefined;
   /** The minimum supported priority per job for this account. */
-  minPriorityPerJob?: number;
+  minPriorityPerJob?: number | undefined;
   /** The number of days that job metadata is retained. */
-  queryStoreRetention?: number;
+  queryStoreRetention?: number | undefined;
   /** The current state of the DebugDataAccessLevel for this account. */
-  debugDataAccessLevel?: DataLakeAnalyticsAccountPropertiesDebugDataAccessLevel;
+  debugDataAccessLevel?: DataLakeAnalyticsAccountPropertiesDebugDataAccessLevel | undefined;
 }
 export interface CreateAccountResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The resource location. */
-  location?: string;
+  location?: string | undefined;
   /** The resource tags. */
-  tags?: CreateAccountResponseTagsMap;
+  tags?: CreateAccountResponseTagsMap | undefined;
   /** The properties defined by Data Lake Analytics all properties are specific to each resource provider. */
-  properties?: DataLakeAnalyticsAccountProperties;
+  properties?: DataLakeAnalyticsAccountProperties | undefined;
 }
 export interface DeleteAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -557,13 +560,13 @@ export interface FirewallRulesCreateOrUpdateRequest {
 }
 export interface FirewallRulesCreateOrUpdateResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The firewall rule properties. */
-  properties?: FirewallRuleProperties;
+  properties?: FirewallRuleProperties | undefined;
 }
 export interface GetAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -577,17 +580,17 @@ export interface GetAccountRequest {
 export type GetAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface GetAccountResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The resource location. */
-  location?: string;
+  location?: string | undefined;
   /** The resource tags. */
-  tags?: GetAccountResponseTagsMap;
+  tags?: GetAccountResponseTagsMap | undefined;
   /** The properties defined by Data Lake Analytics all properties are specific to each resource provider. */
-  properties?: DataLakeAnalyticsAccountProperties;
+  properties?: DataLakeAnalyticsAccountProperties | undefined;
 }
 export interface GetComputePolicyRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -601,13 +604,13 @@ export interface GetComputePolicyRequest {
 }
 export interface GetComputePolicyResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The compute policy properties. */
-  properties?: ComputePolicyProperties;
+  properties?: ComputePolicyProperties | undefined;
 }
 export interface GetDataLakeStoreAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -621,13 +624,13 @@ export interface GetDataLakeStoreAccountRequest {
 }
 export interface GetDataLakeStoreAccountResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The Data Lake Store account properties. */
-  properties?: AddDataLakeStoreProperties;
+  properties?: AddDataLakeStoreProperties | undefined;
 }
 export interface GetFirewallRuleRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -641,13 +644,13 @@ export interface GetFirewallRuleRequest {
 }
 export interface GetFirewallRuleResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The firewall rule properties. */
-  properties?: FirewallRuleProperties;
+  properties?: FirewallRuleProperties | undefined;
 }
 export interface GetLocationCapabilityRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -665,15 +668,15 @@ export type CapabilityInformationState =
 /** Subscription-level properties and limits for Data Lake Analytics. */
 export interface CapabilityInformation {
   /** The subscription credentials that uniquely identifies the subscription. */
-  subscriptionId?: string;
+  subscriptionId?: string | undefined;
   /** The subscription state. */
-  state?: CapabilityInformationState;
+  state?: CapabilityInformationState | undefined;
   /** The maximum supported number of accounts under this subscription. */
-  maxAccountCount?: number;
+  maxAccountCount?: number | undefined;
   /** The current number of accounts under this subscription. */
-  accountCount?: number;
+  accountCount?: number | undefined;
   /** The Boolean value of true or false to indicate the maintenance state. */
-  migrationState?: boolean;
+  migrationState?: boolean | undefined;
 }
 export interface GetStorageAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -687,13 +690,13 @@ export interface GetStorageAccountRequest {
 }
 export interface GetStorageAccountResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The Azure Storage account properties. */
-  properties?: StorageAccountInformationProperties;
+  properties?: StorageAccountInformationProperties | undefined;
 }
 export interface GetStorageAccountStorageContainerRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -710,17 +713,17 @@ export interface GetStorageAccountStorageContainerRequest {
 /** Azure Storage blob container properties information. */
 export interface StorageContainerProperties {
   /** The last modified time of the blob container. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
 }
 export interface GetStorageAccountStorageContainerResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The properties of the blob container. */
-  properties?: StorageContainerProperties;
+  properties?: StorageContainerProperties | undefined;
 }
 export interface ListAccountByResourceGroupRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -728,17 +731,19 @@ export interface ListAccountByResourceGroupRequest {
   /** The name of the Azure resource group. */
   resourceGroupName: string;
   /** OData filter. Optional. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** The number of items to return. Optional. */
-  _top?: number;
+  _top?: number | undefined;
   /** The number of items to skip over before returning elements. Optional. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** OData Select statement. Limits the properties on each entry to just those requested, e.g. Categories?$select=CategoryName,Description. Optional. */
-  _select?: string;
+  _select?: string | undefined;
   /** OrderBy clause. One or more comma-separated expressions with an optional "asc" (the default) or "desc" depending on the order you'd like the values sorted, e.g. Categories?$orderby=CategoryName desc. Optional. */
-  _orderby?: string;
+  _orderby?: string | undefined;
   /** The Boolean value of true or false to request a count of the matching resources included with the resources in the response, e.g. Categories?$count=true. Optional. */
-  _count?: boolean;
+  _count?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The resource tags. */
 export type DataLakeAnalyticsAccountBasicTagsMap = { [key: string]: string | undefined };
@@ -760,59 +765,61 @@ export type DataLakeAnalyticsAccountPropertiesBasicState = "Active" | "Suspended
 /** The basic account specific properties that are associated with an underlying Data Lake Analytics account. */
 export interface DataLakeAnalyticsAccountPropertiesBasic {
   /** The unique identifier associated with this Data Lake Analytics account. */
-  accountId?: string;
+  accountId?: string | undefined;
   /** The provisioning status of the Data Lake Analytics account. */
-  provisioningState?: DataLakeAnalyticsAccountPropertiesBasicProvisioningState;
+  provisioningState?: DataLakeAnalyticsAccountPropertiesBasicProvisioningState | undefined;
   /** The state of the Data Lake Analytics account. */
-  state?: DataLakeAnalyticsAccountPropertiesBasicState;
+  state?: DataLakeAnalyticsAccountPropertiesBasicState | undefined;
   /** The account creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The account last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** The full CName endpoint for this account. */
-  endpoint?: string;
+  endpoint?: string | undefined;
 }
 /** A Data Lake Analytics account object, containing all information associated with the named Data Lake Analytics account. */
 export interface DataLakeAnalyticsAccountBasic {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The resource location. */
-  location?: string;
+  location?: string | undefined;
   /** The resource tags. */
-  tags?: DataLakeAnalyticsAccountBasicTagsMap;
+  tags?: DataLakeAnalyticsAccountBasicTagsMap | undefined;
   /** The properties defined by Data Lake Analytics all properties are specific to each resource provider. */
-  properties?: DataLakeAnalyticsAccountPropertiesBasic;
+  properties?: DataLakeAnalyticsAccountPropertiesBasic | undefined;
 }
 /** The results of the list operation. */
 export type DataLakeAnalyticsAccountListResultValueList = Array<DataLakeAnalyticsAccountBasic>;
 /** Data Lake Analytics account list information. */
 export interface DataLakeAnalyticsAccountListResult {
   /** The results of the list operation. */
-  value?: DataLakeAnalyticsAccountListResultValueList;
+  value: DataLakeAnalyticsAccountListResultValueList;
   /** The current number of data lake analytics accounts under this subscription. */
-  count?: number;
+  count?: number | undefined;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListAccountsRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
   subscriptionId: string;
   /** OData filter. Optional. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** The number of items to return. Optional. */
-  _top?: number;
+  _top?: number | undefined;
   /** The number of items to skip over before returning elements. Optional. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** OData Select statement. Limits the properties on each entry to just those requested, e.g. Categories?$select=CategoryName,Description. Optional. */
-  _select?: string;
+  _select?: string | undefined;
   /** OrderBy clause. One or more comma-separated expressions with an optional "asc" (the default) or "desc" depending on the order you'd like the values sorted, e.g. Categories?$orderby=CategoryName desc. Optional. */
-  _orderby?: string;
+  _orderby?: string | undefined;
   /** The Boolean value of true or false to request a count of the matching resources included with the resources in the response, e.g. Categories?$count=true. Optional. */
-  _count?: boolean;
+  _count?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListComputePolicyByAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -821,15 +828,17 @@ export interface ListComputePolicyByAccountRequest {
   resourceGroupName: string;
   /** The name of the Data Lake Analytics account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The results of the list operation. */
 export type ComputePolicyListResultValueList = Array<ComputePolicy>;
 /** The list of compute policies in the account. */
 export interface ComputePolicyListResult {
   /** The results of the list operation. */
-  value?: ComputePolicyListResultValueList;
+  value: ComputePolicyListResultValueList;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListDataLakeStoreAccountByAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -839,17 +848,19 @@ export interface ListDataLakeStoreAccountByAccountRequest {
   /** The name of the Data Lake Analytics account. */
   accountName: string;
   /** OData filter. Optional. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** The number of items to return. Optional. */
-  _top?: number;
+  _top?: number | undefined;
   /** The number of items to skip over before returning elements. Optional. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** OData Select statement. Limits the properties on each entry to just those requested, e.g. Categories?$select=CategoryName,Description. Optional. */
-  _select?: string;
+  _select?: string | undefined;
   /** OrderBy clause. One or more comma-separated expressions with an optional "asc" (the default) or "desc" depending on the order you'd like the values sorted, e.g. Categories?$orderby=CategoryName desc. Optional. */
-  _orderby?: string;
+  _orderby?: string | undefined;
   /** The Boolean value of true or false to request a count of the matching resources included with the resources in the response, e.g. Categories?$count=true. Optional. */
-  _count?: boolean;
+  _count?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The results of the list operation. */
 export type DataLakeStoreAccountInformationListResultValueList =
@@ -857,9 +868,9 @@ export type DataLakeStoreAccountInformationListResultValueList =
 /** Data Lake Store account list information. */
 export interface DataLakeStoreAccountInformationListResult {
   /** The results of the list operation. */
-  value?: DataLakeStoreAccountInformationListResultValueList;
+  value: DataLakeStoreAccountInformationListResultValueList;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListFirewallRuleByAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -868,96 +879,98 @@ export interface ListFirewallRuleByAccountRequest {
   resourceGroupName: string;
   /** The name of the Data Lake Analytics account. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The results of the list operation. */
 export type FirewallRuleListResultValueList = Array<FirewallRule>;
 /** Data Lake Analytics firewall rule list information. */
 export interface FirewallRuleListResult {
   /** The results of the list operation. */
-  value?: FirewallRuleListResultValueList;
+  value: FirewallRuleListResultValueList;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListOperationsRequest {}
 /** The display information for a particular operation. */
 export interface OperationDisplay {
   /** The resource provider of the operation. */
-  provider?: string;
+  provider?: string | undefined;
   /** The resource type of the operation. */
-  resource?: string;
+  resource?: string | undefined;
   /** A friendly name of the operation. */
-  operation?: string;
+  operation?: string | undefined;
   /** A friendly description of the operation. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface OperationMetaMetricAvailabilitiesSpecification {
   /** The timegrain for OperationMetaMetricAvailabilitiesSpecification. */
-  timeGrain?: string;
+  timeGrain?: string | undefined;
   /** The blobDuration for OperationMetaMetricAvailabilitiesSpecification. */
-  blobDuration?: string;
+  blobDuration?: string | undefined;
 }
 /** The availabilities for OperationMetaMetricSpecification. */
 export type OperationMetaMetricSpecificationAvailabilitiesList =
   Array<OperationMetaMetricAvailabilitiesSpecification>;
 export interface OperationMetaMetricSpecification {
   /** The name for OperationMetaMetricSpecification. */
-  name?: string;
+  name?: string | undefined;
   /** The displayName for OperationMetaMetricSpecification. */
-  displayDescription?: string;
+  displayDescription?: string | undefined;
   /** The displayName for OperationMetaMetricSpecification. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** The unit for OperationMetaMetricSpecification. */
-  unit?: string;
+  unit?: string | undefined;
   /** The aggregationType for OperationMetaMetricSpecification. */
-  aggregationType?: string;
+  aggregationType?: string | undefined;
   /** The availabilities for OperationMetaMetricSpecification. */
-  availabilities?: OperationMetaMetricSpecificationAvailabilitiesList;
+  availabilities?: OperationMetaMetricSpecificationAvailabilitiesList | undefined;
 }
 /** The metricSpecifications for OperationMetaServiceSpecification. */
 export type OperationMetaServiceSpecificationMetricSpecificationsList =
   Array<OperationMetaMetricSpecification>;
 export interface OperationMetaLogSpecification {
   /** The name for OperationMetaLogSpecification. */
-  name?: string;
+  name?: string | undefined;
   /** The displayName for OperationMetaLogSpecification. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** The blobDuration for OperationMetaLogSpecification. */
-  blobDuration?: string;
+  blobDuration?: string | undefined;
 }
 /** The logSpecifications for OperationMetaServiceSpecification. */
 export type OperationMetaServiceSpecificationLogSpecificationsList =
   Array<OperationMetaLogSpecification>;
 export interface OperationMetaServiceSpecification {
   /** The metricSpecifications for OperationMetaServiceSpecification. */
-  metricSpecifications?: OperationMetaServiceSpecificationMetricSpecificationsList;
+  metricSpecifications?: OperationMetaServiceSpecificationMetricSpecificationsList | undefined;
   /** The logSpecifications for OperationMetaServiceSpecification. */
-  logSpecifications?: OperationMetaServiceSpecificationLogSpecificationsList;
+  logSpecifications?: OperationMetaServiceSpecificationLogSpecificationsList | undefined;
 }
 export interface OperationMetaPropertyInfo {
   /** The operations OperationMetaServiceSpecification. */
-  serviceSpecification?: OperationMetaServiceSpecification;
+  serviceSpecification?: OperationMetaServiceSpecification | undefined;
 }
 /** The intended executor of the operation. */
 export type OperationOrigin = "user" | "system" | "user,system";
 /** An available operation for Data Lake Analytics. */
 export interface Operation {
   /** The name of the operation. */
-  name?: string;
+  name?: string | undefined;
   /** The display information for the operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The OperationMetaPropertyInfo for the operation. */
-  properties?: OperationMetaPropertyInfo;
+  properties?: OperationMetaPropertyInfo | undefined;
   /** The intended executor of the operation. */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
 }
 /** The results of the list operation. */
 export type OperationListResultValueList = Array<Operation>;
 /** The list of available operations for Data Lake Analytics. */
 export interface OperationListResult {
   /** The results of the list operation. */
-  value?: OperationListResultValueList;
+  value?: OperationListResultValueList | undefined;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListStorageAccountByAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -967,26 +980,28 @@ export interface ListStorageAccountByAccountRequest {
   /** The name of the Data Lake Analytics account. */
   accountName: string;
   /** The OData filter. Optional. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** The number of items to return. Optional. */
-  _top?: number;
+  _top?: number | undefined;
   /** The number of items to skip over before returning elements. Optional. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** OData Select statement. Limits the properties on each entry to just those requested, e.g. Categories?$select=CategoryName,Description. Optional. */
-  _select?: string;
+  _select?: string | undefined;
   /** OrderBy clause. One or more comma-separated expressions with an optional "asc" (the default) or "desc" depending on the order you'd like the values sorted, e.g. Categories?$orderby=CategoryName desc. Optional. */
-  _orderby?: string;
+  _orderby?: string | undefined;
   /** The Boolean value of true or false to request a count of the matching resources included with the resources in the response, e.g. Categories?$count=true. Optional. */
-  _count?: boolean;
+  _count?: boolean | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The results of the list operation. */
 export type StorageAccountInformationListResultValueList = Array<StorageAccountInformation>;
 /** Azure Storage account list information. */
 export interface StorageAccountInformationListResult {
   /** The results of the list operation. */
-  value?: StorageAccountInformationListResultValueList;
+  value: StorageAccountInformationListResultValueList;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListStorageAccountSasTokensRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -999,20 +1014,22 @@ export interface ListStorageAccountSasTokensRequest {
   storageAccountName: string;
   /** The name of the Azure storage container for which the SAS token is being requested. */
   containerName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** SAS token information. */
 export interface SasTokenInformation {
   /** The access token for the associated Azure Storage Container. */
-  accessToken?: string | Redacted.Redacted<string>;
+  accessToken?: string | Redacted.Redacted<string> | undefined;
 }
 /** The results of the list operation. */
 export type SasTokenInformationListResultValueList = Array<SasTokenInformation>;
 /** The SAS response that contains the storage account, container and associated SAS token for connection use. */
 export interface SasTokenInformationListResult {
   /** The results of the list operation. */
-  value?: SasTokenInformationListResultValueList;
+  value: SasTokenInformationListResultValueList;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListStorageAccountStorageContainersRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -1023,26 +1040,28 @@ export interface ListStorageAccountStorageContainersRequest {
   accountName: string;
   /** The name of the Azure storage account from which to list blob containers. */
   storageAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Azure Storage blob container information. */
 export interface StorageContainer {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The properties of the blob container. */
-  properties?: StorageContainerProperties;
+  properties?: StorageContainerProperties | undefined;
 }
 /** The results of the list operation. */
 export type StorageContainerListResultValueList = Array<StorageContainer>;
 /** The list of blob containers associated with the storage account attached to the Data Lake Analytics account. */
 export interface StorageContainerListResult {
   /** The results of the list operation. */
-  value?: StorageContainerListResultValueList;
+  value: StorageContainerListResultValueList;
   /** The link (url) to the next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** The resource tags. */
 export type UpdateAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -1053,7 +1072,7 @@ export interface UpdateDataLakeStoreWithAccountParameters {
   /** The unique name of the Data Lake Store account to update. */
   name: string;
   /** The Data Lake Store account properties to use when updating a Data Lake Store account. */
-  properties?: AddDataLakeStoreProperties;
+  properties?: AddDataLakeStoreProperties | undefined;
 }
 /** The list of Data Lake Store accounts associated with this account. */
 export type UpdateDataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList =
@@ -1061,16 +1080,16 @@ export type UpdateDataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList =
 /** The Azure Storage account properties to use when updating an Azure Storage account. */
 export interface UpdateStorageAccountProperties {
   /** The updated access key associated with this Azure Storage account that will be used to connect to it. */
-  accessKey?: string;
+  accessKey?: string | undefined;
   /** The optional suffix for the storage account. */
-  suffix?: string;
+  suffix?: string | undefined;
 }
 /** The parameters used to update an Azure Storage account while updating a Data Lake Analytics account. */
 export interface UpdateStorageAccountWithAccountParameters {
   /** The unique name of the Azure Storage account to update. */
   name: string;
   /** The Azure Storage account properties to use when updating an Azure Storage account. */
-  properties?: UpdateStorageAccountProperties;
+  properties?: UpdateStorageAccountProperties | undefined;
 }
 /** The list of Azure Blob storage accounts associated with this account. */
 export type UpdateDataLakeAnalyticsAccountPropertiesStorageAccountsList =
@@ -1080,20 +1099,20 @@ export type UpdateComputePolicyPropertiesObjectType = "User" | "Group" | "Servic
 /** The compute policy properties to use when updating a compute policy. */
 export interface UpdateComputePolicyProperties {
   /** The AAD object identifier for the entity to create a policy for. */
-  objectId?: string;
+  objectId?: string | undefined;
   /** The type of AAD object the object identifier refers to. */
-  objectType?: UpdateComputePolicyPropertiesObjectType | (string & {});
+  objectType?: UpdateComputePolicyPropertiesObjectType | (string & {}) | undefined;
   /** The maximum degree of parallelism per job this user can use to submit jobs. This property, the min priority per job property, or both must be passed. */
-  maxDegreeOfParallelismPerJob?: number;
+  maxDegreeOfParallelismPerJob?: number | undefined;
   /** The minimum priority per job this user can use to submit jobs. This property, the max degree of parallelism per job property, or both must be passed. */
-  minPriorityPerJob?: number;
+  minPriorityPerJob?: number | undefined;
 }
 /** The parameters used to update a compute policy while updating a Data Lake Analytics account. */
 export interface UpdateComputePolicyWithAccountParameters {
   /** The unique name of the compute policy to update. */
   name: string;
   /** The compute policy properties to use when updating a compute policy. */
-  properties?: UpdateComputePolicyProperties;
+  properties?: UpdateComputePolicyProperties | undefined;
 }
 /** The list of compute policies associated with this account. */
 export type UpdateDataLakeAnalyticsAccountPropertiesComputePoliciesList =
@@ -1105,7 +1124,7 @@ export interface UpdateFirewallRuleWithAccountParameters {
   /** The unique name of the firewall rule to update. */
   name: string;
   /** The firewall rule properties to use when updating a firewall rule. */
-  properties?: FirewallRuleProperties;
+  properties?: FirewallRuleProperties | undefined;
 }
 /** The list of firewall rules associated with this account. */
 export type UpdateDataLakeAnalyticsAccountPropertiesFirewallRulesList =
@@ -1128,31 +1147,34 @@ export type UpdateDataLakeAnalyticsAccountPropertiesNewTier =
 /** The properties to update that are associated with an underlying Data Lake Analytics account. */
 export interface UpdateDataLakeAnalyticsAccountProperties {
   /** The list of Data Lake Store accounts associated with this account. */
-  dataLakeStoreAccounts?: UpdateDataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList;
+  dataLakeStoreAccounts?:
+    | UpdateDataLakeAnalyticsAccountPropertiesDataLakeStoreAccountsList
+    | undefined;
   /** The list of Azure Blob storage accounts associated with this account. */
-  storageAccounts?: UpdateDataLakeAnalyticsAccountPropertiesStorageAccountsList;
+  storageAccounts?: UpdateDataLakeAnalyticsAccountPropertiesStorageAccountsList | undefined;
   /** The list of compute policies associated with this account. */
-  computePolicies?: UpdateDataLakeAnalyticsAccountPropertiesComputePoliciesList;
+  computePolicies?: UpdateDataLakeAnalyticsAccountPropertiesComputePoliciesList | undefined;
   /** The list of firewall rules associated with this account. */
-  firewallRules?: UpdateDataLakeAnalyticsAccountPropertiesFirewallRulesList;
+  firewallRules?: UpdateDataLakeAnalyticsAccountPropertiesFirewallRulesList | undefined;
   /** The current state of the IP address firewall for this account. Disabling the firewall does not remove existing rules, they will just be ignored until the firewall is re-enabled. */
-  firewallState?: UpdateDataLakeAnalyticsAccountPropertiesFirewallState | (string & {});
+  firewallState?: UpdateDataLakeAnalyticsAccountPropertiesFirewallState | (string & {}) | undefined;
   /** The current state of allowing or disallowing IPs originating within Azure through the firewall. If the firewall is disabled, this is not enforced. */
   firewallAllowAzureIps?:
     | UpdateDataLakeAnalyticsAccountPropertiesFirewallAllowAzureIps
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** The commitment tier to use for next month. */
-  newTier?: UpdateDataLakeAnalyticsAccountPropertiesNewTier | (string & {});
+  newTier?: UpdateDataLakeAnalyticsAccountPropertiesNewTier | (string & {}) | undefined;
   /** The maximum supported jobs running under the account at the same time. */
-  maxJobCount?: number;
+  maxJobCount?: number | undefined;
   /** The maximum supported degree of parallelism for this account. */
-  maxDegreeOfParallelism?: number;
+  maxDegreeOfParallelism?: number | undefined;
   /** The maximum supported degree of parallelism per job for this account. */
-  maxDegreeOfParallelismPerJob?: number;
+  maxDegreeOfParallelismPerJob?: number | undefined;
   /** The minimum supported priority per job for this account. */
-  minPriorityPerJob?: number;
+  minPriorityPerJob?: number | undefined;
   /** The number of days that job metadata is retained. */
-  queryStoreRetention?: number;
+  queryStoreRetention?: number | undefined;
 }
 export interface UpdateAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -1162,25 +1184,25 @@ export interface UpdateAccountRequest {
   /** The name of the Data Lake Analytics account. */
   accountName: string;
   /** The resource tags. */
-  tags?: UpdateAccountRequestTagsMap;
+  tags?: UpdateAccountRequestTagsMap | undefined;
   /** The properties that can be updated in an existing Data Lake Analytics account. */
-  properties?: UpdateDataLakeAnalyticsAccountProperties;
+  properties?: UpdateDataLakeAnalyticsAccountProperties | undefined;
 }
 /** The resource tags. */
 export type UpdateAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateAccountResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The resource location. */
-  location?: string;
+  location?: string | undefined;
   /** The resource tags. */
-  tags?: UpdateAccountResponseTagsMap;
+  tags?: UpdateAccountResponseTagsMap | undefined;
   /** The properties defined by Data Lake Analytics all properties are specific to each resource provider. */
-  properties?: DataLakeAnalyticsAccountProperties;
+  properties?: DataLakeAnalyticsAccountProperties | undefined;
 }
 export interface UpdateComputePolicyRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -1192,17 +1214,17 @@ export interface UpdateComputePolicyRequest {
   /** The name of the compute policy to update. */
   computePolicyName: string;
   /** The compute policy properties to use when updating a compute policy. */
-  properties?: UpdateComputePolicyProperties;
+  properties?: UpdateComputePolicyProperties | undefined;
 }
 export interface UpdateComputePolicyResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The compute policy properties. */
-  properties?: ComputePolicyProperties;
+  properties?: ComputePolicyProperties | undefined;
 }
 export interface UpdateFirewallRuleRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -1214,17 +1236,17 @@ export interface UpdateFirewallRuleRequest {
   /** The name of the firewall rule to update. */
   firewallRuleName: string;
   /** The firewall rule properties to use when updating a firewall rule. */
-  properties?: FirewallRuleProperties;
+  properties?: FirewallRuleProperties | undefined;
 }
 export interface UpdateFirewallRuleResponse {
   /** The resource identifier. */
-  id?: string;
+  id?: string | undefined;
   /** The resource name. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The firewall rule properties. */
-  properties?: FirewallRuleProperties;
+  properties?: FirewallRuleProperties | undefined;
 }
 export interface UpdateStorageAccountRequest {
   /** Get subscription credentials which uniquely identify Microsoft Azure subscription. The subscription ID forms part of the URI for every service call. */
@@ -1236,7 +1258,7 @@ export interface UpdateStorageAccountRequest {
   /** The Azure Storage account to modify */
   storageAccountName: string;
   /** The Azure Storage account properties to use when updating an Azure Storage account. */
-  properties?: UpdateStorageAccountProperties;
+  properties?: UpdateStorageAccountProperties | undefined;
 }
 export interface UpdateStorageAccountResponse {}
 export type AddDataLakeStoreAccountError = AzureOpError;
@@ -1249,7 +1271,8 @@ export const AddDataLakeStoreAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<AddDataLakeStoreAccountRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<AddDataLakeStoreAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1266,7 +1289,8 @@ export const AddStorageAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c3, 0) as any as S.Schema<AddStorageAccountRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<AddStorageAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1283,7 +1307,8 @@ export const CheckAccountNameAvailability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(272, __c17, 0) as any as S.Schema<CheckAccountNameAvailabilityRequest>,
   output: __S(273, __c17, 1) as any as S.Schema<NameAvailabilityInformation>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1300,7 +1325,8 @@ export const ComputePoliciesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c30, 0) as any as S.Schema<ComputePoliciesCreateOrUpdateRequest>,
   output: __S(513, __c32, 1) as any as S.Schema<ComputePoliciesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1317,7 +1343,8 @@ export const CreateAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(551, __c34, 7) as any as S.Schema<CreateAccountRequest>,
   output: __S(679, __c42, 7) as any as S.Schema<CreateAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1334,7 +1361,8 @@ export const DeleteAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(704, __c44, 0) as any as S.Schema<DeleteAccountRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<DeleteAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1351,7 +1379,8 @@ export const DeleteComputePolicy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(720, __c45, 0) as any as S.Schema<DeleteComputePolicyRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<DeleteComputePolicyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1368,7 +1397,8 @@ export const DeleteDataLakeStoreAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(736, __c46, 0) as any as S.Schema<DeleteDataLakeStoreAccountRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<DeleteDataLakeStoreAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1385,7 +1415,8 @@ export const DeleteFirewallRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(752, __c47, 0) as any as S.Schema<DeleteFirewallRuleRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<DeleteFirewallRuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1402,7 +1433,8 @@ export const DeleteStorageAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(768, __c48, 0) as any as S.Schema<DeleteStorageAccountRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<DeleteStorageAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1419,7 +1451,8 @@ export const FirewallRulesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c5, 0) as any as S.Schema<FirewallRulesCreateOrUpdateRequest>,
   output: __S(577, __c36, 1) as any as S.Schema<FirewallRulesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1436,7 +1469,8 @@ export const GetAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(96, __c6, 0) as any as S.Schema<GetAccountRequest>,
   output: __S(679, __c42, 7) as any as S.Schema<GetAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1453,7 +1487,8 @@ export const GetComputePolicy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c7, 0) as any as S.Schema<GetComputePolicyRequest>,
   output: __S(513, __c32, 1) as any as S.Schema<GetComputePolicyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1470,7 +1505,8 @@ export const GetDataLakeStoreAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c8, 0) as any as S.Schema<GetDataLakeStoreAccountRequest>,
   output: __S(592, __c37, 0) as any as S.Schema<GetDataLakeStoreAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1487,7 +1523,8 @@ export const GetFirewallRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(144, __c9, 0) as any as S.Schema<GetFirewallRuleRequest>,
   output: __S(577, __c36, 1) as any as S.Schema<GetFirewallRuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1504,7 +1541,8 @@ export const GetLocationCapability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c10, 0) as any as S.Schema<GetLocationCapabilityRequest>,
   output: __S(161, __c10, 1) as any as S.Schema<CapabilityInformation>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1521,7 +1559,8 @@ export const GetStorageAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c11, 0) as any as S.Schema<GetStorageAccountRequest>,
   output: __S(592, __c37, 0) as any as S.Schema<GetStorageAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1538,7 +1577,8 @@ export const GetStorageAccountStorageContainer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c12, 0) as any as S.Schema<GetStorageAccountStorageContainerRequest>,
   output: __S(209, __c13, 1) as any as S.Schema<GetStorageAccountStorageContainerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1547,88 +1587,128 @@ export const GetStorageAccountStorageContainer: API.OperationMethod<
 
 export type ListAccountByResourceGroupError = AzureOpError;
 /** Gets the first page of Data Lake Analytics accounts, if any, within a specific resource group. This includes a link to the next page, if any. */
-export const ListAccountByResourceGroup: API.OperationMethod<
+export const ListAccountByResourceGroup: API.PaginatedOperationMethod<
   ListAccountByResourceGroupRequest,
   DataLakeAnalyticsAccountListResult,
   ListAccountByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DataLakeAnalyticsAccountBasic
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(224, __c14, 0) as any as S.Schema<ListAccountByResourceGroupRequest>,
   output: __S(243, __c15, 3) as any as S.Schema<DataLakeAnalyticsAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccountByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAccountsError = AzureOpError;
 /** Gets the first page of Data Lake Analytics accounts, if any, within the current subscription. This includes a link to the next page, if any. */
-export const ListAccounts: API.OperationMethod<
+export const ListAccounts: API.PaginatedOperationMethod<
   ListAccountsRequest,
   DataLakeAnalyticsAccountListResult,
   ListAccountsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DataLakeAnalyticsAccountBasic
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(256, __c16, 0) as any as S.Schema<ListAccountsRequest>,
   output: __S(243, __c15, 3) as any as S.Schema<DataLakeAnalyticsAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccounts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListComputePolicyByAccountError = AzureOpError;
 /** Lists the Data Lake Analytics compute policies within the specified Data Lake Analytics account. An account supports, at most, 50 policies */
-export const ListComputePolicyByAccount: API.OperationMethod<
+export const ListComputePolicyByAccount: API.PaginatedOperationMethod<
   ListComputePolicyByAccountRequest,
   ComputePolicyListResult,
   ListComputePolicyByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ComputePolicy
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(288, __c18, 0) as any as S.Schema<ListComputePolicyByAccountRequest>,
   output: __S(289, __c18, 1) as any as S.Schema<ComputePolicyListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListComputePolicyByAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDataLakeStoreAccountByAccountError = AzureOpError;
 /** Gets the first page of Data Lake Store accounts linked to the specified Data Lake Analytics account. The response includes a link to the next page, if any. */
-export const ListDataLakeStoreAccountByAccount: API.OperationMethod<
+export const ListDataLakeStoreAccountByAccount: API.PaginatedOperationMethod<
   ListDataLakeStoreAccountByAccountRequest,
   DataLakeStoreAccountInformationListResult,
   ListDataLakeStoreAccountByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DataLakeStoreAccountInformation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(304, __c19, 0) as any as S.Schema<ListDataLakeStoreAccountByAccountRequest>,
   output: __S(320, __c20, 0) as any as S.Schema<DataLakeStoreAccountInformationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDataLakeStoreAccountByAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFirewallRuleByAccountError = AzureOpError;
 /** Lists the Data Lake Analytics firewall rules within the specified Data Lake Analytics account. */
-export const ListFirewallRuleByAccount: API.OperationMethod<
+export const ListFirewallRuleByAccount: API.PaginatedOperationMethod<
   ListFirewallRuleByAccountRequest,
   FirewallRuleListResult,
   ListFirewallRuleByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  FirewallRule
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(336, __c21, 0) as any as S.Schema<ListFirewallRuleByAccountRequest>,
   output: __S(337, __c21, 1) as any as S.Schema<FirewallRuleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFirewallRuleByAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Lists all of the available Data Lake Analytics REST API operations. */
@@ -1640,7 +1720,8 @@ export const ListOperations: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c22, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(364, __c22, 12) as any as S.Schema<OperationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1649,54 +1730,78 @@ export const ListOperations: API.OperationMethod<
 
 export type ListStorageAccountByAccountError = AzureOpError;
 /** Gets the first page of Azure Storage accounts, if any, linked to the specified Data Lake Analytics account. The response includes a link to the next page, if any. */
-export const ListStorageAccountByAccount: API.OperationMethod<
+export const ListStorageAccountByAccount: API.PaginatedOperationMethod<
   ListStorageAccountByAccountRequest,
   StorageAccountInformationListResult,
   ListStorageAccountByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  StorageAccountInformation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(368, __c23, 0) as any as S.Schema<ListStorageAccountByAccountRequest>,
   output: __S(320, __c20, 0) as any as S.Schema<StorageAccountInformationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListStorageAccountByAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListStorageAccountSasTokensError = AzureOpError;
 /** Gets the SAS token associated with the specified Data Lake Analytics and Azure Storage account and container combination. */
-export const ListStorageAccountSasTokens: API.OperationMethod<
+export const ListStorageAccountSasTokens: API.PaginatedOperationMethod<
   ListStorageAccountSasTokensRequest,
   SasTokenInformationListResult,
   ListStorageAccountSasTokensError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SasTokenInformation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(384, __c24, 0) as any as S.Schema<ListStorageAccountSasTokensRequest>,
   output: __S(387, __c24, 3) as any as S.Schema<SasTokenInformationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListStorageAccountSasTokens",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListStorageAccountStorageContainersError = AzureOpError;
 /** Lists the Azure Storage containers, if any, associated with the specified Data Lake Analytics and Azure Storage account combination. The response includes a link to the next page of results, if any. */
-export const ListStorageAccountStorageContainers: API.OperationMethod<
+export const ListStorageAccountStorageContainers: API.PaginatedOperationMethod<
   ListStorageAccountStorageContainersRequest,
   StorageContainerListResult,
   ListStorageAccountStorageContainersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  StorageContainer
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(400, __c25, 0) as any as S.Schema<ListStorageAccountStorageContainersRequest>,
   output: __S(402, __c25, 2) as any as S.Schema<StorageContainerListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListStorageAccountStorageContainers",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type UpdateAccountError = AzureOpError;
 /** Updates the Data Lake Analytics account object specified by the accountName with the contents of the account object. */
@@ -1708,7 +1813,8 @@ export const UpdateAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(423, __c26, 7) as any as S.Schema<UpdateAccountRequest>,
   output: __S(679, __c42, 7) as any as S.Schema<UpdateAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1725,7 +1831,8 @@ export const UpdateComputePolicy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c28, 0) as any as S.Schema<UpdateComputePolicyRequest>,
   output: __S(513, __c32, 1) as any as S.Schema<UpdateComputePolicyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1742,7 +1849,8 @@ export const UpdateFirewallRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(464, __c29, 0) as any as S.Schema<UpdateFirewallRuleRequest>,
   output: __S(577, __c36, 1) as any as S.Schema<UpdateFirewallRuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1759,7 +1867,8 @@ export const UpdateStorageAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(528, __c33, 0) as any as S.Schema<UpdateStorageAccountRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<UpdateStorageAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2039,12 +2148,14 @@ function __c14(j: number): any {
           _select: S.optional(S.String.pipe(T.Query("$select"))),
           _orderby: S.optional(S.String.pipe(T.Query("$orderby"))),
           _count: S.optional(S.Boolean.pipe(T.Query("$count"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataLakeAnalytics/accounts",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAccountByResourceGroupRequest" });
@@ -2079,7 +2190,7 @@ function __c15(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(242, __c15, 2)),
+          value: __S(242, __c15, 2),
           count: S.optional(S.Number),
           nextLink: S.optional(S.String),
         }),
@@ -2098,12 +2209,14 @@ function __c16(j: number): any {
           _select: S.optional(S.String.pipe(T.Query("$select"))),
           _orderby: S.optional(S.String.pipe(T.Query("$orderby"))),
           _count: S.optional(S.Boolean.pipe(T.Query("$count"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DataLakeAnalytics/accounts",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAccountsRequest" });
@@ -2145,19 +2258,21 @@ function __c18(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataLakeAnalytics/accounts/{accountName}/computePolicies",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListComputePolicyByAccountRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(624, __c39, 0)),
+          value: __S(624, __c39, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ComputePolicyListResult" });
@@ -2177,12 +2292,14 @@ function __c19(j: number): any {
           _select: S.optional(S.String.pipe(T.Query("$select"))),
           _orderby: S.optional(S.String.pipe(T.Query("$orderby"))),
           _count: S.optional(S.Boolean.pipe(T.Query("$count"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataLakeAnalytics/accounts/{accountName}/dataLakeStoreAccounts",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDataLakeStoreAccountByAccountRequest" });
@@ -2193,7 +2310,7 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(640, __c40, 0)),
+          value: __S(640, __c40, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "DataLakeStoreAccountInformationListResult" });
@@ -2207,19 +2324,21 @@ function __c21(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataLakeAnalytics/accounts/{accountName}/firewallRules",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFirewallRuleByAccountRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(656, __c41, 0)),
+          value: __S(656, __c41, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "FirewallRuleListResult" });
@@ -2326,12 +2445,14 @@ function __c23(j: number): any {
           _select: S.optional(S.String.pipe(T.Query("$select"))),
           _orderby: S.optional(S.String.pipe(T.Query("$orderby"))),
           _count: S.optional(S.Boolean.pipe(T.Query("$count"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataLakeAnalytics/accounts/{accountName}/storageAccounts",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListStorageAccountByAccountRequest" });
@@ -2347,12 +2468,14 @@ function __c24(j: number): any {
           accountName: S.String.pipe(T.Label()),
           storageAccountName: S.String.pipe(T.Label()),
           containerName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataLakeAnalytics/accounts/{accountName}/storageAccounts/{storageAccountName}/containers/{containerName}/listSasTokens",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListStorageAccountSasTokensRequest" });
@@ -2367,7 +2490,7 @@ function __c24(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(386, __c24, 2)),
+          value: __S(386, __c24, 2),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SasTokenInformationListResult" });
@@ -2382,12 +2505,14 @@ function __c25(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           storageAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataLakeAnalytics/accounts/{accountName}/storageAccounts/{storageAccountName}/containers",
             code: 200,
             apiVersion: "2016-11-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListStorageAccountStorageContainersRequest" });
@@ -2396,7 +2521,7 @@ function __c25(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(401, __c25, 1)),
+          value: __S(401, __c25, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "StorageContainerListResult" });

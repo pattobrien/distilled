@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -146,7 +148,7 @@ export class RequestLimitExceeded
     "RequestLimitExceeded",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceInUse
   extends /*@__PURE__*/ S.TaggedError<ResourceInUse>()(
     "ResourceInUse",
@@ -209,18 +211,18 @@ export interface Tag {
 export type TagList = Tag[];
 export interface CreateHttpNamespaceRequest {
   Name: string;
-  CreatorRequestId?: string;
-  Description?: string;
-  Tags?: Tag[];
+  CreatorRequestId?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type OperationId = string;
 export interface CreateHttpNamespaceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export type NamespaceNamePrivate = string;
 export type RecordTTL = number;
 export interface SOA {
-  TTL?: number;
+  TTL?: number | undefined;
 }
 export interface PrivateDnsPropertiesMutable {
   SOA: SOA;
@@ -230,14 +232,14 @@ export interface PrivateDnsNamespaceProperties {
 }
 export interface CreatePrivateDnsNamespaceRequest {
   Name: string;
-  CreatorRequestId?: string;
-  Description?: string;
+  CreatorRequestId?: string | undefined;
+  Description?: string | undefined;
   Vpc: string;
-  Tags?: Tag[];
-  Properties?: PrivateDnsNamespaceProperties;
+  Tags?: Tag[] | undefined;
+  Properties?: PrivateDnsNamespaceProperties | undefined;
 }
 export interface CreatePrivateDnsNamespaceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export type NamespaceNamePublic = string;
 export interface PublicDnsPropertiesMutable {
@@ -248,13 +250,13 @@ export interface PublicDnsNamespaceProperties {
 }
 export interface CreatePublicDnsNamespaceRequest {
   Name: string;
-  CreatorRequestId?: string;
-  Description?: string;
-  Tags?: Tag[];
-  Properties?: PublicDnsNamespaceProperties;
+  CreatorRequestId?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
+  Properties?: PublicDnsNamespaceProperties | undefined;
 }
 export interface CreatePublicDnsNamespaceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export type ServiceName = string;
 export type Arn = string;
@@ -266,60 +268,60 @@ export interface DnsRecord {
 }
 export type DnsRecordList = DnsRecord[];
 export interface DnsConfig {
-  NamespaceId?: string;
-  RoutingPolicy?: RoutingPolicy;
-  DnsRecords?: DnsRecord[];
+  NamespaceId?: string | undefined;
+  RoutingPolicy?: RoutingPolicy | undefined;
+  DnsRecords?: DnsRecord[] | undefined;
 }
 export type HealthCheckType = "HTTP" | "HTTPS" | "TCP" | (string & {});
 export type ResourcePath = string;
 export type FailureThreshold = number;
 export interface HealthCheckConfig {
   Type: HealthCheckType;
-  ResourcePath?: string;
-  FailureThreshold?: number;
+  ResourcePath?: string | undefined;
+  FailureThreshold?: number | undefined;
 }
 export interface HealthCheckCustomConfig {
-  FailureThreshold?: number;
+  FailureThreshold?: number | undefined;
 }
 export type ServiceTypeOption = "HTTP" | (string & {});
 export interface CreateServiceRequest {
   Name: string;
-  NamespaceId?: string;
-  CreatorRequestId?: string;
-  Description?: string;
-  DnsConfig?: DnsConfig;
-  HealthCheckConfig?: HealthCheckConfig;
-  HealthCheckCustomConfig?: HealthCheckCustomConfig;
-  Tags?: Tag[];
-  Type?: ServiceTypeOption;
+  NamespaceId?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  Description?: string | undefined;
+  DnsConfig?: DnsConfig | undefined;
+  HealthCheckConfig?: HealthCheckConfig | undefined;
+  HealthCheckCustomConfig?: HealthCheckCustomConfig | undefined;
+  Tags?: Tag[] | undefined;
+  Type?: ServiceTypeOption | undefined;
 }
 export type AWSAccountId = string;
 export type ResourceCount = number;
 export type ServiceType = "HTTP" | "DNS_HTTP" | "DNS" | (string & {});
 export interface Service {
-  Id?: string;
-  Arn?: string;
-  ResourceOwner?: string;
-  Name?: string;
-  NamespaceId?: string;
-  Description?: string;
-  InstanceCount?: number;
-  DnsConfig?: DnsConfig;
-  Type?: ServiceType;
-  HealthCheckConfig?: HealthCheckConfig;
-  HealthCheckCustomConfig?: HealthCheckCustomConfig;
-  CreateDate?: Date;
-  CreatorRequestId?: string;
-  CreatedByAccount?: string;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  ResourceOwner?: string | undefined;
+  Name?: string | undefined;
+  NamespaceId?: string | undefined;
+  Description?: string | undefined;
+  InstanceCount?: number | undefined;
+  DnsConfig?: DnsConfig | undefined;
+  Type?: ServiceType | undefined;
+  HealthCheckConfig?: HealthCheckConfig | undefined;
+  HealthCheckCustomConfig?: HealthCheckCustomConfig | undefined;
+  CreateDate?: Date | undefined;
+  CreatorRequestId?: string | undefined;
+  CreatedByAccount?: string | undefined;
 }
 export interface CreateServiceResponse {
-  Service?: Service;
+  Service?: Service | undefined;
 }
 export interface DeleteNamespaceRequest {
   Id: string;
 }
 export interface DeleteNamespaceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface DeleteServiceRequest {
   Id: string;
@@ -337,7 +339,7 @@ export interface DeregisterInstanceRequest {
   InstanceId: string;
 }
 export interface DeregisterInstanceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export type NamespaceName = string;
 export type DiscoverMaxResults = number;
@@ -353,33 +355,33 @@ export type HealthStatusFilter =
 export interface DiscoverInstancesRequest {
   NamespaceName: string;
   ServiceName: string;
-  MaxResults?: number;
-  QueryParameters?: { [key: string]: string | undefined };
-  OptionalParameters?: { [key: string]: string | undefined };
-  HealthStatus?: HealthStatusFilter;
-  OwnerAccount?: string;
+  MaxResults?: number | undefined;
+  QueryParameters?: { [key: string]: string | undefined } | undefined;
+  OptionalParameters?: { [key: string]: string | undefined } | undefined;
+  HealthStatus?: HealthStatusFilter | undefined;
+  OwnerAccount?: string | undefined;
 }
 export type HealthStatus = "HEALTHY" | "UNHEALTHY" | "UNKNOWN" | (string & {});
 export interface HttpInstanceSummary {
-  InstanceId?: string;
-  NamespaceName?: string;
-  ServiceName?: string;
-  HealthStatus?: HealthStatus;
-  Attributes?: { [key: string]: string | undefined };
+  InstanceId?: string | undefined;
+  NamespaceName?: string | undefined;
+  ServiceName?: string | undefined;
+  HealthStatus?: HealthStatus | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
 }
 export type HttpInstanceSummaryList = HttpInstanceSummary[];
 export type Revision = number;
 export interface DiscoverInstancesResponse {
-  Instances?: HttpInstanceSummary[];
-  InstancesRevision?: number;
+  Instances?: HttpInstanceSummary[] | undefined;
+  InstancesRevision?: number | undefined;
 }
 export interface DiscoverInstancesRevisionRequest {
   NamespaceName: string;
   ServiceName: string;
-  OwnerAccount?: string;
+  OwnerAccount?: string | undefined;
 }
 export interface DiscoverInstancesRevisionResponse {
-  InstancesRevision?: number;
+  InstancesRevision?: number | undefined;
 }
 export interface GetInstanceRequest {
   ServiceId: string;
@@ -387,61 +389,61 @@ export interface GetInstanceRequest {
 }
 export interface Instance {
   Id: string;
-  CreatorRequestId?: string;
-  Attributes?: { [key: string]: string | undefined };
-  CreatedByAccount?: string;
+  CreatorRequestId?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  CreatedByAccount?: string | undefined;
 }
 export interface GetInstanceResponse {
-  ResourceOwner?: string;
-  Instance?: Instance;
+  ResourceOwner?: string | undefined;
+  Instance?: Instance | undefined;
 }
 export type InstanceIdList = string[];
 export type MaxResults = number;
 export type NextToken = string;
 export interface GetInstancesHealthStatusRequest {
   ServiceId: string;
-  Instances?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  Instances?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type InstanceHealthStatusMap = { [key: string]: HealthStatus | undefined };
 export interface GetInstancesHealthStatusResponse {
-  Status?: { [key: string]: HealthStatus | undefined };
-  NextToken?: string;
+  Status?: { [key: string]: HealthStatus | undefined } | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetNamespaceRequest {
   Id: string;
 }
 export type NamespaceType = "DNS_PUBLIC" | "DNS_PRIVATE" | "HTTP" | (string & {});
 export interface DnsProperties {
-  HostedZoneId?: string;
-  SOA?: SOA;
+  HostedZoneId?: string | undefined;
+  SOA?: SOA | undefined;
 }
 export interface HttpProperties {
-  HttpName?: string;
+  HttpName?: string | undefined;
 }
 export interface NamespaceProperties {
-  DnsProperties?: DnsProperties;
-  HttpProperties?: HttpProperties;
+  DnsProperties?: DnsProperties | undefined;
+  HttpProperties?: HttpProperties | undefined;
 }
 export interface Namespace {
-  Id?: string;
-  Arn?: string;
-  ResourceOwner?: string;
-  Name?: string;
-  Type?: NamespaceType;
-  Description?: string;
-  ServiceCount?: number;
-  Properties?: NamespaceProperties;
-  CreateDate?: Date;
-  CreatorRequestId?: string;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  ResourceOwner?: string | undefined;
+  Name?: string | undefined;
+  Type?: NamespaceType | undefined;
+  Description?: string | undefined;
+  ServiceCount?: number | undefined;
+  Properties?: NamespaceProperties | undefined;
+  CreateDate?: Date | undefined;
+  CreatorRequestId?: string | undefined;
 }
 export interface GetNamespaceResponse {
-  Namespace?: Namespace;
+  Namespace?: Namespace | undefined;
 }
 export interface GetOperationRequest {
   OperationId: string;
-  OwnerAccount?: string;
+  OwnerAccount?: string | undefined;
 }
 export type OperationType =
   | "CREATE_NAMESPACE"
@@ -455,26 +457,26 @@ export type OperationStatus = "SUBMITTED" | "PENDING" | "SUCCESS" | "FAIL" | (st
 export type Message = string;
 export type Code = string;
 export type OperationTargetType = "NAMESPACE" | "SERVICE" | "INSTANCE" | (string & {});
-export type OperationTargetsMap = { [key in OperationTargetType]?: string };
+export type OperationTargetsMap = { [key in OperationTargetType]?: string | undefined };
 export interface Operation {
-  Id?: string;
-  OwnerAccount?: string;
-  Type?: OperationType;
-  Status?: OperationStatus;
-  ErrorMessage?: string;
-  ErrorCode?: string;
-  CreateDate?: Date;
-  UpdateDate?: Date;
-  Targets?: { [key: string]: string | undefined };
+  Id?: string | undefined;
+  OwnerAccount?: string | undefined;
+  Type?: OperationType | undefined;
+  Status?: OperationStatus | undefined;
+  ErrorMessage?: string | undefined;
+  ErrorCode?: string | undefined;
+  CreateDate?: Date | undefined;
+  UpdateDate?: Date | undefined;
+  Targets?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetOperationResponse {
-  Operation?: Operation;
+  Operation?: Operation | undefined;
 }
 export interface GetServiceRequest {
   Id: string;
 }
 export interface GetServiceResponse {
-  Service?: Service;
+  Service?: Service | undefined;
 }
 export interface GetServiceAttributesRequest {
   ServiceId: string;
@@ -482,28 +484,28 @@ export interface GetServiceAttributesRequest {
 export type ServiceAttributeValue = string;
 export type ServiceAttributesMap = { [key: string]: string | undefined };
 export interface ServiceAttributes {
-  ServiceArn?: string;
-  ResourceOwner?: string;
-  Attributes?: { [key: string]: string | undefined };
+  ServiceArn?: string | undefined;
+  ResourceOwner?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetServiceAttributesResponse {
-  ServiceAttributes?: ServiceAttributes;
+  ServiceAttributes?: ServiceAttributes | undefined;
 }
 export interface ListInstancesRequest {
   ServiceId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface InstanceSummary {
-  Id?: string;
-  Attributes?: { [key: string]: string | undefined };
-  CreatedByAccount?: string;
+  Id?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  CreatedByAccount?: string | undefined;
 }
 export type InstanceSummaryList = InstanceSummary[];
 export interface ListInstancesResponse {
-  ResourceOwner?: string;
-  Instances?: InstanceSummary[];
-  NextToken?: string;
+  ResourceOwner?: string | undefined;
+  Instances?: InstanceSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type NamespaceFilterName = "TYPE" | "NAME" | "HTTP_NAME" | "RESOURCE_OWNER" | (string & {});
 export type FilterValue = string;
@@ -512,29 +514,29 @@ export type FilterCondition = "EQ" | "IN" | "BETWEEN" | "BEGINS_WITH" | (string 
 export interface NamespaceFilter {
   Name: NamespaceFilterName;
   Values: string[];
-  Condition?: FilterCondition;
+  Condition?: FilterCondition | undefined;
 }
 export type NamespaceFilters = NamespaceFilter[];
 export interface ListNamespacesRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: NamespaceFilter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: NamespaceFilter[] | undefined;
 }
 export interface NamespaceSummary {
-  Id?: string;
-  Arn?: string;
-  ResourceOwner?: string;
-  Name?: string;
-  Type?: NamespaceType;
-  Description?: string;
-  ServiceCount?: number;
-  Properties?: NamespaceProperties;
-  CreateDate?: Date;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  ResourceOwner?: string | undefined;
+  Name?: string | undefined;
+  Type?: NamespaceType | undefined;
+  Description?: string | undefined;
+  ServiceCount?: number | undefined;
+  Properties?: NamespaceProperties | undefined;
+  CreateDate?: Date | undefined;
 }
 export type NamespaceSummariesList = NamespaceSummary[];
 export interface ListNamespacesResponse {
-  Namespaces?: NamespaceSummary[];
-  NextToken?: string;
+  Namespaces?: NamespaceSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type OperationFilterName =
   | "NAMESPACE_ID"
@@ -546,70 +548,70 @@ export type OperationFilterName =
 export interface OperationFilter {
   Name: OperationFilterName;
   Values: string[];
-  Condition?: FilterCondition;
+  Condition?: FilterCondition | undefined;
 }
 export type OperationFilters = OperationFilter[];
 export interface ListOperationsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: OperationFilter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: OperationFilter[] | undefined;
 }
 export interface OperationSummary {
-  Id?: string;
-  Status?: OperationStatus;
+  Id?: string | undefined;
+  Status?: OperationStatus | undefined;
 }
 export type OperationSummaryList = OperationSummary[];
 export interface ListOperationsResponse {
-  Operations?: OperationSummary[];
-  NextToken?: string;
+  Operations?: OperationSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ServiceFilterName = "NAMESPACE_ID" | "RESOURCE_OWNER" | (string & {});
 export interface ServiceFilter {
   Name: ServiceFilterName;
   Values: string[];
-  Condition?: FilterCondition;
+  Condition?: FilterCondition | undefined;
 }
 export type ServiceFilters = ServiceFilter[];
 export interface ListServicesRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: ServiceFilter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: ServiceFilter[] | undefined;
 }
 export interface ServiceSummary {
-  Id?: string;
-  Arn?: string;
-  ResourceOwner?: string;
-  Name?: string;
-  Type?: ServiceType;
-  Description?: string;
-  InstanceCount?: number;
-  DnsConfig?: DnsConfig;
-  HealthCheckConfig?: HealthCheckConfig;
-  HealthCheckCustomConfig?: HealthCheckCustomConfig;
-  CreateDate?: Date;
-  CreatedByAccount?: string;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  ResourceOwner?: string | undefined;
+  Name?: string | undefined;
+  Type?: ServiceType | undefined;
+  Description?: string | undefined;
+  InstanceCount?: number | undefined;
+  DnsConfig?: DnsConfig | undefined;
+  HealthCheckConfig?: HealthCheckConfig | undefined;
+  HealthCheckCustomConfig?: HealthCheckCustomConfig | undefined;
+  CreateDate?: Date | undefined;
+  CreatedByAccount?: string | undefined;
 }
 export type ServiceSummariesList = ServiceSummary[];
 export interface ListServicesResponse {
-  Services?: ServiceSummary[];
-  NextToken?: string;
+  Services?: ServiceSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type AmazonResourceName = string;
 export interface ListTagsForResourceRequest {
   ResourceARN: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type InstanceId = string;
 export interface RegisterInstanceRequest {
   ServiceId: string;
   InstanceId: string;
-  CreatorRequestId?: string;
+  CreatorRequestId?: string | undefined;
   Attributes: { [key: string]: string | undefined };
 }
 export interface RegisterInstanceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface TagResourceRequest {
   ResourceARN: string;
@@ -627,11 +629,11 @@ export interface HttpNamespaceChange {
 }
 export interface UpdateHttpNamespaceRequest {
   Id: string;
-  UpdaterRequestId?: string;
+  UpdaterRequestId?: string | undefined;
   Namespace: HttpNamespaceChange;
 }
 export interface UpdateHttpNamespaceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export type CustomHealthStatus = "HEALTHY" | "UNHEALTHY" | (string & {});
 export interface UpdateInstanceCustomHealthStatusRequest {
@@ -650,16 +652,16 @@ export interface PrivateDnsNamespacePropertiesChange {
   DnsProperties: PrivateDnsPropertiesMutableChange;
 }
 export interface PrivateDnsNamespaceChange {
-  Description?: string;
-  Properties?: PrivateDnsNamespacePropertiesChange;
+  Description?: string | undefined;
+  Properties?: PrivateDnsNamespacePropertiesChange | undefined;
 }
 export interface UpdatePrivateDnsNamespaceRequest {
   Id: string;
-  UpdaterRequestId?: string;
+  UpdaterRequestId?: string | undefined;
   Namespace: PrivateDnsNamespaceChange;
 }
 export interface UpdatePrivateDnsNamespaceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface PublicDnsPropertiesMutableChange {
   SOA: SOAChange;
@@ -668,31 +670,31 @@ export interface PublicDnsNamespacePropertiesChange {
   DnsProperties: PublicDnsPropertiesMutableChange;
 }
 export interface PublicDnsNamespaceChange {
-  Description?: string;
-  Properties?: PublicDnsNamespacePropertiesChange;
+  Description?: string | undefined;
+  Properties?: PublicDnsNamespacePropertiesChange | undefined;
 }
 export interface UpdatePublicDnsNamespaceRequest {
   Id: string;
-  UpdaterRequestId?: string;
+  UpdaterRequestId?: string | undefined;
   Namespace: PublicDnsNamespaceChange;
 }
 export interface UpdatePublicDnsNamespaceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface DnsConfigChange {
   DnsRecords: DnsRecord[];
 }
 export interface ServiceChange {
-  Description?: string;
-  DnsConfig?: DnsConfigChange;
-  HealthCheckConfig?: HealthCheckConfig;
+  Description?: string | undefined;
+  DnsConfig?: DnsConfigChange | undefined;
+  HealthCheckConfig?: HealthCheckConfig | undefined;
 }
 export interface UpdateServiceRequest {
   Id: string;
   Service: ServiceChange;
 }
 export interface UpdateServiceResponse {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface UpdateServiceAttributesRequest {
   ServiceId: string;
@@ -716,7 +718,7 @@ export type CreateHttpNamespaceError =
  * *Cloud Map Developer Guide*.
  */
 export const createHttpNamespace: API.OperationMethod<
-  CreateHttpNamespaceRequest,
+  CreateHttpNamespaceRequest & RegionInput,
   CreateHttpNamespaceResponse,
   CreateHttpNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -730,6 +732,7 @@ export const createHttpNamespace: API.OperationMethod<
     ResourceLimitExceeded,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHttpNamespace",
@@ -755,7 +758,7 @@ export type CreatePrivateDnsNamespaceError =
  * *Cloud Map Developer Guide*.
  */
 export const createPrivateDnsNamespace: API.OperationMethod<
-  CreatePrivateDnsNamespaceRequest,
+  CreatePrivateDnsNamespaceRequest & RegionInput,
   CreatePrivateDnsNamespaceResponse,
   CreatePrivateDnsNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -769,6 +772,7 @@ export const createPrivateDnsNamespace: API.OperationMethod<
     ResourceLimitExceeded,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePrivateDnsNamespace",
@@ -795,7 +799,7 @@ export type CreatePublicDnsNamespaceError =
  * The `CreatePublicDnsNamespace` API operation is not supported in the Amazon Web Services GovCloud (US) Regions.
  */
 export const createPublicDnsNamespace: API.OperationMethod<
-  CreatePublicDnsNamespaceRequest,
+  CreatePublicDnsNamespaceRequest & RegionInput,
   CreatePublicDnsNamespaceResponse,
   CreatePublicDnsNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -809,6 +813,7 @@ export const createPublicDnsNamespace: API.OperationMethod<
     ResourceLimitExceeded,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePublicDnsNamespace",
@@ -849,7 +854,7 @@ export type CreateServiceError =
  * *Cloud Map Developer Guide*.
  */
 export const createService: API.OperationMethod<
-  CreateServiceRequest,
+  CreateServiceRequest & RegionInput,
   CreateServiceResponse,
   CreateServiceError,
   Credentials | HttpClient.HttpClient
@@ -863,6 +868,7 @@ export const createService: API.OperationMethod<
     ServiceAlreadyExists,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateService",
@@ -881,7 +887,7 @@ export type DeleteNamespaceError =
  * services, the request fails.
  */
 export const deleteNamespace: API.OperationMethod<
-  DeleteNamespaceRequest,
+  DeleteNamespaceRequest & RegionInput,
   DeleteNamespaceResponse,
   DeleteNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -889,6 +895,7 @@ export const deleteNamespace: API.OperationMethod<
   input: __S(44, __c11, 0) as any as S.Schema<DeleteNamespaceRequest>,
   output: __S(8, __c2, 0) as any as S.Schema<DeleteNamespaceResponse>,
   errors: [DuplicateRequest, InvalidInput, NamespaceNotFound, ResourceInUse],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteNamespace",
@@ -902,7 +909,7 @@ export type DeleteServiceError = InvalidInput | ResourceInUse | ServiceNotFound 
  * contains one or more registered instances, the request fails.
  */
 export const deleteService: API.OperationMethod<
-  DeleteServiceRequest,
+  DeleteServiceRequest & RegionInput,
   DeleteServiceResponse,
   DeleteServiceError,
   Credentials | HttpClient.HttpClient
@@ -910,6 +917,7 @@ export const deleteService: API.OperationMethod<
   input: __S(48, __c12, 0) as any as S.Schema<DeleteServiceRequest>,
   output: __S(52, __c13, 0) as any as S.Schema<DeleteServiceResponse>,
   errors: [InvalidInput, ResourceInUse, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteService",
@@ -922,7 +930,7 @@ export type DeleteServiceAttributesError = InvalidInput | ServiceNotFound | Comm
  * Deletes specific attributes associated with a service.
  */
 export const deleteServiceAttributes: API.OperationMethod<
-  DeleteServiceAttributesRequest,
+  DeleteServiceAttributesRequest & RegionInput,
   DeleteServiceAttributesResponse,
   DeleteServiceAttributesError,
   Credentials | HttpClient.HttpClient
@@ -930,6 +938,7 @@ export const deleteServiceAttributes: API.OperationMethod<
   input: __S(56, __c14, 0) as any as S.Schema<DeleteServiceAttributesRequest>,
   output: __S(52, __c13, 0) as any as S.Schema<DeleteServiceAttributesResponse>,
   errors: [InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteServiceAttributes",
@@ -949,7 +958,7 @@ export type DeregisterInstanceError =
  * specified instance.
  */
 export const deregisterInstance: API.OperationMethod<
-  DeregisterInstanceRequest,
+  DeregisterInstanceRequest & RegionInput,
   DeregisterInstanceResponse,
   DeregisterInstanceError,
   Credentials | HttpClient.HttpClient
@@ -957,6 +966,7 @@ export const deregisterInstance: API.OperationMethod<
   input: __S(64, __c16, 0) as any as S.Schema<DeregisterInstanceRequest>,
   output: __S(8, __c2, 0) as any as S.Schema<DeregisterInstanceResponse>,
   errors: [DuplicateRequest, InstanceNotFound, InvalidInput, ResourceInUse, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterInstance",
@@ -978,7 +988,7 @@ export type DiscoverInstancesError =
  * use DNS queries to discover instances.
  */
 export const discoverInstances: API.OperationMethod<
-  DiscoverInstancesRequest,
+  DiscoverInstancesRequest & RegionInput,
   DiscoverInstancesResponse,
   DiscoverInstancesError,
   Credentials | HttpClient.HttpClient
@@ -986,6 +996,7 @@ export const discoverInstances: API.OperationMethod<
   input: __S(68, __c17, 0) as any as S.Schema<DiscoverInstancesRequest>,
   output: __S(71, __c17, 3) as any as S.Schema<DiscoverInstancesResponse>,
   errors: [InvalidInput, NamespaceNotFound, RequestLimitExceeded, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DiscoverInstances",
@@ -1004,7 +1015,7 @@ export type DiscoverInstancesRevisionError =
  * Discovers the increasing revision associated with an instance.
  */
 export const discoverInstancesRevision: API.OperationMethod<
-  DiscoverInstancesRevisionRequest,
+  DiscoverInstancesRevisionRequest & RegionInput,
   DiscoverInstancesRevisionResponse,
   DiscoverInstancesRevisionError,
   Credentials | HttpClient.HttpClient
@@ -1012,6 +1023,7 @@ export const discoverInstancesRevision: API.OperationMethod<
   input: __S(76, __c19, 0) as any as S.Schema<DiscoverInstancesRevisionRequest>,
   output: __S(77, __c19, 1) as any as S.Schema<DiscoverInstancesRevisionResponse>,
   errors: [InvalidInput, NamespaceNotFound, RequestLimitExceeded, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DiscoverInstancesRevision",
@@ -1025,7 +1037,7 @@ export type GetInstanceError = InstanceNotFound | InvalidInput | ServiceNotFound
  * Gets information about a specified instance.
  */
 export const getInstance: API.OperationMethod<
-  GetInstanceRequest,
+  GetInstanceRequest & RegionInput,
   GetInstanceResponse,
   GetInstanceError,
   Credentials | HttpClient.HttpClient
@@ -1033,6 +1045,7 @@ export const getInstance: API.OperationMethod<
   input: __S(80, __c20, 0) as any as S.Schema<GetInstanceRequest>,
   output: __S(82, __c20, 2) as any as S.Schema<GetInstanceResponse>,
   errors: [InstanceNotFound, InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInstance",
@@ -1054,7 +1067,7 @@ export type GetInstancesHealthStatusError =
  * the instance is available.
  */
 export const getInstancesHealthStatus: API.PaginatedOperationMethod<
-  GetInstancesHealthStatusRequest,
+  GetInstancesHealthStatusRequest & RegionInput,
   GetInstancesHealthStatusResponse,
   GetInstancesHealthStatusError,
   Credentials | HttpClient.HttpClient,
@@ -1063,6 +1076,7 @@ export const getInstancesHealthStatus: API.PaginatedOperationMethod<
   input: __S(85, __c21, 1) as any as S.Schema<GetInstancesHealthStatusRequest>,
   output: __S(87, __c21, 3) as any as S.Schema<GetInstancesHealthStatusResponse>,
   errors: [InstanceNotFound, InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInstancesHealthStatus",
@@ -1080,7 +1094,7 @@ export type GetNamespaceError = InvalidInput | NamespaceNotFound | CommonErrors;
  * Gets information about a namespace.
  */
 export const getNamespace: API.OperationMethod<
-  GetNamespaceRequest,
+  GetNamespaceRequest & RegionInput,
   GetNamespaceResponse,
   GetNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -1088,6 +1102,7 @@ export const getNamespace: API.OperationMethod<
   input: __S(88, __c22, 0) as any as S.Schema<GetNamespaceRequest>,
   output: __S(90, __c22, 2) as any as S.Schema<GetNamespaceResponse>,
   errors: [InvalidInput, NamespaceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNamespace",
@@ -1103,7 +1118,7 @@ export type GetOperationError = InvalidInput | OperationNotFound | CommonErrors;
  * To get a list of operations that match specified criteria, see ListOperations.
  */
 export const getOperation: API.OperationMethod<
-  GetOperationRequest,
+  GetOperationRequest & RegionInput,
   GetOperationResponse,
   GetOperationError,
   Credentials | HttpClient.HttpClient
@@ -1111,6 +1126,7 @@ export const getOperation: API.OperationMethod<
   input: __S(96, __c24, 0) as any as S.Schema<GetOperationRequest>,
   output: __S(99, __c24, 3) as any as S.Schema<GetOperationResponse>,
   errors: [InvalidInput, OperationNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOperation",
@@ -1123,7 +1139,7 @@ export type GetServiceError = InvalidInput | ServiceNotFound | CommonErrors;
  * Gets the settings for a specified service.
  */
 export const getService: API.OperationMethod<
-  GetServiceRequest,
+  GetServiceRequest & RegionInput,
   GetServiceResponse,
   GetServiceError,
   Credentials | HttpClient.HttpClient
@@ -1131,6 +1147,7 @@ export const getService: API.OperationMethod<
   input: __S(100, __c25, 0) as any as S.Schema<GetServiceRequest>,
   output: __S(33, __c8, 1) as any as S.Schema<GetServiceResponse>,
   errors: [InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetService",
@@ -1143,7 +1160,7 @@ export type GetServiceAttributesError = InvalidInput | ServiceNotFound | CommonE
  * Returns the attributes associated with a specified service.
  */
 export const getServiceAttributes: API.OperationMethod<
-  GetServiceAttributesRequest,
+  GetServiceAttributesRequest & RegionInput,
   GetServiceAttributesResponse,
   GetServiceAttributesError,
   Credentials | HttpClient.HttpClient
@@ -1151,6 +1168,7 @@ export const getServiceAttributes: API.OperationMethod<
   input: __S(104, __c26, 0) as any as S.Schema<GetServiceAttributesRequest>,
   output: __S(106, __c26, 2) as any as S.Schema<GetServiceAttributesResponse>,
   errors: [InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetServiceAttributes",
@@ -1164,7 +1182,7 @@ export type ListInstancesError = InvalidInput | ServiceNotFound | CommonErrors;
  * service.
  */
 export const listInstances: API.PaginatedOperationMethod<
-  ListInstancesRequest,
+  ListInstancesRequest & RegionInput,
   ListInstancesResponse,
   ListInstancesError,
   Credentials | HttpClient.HttpClient,
@@ -1173,6 +1191,7 @@ export const listInstances: API.PaginatedOperationMethod<
   input: __S(108, __c27, 0) as any as S.Schema<ListInstancesRequest>,
   output: __S(111, __c27, 3) as any as S.Schema<ListInstancesResponse>,
   errors: [InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInstances",
@@ -1190,7 +1209,7 @@ export type ListNamespacesError = InvalidInput | CommonErrors;
  * Lists summary information about the namespaces that were created by the current Amazon Web Services account and shared with the current Amazon Web Services account.
  */
 export const listNamespaces: API.PaginatedOperationMethod<
-  ListNamespacesRequest,
+  ListNamespacesRequest & RegionInput,
   ListNamespacesResponse,
   ListNamespacesError,
   Credentials | HttpClient.HttpClient,
@@ -1199,6 +1218,7 @@ export const listNamespaces: API.PaginatedOperationMethod<
   input: __S(112, __c28, 0) as any as S.Schema<ListNamespacesRequest>,
   output: __S(115, __c28, 3) as any as S.Schema<ListNamespacesResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListNamespaces",
@@ -1216,7 +1236,7 @@ export type ListOperationsError = InvalidInput | CommonErrors;
  * Lists operations that match the criteria that you specify.
  */
 export const listOperations: API.PaginatedOperationMethod<
-  ListOperationsRequest,
+  ListOperationsRequest & RegionInput,
   ListOperationsResponse,
   ListOperationsError,
   Credentials | HttpClient.HttpClient,
@@ -1225,6 +1245,7 @@ export const listOperations: API.PaginatedOperationMethod<
   input: __S(120, __c30, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(123, __c30, 3) as any as S.Schema<ListOperationsResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOperations",
@@ -1243,7 +1264,7 @@ export type ListServicesError = InvalidInput | CommonErrors;
  * namespaces.
  */
 export const listServices: API.PaginatedOperationMethod<
-  ListServicesRequest,
+  ListServicesRequest & RegionInput,
   ListServicesResponse,
   ListServicesError,
   Credentials | HttpClient.HttpClient,
@@ -1252,6 +1273,7 @@ export const listServices: API.PaginatedOperationMethod<
   input: __S(124, __c31, 0) as any as S.Schema<ListServicesRequest>,
   output: __S(127, __c31, 3) as any as S.Schema<ListServicesResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListServices",
@@ -1269,7 +1291,7 @@ export type ListTagsForResourceError = InvalidInput | ResourceNotFoundException 
  * Lists tags for the specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1277,6 +1299,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(128, __c32, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(129, __c32, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InvalidInput, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1327,7 +1350,7 @@ export type RegisterInstanceError =
  * *Cloud Map Developer Guide*.
  */
 export const registerInstance: API.OperationMethod<
-  RegisterInstanceRequest,
+  RegisterInstanceRequest & RegionInput,
   RegisterInstanceResponse,
   RegisterInstanceError,
   Credentials | HttpClient.HttpClient
@@ -1335,6 +1358,7 @@ export const registerInstance: API.OperationMethod<
   input: __S(132, __c33, 0) as any as S.Schema<RegisterInstanceRequest>,
   output: __S(8, __c2, 0) as any as S.Schema<RegisterInstanceResponse>,
   errors: [DuplicateRequest, InvalidInput, ResourceInUse, ResourceLimitExceeded, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterInstance",
@@ -1351,7 +1375,7 @@ export type TagResourceError =
  * Adds one or more tags to the specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1359,6 +1383,7 @@ export const tagResource: API.OperationMethod<
   input: __S(136, __c34, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(52, __c13, 0) as any as S.Schema<TagResourceResponse>,
   errors: [InvalidInput, ResourceNotFoundException, TooManyTagsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1371,7 +1396,7 @@ export type UntagResourceError = InvalidInput | ResourceNotFoundException | Comm
  * Removes one or more tags from the specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1379,6 +1404,7 @@ export const untagResource: API.OperationMethod<
   input: __S(140, __c35, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(52, __c13, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InvalidInput, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1397,7 +1423,7 @@ export type UpdateHttpNamespaceError =
  * namespace.
  */
 export const updateHttpNamespace: API.OperationMethod<
-  UpdateHttpNamespaceRequest,
+  UpdateHttpNamespaceRequest & RegionInput,
   UpdateHttpNamespaceResponse,
   UpdateHttpNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -1405,6 +1431,7 @@ export const updateHttpNamespace: API.OperationMethod<
   input: __S(145, __c36, 1) as any as S.Schema<UpdateHttpNamespaceRequest>,
   output: __S(8, __c2, 0) as any as S.Schema<UpdateHttpNamespaceResponse>,
   errors: [DuplicateRequest, InvalidInput, NamespaceNotFound, ResourceInUse],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateHttpNamespace",
@@ -1430,7 +1457,7 @@ export type UpdateInstanceCustomHealthStatusError =
  * For more information, see HealthCheckCustomConfig.
  */
 export const updateInstanceCustomHealthStatus: API.OperationMethod<
-  UpdateInstanceCustomHealthStatusRequest,
+  UpdateInstanceCustomHealthStatusRequest & RegionInput,
   UpdateInstanceCustomHealthStatusResponse,
   UpdateInstanceCustomHealthStatusError,
   Credentials | HttpClient.HttpClient
@@ -1438,6 +1465,7 @@ export const updateInstanceCustomHealthStatus: API.OperationMethod<
   input: __S(148, __c37, 0) as any as S.Schema<UpdateInstanceCustomHealthStatusRequest>,
   output: __S(52, __c13, 0) as any as S.Schema<UpdateInstanceCustomHealthStatusResponse>,
   errors: [CustomHealthNotFound, InstanceNotFound, InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateInstanceCustomHealthStatus",
@@ -1456,7 +1484,7 @@ export type UpdatePrivateDnsNamespaceError =
  * namespace.
  */
 export const updatePrivateDnsNamespace: API.OperationMethod<
-  UpdatePrivateDnsNamespaceRequest,
+  UpdatePrivateDnsNamespaceRequest & RegionInput,
   UpdatePrivateDnsNamespaceResponse,
   UpdatePrivateDnsNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -1464,6 +1492,7 @@ export const updatePrivateDnsNamespace: API.OperationMethod<
   input: __S(152, __c38, 0) as any as S.Schema<UpdatePrivateDnsNamespaceRequest>,
   output: __S(8, __c2, 0) as any as S.Schema<UpdatePrivateDnsNamespaceResponse>,
   errors: [DuplicateRequest, InvalidInput, NamespaceNotFound, ResourceInUse],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePrivateDnsNamespace",
@@ -1481,7 +1510,7 @@ export type UpdatePublicDnsNamespaceError =
  * Updates a public DNS namespace.
  */
 export const updatePublicDnsNamespace: API.OperationMethod<
-  UpdatePublicDnsNamespaceRequest,
+  UpdatePublicDnsNamespaceRequest & RegionInput,
   UpdatePublicDnsNamespaceResponse,
   UpdatePublicDnsNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -1489,6 +1518,7 @@ export const updatePublicDnsNamespace: API.OperationMethod<
   input: __S(160, __c40, 0) as any as S.Schema<UpdatePublicDnsNamespaceRequest>,
   output: __S(8, __c2, 0) as any as S.Schema<UpdatePublicDnsNamespaceResponse>,
   errors: [DuplicateRequest, InvalidInput, NamespaceNotFound, ResourceInUse],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePublicDnsNamespace",
@@ -1529,7 +1559,7 @@ export type UpdateServiceError = DuplicateRequest | InvalidInput | ServiceNotFou
  * in all the records and health checks that were created by using the specified service.
  */
 export const updateService: API.OperationMethod<
-  UpdateServiceRequest,
+  UpdateServiceRequest & RegionInput,
   UpdateServiceResponse,
   UpdateServiceError,
   Credentials | HttpClient.HttpClient
@@ -1537,6 +1567,7 @@ export const updateService: API.OperationMethod<
   input: __S(166, __c41, 2) as any as S.Schema<UpdateServiceRequest>,
   output: __S(8, __c2, 0) as any as S.Schema<UpdateServiceResponse>,
   errors: [DuplicateRequest, InvalidInput, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateService",
@@ -1553,7 +1584,7 @@ export type UpdateServiceAttributesError =
  * Submits a request to update a specified service to add service-level attributes.
  */
 export const updateServiceAttributes: API.OperationMethod<
-  UpdateServiceAttributesRequest,
+  UpdateServiceAttributesRequest & RegionInput,
   UpdateServiceAttributesResponse,
   UpdateServiceAttributesError,
   Credentials | HttpClient.HttpClient
@@ -1561,6 +1592,7 @@ export const updateServiceAttributes: API.OperationMethod<
   input: __S(168, __c42, 0) as any as S.Schema<UpdateServiceAttributesRequest>,
   output: __S(52, __c13, 0) as any as S.Schema<UpdateServiceAttributesResponse>,
   errors: [InvalidInput, ServiceAttributesLimitExceededException, ServiceNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateServiceAttributes",

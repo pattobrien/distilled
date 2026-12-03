@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -207,7 +209,7 @@ export class InternalServerErrorException
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class KafkaRequestException
   extends /*@__PURE__*/ S.TaggedError<KafkaRequestException>()(
     "KafkaRequestException",
@@ -270,7 +272,7 @@ export class ServiceUnavailableException
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     },
     /*@__PURE__*/ T.HttpError(503),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class TooManyRequestsException
   extends /*@__PURE__*/ S.TaggedError<TooManyRequestsException>()(
     "TooManyRequestsException",
@@ -279,7 +281,7 @@ export class TooManyRequestsException
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class TopicExistsException
   extends /*@__PURE__*/ S.TaggedError<TopicExistsException>()(
     "TopicExistsException",
@@ -311,232 +313,253 @@ export type __listOf__string = string[];
 const __listOf__string = /*@__PURE__*/ __L.at(__c2, 0);
 export interface BatchAssociateScramSecretRequest {
   ClusterArn: string;
-  SecretArnList?: string[];
+  SecretArnList?: string[] | undefined;
 }
 export interface UnprocessedScramSecret {
-  ErrorCode?: string;
-  ErrorMessage?: string;
-  SecretArn?: string;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
+  SecretArn?: string | undefined;
 }
 export type __listOfUnprocessedScramSecret = UnprocessedScramSecret[];
 const __listOfUnprocessedScramSecret = /*@__PURE__*/ __L.at(__c1, 1);
 export interface BatchAssociateScramSecretResponse {
-  ClusterArn?: string;
-  UnprocessedScramSecrets?: UnprocessedScramSecret[];
+  ClusterArn?: string | undefined;
+  UnprocessedScramSecrets?: UnprocessedScramSecret[] | undefined;
 }
 export interface BatchDisassociateScramSecretRequest {
   ClusterArn: string;
-  SecretArnList?: string[];
+  SecretArnList?: string[] | undefined;
 }
 export interface BatchDisassociateScramSecretResponse {
-  ClusterArn?: string;
-  UnprocessedScramSecrets?: UnprocessedScramSecret[];
+  ClusterArn?: string | undefined;
+  UnprocessedScramSecrets?: UnprocessedScramSecret[] | undefined;
+}
+export type __stringMax256 = string;
+export interface AssessmentParameters {
+  TargetInstanceType?: string | undefined;
+}
+export type AssessmentType = "UPDATE_BROKER_TYPE" | (string & {});
+export type __mapOf__string = { [key: string]: string | undefined };
+const __mapOf__string = /*@__PURE__*/ __L.at(__c5, 0);
+export interface CreateAssessmentRequest {
+  AssessmentParameters?: AssessmentParameters | undefined;
+  AssessmentType?: AssessmentType | undefined;
+  ClusterArn: string;
+  Tags?: { [key: string]: string | undefined } | undefined;
+}
+export type __stringMax2048 = string;
+export type __timestampIso8601 = Date;
+export type AssessmentStatus = "IN_PROGRESS" | "COMPLETE" | "FAILED" | "DELETING" | (string & {});
+export interface CreateAssessmentResponse {
+  AssessmentArn?: string | undefined;
+  AssessmentType?: AssessmentType | undefined;
+  ClusterArn?: string | undefined;
+  CreationTime?: Date | undefined;
+  Status?: AssessmentStatus | undefined;
 }
 export interface EncryptionConfiguration {
-  KmsKeyArn?: string;
+  KmsKeyArn?: string | undefined;
 }
 export interface Catalog {
-  CatalogArn?: string;
-  WarehouseLocation?: string;
+  CatalogArn?: string | undefined;
+  WarehouseLocation?: string | undefined;
 }
 export interface DeadLetterQueueS3 {
-  BucketArn?: string;
-  ErrorOutputPrefix?: string;
-  ExpectedBucketOwner?: string;
+  BucketArn?: string | undefined;
+  ErrorOutputPrefix?: string | undefined;
+  ExpectedBucketOwner?: string | undefined;
 }
 export type PartitionStrategy = "TIME_HOUR" | (string & {});
 export interface PartitionSource {
-  SourceName?: string;
+  SourceName?: string | undefined;
 }
 export type __listOfPartitionSource = PartitionSource[];
-const __listOfPartitionSource = /*@__PURE__*/ __L.at(__c9, 4);
+const __listOfPartitionSource = /*@__PURE__*/ __L.at(__c11, 4);
 export interface PartitionSpec {
-  PartitionStrategy?: PartitionStrategy;
-  SourceList?: PartitionSource[];
+  PartitionStrategy?: PartitionStrategy | undefined;
+  SourceList?: PartitionSource[] | undefined;
 }
 export interface DestinationTable {
-  DestinationDatabaseName?: string;
-  DestinationTableName?: string;
-  PartitionSpec?: PartitionSpec;
+  DestinationDatabaseName?: string | undefined;
+  DestinationTableName?: string | undefined;
+  PartitionSpec?: PartitionSpec | undefined;
 }
 export type __listOfDestinationTable = DestinationTable[];
-const __listOfDestinationTable = /*@__PURE__*/ __L.at(__c9, 7);
+const __listOfDestinationTable = /*@__PURE__*/ __L.at(__c11, 7);
 export interface SchemaEvolution {
-  EnableSchemaEvolution?: boolean;
+  EnableSchemaEvolution?: boolean | undefined;
 }
 export interface TableCreation {
-  EnableTableCreation?: boolean;
+  EnableTableCreation?: boolean | undefined;
 }
 export type IcebergCompressionType = "ZSTD" | "SNAPPY" | (string & {});
 export interface IcebergDestinationConfiguration {
-  AppendOnly?: boolean;
-  Catalog?: Catalog;
-  DataFreshnessInSeconds?: number;
-  DeadLetterQueueS3?: DeadLetterQueueS3;
-  DestinationTableList?: DestinationTable[];
-  SchemaEvolution?: SchemaEvolution;
-  ServiceExecutionRoleArn?: string;
-  TableCreation?: TableCreation;
-  CompressionType?: IcebergCompressionType;
+  AppendOnly?: boolean | undefined;
+  Catalog?: Catalog | undefined;
+  DataFreshnessInSeconds?: number | undefined;
+  DeadLetterQueueS3?: DeadLetterQueueS3 | undefined;
+  DestinationTableList?: DestinationTable[] | undefined;
+  SchemaEvolution?: SchemaEvolution | undefined;
+  ServiceExecutionRoleArn?: string | undefined;
+  TableCreation?: TableCreation | undefined;
+  CompressionType?: IcebergCompressionType | undefined;
 }
 export type S3CompressionType = "NONE" | "GZIP" | "ZSTD" | (string & {});
 export type S3StorageClass = "STANDARD" | "INTELLIGENT_TIERING" | "GLACIER_IR" | (string & {});
 export interface S3Storage {
-  BucketArn?: string;
-  CompressionType?: S3CompressionType;
-  OutputPrefix?: string;
-  OutputKeyTemplate?: string;
-  StorageClass?: S3StorageClass;
-  ExpectedBucketOwner?: string;
+  BucketArn?: string | undefined;
+  CompressionType?: S3CompressionType | undefined;
+  OutputPrefix?: string | undefined;
+  OutputKeyTemplate?: string | undefined;
+  StorageClass?: S3StorageClass | undefined;
+  ExpectedBucketOwner?: string | undefined;
 }
 export interface S3DestinationConfiguration {
-  DataFreshnessInSeconds?: number;
-  DeadLetterQueueS3?: DeadLetterQueueS3;
-  ServiceExecutionRoleArn?: string;
-  Storage?: S3Storage;
+  DataFreshnessInSeconds?: number | undefined;
+  DeadLetterQueueS3?: DeadLetterQueueS3 | undefined;
+  ServiceExecutionRoleArn?: string | undefined;
+  Storage?: S3Storage | undefined;
 }
-export type __mapOf__string = { [key: string]: string | undefined };
-const __mapOf__string = /*@__PURE__*/ __L.at(__c5, 0);
 export type ValueConverter = "BYTE_ARRAY" | "JSON" | "JSON_SCHEMA_GSR" | "STRING" | (string & {});
 export interface RecordConverter {
-  ValueConverter?: ValueConverter;
+  ValueConverter?: ValueConverter | undefined;
 }
 export interface RecordSchema {
-  GsrArn?: string;
+  GsrArn?: string | undefined;
 }
 export interface TopicConfiguration {
-  RecordConverter?: RecordConverter;
-  RecordSchema?: RecordSchema;
-  TopicArn?: string;
+  RecordConverter?: RecordConverter | undefined;
+  RecordSchema?: RecordSchema | undefined;
+  TopicArn?: string | undefined;
 }
 export type __listOfTopicConfiguration = TopicConfiguration[];
-const __listOfTopicConfiguration = /*@__PURE__*/ __L.at(__c9, 16);
+const __listOfTopicConfiguration = /*@__PURE__*/ __L.at(__c11, 16);
 export interface CloudWatchLogs {
-  Enabled?: boolean;
-  LogGroup?: string;
+  Enabled?: boolean | undefined;
+  LogGroup?: string | undefined;
 }
 export interface Firehose {
-  DeliveryStream?: string;
-  Enabled?: boolean;
+  DeliveryStream?: string | undefined;
+  Enabled?: boolean | undefined;
 }
 export interface S3 {
-  Bucket?: string;
-  Enabled?: boolean;
-  Prefix?: string;
+  Bucket?: string | undefined;
+  Enabled?: boolean | undefined;
+  Prefix?: string | undefined;
 }
 export interface ChannelLoggingInfo {
-  CloudWatchLogs?: CloudWatchLogs;
-  Firehose?: Firehose;
-  S3?: S3;
+  CloudWatchLogs?: CloudWatchLogs | undefined;
+  Firehose?: Firehose | undefined;
+  S3?: S3 | undefined;
 }
 export interface CreateChannelRequest {
-  ChannelName?: string;
+  ChannelName?: string | undefined;
   ClusterArn: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
-  IcebergDestinationConfiguration?: IcebergDestinationConfiguration;
-  S3DestinationConfiguration?: S3DestinationConfiguration;
-  Tags?: { [key: string]: string | undefined };
-  TopicConfigurationList?: TopicConfiguration[];
-  LoggingInfo?: ChannelLoggingInfo;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
+  IcebergDestinationConfiguration?: IcebergDestinationConfiguration | undefined;
+  S3DestinationConfiguration?: S3DestinationConfiguration | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  TopicConfigurationList?: TopicConfiguration[] | undefined;
+  LoggingInfo?: ChannelLoggingInfo | undefined;
 }
 export interface CreateChannelResponse {
   ChannelArn: string;
-  ClusterOperationArn?: string;
+  ClusterOperationArn?: string | undefined;
 }
 export type BrokerAZDistribution = "DEFAULT" | (string & {});
-export type __stringMin5Max32 = string;
+export type __stringMin5Max64 = string;
 export interface ProvisionedThroughput {
-  Enabled?: boolean;
-  VolumeThroughput?: number;
+  Enabled?: boolean | undefined;
+  VolumeThroughput?: number | undefined;
 }
 export type __integerMin1Max16384 = number;
 export interface EBSStorageInfo {
-  ProvisionedThroughput?: ProvisionedThroughput;
-  VolumeSize?: number;
+  ProvisionedThroughput?: ProvisionedThroughput | undefined;
+  VolumeSize?: number | undefined;
 }
 export interface StorageInfo {
-  EbsStorageInfo?: EBSStorageInfo;
+  EbsStorageInfo?: EBSStorageInfo | undefined;
 }
 export interface PublicAccess {
-  Type?: string;
+  Type?: string | undefined;
 }
 export interface VpcConnectivityScram {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface VpcConnectivityIam {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface VpcConnectivitySasl {
-  Scram?: VpcConnectivityScram;
-  Iam?: VpcConnectivityIam;
+  Scram?: VpcConnectivityScram | undefined;
+  Iam?: VpcConnectivityIam | undefined;
 }
 export interface VpcConnectivityTls {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface VpcConnectivityClientAuthentication {
-  Sasl?: VpcConnectivitySasl;
-  Tls?: VpcConnectivityTls;
+  Sasl?: VpcConnectivitySasl | undefined;
+  Tls?: VpcConnectivityTls | undefined;
 }
 export interface VpcConnectivity {
-  ClientAuthentication?: VpcConnectivityClientAuthentication;
+  ClientAuthentication?: VpcConnectivityClientAuthentication | undefined;
 }
 export type NetworkType = "IPV4" | "DUAL" | (string & {});
 export interface ConnectivityInfo {
-  PublicAccess?: PublicAccess;
-  VpcConnectivity?: VpcConnectivity;
-  NetworkType?: NetworkType;
+  PublicAccess?: PublicAccess | undefined;
+  VpcConnectivity?: VpcConnectivity | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export interface BrokerNodeGroupInfo {
-  BrokerAZDistribution?: BrokerAZDistribution;
-  ClientSubnets?: string[];
-  InstanceType?: string;
-  SecurityGroups?: string[];
-  StorageInfo?: StorageInfo;
-  ConnectivityInfo?: ConnectivityInfo;
-  ZoneIds?: string[];
+  BrokerAZDistribution?: BrokerAZDistribution | undefined;
+  ClientSubnets?: string[] | undefined;
+  InstanceType?: string | undefined;
+  SecurityGroups?: string[] | undefined;
+  StorageInfo?: StorageInfo | undefined;
+  ConnectivityInfo?: ConnectivityInfo | undefined;
+  ZoneIds?: string[] | undefined;
 }
 export type RebalancingStatus = "PAUSED" | "ACTIVE" | (string & {});
 export interface Rebalancing {
-  Status?: RebalancingStatus;
+  Status?: RebalancingStatus | undefined;
 }
 export interface Scram {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface Iam {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface Sasl {
-  Scram?: Scram;
-  Iam?: Iam;
+  Scram?: Scram | undefined;
+  Iam?: Iam | undefined;
 }
 export interface Tls {
-  CertificateAuthorityArnList?: string[];
-  Enabled?: boolean;
+  CertificateAuthorityArnList?: string[] | undefined;
+  Enabled?: boolean | undefined;
 }
 export interface Unauthenticated {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface ClientAuthentication {
-  Sasl?: Sasl;
-  Tls?: Tls;
-  Unauthenticated?: Unauthenticated;
+  Sasl?: Sasl | undefined;
+  Tls?: Tls | undefined;
+  Unauthenticated?: Unauthenticated | undefined;
 }
 export type __stringMin1Max64 = string;
 export interface ConfigurationInfo {
-  Arn?: string;
-  Revision?: number;
+  Arn?: string | undefined;
+  Revision?: number | undefined;
 }
 export interface EncryptionAtRest {
-  DataVolumeKMSKeyId?: string;
+  DataVolumeKMSKeyId?: string | undefined;
 }
 export type ClientBroker = "TLS" | "TLS_PLAINTEXT" | "PLAINTEXT" | (string & {});
 export interface EncryptionInTransit {
-  ClientBroker?: ClientBroker;
-  InCluster?: boolean;
+  ClientBroker?: ClientBroker | undefined;
+  InCluster?: boolean | undefined;
 }
 export interface EncryptionInfo {
-  EncryptionAtRest?: EncryptionAtRest;
-  EncryptionInTransit?: EncryptionInTransit;
+  EncryptionAtRest?: EncryptionAtRest | undefined;
+  EncryptionInTransit?: EncryptionInTransit | undefined;
 }
 export type EnhancedMonitoring =
   | "DEFAULT"
@@ -545,49 +568,49 @@ export type EnhancedMonitoring =
   | "PER_TOPIC_PER_PARTITION"
   | (string & {});
 export interface JmxExporterInfo {
-  EnabledInBroker?: boolean;
+  EnabledInBroker?: boolean | undefined;
 }
 export interface NodeExporterInfo {
-  EnabledInBroker?: boolean;
+  EnabledInBroker?: boolean | undefined;
 }
 export interface PrometheusInfo {
-  JmxExporter?: JmxExporterInfo;
-  NodeExporter?: NodeExporterInfo;
+  JmxExporter?: JmxExporterInfo | undefined;
+  NodeExporter?: NodeExporterInfo | undefined;
 }
 export interface OpenMonitoringInfo {
-  Prometheus?: PrometheusInfo;
+  Prometheus?: PrometheusInfo | undefined;
 }
 export type __stringMin1Max128 = string;
 export interface AuthorizerLogs {
-  CloudWatchLogs?: CloudWatchLogs;
-  Firehose?: Firehose;
-  S3?: S3;
+  CloudWatchLogs?: CloudWatchLogs | undefined;
+  Firehose?: Firehose | undefined;
+  S3?: S3 | undefined;
 }
 export interface BrokerLogs {
-  CloudWatchLogs?: CloudWatchLogs;
-  Firehose?: Firehose;
-  S3?: S3;
+  CloudWatchLogs?: CloudWatchLogs | undefined;
+  Firehose?: Firehose | undefined;
+  S3?: S3 | undefined;
 }
 export interface LoggingInfo {
-  AuthorizerLogs?: AuthorizerLogs;
-  BrokerLogs?: BrokerLogs;
+  AuthorizerLogs?: AuthorizerLogs | undefined;
+  BrokerLogs?: BrokerLogs | undefined;
 }
 export type __integerMin1Max15 = number;
 export type StorageMode = "LOCAL" | "TIERED" | (string & {});
 export interface CreateClusterRequest {
-  BrokerNodeGroupInfo?: BrokerNodeGroupInfo;
-  Rebalancing?: Rebalancing;
-  ClientAuthentication?: ClientAuthentication;
-  ClusterName?: string;
-  ConfigurationInfo?: ConfigurationInfo;
-  EncryptionInfo?: EncryptionInfo;
-  EnhancedMonitoring?: EnhancedMonitoring;
-  OpenMonitoring?: OpenMonitoringInfo;
-  KafkaVersion?: string;
-  LoggingInfo?: LoggingInfo;
-  NumberOfBrokerNodes?: number;
-  Tags?: { [key: string]: string | undefined };
-  StorageMode?: StorageMode;
+  BrokerNodeGroupInfo?: BrokerNodeGroupInfo | undefined;
+  Rebalancing?: Rebalancing | undefined;
+  ClientAuthentication?: ClientAuthentication | undefined;
+  ClusterName?: string | undefined;
+  ConfigurationInfo?: ConfigurationInfo | undefined;
+  EncryptionInfo?: EncryptionInfo | undefined;
+  EnhancedMonitoring?: EnhancedMonitoring | undefined;
+  OpenMonitoring?: OpenMonitoringInfo | undefined;
+  KafkaVersion?: string | undefined;
+  LoggingInfo?: LoggingInfo | undefined;
+  NumberOfBrokerNodes?: number | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  StorageMode?: StorageMode | undefined;
 }
 export type ClusterState =
   | "ACTIVE"
@@ -600,212 +623,212 @@ export type ClusterState =
   | "UPDATING"
   | (string & {});
 export interface CreateClusterResponse {
-  ClusterArn?: string;
-  ClusterName?: string;
-  State?: ClusterState;
+  ClusterArn?: string | undefined;
+  ClusterName?: string | undefined;
+  State?: ClusterState | undefined;
 }
 export interface ProvisionedRequest {
-  BrokerNodeGroupInfo?: BrokerNodeGroupInfo;
-  Rebalancing?: Rebalancing;
-  ClientAuthentication?: ClientAuthentication;
-  ConfigurationInfo?: ConfigurationInfo;
-  EncryptionInfo?: EncryptionInfo;
-  EnhancedMonitoring?: EnhancedMonitoring;
-  OpenMonitoring?: OpenMonitoringInfo;
-  KafkaVersion?: string;
-  LoggingInfo?: LoggingInfo;
-  NumberOfBrokerNodes?: number;
-  StorageMode?: StorageMode;
+  BrokerNodeGroupInfo?: BrokerNodeGroupInfo | undefined;
+  Rebalancing?: Rebalancing | undefined;
+  ClientAuthentication?: ClientAuthentication | undefined;
+  ConfigurationInfo?: ConfigurationInfo | undefined;
+  EncryptionInfo?: EncryptionInfo | undefined;
+  EnhancedMonitoring?: EnhancedMonitoring | undefined;
+  OpenMonitoring?: OpenMonitoringInfo | undefined;
+  KafkaVersion?: string | undefined;
+  LoggingInfo?: LoggingInfo | undefined;
+  NumberOfBrokerNodes?: number | undefined;
+  StorageMode?: StorageMode | undefined;
 }
 export interface VpcConfig {
-  SubnetIds?: string[];
-  SecurityGroupIds?: string[];
+  SubnetIds?: string[] | undefined;
+  SecurityGroupIds?: string[] | undefined;
 }
 export type __listOfVpcConfig = VpcConfig[];
-const __listOfVpcConfig = /*@__PURE__*/ __L.at(__c20, 1);
+const __listOfVpcConfig = /*@__PURE__*/ __L.at(__c22, 1);
 export interface ServerlessSasl {
-  Iam?: Iam;
+  Iam?: Iam | undefined;
 }
 export interface ServerlessClientAuthentication {
-  Sasl?: ServerlessSasl;
+  Sasl?: ServerlessSasl | undefined;
 }
 export interface ServerlessRequest {
-  VpcConfigs?: VpcConfig[];
-  ClientAuthentication?: ServerlessClientAuthentication;
+  VpcConfigs?: VpcConfig[] | undefined;
+  ClientAuthentication?: ServerlessClientAuthentication | undefined;
 }
 export interface CreateClusterV2Request {
-  ClusterName?: string;
-  Tags?: { [key: string]: string | undefined };
-  Provisioned?: ProvisionedRequest;
-  Serverless?: ServerlessRequest;
+  ClusterName?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  Provisioned?: ProvisionedRequest | undefined;
+  Serverless?: ServerlessRequest | undefined;
 }
 export type ClusterType = "PROVISIONED" | "SERVERLESS" | (string & {});
 export interface CreateClusterV2Response {
-  ClusterArn?: string;
-  ClusterName?: string;
-  State?: ClusterState;
-  ClusterType?: ClusterType;
+  ClusterArn?: string | undefined;
+  ClusterName?: string | undefined;
+  State?: ClusterState | undefined;
+  ClusterType?: ClusterType | undefined;
 }
 export type __blob = Uint8Array;
 export interface CreateConfigurationRequest {
-  Description?: string;
-  KafkaVersions?: string[];
-  Name?: string;
-  ServerProperties?: Uint8Array;
+  Description?: string | undefined;
+  KafkaVersions?: string[] | undefined;
+  Name?: string | undefined;
+  ServerProperties?: Uint8Array | undefined;
 }
-export type __timestampIso8601 = Date;
 export interface ConfigurationRevision {
-  CreationTime?: Date;
-  Description?: string;
-  Revision?: number;
+  CreationTime?: Date | undefined;
+  Description?: string | undefined;
+  Revision?: number | undefined;
 }
 export type ConfigurationState = "ACTIVE" | "DELETING" | "DELETE_FAILED" | (string & {});
 export interface CreateConfigurationResponse {
-  Arn?: string;
-  CreationTime?: Date;
-  LatestRevision?: ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number };
-  Name?: string;
-  State?: ConfigurationState;
+  Arn?: string | undefined;
+  CreationTime?: Date | undefined;
+  LatestRevision?:
+    | (ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number })
+    | undefined;
+  Name?: string | undefined;
+  State?: ConfigurationState | undefined;
 }
 export type __stringMax1024 = string;
 export interface AmazonMskCluster {
-  MskClusterArn?: string;
+  MskClusterArn?: string | undefined;
 }
 export interface ApacheKafkaCluster {
-  ApacheKafkaClusterId?: string;
-  BootstrapBrokerString?: string;
+  ApacheKafkaClusterId?: string | undefined;
+  BootstrapBrokerString?: string | undefined;
 }
 export interface KafkaClusterClientVpcConfig {
-  SecurityGroupIds?: string[];
-  SubnetIds?: string[];
+  SecurityGroupIds?: string[] | undefined;
+  SubnetIds?: string[] | undefined;
 }
 export type KafkaClusterSaslScramMechanism = "SHA256" | "SHA512" | (string & {});
 export interface KafkaClusterSaslScramAuthentication {
-  Mechanism?: KafkaClusterSaslScramMechanism;
-  SecretArn?: string;
+  Mechanism?: KafkaClusterSaslScramMechanism | undefined;
+  SecretArn?: string | undefined;
 }
 export interface KafkaClusterMTLSAuthentication {
-  SecretArn?: string;
+  SecretArn?: string | undefined;
 }
 export interface KafkaClusterOAuthClientCredentials {
-  TokenRequestSecretArn?: string;
+  TokenRequestSecretArn?: string | undefined;
 }
 export type JwtSigningAlgorithm = "RS256" | "ES384" | (string & {});
 export interface KafkaClusterOAuthIamJwtBearer {
-  Audience?: string;
-  SigningAlgorithm?: JwtSigningAlgorithm;
-  TokenRequestSecretArn?: string;
+  Audience?: string | undefined;
+  SigningAlgorithm?: JwtSigningAlgorithm | undefined;
+  TokenRequestSecretArn?: string | undefined;
 }
 export interface KafkaClusterOAuthClientCredentialsAssertion {
-  Audience?: string;
-  SigningAlgorithm?: JwtSigningAlgorithm;
-  TokenRequestSecretArn?: string;
+  Audience?: string | undefined;
+  SigningAlgorithm?: JwtSigningAlgorithm | undefined;
+  TokenRequestSecretArn?: string | undefined;
 }
 export type TokenEndpointAuthenticationMethod = "POST" | "BASIC" | "NONE" | (string & {});
 export interface KafkaClusterSaslOAuthBearerAuthentication {
-  TokenEndpointUrl?: string;
-  ClientCredentials?: KafkaClusterOAuthClientCredentials;
-  IamJwtBearer?: KafkaClusterOAuthIamJwtBearer;
-  ClientCredentialsAssertion?: KafkaClusterOAuthClientCredentialsAssertion;
-  TokenEndpointAuthenticationMethod?: TokenEndpointAuthenticationMethod;
-  Scope?: string;
-  TokenEndpointTlsCertificateArn?: string;
+  TokenEndpointUrl?: string | undefined;
+  ClientCredentials?: KafkaClusterOAuthClientCredentials | undefined;
+  IamJwtBearer?: KafkaClusterOAuthIamJwtBearer | undefined;
+  ClientCredentialsAssertion?: KafkaClusterOAuthClientCredentialsAssertion | undefined;
+  TokenEndpointAuthenticationMethod?: TokenEndpointAuthenticationMethod | undefined;
+  Scope?: string | undefined;
+  TokenEndpointTlsCertificateArn?: string | undefined;
 }
 export interface KafkaClusterClientAuthentication {
-  SaslScram?: KafkaClusterSaslScramAuthentication;
-  MTLS?: KafkaClusterMTLSAuthentication;
-  SaslOAuthBearer?: KafkaClusterSaslOAuthBearerAuthentication;
+  SaslScram?: KafkaClusterSaslScramAuthentication | undefined;
+  MTLS?: KafkaClusterMTLSAuthentication | undefined;
+  SaslOAuthBearer?: KafkaClusterSaslOAuthBearerAuthentication | undefined;
 }
 export type KafkaClusterEncryptionInTransitType = "TLS" | (string & {});
 export interface KafkaClusterEncryptionInTransit {
-  EncryptionType?: KafkaClusterEncryptionInTransitType;
-  RootCaCertificate?: string;
+  EncryptionType?: KafkaClusterEncryptionInTransitType | undefined;
+  RootCaCertificate?: string | undefined;
 }
 export interface KafkaCluster {
-  AmazonMskCluster?: AmazonMskCluster;
-  ApacheKafkaCluster?: ApacheKafkaCluster;
-  VpcConfig?: KafkaClusterClientVpcConfig;
-  ClientAuthentication?: KafkaClusterClientAuthentication;
-  EncryptionInTransit?: KafkaClusterEncryptionInTransit;
+  AmazonMskCluster?: AmazonMskCluster | undefined;
+  ApacheKafkaCluster?: ApacheKafkaCluster | undefined;
+  VpcConfig?: KafkaClusterClientVpcConfig | undefined;
+  ClientAuthentication?: KafkaClusterClientAuthentication | undefined;
+  EncryptionInTransit?: KafkaClusterEncryptionInTransit | undefined;
 }
 export type __listOfKafkaCluster = KafkaCluster[];
-const __listOfKafkaCluster = /*@__PURE__*/ __L.at(__c23, 1);
-export type __stringMax256 = string;
+const __listOfKafkaCluster = /*@__PURE__*/ __L.at(__c25, 1);
 export type __listOf__stringMax256 = string[];
 const __listOf__stringMax256 = __listOf__string as any as S.Schema<__listOf__stringMax256>;
 export type ConsumerGroupOffsetSyncMode = "LEGACY" | "ENHANCED" | (string & {});
 export interface ConsumerGroupReplication {
-  ConsumerGroupsToExclude?: string[];
-  ConsumerGroupsToReplicate?: string[];
-  DetectAndCopyNewConsumerGroups?: boolean;
-  SynchroniseConsumerGroupOffsets?: boolean;
-  ConsumerGroupOffsetSyncMode?: ConsumerGroupOffsetSyncMode;
+  ConsumerGroupsToExclude?: string[] | undefined;
+  ConsumerGroupsToReplicate?: string[] | undefined;
+  DetectAndCopyNewConsumerGroups?: boolean | undefined;
+  SynchroniseConsumerGroupOffsets?: boolean | undefined;
+  ConsumerGroupOffsetSyncMode?: ConsumerGroupOffsetSyncMode | undefined;
 }
 export type TargetCompressionType = "NONE" | "GZIP" | "SNAPPY" | "LZ4" | "ZSTD" | (string & {});
 export type ReplicationStartingPositionType = "LATEST" | "EARLIEST" | (string & {});
 export interface ReplicationStartingPosition {
-  Type?: ReplicationStartingPositionType;
+  Type?: ReplicationStartingPositionType | undefined;
 }
 export type ReplicationTopicNameConfigurationType =
   | "PREFIXED_WITH_SOURCE_CLUSTER_ALIAS"
   | "IDENTICAL"
   | (string & {});
 export interface ReplicationTopicNameConfiguration {
-  Type?: ReplicationTopicNameConfigurationType;
+  Type?: ReplicationTopicNameConfigurationType | undefined;
 }
 export type __stringMax249 = string;
 export type __listOf__stringMax249 = string[];
 const __listOf__stringMax249 = __listOf__string as any as S.Schema<__listOf__stringMax249>;
 export interface TopicReplication {
-  CopyAccessControlListsForTopics?: boolean;
-  CopyTopicConfigurations?: boolean;
-  DetectAndCopyNewTopics?: boolean;
-  StartingPosition?: ReplicationStartingPosition;
-  TopicNameConfiguration?: ReplicationTopicNameConfiguration;
-  TopicsToExclude?: string[];
-  TopicsToReplicate?: string[];
+  CopyAccessControlListsForTopics?: boolean | undefined;
+  CopyTopicConfigurations?: boolean | undefined;
+  DetectAndCopyNewTopics?: boolean | undefined;
+  StartingPosition?: ReplicationStartingPosition | undefined;
+  TopicNameConfiguration?: ReplicationTopicNameConfiguration | undefined;
+  TopicsToExclude?: string[] | undefined;
+  TopicsToReplicate?: string[] | undefined;
 }
 export interface ReplicationInfo {
-  ConsumerGroupReplication?: ConsumerGroupReplication;
-  SourceKafkaClusterArn?: string;
-  SourceKafkaClusterId?: string;
-  TargetCompressionType?: TargetCompressionType;
-  TargetKafkaClusterArn?: string;
-  TargetKafkaClusterId?: string;
-  TopicReplication?: TopicReplication;
+  ConsumerGroupReplication?: ConsumerGroupReplication | undefined;
+  SourceKafkaClusterArn?: string | undefined;
+  SourceKafkaClusterId?: string | undefined;
+  TargetCompressionType?: TargetCompressionType | undefined;
+  TargetKafkaClusterArn?: string | undefined;
+  TargetKafkaClusterId?: string | undefined;
+  TopicReplication?: TopicReplication | undefined;
 }
 export type __listOfReplicationInfo = ReplicationInfo[];
-const __listOfReplicationInfo = /*@__PURE__*/ __L.at(__c23, 3);
+const __listOfReplicationInfo = /*@__PURE__*/ __L.at(__c25, 3);
 export type __stringMin1Max128Pattern09AZaZ09AZaZ0 = string;
 export interface ReplicatorCloudWatchLogs {
-  Enabled?: boolean;
-  LogGroup?: string;
+  Enabled?: boolean | undefined;
+  LogGroup?: string | undefined;
 }
 export interface ReplicatorFirehose {
-  Enabled?: boolean;
-  DeliveryStream?: string;
+  Enabled?: boolean | undefined;
+  DeliveryStream?: string | undefined;
 }
 export interface ReplicatorS3 {
-  Enabled?: boolean;
-  Bucket?: string;
-  Prefix?: string;
+  Enabled?: boolean | undefined;
+  Bucket?: string | undefined;
+  Prefix?: string | undefined;
 }
 export interface ReplicatorLogDelivery {
-  CloudWatchLogs?: ReplicatorCloudWatchLogs;
-  Firehose?: ReplicatorFirehose;
-  S3?: ReplicatorS3;
+  CloudWatchLogs?: ReplicatorCloudWatchLogs | undefined;
+  Firehose?: ReplicatorFirehose | undefined;
+  S3?: ReplicatorS3 | undefined;
 }
 export interface LogDelivery {
-  ReplicatorLogDelivery?: ReplicatorLogDelivery;
+  ReplicatorLogDelivery?: ReplicatorLogDelivery | undefined;
 }
 export interface CreateReplicatorRequest {
-  Description?: string;
-  KafkaClusters?: KafkaCluster[];
-  ReplicationInfoList?: ReplicationInfo[];
-  ReplicatorName?: string;
-  ServiceExecutionRoleArn?: string;
-  Tags?: { [key: string]: string | undefined };
-  LogDelivery?: LogDelivery;
+  Description?: string | undefined;
+  KafkaClusters?: KafkaCluster[] | undefined;
+  ReplicationInfoList?: ReplicationInfo[] | undefined;
+  ReplicatorName?: string | undefined;
+  ServiceExecutionRoleArn?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  LogDelivery?: LogDelivery | undefined;
 }
 export type ReplicatorState =
   | "RUNNING"
@@ -815,31 +838,31 @@ export type ReplicatorState =
   | "FAILED"
   | (string & {});
 export interface CreateReplicatorResponse {
-  ReplicatorArn?: string;
-  ReplicatorName?: string;
-  ReplicatorState?: ReplicatorState;
+  ReplicatorArn?: string | undefined;
+  ReplicatorName?: string | undefined;
+  ReplicatorState?: ReplicatorState | undefined;
 }
 export type __integerMin1 = number;
 export interface CreateTopicRequest {
   ClusterArn: string;
-  TopicName?: string;
-  PartitionCount?: number;
-  ReplicationFactor?: number;
-  Configs?: string;
+  TopicName?: string | undefined;
+  PartitionCount?: number | undefined;
+  ReplicationFactor?: number | undefined;
+  Configs?: string | undefined;
 }
 export type TopicState = "CREATING" | "UPDATING" | "DELETING" | "ACTIVE" | (string & {});
 export interface CreateTopicResponse {
-  TopicArn?: string;
-  TopicName?: string;
-  Status?: TopicState;
+  TopicArn?: string | undefined;
+  TopicName?: string | undefined;
+  Status?: TopicState | undefined;
 }
 export interface CreateVpcConnectionRequest {
-  TargetClusterArn?: string;
-  Authentication?: string;
-  VpcId?: string;
-  ClientSubnets?: string[];
-  SecurityGroups?: string[];
-  Tags?: { [key: string]: string | undefined };
+  TargetClusterArn?: string | undefined;
+  Authentication?: string | undefined;
+  VpcId?: string | undefined;
+  ClientSubnets?: string[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type VpcConnectionState =
   | "CREATING"
@@ -852,14 +875,22 @@ export type VpcConnectionState =
   | "REJECTING"
   | (string & {});
 export interface CreateVpcConnectionResponse {
-  VpcConnectionArn?: string;
-  State?: VpcConnectionState;
-  Authentication?: string;
-  VpcId?: string;
-  ClientSubnets?: string[];
-  SecurityGroups?: string[];
-  CreationTime?: Date;
-  Tags?: { [key: string]: string | undefined };
+  VpcConnectionArn?: string | undefined;
+  State?: VpcConnectionState | undefined;
+  Authentication?: string | undefined;
+  VpcId?: string | undefined;
+  ClientSubnets?: string[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  CreationTime?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+}
+export interface DeleteAssessmentRequest {
+  AssessmentArn: string;
+  ClusterArn: string;
+}
+export interface DeleteAssessmentResponse {
+  AssessmentArn?: string | undefined;
+  Status?: AssessmentStatus | undefined;
 }
 export interface DeleteChannelRequest {
   ChannelArn: string;
@@ -867,15 +898,15 @@ export interface DeleteChannelRequest {
 }
 export interface DeleteChannelResponse {
   ChannelArn: string;
-  ClusterOperationArn?: string;
+  ClusterOperationArn?: string | undefined;
 }
 export interface DeleteClusterRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
+  CurrentVersion?: string | undefined;
 }
 export interface DeleteClusterResponse {
-  ClusterArn?: string;
-  State?: ClusterState;
+  ClusterArn?: string | undefined;
+  State?: ClusterState | undefined;
 }
 export interface DeleteClusterPolicyRequest {
   ClusterArn: string;
@@ -885,32 +916,57 @@ export interface DeleteConfigurationRequest {
   Arn: string;
 }
 export interface DeleteConfigurationResponse {
-  Arn?: string;
-  State?: ConfigurationState;
+  Arn?: string | undefined;
+  State?: ConfigurationState | undefined;
 }
 export interface DeleteReplicatorRequest {
-  CurrentVersion?: string;
+  CurrentVersion?: string | undefined;
   ReplicatorArn: string;
 }
 export interface DeleteReplicatorResponse {
-  ReplicatorArn?: string;
-  ReplicatorState?: ReplicatorState;
+  ReplicatorArn?: string | undefined;
+  ReplicatorState?: ReplicatorState | undefined;
 }
 export interface DeleteTopicRequest {
   ClusterArn: string;
   TopicName: string;
 }
 export interface DeleteTopicResponse {
-  TopicArn?: string;
-  TopicName?: string;
-  Status?: TopicState;
+  TopicArn?: string | undefined;
+  TopicName?: string | undefined;
+  Status?: TopicState | undefined;
 }
 export interface DeleteVpcConnectionRequest {
   Arn: string;
 }
 export interface DeleteVpcConnectionResponse {
-  VpcConnectionArn?: string;
-  State?: VpcConnectionState;
+  VpcConnectionArn?: string | undefined;
+  State?: VpcConnectionState | undefined;
+}
+export interface DescribeAssessmentRequest {
+  AssessmentArn: string;
+  ClusterArn: string;
+}
+export type __mapOf__integer = { [key: string]: number | undefined };
+const __mapOf__integer = /*@__PURE__*/ __L.at(__c42, 1);
+export interface AssessmentSummary {
+  ByCategory?: { [key: string]: number | undefined } | undefined;
+  BySeverity?: { [key: string]: number | undefined } | undefined;
+  FindingsCapped?: boolean | undefined;
+  HasBlockingFindings?: boolean | undefined;
+  TotalFindings?: number | undefined;
+}
+export interface DescribeAssessmentResponse {
+  AssessmentArn?: string | undefined;
+  AssessmentParameters?: AssessmentParameters | undefined;
+  AssessmentType?: AssessmentType | undefined;
+  ClusterArn?: string | undefined;
+  CompletionTime?: Date | undefined;
+  CreationTime?: Date | undefined;
+  Status?: AssessmentStatus | undefined;
+  StatusMessage?: string | undefined;
+  Summary?: AssessmentSummary | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface DescribeChannelRequest {
   ChannelArn: string;
@@ -927,32 +983,36 @@ export type ChannelStatus =
   | (string & {});
 export type ChannelDestinationType = "ICEBERG" | "S3" | (string & {});
 export interface ChannelStateInfo {
-  Code?: string;
-  Message?: string;
+  Code?: string | undefined;
+  Message?: string | undefined;
 }
 export interface DescribeChannelResponse {
   ChannelArn: string;
   ChannelName: string;
-  EncryptionConfiguration?: EncryptionConfiguration & { KmsKeyArn: string };
-  IcebergDestinationConfiguration?: IcebergDestinationConfiguration & {
-    AppendOnly: boolean;
-    DeadLetterQueueS3: DeadLetterQueueS3 & { BucketArn: string };
-    DestinationTableList: (DestinationTable & {
-      PartitionSpec: PartitionSpec & { PartitionStrategy: PartitionStrategy };
-    })[];
-    SchemaEvolution: SchemaEvolution;
-    ServiceExecutionRoleArn: string;
-    TableCreation: TableCreation;
-  };
-  S3DestinationConfiguration?: S3DestinationConfiguration & {
-    DeadLetterQueueS3: DeadLetterQueueS3 & { BucketArn: string };
-    ServiceExecutionRoleArn: string;
-    Storage: S3Storage & {
-      BucketArn: string;
-      CompressionType: S3CompressionType;
-      StorageClass: S3StorageClass;
-    };
-  };
+  EncryptionConfiguration?: (EncryptionConfiguration & { KmsKeyArn: string }) | undefined;
+  IcebergDestinationConfiguration?:
+    | (IcebergDestinationConfiguration & {
+        AppendOnly: boolean;
+        DeadLetterQueueS3: DeadLetterQueueS3 & { BucketArn: string };
+        DestinationTableList: (DestinationTable & {
+          PartitionSpec: PartitionSpec & { PartitionStrategy: PartitionStrategy };
+        })[];
+        SchemaEvolution: SchemaEvolution;
+        ServiceExecutionRoleArn: string;
+        TableCreation: TableCreation;
+      })
+    | undefined;
+  S3DestinationConfiguration?:
+    | (S3DestinationConfiguration & {
+        DeadLetterQueueS3: DeadLetterQueueS3 & { BucketArn: string };
+        ServiceExecutionRoleArn: string;
+        Storage: S3Storage & {
+          BucketArn: string;
+          CompressionType: S3CompressionType;
+          StorageClass: S3StorageClass;
+        };
+      })
+    | undefined;
   Status: ChannelStatus;
   DestinationType: ChannelDestinationType;
   CreationTime: Date;
@@ -961,39 +1021,41 @@ export interface DescribeChannelResponse {
     TopicArn: string;
     RecordSchema: RecordSchema & { GsrArn: string };
   })[];
-  LoggingInfo?: ChannelLoggingInfo & {
-    CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-    Firehose: Firehose & { Enabled: boolean };
-    S3: S3 & { Enabled: boolean };
-  };
-  StateInfo?: ChannelStateInfo;
-  ClusterOperationArn?: string;
-  Tags?: { [key: string]: string | undefined };
+  LoggingInfo?:
+    | (ChannelLoggingInfo & {
+        CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+        Firehose: Firehose & { Enabled: boolean };
+        S3: S3 & { Enabled: boolean };
+      })
+    | undefined;
+  StateInfo?: ChannelStateInfo | undefined;
+  ClusterOperationArn?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface DescribeClusterRequest {
   ClusterArn: string;
 }
 export interface BrokerSoftwareInfo {
-  ConfigurationArn?: string;
-  ConfigurationRevision?: number;
-  KafkaVersion?: string;
+  ConfigurationArn?: string | undefined;
+  ConfigurationRevision?: number | undefined;
+  KafkaVersion?: string | undefined;
 }
 export interface JmxExporter {
-  EnabledInBroker?: boolean;
+  EnabledInBroker?: boolean | undefined;
 }
 export interface NodeExporter {
-  EnabledInBroker?: boolean;
+  EnabledInBroker?: boolean | undefined;
 }
 export interface Prometheus {
-  JmxExporter?: JmxExporter;
-  NodeExporter?: NodeExporter;
+  JmxExporter?: JmxExporter | undefined;
+  NodeExporter?: NodeExporter | undefined;
 }
 export interface OpenMonitoring {
-  Prometheus?: Prometheus;
+  Prometheus?: Prometheus | undefined;
 }
 export interface StateInfo {
-  Code?: string;
-  Message?: string;
+  Code?: string | undefined;
+  Message?: string | undefined;
 }
 export type CustomerActionStatus =
   | "CRITICAL_ACTION_REQUIRED"
@@ -1001,1119 +1063,1303 @@ export type CustomerActionStatus =
   | "NONE"
   | (string & {});
 export interface ClusterInfo {
-  ActiveOperationArn?: string;
-  BrokerNodeGroupInfo?: BrokerNodeGroupInfo;
-  Rebalancing?: Rebalancing;
-  ClientAuthentication?: ClientAuthentication;
-  ClusterArn?: string;
-  ClusterName?: string;
-  CreationTime?: Date;
-  CurrentBrokerSoftwareInfo?: BrokerSoftwareInfo;
-  CurrentVersion?: string;
-  EncryptionInfo?: EncryptionInfo;
-  EnhancedMonitoring?: EnhancedMonitoring;
-  OpenMonitoring?: OpenMonitoring;
-  LoggingInfo?: LoggingInfo;
-  NumberOfBrokerNodes?: number;
-  State?: ClusterState;
-  StateInfo?: StateInfo;
-  Tags?: { [key: string]: string | undefined };
-  ZookeeperConnectString?: string;
-  ZookeeperConnectStringTls?: string;
-  StorageMode?: StorageMode;
-  CustomerActionStatus?: CustomerActionStatus;
+  ActiveOperationArn?: string | undefined;
+  BrokerNodeGroupInfo?: BrokerNodeGroupInfo | undefined;
+  Rebalancing?: Rebalancing | undefined;
+  ClientAuthentication?: ClientAuthentication | undefined;
+  ClusterArn?: string | undefined;
+  ClusterName?: string | undefined;
+  CreationTime?: Date | undefined;
+  CurrentBrokerSoftwareInfo?: BrokerSoftwareInfo | undefined;
+  CurrentVersion?: string | undefined;
+  EncryptionInfo?: EncryptionInfo | undefined;
+  EnhancedMonitoring?: EnhancedMonitoring | undefined;
+  OpenMonitoring?: OpenMonitoring | undefined;
+  LoggingInfo?: LoggingInfo | undefined;
+  NumberOfBrokerNodes?: number | undefined;
+  State?: ClusterState | undefined;
+  StateInfo?: StateInfo | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  ZookeeperConnectString?: string | undefined;
+  ZookeeperConnectStringTls?: string | undefined;
+  StorageMode?: StorageMode | undefined;
+  CustomerActionStatus?: CustomerActionStatus | undefined;
 }
 export interface DescribeClusterResponse {
-  ClusterInfo?: ClusterInfo & {
-    BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
-      ClientSubnets: __listOf__string;
-      InstanceType: __stringMin5Max32;
-    };
-    EncryptionInfo: EncryptionInfo & {
-      EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-    };
-    OpenMonitoring: OpenMonitoring & {
-      Prometheus: Prometheus & {
-        JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-        NodeExporter: NodeExporter & { EnabledInBroker: boolean };
-      };
-    };
-    LoggingInfo: LoggingInfo & {
-      BrokerLogs: BrokerLogs & {
-        CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-        Firehose: Firehose & { Enabled: boolean };
-        S3: S3 & { Enabled: boolean };
-      };
-      AuthorizerLogs: AuthorizerLogs & {
-        CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-        Firehose: Firehose & { Enabled: boolean };
-        S3: S3 & { Enabled: boolean };
-      };
-    };
-  };
+  ClusterInfo?:
+    | (ClusterInfo & {
+        BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
+          ClientSubnets: __listOf__string;
+          InstanceType: __stringMin5Max64;
+        };
+        EncryptionInfo: EncryptionInfo & {
+          EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+        };
+        OpenMonitoring: OpenMonitoring & {
+          Prometheus: Prometheus & {
+            JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+            NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+          };
+        };
+        LoggingInfo: LoggingInfo & {
+          BrokerLogs: BrokerLogs & {
+            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+            Firehose: Firehose & { Enabled: boolean };
+            S3: S3 & { Enabled: boolean };
+          };
+          AuthorizerLogs: AuthorizerLogs & {
+            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+            Firehose: Firehose & { Enabled: boolean };
+            S3: S3 & { Enabled: boolean };
+          };
+        };
+      })
+    | undefined;
 }
 export interface DescribeClusterOperationRequest {
   ClusterOperationArn: string;
 }
+export type TopicReassignmentMode = "AUTO" | "MANUAL" | (string & {});
+export interface BrokerTypeUpgradeInfo {
+  TopicReassignmentMode?: TopicReassignmentMode | undefined;
+  TopicReassignmentOperationArn?: string | undefined;
+}
 export interface ErrorInfo {
-  ErrorCode?: string;
-  ErrorString?: string;
+  ErrorCode?: string | undefined;
+  ErrorString?: string | undefined;
 }
 export interface ClusterOperationStepInfo {
-  StepStatus?: string;
+  StepStatus?: string | undefined;
 }
 export interface ClusterOperationStep {
-  StepInfo?: ClusterOperationStepInfo;
-  StepName?: string;
+  StepInfo?: ClusterOperationStepInfo | undefined;
+  StepName?: string | undefined;
 }
 export type __listOfClusterOperationStep = ClusterOperationStep[];
-const __listOfClusterOperationStep = /*@__PURE__*/ __L.at(__c46, 3);
+const __listOfClusterOperationStep = /*@__PURE__*/ __L.at(__c51, 3);
 export interface BrokerEBSVolumeInfo {
-  KafkaBrokerNodeId?: string;
-  ProvisionedThroughput?: ProvisionedThroughput;
-  VolumeSizeGB?: number;
+  KafkaBrokerNodeId?: string | undefined;
+  ProvisionedThroughput?: ProvisionedThroughput | undefined;
+  VolumeSizeGB?: number | undefined;
 }
 export type __listOfBrokerEBSVolumeInfo = BrokerEBSVolumeInfo[];
-const __listOfBrokerEBSVolumeInfo = /*@__PURE__*/ __L.at(__c47, 1);
+const __listOfBrokerEBSVolumeInfo = /*@__PURE__*/ __L.at(__c52, 1);
 export interface ZookeeperAccess {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export type __listOf__double = number[];
-const __listOf__double = /*@__PURE__*/ __L.at(__c45, 0);
+const __listOf__double = /*@__PURE__*/ __L.at(__c49, 0);
 export interface BrokerCountUpdateInfo {
-  CreatedBrokerIds?: number[];
-  DeletedBrokerIds?: number[];
+  CreatedBrokerIds?: number[] | undefined;
+  DeletedBrokerIds?: number[] | undefined;
 }
 export interface MutableClusterInfo {
-  BrokerEBSVolumeInfo?: BrokerEBSVolumeInfo[];
-  ConfigurationInfo?: ConfigurationInfo;
-  NumberOfBrokerNodes?: number;
-  EnhancedMonitoring?: EnhancedMonitoring;
-  OpenMonitoring?: OpenMonitoring;
-  ZookeeperAccess?: ZookeeperAccess;
-  KafkaVersion?: string;
-  LoggingInfo?: LoggingInfo;
-  InstanceType?: string;
-  ClientAuthentication?: ClientAuthentication;
-  EncryptionInfo?: EncryptionInfo;
-  ConnectivityInfo?: ConnectivityInfo;
-  StorageMode?: StorageMode;
-  BrokerCountUpdateInfo?: BrokerCountUpdateInfo;
-  Rebalancing?: Rebalancing;
+  BrokerEBSVolumeInfo?: BrokerEBSVolumeInfo[] | undefined;
+  ConfigurationInfo?: ConfigurationInfo | undefined;
+  NumberOfBrokerNodes?: number | undefined;
+  EnhancedMonitoring?: EnhancedMonitoring | undefined;
+  OpenMonitoring?: OpenMonitoring | undefined;
+  ZookeeperAccess?: ZookeeperAccess | undefined;
+  KafkaVersion?: string | undefined;
+  LoggingInfo?: LoggingInfo | undefined;
+  InstanceType?: string | undefined;
+  ClientAuthentication?: ClientAuthentication | undefined;
+  EncryptionInfo?: EncryptionInfo | undefined;
+  ConnectivityInfo?: ConnectivityInfo | undefined;
+  StorageMode?: StorageMode | undefined;
+  BrokerCountUpdateInfo?: BrokerCountUpdateInfo | undefined;
+  Rebalancing?: Rebalancing | undefined;
 }
 export type UserIdentityType = "AWSACCOUNT" | "AWSSERVICE" | (string & {});
 export interface UserIdentity {
-  Type?: UserIdentityType;
-  PrincipalId?: string;
+  Type?: UserIdentityType | undefined;
+  PrincipalId?: string | undefined;
 }
 export interface VpcConnectionInfo {
-  VpcConnectionArn?: string;
-  Owner?: string;
-  UserIdentity?: UserIdentity;
-  CreationTime?: Date;
+  VpcConnectionArn?: string | undefined;
+  Owner?: string | undefined;
+  UserIdentity?: UserIdentity | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface ClusterOperationInfo {
-  ClientRequestId?: string;
-  ClusterArn?: string;
-  CreationTime?: Date;
-  EndTime?: Date;
-  ErrorInfo?: ErrorInfo;
-  OperationArn?: string;
-  OperationState?: string;
-  OperationSteps?: ClusterOperationStep[];
-  OperationType?: string;
-  SourceClusterInfo?: MutableClusterInfo;
-  TargetClusterInfo?: MutableClusterInfo;
-  VpcConnectionInfo?: VpcConnectionInfo;
+  BrokerTypeUpgradeInfo?: BrokerTypeUpgradeInfo | undefined;
+  ClientRequestId?: string | undefined;
+  ClusterArn?: string | undefined;
+  CreationTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  ErrorInfo?: ErrorInfo | undefined;
+  OperationArn?: string | undefined;
+  OperationState?: string | undefined;
+  OperationSteps?: ClusterOperationStep[] | undefined;
+  OperationType?: string | undefined;
+  SourceClusterInfo?: MutableClusterInfo | undefined;
+  TargetClusterInfo?: MutableClusterInfo | undefined;
+  VpcConnectionInfo?: VpcConnectionInfo | undefined;
 }
 export interface DescribeClusterOperationResponse {
-  ClusterOperationInfo?: ClusterOperationInfo & {
-    SourceClusterInfo: MutableClusterInfo & {
-      BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
-      ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
-      OpenMonitoring: OpenMonitoring & {
-        Prometheus: Prometheus & {
-          JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-          NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+  ClusterOperationInfo?:
+    | (ClusterOperationInfo & {
+        SourceClusterInfo: MutableClusterInfo & {
+          BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
+          ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
+          OpenMonitoring: OpenMonitoring & {
+            Prometheus: Prometheus & {
+              JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+              NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+            };
+          };
+          LoggingInfo: LoggingInfo & {
+            BrokerLogs: BrokerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+            AuthorizerLogs: AuthorizerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+          };
+          EncryptionInfo: EncryptionInfo & {
+            EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+          };
         };
-      };
-      LoggingInfo: LoggingInfo & {
-        BrokerLogs: BrokerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
+        TargetClusterInfo: MutableClusterInfo & {
+          BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
+          ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
+          OpenMonitoring: OpenMonitoring & {
+            Prometheus: Prometheus & {
+              JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+              NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+            };
+          };
+          LoggingInfo: LoggingInfo & {
+            BrokerLogs: BrokerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+            AuthorizerLogs: AuthorizerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+          };
+          EncryptionInfo: EncryptionInfo & {
+            EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+          };
         };
-        AuthorizerLogs: AuthorizerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-      };
-      EncryptionInfo: EncryptionInfo & {
-        EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-      };
-    };
-    TargetClusterInfo: MutableClusterInfo & {
-      BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
-      ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
-      OpenMonitoring: OpenMonitoring & {
-        Prometheus: Prometheus & {
-          JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-          NodeExporter: NodeExporter & { EnabledInBroker: boolean };
-        };
-      };
-      LoggingInfo: LoggingInfo & {
-        BrokerLogs: BrokerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-        AuthorizerLogs: AuthorizerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-      };
-      EncryptionInfo: EncryptionInfo & {
-        EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-      };
-    };
-  };
+      })
+    | undefined;
 }
 export interface DescribeClusterOperationV2Request {
   ClusterOperationArn: string;
 }
 export interface ClusterOperationV2Provisioned {
-  OperationSteps?: ClusterOperationStep[];
-  SourceClusterInfo?: MutableClusterInfo;
-  TargetClusterInfo?: MutableClusterInfo;
-  VpcConnectionInfo?: VpcConnectionInfo;
+  BrokerTypeUpgradeInfo?: BrokerTypeUpgradeInfo | undefined;
+  OperationSteps?: ClusterOperationStep[] | undefined;
+  SourceClusterInfo?: MutableClusterInfo | undefined;
+  TargetClusterInfo?: MutableClusterInfo | undefined;
+  VpcConnectionInfo?: VpcConnectionInfo | undefined;
 }
 export interface ServerlessConnectivityInfo {
-  NetworkType?: NetworkType;
+  NetworkType?: NetworkType | undefined;
 }
 export interface VpcConnectionInfoServerless {
-  CreationTime?: Date;
-  Owner?: string;
-  UserIdentity?: UserIdentity;
-  VpcConnectionArn?: string;
+  CreationTime?: Date | undefined;
+  Owner?: string | undefined;
+  UserIdentity?: UserIdentity | undefined;
+  VpcConnectionArn?: string | undefined;
 }
 export interface ClusterOperationV2Serverless {
-  SourceClusterInfo?: ServerlessConnectivityInfo;
-  TargetClusterInfo?: ServerlessConnectivityInfo;
-  VpcConnectionInfo?: VpcConnectionInfoServerless;
+  SourceClusterInfo?: ServerlessConnectivityInfo | undefined;
+  TargetClusterInfo?: ServerlessConnectivityInfo | undefined;
+  VpcConnectionInfo?: VpcConnectionInfoServerless | undefined;
 }
 export interface ClusterOperationV2 {
-  ClusterArn?: string;
-  ClusterType?: ClusterType;
-  StartTime?: Date;
-  EndTime?: Date;
-  ErrorInfo?: ErrorInfo;
-  OperationArn?: string;
-  OperationState?: string;
-  OperationType?: string;
-  Provisioned?: ClusterOperationV2Provisioned;
-  Serverless?: ClusterOperationV2Serverless;
+  ClusterArn?: string | undefined;
+  ClusterType?: ClusterType | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  ErrorInfo?: ErrorInfo | undefined;
+  OperationArn?: string | undefined;
+  OperationState?: string | undefined;
+  OperationType?: string | undefined;
+  Provisioned?: ClusterOperationV2Provisioned | undefined;
+  Serverless?: ClusterOperationV2Serverless | undefined;
 }
 export interface DescribeClusterOperationV2Response {
-  ClusterOperationInfo?: ClusterOperationV2 & {
-    Provisioned: ClusterOperationV2Provisioned & {
-      SourceClusterInfo: MutableClusterInfo & {
-        BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
-        ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
-        OpenMonitoring: OpenMonitoring & {
-          Prometheus: Prometheus & {
-            JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-            NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+  ClusterOperationInfo?:
+    | (ClusterOperationV2 & {
+        Provisioned: ClusterOperationV2Provisioned & {
+          SourceClusterInfo: MutableClusterInfo & {
+            BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
+            ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
+            OpenMonitoring: OpenMonitoring & {
+              Prometheus: Prometheus & {
+                JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+                NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+              };
+            };
+            LoggingInfo: LoggingInfo & {
+              BrokerLogs: BrokerLogs & {
+                CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+                Firehose: Firehose & { Enabled: boolean };
+                S3: S3 & { Enabled: boolean };
+              };
+              AuthorizerLogs: AuthorizerLogs & {
+                CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+                Firehose: Firehose & { Enabled: boolean };
+                S3: S3 & { Enabled: boolean };
+              };
+            };
+            EncryptionInfo: EncryptionInfo & {
+              EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+            };
+          };
+          TargetClusterInfo: MutableClusterInfo & {
+            BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
+            ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
+            OpenMonitoring: OpenMonitoring & {
+              Prometheus: Prometheus & {
+                JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+                NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+              };
+            };
+            LoggingInfo: LoggingInfo & {
+              BrokerLogs: BrokerLogs & {
+                CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+                Firehose: Firehose & { Enabled: boolean };
+                S3: S3 & { Enabled: boolean };
+              };
+              AuthorizerLogs: AuthorizerLogs & {
+                CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+                Firehose: Firehose & { Enabled: boolean };
+                S3: S3 & { Enabled: boolean };
+              };
+            };
+            EncryptionInfo: EncryptionInfo & {
+              EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+            };
           };
         };
-        LoggingInfo: LoggingInfo & {
-          BrokerLogs: BrokerLogs & {
-            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-            Firehose: Firehose & { Enabled: boolean };
-            S3: S3 & { Enabled: boolean };
-          };
-          AuthorizerLogs: AuthorizerLogs & {
-            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-            Firehose: Firehose & { Enabled: boolean };
-            S3: S3 & { Enabled: boolean };
-          };
-        };
-        EncryptionInfo: EncryptionInfo & {
-          EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-        };
-      };
-      TargetClusterInfo: MutableClusterInfo & {
-        BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
-        ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
-        OpenMonitoring: OpenMonitoring & {
-          Prometheus: Prometheus & {
-            JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-            NodeExporter: NodeExporter & { EnabledInBroker: boolean };
-          };
-        };
-        LoggingInfo: LoggingInfo & {
-          BrokerLogs: BrokerLogs & {
-            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-            Firehose: Firehose & { Enabled: boolean };
-            S3: S3 & { Enabled: boolean };
-          };
-          AuthorizerLogs: AuthorizerLogs & {
-            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-            Firehose: Firehose & { Enabled: boolean };
-            S3: S3 & { Enabled: boolean };
-          };
-        };
-        EncryptionInfo: EncryptionInfo & {
-          EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-        };
-      };
-    };
-  };
+      })
+    | undefined;
 }
 export interface DescribeClusterV2Request {
   ClusterArn: string;
 }
 export interface Provisioned {
-  BrokerNodeGroupInfo?: BrokerNodeGroupInfo;
-  Rebalancing?: Rebalancing;
-  CurrentBrokerSoftwareInfo?: BrokerSoftwareInfo;
-  ClientAuthentication?: ClientAuthentication;
-  EncryptionInfo?: EncryptionInfo;
-  EnhancedMonitoring?: EnhancedMonitoring;
-  OpenMonitoring?: OpenMonitoringInfo;
-  LoggingInfo?: LoggingInfo;
-  NumberOfBrokerNodes?: number;
-  ZookeeperConnectString?: string;
-  ZookeeperConnectStringTls?: string;
-  StorageMode?: StorageMode;
-  CustomerActionStatus?: CustomerActionStatus;
+  BrokerNodeGroupInfo?: BrokerNodeGroupInfo | undefined;
+  Rebalancing?: Rebalancing | undefined;
+  CurrentBrokerSoftwareInfo?: BrokerSoftwareInfo | undefined;
+  ClientAuthentication?: ClientAuthentication | undefined;
+  EncryptionInfo?: EncryptionInfo | undefined;
+  EnhancedMonitoring?: EnhancedMonitoring | undefined;
+  OpenMonitoring?: OpenMonitoringInfo | undefined;
+  LoggingInfo?: LoggingInfo | undefined;
+  NumberOfBrokerNodes?: number | undefined;
+  ZookeeperConnectString?: string | undefined;
+  ZookeeperConnectStringTls?: string | undefined;
+  StorageMode?: StorageMode | undefined;
+  CustomerActionStatus?: CustomerActionStatus | undefined;
 }
 export interface Serverless {
-  VpcConfigs?: VpcConfig[];
-  ClientAuthentication?: ServerlessClientAuthentication;
-  ConnectivityInfo?: ServerlessConnectivityInfo;
+  VpcConfigs?: VpcConfig[] | undefined;
+  ClientAuthentication?: ServerlessClientAuthentication | undefined;
+  ConnectivityInfo?: ServerlessConnectivityInfo | undefined;
 }
 export interface Cluster {
-  ActiveOperationArn?: string;
-  ClusterType?: ClusterType;
-  ClusterArn?: string;
-  ClusterName?: string;
-  CreationTime?: Date;
-  CurrentVersion?: string;
-  State?: ClusterState;
-  StateInfo?: StateInfo;
-  Tags?: { [key: string]: string | undefined };
-  Provisioned?: Provisioned;
-  Serverless?: Serverless;
+  ActiveOperationArn?: string | undefined;
+  ClusterType?: ClusterType | undefined;
+  ClusterArn?: string | undefined;
+  ClusterName?: string | undefined;
+  CreationTime?: Date | undefined;
+  CurrentVersion?: string | undefined;
+  State?: ClusterState | undefined;
+  StateInfo?: StateInfo | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  Provisioned?: Provisioned | undefined;
+  Serverless?: Serverless | undefined;
 }
 export interface DescribeClusterV2Response {
-  ClusterInfo?: Cluster & {
-    Provisioned: Provisioned & {
-      BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
-        ClientSubnets: __listOf__string;
-        InstanceType: __stringMin5Max32;
-      };
-      NumberOfBrokerNodes: __integerMin1Max15;
-      EncryptionInfo: EncryptionInfo & {
-        EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-      };
-      OpenMonitoring: OpenMonitoringInfo & {
-        Prometheus: PrometheusInfo & {
-          JmxExporter: JmxExporterInfo & { EnabledInBroker: boolean };
-          NodeExporter: NodeExporterInfo & { EnabledInBroker: boolean };
+  ClusterInfo?:
+    | (Cluster & {
+        Provisioned: Provisioned & {
+          BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
+            ClientSubnets: __listOf__string;
+            InstanceType: __stringMin5Max64;
+          };
+          NumberOfBrokerNodes: __integerMin1Max15;
+          EncryptionInfo: EncryptionInfo & {
+            EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+          };
+          OpenMonitoring: OpenMonitoringInfo & {
+            Prometheus: PrometheusInfo & {
+              JmxExporter: JmxExporterInfo & { EnabledInBroker: boolean };
+              NodeExporter: NodeExporterInfo & { EnabledInBroker: boolean };
+            };
+          };
+          LoggingInfo: LoggingInfo & {
+            BrokerLogs: BrokerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+            AuthorizerLogs: AuthorizerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+          };
         };
-      };
-      LoggingInfo: LoggingInfo & {
-        BrokerLogs: BrokerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-        AuthorizerLogs: AuthorizerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-      };
-    };
-    Serverless: Serverless & { VpcConfigs: (VpcConfig & { SubnetIds: __listOf__string })[] };
-  };
+        Serverless: Serverless & { VpcConfigs: (VpcConfig & { SubnetIds: __listOf__string })[] };
+      })
+    | undefined;
 }
 export interface DescribeConfigurationRequest {
   Arn: string;
 }
 export interface DescribeConfigurationResponse {
-  Arn?: string;
-  CreationTime?: Date;
-  Description?: string;
-  KafkaVersions?: string[];
-  LatestRevision?: ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number };
-  Name?: string;
-  State?: ConfigurationState;
+  Arn?: string | undefined;
+  CreationTime?: Date | undefined;
+  Description?: string | undefined;
+  KafkaVersions?: string[] | undefined;
+  LatestRevision?:
+    | (ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number })
+    | undefined;
+  Name?: string | undefined;
+  State?: ConfigurationState | undefined;
 }
 export interface DescribeConfigurationRevisionRequest {
   Arn: string;
   Revision: number;
 }
 export interface DescribeConfigurationRevisionResponse {
-  Arn?: string;
-  CreationTime?: Date;
-  Description?: string;
-  Revision?: number;
-  ServerProperties?: Uint8Array;
+  Arn?: string | undefined;
+  CreationTime?: Date | undefined;
+  Description?: string | undefined;
+  Revision?: number | undefined;
+  ServerProperties?: Uint8Array | undefined;
 }
 export interface DescribeReplicatorRequest {
   ReplicatorArn: string;
 }
 export interface KafkaClusterDescription {
-  AmazonMskCluster?: AmazonMskCluster;
-  ApacheKafkaCluster?: ApacheKafkaCluster;
-  KafkaClusterAlias?: string;
-  VpcConfig?: KafkaClusterClientVpcConfig;
-  ClientAuthentication?: KafkaClusterClientAuthentication;
-  EncryptionInTransit?: KafkaClusterEncryptionInTransit;
+  AmazonMskCluster?: AmazonMskCluster | undefined;
+  ApacheKafkaCluster?: ApacheKafkaCluster | undefined;
+  KafkaClusterAlias?: string | undefined;
+  VpcConfig?: KafkaClusterClientVpcConfig | undefined;
+  ClientAuthentication?: KafkaClusterClientAuthentication | undefined;
+  EncryptionInTransit?: KafkaClusterEncryptionInTransit | undefined;
 }
 export type __listOfKafkaClusterDescription = KafkaClusterDescription[];
-const __listOfKafkaClusterDescription = /*@__PURE__*/ __L.at(__c56, 2);
+const __listOfKafkaClusterDescription = /*@__PURE__*/ __L.at(__c61, 2);
 export interface ReplicationInfoDescription {
-  ConsumerGroupReplication?: ConsumerGroupReplication;
-  SourceKafkaClusterAlias?: string;
-  TargetCompressionType?: TargetCompressionType;
-  TargetKafkaClusterAlias?: string;
-  TopicReplication?: TopicReplication;
+  ConsumerGroupReplication?: ConsumerGroupReplication | undefined;
+  SourceKafkaClusterAlias?: string | undefined;
+  TargetCompressionType?: TargetCompressionType | undefined;
+  TargetKafkaClusterAlias?: string | undefined;
+  TopicReplication?: TopicReplication | undefined;
 }
 export type __listOfReplicationInfoDescription = ReplicationInfoDescription[];
-const __listOfReplicationInfoDescription = /*@__PURE__*/ __L.at(__c56, 4);
+const __listOfReplicationInfoDescription = /*@__PURE__*/ __L.at(__c61, 4);
 export interface ReplicationStateInfo {
-  Code?: string;
-  Message?: string;
+  Code?: string | undefined;
+  Message?: string | undefined;
 }
 export interface DescribeReplicatorResponse {
-  CreationTime?: Date;
-  CurrentVersion?: string;
-  IsReplicatorReference?: boolean;
-  KafkaClusters?: (KafkaClusterDescription & {
-    AmazonMskCluster: AmazonMskCluster & { MskClusterArn: string };
-    ApacheKafkaCluster: ApacheKafkaCluster & {
-      ApacheKafkaClusterId: string;
-      BootstrapBrokerString: string;
-    };
-    VpcConfig: KafkaClusterClientVpcConfig & { SubnetIds: __listOf__string };
-    ClientAuthentication: KafkaClusterClientAuthentication & {
-      SaslScram: KafkaClusterSaslScramAuthentication & {
-        Mechanism: KafkaClusterSaslScramMechanism;
-        SecretArn: string;
-      };
-      MTLS: KafkaClusterMTLSAuthentication & { SecretArn: string };
-      SaslOAuthBearer: KafkaClusterSaslOAuthBearerAuthentication & {
-        TokenEndpointUrl: string;
-        TokenEndpointAuthenticationMethod: TokenEndpointAuthenticationMethod;
-        ClientCredentials: KafkaClusterOAuthClientCredentials & { TokenRequestSecretArn: string };
-        IamJwtBearer: KafkaClusterOAuthIamJwtBearer & {
-          Audience: string;
-          SigningAlgorithm: JwtSigningAlgorithm;
+  CreationTime?: Date | undefined;
+  CurrentVersion?: string | undefined;
+  IsReplicatorReference?: boolean | undefined;
+  KafkaClusters?:
+    | (KafkaClusterDescription & {
+        AmazonMskCluster: AmazonMskCluster & { MskClusterArn: string };
+        ApacheKafkaCluster: ApacheKafkaCluster & {
+          ApacheKafkaClusterId: string;
+          BootstrapBrokerString: string;
         };
-        ClientCredentialsAssertion: KafkaClusterOAuthClientCredentialsAssertion & {
-          Audience: string;
-          SigningAlgorithm: JwtSigningAlgorithm;
+        VpcConfig: KafkaClusterClientVpcConfig & { SubnetIds: __listOf__string };
+        ClientAuthentication: KafkaClusterClientAuthentication & {
+          SaslScram: KafkaClusterSaslScramAuthentication & {
+            Mechanism: KafkaClusterSaslScramMechanism;
+            SecretArn: string;
+          };
+          MTLS: KafkaClusterMTLSAuthentication & { SecretArn: string };
+          SaslOAuthBearer: KafkaClusterSaslOAuthBearerAuthentication & {
+            TokenEndpointUrl: string;
+            TokenEndpointAuthenticationMethod: TokenEndpointAuthenticationMethod;
+            ClientCredentials: KafkaClusterOAuthClientCredentials & {
+              TokenRequestSecretArn: string;
+            };
+            IamJwtBearer: KafkaClusterOAuthIamJwtBearer & {
+              Audience: string;
+              SigningAlgorithm: JwtSigningAlgorithm;
+            };
+            ClientCredentialsAssertion: KafkaClusterOAuthClientCredentialsAssertion & {
+              Audience: string;
+              SigningAlgorithm: JwtSigningAlgorithm;
+            };
+          };
         };
-      };
-    };
-    EncryptionInTransit: KafkaClusterEncryptionInTransit & {
-      EncryptionType: KafkaClusterEncryptionInTransitType;
-    };
-  })[];
-  ReplicationInfoList?: (ReplicationInfoDescription & {
-    ConsumerGroupReplication: ConsumerGroupReplication & {
-      ConsumerGroupsToReplicate: __listOf__stringMax256;
-    };
-    TopicReplication: TopicReplication & { TopicsToReplicate: __listOf__stringMax249 };
-  })[];
-  ReplicatorArn?: string;
-  ReplicatorDescription?: string;
-  ReplicatorName?: string;
-  ReplicatorResourceArn?: string;
-  ReplicatorState?: ReplicatorState;
-  ServiceExecutionRoleArn?: string;
-  StateInfo?: ReplicationStateInfo;
-  Tags?: { [key: string]: string | undefined };
-  LogDelivery?: LogDelivery & {
-    ReplicatorLogDelivery: ReplicatorLogDelivery & {
-      CloudWatchLogs: ReplicatorCloudWatchLogs & { Enabled: boolean };
-      Firehose: ReplicatorFirehose & { Enabled: boolean };
-      S3: ReplicatorS3 & { Enabled: boolean };
-    };
-  };
+        EncryptionInTransit: KafkaClusterEncryptionInTransit & {
+          EncryptionType: KafkaClusterEncryptionInTransitType;
+        };
+      })[]
+    | undefined;
+  ReplicationInfoList?:
+    | (ReplicationInfoDescription & {
+        ConsumerGroupReplication: ConsumerGroupReplication & {
+          ConsumerGroupsToReplicate: __listOf__stringMax256;
+        };
+        TopicReplication: TopicReplication & { TopicsToReplicate: __listOf__stringMax249 };
+      })[]
+    | undefined;
+  ReplicatorArn?: string | undefined;
+  ReplicatorDescription?: string | undefined;
+  ReplicatorName?: string | undefined;
+  ReplicatorResourceArn?: string | undefined;
+  ReplicatorState?: ReplicatorState | undefined;
+  ServiceExecutionRoleArn?: string | undefined;
+  StateInfo?: ReplicationStateInfo | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  LogDelivery?:
+    | (LogDelivery & {
+        ReplicatorLogDelivery: ReplicatorLogDelivery & {
+          CloudWatchLogs: ReplicatorCloudWatchLogs & { Enabled: boolean };
+          Firehose: ReplicatorFirehose & { Enabled: boolean };
+          S3: ReplicatorS3 & { Enabled: boolean };
+        };
+      })
+    | undefined;
 }
 export interface DescribeTopicRequest {
   ClusterArn: string;
   TopicName: string;
 }
+export type __listOf__integer = number[];
+const __listOf__integer = __listOf__double as any as S.Schema<__listOf__integer>;
 export interface DescribeTopicResponse {
-  TopicArn?: string;
-  TopicName?: string;
-  ReplicationFactor?: number;
-  PartitionCount?: number;
-  Configs?: string;
-  Status?: TopicState;
+  TopicArn?: string | undefined;
+  TopicName?: string | undefined;
+  ReplicationFactor?: number | undefined;
+  PartitionCount?: number | undefined;
+  Configs?: string | undefined;
+  Status?: TopicState | undefined;
+  ReplicaIds?: number[] | undefined;
 }
 export type MaxResults = number;
 export interface DescribeTopicPartitionsRequest {
   ClusterArn: string;
   TopicName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
-export type __listOf__integer = number[];
-const __listOf__integer = __listOf__double as any as S.Schema<__listOf__integer>;
 export interface TopicPartitionInfo {
-  Partition?: number;
-  Leader?: number;
-  Replicas?: number[];
-  Isr?: number[];
+  Partition?: number | undefined;
+  Leader?: number | undefined;
+  Replicas?: number[] | undefined;
+  Isr?: number[] | undefined;
 }
 export type __listOfTopicPartitionInfo = TopicPartitionInfo[];
-const __listOfTopicPartitionInfo = /*@__PURE__*/ __L.at(__c58, 2);
+const __listOfTopicPartitionInfo = /*@__PURE__*/ __L.at(__c63, 2);
 export interface DescribeTopicPartitionsResponse {
-  Partitions?: TopicPartitionInfo[];
-  NextToken?: string;
+  Partitions?: TopicPartitionInfo[] | undefined;
+  NextToken?: string | undefined;
+}
+export interface DescribeTopicReassignmentRequest {
+  ClusterArn: string;
+  TopicReassignmentOperationArn: string;
+}
+export type TopicReassignmentStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "STOPPING"
+  | "COMPLETE"
+  | "FAILED"
+  | "STOPPED"
+  | (string & {});
+export interface DescribeTopicReassignmentResponse {
+  ClusterArn?: string | undefined;
+  CompletedTopics?: number | undefined;
+  CreationTime?: Date | undefined;
+  ErrorInfo?: ErrorInfo | undefined;
+  LastUpdateTime?: Date | undefined;
+  MigratedPartitions?: number | undefined;
+  Status?: TopicReassignmentStatus | undefined;
+  TargetInstanceType?: string | undefined;
+  TopicReassignmentOperationArn?: string | undefined;
+  TopicsToExclude?: string[] | undefined;
+  TopicsToInclude?: string[] | undefined;
+  TotalPartitions?: number | undefined;
+  TotalTopics?: number | undefined;
 }
 export interface DescribeVpcConnectionRequest {
   Arn: string;
 }
 export interface DescribeVpcConnectionResponse {
-  VpcConnectionArn?: string;
-  TargetClusterArn?: string;
-  State?: VpcConnectionState;
-  Authentication?: string;
-  VpcId?: string;
-  Subnets?: string[];
-  SecurityGroups?: string[];
-  CreationTime?: Date;
-  Tags?: { [key: string]: string | undefined };
+  VpcConnectionArn?: string | undefined;
+  TargetClusterArn?: string | undefined;
+  State?: VpcConnectionState | undefined;
+  Authentication?: string | undefined;
+  VpcId?: string | undefined;
+  Subnets?: string[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  CreationTime?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetBootstrapBrokersRequest {
   ClusterArn: string;
 }
 export interface GetBootstrapBrokersResponse {
-  BootstrapBrokerString?: string;
-  BootstrapBrokerStringTls?: string;
-  BootstrapBrokerStringSaslScram?: string;
-  BootstrapBrokerStringSaslIam?: string;
-  BootstrapBrokerStringPublicTls?: string;
-  BootstrapBrokerStringPublicSaslScram?: string;
-  BootstrapBrokerStringPublicSaslIam?: string;
-  BootstrapBrokerStringVpcConnectivityTls?: string;
-  BootstrapBrokerStringVpcConnectivitySaslScram?: string;
-  BootstrapBrokerStringVpcConnectivitySaslIam?: string;
-  BootstrapBrokerStringIpv6?: string;
-  BootstrapBrokerStringTlsIpv6?: string;
-  BootstrapBrokerStringSaslScramIpv6?: string;
-  BootstrapBrokerStringSaslIamIpv6?: string;
+  BootstrapBrokerString?: string | undefined;
+  BootstrapBrokerStringTls?: string | undefined;
+  BootstrapBrokerStringSaslScram?: string | undefined;
+  BootstrapBrokerStringSaslIam?: string | undefined;
+  BootstrapBrokerStringPublicTls?: string | undefined;
+  BootstrapBrokerStringPublicSaslScram?: string | undefined;
+  BootstrapBrokerStringPublicSaslIam?: string | undefined;
+  BootstrapBrokerStringVpcConnectivityTls?: string | undefined;
+  BootstrapBrokerStringVpcConnectivitySaslScram?: string | undefined;
+  BootstrapBrokerStringVpcConnectivitySaslIam?: string | undefined;
+  BootstrapBrokerStringIpv6?: string | undefined;
+  BootstrapBrokerStringTlsIpv6?: string | undefined;
+  BootstrapBrokerStringSaslScramIpv6?: string | undefined;
+  BootstrapBrokerStringSaslIamIpv6?: string | undefined;
 }
 export interface GetClusterPolicyRequest {
   ClusterArn: string;
 }
 export interface GetClusterPolicyResponse {
-  CurrentVersion?: string;
-  Policy?: string;
+  CurrentVersion?: string | undefined;
+  Policy?: string | undefined;
 }
 export interface GetCompatibleKafkaVersionsRequest {
-  ClusterArn?: string;
+  ClusterArn?: string | undefined;
 }
 export interface CompatibleKafkaVersion {
-  SourceVersion?: string;
-  TargetVersions?: string[];
+  SourceVersion?: string | undefined;
+  TargetVersions?: string[] | undefined;
 }
 export type __listOfCompatibleKafkaVersion = CompatibleKafkaVersion[];
-const __listOfCompatibleKafkaVersion = /*@__PURE__*/ __L.at(__c62, 2);
+const __listOfCompatibleKafkaVersion = /*@__PURE__*/ __L.at(__c68, 2);
 export interface GetCompatibleKafkaVersionsResponse {
-  CompatibleKafkaVersions?: CompatibleKafkaVersion[];
+  CompatibleKafkaVersions?: CompatibleKafkaVersion[] | undefined;
+}
+export type __integerMin1Max500 = number;
+export interface ListAssessmentFindingsRequest {
+  AssessmentArn: string;
+  Category?: string | undefined;
+  ClusterArn: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Severity?: string | undefined;
+}
+export type FindingCategory =
+  | "INFRASTRUCTURE"
+  | "BROKER_CONFIGURATION"
+  | "TOPIC_CONFIGURATION"
+  | "CAPACITY"
+  | "HEALTH"
+  | (string & {});
+export interface FindingRemediation {
+  Action?: string | undefined;
+  DocumentationUrl?: string | undefined;
+}
+export type FindingSeverity = "ERROR" | "WARNING" | "INFO" | (string & {});
+export interface AssessmentFinding {
+  Category?: FindingCategory | undefined;
+  FindingId?: string | undefined;
+  Message?: string | undefined;
+  Remediation?: FindingRemediation | undefined;
+  Resource?: string | undefined;
+  Severity?: FindingSeverity | undefined;
+}
+export type __listOfAssessmentFinding = AssessmentFinding[];
+const __listOfAssessmentFinding = /*@__PURE__*/ __L.at(__c69, 3);
+export interface ListAssessmentFindingsResponse {
+  Findings?:
+    | (AssessmentFinding & {
+        Category: FindingCategory;
+        FindingId: string;
+        Message: string;
+        Severity: FindingSeverity;
+      })[]
+    | undefined;
+  NextToken?: string | undefined;
+}
+export interface ListAssessmentsRequest {
+  AssessmentType?: string | undefined;
+  ClusterArn: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export interface AssessmentInfo {
+  AssessmentArn?: string | undefined;
+  AssessmentType?: AssessmentType | undefined;
+  ClusterArn?: string | undefined;
+  CreationTime?: Date | undefined;
+  Status?: AssessmentStatus | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+}
+export type __listOfAssessmentInfo = AssessmentInfo[];
+const __listOfAssessmentInfo = /*@__PURE__*/ __L.at(__c70, 2);
+export interface ListAssessmentsResponse {
+  Assessments?: AssessmentInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListChannelsRequest {
   ClusterArn: string;
-  MaxResults?: number;
-  NextToken?: string;
-  TopicNameFilter?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  TopicNameFilter?: string | undefined;
 }
 export interface ChannelInfo {
-  ChannelArn?: string;
-  ChannelName?: string;
-  Status?: ChannelStatus;
-  CreationTime?: Date;
-  DestinationType?: ChannelDestinationType;
-  ClusterOperationArn?: string;
+  ChannelArn?: string | undefined;
+  ChannelName?: string | undefined;
+  Status?: ChannelStatus | undefined;
+  CreationTime?: Date | undefined;
+  DestinationType?: ChannelDestinationType | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export type __listOfChannelInfo = ChannelInfo[];
-const __listOfChannelInfo = /*@__PURE__*/ __L.at(__c63, 2);
+const __listOfChannelInfo = /*@__PURE__*/ __L.at(__c71, 2);
 export interface ListChannelsResponse {
-  Channels?: (ChannelInfo & {
-    ChannelArn: string;
-    ChannelName: string;
-    Status: ChannelStatus;
-    CreationTime: __timestampIso8601;
-    DestinationType: ChannelDestinationType;
-  })[];
-  NextToken?: string;
+  Channels?:
+    | (ChannelInfo & {
+        ChannelArn: string;
+        ChannelName: string;
+        Status: ChannelStatus;
+        CreationTime: __timestampIso8601;
+        DestinationType: ChannelDestinationType;
+      })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListClientVpcConnectionsRequest {
   ClusterArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ClientVpcConnection {
-  Authentication?: string;
-  CreationTime?: Date;
-  State?: VpcConnectionState;
-  VpcConnectionArn?: string;
-  Owner?: string;
+  Authentication?: string | undefined;
+  CreationTime?: Date | undefined;
+  State?: VpcConnectionState | undefined;
+  VpcConnectionArn?: string | undefined;
+  Owner?: string | undefined;
 }
 export type __listOfClientVpcConnection = ClientVpcConnection[];
-const __listOfClientVpcConnection = /*@__PURE__*/ __L.at(__c64, 2);
+const __listOfClientVpcConnection = /*@__PURE__*/ __L.at(__c72, 2);
 export interface ListClientVpcConnectionsResponse {
-  ClientVpcConnections?: (ClientVpcConnection & { VpcConnectionArn: string })[];
-  NextToken?: string;
+  ClientVpcConnections?: (ClientVpcConnection & { VpcConnectionArn: string })[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListClusterOperationsRequest {
   ClusterArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type __listOfClusterOperationInfo = ClusterOperationInfo[];
-const __listOfClusterOperationInfo = /*@__PURE__*/ __L.at(__c65, 1);
+const __listOfClusterOperationInfo = /*@__PURE__*/ __L.at(__c73, 1);
 export interface ListClusterOperationsResponse {
-  ClusterOperationInfoList?: (ClusterOperationInfo & {
-    SourceClusterInfo: MutableClusterInfo & {
-      BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
-      ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
-      OpenMonitoring: OpenMonitoring & {
-        Prometheus: Prometheus & {
-          JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-          NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+  ClusterOperationInfoList?:
+    | (ClusterOperationInfo & {
+        SourceClusterInfo: MutableClusterInfo & {
+          BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
+          ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
+          OpenMonitoring: OpenMonitoring & {
+            Prometheus: Prometheus & {
+              JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+              NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+            };
+          };
+          LoggingInfo: LoggingInfo & {
+            BrokerLogs: BrokerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+            AuthorizerLogs: AuthorizerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+          };
+          EncryptionInfo: EncryptionInfo & {
+            EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+          };
         };
-      };
-      LoggingInfo: LoggingInfo & {
-        BrokerLogs: BrokerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
+        TargetClusterInfo: MutableClusterInfo & {
+          BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
+          ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
+          OpenMonitoring: OpenMonitoring & {
+            Prometheus: Prometheus & {
+              JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+              NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+            };
+          };
+          LoggingInfo: LoggingInfo & {
+            BrokerLogs: BrokerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+            AuthorizerLogs: AuthorizerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+          };
+          EncryptionInfo: EncryptionInfo & {
+            EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+          };
         };
-        AuthorizerLogs: AuthorizerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-      };
-      EncryptionInfo: EncryptionInfo & {
-        EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-      };
-    };
-    TargetClusterInfo: MutableClusterInfo & {
-      BrokerEBSVolumeInfo: (BrokerEBSVolumeInfo & { KafkaBrokerNodeId: string })[];
-      ConfigurationInfo: ConfigurationInfo & { Arn: string; Revision: number };
-      OpenMonitoring: OpenMonitoring & {
-        Prometheus: Prometheus & {
-          JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-          NodeExporter: NodeExporter & { EnabledInBroker: boolean };
-        };
-      };
-      LoggingInfo: LoggingInfo & {
-        BrokerLogs: BrokerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-        AuthorizerLogs: AuthorizerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-      };
-      EncryptionInfo: EncryptionInfo & {
-        EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-      };
-    };
-  })[];
-  NextToken?: string;
+      })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListClusterOperationsV2Request {
   ClusterArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ClusterOperationV2Summary {
-  ClusterArn?: string;
-  ClusterType?: ClusterType;
-  StartTime?: Date;
-  EndTime?: Date;
-  OperationArn?: string;
-  OperationState?: string;
-  OperationType?: string;
+  ClusterArn?: string | undefined;
+  ClusterType?: ClusterType | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  OperationArn?: string | undefined;
+  OperationState?: string | undefined;
+  OperationType?: string | undefined;
 }
 export type __listOfClusterOperationV2Summary = ClusterOperationV2Summary[];
-const __listOfClusterOperationV2Summary = /*@__PURE__*/ __L.at(__c66, 2);
+const __listOfClusterOperationV2Summary = /*@__PURE__*/ __L.at(__c74, 2);
 export interface ListClusterOperationsV2Response {
-  ClusterOperationInfoList?: ClusterOperationV2Summary[];
-  NextToken?: string;
+  ClusterOperationInfoList?: ClusterOperationV2Summary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListClustersRequest {
-  ClusterNameFilter?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ClusterNameFilter?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type __listOfClusterInfo = ClusterInfo[];
-const __listOfClusterInfo = /*@__PURE__*/ __L.at(__c67, 1);
+const __listOfClusterInfo = /*@__PURE__*/ __L.at(__c75, 1);
 export interface ListClustersResponse {
-  ClusterInfoList?: (ClusterInfo & {
-    BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
-      ClientSubnets: __listOf__string;
-      InstanceType: __stringMin5Max32;
-    };
-    EncryptionInfo: EncryptionInfo & {
-      EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-    };
-    OpenMonitoring: OpenMonitoring & {
-      Prometheus: Prometheus & {
-        JmxExporter: JmxExporter & { EnabledInBroker: boolean };
-        NodeExporter: NodeExporter & { EnabledInBroker: boolean };
-      };
-    };
-    LoggingInfo: LoggingInfo & {
-      BrokerLogs: BrokerLogs & {
-        CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-        Firehose: Firehose & { Enabled: boolean };
-        S3: S3 & { Enabled: boolean };
-      };
-      AuthorizerLogs: AuthorizerLogs & {
-        CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-        Firehose: Firehose & { Enabled: boolean };
-        S3: S3 & { Enabled: boolean };
-      };
-    };
-  })[];
-  NextToken?: string;
+  ClusterInfoList?:
+    | (ClusterInfo & {
+        BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
+          ClientSubnets: __listOf__string;
+          InstanceType: __stringMin5Max64;
+        };
+        EncryptionInfo: EncryptionInfo & {
+          EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+        };
+        OpenMonitoring: OpenMonitoring & {
+          Prometheus: Prometheus & {
+            JmxExporter: JmxExporter & { EnabledInBroker: boolean };
+            NodeExporter: NodeExporter & { EnabledInBroker: boolean };
+          };
+        };
+        LoggingInfo: LoggingInfo & {
+          BrokerLogs: BrokerLogs & {
+            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+            Firehose: Firehose & { Enabled: boolean };
+            S3: S3 & { Enabled: boolean };
+          };
+          AuthorizerLogs: AuthorizerLogs & {
+            CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+            Firehose: Firehose & { Enabled: boolean };
+            S3: S3 & { Enabled: boolean };
+          };
+        };
+      })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListClustersV2Request {
-  ClusterNameFilter?: string;
-  ClusterTypeFilter?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ClusterNameFilter?: string | undefined;
+  ClusterTypeFilter?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type __listOfCluster = Cluster[];
-const __listOfCluster = /*@__PURE__*/ __L.at(__c68, 1);
+const __listOfCluster = /*@__PURE__*/ __L.at(__c76, 1);
 export interface ListClustersV2Response {
-  ClusterInfoList?: (Cluster & {
-    Provisioned: Provisioned & {
-      BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
-        ClientSubnets: __listOf__string;
-        InstanceType: __stringMin5Max32;
-      };
-      NumberOfBrokerNodes: __integerMin1Max15;
-      EncryptionInfo: EncryptionInfo & {
-        EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
-      };
-      OpenMonitoring: OpenMonitoringInfo & {
-        Prometheus: PrometheusInfo & {
-          JmxExporter: JmxExporterInfo & { EnabledInBroker: boolean };
-          NodeExporter: NodeExporterInfo & { EnabledInBroker: boolean };
+  ClusterInfoList?:
+    | (Cluster & {
+        Provisioned: Provisioned & {
+          BrokerNodeGroupInfo: BrokerNodeGroupInfo & {
+            ClientSubnets: __listOf__string;
+            InstanceType: __stringMin5Max64;
+          };
+          NumberOfBrokerNodes: __integerMin1Max15;
+          EncryptionInfo: EncryptionInfo & {
+            EncryptionAtRest: EncryptionAtRest & { DataVolumeKMSKeyId: string };
+          };
+          OpenMonitoring: OpenMonitoringInfo & {
+            Prometheus: PrometheusInfo & {
+              JmxExporter: JmxExporterInfo & { EnabledInBroker: boolean };
+              NodeExporter: NodeExporterInfo & { EnabledInBroker: boolean };
+            };
+          };
+          LoggingInfo: LoggingInfo & {
+            BrokerLogs: BrokerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+            AuthorizerLogs: AuthorizerLogs & {
+              CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
+              Firehose: Firehose & { Enabled: boolean };
+              S3: S3 & { Enabled: boolean };
+            };
+          };
         };
-      };
-      LoggingInfo: LoggingInfo & {
-        BrokerLogs: BrokerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-        AuthorizerLogs: AuthorizerLogs & {
-          CloudWatchLogs: CloudWatchLogs & { Enabled: boolean };
-          Firehose: Firehose & { Enabled: boolean };
-          S3: S3 & { Enabled: boolean };
-        };
-      };
-    };
-    Serverless: Serverless & { VpcConfigs: (VpcConfig & { SubnetIds: __listOf__string })[] };
-  })[];
-  NextToken?: string;
+        Serverless: Serverless & { VpcConfigs: (VpcConfig & { SubnetIds: __listOf__string })[] };
+      })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListConfigurationRevisionsRequest {
   Arn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type __listOfConfigurationRevision = ConfigurationRevision[];
-const __listOfConfigurationRevision = /*@__PURE__*/ __L.at(__c69, 1);
+const __listOfConfigurationRevision = /*@__PURE__*/ __L.at(__c77, 1);
 export interface ListConfigurationRevisionsResponse {
-  NextToken?: string;
-  Revisions?: (ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number })[];
+  NextToken?: string | undefined;
+  Revisions?:
+    | (ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number })[]
+    | undefined;
 }
 export interface ListConfigurationsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface Configuration {
-  Arn?: string;
-  CreationTime?: Date;
-  Description?: string;
-  KafkaVersions?: string[];
-  LatestRevision?: ConfigurationRevision;
-  Name?: string;
-  State?: ConfigurationState;
+  Arn?: string | undefined;
+  CreationTime?: Date | undefined;
+  Description?: string | undefined;
+  KafkaVersions?: string[] | undefined;
+  LatestRevision?: ConfigurationRevision | undefined;
+  Name?: string | undefined;
+  State?: ConfigurationState | undefined;
 }
 export type __listOfConfiguration = Configuration[];
-const __listOfConfiguration = /*@__PURE__*/ __L.at(__c70, 1);
+const __listOfConfiguration = /*@__PURE__*/ __L.at(__c78, 1);
 export interface ListConfigurationsResponse {
-  Configurations?: (Configuration & {
-    Arn: string;
-    CreationTime: __timestampIso8601;
-    Description: string;
-    KafkaVersions: __listOf__string;
-    LatestRevision: ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number };
-    Name: string;
-    State: ConfigurationState;
-  })[];
-  NextToken?: string;
+  Configurations?:
+    | (Configuration & {
+        Arn: string;
+        CreationTime: __timestampIso8601;
+        Description: string;
+        KafkaVersions: __listOf__string;
+        LatestRevision: ConfigurationRevision & {
+          CreationTime: __timestampIso8601;
+          Revision: number;
+        };
+        Name: string;
+        State: ConfigurationState;
+      })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListKafkaVersionsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type KafkaVersionStatus = "ACTIVE" | "DEPRECATED" | (string & {});
 export interface KafkaVersion {
-  Version?: string;
-  Status?: KafkaVersionStatus;
+  Version?: string | undefined;
+  Status?: KafkaVersionStatus | undefined;
 }
 export type __listOfKafkaVersion = KafkaVersion[];
-const __listOfKafkaVersion = /*@__PURE__*/ __L.at(__c71, 2);
+const __listOfKafkaVersion = /*@__PURE__*/ __L.at(__c79, 2);
 export interface ListKafkaVersionsResponse {
-  KafkaVersions?: KafkaVersion[];
-  NextToken?: string;
+  KafkaVersions?: KafkaVersion[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListNodesRequest {
   ClusterArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
+export type BrokerNodeType = "STANDARD" | "EXPRESS" | (string & {});
 export interface BrokerNodeInfo {
-  AttachedENIId?: string;
-  BrokerId?: number;
-  ClientSubnet?: string;
-  ClientVpcIpAddress?: string;
-  CurrentBrokerSoftwareInfo?: BrokerSoftwareInfo;
-  Endpoints?: string[];
+  AttachedENIId?: string | undefined;
+  BrokerId?: number | undefined;
+  BrokerNodeType?: BrokerNodeType | undefined;
+  ClientSubnet?: string | undefined;
+  ClientVpcIpAddress?: string | undefined;
+  CurrentBrokerSoftwareInfo?: BrokerSoftwareInfo | undefined;
+  Endpoints?: string[] | undefined;
 }
 export interface ControllerNodeInfo {
-  Endpoints?: string[];
+  Endpoints?: string[] | undefined;
 }
 export type NodeType = "BROKER" | (string & {});
 export interface ZookeeperNodeInfo {
-  AttachedENIId?: string;
-  ClientVpcIpAddress?: string;
-  Endpoints?: string[];
-  ZookeeperId?: number;
-  ZookeeperVersion?: string;
+  AttachedENIId?: string | undefined;
+  ClientVpcIpAddress?: string | undefined;
+  Endpoints?: string[] | undefined;
+  ZookeeperId?: number | undefined;
+  ZookeeperVersion?: string | undefined;
 }
 export interface NodeInfo {
-  AddedToClusterTime?: string;
-  BrokerNodeInfo?: BrokerNodeInfo;
-  ControllerNodeInfo?: ControllerNodeInfo;
-  InstanceType?: string;
-  NodeARN?: string;
-  NodeType?: NodeType;
-  ZookeeperNodeInfo?: ZookeeperNodeInfo;
+  AddedToClusterTime?: string | undefined;
+  BrokerNodeInfo?: BrokerNodeInfo | undefined;
+  ControllerNodeInfo?: ControllerNodeInfo | undefined;
+  InstanceType?: string | undefined;
+  NodeARN?: string | undefined;
+  NodeType?: NodeType | undefined;
+  ZookeeperNodeInfo?: ZookeeperNodeInfo | undefined;
 }
 export type __listOfNodeInfo = NodeInfo[];
-const __listOfNodeInfo = /*@__PURE__*/ __L.at(__c72, 5);
+const __listOfNodeInfo = /*@__PURE__*/ __L.at(__c80, 5);
 export interface ListNodesResponse {
-  NextToken?: string;
-  NodeInfoList?: NodeInfo[];
+  NextToken?: string | undefined;
+  NodeInfoList?: NodeInfo[] | undefined;
 }
 export interface ListReplicatorsRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  ReplicatorNameFilter?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  ReplicatorNameFilter?: string | undefined;
 }
 export interface KafkaClusterSummary {
-  AmazonMskCluster?: AmazonMskCluster;
-  ApacheKafkaCluster?: ApacheKafkaCluster;
-  KafkaClusterAlias?: string;
+  AmazonMskCluster?: AmazonMskCluster | undefined;
+  ApacheKafkaCluster?: ApacheKafkaCluster | undefined;
+  KafkaClusterAlias?: string | undefined;
 }
 export type __listOfKafkaClusterSummary = KafkaClusterSummary[];
-const __listOfKafkaClusterSummary = /*@__PURE__*/ __L.at(__c73, 2);
+const __listOfKafkaClusterSummary = /*@__PURE__*/ __L.at(__c81, 2);
 export interface ReplicationInfoSummary {
-  SourceKafkaClusterAlias?: string;
-  TargetKafkaClusterAlias?: string;
+  SourceKafkaClusterAlias?: string | undefined;
+  TargetKafkaClusterAlias?: string | undefined;
 }
 export type __listOfReplicationInfoSummary = ReplicationInfoSummary[];
-const __listOfReplicationInfoSummary = /*@__PURE__*/ __L.at(__c73, 4);
+const __listOfReplicationInfoSummary = /*@__PURE__*/ __L.at(__c81, 4);
 export interface ReplicatorSummary {
-  CreationTime?: Date;
-  CurrentVersion?: string;
-  IsReplicatorReference?: boolean;
-  KafkaClustersSummary?: KafkaClusterSummary[];
-  ReplicationInfoSummaryList?: ReplicationInfoSummary[];
-  ReplicatorArn?: string;
-  ReplicatorName?: string;
-  ReplicatorResourceArn?: string;
-  ReplicatorState?: ReplicatorState;
+  CreationTime?: Date | undefined;
+  CurrentVersion?: string | undefined;
+  IsReplicatorReference?: boolean | undefined;
+  KafkaClustersSummary?: KafkaClusterSummary[] | undefined;
+  ReplicationInfoSummaryList?: ReplicationInfoSummary[] | undefined;
+  ReplicatorArn?: string | undefined;
+  ReplicatorName?: string | undefined;
+  ReplicatorResourceArn?: string | undefined;
+  ReplicatorState?: ReplicatorState | undefined;
 }
 export type __listOfReplicatorSummary = ReplicatorSummary[];
-const __listOfReplicatorSummary = /*@__PURE__*/ __L.at(__c73, 6);
+const __listOfReplicatorSummary = /*@__PURE__*/ __L.at(__c81, 6);
 export interface ListReplicatorsResponse {
-  NextToken?: string;
-  Replicators?: (ReplicatorSummary & {
-    KafkaClustersSummary: (KafkaClusterSummary & {
-      AmazonMskCluster: AmazonMskCluster & { MskClusterArn: string };
-      ApacheKafkaCluster: ApacheKafkaCluster & {
-        ApacheKafkaClusterId: string;
-        BootstrapBrokerString: string;
-      };
-    })[];
-  })[];
+  NextToken?: string | undefined;
+  Replicators?:
+    | (ReplicatorSummary & {
+        KafkaClustersSummary: (KafkaClusterSummary & {
+          AmazonMskCluster: AmazonMskCluster & { MskClusterArn: string };
+          ApacheKafkaCluster: ApacheKafkaCluster & {
+            ApacheKafkaClusterId: string;
+            BootstrapBrokerString: string;
+          };
+        })[];
+      })[]
+    | undefined;
 }
 export interface ListScramSecretsRequest {
   ClusterArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListScramSecretsResponse {
-  NextToken?: string;
-  SecretArnList?: string[];
+  NextToken?: string | undefined;
+  SecretArnList?: string[] | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
+}
+export interface ListTopicReassignmentsRequest {
+  ClusterArn: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  StatusFilter?: string | undefined;
+}
+export interface TopicReassignmentInfo {
+  CompletedTopics?: number | undefined;
+  CreationTime?: Date | undefined;
+  Status?: TopicReassignmentStatus | undefined;
+  TargetInstanceType?: string | undefined;
+  TopicReassignmentOperationArn?: string | undefined;
+  TotalTopics?: number | undefined;
+}
+export type __listOfTopicReassignmentInfo = TopicReassignmentInfo[];
+const __listOfTopicReassignmentInfo = /*@__PURE__*/ __L.at(__c84, 2);
+export interface ListTopicReassignmentsResponse {
+  NextToken?: string | undefined;
+  Reassignments?: TopicReassignmentInfo[] | undefined;
 }
 export interface ListTopicsRequest {
   ClusterArn: string;
-  MaxResults?: number;
-  NextToken?: string;
-  TopicNameFilter?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  TopicNameFilter?: string | undefined;
 }
 export interface TopicInfo {
-  TopicArn?: string;
-  TopicName?: string;
-  ReplicationFactor?: number;
-  PartitionCount?: number;
-  OutOfSyncReplicaCount?: number;
+  TopicArn?: string | undefined;
+  TopicName?: string | undefined;
+  ReplicationFactor?: number | undefined;
+  PartitionCount?: number | undefined;
+  OutOfSyncReplicaCount?: number | undefined;
+  ReplicaIds?: number[] | undefined;
 }
 export type __listOfTopicInfo = TopicInfo[];
-const __listOfTopicInfo = /*@__PURE__*/ __L.at(__c76, 2);
+const __listOfTopicInfo = /*@__PURE__*/ __L.at(__c85, 2);
 export interface ListTopicsResponse {
-  Topics?: TopicInfo[];
-  NextToken?: string;
+  Topics?: TopicInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListVpcConnectionsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface VpcConnection {
-  VpcConnectionArn?: string;
-  TargetClusterArn?: string;
-  CreationTime?: Date;
-  Authentication?: string;
-  VpcId?: string;
-  State?: VpcConnectionState;
+  VpcConnectionArn?: string | undefined;
+  TargetClusterArn?: string | undefined;
+  CreationTime?: Date | undefined;
+  Authentication?: string | undefined;
+  VpcId?: string | undefined;
+  State?: VpcConnectionState | undefined;
 }
 export type __listOfVpcConnection = VpcConnection[];
-const __listOfVpcConnection = /*@__PURE__*/ __L.at(__c77, 2);
+const __listOfVpcConnection = /*@__PURE__*/ __L.at(__c86, 2);
 export interface ListVpcConnectionsResponse {
-  VpcConnections?: (VpcConnection & { VpcConnectionArn: string; TargetClusterArn: string })[];
-  NextToken?: string;
+  VpcConnections?:
+    | (VpcConnection & { VpcConnectionArn: string; TargetClusterArn: string })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface PutClusterPolicyRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
-  Policy?: string;
+  CurrentVersion?: string | undefined;
+  Policy?: string | undefined;
 }
 export interface PutClusterPolicyResponse {
-  CurrentVersion?: string;
+  CurrentVersion?: string | undefined;
 }
 export interface RebootBrokerRequest {
-  BrokerIds?: string[];
+  BrokerIds?: string[] | undefined;
   ClusterArn: string;
 }
 export interface RebootBrokerResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface RejectClientVpcConnectionRequest {
   ClusterArn: string;
-  VpcConnectionArn?: string;
+  VpcConnectionArn?: string | undefined;
 }
 export interface RejectClientVpcConnectionResponse {}
+export type __stringMin1Max256 = string;
+export type __listOf__stringMin1Max256 = string[];
+const __listOf__stringMin1Max256 = __listOf__string as any as S.Schema<__listOf__stringMin1Max256>;
+export interface StartTopicReassignmentRequest {
+  ClientToken?: string | undefined;
+  ClusterArn: string;
+  TargetInstanceType?: string | undefined;
+  TopicsToExclude?: string[] | undefined;
+  TopicsToInclude?: string[] | undefined;
+}
+export interface StartTopicReassignmentResponse {
+  ClusterArn?: string | undefined;
+  Status?: TopicReassignmentStatus | undefined;
+  TopicReassignmentOperationArn?: string | undefined;
+}
+export interface StopTopicReassignmentRequest {
+  ClusterArn: string;
+  TopicReassignmentOperationArn: string;
+}
+export interface StopTopicReassignmentResponse {
+  Status?: TopicReassignmentStatus | undefined;
+  TopicReassignmentOperationArn?: string | undefined;
+}
 export interface TagResourceRequest {
   ResourceArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface TagResourceResponse {}
 export interface UntagResourceRequest {
   ResourceArn: string;
-  TagKeys?: string[];
+  TagKeys?: string[] | undefined;
 }
 export interface UntagResourceResponse {}
 export interface UpdateBrokerCountRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
-  TargetNumberOfBrokerNodes?: number;
+  CurrentVersion?: string | undefined;
+  TargetNumberOfBrokerNodes?: number | undefined;
 }
 export interface UpdateBrokerCountResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateBrokerStorageRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
-  TargetBrokerEBSVolumeInfo?: BrokerEBSVolumeInfo[];
+  CurrentVersion?: string | undefined;
+  TargetBrokerEBSVolumeInfo?: BrokerEBSVolumeInfo[] | undefined;
 }
 export interface UpdateBrokerStorageResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
+export type TopicReassignment = "AUTO" | "MANUAL" | (string & {});
 export interface UpdateBrokerTypeRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
-  TargetInstanceType?: string;
+  CurrentVersion?: string | undefined;
+  TargetInstanceType?: string | undefined;
+  TopicReassignment?: TopicReassignment | undefined;
 }
 export interface UpdateBrokerTypeResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface IcebergDestinationUpdate {
-  DataFreshnessInSeconds?: number;
+  DataFreshnessInSeconds?: number | undefined;
 }
 export interface S3DestinationUpdate {
-  DataFreshnessInSeconds?: number;
+  DataFreshnessInSeconds?: number | undefined;
 }
 export interface UpdateChannelRequest {
   ChannelArn: string;
   ClusterArn: string;
-  IcebergDestinationUpdate?: IcebergDestinationUpdate;
-  S3DestinationUpdate?: S3DestinationUpdate;
+  IcebergDestinationUpdate?: IcebergDestinationUpdate | undefined;
+  S3DestinationUpdate?: S3DestinationUpdate | undefined;
 }
 export interface UpdateChannelResponse {
   ChannelArn: string;
-  ClusterOperationArn?: string;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateClusterConfigurationRequest {
   ClusterArn: string;
-  ConfigurationInfo?: ConfigurationInfo;
-  CurrentVersion?: string;
+  ConfigurationInfo?: ConfigurationInfo | undefined;
+  CurrentVersion?: string | undefined;
 }
 export interface UpdateClusterConfigurationResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateClusterKafkaVersionRequest {
   ClusterArn: string;
-  ConfigurationInfo?: ConfigurationInfo;
-  CurrentVersion?: string;
-  TargetKafkaVersion?: string;
+  ConfigurationInfo?: ConfigurationInfo | undefined;
+  CurrentVersion?: string | undefined;
+  TargetKafkaVersion?: string | undefined;
 }
 export interface UpdateClusterKafkaVersionResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateConfigurationRequest {
   Arn: string;
-  Description?: string;
-  ServerProperties?: Uint8Array;
+  Description?: string | undefined;
+  ServerProperties?: Uint8Array | undefined;
 }
 export interface UpdateConfigurationResponse {
-  Arn?: string;
-  LatestRevision?: ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number };
+  Arn?: string | undefined;
+  LatestRevision?:
+    | (ConfigurationRevision & { CreationTime: __timestampIso8601; Revision: number })
+    | undefined;
 }
 export interface UpdateConnectivityRequest {
   ClusterArn: string;
-  ConnectivityInfo?: ConnectivityInfo;
-  CurrentVersion?: string;
-  ZookeeperAccess?: ZookeeperAccess;
+  ConnectivityInfo?: ConnectivityInfo | undefined;
+  CurrentVersion?: string | undefined;
+  ZookeeperAccess?: ZookeeperAccess | undefined;
 }
 export interface UpdateConnectivityResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateMonitoringRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
-  EnhancedMonitoring?: EnhancedMonitoring;
-  OpenMonitoring?: OpenMonitoringInfo;
-  LoggingInfo?: LoggingInfo;
+  CurrentVersion?: string | undefined;
+  EnhancedMonitoring?: EnhancedMonitoring | undefined;
+  OpenMonitoring?: OpenMonitoringInfo | undefined;
+  LoggingInfo?: LoggingInfo | undefined;
 }
 export interface UpdateMonitoringResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateRebalancingRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
-  Rebalancing?: Rebalancing;
+  CurrentVersion?: string | undefined;
+  Rebalancing?: Rebalancing | undefined;
 }
 export interface UpdateRebalancingResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface ConsumerGroupReplicationUpdate {
-  ConsumerGroupsToExclude?: string[];
-  ConsumerGroupsToReplicate?: string[];
-  DetectAndCopyNewConsumerGroups?: boolean;
-  SynchroniseConsumerGroupOffsets?: boolean;
+  ConsumerGroupsToExclude?: string[] | undefined;
+  ConsumerGroupsToReplicate?: string[] | undefined;
+  DetectAndCopyNewConsumerGroups?: boolean | undefined;
+  SynchroniseConsumerGroupOffsets?: boolean | undefined;
 }
 export interface TopicReplicationUpdate {
-  CopyAccessControlListsForTopics?: boolean;
-  CopyTopicConfigurations?: boolean;
-  DetectAndCopyNewTopics?: boolean;
-  TopicsToExclude?: string[];
-  TopicsToReplicate?: string[];
+  CopyAccessControlListsForTopics?: boolean | undefined;
+  CopyTopicConfigurations?: boolean | undefined;
+  DetectAndCopyNewTopics?: boolean | undefined;
+  TopicsToExclude?: string[] | undefined;
+  TopicsToReplicate?: string[] | undefined;
 }
 export interface UpdateReplicationInfoRequest {
-  ConsumerGroupReplication?: ConsumerGroupReplicationUpdate;
-  CurrentVersion?: string;
+  ConsumerGroupReplication?: ConsumerGroupReplicationUpdate | undefined;
+  CurrentVersion?: string | undefined;
   ReplicatorArn: string;
-  SourceKafkaClusterArn?: string;
-  SourceKafkaClusterId?: string;
-  TargetKafkaClusterArn?: string;
-  TargetKafkaClusterId?: string;
-  TopicReplication?: TopicReplicationUpdate;
-  LogDelivery?: LogDelivery;
+  SourceKafkaClusterArn?: string | undefined;
+  SourceKafkaClusterId?: string | undefined;
+  TargetKafkaClusterArn?: string | undefined;
+  TargetKafkaClusterId?: string | undefined;
+  TopicReplication?: TopicReplicationUpdate | undefined;
+  LogDelivery?: LogDelivery | undefined;
 }
 export interface UpdateReplicationInfoResponse {
-  ReplicatorArn?: string;
-  ReplicatorState?: ReplicatorState;
+  ReplicatorArn?: string | undefined;
+  ReplicatorState?: ReplicatorState | undefined;
 }
 export interface UpdateSecurityRequest {
-  ClientAuthentication?: ClientAuthentication;
+  ClientAuthentication?: ClientAuthentication | undefined;
   ClusterArn: string;
-  CurrentVersion?: string;
-  EncryptionInfo?: EncryptionInfo;
+  CurrentVersion?: string | undefined;
+  EncryptionInfo?: EncryptionInfo | undefined;
 }
 export interface UpdateSecurityResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateStorageRequest {
   ClusterArn: string;
-  CurrentVersion?: string;
-  ProvisionedThroughput?: ProvisionedThroughput;
-  StorageMode?: StorageMode;
-  VolumeSizeGB?: number;
+  CurrentVersion?: string | undefined;
+  ProvisionedThroughput?: ProvisionedThroughput | undefined;
+  StorageMode?: StorageMode | undefined;
+  VolumeSizeGB?: number | undefined;
 }
 export interface UpdateStorageResponse {
-  ClusterArn?: string;
-  ClusterOperationArn?: string;
+  ClusterArn?: string | undefined;
+  ClusterOperationArn?: string | undefined;
 }
 export interface UpdateTopicRequest {
   ClusterArn: string;
   TopicName: string;
-  Configs?: string;
-  PartitionCount?: number;
+  Configs?: string | undefined;
+  PartitionCount?: number | undefined;
 }
 export interface UpdateTopicResponse {
-  TopicArn?: string;
-  TopicName?: string;
-  Status?: TopicState;
+  TopicArn?: string | undefined;
+  TopicName?: string | undefined;
+  Status?: TopicState | undefined;
 }
 export type BatchAssociateScramSecretError =
   | BadRequestException
@@ -2128,7 +2374,7 @@ export type BatchAssociateScramSecretError =
  * Associates one or more Scram Secrets with an Amazon MSK cluster.
  */
 export const batchAssociateScramSecret: API.OperationMethod<
-  BatchAssociateScramSecretRequest,
+  BatchAssociateScramSecretRequest & RegionInput,
   BatchAssociateScramSecretResponse,
   BatchAssociateScramSecretError,
   Credentials | HttpClient.HttpClient
@@ -2144,6 +2390,7 @@ export const batchAssociateScramSecret: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchAssociateScramSecret",
@@ -2164,7 +2411,7 @@ export type BatchDisassociateScramSecretError =
  * Disassociates one or more Scram Secrets from an Amazon MSK cluster.
  */
 export const batchDisassociateScramSecret: API.OperationMethod<
-  BatchDisassociateScramSecretRequest,
+  BatchDisassociateScramSecretRequest & RegionInput,
   BatchDisassociateScramSecretResponse,
   BatchDisassociateScramSecretError,
   Credentials | HttpClient.HttpClient
@@ -2180,11 +2427,51 @@ export const batchDisassociateScramSecret: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchDisassociateScramSecret",
   telemetry: TELEMETRY,
   span: "BatchDisassociateScramSecret",
+}));
+
+export type CreateAssessmentError =
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Creates a new assessment for the specified cluster. Kicks off an asynchronous scan.
+ */
+export const createAssessment: API.OperationMethod<
+  CreateAssessmentRequest & RegionInput,
+  CreateAssessmentResponse,
+  CreateAssessmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(64, __c4, 0) as any as S.Schema<CreateAssessmentRequest>,
+  output: __S(65, __c4, 1) as any as S.Schema<CreateAssessmentResponse>,
+  errors: [
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateAssessment",
+  telemetry: TELEMETRY,
+  span: "CreateAssessment",
 }));
 
 export type CreateChannelError =
@@ -2201,13 +2488,13 @@ export type CreateChannelError =
  * Creates a Channel that streams records from an Amazon MSK Express cluster topic to Amazon S3 or Apache Iceberg.
  */
 export const createChannel: API.OperationMethod<
-  CreateChannelRequest,
+  CreateChannelRequest & RegionInput,
   CreateChannelResponse,
   CreateChannelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<CreateChannelRequest>,
-  output: __S(128, __c8, 0) as any as S.Schema<CreateChannelResponse>,
+  input: __S(112, __c7, 0) as any as S.Schema<CreateChannelRequest>,
+  output: __S(160, __c10, 0) as any as S.Schema<CreateChannelResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2218,6 +2505,7 @@ export const createChannel: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateChannel",
@@ -2238,13 +2526,13 @@ export type CreateClusterError =
  * Creates a new MSK cluster.
  */
 export const createCluster: API.OperationMethod<
-  CreateClusterRequest,
+  CreateClusterRequest & RegionInput,
   CreateClusterResponse,
   CreateClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<CreateClusterRequest>,
-  output: __S(161, __c10, 1) as any as S.Schema<CreateClusterResponse>,
+  input: __S(192, __c12, 0) as any as S.Schema<CreateClusterRequest>,
+  output: __S(193, __c12, 1) as any as S.Schema<CreateClusterResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2254,6 +2542,7 @@ export const createCluster: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCluster",
@@ -2274,13 +2563,13 @@ export type CreateClusterV2Error =
  * Creates a new MSK cluster.
  */
 export const createClusterV2: API.OperationMethod<
-  CreateClusterV2Request,
+  CreateClusterV2Request & RegionInput,
   CreateClusterV2Response,
   CreateClusterV2Error,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(306, __c19, 2) as any as S.Schema<CreateClusterV2Request>,
-  output: __S(307, __c19, 3) as any as S.Schema<CreateClusterV2Response>,
+  input: __S(338, __c21, 2) as any as S.Schema<CreateClusterV2Request>,
+  output: __S(339, __c21, 3) as any as S.Schema<CreateClusterV2Response>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2290,6 +2579,7 @@ export const createClusterV2: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateClusterV2",
@@ -2310,13 +2600,13 @@ export type CreateConfigurationError =
  * Creates a new MSK configuration.
  */
 export const createConfiguration: API.OperationMethod<
-  CreateConfigurationRequest,
+  CreateConfigurationRequest & RegionInput,
   CreateConfigurationResponse,
   CreateConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<CreateConfigurationRequest>,
-  output: __S(337, __c21, 1) as any as S.Schema<CreateConfigurationResponse>,
+  input: __S(368, __c23, 0) as any as S.Schema<CreateConfigurationRequest>,
+  output: __S(369, __c23, 1) as any as S.Schema<CreateConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2326,6 +2616,7 @@ export const createConfiguration: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConfiguration",
@@ -2347,13 +2638,13 @@ export type CreateReplicatorError =
  * Creates the replicator.
  */
 export const createReplicator: API.OperationMethod<
-  CreateReplicatorRequest,
+  CreateReplicatorRequest & RegionInput,
   CreateReplicatorResponse,
   CreateReplicatorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(372, __c23, 4) as any as S.Schema<CreateReplicatorRequest>,
-  output: __S(373, __c23, 5) as any as S.Schema<CreateReplicatorResponse>,
+  input: __S(404, __c25, 4) as any as S.Schema<CreateReplicatorRequest>,
+  output: __S(405, __c25, 5) as any as S.Schema<CreateReplicatorResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2364,6 +2655,7 @@ export const createReplicator: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReplicator",
@@ -2394,13 +2686,13 @@ export type CreateTopicError =
  * Creates a topic in the specified MSK cluster.
  */
 export const createTopic: API.OperationMethod<
-  CreateTopicRequest,
+  CreateTopicRequest & RegionInput,
   CreateTopicResponse,
   CreateTopicError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<CreateTopicRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<CreateTopicResponse>,
+  input: __S(464, __c29, 0) as any as S.Schema<CreateTopicRequest>,
+  output: __S(480, __c30, 0) as any as S.Schema<CreateTopicResponse>,
   errors: [
     BadRequestException,
     ClusterConnectivityException,
@@ -2420,6 +2712,7 @@ export const createTopic: API.OperationMethod<
     UnknownTopicOrPartitionException,
     ServerlessUnsupported,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTopic",
@@ -2439,13 +2732,13 @@ export type CreateVpcConnectionError =
  * Creates a new MSK VPC connection.
  */
 export const createVpcConnection: API.OperationMethod<
-  CreateVpcConnectionRequest,
+  CreateVpcConnectionRequest & RegionInput,
   CreateVpcConnectionResponse,
   CreateVpcConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<CreateVpcConnectionRequest>,
-  output: __S(465, __c29, 1) as any as S.Schema<CreateVpcConnectionResponse>,
+  input: __S(496, __c31, 0) as any as S.Schema<CreateVpcConnectionRequest>,
+  output: __S(497, __c31, 1) as any as S.Schema<CreateVpcConnectionResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2454,11 +2747,51 @@ export const createVpcConnection: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVpcConnection",
   telemetry: TELEMETRY,
   span: "CreateVpcConnection",
+}));
+
+export type DeleteAssessmentError =
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Deletes an assessment and its findings. Frees one slot against the cluster's assessment quota.
+ */
+export const deleteAssessment: API.OperationMethod<
+  DeleteAssessmentRequest & RegionInput,
+  DeleteAssessmentResponse,
+  DeleteAssessmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(512, __c32, 0) as any as S.Schema<DeleteAssessmentRequest>,
+  output: __S(513, __c32, 1) as any as S.Schema<DeleteAssessmentResponse>,
+  errors: [
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteAssessment",
+  telemetry: TELEMETRY,
+  span: "DeleteAssessment",
 }));
 
 export type DeleteChannelError =
@@ -2474,13 +2807,13 @@ export type DeleteChannelError =
  * Deletes the channel specified by channelArn from the cluster specified by clusterArn. The channel transitions through DELETING and is removed when the asynchronous delete completes.
  */
 export const deleteChannel: API.OperationMethod<
-  DeleteChannelRequest,
+  DeleteChannelRequest & RegionInput,
   DeleteChannelResponse,
   DeleteChannelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<DeleteChannelRequest>,
-  output: __S(128, __c8, 0) as any as S.Schema<DeleteChannelResponse>,
+  input: __S(528, __c33, 0) as any as S.Schema<DeleteChannelRequest>,
+  output: __S(160, __c10, 0) as any as S.Schema<DeleteChannelResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2490,6 +2823,7 @@ export const deleteChannel: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteChannel",
@@ -2507,19 +2841,20 @@ export type DeleteClusterError =
  * Deletes the MSK cluster specified by the Amazon Resource Name (ARN) in the request.
  */
 export const deleteCluster: API.OperationMethod<
-  DeleteClusterRequest,
+  DeleteClusterRequest & RegionInput,
   DeleteClusterResponse,
   DeleteClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<DeleteClusterRequest>,
-  output: __S(497, __c31, 1) as any as S.Schema<DeleteClusterResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<DeleteClusterRequest>,
+  output: __S(545, __c34, 1) as any as S.Schema<DeleteClusterResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCluster",
@@ -2537,19 +2872,20 @@ export type DeleteClusterPolicyError =
  * Deletes the MSK cluster policy specified by the Amazon Resource Name (ARN) in the request.
  */
 export const deleteClusterPolicy: API.OperationMethod<
-  DeleteClusterPolicyRequest,
+  DeleteClusterPolicyRequest & RegionInput,
   DeleteClusterPolicyResponse,
   DeleteClusterPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c32, 0) as any as S.Schema<DeleteClusterPolicyRequest>,
-  output: __S(528, __c33, 0) as any as S.Schema<DeleteClusterPolicyResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<DeleteClusterPolicyRequest>,
+  output: __S(576, __c36, 0) as any as S.Schema<DeleteClusterPolicyResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteClusterPolicy",
@@ -2567,19 +2903,20 @@ export type DeleteConfigurationError =
  * Deletes an MSK Configuration.
  */
 export const deleteConfiguration: API.OperationMethod<
-  DeleteConfigurationRequest,
+  DeleteConfigurationRequest & RegionInput,
   DeleteConfigurationResponse,
   DeleteConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<DeleteConfigurationRequest>,
-  output: __S(545, __c34, 1) as any as S.Schema<DeleteConfigurationResponse>,
+  input: __S(592, __c37, 0) as any as S.Schema<DeleteConfigurationRequest>,
+  output: __S(593, __c37, 1) as any as S.Schema<DeleteConfigurationResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfiguration",
@@ -2600,13 +2937,13 @@ export type DeleteReplicatorError =
  * Deletes a replicator.
  */
 export const deleteReplicator: API.OperationMethod<
-  DeleteReplicatorRequest,
+  DeleteReplicatorRequest & RegionInput,
   DeleteReplicatorResponse,
   DeleteReplicatorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c35, 0) as any as S.Schema<DeleteReplicatorRequest>,
-  output: __S(576, __c36, 0) as any as S.Schema<DeleteReplicatorResponse>,
+  input: __S(608, __c38, 0) as any as S.Schema<DeleteReplicatorRequest>,
+  output: __S(624, __c39, 0) as any as S.Schema<DeleteReplicatorResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2616,6 +2953,7 @@ export const deleteReplicator: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteReplicator",
@@ -2642,13 +2980,13 @@ export type DeleteTopicError =
  * Deletes a topic in the specified MSK cluster.
  */
 export const deleteTopic: API.OperationMethod<
-  DeleteTopicRequest,
+  DeleteTopicRequest & RegionInput,
   DeleteTopicResponse,
   DeleteTopicError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<DeleteTopicRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<DeleteTopicResponse>,
+  input: __S(640, __c40, 0) as any as S.Schema<DeleteTopicRequest>,
+  output: __S(480, __c30, 0) as any as S.Schema<DeleteTopicResponse>,
   errors: [
     BadRequestException,
     ClusterConnectivityException,
@@ -2664,6 +3002,7 @@ export const deleteTopic: API.OperationMethod<
     UnknownTopicOrPartitionException,
     ServerlessUnsupported,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTopic",
@@ -2681,24 +3020,62 @@ export type DeleteVpcConnectionError =
  * Deletes a MSK VPC connection.
  */
 export const deleteVpcConnection: API.OperationMethod<
-  DeleteVpcConnectionRequest,
+  DeleteVpcConnectionRequest & RegionInput,
   DeleteVpcConnectionResponse,
   DeleteVpcConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<DeleteVpcConnectionRequest>,
-  output: __S(609, __c38, 1) as any as S.Schema<DeleteVpcConnectionResponse>,
+  input: __S(656, __c41, 0) as any as S.Schema<DeleteVpcConnectionRequest>,
+  output: __S(657, __c41, 1) as any as S.Schema<DeleteVpcConnectionResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVpcConnection",
   telemetry: TELEMETRY,
   span: "DeleteVpcConnection",
+}));
+
+export type DescribeAssessmentError =
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Returns the status and summary of an assessment.
+ */
+export const describeAssessment: API.OperationMethod<
+  DescribeAssessmentRequest & RegionInput,
+  DescribeAssessmentResponse,
+  DescribeAssessmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(672, __c42, 0) as any as S.Schema<DescribeAssessmentRequest>,
+  output: __S(675, __c42, 3) as any as S.Schema<DescribeAssessmentResponse>,
+  errors: [
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DescribeAssessment",
+  telemetry: TELEMETRY,
+  span: "DescribeAssessment",
 }));
 
 export type DescribeChannelError =
@@ -2714,13 +3091,13 @@ export type DescribeChannelError =
  * Returns the current configuration and state of a channel.
  */
 export const describeChannel: API.OperationMethod<
-  DescribeChannelRequest,
+  DescribeChannelRequest & RegionInput,
   DescribeChannelResponse,
   DescribeChannelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<DescribeChannelRequest>,
-  output: __S(625, __c39, 1) as any as S.Schema<DescribeChannelResponse>,
+  input: __S(688, __c43, 0) as any as S.Schema<DescribeChannelRequest>,
+  output: __S(689, __c43, 1) as any as S.Schema<DescribeChannelResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2730,6 +3107,7 @@ export const describeChannel: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeChannel",
@@ -2748,13 +3126,13 @@ export type DescribeClusterError =
  * Returns a description of the MSK cluster whose Amazon Resource Name (ARN) is specified in the request.
  */
 export const describeCluster: API.OperationMethod<
-  DescribeClusterRequest,
+  DescribeClusterRequest & RegionInput,
   DescribeClusterResponse,
   DescribeClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<DescribeClusterRequest>,
-  output: __S(657, __c41, 1) as any as S.Schema<DescribeClusterResponse>,
+  input: __S(720, __c45, 0) as any as S.Schema<DescribeClusterRequest>,
+  output: __S(721, __c45, 1) as any as S.Schema<DescribeClusterResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2762,6 +3140,7 @@ export const describeCluster: API.OperationMethod<
     NotFoundException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCluster",
@@ -2780,13 +3159,13 @@ export type DescribeClusterOperationError =
  * Returns a description of the cluster operation specified by the ARN.
  */
 export const describeClusterOperation: API.OperationMethod<
-  DescribeClusterOperationRequest,
+  DescribeClusterOperationRequest & RegionInput,
   DescribeClusterOperationResponse,
   DescribeClusterOperationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<DescribeClusterOperationRequest>,
-  output: __S(705, __c44, 1) as any as S.Schema<DescribeClusterOperationResponse>,
+  input: __S(768, __c48, 0) as any as S.Schema<DescribeClusterOperationRequest>,
+  output: __S(769, __c48, 1) as any as S.Schema<DescribeClusterOperationResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2794,6 +3173,7 @@ export const describeClusterOperation: API.OperationMethod<
     NotFoundException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterOperation",
@@ -2814,13 +3194,13 @@ export type DescribeClusterOperationV2Error =
  * Returns a description of the cluster operation specified by the ARN.
  */
 export const describeClusterOperationV2: API.OperationMethod<
-  DescribeClusterOperationV2Request,
+  DescribeClusterOperationV2Request & RegionInput,
   DescribeClusterOperationV2Response,
   DescribeClusterOperationV2Error,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<DescribeClusterOperationV2Request>,
-  output: __S(789, __c49, 5) as any as S.Schema<DescribeClusterOperationV2Response>,
+  input: __S(864, __c54, 0) as any as S.Schema<DescribeClusterOperationV2Request>,
+  output: __S(869, __c54, 5) as any as S.Schema<DescribeClusterOperationV2Response>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2830,6 +3210,7 @@ export const describeClusterOperationV2: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterOperationV2",
@@ -2848,13 +3229,13 @@ export type DescribeClusterV2Error =
  * Returns a description of the MSK cluster whose Amazon Resource Name (ARN) is specified in the request.
  */
 export const describeClusterV2: API.OperationMethod<
-  DescribeClusterV2Request,
+  DescribeClusterV2Request & RegionInput,
   DescribeClusterV2Response,
   DescribeClusterV2Error,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<DescribeClusterV2Request>,
-  output: __S(817, __c51, 1) as any as S.Schema<DescribeClusterV2Response>,
+  input: __S(896, __c56, 0) as any as S.Schema<DescribeClusterV2Request>,
+  output: __S(897, __c56, 1) as any as S.Schema<DescribeClusterV2Response>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2862,6 +3243,7 @@ export const describeClusterV2: API.OperationMethod<
     NotFoundException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterV2",
@@ -2881,13 +3263,13 @@ export type DescribeConfigurationError =
  * Returns a description of this MSK configuration.
  */
 export const describeConfiguration: API.OperationMethod<
-  DescribeConfigurationRequest,
+  DescribeConfigurationRequest & RegionInput,
   DescribeConfigurationResponse,
   DescribeConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c53, 0) as any as S.Schema<DescribeConfigurationRequest>,
-  output: __S(864, __c54, 0) as any as S.Schema<DescribeConfigurationResponse>,
+  input: __S(928, __c58, 0) as any as S.Schema<DescribeConfigurationRequest>,
+  output: __S(944, __c59, 0) as any as S.Schema<DescribeConfigurationResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2896,6 +3278,7 @@ export const describeConfiguration: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfiguration",
@@ -2915,13 +3298,13 @@ export type DescribeConfigurationRevisionError =
  * Returns a description of this revision of the configuration.
  */
 export const describeConfigurationRevision: API.OperationMethod<
-  DescribeConfigurationRevisionRequest,
+  DescribeConfigurationRevisionRequest & RegionInput,
   DescribeConfigurationRevisionResponse,
   DescribeConfigurationRevisionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<DescribeConfigurationRevisionRequest>,
-  output: __S(881, __c55, 1) as any as S.Schema<DescribeConfigurationRevisionResponse>,
+  input: __S(960, __c60, 0) as any as S.Schema<DescribeConfigurationRevisionRequest>,
+  output: __S(961, __c60, 1) as any as S.Schema<DescribeConfigurationRevisionResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2930,6 +3313,7 @@ export const describeConfigurationRevision: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigurationRevision",
@@ -2950,13 +3334,13 @@ export type DescribeReplicatorError =
  * Describes a replicator.
  */
 export const describeReplicator: API.OperationMethod<
-  DescribeReplicatorRequest,
+  DescribeReplicatorRequest & RegionInput,
   DescribeReplicatorResponse,
   DescribeReplicatorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<DescribeReplicatorRequest>,
-  output: __S(901, __c56, 5) as any as S.Schema<DescribeReplicatorResponse>,
+  input: __S(976, __c61, 0) as any as S.Schema<DescribeReplicatorRequest>,
+  output: __S(981, __c61, 5) as any as S.Schema<DescribeReplicatorResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2966,6 +3350,7 @@ export const describeReplicator: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReplicator",
@@ -2985,13 +3370,13 @@ export type DescribeTopicError =
  * Returns topic details of this topic on a MSK cluster.
  */
 export const describeTopic: API.OperationMethod<
-  DescribeTopicRequest,
+  DescribeTopicRequest & RegionInput,
   DescribeTopicResponse,
   DescribeTopicError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(912, __c57, 0) as any as S.Schema<DescribeTopicRequest>,
-  output: __S(913, __c57, 1) as any as S.Schema<DescribeTopicResponse>,
+  input: __S(992, __c62, 0) as any as S.Schema<DescribeTopicRequest>,
+  output: __S(993, __c62, 1) as any as S.Schema<DescribeTopicResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3000,6 +3385,7 @@ export const describeTopic: API.OperationMethod<
     UnauthorizedException,
     ServerlessUnsupported,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTopic",
@@ -3018,14 +3404,14 @@ export type DescribeTopicPartitionsError =
  * Returns partition details of this topic on a MSK cluster.
  */
 export const describeTopicPartitions: API.PaginatedOperationMethod<
-  DescribeTopicPartitionsRequest,
+  DescribeTopicPartitionsRequest & RegionInput,
   DescribeTopicPartitionsResponse,
   DescribeTopicPartitionsError,
   Credentials | HttpClient.HttpClient,
   TopicPartitionInfo
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<DescribeTopicPartitionsRequest>,
-  output: __S(931, __c58, 3) as any as S.Schema<DescribeTopicPartitionsResponse>,
+  input: __S(1008, __c63, 0) as any as S.Schema<DescribeTopicPartitionsRequest>,
+  output: __S(1011, __c63, 3) as any as S.Schema<DescribeTopicPartitionsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3033,6 +3419,7 @@ export const describeTopicPartitions: API.PaginatedOperationMethod<
     NotFoundException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTopicPartitions",
@@ -3046,6 +3433,43 @@ export const describeTopicPartitions: API.PaginatedOperationMethod<
   span: "DescribeTopicPartitions",
 })) as any;
 
+export type DescribeTopicReassignmentError =
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Returns the status and progress of a topic reassignment operation.
+ */
+export const describeTopicReassignment: API.OperationMethod<
+  DescribeTopicReassignmentRequest & RegionInput,
+  DescribeTopicReassignmentResponse,
+  DescribeTopicReassignmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1024, __c64, 0) as any as S.Schema<DescribeTopicReassignmentRequest>,
+  output: __S(1025, __c64, 1) as any as S.Schema<DescribeTopicReassignmentResponse>,
+  errors: [
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DescribeTopicReassignment",
+  telemetry: TELEMETRY,
+  span: "DescribeTopicReassignment",
+}));
+
 export type DescribeVpcConnectionError =
   | BadRequestException
   | ForbiddenException
@@ -3058,13 +3482,13 @@ export type DescribeVpcConnectionError =
  * Returns a description of this MSK VPC connection.
  */
 export const describeVpcConnection: API.OperationMethod<
-  DescribeVpcConnectionRequest,
+  DescribeVpcConnectionRequest & RegionInput,
   DescribeVpcConnectionResponse,
   DescribeVpcConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<DescribeVpcConnectionRequest>,
-  output: __S(945, __c59, 1) as any as S.Schema<DescribeVpcConnectionResponse>,
+  input: __S(1040, __c65, 0) as any as S.Schema<DescribeVpcConnectionRequest>,
+  output: __S(1041, __c65, 1) as any as S.Schema<DescribeVpcConnectionResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3073,6 +3497,7 @@ export const describeVpcConnection: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeVpcConnection",
@@ -3092,13 +3517,13 @@ export type GetBootstrapBrokersError =
  * A list of brokers that a client application can use to bootstrap. This list doesn't necessarily include all of the brokers in the cluster. The following Python 3.6 example shows how you can use the Amazon Resource Name (ARN) of a cluster to get its bootstrap brokers. If you don't know the ARN of your cluster, you can use the `ListClusters` operation to get the ARNs of all the clusters in this account and Region.
  */
 export const getBootstrapBrokers: API.OperationMethod<
-  GetBootstrapBrokersRequest,
+  GetBootstrapBrokersRequest & RegionInput,
   GetBootstrapBrokersResponse,
   GetBootstrapBrokersError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c60, 0) as any as S.Schema<GetBootstrapBrokersRequest>,
-  output: __S(961, __c60, 1) as any as S.Schema<GetBootstrapBrokersResponse>,
+  input: __S(1056, __c66, 0) as any as S.Schema<GetBootstrapBrokersRequest>,
+  output: __S(1057, __c66, 1) as any as S.Schema<GetBootstrapBrokersResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -3107,6 +3532,7 @@ export const getBootstrapBrokers: API.OperationMethod<
     UnauthorizedException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBootstrapBrokers",
@@ -3124,19 +3550,20 @@ export type GetClusterPolicyError =
  * Get the MSK cluster policy specified by the Amazon Resource Name (ARN) in the request.
  */
 export const getClusterPolicy: API.OperationMethod<
-  GetClusterPolicyRequest,
+  GetClusterPolicyRequest & RegionInput,
   GetClusterPolicyResponse,
   GetClusterPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(976, __c61, 0) as any as S.Schema<GetClusterPolicyRequest>,
-  output: __S(977, __c61, 1) as any as S.Schema<GetClusterPolicyResponse>,
+  input: __S(1072, __c67, 0) as any as S.Schema<GetClusterPolicyRequest>,
+  output: __S(1073, __c67, 1) as any as S.Schema<GetClusterPolicyResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetClusterPolicy",
@@ -3157,13 +3584,13 @@ export type GetCompatibleKafkaVersionsError =
  * Gets the Apache Kafka versions to which you can update the MSK cluster.
  */
 export const getCompatibleKafkaVersions: API.OperationMethod<
-  GetCompatibleKafkaVersionsRequest,
+  GetCompatibleKafkaVersionsRequest & RegionInput,
   GetCompatibleKafkaVersionsResponse,
   GetCompatibleKafkaVersionsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<GetCompatibleKafkaVersionsRequest>,
-  output: __S(995, __c62, 3) as any as S.Schema<GetCompatibleKafkaVersionsResponse>,
+  input: __S(1088, __c68, 0) as any as S.Schema<GetCompatibleKafkaVersionsRequest>,
+  output: __S(1091, __c68, 3) as any as S.Schema<GetCompatibleKafkaVersionsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3173,12 +3600,103 @@ export const getCompatibleKafkaVersions: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCompatibleKafkaVersions",
   telemetry: TELEMETRY,
   span: "GetCompatibleKafkaVersions",
 }));
+
+export type ListAssessmentFindingsError =
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Returns the findings for a completed assessment. Paginated.
+ */
+export const listAssessmentFindings: API.PaginatedOperationMethod<
+  ListAssessmentFindingsRequest & RegionInput,
+  ListAssessmentFindingsResponse,
+  ListAssessmentFindingsError,
+  Credentials | HttpClient.HttpClient,
+  AssessmentFinding
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1104, __c69, 0) as any as S.Schema<ListAssessmentFindingsRequest>,
+  output: __S(1108, __c69, 4) as any as S.Schema<ListAssessmentFindingsResponse>,
+  errors: [
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListAssessmentFindings",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Findings",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListAssessmentFindings",
+})) as any;
+
+export type ListAssessmentsError =
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Returns a list of assessments for the specified cluster. Optionally filterable by assessment type.
+ */
+export const listAssessments: API.PaginatedOperationMethod<
+  ListAssessmentsRequest & RegionInput,
+  ListAssessmentsResponse,
+  ListAssessmentsError,
+  Credentials | HttpClient.HttpClient,
+  AssessmentInfo
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1120, __c70, 0) as any as S.Schema<ListAssessmentsRequest>,
+  output: __S(1123, __c70, 3) as any as S.Schema<ListAssessmentsResponse>,
+  errors: [
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListAssessments",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Assessments",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListAssessments",
+})) as any;
 
 export type ListChannelsError =
   | BadRequestException
@@ -3193,13 +3711,13 @@ export type ListChannelsError =
  * Returns the list of channels in a cluster.
  */
 export const listChannels: API.OperationMethod<
-  ListChannelsRequest,
+  ListChannelsRequest & RegionInput,
   ListChannelsResponse,
   ListChannelsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1008, __c63, 0) as any as S.Schema<ListChannelsRequest>,
-  output: __S(1011, __c63, 3) as any as S.Schema<ListChannelsResponse>,
+  input: __S(1136, __c71, 0) as any as S.Schema<ListChannelsRequest>,
+  output: __S(1139, __c71, 3) as any as S.Schema<ListChannelsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3209,6 +3727,7 @@ export const listChannels: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListChannels",
@@ -3227,14 +3746,14 @@ export type ListClientVpcConnectionsError =
  * Returns a list of all the VPC connections in this Region.
  */
 export const listClientVpcConnections: API.PaginatedOperationMethod<
-  ListClientVpcConnectionsRequest,
+  ListClientVpcConnectionsRequest & RegionInput,
   ListClientVpcConnectionsResponse,
   ListClientVpcConnectionsError,
   Credentials | HttpClient.HttpClient,
   ClientVpcConnection
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<ListClientVpcConnectionsRequest>,
-  output: __S(1027, __c64, 3) as any as S.Schema<ListClientVpcConnectionsResponse>,
+  input: __S(1152, __c72, 0) as any as S.Schema<ListClientVpcConnectionsRequest>,
+  output: __S(1155, __c72, 3) as any as S.Schema<ListClientVpcConnectionsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3242,6 +3761,7 @@ export const listClientVpcConnections: API.PaginatedOperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClientVpcConnections",
@@ -3265,20 +3785,21 @@ export type ListClusterOperationsError =
  * Returns a list of all the operations that have been performed on the specified MSK cluster.
  */
 export const listClusterOperations: API.PaginatedOperationMethod<
-  ListClusterOperationsRequest,
+  ListClusterOperationsRequest & RegionInput,
   ListClusterOperationsResponse,
   ListClusterOperationsError,
   Credentials | HttpClient.HttpClient,
   ClusterOperationInfo
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1040, __c65, 0) as any as S.Schema<ListClusterOperationsRequest>,
-  output: __S(1042, __c65, 2) as any as S.Schema<ListClusterOperationsResponse>,
+  input: __S(1168, __c73, 0) as any as S.Schema<ListClusterOperationsRequest>,
+  output: __S(1170, __c73, 2) as any as S.Schema<ListClusterOperationsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClusterOperations",
@@ -3305,14 +3826,14 @@ export type ListClusterOperationsV2Error =
  * Returns a list of all the operations that have been performed on the specified MSK cluster.
  */
 export const listClusterOperationsV2: API.PaginatedOperationMethod<
-  ListClusterOperationsV2Request,
+  ListClusterOperationsV2Request & RegionInput,
   ListClusterOperationsV2Response,
   ListClusterOperationsV2Error,
   Credentials | HttpClient.HttpClient,
   ClusterOperationV2Summary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1056, __c66, 0) as any as S.Schema<ListClusterOperationsV2Request>,
-  output: __S(1059, __c66, 3) as any as S.Schema<ListClusterOperationsV2Response>,
+  input: __S(1184, __c74, 0) as any as S.Schema<ListClusterOperationsV2Request>,
+  output: __S(1187, __c74, 3) as any as S.Schema<ListClusterOperationsV2Response>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3322,6 +3843,7 @@ export const listClusterOperationsV2: API.PaginatedOperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClusterOperationsV2",
@@ -3345,20 +3867,21 @@ export type ListClustersError =
  * Returns a list of all the MSK clusters in the current Region.
  */
 export const listClusters: API.PaginatedOperationMethod<
-  ListClustersRequest,
+  ListClustersRequest & RegionInput,
   ListClustersResponse,
   ListClustersError,
   Credentials | HttpClient.HttpClient,
   ClusterInfo
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1072, __c67, 0) as any as S.Schema<ListClustersRequest>,
-  output: __S(1074, __c67, 2) as any as S.Schema<ListClustersResponse>,
+  input: __S(1200, __c75, 0) as any as S.Schema<ListClustersRequest>,
+  output: __S(1202, __c75, 2) as any as S.Schema<ListClustersResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClusters",
@@ -3382,20 +3905,21 @@ export type ListClustersV2Error =
  * Returns a list of all the MSK clusters in the current Region.
  */
 export const listClustersV2: API.PaginatedOperationMethod<
-  ListClustersV2Request,
+  ListClustersV2Request & RegionInput,
   ListClustersV2Response,
   ListClustersV2Error,
   Credentials | HttpClient.HttpClient,
   Cluster
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1088, __c68, 0) as any as S.Schema<ListClustersV2Request>,
-  output: __S(1090, __c68, 2) as any as S.Schema<ListClustersV2Response>,
+  input: __S(1216, __c76, 0) as any as S.Schema<ListClustersV2Request>,
+  output: __S(1218, __c76, 2) as any as S.Schema<ListClustersV2Response>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClustersV2",
@@ -3421,14 +3945,14 @@ export type ListConfigurationRevisionsError =
  * Returns a list of all the MSK configurations in this Region.
  */
 export const listConfigurationRevisions: API.PaginatedOperationMethod<
-  ListConfigurationRevisionsRequest,
+  ListConfigurationRevisionsRequest & RegionInput,
   ListConfigurationRevisionsResponse,
   ListConfigurationRevisionsError,
   Credentials | HttpClient.HttpClient,
   ConfigurationRevision
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1104, __c69, 0) as any as S.Schema<ListConfigurationRevisionsRequest>,
-  output: __S(1106, __c69, 2) as any as S.Schema<ListConfigurationRevisionsResponse>,
+  input: __S(1232, __c77, 0) as any as S.Schema<ListConfigurationRevisionsRequest>,
+  output: __S(1234, __c77, 2) as any as S.Schema<ListConfigurationRevisionsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3437,6 +3961,7 @@ export const listConfigurationRevisions: API.PaginatedOperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationRevisions",
@@ -3461,14 +3986,14 @@ export type ListConfigurationsError =
  * Returns a list of all the MSK configurations in this Region.
  */
 export const listConfigurations: API.PaginatedOperationMethod<
-  ListConfigurationsRequest,
+  ListConfigurationsRequest & RegionInput,
   ListConfigurationsResponse,
   ListConfigurationsError,
   Credentials | HttpClient.HttpClient,
   Configuration
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1120, __c70, 0) as any as S.Schema<ListConfigurationsRequest>,
-  output: __S(1122, __c70, 2) as any as S.Schema<ListConfigurationsResponse>,
+  input: __S(1248, __c78, 0) as any as S.Schema<ListConfigurationsRequest>,
+  output: __S(1250, __c78, 2) as any as S.Schema<ListConfigurationsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3476,6 +4001,7 @@ export const listConfigurations: API.PaginatedOperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurations",
@@ -3499,20 +4025,21 @@ export type ListKafkaVersionsError =
  * Returns a list of Apache Kafka versions.
  */
 export const listKafkaVersions: API.PaginatedOperationMethod<
-  ListKafkaVersionsRequest,
+  ListKafkaVersionsRequest & RegionInput,
   ListKafkaVersionsResponse,
   ListKafkaVersionsError,
   Credentials | HttpClient.HttpClient,
   KafkaVersion
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1136, __c71, 0) as any as S.Schema<ListKafkaVersionsRequest>,
-  output: __S(1139, __c71, 3) as any as S.Schema<ListKafkaVersionsResponse>,
+  input: __S(1264, __c79, 0) as any as S.Schema<ListKafkaVersionsRequest>,
+  output: __S(1267, __c79, 3) as any as S.Schema<ListKafkaVersionsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListKafkaVersions",
@@ -3536,20 +4063,21 @@ export type ListNodesError =
  * Returns a list of the broker nodes in the cluster.
  */
 export const listNodes: API.PaginatedOperationMethod<
-  ListNodesRequest,
+  ListNodesRequest & RegionInput,
   ListNodesResponse,
   ListNodesError,
   Credentials | HttpClient.HttpClient,
   NodeInfo
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1152, __c72, 0) as any as S.Schema<ListNodesRequest>,
-  output: __S(1158, __c72, 6) as any as S.Schema<ListNodesResponse>,
+  input: __S(1280, __c80, 0) as any as S.Schema<ListNodesRequest>,
+  output: __S(1286, __c80, 6) as any as S.Schema<ListNodesResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListNodes",
@@ -3576,14 +4104,14 @@ export type ListReplicatorsError =
  * Lists the replicators.
  */
 export const listReplicators: API.PaginatedOperationMethod<
-  ListReplicatorsRequest,
+  ListReplicatorsRequest & RegionInput,
   ListReplicatorsResponse,
   ListReplicatorsError,
   Credentials | HttpClient.HttpClient,
   ReplicatorSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1168, __c73, 0) as any as S.Schema<ListReplicatorsRequest>,
-  output: __S(1175, __c73, 7) as any as S.Schema<ListReplicatorsResponse>,
+  input: __S(1296, __c81, 0) as any as S.Schema<ListReplicatorsRequest>,
+  output: __S(1303, __c81, 7) as any as S.Schema<ListReplicatorsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3593,6 +4121,7 @@ export const listReplicators: API.PaginatedOperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReplicators",
@@ -3619,14 +4148,14 @@ export type ListScramSecretsError =
  * Returns a list of the Scram Secrets associated with an Amazon MSK cluster.
  */
 export const listScramSecrets: API.PaginatedOperationMethod<
-  ListScramSecretsRequest,
+  ListScramSecretsRequest & RegionInput,
   ListScramSecretsResponse,
   ListScramSecretsError,
   Credentials | HttpClient.HttpClient,
   string
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1184, __c74, 0) as any as S.Schema<ListScramSecretsRequest>,
-  output: __S(1185, __c74, 1) as any as S.Schema<ListScramSecretsResponse>,
+  input: __S(1312, __c82, 0) as any as S.Schema<ListScramSecretsRequest>,
+  output: __S(1313, __c82, 1) as any as S.Schema<ListScramSecretsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3636,6 +4165,7 @@ export const listScramSecrets: API.PaginatedOperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListScramSecrets",
@@ -3658,20 +4188,65 @@ export type ListTagsForResourceError =
  * Returns a list of the tags associated with the specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1200, __c75, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(1201, __c75, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(1328, __c83, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(1329, __c83, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [BadRequestException, InternalServerErrorException, NotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
   telemetry: TELEMETRY,
   span: "ListTagsForResource",
 }));
+
+export type ListTopicReassignmentsError =
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Lists topic reassignment operations for a cluster.
+ */
+export const listTopicReassignments: API.PaginatedOperationMethod<
+  ListTopicReassignmentsRequest & RegionInput,
+  ListTopicReassignmentsResponse,
+  ListTopicReassignmentsError,
+  Credentials | HttpClient.HttpClient,
+  TopicReassignmentInfo
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(1344, __c84, 0) as any as S.Schema<ListTopicReassignmentsRequest>,
+  output: __S(1347, __c84, 3) as any as S.Schema<ListTopicReassignmentsResponse>,
+  errors: [
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListTopicReassignments",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Reassignments",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListTopicReassignments",
+})) as any;
 
 export type ListTopicsError =
   | BadRequestException
@@ -3686,14 +4261,14 @@ export type ListTopicsError =
  * List topics in a MSK cluster.
  */
 export const listTopics: API.PaginatedOperationMethod<
-  ListTopicsRequest,
+  ListTopicsRequest & RegionInput,
   ListTopicsResponse,
   ListTopicsError,
   Credentials | HttpClient.HttpClient,
   TopicInfo
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1216, __c76, 0) as any as S.Schema<ListTopicsRequest>,
-  output: __S(1219, __c76, 3) as any as S.Schema<ListTopicsResponse>,
+  input: __S(1360, __c85, 0) as any as S.Schema<ListTopicsRequest>,
+  output: __S(1363, __c85, 3) as any as S.Schema<ListTopicsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3703,6 +4278,7 @@ export const listTopics: API.PaginatedOperationMethod<
     NotFoundException,
     ServerlessUnsupported,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTopics",
@@ -3727,14 +4303,14 @@ export type ListVpcConnectionsError =
  * Returns a list of all the VPC connections in this Region.
  */
 export const listVpcConnections: API.PaginatedOperationMethod<
-  ListVpcConnectionsRequest,
+  ListVpcConnectionsRequest & RegionInput,
   ListVpcConnectionsResponse,
   ListVpcConnectionsError,
   Credentials | HttpClient.HttpClient,
   VpcConnection
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1232, __c77, 0) as any as S.Schema<ListVpcConnectionsRequest>,
-  output: __S(1235, __c77, 3) as any as S.Schema<ListVpcConnectionsResponse>,
+  input: __S(1376, __c86, 0) as any as S.Schema<ListVpcConnectionsRequest>,
+  output: __S(1379, __c86, 3) as any as S.Schema<ListVpcConnectionsResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3742,6 +4318,7 @@ export const listVpcConnections: API.PaginatedOperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVpcConnections",
@@ -3764,14 +4341,15 @@ export type PutClusterPolicyError =
  * Creates or updates the MSK cluster policy specified by the cluster Amazon Resource Name (ARN) in the request.
  */
 export const putClusterPolicy: API.OperationMethod<
-  PutClusterPolicyRequest,
+  PutClusterPolicyRequest & RegionInput,
   PutClusterPolicyResponse,
   PutClusterPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c78, 0) as any as S.Schema<PutClusterPolicyRequest>,
-  output: __S(1249, __c78, 1) as any as S.Schema<PutClusterPolicyResponse>,
+  input: __S(1392, __c87, 0) as any as S.Schema<PutClusterPolicyRequest>,
+  output: __S(1393, __c87, 1) as any as S.Schema<PutClusterPolicyResponse>,
   errors: [BadRequestException, ForbiddenException, InternalServerErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutClusterPolicy",
@@ -3792,13 +4370,13 @@ export type RebootBrokerError =
  * Reboots brokers.
  */
 export const rebootBroker: API.OperationMethod<
-  RebootBrokerRequest,
+  RebootBrokerRequest & RegionInput,
   RebootBrokerResponse,
   RebootBrokerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1264, __c79, 0) as any as S.Schema<RebootBrokerRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<RebootBrokerResponse>,
+  input: __S(1408, __c88, 0) as any as S.Schema<RebootBrokerRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<RebootBrokerResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3808,6 +4386,7 @@ export const rebootBroker: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RebootBroker",
@@ -3826,13 +4405,13 @@ export type RejectClientVpcConnectionError =
  * Returns empty response.
  */
 export const rejectClientVpcConnection: API.OperationMethod<
-  RejectClientVpcConnectionRequest,
+  RejectClientVpcConnectionRequest & RegionInput,
   RejectClientVpcConnectionResponse,
   RejectClientVpcConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1296, __c81, 0) as any as S.Schema<RejectClientVpcConnectionRequest>,
-  output: __S(528, __c33, 0) as any as S.Schema<RejectClientVpcConnectionResponse>,
+  input: __S(1440, __c90, 0) as any as S.Schema<RejectClientVpcConnectionRequest>,
+  output: __S(576, __c36, 0) as any as S.Schema<RejectClientVpcConnectionResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3840,11 +4419,88 @@ export const rejectClientVpcConnection: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RejectClientVpcConnection",
   telemetry: TELEMETRY,
   span: "RejectClientVpcConnection",
+}));
+
+export type StartTopicReassignmentError =
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Initiates topic partition reassignment between broker types in a mixed-mode cluster.
+ */
+export const startTopicReassignment: API.OperationMethod<
+  StartTopicReassignmentRequest & RegionInput,
+  StartTopicReassignmentResponse,
+  StartTopicReassignmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1456, __c91, 0) as any as S.Schema<StartTopicReassignmentRequest>,
+  output: __S(1457, __c91, 1) as any as S.Schema<StartTopicReassignmentResponse>,
+  errors: [
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "StartTopicReassignment",
+  telemetry: TELEMETRY,
+  span: "StartTopicReassignment",
+}));
+
+export type StopTopicReassignmentError =
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | UnauthorizedException
+  | CommonErrors;
+/**
+ * Stops an active topic reassignment operation.
+ */
+export const stopTopicReassignment: API.OperationMethod<
+  StopTopicReassignmentRequest & RegionInput,
+  StopTopicReassignmentResponse,
+  StopTopicReassignmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1472, __c92, 0) as any as S.Schema<StopTopicReassignmentRequest>,
+  output: __S(1473, __c92, 1) as any as S.Schema<StopTopicReassignmentResponse>,
+  errors: [
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+    UnauthorizedException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "StopTopicReassignment",
+  telemetry: TELEMETRY,
+  span: "StopTopicReassignment",
 }));
 
 export type TagResourceError =
@@ -3856,14 +4512,15 @@ export type TagResourceError =
  * Adds tags to the specified MSK resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c82, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(528, __c33, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(1488, __c93, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(576, __c36, 0) as any as S.Schema<TagResourceResponse>,
   errors: [BadRequestException, InternalServerErrorException, NotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3880,14 +4537,15 @@ export type UntagResourceError =
  * Removes the tags associated with the keys that are provided in the query.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1328, __c83, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(528, __c33, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(1504, __c94, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(576, __c36, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [BadRequestException, InternalServerErrorException, NotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3906,13 +4564,13 @@ export type UpdateBrokerCountError =
  * Updates the number of broker nodes in the cluster.
  */
 export const updateBrokerCount: API.OperationMethod<
-  UpdateBrokerCountRequest,
+  UpdateBrokerCountRequest & RegionInput,
   UpdateBrokerCountResponse,
   UpdateBrokerCountError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c84, 0) as any as S.Schema<UpdateBrokerCountRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateBrokerCountResponse>,
+  input: __S(1520, __c95, 0) as any as S.Schema<UpdateBrokerCountRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateBrokerCountResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3920,6 +4578,7 @@ export const updateBrokerCount: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBrokerCount",
@@ -3938,13 +4597,13 @@ export type UpdateBrokerStorageError =
  * Updates the EBS storage associated with MSK brokers.
  */
 export const updateBrokerStorage: API.OperationMethod<
-  UpdateBrokerStorageRequest,
+  UpdateBrokerStorageRequest & RegionInput,
   UpdateBrokerStorageResponse,
   UpdateBrokerStorageError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1360, __c85, 0) as any as S.Schema<UpdateBrokerStorageRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateBrokerStorageResponse>,
+  input: __S(1536, __c96, 0) as any as S.Schema<UpdateBrokerStorageRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateBrokerStorageResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3952,6 +4611,7 @@ export const updateBrokerStorage: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBrokerStorage",
@@ -3972,13 +4632,13 @@ export type UpdateBrokerTypeError =
  * Updates EC2 instance type.
  */
 export const updateBrokerType: API.OperationMethod<
-  UpdateBrokerTypeRequest,
+  UpdateBrokerTypeRequest & RegionInput,
   UpdateBrokerTypeResponse,
   UpdateBrokerTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c86, 0) as any as S.Schema<UpdateBrokerTypeRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateBrokerTypeResponse>,
+  input: __S(1552, __c97, 0) as any as S.Schema<UpdateBrokerTypeRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateBrokerTypeResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -3988,6 +4648,7 @@ export const updateBrokerType: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBrokerType",
@@ -4008,13 +4669,13 @@ export type UpdateChannelError =
  * Updates the destination configuration of an existing channel. Exactly one of icebergDestinationUpdate or s3DestinationUpdate must be supplied.
  */
 export const updateChannel: API.OperationMethod<
-  UpdateChannelRequest,
+  UpdateChannelRequest & RegionInput,
   UpdateChannelResponse,
   UpdateChannelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1393, __c87, 1) as any as S.Schema<UpdateChannelRequest>,
-  output: __S(128, __c8, 0) as any as S.Schema<UpdateChannelResponse>,
+  input: __S(1569, __c98, 1) as any as S.Schema<UpdateChannelRequest>,
+  output: __S(160, __c10, 0) as any as S.Schema<UpdateChannelResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4024,6 +4685,7 @@ export const updateChannel: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateChannel",
@@ -4043,13 +4705,13 @@ export type UpdateClusterConfigurationError =
  * Updates the cluster with the configuration that is specified in the request body.
  */
 export const updateClusterConfiguration: API.OperationMethod<
-  UpdateClusterConfigurationRequest,
+  UpdateClusterConfigurationRequest & RegionInput,
   UpdateClusterConfigurationResponse,
   UpdateClusterConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c88, 0) as any as S.Schema<UpdateClusterConfigurationRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateClusterConfigurationResponse>,
+  input: __S(1584, __c99, 0) as any as S.Schema<UpdateClusterConfigurationRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateClusterConfigurationResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4058,6 +4720,7 @@ export const updateClusterConfiguration: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateClusterConfiguration",
@@ -4078,13 +4741,13 @@ export type UpdateClusterKafkaVersionError =
  * Updates the Apache Kafka version for the cluster.
  */
 export const updateClusterKafkaVersion: API.OperationMethod<
-  UpdateClusterKafkaVersionRequest,
+  UpdateClusterKafkaVersionRequest & RegionInput,
   UpdateClusterKafkaVersionResponse,
   UpdateClusterKafkaVersionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1424, __c89, 0) as any as S.Schema<UpdateClusterKafkaVersionRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateClusterKafkaVersionResponse>,
+  input: __S(1600, __c100, 0) as any as S.Schema<UpdateClusterKafkaVersionRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateClusterKafkaVersionResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4094,6 +4757,7 @@ export const updateClusterKafkaVersion: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateClusterKafkaVersion",
@@ -4113,13 +4777,13 @@ export type UpdateConfigurationError =
  * Updates an MSK configuration.
  */
 export const updateConfiguration: API.OperationMethod<
-  UpdateConfigurationRequest,
+  UpdateConfigurationRequest & RegionInput,
   UpdateConfigurationResponse,
   UpdateConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c90, 0) as any as S.Schema<UpdateConfigurationRequest>,
-  output: __S(1441, __c90, 1) as any as S.Schema<UpdateConfigurationResponse>,
+  input: __S(1616, __c101, 0) as any as S.Schema<UpdateConfigurationRequest>,
+  output: __S(1617, __c101, 1) as any as S.Schema<UpdateConfigurationResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4128,6 +4792,7 @@ export const updateConfiguration: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfiguration",
@@ -4147,13 +4812,13 @@ export type UpdateConnectivityError =
  * Updates the cluster's connectivity configuration.
  */
 export const updateConnectivity: API.OperationMethod<
-  UpdateConnectivityRequest,
+  UpdateConnectivityRequest & RegionInput,
   UpdateConnectivityResponse,
   UpdateConnectivityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1456, __c91, 0) as any as S.Schema<UpdateConnectivityRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateConnectivityResponse>,
+  input: __S(1632, __c102, 0) as any as S.Schema<UpdateConnectivityRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateConnectivityResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4162,6 +4827,7 @@ export const updateConnectivity: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConnectivity",
@@ -4180,13 +4846,13 @@ export type UpdateMonitoringError =
  * Updates the monitoring settings for the cluster. You can use this operation to specify which Apache Kafka metrics you want Amazon MSK to send to Amazon CloudWatch. You can also specify settings for open monitoring with Prometheus.
  */
 export const updateMonitoring: API.OperationMethod<
-  UpdateMonitoringRequest,
+  UpdateMonitoringRequest & RegionInput,
   UpdateMonitoringResponse,
   UpdateMonitoringError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c92, 0) as any as S.Schema<UpdateMonitoringRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateMonitoringResponse>,
+  input: __S(1648, __c103, 0) as any as S.Schema<UpdateMonitoringRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateMonitoringResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4194,6 +4860,7 @@ export const updateMonitoring: API.OperationMethod<
     ServiceUnavailableException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateMonitoring",
@@ -4214,13 +4881,13 @@ export type UpdateRebalancingError =
  * Use this resource to update the intelligent rebalancing status of an Amazon MSK Provisioned cluster with Express brokers.
  */
 export const updateRebalancing: API.OperationMethod<
-  UpdateRebalancingRequest,
+  UpdateRebalancingRequest & RegionInput,
   UpdateRebalancingResponse,
   UpdateRebalancingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1488, __c93, 0) as any as S.Schema<UpdateRebalancingRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateRebalancingResponse>,
+  input: __S(1664, __c104, 0) as any as S.Schema<UpdateRebalancingRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateRebalancingResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4230,6 +4897,7 @@ export const updateRebalancing: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRebalancing",
@@ -4250,13 +4918,13 @@ export type UpdateReplicationInfoError =
  * Updates replication info of a replicator.
  */
 export const updateReplicationInfo: API.OperationMethod<
-  UpdateReplicationInfoRequest,
+  UpdateReplicationInfoRequest & RegionInput,
   UpdateReplicationInfoResponse,
   UpdateReplicationInfoError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1506, __c94, 2) as any as S.Schema<UpdateReplicationInfoRequest>,
-  output: __S(576, __c36, 0) as any as S.Schema<UpdateReplicationInfoResponse>,
+  input: __S(1682, __c105, 2) as any as S.Schema<UpdateReplicationInfoRequest>,
+  output: __S(624, __c39, 0) as any as S.Schema<UpdateReplicationInfoResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4266,6 +4934,7 @@ export const updateReplicationInfo: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateReplicationInfo",
@@ -4286,13 +4955,13 @@ export type UpdateSecurityError =
  * Updates the security settings for the cluster. You can use this operation to specify encryption and authentication on existing clusters.
  */
 export const updateSecurity: API.OperationMethod<
-  UpdateSecurityRequest,
+  UpdateSecurityRequest & RegionInput,
   UpdateSecurityResponse,
   UpdateSecurityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1520, __c95, 0) as any as S.Schema<UpdateSecurityRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateSecurityResponse>,
+  input: __S(1696, __c106, 0) as any as S.Schema<UpdateSecurityRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateSecurityResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4302,6 +4971,7 @@ export const updateSecurity: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSecurity",
@@ -4322,13 +4992,13 @@ export type UpdateStorageError =
  * Updates cluster broker volume size (or) sets cluster storage mode to TIERED.
  */
 export const updateStorage: API.OperationMethod<
-  UpdateStorageRequest,
+  UpdateStorageRequest & RegionInput,
   UpdateStorageResponse,
   UpdateStorageError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c96, 0) as any as S.Schema<UpdateStorageRequest>,
-  output: __S(1280, __c80, 0) as any as S.Schema<UpdateStorageResponse>,
+  input: __S(1712, __c107, 0) as any as S.Schema<UpdateStorageRequest>,
+  output: __S(1424, __c89, 0) as any as S.Schema<UpdateStorageResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -4338,6 +5008,7 @@ export const updateStorage: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateStorage",
@@ -4366,13 +5037,13 @@ export type UpdateTopicError =
  * Updates the configuration of the specified topic.
  */
 export const updateTopic: API.OperationMethod<
-  UpdateTopicRequest,
+  UpdateTopicRequest & RegionInput,
   UpdateTopicResponse,
   UpdateTopicError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1552, __c97, 0) as any as S.Schema<UpdateTopicRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<UpdateTopicResponse>,
+  input: __S(1728, __c108, 0) as any as S.Schema<UpdateTopicRequest>,
+  output: __S(480, __c30, 0) as any as S.Schema<UpdateTopicResponse>,
   errors: [
     BadRequestException,
     ClusterConnectivityException,
@@ -4390,6 +5061,7 @@ export const updateTopic: API.OperationMethod<
     UnknownTopicOrPartitionException,
     ServerlessUnsupported,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTopic",
@@ -4485,14 +5157,78 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          AssessmentParameters: S.optional(__S(96, __c6, 0)),
+          AssessmentType: S.optional(S.String),
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+          Tags: S.optional(__mapOf__string),
+        })
+          .pipe(
+            S.encodeKeys({
+              AssessmentParameters: "assessmentParameters",
+              AssessmentType: "assessmentType",
+              Tags: "tags",
+            }),
+          )
+          .pipe(
+            T.all(
+              T.Http({ method: "POST", uri: "/v1/clusters/{ClusterArn}/assessments" }),
+              svc,
+              auth,
+              proto,
+              ver,
+              rules,
+            ),
+          ),
+      ).annotate({ identifier: "CreateAssessmentRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          AssessmentArn: S.optional(S.String),
+          AssessmentType: S.optional(S.String),
+          ClusterArn: S.optional(S.String),
+          CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+          Status: S.optional(S.String),
+        }).pipe(
+          S.encodeKeys({
+            AssessmentArn: "assessmentArn",
+            AssessmentType: "assessmentType",
+            ClusterArn: "clusterArn",
+            CreationTime: "creationTime",
+            Status: "status",
+          }),
+        ),
+      ).annotate({ identifier: "CreateAssessmentResponse" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ TargetInstanceType: S.optional(S.String) }).pipe(
+          S.encodeKeys({ TargetInstanceType: "targetInstanceType" }),
+        ),
+      ).annotate({ identifier: "AssessmentParameters" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           ChannelName: S.optional(S.String),
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
-          EncryptionConfiguration: S.optional(__S(144, __c9, 0)),
-          IcebergDestinationConfiguration: S.optional(__S(154, __c9, 10)),
-          S3DestinationConfiguration: S.optional(__S(156, __c9, 12)),
+          EncryptionConfiguration: S.optional(__S(176, __c11, 0)),
+          IcebergDestinationConfiguration: S.optional(__S(186, __c11, 10)),
+          S3DestinationConfiguration: S.optional(__S(188, __c11, 12)),
           Tags: S.optional(__mapOf__string),
           TopicConfigurationList: S.optional(__listOfTopicConfiguration),
-          LoggingInfo: S.optional(__S(114, __c7, 2)),
+          LoggingInfo: S.optional(__S(146, __c9, 2)),
         })
           .pipe(
             S.encodeKeys({
@@ -4518,13 +5254,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "CreateChannelRequest" });
   }
 }
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
-  }
-}
-function __c6(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4534,7 +5264,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "CloudWatchLogs" });
   }
 }
-function __c7(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4553,14 +5283,14 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          CloudWatchLogs: S.optional(__S(96, __c6, 0)),
-          Firehose: S.optional(__S(112, __c7, 0)),
-          S3: S.optional(__S(113, __c7, 1)),
+          CloudWatchLogs: S.optional(__S(128, __c8, 0)),
+          Firehose: S.optional(__S(144, __c9, 0)),
+          S3: S.optional(__S(145, __c9, 1)),
         }).pipe(S.encodeKeys({ CloudWatchLogs: "cloudWatchLogs", Firehose: "firehose", S3: "s3" })),
       ).annotate({ identifier: "ChannelLoggingInfo" });
   }
 }
-function __c8(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4573,7 +5303,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "CreateChannelResponse" });
   }
 }
-function __c9(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4609,7 +5339,7 @@ function __c9(j: number): any {
         ),
       ).annotate({ identifier: "PartitionSource" });
     case 4:
-      return S.Array(__S(147, __c9, 3));
+      return S.Array(__S(179, __c11, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -4622,7 +5352,7 @@ function __c9(j: number): any {
         S.Struct({
           DestinationDatabaseName: S.optional(S.String),
           DestinationTableName: S.optional(S.String),
-          PartitionSpec: S.optional(__S(149, __c9, 5)),
+          PartitionSpec: S.optional(__S(181, __c11, 5)),
         }).pipe(
           S.encodeKeys({
             DestinationDatabaseName: "destinationDatabaseName",
@@ -4632,7 +5362,7 @@ function __c9(j: number): any {
         ),
       ).annotate({ identifier: "DestinationTable" });
     case 7:
-      return S.Array(__S(150, __c9, 6));
+      return S.Array(__S(182, __c11, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({ EnableSchemaEvolution: S.optional(S.Boolean) }).pipe(
@@ -4649,13 +5379,13 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AppendOnly: S.optional(S.Boolean),
-          Catalog: S.optional(__S(145, __c9, 1)),
+          Catalog: S.optional(__S(177, __c11, 1)),
           DataFreshnessInSeconds: S.optional(S.Number),
-          DeadLetterQueueS3: S.optional(__S(146, __c9, 2)),
+          DeadLetterQueueS3: S.optional(__S(178, __c11, 2)),
           DestinationTableList: S.optional(__listOfDestinationTable),
-          SchemaEvolution: S.optional(__S(152, __c9, 8)),
+          SchemaEvolution: S.optional(__S(184, __c11, 8)),
           ServiceExecutionRoleArn: S.optional(S.String),
-          TableCreation: S.optional(__S(153, __c9, 9)),
+          TableCreation: S.optional(__S(185, __c11, 9)),
           CompressionType: S.optional(S.String),
         }).pipe(
           S.encodeKeys({
@@ -4695,9 +5425,9 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           DataFreshnessInSeconds: S.optional(S.Number),
-          DeadLetterQueueS3: S.optional(__S(146, __c9, 2)),
+          DeadLetterQueueS3: S.optional(__S(178, __c11, 2)),
           ServiceExecutionRoleArn: S.optional(S.String),
-          Storage: S.optional(__S(155, __c9, 11)),
+          Storage: S.optional(__S(187, __c11, 11)),
         }).pipe(
           S.encodeKeys({
             DataFreshnessInSeconds: "dataFreshnessInSeconds",
@@ -4720,8 +5450,8 @@ function __c9(j: number): any {
     case 15:
       return S.suspend(() =>
         S.Struct({
-          RecordConverter: S.optional(__S(157, __c9, 13)),
-          RecordSchema: S.optional(__S(158, __c9, 14)),
+          RecordConverter: S.optional(__S(189, __c11, 13)),
+          RecordSchema: S.optional(__S(190, __c11, 14)),
           TopicArn: S.optional(S.String),
         }).pipe(
           S.encodeKeys({
@@ -4732,24 +5462,24 @@ function __c9(j: number): any {
         ),
       ).annotate({ identifier: "TopicConfiguration" });
     case 16:
-      return S.Array(__S(159, __c9, 15));
+      return S.Array(__S(191, __c11, 15));
   }
 }
-function __c10(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          BrokerNodeGroupInfo: S.optional(__S(274, __c17, 2)),
-          Rebalancing: S.optional(__S(240, __c15, 0)),
-          ClientAuthentication: S.optional(__S(257, __c16, 1)),
+          BrokerNodeGroupInfo: S.optional(__S(306, __c19, 2)),
+          Rebalancing: S.optional(__S(272, __c17, 0)),
+          ClientAuthentication: S.optional(__S(289, __c18, 1)),
           ClusterName: S.optional(S.String),
-          ConfigurationInfo: S.optional(__S(288, __c18, 0)),
-          EncryptionInfo: S.optional(__S(260, __c16, 4)),
+          ConfigurationInfo: S.optional(__S(320, __c20, 0)),
+          EncryptionInfo: S.optional(__S(292, __c18, 4)),
           EnhancedMonitoring: S.optional(S.String),
-          OpenMonitoring: S.optional(__S(226, __c14, 2)),
+          OpenMonitoring: S.optional(__S(258, __c16, 2)),
           KafkaVersion: S.optional(S.String),
-          LoggingInfo: S.optional(__S(227, __c14, 3)),
+          LoggingInfo: S.optional(__S(259, __c16, 3)),
           NumberOfBrokerNodes: S.optional(S.Number),
           Tags: S.optional(__mapOf__string),
           StorageMode: S.optional(S.String),
@@ -4787,7 +5517,7 @@ function __c10(j: number): any {
       ).annotate({ identifier: "CreateClusterResponse" });
   }
 }
-function __c11(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4797,7 +5527,7 @@ function __c11(j: number): any {
       ).annotate({ identifier: "ProvisionedThroughput" });
   }
 }
-function __c12(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4806,21 +5536,21 @@ function __c12(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Sasl: S.optional(__S(209, __c13, 1)),
-          Tls: S.optional(__S(208, __c13, 0)),
+          Sasl: S.optional(__S(241, __c15, 1)),
+          Tls: S.optional(__S(240, __c15, 0)),
         }).pipe(S.encodeKeys({ Sasl: "sasl", Tls: "tls" })),
       ).annotate({ identifier: "VpcConnectivityClientAuthentication" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ ClientAuthentication: S.optional(__S(193, __c12, 1)) }).pipe(
+        S.Struct({ ClientAuthentication: S.optional(__S(225, __c14, 1)) }).pipe(
           S.encodeKeys({ ClientAuthentication: "clientAuthentication" }),
         ),
       ).annotate({ identifier: "VpcConnectivity" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          PublicAccess: S.optional(__S(192, __c12, 0)),
-          VpcConnectivity: S.optional(__S(194, __c12, 2)),
+          PublicAccess: S.optional(__S(224, __c14, 0)),
+          VpcConnectivity: S.optional(__S(226, __c14, 2)),
           NetworkType: S.optional(S.String),
         }).pipe(
           S.encodeKeys({
@@ -4832,7 +5562,7 @@ function __c12(j: number): any {
       ).annotate({ identifier: "ConnectivityInfo" });
   }
 }
-function __c13(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4841,13 +5571,13 @@ function __c13(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Scram: S.optional(__S(208, __c13, 0)),
-          Iam: S.optional(__S(208, __c13, 0)),
+          Scram: S.optional(__S(240, __c15, 0)),
+          Iam: S.optional(__S(240, __c15, 0)),
         }).pipe(S.encodeKeys({ Scram: "scram", Iam: "iam" })),
       ).annotate({ identifier: "VpcConnectivitySasl" });
   }
 }
-function __c14(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4858,26 +5588,26 @@ function __c14(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          JmxExporter: S.optional(__S(224, __c14, 0)),
-          NodeExporter: S.optional(__S(224, __c14, 0)),
+          JmxExporter: S.optional(__S(256, __c16, 0)),
+          NodeExporter: S.optional(__S(256, __c16, 0)),
         }).pipe(S.encodeKeys({ JmxExporter: "jmxExporter", NodeExporter: "nodeExporter" })),
       ).annotate({ identifier: "PrometheusInfo" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ Prometheus: S.optional(__S(225, __c14, 1)) }).pipe(
+        S.Struct({ Prometheus: S.optional(__S(257, __c16, 1)) }).pipe(
           S.encodeKeys({ Prometheus: "prometheus" }),
         ),
       ).annotate({ identifier: "OpenMonitoringInfo" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          AuthorizerLogs: S.optional(__S(114, __c7, 2)),
-          BrokerLogs: S.optional(__S(114, __c7, 2)),
+          AuthorizerLogs: S.optional(__S(146, __c9, 2)),
+          BrokerLogs: S.optional(__S(146, __c9, 2)),
         }).pipe(S.encodeKeys({ AuthorizerLogs: "authorizerLogs", BrokerLogs: "brokerLogs" })),
       ).annotate({ identifier: "LoggingInfo" });
   }
 }
-function __c15(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4885,7 +5615,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "Rebalancing" });
   }
 }
-function __c16(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4902,9 +5632,9 @@ function __c16(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Sasl: S.optional(__S(209, __c13, 1)),
-          Tls: S.optional(__S(256, __c16, 0)),
-          Unauthenticated: S.optional(__S(208, __c13, 0)),
+          Sasl: S.optional(__S(241, __c15, 1)),
+          Tls: S.optional(__S(288, __c18, 0)),
+          Unauthenticated: S.optional(__S(240, __c15, 0)),
         }).pipe(S.encodeKeys({ Sasl: "sasl", Tls: "tls", Unauthenticated: "unauthenticated" })),
       ).annotate({ identifier: "ClientAuthentication" });
     case 2:
@@ -4922,8 +5652,8 @@ function __c16(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          EncryptionAtRest: S.optional(__S(258, __c16, 2)),
-          EncryptionInTransit: S.optional(__S(259, __c16, 3)),
+          EncryptionAtRest: S.optional(__S(290, __c18, 2)),
+          EncryptionInTransit: S.optional(__S(291, __c18, 3)),
         }).pipe(
           S.encodeKeys({
             EncryptionAtRest: "encryptionAtRest",
@@ -4933,12 +5663,12 @@ function __c16(j: number): any {
       ).annotate({ identifier: "EncryptionInfo" });
   }
 }
-function __c17(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ProvisionedThroughput: S.optional(__S(176, __c11, 0)),
+          ProvisionedThroughput: S.optional(__S(208, __c13, 0)),
           VolumeSize: S.optional(S.Number),
         }).pipe(
           S.encodeKeys({
@@ -4949,7 +5679,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "EBSStorageInfo" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EbsStorageInfo: S.optional(__S(272, __c17, 0)) }).pipe(
+        S.Struct({ EbsStorageInfo: S.optional(__S(304, __c19, 0)) }).pipe(
           S.encodeKeys({ EbsStorageInfo: "ebsStorageInfo" }),
         ),
       ).annotate({ identifier: "StorageInfo" });
@@ -4960,8 +5690,8 @@ function __c17(j: number): any {
           ClientSubnets: S.optional(__listOf__string),
           InstanceType: S.optional(S.String),
           SecurityGroups: S.optional(__listOf__string),
-          StorageInfo: S.optional(__S(273, __c17, 1)),
-          ConnectivityInfo: S.optional(__S(195, __c12, 3)),
+          StorageInfo: S.optional(__S(305, __c19, 1)),
+          ConnectivityInfo: S.optional(__S(227, __c14, 3)),
           ZoneIds: S.optional(__listOf__string),
         }).pipe(
           S.encodeKeys({
@@ -4977,7 +5707,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "BrokerNodeGroupInfo" });
   }
 }
-function __c18(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4987,20 +5717,20 @@ function __c18(j: number): any {
       ).annotate({ identifier: "ConfigurationInfo" });
   }
 }
-function __c19(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          BrokerNodeGroupInfo: S.optional(__S(274, __c17, 2)),
-          Rebalancing: S.optional(__S(240, __c15, 0)),
-          ClientAuthentication: S.optional(__S(257, __c16, 1)),
-          ConfigurationInfo: S.optional(__S(288, __c18, 0)),
-          EncryptionInfo: S.optional(__S(260, __c16, 4)),
+          BrokerNodeGroupInfo: S.optional(__S(306, __c19, 2)),
+          Rebalancing: S.optional(__S(272, __c17, 0)),
+          ClientAuthentication: S.optional(__S(289, __c18, 1)),
+          ConfigurationInfo: S.optional(__S(320, __c20, 0)),
+          EncryptionInfo: S.optional(__S(292, __c18, 4)),
           EnhancedMonitoring: S.optional(S.String),
-          OpenMonitoring: S.optional(__S(226, __c14, 2)),
+          OpenMonitoring: S.optional(__S(258, __c16, 2)),
           KafkaVersion: S.optional(S.String),
-          LoggingInfo: S.optional(__S(227, __c14, 3)),
+          LoggingInfo: S.optional(__S(259, __c16, 3)),
           NumberOfBrokerNodes: S.optional(S.Number),
           StorageMode: S.optional(S.String),
         }).pipe(
@@ -5023,7 +5753,7 @@ function __c19(j: number): any {
       return S.suspend(() =>
         S.Struct({
           VpcConfigs: S.optional(__listOfVpcConfig),
-          ClientAuthentication: S.optional(__S(323, __c20, 3)),
+          ClientAuthentication: S.optional(__S(355, __c22, 3)),
         }).pipe(
           S.encodeKeys({ VpcConfigs: "vpcConfigs", ClientAuthentication: "clientAuthentication" }),
         ),
@@ -5033,8 +5763,8 @@ function __c19(j: number): any {
         S.Struct({
           ClusterName: S.optional(S.String),
           Tags: S.optional(__mapOf__string),
-          Provisioned: S.optional(__S(304, __c19, 0)),
-          Serverless: S.optional(__S(305, __c19, 1)),
+          Provisioned: S.optional(__S(336, __c21, 0)),
+          Serverless: S.optional(__S(337, __c21, 1)),
         })
           .pipe(
             S.encodeKeys({
@@ -5073,7 +5803,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "CreateClusterV2Response" });
   }
 }
-function __c20(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5083,18 +5813,18 @@ function __c20(j: number): any {
         }).pipe(S.encodeKeys({ SubnetIds: "subnetIds", SecurityGroupIds: "securityGroupIds" })),
       ).annotate({ identifier: "VpcConfig" });
     case 1:
-      return S.Array(__S(320, __c20, 0));
+      return S.Array(__S(352, __c22, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Iam: S.optional(__S(208, __c13, 0)) }).pipe(S.encodeKeys({ Iam: "iam" })),
+        S.Struct({ Iam: S.optional(__S(240, __c15, 0)) }).pipe(S.encodeKeys({ Iam: "iam" })),
       ).annotate({ identifier: "ServerlessSasl" });
     case 3:
       return S.suspend(() =>
-        S.Struct({ Sasl: S.optional(__S(322, __c20, 2)) }).pipe(S.encodeKeys({ Sasl: "sasl" })),
+        S.Struct({ Sasl: S.optional(__S(354, __c22, 2)) }).pipe(S.encodeKeys({ Sasl: "sasl" })),
       ).annotate({ identifier: "ServerlessClientAuthentication" });
   }
 }
-function __c21(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5128,7 +5858,7 @@ function __c21(j: number): any {
         S.Struct({
           Arn: S.optional(S.String),
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          LatestRevision: S.optional(__S(352, __c22, 0)),
+          LatestRevision: S.optional(__S(384, __c24, 0)),
           Name: S.optional(S.String),
           State: S.optional(S.String),
         }).pipe(
@@ -5143,7 +5873,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "CreateConfigurationResponse" });
   }
 }
-function __c22(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5161,16 +5891,16 @@ function __c22(j: number): any {
       ).annotate({ identifier: "ConfigurationRevision" });
   }
 }
-function __c23(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          AmazonMskCluster: S.optional(__S(400, __c25, 0)),
-          ApacheKafkaCluster: S.optional(__S(401, __c25, 1)),
-          VpcConfig: S.optional(__S(384, __c24, 0)),
-          ClientAuthentication: S.optional(__S(390, __c24, 6)),
-          EncryptionInTransit: S.optional(__S(391, __c24, 7)),
+          AmazonMskCluster: S.optional(__S(432, __c27, 0)),
+          ApacheKafkaCluster: S.optional(__S(433, __c27, 1)),
+          VpcConfig: S.optional(__S(416, __c26, 0)),
+          ClientAuthentication: S.optional(__S(422, __c26, 6)),
+          EncryptionInTransit: S.optional(__S(423, __c26, 7)),
         }).pipe(
           S.encodeKeys({
             AmazonMskCluster: "amazonMskCluster",
@@ -5182,17 +5912,17 @@ function __c23(j: number): any {
         ),
       ).annotate({ identifier: "KafkaCluster" });
     case 1:
-      return S.Array(__S(368, __c23, 0));
+      return S.Array(__S(400, __c25, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ConsumerGroupReplication: S.optional(__S(392, __c24, 8)),
+          ConsumerGroupReplication: S.optional(__S(424, __c26, 8)),
           SourceKafkaClusterArn: S.optional(S.String),
           SourceKafkaClusterId: S.optional(S.String),
           TargetCompressionType: S.optional(S.String),
           TargetKafkaClusterArn: S.optional(S.String),
           TargetKafkaClusterId: S.optional(S.String),
-          TopicReplication: S.optional(__S(394, __c24, 10)),
+          TopicReplication: S.optional(__S(426, __c26, 10)),
         }).pipe(
           S.encodeKeys({
             ConsumerGroupReplication: "consumerGroupReplication",
@@ -5206,7 +5936,7 @@ function __c23(j: number): any {
         ),
       ).annotate({ identifier: "ReplicationInfo" });
     case 3:
-      return S.Array(__S(370, __c23, 2));
+      return S.Array(__S(402, __c25, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -5216,7 +5946,7 @@ function __c23(j: number): any {
           ReplicatorName: S.optional(S.String),
           ServiceExecutionRoleArn: S.optional(S.String),
           Tags: S.optional(__mapOf__string),
-          LogDelivery: S.optional(__S(419, __c26, 3)),
+          LogDelivery: S.optional(__S(451, __c28, 3)),
         })
           .pipe(
             S.encodeKeys({
@@ -5256,7 +5986,7 @@ function __c23(j: number): any {
       ).annotate({ identifier: "CreateReplicatorResponse" });
   }
 }
-function __c24(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5301,9 +6031,9 @@ function __c24(j: number): any {
       return S.suspend(() =>
         S.Struct({
           TokenEndpointUrl: S.optional(S.String),
-          ClientCredentials: S.optional(__S(387, __c24, 3)),
-          IamJwtBearer: S.optional(__S(388, __c24, 4)),
-          ClientCredentialsAssertion: S.optional(__S(388, __c24, 4)),
+          ClientCredentials: S.optional(__S(419, __c26, 3)),
+          IamJwtBearer: S.optional(__S(420, __c26, 4)),
+          ClientCredentialsAssertion: S.optional(__S(420, __c26, 4)),
           TokenEndpointAuthenticationMethod: S.optional(S.String),
           Scope: S.optional(S.String),
           TokenEndpointTlsCertificateArn: S.optional(S.String),
@@ -5322,9 +6052,9 @@ function __c24(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          SaslScram: S.optional(__S(385, __c24, 1)),
-          MTLS: S.optional(__S(386, __c24, 2)),
-          SaslOAuthBearer: S.optional(__S(389, __c24, 5)),
+          SaslScram: S.optional(__S(417, __c26, 1)),
+          MTLS: S.optional(__S(418, __c26, 2)),
+          SaslOAuthBearer: S.optional(__S(421, __c26, 5)),
         }).pipe(
           S.encodeKeys({
             SaslScram: "saslScram",
@@ -5373,8 +6103,8 @@ function __c24(j: number): any {
           CopyAccessControlListsForTopics: S.optional(S.Boolean),
           CopyTopicConfigurations: S.optional(S.Boolean),
           DetectAndCopyNewTopics: S.optional(S.Boolean),
-          StartingPosition: S.optional(__S(393, __c24, 9)),
-          TopicNameConfiguration: S.optional(__S(393, __c24, 9)),
+          StartingPosition: S.optional(__S(425, __c26, 9)),
+          TopicNameConfiguration: S.optional(__S(425, __c26, 9)),
           TopicsToExclude: S.optional(__listOf__stringMax249),
           TopicsToReplicate: S.optional(__listOf__stringMax249),
         }).pipe(
@@ -5391,7 +6121,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "TopicReplication" });
   }
 }
-function __c25(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5413,7 +6143,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "ApacheKafkaCluster" });
   }
 }
-function __c26(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5432,20 +6162,20 @@ function __c26(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          CloudWatchLogs: S.optional(__S(96, __c6, 0)),
-          Firehose: S.optional(__S(416, __c26, 0)),
-          S3: S.optional(__S(417, __c26, 1)),
+          CloudWatchLogs: S.optional(__S(128, __c8, 0)),
+          Firehose: S.optional(__S(448, __c28, 0)),
+          S3: S.optional(__S(449, __c28, 1)),
         }).pipe(S.encodeKeys({ CloudWatchLogs: "cloudWatchLogs", Firehose: "firehose", S3: "s3" })),
       ).annotate({ identifier: "ReplicatorLogDelivery" });
     case 3:
       return S.suspend(() =>
-        S.Struct({ ReplicatorLogDelivery: S.optional(__S(418, __c26, 2)) }).pipe(
+        S.Struct({ ReplicatorLogDelivery: S.optional(__S(450, __c28, 2)) }).pipe(
           S.encodeKeys({ ReplicatorLogDelivery: "replicatorLogDelivery" }),
         ),
       ).annotate({ identifier: "LogDelivery" });
   }
 }
-function __c27(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5477,7 +6207,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "CreateTopicRequest" });
   }
 }
-function __c28(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5489,7 +6219,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "CreateTopicResponse" });
   }
 }
-function __c29(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5548,7 +6278,36 @@ function __c29(j: number): any {
       ).annotate({ identifier: "CreateVpcConnectionResponse" });
   }
 }
-function __c30(j: number): any {
+function __c32(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          AssessmentArn: S.String.pipe(T.HttpLabel("AssessmentArn")),
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "DELETE",
+              uri: "/v1/clusters/{ClusterArn}/assessments/{AssessmentArn}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteAssessmentRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ AssessmentArn: S.optional(S.String), Status: S.optional(S.String) }).pipe(
+          S.encodeKeys({ AssessmentArn: "assessmentArn", Status: "status" }),
+        ),
+      ).annotate({ identifier: "DeleteAssessmentResponse" });
+  }
+}
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5568,7 +6327,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "DeleteChannelRequest" });
   }
 }
-function __c31(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5594,7 +6353,7 @@ function __c31(j: number): any {
       ).annotate({ identifier: "DeleteClusterResponse" });
   }
 }
-function __c32(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5611,13 +6370,13 @@ function __c32(j: number): any {
       ).annotate({ identifier: "DeleteClusterPolicyRequest" });
   }
 }
-function __c33(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteClusterPolicyResponse" });
   }
 }
-function __c34(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5640,7 +6399,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "DeleteConfigurationResponse" });
   }
 }
-function __c35(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5660,7 +6419,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "DeleteReplicatorRequest" });
   }
 }
-function __c36(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5673,7 +6432,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "DeleteReplicatorResponse" });
   }
 }
-function __c37(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5693,7 +6452,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "DeleteTopicRequest" });
   }
 }
-function __c38(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5716,7 +6475,75 @@ function __c38(j: number): any {
       ).annotate({ identifier: "DeleteVpcConnectionResponse" });
   }
 }
-function __c39(j: number): any {
+function __c42(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          AssessmentArn: S.String.pipe(T.HttpLabel("AssessmentArn")),
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/v1/clusters/{ClusterArn}/assessments/{AssessmentArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DescribeAssessmentRequest" });
+    case 1:
+      return S.Record(S.String, /*@__PURE__*/ S.Number.pipe(S.optional));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ByCategory: S.optional(__mapOf__integer),
+          BySeverity: S.optional(__mapOf__integer),
+          FindingsCapped: S.optional(S.Boolean),
+          HasBlockingFindings: S.optional(S.Boolean),
+          TotalFindings: S.optional(S.Number),
+        }).pipe(
+          S.encodeKeys({
+            ByCategory: "byCategory",
+            BySeverity: "bySeverity",
+            FindingsCapped: "findingsCapped",
+            HasBlockingFindings: "hasBlockingFindings",
+            TotalFindings: "totalFindings",
+          }),
+        ),
+      ).annotate({ identifier: "AssessmentSummary" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          AssessmentArn: S.optional(S.String),
+          AssessmentParameters: S.optional(__S(96, __c6, 0)),
+          AssessmentType: S.optional(S.String),
+          ClusterArn: S.optional(S.String),
+          CompletionTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+          CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+          Status: S.optional(S.String),
+          StatusMessage: S.optional(S.String),
+          Summary: S.optional(__S(674, __c42, 2)),
+          Tags: S.optional(__mapOf__string),
+        }).pipe(
+          S.encodeKeys({
+            AssessmentArn: "assessmentArn",
+            AssessmentParameters: "assessmentParameters",
+            AssessmentType: "assessmentType",
+            ClusterArn: "clusterArn",
+            CompletionTime: "completionTime",
+            CreationTime: "creationTime",
+            Status: "status",
+            StatusMessage: "statusMessage",
+            Summary: "summary",
+            Tags: "tags",
+          }),
+        ),
+      ).annotate({ identifier: "DescribeAssessmentResponse" });
+  }
+}
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5739,15 +6566,15 @@ function __c39(j: number): any {
         S.Struct({
           ChannelArn: S.optional(S.String),
           ChannelName: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(144, __c9, 0)),
-          IcebergDestinationConfiguration: S.optional(__S(154, __c9, 10)),
-          S3DestinationConfiguration: S.optional(__S(156, __c9, 12)),
+          EncryptionConfiguration: S.optional(__S(176, __c11, 0)),
+          IcebergDestinationConfiguration: S.optional(__S(186, __c11, 10)),
+          S3DestinationConfiguration: S.optional(__S(188, __c11, 12)),
           Status: S.optional(S.String),
           DestinationType: S.optional(S.String),
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           TopicConfigurationList: S.optional(__listOfTopicConfiguration),
-          LoggingInfo: S.optional(__S(114, __c7, 2)),
-          StateInfo: S.optional(__S(640, __c40, 0)),
+          LoggingInfo: S.optional(__S(146, __c9, 2)),
+          StateInfo: S.optional(__S(704, __c44, 0)),
           ClusterOperationArn: S.optional(S.String),
           Tags: S.optional(__mapOf__string),
         }).pipe(
@@ -5770,7 +6597,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "DescribeChannelResponse" });
   }
 }
-function __c40(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5780,7 +6607,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "ChannelStateInfo" });
   }
 }
-function __c41(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5797,13 +6624,13 @@ function __c41(j: number): any {
       ).annotate({ identifier: "DescribeClusterRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClusterInfo: S.optional(__S(688, __c43, 0)) }).pipe(
+        S.Struct({ ClusterInfo: S.optional(__S(752, __c47, 0)) }).pipe(
           S.encodeKeys({ ClusterInfo: "clusterInfo" }),
         ),
       ).annotate({ identifier: "DescribeClusterResponse" });
   }
 }
-function __c42(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5821,27 +6648,27 @@ function __c42(j: number): any {
       ).annotate({ identifier: "BrokerSoftwareInfo" });
   }
 }
-function __c43(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ActiveOperationArn: S.optional(S.String),
-          BrokerNodeGroupInfo: S.optional(__S(274, __c17, 2)),
-          Rebalancing: S.optional(__S(240, __c15, 0)),
-          ClientAuthentication: S.optional(__S(257, __c16, 1)),
+          BrokerNodeGroupInfo: S.optional(__S(306, __c19, 2)),
+          Rebalancing: S.optional(__S(272, __c17, 0)),
+          ClientAuthentication: S.optional(__S(289, __c18, 1)),
           ClusterArn: S.optional(S.String),
           ClusterName: S.optional(S.String),
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          CurrentBrokerSoftwareInfo: S.optional(__S(672, __c42, 0)),
+          CurrentBrokerSoftwareInfo: S.optional(__S(736, __c46, 0)),
           CurrentVersion: S.optional(S.String),
-          EncryptionInfo: S.optional(__S(260, __c16, 4)),
+          EncryptionInfo: S.optional(__S(292, __c18, 4)),
           EnhancedMonitoring: S.optional(S.String),
-          OpenMonitoring: S.optional(__S(226, __c14, 2)),
-          LoggingInfo: S.optional(__S(227, __c14, 3)),
+          OpenMonitoring: S.optional(__S(258, __c16, 2)),
+          LoggingInfo: S.optional(__S(259, __c16, 3)),
           NumberOfBrokerNodes: S.optional(S.Number),
           State: S.optional(S.String),
-          StateInfo: S.optional(__S(640, __c40, 0)),
+          StateInfo: S.optional(__S(704, __c44, 0)),
           Tags: S.optional(__mapOf__string),
           ZookeeperConnectString: S.optional(S.String),
           ZookeeperConnectStringTls: S.optional(S.String),
@@ -5875,7 +6702,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "ClusterInfo" });
   }
 }
-function __c44(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5892,19 +6719,19 @@ function __c44(j: number): any {
       ).annotate({ identifier: "DescribeClusterOperationRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClusterOperationInfo: S.optional(__S(768, __c48, 0)) }).pipe(
+        S.Struct({ ClusterOperationInfo: S.optional(__S(848, __c53, 0)) }).pipe(
           S.encodeKeys({ ClusterOperationInfo: "clusterOperationInfo" }),
         ),
       ).annotate({ identifier: "DescribeClusterOperationResponse" });
   }
 }
-function __c45(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Number);
   }
 }
-function __c46(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5912,6 +6739,22 @@ function __c46(j: number): any {
           S.encodeKeys({ ErrorCode: "errorCode", ErrorString: "errorString" }),
         ),
       ).annotate({ identifier: "ErrorInfo" });
+  }
+}
+function __c51(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          TopicReassignmentMode: S.optional(S.String),
+          TopicReassignmentOperationArn: S.optional(S.String),
+        }).pipe(
+          S.encodeKeys({
+            TopicReassignmentMode: "topicReassignmentMode",
+            TopicReassignmentOperationArn: "topicReassignmentOperationArn",
+          }),
+        ),
+      ).annotate({ identifier: "BrokerTypeUpgradeInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({ StepStatus: S.optional(S.String) }).pipe(
@@ -5920,12 +6763,12 @@ function __c46(j: number): any {
       ).annotate({ identifier: "ClusterOperationStepInfo" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ StepInfo: S.optional(__S(737, __c46, 1)), StepName: S.optional(S.String) }).pipe(
+        S.Struct({ StepInfo: S.optional(__S(817, __c51, 1)), StepName: S.optional(S.String) }).pipe(
           S.encodeKeys({ StepInfo: "stepInfo", StepName: "stepName" }),
         ),
       ).annotate({ identifier: "ClusterOperationStep" });
     case 3:
-      return S.Array(__S(738, __c46, 2));
+      return S.Array(__S(818, __c51, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -5942,20 +6785,20 @@ function __c46(j: number): any {
       return S.suspend(() =>
         S.Struct({
           BrokerEBSVolumeInfo: S.optional(__listOfBrokerEBSVolumeInfo),
-          ConfigurationInfo: S.optional(__S(288, __c18, 0)),
+          ConfigurationInfo: S.optional(__S(320, __c20, 0)),
           NumberOfBrokerNodes: S.optional(S.Number),
           EnhancedMonitoring: S.optional(S.String),
-          OpenMonitoring: S.optional(__S(226, __c14, 2)),
-          ZookeeperAccess: S.optional(__S(208, __c13, 0)),
+          OpenMonitoring: S.optional(__S(258, __c16, 2)),
+          ZookeeperAccess: S.optional(__S(240, __c15, 0)),
           KafkaVersion: S.optional(S.String),
-          LoggingInfo: S.optional(__S(227, __c14, 3)),
+          LoggingInfo: S.optional(__S(259, __c16, 3)),
           InstanceType: S.optional(S.String),
-          ClientAuthentication: S.optional(__S(257, __c16, 1)),
-          EncryptionInfo: S.optional(__S(260, __c16, 4)),
-          ConnectivityInfo: S.optional(__S(195, __c12, 3)),
+          ClientAuthentication: S.optional(__S(289, __c18, 1)),
+          EncryptionInfo: S.optional(__S(292, __c18, 4)),
+          ConnectivityInfo: S.optional(__S(227, __c14, 3)),
           StorageMode: S.optional(S.String),
-          BrokerCountUpdateInfo: S.optional(__S(740, __c46, 4)),
-          Rebalancing: S.optional(__S(240, __c15, 0)),
+          BrokerCountUpdateInfo: S.optional(__S(820, __c51, 4)),
+          Rebalancing: S.optional(__S(272, __c17, 0)),
         }).pipe(
           S.encodeKeys({
             BrokerEBSVolumeInfo: "brokerEBSVolumeInfo",
@@ -5987,7 +6830,7 @@ function __c46(j: number): any {
         S.Struct({
           VpcConnectionArn: S.optional(S.String),
           Owner: S.optional(S.String),
-          UserIdentity: S.optional(__S(742, __c46, 6)),
+          UserIdentity: S.optional(__S(822, __c51, 6)),
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
         }).pipe(
           S.encodeKeys({
@@ -6000,13 +6843,13 @@ function __c46(j: number): any {
       ).annotate({ identifier: "VpcConnectionInfo" });
   }
 }
-function __c47(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           KafkaBrokerNodeId: S.optional(S.String),
-          ProvisionedThroughput: S.optional(__S(176, __c11, 0)),
+          ProvisionedThroughput: S.optional(__S(208, __c13, 0)),
           VolumeSizeGB: S.optional(S.Number),
         }).pipe(
           S.encodeKeys({
@@ -6017,28 +6860,30 @@ function __c47(j: number): any {
         ),
       ).annotate({ identifier: "BrokerEBSVolumeInfo" });
     case 1:
-      return S.Array(__S(752, __c47, 0));
+      return S.Array(__S(832, __c52, 0));
   }
 }
-function __c48(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          BrokerTypeUpgradeInfo: S.optional(__S(816, __c51, 0)),
           ClientRequestId: S.optional(S.String),
           ClusterArn: S.optional(S.String),
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           EndTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          ErrorInfo: S.optional(__S(736, __c46, 0)),
+          ErrorInfo: S.optional(__S(800, __c50, 0)),
           OperationArn: S.optional(S.String),
           OperationState: S.optional(S.String),
           OperationSteps: S.optional(__listOfClusterOperationStep),
           OperationType: S.optional(S.String),
-          SourceClusterInfo: S.optional(__S(741, __c46, 5)),
-          TargetClusterInfo: S.optional(__S(741, __c46, 5)),
-          VpcConnectionInfo: S.optional(__S(743, __c46, 7)),
+          SourceClusterInfo: S.optional(__S(821, __c51, 5)),
+          TargetClusterInfo: S.optional(__S(821, __c51, 5)),
+          VpcConnectionInfo: S.optional(__S(823, __c51, 7)),
         }).pipe(
           S.encodeKeys({
+            BrokerTypeUpgradeInfo: "brokerTypeUpgradeInfo",
             ClientRequestId: "clientRequestId",
             ClusterArn: "clusterArn",
             CreationTime: "creationTime",
@@ -6056,7 +6901,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "ClusterOperationInfo" });
   }
 }
-function __c49(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6074,12 +6919,14 @@ function __c49(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
+          BrokerTypeUpgradeInfo: S.optional(__S(816, __c51, 0)),
           OperationSteps: S.optional(__listOfClusterOperationStep),
-          SourceClusterInfo: S.optional(__S(741, __c46, 5)),
-          TargetClusterInfo: S.optional(__S(741, __c46, 5)),
-          VpcConnectionInfo: S.optional(__S(743, __c46, 7)),
+          SourceClusterInfo: S.optional(__S(821, __c51, 5)),
+          TargetClusterInfo: S.optional(__S(821, __c51, 5)),
+          VpcConnectionInfo: S.optional(__S(823, __c51, 7)),
         }).pipe(
           S.encodeKeys({
+            BrokerTypeUpgradeInfo: "brokerTypeUpgradeInfo",
             OperationSteps: "operationSteps",
             SourceClusterInfo: "sourceClusterInfo",
             TargetClusterInfo: "targetClusterInfo",
@@ -6092,7 +6939,7 @@ function __c49(j: number): any {
         S.Struct({
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           Owner: S.optional(S.String),
-          UserIdentity: S.optional(__S(742, __c46, 6)),
+          UserIdentity: S.optional(__S(822, __c51, 6)),
           VpcConnectionArn: S.optional(S.String),
         }).pipe(
           S.encodeKeys({
@@ -6106,9 +6953,9 @@ function __c49(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          SourceClusterInfo: S.optional(__S(800, __c50, 0)),
-          TargetClusterInfo: S.optional(__S(800, __c50, 0)),
-          VpcConnectionInfo: S.optional(__S(786, __c49, 2)),
+          SourceClusterInfo: S.optional(__S(880, __c55, 0)),
+          TargetClusterInfo: S.optional(__S(880, __c55, 0)),
+          VpcConnectionInfo: S.optional(__S(866, __c54, 2)),
         }).pipe(
           S.encodeKeys({
             SourceClusterInfo: "sourceClusterInfo",
@@ -6124,12 +6971,12 @@ function __c49(j: number): any {
           ClusterType: S.optional(S.String),
           StartTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           EndTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          ErrorInfo: S.optional(__S(736, __c46, 0)),
+          ErrorInfo: S.optional(__S(800, __c50, 0)),
           OperationArn: S.optional(S.String),
           OperationState: S.optional(S.String),
           OperationType: S.optional(S.String),
-          Provisioned: S.optional(__S(785, __c49, 1)),
-          Serverless: S.optional(__S(787, __c49, 3)),
+          Provisioned: S.optional(__S(865, __c54, 1)),
+          Serverless: S.optional(__S(867, __c54, 3)),
         }).pipe(
           S.encodeKeys({
             ClusterArn: "clusterArn",
@@ -6147,13 +6994,13 @@ function __c49(j: number): any {
       ).annotate({ identifier: "ClusterOperationV2" });
     case 5:
       return S.suspend(() =>
-        S.Struct({ ClusterOperationInfo: S.optional(__S(788, __c49, 4)) }).pipe(
+        S.Struct({ ClusterOperationInfo: S.optional(__S(868, __c54, 4)) }).pipe(
           S.encodeKeys({ ClusterOperationInfo: "clusterOperationInfo" }),
         ),
       ).annotate({ identifier: "DescribeClusterOperationV2Response" });
   }
 }
-function __c50(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6163,7 +7010,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "ServerlessConnectivityInfo" });
   }
 }
-function __c51(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6180,25 +7027,25 @@ function __c51(j: number): any {
       ).annotate({ identifier: "DescribeClusterV2Request" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClusterInfo: S.optional(__S(834, __c52, 2)) }).pipe(
+        S.Struct({ ClusterInfo: S.optional(__S(914, __c57, 2)) }).pipe(
           S.encodeKeys({ ClusterInfo: "clusterInfo" }),
         ),
       ).annotate({ identifier: "DescribeClusterV2Response" });
   }
 }
-function __c52(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          BrokerNodeGroupInfo: S.optional(__S(274, __c17, 2)),
-          Rebalancing: S.optional(__S(240, __c15, 0)),
-          CurrentBrokerSoftwareInfo: S.optional(__S(672, __c42, 0)),
-          ClientAuthentication: S.optional(__S(257, __c16, 1)),
-          EncryptionInfo: S.optional(__S(260, __c16, 4)),
+          BrokerNodeGroupInfo: S.optional(__S(306, __c19, 2)),
+          Rebalancing: S.optional(__S(272, __c17, 0)),
+          CurrentBrokerSoftwareInfo: S.optional(__S(736, __c46, 0)),
+          ClientAuthentication: S.optional(__S(289, __c18, 1)),
+          EncryptionInfo: S.optional(__S(292, __c18, 4)),
           EnhancedMonitoring: S.optional(S.String),
-          OpenMonitoring: S.optional(__S(226, __c14, 2)),
-          LoggingInfo: S.optional(__S(227, __c14, 3)),
+          OpenMonitoring: S.optional(__S(258, __c16, 2)),
+          LoggingInfo: S.optional(__S(259, __c16, 3)),
           NumberOfBrokerNodes: S.optional(S.Number),
           ZookeeperConnectString: S.optional(S.String),
           ZookeeperConnectStringTls: S.optional(S.String),
@@ -6226,8 +7073,8 @@ function __c52(j: number): any {
       return S.suspend(() =>
         S.Struct({
           VpcConfigs: S.optional(__listOfVpcConfig),
-          ClientAuthentication: S.optional(__S(323, __c20, 3)),
-          ConnectivityInfo: S.optional(__S(800, __c50, 0)),
+          ClientAuthentication: S.optional(__S(355, __c22, 3)),
+          ConnectivityInfo: S.optional(__S(880, __c55, 0)),
         }).pipe(
           S.encodeKeys({
             VpcConfigs: "vpcConfigs",
@@ -6246,10 +7093,10 @@ function __c52(j: number): any {
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           CurrentVersion: S.optional(S.String),
           State: S.optional(S.String),
-          StateInfo: S.optional(__S(640, __c40, 0)),
+          StateInfo: S.optional(__S(704, __c44, 0)),
           Tags: S.optional(__mapOf__string),
-          Provisioned: S.optional(__S(832, __c52, 0)),
-          Serverless: S.optional(__S(833, __c52, 1)),
+          Provisioned: S.optional(__S(912, __c57, 0)),
+          Serverless: S.optional(__S(913, __c57, 1)),
         }).pipe(
           S.encodeKeys({
             ActiveOperationArn: "activeOperationArn",
@@ -6268,7 +7115,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "Cluster" });
   }
 }
-function __c53(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6285,7 +7132,7 @@ function __c53(j: number): any {
       ).annotate({ identifier: "DescribeConfigurationRequest" });
   }
 }
-function __c54(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6294,7 +7141,7 @@ function __c54(j: number): any {
           CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           Description: S.optional(S.String),
           KafkaVersions: S.optional(__listOf__string),
-          LatestRevision: S.optional(__S(352, __c22, 0)),
+          LatestRevision: S.optional(__S(384, __c24, 0)),
           Name: S.optional(S.String),
           State: S.optional(S.String),
         }).pipe(
@@ -6311,7 +7158,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "DescribeConfigurationResponse" });
   }
 }
-function __c55(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6349,7 +7196,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "DescribeConfigurationRevisionResponse" });
   }
 }
-function __c56(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6367,12 +7214,12 @@ function __c56(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          AmazonMskCluster: S.optional(__S(400, __c25, 0)),
-          ApacheKafkaCluster: S.optional(__S(401, __c25, 1)),
+          AmazonMskCluster: S.optional(__S(432, __c27, 0)),
+          ApacheKafkaCluster: S.optional(__S(433, __c27, 1)),
           KafkaClusterAlias: S.optional(S.String),
-          VpcConfig: S.optional(__S(384, __c24, 0)),
-          ClientAuthentication: S.optional(__S(390, __c24, 6)),
-          EncryptionInTransit: S.optional(__S(391, __c24, 7)),
+          VpcConfig: S.optional(__S(416, __c26, 0)),
+          ClientAuthentication: S.optional(__S(422, __c26, 6)),
+          EncryptionInTransit: S.optional(__S(423, __c26, 7)),
         }).pipe(
           S.encodeKeys({
             AmazonMskCluster: "amazonMskCluster",
@@ -6385,15 +7232,15 @@ function __c56(j: number): any {
         ),
       ).annotate({ identifier: "KafkaClusterDescription" });
     case 2:
-      return S.Array(__S(897, __c56, 1));
+      return S.Array(__S(977, __c61, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ConsumerGroupReplication: S.optional(__S(392, __c24, 8)),
+          ConsumerGroupReplication: S.optional(__S(424, __c26, 8)),
           SourceKafkaClusterAlias: S.optional(S.String),
           TargetCompressionType: S.optional(S.String),
           TargetKafkaClusterAlias: S.optional(S.String),
-          TopicReplication: S.optional(__S(394, __c24, 10)),
+          TopicReplication: S.optional(__S(426, __c26, 10)),
         }).pipe(
           S.encodeKeys({
             ConsumerGroupReplication: "consumerGroupReplication",
@@ -6405,7 +7252,7 @@ function __c56(j: number): any {
         ),
       ).annotate({ identifier: "ReplicationInfoDescription" });
     case 4:
-      return S.Array(__S(899, __c56, 3));
+      return S.Array(__S(979, __c61, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -6420,9 +7267,9 @@ function __c56(j: number): any {
           ReplicatorResourceArn: S.optional(S.String),
           ReplicatorState: S.optional(S.String),
           ServiceExecutionRoleArn: S.optional(S.String),
-          StateInfo: S.optional(__S(640, __c40, 0)),
+          StateInfo: S.optional(__S(704, __c44, 0)),
           Tags: S.optional(__mapOf__string),
-          LogDelivery: S.optional(__S(419, __c26, 3)),
+          LogDelivery: S.optional(__S(451, __c28, 3)),
         }).pipe(
           S.encodeKeys({
             CreationTime: "creationTime",
@@ -6444,7 +7291,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "DescribeReplicatorResponse" });
   }
 }
-function __c57(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6471,6 +7318,7 @@ function __c57(j: number): any {
           PartitionCount: S.optional(S.Number),
           Configs: S.optional(S.String),
           Status: S.optional(S.String),
+          ReplicaIds: S.optional(__listOf__integer),
         }).pipe(
           S.encodeKeys({
             TopicArn: "topicArn",
@@ -6479,12 +7327,13 @@ function __c57(j: number): any {
             PartitionCount: "partitionCount",
             Configs: "configs",
             Status: "status",
+            ReplicaIds: "replicaIds",
           }),
         ),
       ).annotate({ identifier: "DescribeTopicResponse" });
   }
 }
-function __c58(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6524,7 +7373,7 @@ function __c58(j: number): any {
         ),
       ).annotate({ identifier: "TopicPartitionInfo" });
     case 2:
-      return S.Array(__S(929, __c58, 1));
+      return S.Array(__S(1009, __c63, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -6534,7 +7383,66 @@ function __c58(j: number): any {
       ).annotate({ identifier: "DescribeTopicPartitionsResponse" });
   }
 }
-function __c59(j: number): any {
+function __c64(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+          TopicReassignmentOperationArn: S.String.pipe(
+            T.HttpLabel("TopicReassignmentOperationArn"),
+          ),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "GET",
+              uri: "/v1/clusters/{ClusterArn}/topic-reassignments/{TopicReassignmentOperationArn}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DescribeTopicReassignmentRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ClusterArn: S.optional(S.String),
+          CompletedTopics: S.optional(S.Number),
+          CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+          ErrorInfo: S.optional(__S(800, __c50, 0)),
+          LastUpdateTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+          MigratedPartitions: S.optional(S.Number),
+          Status: S.optional(S.String),
+          TargetInstanceType: S.optional(S.String),
+          TopicReassignmentOperationArn: S.optional(S.String),
+          TopicsToExclude: S.optional(__listOf__string),
+          TopicsToInclude: S.optional(__listOf__string),
+          TotalPartitions: S.optional(S.Number),
+          TotalTopics: S.optional(S.Number),
+        }).pipe(
+          S.encodeKeys({
+            ClusterArn: "clusterArn",
+            CompletedTopics: "completedTopics",
+            CreationTime: "creationTime",
+            ErrorInfo: "errorInfo",
+            LastUpdateTime: "lastUpdateTime",
+            MigratedPartitions: "migratedPartitions",
+            Status: "status",
+            TargetInstanceType: "targetInstanceType",
+            TopicReassignmentOperationArn: "topicReassignmentOperationArn",
+            TopicsToExclude: "topicsToExclude",
+            TopicsToInclude: "topicsToInclude",
+            TotalPartitions: "totalPartitions",
+            TotalTopics: "totalTopics",
+          }),
+        ),
+      ).annotate({ identifier: "DescribeTopicReassignmentResponse" });
+  }
+}
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6577,7 +7485,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "DescribeVpcConnectionResponse" });
   }
 }
-function __c60(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6632,7 +7540,7 @@ function __c60(j: number): any {
       ).annotate({ identifier: "GetBootstrapBrokersResponse" });
   }
 }
-function __c61(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6655,7 +7563,7 @@ function __c61(j: number): any {
       ).annotate({ identifier: "GetClusterPolicyResponse" });
   }
 }
-function __c62(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6678,7 +7586,7 @@ function __c62(j: number): any {
         }).pipe(S.encodeKeys({ SourceVersion: "sourceVersion", TargetVersions: "targetVersions" })),
       ).annotate({ identifier: "CompatibleKafkaVersion" });
     case 2:
-      return S.Array(__S(993, __c62, 1));
+      return S.Array(__S(1089, __c68, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({ CompatibleKafkaVersions: S.optional(__listOfCompatibleKafkaVersion) }).pipe(
@@ -6687,7 +7595,120 @@ function __c62(j: number): any {
       ).annotate({ identifier: "GetCompatibleKafkaVersionsResponse" });
   }
 }
-function __c63(j: number): any {
+function __c69(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          AssessmentArn: S.String.pipe(T.HttpLabel("AssessmentArn")),
+          Category: S.optional(S.String).pipe(T.HttpQuery("category")),
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+          Severity: S.optional(S.String).pipe(T.HttpQuery("severity")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "GET",
+              uri: "/v1/clusters/{ClusterArn}/assessments/{AssessmentArn}/findings",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListAssessmentFindingsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ Action: S.optional(S.String), DocumentationUrl: S.optional(S.String) }).pipe(
+          S.encodeKeys({ Action: "action", DocumentationUrl: "documentationUrl" }),
+        ),
+      ).annotate({ identifier: "FindingRemediation" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Category: S.optional(S.String),
+          FindingId: S.optional(S.String),
+          Message: S.optional(S.String),
+          Remediation: S.optional(__S(1105, __c69, 1)),
+          Resource: S.optional(S.String),
+          Severity: S.optional(S.String),
+        }).pipe(
+          S.encodeKeys({
+            Category: "category",
+            FindingId: "findingId",
+            Message: "message",
+            Remediation: "remediation",
+            Resource: "resource",
+            Severity: "severity",
+          }),
+        ),
+      ).annotate({ identifier: "AssessmentFinding" });
+    case 3:
+      return S.Array(__S(1106, __c69, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          Findings: S.optional(__listOfAssessmentFinding),
+          NextToken: S.optional(S.String),
+        }).pipe(S.encodeKeys({ Findings: "findings", NextToken: "nextToken" })),
+      ).annotate({ identifier: "ListAssessmentFindingsResponse" });
+  }
+}
+function __c70(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          AssessmentType: S.optional(S.String).pipe(T.HttpQuery("assessmentType")),
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/v1/clusters/{ClusterArn}/assessments" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListAssessmentsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          AssessmentArn: S.optional(S.String),
+          AssessmentType: S.optional(S.String),
+          ClusterArn: S.optional(S.String),
+          CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+          Status: S.optional(S.String),
+          Tags: S.optional(__mapOf__string),
+        }).pipe(
+          S.encodeKeys({
+            AssessmentArn: "assessmentArn",
+            AssessmentType: "assessmentType",
+            ClusterArn: "clusterArn",
+            CreationTime: "creationTime",
+            Status: "status",
+            Tags: "tags",
+          }),
+        ),
+      ).annotate({ identifier: "AssessmentInfo" });
+    case 2:
+      return S.Array(__S(1121, __c70, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Assessments: S.optional(__listOfAssessmentInfo),
+          NextToken: S.optional(S.String),
+        }).pipe(S.encodeKeys({ Assessments: "assessments", NextToken: "nextToken" })),
+      ).annotate({ identifier: "ListAssessmentsResponse" });
+  }
+}
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6728,7 +7749,7 @@ function __c63(j: number): any {
         ),
       ).annotate({ identifier: "ChannelInfo" });
     case 2:
-      return S.Array(__S(1009, __c63, 1));
+      return S.Array(__S(1137, __c71, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -6738,7 +7759,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "ListChannelsResponse" });
   }
 }
-function __c64(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6776,7 +7797,7 @@ function __c64(j: number): any {
         ),
       ).annotate({ identifier: "ClientVpcConnection" });
     case 2:
-      return S.Array(__S(1025, __c64, 1));
+      return S.Array(__S(1153, __c72, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -6788,7 +7809,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "ListClientVpcConnectionsResponse" });
   }
 }
-function __c65(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6808,7 +7829,7 @@ function __c65(j: number): any {
         ),
       ).annotate({ identifier: "ListClusterOperationsRequest" });
     case 1:
-      return S.Array(__S(768, __c48, 0));
+      return S.Array(__S(848, __c53, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6823,7 +7844,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "ListClusterOperationsResponse" });
   }
 }
-function __c66(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6865,7 +7886,7 @@ function __c66(j: number): any {
         ),
       ).annotate({ identifier: "ClusterOperationV2Summary" });
     case 2:
-      return S.Array(__S(1057, __c66, 1));
+      return S.Array(__S(1185, __c74, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -6880,7 +7901,7 @@ function __c66(j: number): any {
       ).annotate({ identifier: "ListClusterOperationsV2Response" });
   }
 }
-function __c67(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6893,7 +7914,7 @@ function __c67(j: number): any {
         ),
       ).annotate({ identifier: "ListClustersRequest" });
     case 1:
-      return S.Array(__S(688, __c43, 0));
+      return S.Array(__S(752, __c47, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6903,7 +7924,7 @@ function __c67(j: number): any {
       ).annotate({ identifier: "ListClustersResponse" });
   }
 }
-function __c68(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6917,7 +7938,7 @@ function __c68(j: number): any {
         ),
       ).annotate({ identifier: "ListClustersV2Request" });
     case 1:
-      return S.Array(__S(834, __c52, 2));
+      return S.Array(__S(914, __c57, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6927,7 +7948,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "ListClustersV2Response" });
   }
 }
-function __c69(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6947,7 +7968,7 @@ function __c69(j: number): any {
         ),
       ).annotate({ identifier: "ListConfigurationRevisionsRequest" });
     case 1:
-      return S.Array(__S(352, __c22, 0));
+      return S.Array(__S(384, __c24, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6957,7 +7978,7 @@ function __c69(j: number): any {
       ).annotate({ identifier: "ListConfigurationRevisionsResponse" });
   }
 }
-function __c70(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6969,7 +7990,7 @@ function __c70(j: number): any {
         ),
       ).annotate({ identifier: "ListConfigurationsRequest" });
     case 1:
-      return S.Array(__S(864, __c54, 0));
+      return S.Array(__S(944, __c59, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6979,7 +8000,7 @@ function __c70(j: number): any {
       ).annotate({ identifier: "ListConfigurationsResponse" });
   }
 }
-function __c71(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6997,7 +8018,7 @@ function __c71(j: number): any {
         ),
       ).annotate({ identifier: "KafkaVersion" });
     case 2:
-      return S.Array(__S(1137, __c71, 1));
+      return S.Array(__S(1265, __c79, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7007,7 +8028,7 @@ function __c71(j: number): any {
       ).annotate({ identifier: "ListKafkaVersionsResponse" });
   }
 }
-function __c72(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7031,14 +8052,16 @@ function __c72(j: number): any {
         S.Struct({
           AttachedENIId: S.optional(S.String),
           BrokerId: S.optional(S.Number),
+          BrokerNodeType: S.optional(S.String),
           ClientSubnet: S.optional(S.String),
           ClientVpcIpAddress: S.optional(S.String),
-          CurrentBrokerSoftwareInfo: S.optional(__S(672, __c42, 0)),
+          CurrentBrokerSoftwareInfo: S.optional(__S(736, __c46, 0)),
           Endpoints: S.optional(__listOf__string),
         }).pipe(
           S.encodeKeys({
             AttachedENIId: "attachedENIId",
             BrokerId: "brokerId",
+            BrokerNodeType: "brokerNodeType",
             ClientSubnet: "clientSubnet",
             ClientVpcIpAddress: "clientVpcIpAddress",
             CurrentBrokerSoftwareInfo: "currentBrokerSoftwareInfo",
@@ -7074,12 +8097,12 @@ function __c72(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AddedToClusterTime: S.optional(S.String),
-          BrokerNodeInfo: S.optional(__S(1153, __c72, 1)),
-          ControllerNodeInfo: S.optional(__S(1154, __c72, 2)),
+          BrokerNodeInfo: S.optional(__S(1281, __c80, 1)),
+          ControllerNodeInfo: S.optional(__S(1282, __c80, 2)),
           InstanceType: S.optional(S.String),
           NodeARN: S.optional(S.String),
           NodeType: S.optional(S.String),
-          ZookeeperNodeInfo: S.optional(__S(1155, __c72, 3)),
+          ZookeeperNodeInfo: S.optional(__S(1283, __c80, 3)),
         }).pipe(
           S.encodeKeys({
             AddedToClusterTime: "addedToClusterTime",
@@ -7093,7 +8116,7 @@ function __c72(j: number): any {
         ),
       ).annotate({ identifier: "NodeInfo" });
     case 5:
-      return S.Array(__S(1156, __c72, 4));
+      return S.Array(__S(1284, __c80, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -7103,7 +8126,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "ListNodesResponse" });
   }
 }
-function __c73(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7125,8 +8148,8 @@ function __c73(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          AmazonMskCluster: S.optional(__S(400, __c25, 0)),
-          ApacheKafkaCluster: S.optional(__S(401, __c25, 1)),
+          AmazonMskCluster: S.optional(__S(432, __c27, 0)),
+          ApacheKafkaCluster: S.optional(__S(433, __c27, 1)),
           KafkaClusterAlias: S.optional(S.String),
         }).pipe(
           S.encodeKeys({
@@ -7137,7 +8160,7 @@ function __c73(j: number): any {
         ),
       ).annotate({ identifier: "KafkaClusterSummary" });
     case 2:
-      return S.Array(__S(1169, __c73, 1));
+      return S.Array(__S(1297, __c81, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7151,7 +8174,7 @@ function __c73(j: number): any {
         ),
       ).annotate({ identifier: "ReplicationInfoSummary" });
     case 4:
-      return S.Array(__S(1171, __c73, 3));
+      return S.Array(__S(1299, __c81, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -7179,7 +8202,7 @@ function __c73(j: number): any {
         ),
       ).annotate({ identifier: "ReplicatorSummary" });
     case 6:
-      return S.Array(__S(1173, __c73, 5));
+      return S.Array(__S(1301, __c81, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -7189,7 +8212,7 @@ function __c73(j: number): any {
       ).annotate({ identifier: "ListReplicatorsResponse" });
   }
 }
-function __c74(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7217,7 +8240,7 @@ function __c74(j: number): any {
       ).annotate({ identifier: "ListScramSecretsResponse" });
   }
 }
-function __c75(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7238,7 +8261,58 @@ function __c75(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceResponse" });
   }
 }
-function __c76(j: number): any {
+function __c84(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+          StatusFilter: S.optional(S.String).pipe(T.HttpQuery("statusFilter")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/v1/clusters/{ClusterArn}/topic-reassignments" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListTopicReassignmentsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          CompletedTopics: S.optional(S.Number),
+          CreationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
+          Status: S.optional(S.String),
+          TargetInstanceType: S.optional(S.String),
+          TopicReassignmentOperationArn: S.optional(S.String),
+          TotalTopics: S.optional(S.Number),
+        }).pipe(
+          S.encodeKeys({
+            CompletedTopics: "completedTopics",
+            CreationTime: "creationTime",
+            Status: "status",
+            TargetInstanceType: "targetInstanceType",
+            TopicReassignmentOperationArn: "topicReassignmentOperationArn",
+            TotalTopics: "totalTopics",
+          }),
+        ),
+      ).annotate({ identifier: "TopicReassignmentInfo" });
+    case 2:
+      return S.Array(__S(1345, __c84, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          NextToken: S.optional(S.String),
+          Reassignments: S.optional(__listOfTopicReassignmentInfo),
+        }).pipe(S.encodeKeys({ NextToken: "nextToken", Reassignments: "reassignments" })),
+      ).annotate({ identifier: "ListTopicReassignmentsResponse" });
+  }
+}
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7266,6 +8340,7 @@ function __c76(j: number): any {
           ReplicationFactor: S.optional(S.Number),
           PartitionCount: S.optional(S.Number),
           OutOfSyncReplicaCount: S.optional(S.Number),
+          ReplicaIds: S.optional(__listOf__integer),
         }).pipe(
           S.encodeKeys({
             TopicArn: "topicArn",
@@ -7273,11 +8348,12 @@ function __c76(j: number): any {
             ReplicationFactor: "replicationFactor",
             PartitionCount: "partitionCount",
             OutOfSyncReplicaCount: "outOfSyncReplicaCount",
+            ReplicaIds: "replicaIds",
           }),
         ),
       ).annotate({ identifier: "TopicInfo" });
     case 2:
-      return S.Array(__S(1217, __c76, 1));
+      return S.Array(__S(1361, __c85, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({ Topics: S.optional(__listOfTopicInfo), NextToken: S.optional(S.String) }).pipe(
@@ -7286,7 +8362,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "ListTopicsResponse" });
   }
 }
-function __c77(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7325,7 +8401,7 @@ function __c77(j: number): any {
         ),
       ).annotate({ identifier: "VpcConnection" });
     case 2:
-      return S.Array(__S(1233, __c77, 1));
+      return S.Array(__S(1377, __c86, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7335,7 +8411,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "ListVpcConnectionsResponse" });
   }
 }
-function __c78(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7364,7 +8440,7 @@ function __c78(j: number): any {
       ).annotate({ identifier: "PutClusterPolicyResponse" });
   }
 }
-function __c79(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7386,7 +8462,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "RebootBrokerRequest" });
   }
 }
-function __c80(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7399,7 +8475,7 @@ function __c80(j: number): any {
       ).annotate({ identifier: "RebootBrokerResponse" });
   }
 }
-function __c81(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7421,7 +8497,90 @@ function __c81(j: number): any {
       ).annotate({ identifier: "RejectClientVpcConnectionRequest" });
   }
 }
-function __c82(j: number): any {
+function __c91(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ClientToken: S.optional(S.String),
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+          TargetInstanceType: S.optional(S.String),
+          TopicsToExclude: S.optional(__listOf__stringMin1Max256),
+          TopicsToInclude: S.optional(__listOf__stringMin1Max256),
+        })
+          .pipe(
+            S.encodeKeys({
+              ClientToken: "clientToken",
+              TargetInstanceType: "targetInstanceType",
+              TopicsToExclude: "topicsToExclude",
+              TopicsToInclude: "topicsToInclude",
+            }),
+          )
+          .pipe(
+            T.all(
+              T.Http({ method: "POST", uri: "/v1/clusters/{ClusterArn}/topic-reassignments" }),
+              svc,
+              auth,
+              proto,
+              ver,
+              rules,
+            ),
+          ),
+      ).annotate({ identifier: "StartTopicReassignmentRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ClusterArn: S.optional(S.String),
+          Status: S.optional(S.String),
+          TopicReassignmentOperationArn: S.optional(S.String),
+        }).pipe(
+          S.encodeKeys({
+            ClusterArn: "clusterArn",
+            Status: "status",
+            TopicReassignmentOperationArn: "topicReassignmentOperationArn",
+          }),
+        ),
+      ).annotate({ identifier: "StartTopicReassignmentResponse" });
+  }
+}
+function __c92(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
+          TopicReassignmentOperationArn: S.String.pipe(
+            T.HttpLabel("TopicReassignmentOperationArn"),
+          ),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/v1/clusters/{ClusterArn}/topic-reassignments/{TopicReassignmentOperationArn}/stop",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "StopTopicReassignmentRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Status: S.optional(S.String),
+          TopicReassignmentOperationArn: S.optional(S.String),
+        }).pipe(
+          S.encodeKeys({
+            Status: "status",
+            TopicReassignmentOperationArn: "topicReassignmentOperationArn",
+          }),
+        ),
+      ).annotate({ identifier: "StopTopicReassignmentResponse" });
+  }
+}
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7443,7 +8602,7 @@ function __c82(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c83(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7463,7 +8622,7 @@ function __c83(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c84(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7491,7 +8650,7 @@ function __c84(j: number): any {
       ).annotate({ identifier: "UpdateBrokerCountRequest" });
   }
 }
-function __c85(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7519,7 +8678,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "UpdateBrokerStorageRequest" });
   }
 }
-function __c86(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7527,11 +8686,13 @@ function __c86(j: number): any {
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
           CurrentVersion: S.optional(S.String),
           TargetInstanceType: S.optional(S.String),
+          TopicReassignment: S.optional(S.String),
         })
           .pipe(
             S.encodeKeys({
               CurrentVersion: "currentVersion",
               TargetInstanceType: "targetInstanceType",
+              TopicReassignment: "topicReassignment",
             }),
           )
           .pipe(
@@ -7547,7 +8708,7 @@ function __c86(j: number): any {
       ).annotate({ identifier: "UpdateBrokerTypeRequest" });
   }
 }
-function __c87(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7560,8 +8721,8 @@ function __c87(j: number): any {
         S.Struct({
           ChannelArn: S.String.pipe(T.HttpLabel("ChannelArn")),
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
-          IcebergDestinationUpdate: S.optional(__S(1392, __c87, 0)),
-          S3DestinationUpdate: S.optional(__S(1392, __c87, 0)),
+          IcebergDestinationUpdate: S.optional(__S(1568, __c98, 0)),
+          S3DestinationUpdate: S.optional(__S(1568, __c98, 0)),
         })
           .pipe(
             S.encodeKeys({
@@ -7582,13 +8743,13 @@ function __c87(j: number): any {
       ).annotate({ identifier: "UpdateChannelRequest" });
   }
 }
-function __c88(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
-          ConfigurationInfo: S.optional(__S(288, __c18, 0)),
+          ConfigurationInfo: S.optional(__S(320, __c20, 0)),
           CurrentVersion: S.optional(S.String),
         })
           .pipe(
@@ -7610,13 +8771,13 @@ function __c88(j: number): any {
       ).annotate({ identifier: "UpdateClusterConfigurationRequest" });
   }
 }
-function __c89(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
-          ConfigurationInfo: S.optional(__S(288, __c18, 0)),
+          ConfigurationInfo: S.optional(__S(320, __c20, 0)),
           CurrentVersion: S.optional(S.String),
           TargetKafkaVersion: S.optional(S.String),
         })
@@ -7640,7 +8801,7 @@ function __c89(j: number): any {
       ).annotate({ identifier: "UpdateClusterKafkaVersionRequest" });
   }
 }
-function __c90(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7665,20 +8826,20 @@ function __c90(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Arn: S.optional(S.String),
-          LatestRevision: S.optional(__S(352, __c22, 0)),
+          LatestRevision: S.optional(__S(384, __c24, 0)),
         }).pipe(S.encodeKeys({ Arn: "arn", LatestRevision: "latestRevision" })),
       ).annotate({ identifier: "UpdateConfigurationResponse" });
   }
 }
-function __c91(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
-          ConnectivityInfo: S.optional(__S(195, __c12, 3)),
+          ConnectivityInfo: S.optional(__S(227, __c14, 3)),
           CurrentVersion: S.optional(S.String),
-          ZookeeperAccess: S.optional(__S(208, __c13, 0)),
+          ZookeeperAccess: S.optional(__S(240, __c15, 0)),
         })
           .pipe(
             S.encodeKeys({
@@ -7700,7 +8861,7 @@ function __c91(j: number): any {
       ).annotate({ identifier: "UpdateConnectivityRequest" });
   }
 }
-function __c92(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7708,8 +8869,8 @@ function __c92(j: number): any {
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
           CurrentVersion: S.optional(S.String),
           EnhancedMonitoring: S.optional(S.String),
-          OpenMonitoring: S.optional(__S(226, __c14, 2)),
-          LoggingInfo: S.optional(__S(227, __c14, 3)),
+          OpenMonitoring: S.optional(__S(258, __c16, 2)),
+          LoggingInfo: S.optional(__S(259, __c16, 3)),
         })
           .pipe(
             S.encodeKeys({
@@ -7732,14 +8893,14 @@ function __c92(j: number): any {
       ).annotate({ identifier: "UpdateMonitoringRequest" });
   }
 }
-function __c93(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
           CurrentVersion: S.optional(S.String),
-          Rebalancing: S.optional(__S(240, __c15, 0)),
+          Rebalancing: S.optional(__S(272, __c17, 0)),
         })
           .pipe(S.encodeKeys({ CurrentVersion: "currentVersion", Rebalancing: "rebalancing" }))
           .pipe(
@@ -7755,7 +8916,7 @@ function __c93(j: number): any {
       ).annotate({ identifier: "UpdateRebalancingRequest" });
   }
 }
-function __c94(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7794,15 +8955,15 @@ function __c94(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ConsumerGroupReplication: S.optional(__S(1504, __c94, 0)),
+          ConsumerGroupReplication: S.optional(__S(1680, __c105, 0)),
           CurrentVersion: S.optional(S.String),
           ReplicatorArn: S.String.pipe(T.HttpLabel("ReplicatorArn")),
           SourceKafkaClusterArn: S.optional(S.String),
           SourceKafkaClusterId: S.optional(S.String),
           TargetKafkaClusterArn: S.optional(S.String),
           TargetKafkaClusterId: S.optional(S.String),
-          TopicReplication: S.optional(__S(1505, __c94, 1)),
-          LogDelivery: S.optional(__S(419, __c26, 3)),
+          TopicReplication: S.optional(__S(1681, __c105, 1)),
+          LogDelivery: S.optional(__S(451, __c28, 3)),
         })
           .pipe(
             S.encodeKeys({
@@ -7832,15 +8993,15 @@ function __c94(j: number): any {
       ).annotate({ identifier: "UpdateReplicationInfoRequest" });
   }
 }
-function __c95(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ClientAuthentication: S.optional(__S(257, __c16, 1)),
+          ClientAuthentication: S.optional(__S(289, __c18, 1)),
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
           CurrentVersion: S.optional(S.String),
-          EncryptionInfo: S.optional(__S(260, __c16, 4)),
+          EncryptionInfo: S.optional(__S(292, __c18, 4)),
         })
           .pipe(
             S.encodeKeys({
@@ -7862,14 +9023,14 @@ function __c95(j: number): any {
       ).annotate({ identifier: "UpdateSecurityRequest" });
   }
 }
-function __c96(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterArn: S.String.pipe(T.HttpLabel("ClusterArn")),
           CurrentVersion: S.optional(S.String),
-          ProvisionedThroughput: S.optional(__S(176, __c11, 0)),
+          ProvisionedThroughput: S.optional(__S(208, __c13, 0)),
           StorageMode: S.optional(S.String),
           VolumeSizeGB: S.optional(S.Number),
         })
@@ -7894,7 +9055,7 @@ function __c96(j: number): any {
       ).annotate({ identifier: "UpdateStorageRequest" });
   }
 }
-function __c97(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

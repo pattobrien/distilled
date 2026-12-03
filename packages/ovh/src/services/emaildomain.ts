@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownOvhError } from "../errors.ts";
+import { OvhServiceErrors } from "../errors.ts";
 import { OvhProtocol, type OvhOpError, type OvhOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -46,11 +46,11 @@ export interface ConfirmEmailDomainTerminationRequest {
   /** Name of your domain name */
   domain: string;
   /** Commentary about your termination request */
-  commentary?: string;
+  commentary?: string | undefined;
   /** Reason of your termination request */
-  reason?: ServiceTerminationReasonEnum | (string & {});
+  reason?: ServiceTerminationReasonEnum | (string & {}) | undefined;
   /** The termination token sent by mail to the admin contact */
-  token: string;
+  token: string | Redacted.Redacted<string>;
 }
 export type ConfirmEmailDomainTerminationResponse = string;
 export interface CreateEmailDomainAccountRequest {
@@ -59,11 +59,11 @@ export interface CreateEmailDomainAccountRequest {
   /** Account name */
   accountName: string;
   /** Description Account */
-  description?: string;
+  description?: string | undefined;
   /** Account password */
   password: string | Redacted.Redacted<string>;
   /** Account size in bytes (default : 5000000000) (possible values : /email/domain/{domain}/allowedAccountSize ) */
-  size?: number;
+  size?: number | undefined;
 }
 /** Possible values for pop action task */
 export type DomainDomainPopActionEnum =
@@ -78,15 +78,15 @@ export type DomainDomainPopActionEnum =
 /** Task Pop List */
 export interface EmailDomainTaskPop {
   /** Action of task */
-  action?: DomainDomainPopActionEnum;
+  action?: DomainDomainPopActionEnum | undefined;
   /** Creation date of task */
-  date?: string;
+  date?: string | undefined;
   /** Domain name of task */
-  domain?: string;
+  domain?: string | undefined;
   /** Id of task */
-  id?: number;
+  id?: number | undefined;
   /** Account name of task */
-  name?: string;
+  name?: string | undefined;
 }
 export interface CreateEmailDomainAccountChangePasswordRequest {
   /** Name of your domain name */
@@ -117,7 +117,7 @@ export interface CreateEmailDomainAccountFilterRequest {
   /** Action of filter */
   action: DomainDomainFilterActionEnum | (string & {});
   /** Action parameter of filter */
-  actionParam?: string;
+  actionParam?: string | undefined;
   /** If true filter is active */
   active: boolean;
   /** Header to be filtered */
@@ -134,15 +134,15 @@ export interface CreateEmailDomainAccountFilterRequest {
 /** Task filter List */
 export interface EmailDomainTaskFilter {
   /** Account name of task */
-  account?: string;
+  account?: string | undefined;
   /** Action of task */
-  action?: string;
+  action?: string | undefined;
   /** Domain name of task */
-  domain?: string;
+  domain?: string | undefined;
   /** Id of task */
-  id?: number;
+  id?: number | undefined;
   /** Creation date of task */
-  timestamp?: string;
+  timestamp?: string | undefined;
 }
 export interface CreateEmailDomainAccountFilterChangeActivityRequest {
   /** Name of your domain name */
@@ -187,17 +187,17 @@ export interface CreateEmailDomainAclRequest {
 /** Email ACL */
 export interface EmailDomainAcl {
   /** OVH customer unique identifier */
-  accountId?: string;
+  accountId?: string | undefined;
 }
 export interface CreateEmailDomainChangeContactRequest {
   /** Name of your domain name */
   domain: string;
   /** The contact to set as admin contact */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** The contact to set as billing contact */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** The contact to set as tech contact */
-  contactTech?: string;
+  contactTech?: string | undefined;
 }
 export type CreateEmailDomainChangeContactResponseBodyList = Array<number>;
 export type CreateEmailDomainChangeContactResponse = CreateEmailDomainChangeContactResponseBodyList;
@@ -212,11 +212,11 @@ export interface CreateEmailDomainChangeDnsMXFilterRequest {
   /** Name of your domain name */
   domain: string;
   /** Target server for custom MX */
-  customTarget?: string;
+  customTarget?: string | undefined;
   /** New MX filter */
   mxFilter: DomainDomainMXFilterEnum | (string & {});
   /** Sub domain */
-  subDomain?: string;
+  subDomain?: string | undefined;
 }
 export interface CreateEmailDomainChangeDnsMXFilterResponse {}
 export interface CreateEmailDomainDelegatedAccountChangePasswordRequest {
@@ -231,7 +231,7 @@ export interface CreateEmailDomainDelegatedAccountFilterRequest {
   /** Action of filter */
   action: DomainDomainFilterActionEnum | (string & {});
   /** Action parameter of filter */
-  actionParam?: string;
+  actionParam?: string | undefined;
   /** If true filter is active */
   active: boolean;
   /** Header to be filtered */
@@ -281,11 +281,11 @@ export interface CreateEmailDomainDelegatedAccountResponderRequest {
   /** If true, emails will be copy to emailToCopy address */
   copy: boolean;
   /** Account where copy emails */
-  copyTo?: string;
+  copyTo?: string | undefined;
   /** Date of start responder */
-  from?: string;
+  from?: string | undefined;
   /** Date of end responder */
-  to?: string;
+  to?: string | undefined;
 }
 /** Possible values for pop action task */
 export type DomainDomainSpecialAccountActionEnum = "add" | "change" | "delete";
@@ -300,17 +300,17 @@ export type DomainDomainSpecialAccountTypeEnum =
 /** Task special account List */
 export interface EmailDomainTaskSpecialAccount {
   /** Account name of task */
-  account?: string;
+  account?: string | undefined;
   /** Action of task */
-  action?: DomainDomainSpecialAccountActionEnum;
+  action?: DomainDomainSpecialAccountActionEnum | undefined;
   /** Creation date of task */
-  date?: string;
+  date?: string | undefined;
   /** Domain name of task */
-  domain?: string;
+  domain?: string | undefined;
   /** Id of task */
-  id?: string;
+  id?: string | undefined;
   /** Type of action filter */
-  type?: DomainDomainSpecialAccountTypeEnum;
+  type?: DomainDomainSpecialAccountTypeEnum | undefined;
 }
 export interface CreateEmailDomainDelegatedAccountUsageRequest {
   /** Email */
@@ -319,22 +319,22 @@ export interface CreateEmailDomainDelegatedAccountUsageRequest {
 /** Structure of usage account */
 export interface DomainDomainUsageAccountStruct {
   /** Timestamp */
-  date?: string | null;
+  date?: string | null | undefined;
   /** Number of message in mailbox */
-  emailCount?: number | null;
+  emailCount?: number | null | undefined;
   /** Size of mailbox (bytes) */
-  quota?: number | null;
+  quota?: number | null | undefined;
 }
 /** Possible values for mailing list language */
 export type DomainDomainMlLanguageEnum = "de" | "en" | "es" | "fr" | "it" | "nl" | "pl" | "pt";
 /** Structure of imapCopy */
 export interface DomainDomainMlOptionsStruct {
   /** If true, messages are moderate */
-  moderatorMessage?: boolean;
+  moderatorMessage?: boolean | undefined;
   /** If true, enabled moderation for subscribe */
-  subscribeByModerator?: boolean;
+  subscribeByModerator?: boolean | undefined;
   /** If true, just user can post */
-  usersPostOnly?: boolean;
+  usersPostOnly?: boolean | undefined;
 }
 export interface CreateEmailDomainMailingListRequest {
   /** Name of your domain name */
@@ -348,16 +348,16 @@ export interface CreateEmailDomainMailingListRequest {
   /** Owner Email */
   ownerEmail: string;
   /** Email to reply of mailing list */
-  replyTo?: string;
+  replyTo?: string | undefined;
 }
 /** Task Mailing List */
 export interface EmailDomainTaskMl {
-  account?: string;
-  action?: string;
-  date?: string;
-  domain?: string;
-  id?: number;
-  language?: DomainDomainMlLanguageEnum;
+  account?: string | undefined;
+  action?: string | undefined;
+  date?: string | undefined;
+  domain?: string | undefined;
+  id?: number | undefined;
+  language?: DomainDomainMlLanguageEnum | undefined;
 }
 export interface CreateEmailDomainMailingListChangeOptionRequest {
   /** Name of your domain name */
@@ -411,11 +411,11 @@ export interface CreateEmailDomainResponderRequest {
   /** If false, emails will be dropped. If true and copyTo field is empty, emails will be delivered to your mailbox. If true and copyTo is set with an address, emails will be delivered to this address */
   copy: boolean;
   /** Account where copy emails */
-  copyTo?: string;
+  copyTo?: string | undefined;
   /** Date of start responder */
-  from?: string;
+  from?: string | undefined;
   /** Date of end responder */
-  to?: string;
+  to?: string | undefined;
 }
 export interface DeleteEmailDomainAccountRequest {
   /** Name of your domain name */
@@ -530,15 +530,15 @@ export type IamResourceMetadataTagsMap = { [key: string]: string | undefined };
 /** IAM resource metadata embedded in services models */
 export interface IamResourceMetadata {
   /** Resource display name */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Unique identifier of the resource */
-  id?: string;
+  id?: string | undefined;
   /** Resource state */
-  state?: IamResourceMetadataStateEnum | null;
+  state?: IamResourceMetadataStateEnum | null | undefined;
   /** Resource tags. Tags that were internally computed are prefixed with ovh: */
-  tags?: IamResourceMetadataTagsMap | null;
+  tags?: IamResourceMetadataTagsMap | null | undefined;
   /** Unique resource name used in policies */
-  urn?: string;
+  urn?: string | undefined;
 }
 /** Result value for diagnose */
 export type EmailDomainDiagnoseEnum = "checkFail" | "invalid" | "none" | "unknown" | "valid";
@@ -547,27 +547,27 @@ export type DomainDomainStatusEnum = "close" | "ok" | "readOnly" | "unknown";
 /** Domain service */
 export interface EmailDomainDomainServiceWithIAM {
   /** List of allowed sizes for this domain in bytes */
-  allowedAccountSize?: EmailDomainDomainServiceWithIAMAllowedAccountSizeList | null;
+  allowedAccountSize?: EmailDomainDomainServiceWithIAMAllowedAccountSizeList | null | undefined;
   /** Creation date of domain */
-  creationDate?: string | null;
+  creationDate?: string | null | undefined;
   /** Name of domain */
-  domain?: string;
+  domain?: string | undefined;
   /** Filerz of domain */
-  filerz?: number | null;
+  filerz?: number | null | undefined;
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
+  iam?: IamResourceMetadata | null | undefined;
   /** Result of MX check if current MX fit to OVH recommendations */
-  isMXValid?: EmailDomainDiagnoseEnum;
+  isMXValid?: EmailDomainDiagnoseEnum | undefined;
   /** Result of SPF check if current SPF fit to OVH recommendations */
-  isSPFValid?: EmailDomainDiagnoseEnum;
+  isSPFValid?: EmailDomainDiagnoseEnum | undefined;
   /** Name of servicelinked with this domain */
-  linkTo?: string | null;
+  linkTo?: string | null | undefined;
   /** Name of new MXPlan service */
-  migratedMXPlanServiceName?: string | null;
+  migratedMXPlanServiceName?: string | null | undefined;
   /** Offer of email service */
-  offer?: string | null;
+  offer?: string | null | undefined;
   /** Domain Status */
-  status?: DomainDomainStatusEnum;
+  status?: DomainDomainStatusEnum | undefined;
 }
 export interface GetEmailDomainAccountRequest {
   /** Name of your domain name */
@@ -578,17 +578,17 @@ export interface GetEmailDomainAccountRequest {
 /** Account List */
 export interface EmailDomainAccount {
   /** Name of account */
-  accountName?: string;
+  accountName?: string | undefined;
   /** Account description */
-  description?: string;
+  description?: string | undefined;
   /** Name of domain */
-  domain?: string;
+  domain?: string | undefined;
   /** Email */
-  email?: string;
+  email?: string | undefined;
   /** If true your account is blocked */
-  isBlocked?: boolean;
+  isBlocked?: boolean | undefined;
   /** Size of your account in bytes */
-  size?: number;
+  size?: number | undefined;
 }
 export interface GetEmailDomainAccountDelegationRequest {
   /** Name of your domain name */
@@ -601,7 +601,7 @@ export interface GetEmailDomainAccountDelegationRequest {
 /** Delegation List */
 export interface EmailDomainDelegation {
   /** OVH customer unique identifier */
-  accountId?: string;
+  accountId?: string | undefined;
 }
 export interface GetEmailDomainAccountFilterRequest {
   /** Name of your domain name */
@@ -614,19 +614,19 @@ export interface GetEmailDomainAccountFilterRequest {
 /** Filter List */
 export interface EmailDomainFilter {
   /** Action of filter */
-  action?: DomainDomainFilterActionEnum | null;
+  action?: DomainDomainFilterActionEnum | null | undefined;
   /** Action parameter of filter */
-  actionParam?: string | null;
+  actionParam?: string | null | undefined;
   /** If true filter is active */
-  active?: boolean;
+  active?: boolean | undefined;
   /** Domain name of filter */
-  domain?: string;
+  domain?: string | undefined;
   /** Filter name */
-  name?: string;
+  name?: string | undefined;
   /** Account name of filter */
-  pop?: string;
+  pop?: string | undefined;
   /** Priority of filter */
-  priority?: number;
+  priority?: number | undefined;
 }
 export interface GetEmailDomainAccountFilterRuleRequest {
   /** Name of your domain name */
@@ -640,12 +640,12 @@ export interface GetEmailDomainAccountFilterRuleRequest {
 /** Rule List */
 export interface EmailDomainRule {
   /** Header to be filtered */
-  header?: string;
-  id?: number;
+  header?: string | undefined;
+  id?: number | undefined;
   /** Rule of filter */
-  operand?: DomainDomainFilterOperandEnum;
+  operand?: DomainDomainFilterOperandEnum | undefined;
   /** Rule parameter of filter */
-  value?: string;
+  value?: string | undefined;
 }
 export interface GetEmailDomainAccountMigrateRequest {
   /** Name of your domain name */
@@ -664,19 +664,19 @@ export type EmailDomainMigrationServiceType =
 /** Migration service */
 export interface EmailDomainMigrationService {
   /** Admin contact of service */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** Billing contact of service */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** Tech contact of service */
-  contactTech?: string;
+  contactTech?: string | undefined;
   /** Creation date of service */
-  creation?: string;
+  creation?: string | undefined;
   /** Service name allowed as migration destination */
-  destinationServiceName?: string;
+  destinationServiceName?: string | undefined;
   /** Expiration date of service */
-  expiration?: string;
+  expiration?: string | undefined;
   /** Offer type of service */
-  type?: EmailDomainMigrationServiceType;
+  type?: EmailDomainMigrationServiceType | undefined;
 }
 export interface GetEmailDomainAccountMigrateDestinationEmailAddressRequest {
   /** Name of your domain name */
@@ -691,9 +691,9 @@ export interface GetEmailDomainAccountMigrateDestinationEmailAddressRequest {
 /** Migration account */
 export interface EmailDomainMigrationAccount {
   /** Destination account name */
-  destinationEmailAddress?: string;
+  destinationEmailAddress?: string | undefined;
   /** Account maximum size */
-  quota?: number;
+  quota?: number | undefined;
 }
 export interface GetEmailDomainAccountUsageRequest {
   /** Name of your domain name */
@@ -716,19 +716,19 @@ export type EmailDomainAccountDelegatedAllowedAccountSizeList = Array<number>;
 /** Account List */
 export interface EmailDomainAccountDelegated {
   /** Name of account */
-  accountName?: string;
+  accountName?: string | undefined;
   /** List of allowed sizes for this account in bytes */
-  allowedAccountSize?: EmailDomainAccountDelegatedAllowedAccountSizeList | null;
+  allowedAccountSize?: EmailDomainAccountDelegatedAllowedAccountSizeList | null | undefined;
   /** Account description */
-  description?: string;
+  description?: string | undefined;
   /** Name of domain */
-  domain?: string;
+  domain?: string | undefined;
   /** Email */
-  email?: string;
+  email?: string | undefined;
   /** If true your account is blocked */
-  isBlocked?: boolean;
+  isBlocked?: boolean | undefined;
   /** Size of your account in bytes */
-  size?: number;
+  size?: number | undefined;
 }
 export interface GetEmailDomainDelegatedAccountFilterRequest {
   /** Email */
@@ -750,23 +750,23 @@ export interface GetEmailDomainDelegatedAccountResponderRequest {
 /** Responder of account */
 export interface EmailDomainResponderAccount {
   /** Name of account */
-  account?: string;
+  account?: string | undefined;
   /** Content of responder */
-  content?: string;
+  content?: string | undefined;
   /** If true, emails will be copy to emailToCopy address */
-  copy?: boolean;
+  copy?: boolean | undefined;
   /** Account where copy emails */
-  copyTo?: string | null;
+  copyTo?: string | null | undefined;
   /** Date of start responder */
-  from?: string | null;
+  from?: string | null | undefined;
   /** Date of end responder */
-  to?: string | null;
+  to?: string | null | undefined;
 }
 export interface GetEmailDomainDnsMXFilterRequest {
   /** Name of your domain name */
   domain: string;
   /** Sub domain */
-  subDomain?: string;
+  subDomain?: string | undefined;
 }
 export type GetEmailDomainDnsMXFilterResponse = DomainDomainMXFilterEnum;
 export interface GetEmailDomainMailingListRequest {
@@ -778,21 +778,21 @@ export interface GetEmailDomainMailingListRequest {
 /** Mailing List */
 export interface EmailDomainMailingList {
   /** Id of mailing list */
-  id?: number;
+  id?: number | undefined;
   /** Language of mailing list */
-  language?: DomainDomainMlLanguageEnum | null;
+  language?: DomainDomainMlLanguageEnum | null | undefined;
   /** Name of mailing list */
-  name?: string;
+  name?: string | undefined;
   /** Subscribers number of mailing list */
-  nbSubscribers?: number | null;
+  nbSubscribers?: number | null | undefined;
   /** Last update subscribers */
-  nbSubscribersUpdateDate?: string | null;
+  nbSubscribersUpdateDate?: string | null | undefined;
   /** Options of mailing list */
-  options?: DomainDomainMlOptionsStruct;
+  options?: DomainDomainMlOptionsStruct | undefined;
   /** Owner email of mailing list */
-  ownerEmail?: string;
+  ownerEmail?: string | undefined;
   /** Email to reply of mailing list */
-  replyTo?: string;
+  replyTo?: string | undefined;
 }
 export interface GetEmailDomainMailingListLimitsRequest {
   /** If true, messages are moderate */
@@ -801,7 +801,7 @@ export interface GetEmailDomainMailingListLimitsRequest {
 /** Structure of mailinglist limits */
 export interface DomainDomainMlLimits {
   /** Maximum number of subscribers */
-  subscribers?: number;
+  subscribers?: number | undefined;
 }
 export interface GetEmailDomainMailingListModeratorRequest {
   /** Name of your domain name */
@@ -812,9 +812,9 @@ export interface GetEmailDomainMailingListModeratorRequest {
 }
 /** Moderators List */
 export interface EmailDomainModerator {
-  domain?: string;
-  email?: string;
-  mailinglist?: string;
+  domain?: string | undefined;
+  email?: string | undefined;
+  mailinglist?: string | undefined;
 }
 export interface GetEmailDomainMailingListSubscriberRequest {
   /** Name of your domain name */
@@ -825,9 +825,9 @@ export interface GetEmailDomainMailingListSubscriberRequest {
 }
 /** Subscribers List */
 export interface EmailDomainSubscriber {
-  domain?: string;
-  email?: string;
-  mailinglist?: string;
+  domain?: string | undefined;
+  email?: string | undefined;
+  mailinglist?: string | undefined;
 }
 export interface GetEmailDomainQuotaRequest {
   /** Name of your domain name */
@@ -836,15 +836,15 @@ export interface GetEmailDomainQuotaRequest {
 /** Values of quota account (pop, mailing list, redirection, responder and big pop) */
 export interface DomainDomainQuota {
   /** Maximum number of mailboxes */
-  account?: number;
+  account?: number | undefined;
   /** Maximum number of aliases */
-  alias?: number;
+  alias?: number | undefined;
   /** Maximum number of mailing lists */
-  mailingList?: number;
+  mailingList?: number | undefined;
   /** Maximum number of redirections */
-  redirection?: number;
+  redirection?: number | undefined;
   /** Maximum number of responders */
-  responder?: number;
+  responder?: number | undefined;
 }
 export interface GetEmailDomainRedirectionRequest {
   /** Name of your domain name */
@@ -855,11 +855,11 @@ export interface GetEmailDomainRedirectionRequest {
 /** Global Redirection */
 export interface EmailDomainRedirectionGlobal {
   /** Name of redirection */
-  from?: string;
+  from?: string | undefined;
   /** Id of redirection */
-  id?: string;
+  id?: string | undefined;
   /** Target of redirection */
-  to?: string;
+  to?: string | undefined;
 }
 export interface GetEmailDomainResponderRequest {
   /** Name of your domain name */
@@ -870,17 +870,17 @@ export interface GetEmailDomainResponderRequest {
 /** Responder */
 export interface EmailDomainResponder {
   /** Name of account */
-  account?: string;
+  account?: string | undefined;
   /** Content of responder */
-  content?: string;
+  content?: string | undefined;
   /** If false, emails will be dropped. If true and copyTo field is empty, emails will be delivered to your mailbox. If true and copyTo is set with an address, emails will be delivered to this address */
-  copy?: boolean;
+  copy?: boolean | undefined;
   /** Account where copy emails */
-  copyTo?: string | null;
+  copyTo?: string | null | undefined;
   /** Date of start responder */
-  from?: string | null;
+  from?: string | null | undefined;
   /** Date of end responder */
-  to?: string | null;
+  to?: string | null | undefined;
 }
 export interface GetEmailDomainServiceInfosRequest {
   /** Name of your domain name */
@@ -891,15 +891,15 @@ export type ServicesServicePossibleRenewPeriodList = Array<number>;
 /** Map a possible renew for a specific service */
 export interface ServiceRenewType {
   /** The service is automatically renewed */
-  automatic?: boolean;
+  automatic?: boolean | undefined;
   /** The service will be deleted at expiration */
-  deleteAtExpiration?: boolean;
+  deleteAtExpiration?: boolean | undefined;
   /** The service forced to be renewed */
-  forced?: boolean;
+  forced?: boolean | undefined;
   /** The service needs to be manually renewed and paid */
-  manualPayment?: boolean | null;
+  manualPayment?: boolean | null | undefined;
   /** period of renew in month */
-  period?: number | null;
+  period?: number | null | undefined;
 }
 /** Detailed renewal type of a service */
 export type ServiceRenewalTypeEnum =
@@ -921,21 +921,21 @@ export type ServiceStateEnum =
 /** Details about a Service */
 export interface ServicesService {
   /** Indicates that the service can be set up to be deleted at expiration */
-  canDeleteAtExpiration?: boolean;
-  contactAdmin?: string;
-  contactBilling?: string;
-  contactTech?: string;
-  creation?: string;
-  domain?: string;
-  engagedUpTo?: string | null;
-  expiration?: string;
+  canDeleteAtExpiration?: boolean | undefined;
+  contactAdmin?: string | undefined;
+  contactBilling?: string | undefined;
+  contactTech?: string | undefined;
+  creation?: string | undefined;
+  domain?: string | undefined;
+  engagedUpTo?: string | null | undefined;
+  expiration?: string | undefined;
   /** All the possible renew period of your service in month */
-  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null;
+  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null | undefined;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
-  renewalType?: ServiceRenewalTypeEnum;
-  serviceId?: number;
-  status?: ServiceStateEnum;
+  renew?: ServiceRenewType | null | undefined;
+  renewalType?: ServiceRenewalTypeEnum | undefined;
+  serviceId?: number | undefined;
+  status?: ServiceStateEnum | undefined;
 }
 export interface GetEmailDomainSummaryRequest {
   /** Name of your domain name */
@@ -944,13 +944,13 @@ export interface GetEmailDomainSummaryRequest {
 /** Values of number account (account, mailing list, redirection and responder) */
 export interface DomainDomainSummary {
   /** Number of mailboxes */
-  account?: number;
+  account?: number | undefined;
   /** Number of mailing lists */
-  mailingList?: number;
+  mailingList?: number | undefined;
   /** Number of redirections */
-  redirection?: number;
+  redirection?: number | undefined;
   /** Number of responders */
-  responder?: number;
+  responder?: number | undefined;
 }
 export interface GetEmailDomainTaskAccountRequest {
   /** Name of your domain name */
@@ -976,13 +976,13 @@ export type EmailDomainTaskStatusEnum =
 /** Tasks */
 export interface EmailDomainTask {
   /** Domain name of the task */
-  domain?: string;
+  domain?: string | undefined;
   /** Function of the task */
-  function?: string;
+  function?: string | undefined;
   /** Id of the task */
-  id?: number;
+  id?: number | undefined;
   /** Status of the task */
-  status?: EmailDomainTaskStatusEnum;
+  status?: EmailDomainTaskStatusEnum | undefined;
 }
 export interface GetEmailDomainTaskFilterRequest {
   /** Name of your domain name */
@@ -1015,7 +1015,7 @@ export type ListEmailDomainRequestIamTagsMap = {
 };
 export interface ListEmailDomainRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListEmailDomainRequestIamTagsMap;
+  iamTags?: ListEmailDomainRequestIamTagsMap | undefined;
 }
 export type ListEmailDomainResponseBodyList = Array<string>;
 export type ListEmailDomainResponse = ListEmailDomainResponseBodyList;
@@ -1023,9 +1023,9 @@ export interface ListEmailDomainAccountRequest {
   /** Name of your domain name */
   domain: string;
   /** Account name */
-  accountName?: string;
+  accountName?: string | undefined;
   /** Account description */
-  description?: string;
+  description?: string | undefined;
 }
 export type ListEmailDomainAccountResponseBodyList = Array<string>;
 export type ListEmailDomainAccountResponse = ListEmailDomainAccountResponseBodyList;
@@ -1063,7 +1063,7 @@ export interface ListEmailDomainAccountMigrateRequest {
   /** Name of account */
   accountName: string;
   /** Type of migration service */
-  type?: EmailDomainMigrationServiceType | (string & {});
+  type?: EmailDomainMigrationServiceType | (string & {}) | undefined;
 }
 export type ListEmailDomainAccountMigrateResponseBodyList = Array<string>;
 export type ListEmailDomainAccountMigrateResponse = ListEmailDomainAccountMigrateResponseBodyList;
@@ -1075,7 +1075,7 @@ export interface ListEmailDomainAccountMigrateDestinationEmailAddressRequest {
   /** Service name allowed as migration destination */
   destinationServiceName: string;
   /** Account maximum size */
-  quota?: number;
+  quota?: number | undefined;
 }
 export type ListEmailDomainAccountMigrateDestinationEmailAddressResponseBodyList = Array<string>;
 export type ListEmailDomainAccountMigrateDestinationEmailAddressResponse =
@@ -1114,9 +1114,9 @@ export type EmailDomainMigrationCheckCodeEnum =
 /** Check Migration result */
 export interface EmailDomainMigrationCheckResultStruct {
   /** Result code of check migration */
-  code?: EmailDomainMigrationCheckCodeEnum;
+  code?: EmailDomainMigrationCheckCodeEnum | undefined;
   /** Details of result code */
-  details?: string | null;
+  details?: string | null | undefined;
 }
 /** List of errors */
 export type EmailDomainMigrationCheckStructErrorList = Array<EmailDomainMigrationCheckResultStruct>;
@@ -1130,15 +1130,15 @@ export type EmailDomainMigrationCheckStructWarningList =
 /** Check Migration result */
 export interface EmailDomainMigrationCheckStruct {
   /** List of aliases */
-  alias?: EmailDomainMigrationCheckStructAliasList | null;
+  alias?: EmailDomainMigrationCheckStructAliasList | null | undefined;
   /** List of errors */
-  error?: EmailDomainMigrationCheckStructErrorList | null;
+  error?: EmailDomainMigrationCheckStructErrorList | null | undefined;
   /** List of filters */
-  filter?: EmailDomainMigrationCheckStructFilterList | null;
+  filter?: EmailDomainMigrationCheckStructFilterList | null | undefined;
   /** List of forwards */
-  forward?: EmailDomainMigrationCheckStructForwardList | null;
+  forward?: EmailDomainMigrationCheckStructForwardList | null | undefined;
   /** List of warnings */
-  warning?: EmailDomainMigrationCheckStructWarningList | null;
+  warning?: EmailDomainMigrationCheckStructWarningList | null | undefined;
 }
 export interface ListEmailDomainAclRequest {
   /** Name of your domain name */
@@ -1148,9 +1148,9 @@ export type ListEmailDomainAclResponseBodyList = Array<string>;
 export type ListEmailDomainAclResponse = ListEmailDomainAclResponseBodyList;
 export interface ListEmailDomainDelegatedAccountRequest {
   /** Name of email address */
-  accountName?: string;
+  accountName?: string | undefined;
   /** Domain of email address */
-  domain?: string;
+  domain?: string | undefined;
 }
 export type ListEmailDomainDelegatedAccountResponseBodyList = Array<string>;
 export type ListEmailDomainDelegatedAccountResponse =
@@ -1180,11 +1180,11 @@ export type EmailDomainDKIMSelectorStatusEnum = "set" | "toFix" | "toSet";
 /** DKIM selector data for a domain */
 export interface EmailDomainDKIMSelector {
   /** CNAME record */
-  cname?: string;
+  cname?: string | undefined;
   /** Internal name of selector */
-  selectorName?: string;
+  selectorName?: string | undefined;
   /** Status of selector */
-  status?: EmailDomainDKIMSelectorStatusEnum;
+  status?: EmailDomainDKIMSelectorStatusEnum | undefined;
 }
 /** DKIM status */
 export type EmailDomainDkimSimplifiedSelectorsList = Array<EmailDomainDKIMSelector>;
@@ -1198,19 +1198,19 @@ export type EmailDomainDKIMStatusEnum =
 /** DKIM for a domain */
 export interface EmailDomainDkimSimplified {
   /** activeSelector */
-  activeSelector?: string | null;
+  activeSelector?: string | null | undefined;
   /** If true your DNS CNAME configuration is valid */
-  autoconfig?: boolean | null;
+  autoconfig?: boolean | null | undefined;
   /** DKIM status */
-  selectors?: EmailDomainDkimSimplifiedSelectorsList | null;
+  selectors?: EmailDomainDkimSimplifiedSelectorsList | null | undefined;
   /** DKIM status */
-  status?: EmailDomainDKIMStatusEnum;
+  status?: EmailDomainDKIMStatusEnum | undefined;
 }
 export interface ListEmailDomainDnsMXRecordsRequest {
   /** Name of your domain name */
   domain: string;
   /** Sub domain */
-  subDomain?: string;
+  subDomain?: string | undefined;
 }
 export type ListEmailDomainDnsMXRecordsResponseBodyList = Array<string>;
 export type ListEmailDomainDnsMXRecordsResponse = ListEmailDomainDnsMXRecordsResponseBodyList;
@@ -1218,7 +1218,7 @@ export interface ListEmailDomainMailingListRequest {
   /** Name of your domain name */
   domain: string;
   /** Mailing list name */
-  name?: string;
+  name?: string | undefined;
 }
 export type ListEmailDomainMailingListResponseBodyList = Array<string>;
 export type ListEmailDomainMailingListResponse = ListEmailDomainMailingListResponseBodyList;
@@ -1228,7 +1228,7 @@ export interface ListEmailDomainMailingListModeratorRequest {
   /** Name of mailing list */
   name: string;
   /** Moderator email */
-  email?: string;
+  email?: string | undefined;
 }
 export type ListEmailDomainMailingListModeratorResponseBodyList = Array<string>;
 export type ListEmailDomainMailingListModeratorResponse =
@@ -1239,7 +1239,7 @@ export interface ListEmailDomainMailingListSubscriberRequest {
   /** Name of mailing list */
   name: string;
   /** Subscriber email */
-  email?: string;
+  email?: string | undefined;
 }
 export type ListEmailDomainMailingListSubscriberResponseBodyList = Array<string>;
 export type ListEmailDomainMailingListSubscriberResponse =
@@ -1270,17 +1270,17 @@ export type EmailDomainDnsRecordTypeEnum =
 /** DNS record for email services */
 export interface EmailDomainRecord {
   /** Type of DNS record */
-  fieldType?: EmailDomainDnsRecordTypeEnum;
+  fieldType?: EmailDomainDnsRecordTypeEnum | undefined;
   /** Id of record */
-  id?: number;
+  id?: number | undefined;
   /** subdomain of record */
-  subDomain?: string | null;
+  subDomain?: string | null | undefined;
   /** Target of DNS record */
-  target?: string;
+  target?: string | undefined;
   /** TTL of record */
-  ttl?: number | null;
+  ttl?: number | null | undefined;
   /** Name of DNS zone */
-  zone?: string;
+  zone?: string | undefined;
 }
 export type ListEmailDomainRecommendedDNSRecordsResponseBodyList = Array<EmailDomainRecord>;
 export type ListEmailDomainRecommendedDNSRecordsResponse =
@@ -1289,9 +1289,9 @@ export interface ListEmailDomainRedirectionRequest {
   /** Name of your domain name */
   domain: string;
   /** Name of redirection */
-  from?: string;
+  from?: string | undefined;
   /** Email of redirection target */
-  to?: string;
+  to?: string | undefined;
 }
 export type ListEmailDomainRedirectionResponseBodyList = Array<string>;
 export type ListEmailDomainRedirectionResponse = ListEmailDomainRedirectionResponseBodyList;
@@ -1299,7 +1299,7 @@ export interface ListEmailDomainResponderRequest {
   /** Name of your domain name */
   domain: string;
   /** Responder name */
-  account?: string;
+  account?: string | undefined;
 }
 export type ListEmailDomainResponderResponseBodyList = Array<string>;
 export type ListEmailDomainResponderResponse = ListEmailDomainResponderResponseBodyList;
@@ -1307,7 +1307,7 @@ export interface ListEmailDomainTaskAccountRequest {
   /** Name of your domain name */
   domain: string;
   /** Account name */
-  name?: string;
+  name?: string | undefined;
 }
 export type ListEmailDomainTaskAccountResponseBodyList = Array<number>;
 export type ListEmailDomainTaskAccountResponse = ListEmailDomainTaskAccountResponseBodyList;
@@ -1321,7 +1321,7 @@ export interface ListEmailDomainTaskFilterRequest {
   /** Name of your domain name */
   domain: string;
   /** Account name */
-  account?: string;
+  account?: string | undefined;
 }
 export type ListEmailDomainTaskFilterResponseBodyList = Array<number>;
 export type ListEmailDomainTaskFilterResponse = ListEmailDomainTaskFilterResponseBodyList;
@@ -1329,7 +1329,7 @@ export interface ListEmailDomainTaskMailinglistRequest {
   /** Name of your domain name */
   domain: string;
   /** Account name */
-  account?: string;
+  account?: string | undefined;
 }
 export type ListEmailDomainTaskMailinglistResponseBodyList = Array<number>;
 export type ListEmailDomainTaskMailinglistResponse = ListEmailDomainTaskMailinglistResponseBodyList;
@@ -1337,7 +1337,7 @@ export interface ListEmailDomainTaskRedirectionRequest {
   /** Name of your domain name */
   domain: string;
   /** Account name */
-  account?: string;
+  account?: string | undefined;
 }
 export type ListEmailDomainTaskRedirectionResponseBodyList = Array<string>;
 export type ListEmailDomainTaskRedirectionResponse = ListEmailDomainTaskRedirectionResponseBodyList;
@@ -1345,7 +1345,7 @@ export interface ListEmailDomainTaskResponderRequest {
   /** Name of your domain name */
   domain: string;
   /** Name of responder */
-  account?: string;
+  account?: string | undefined;
 }
 export type ListEmailDomainTaskResponderResponseBodyList = Array<number>;
 export type ListEmailDomainTaskResponderResponse = ListEmailDomainTaskResponderResponseBodyList;
@@ -1372,29 +1372,29 @@ export interface PutEmailDomainAccountRequest {
   /** Name of account */
   accountName: string;
   /** Account description */
-  description?: string;
+  description?: string | undefined;
   /** Size of your account in bytes */
-  size?: number;
+  size?: number | undefined;
 }
 export interface PutEmailDomainAccountResponse {}
 export interface PutEmailDomainDelegatedAccountRequest {
   /** Email */
   email: string;
   /** Account description */
-  description?: string;
+  description?: string | undefined;
   /** Size of your account in bytes */
-  size?: number;
+  size?: number | undefined;
 }
 export interface PutEmailDomainDelegatedAccountResponse {}
 export interface PutEmailDomainDelegatedAccountResponderRequest {
   /** Email */
   email: string;
   /** Content of responder */
-  content?: string;
+  content?: string | undefined;
   /** Date of start responder */
-  from?: string | null;
+  from?: string | null | undefined;
   /** Date of end responder */
-  to?: string | null;
+  to?: string | null | undefined;
 }
 export interface PutEmailDomainDelegatedAccountResponderResponse {}
 export interface PutEmailDomainDkimDisableRequest {
@@ -1411,11 +1411,11 @@ export interface PutEmailDomainMailingListRequest {
   /** Name of mailing list */
   name: string;
   /** Language of mailing list */
-  language?: DomainDomainMlLanguageEnum | (string & {}) | null;
+  language?: DomainDomainMlLanguageEnum | (string & {}) | null | undefined;
   /** Owner email of mailing list */
-  ownerEmail?: string;
+  ownerEmail?: string | undefined;
   /** Email to reply of mailing list */
-  replyTo?: string;
+  replyTo?: string | undefined;
 }
 export interface PutEmailDomainMailingListResponse {}
 export interface PutEmailDomainResponderRequest {
@@ -1424,18 +1424,18 @@ export interface PutEmailDomainResponderRequest {
   /** Name of account */
   account: string;
   /** Content of responder */
-  content?: string;
+  content?: string | undefined;
   /** Date of start responder */
-  from?: string | null;
+  from?: string | null | undefined;
   /** Date of end responder */
-  to?: string | null;
+  to?: string | null | undefined;
 }
 export interface PutEmailDomainResponderResponse {}
 export interface PutEmailDomainServiceInfosRequest {
   /** Name of your domain name */
   domain: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutEmailDomainServiceInfosResponse {}
 export interface SendEmailDomainMailingListListByEmailRequest {
@@ -1473,7 +1473,8 @@ export const confirmEmailDomainTermination: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<ConfirmEmailDomainTerminationRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<ConfirmEmailDomainTerminationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1490,7 +1491,8 @@ export const createEmailDomainAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8, __c2, 0) as any as S.Schema<CreateEmailDomainAccountRequest>,
   output: __S(12, __c3, 0) as any as S.Schema<EmailDomainTaskPop>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1507,7 +1509,8 @@ export const createEmailDomainAccountChangePassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(104, __c26, 0) as any as S.Schema<CreateEmailDomainAccountChangePasswordRequest>,
   output: __S(12, __c3, 0) as any as S.Schema<EmailDomainTaskPop>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1524,7 +1527,8 @@ export const createEmailDomainAccountDelegation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(152, __c38, 0) as any as S.Schema<CreateEmailDomainAccountDelegationRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<CreateEmailDomainAccountDelegationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1541,7 +1545,8 @@ export const createEmailDomainAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(196, __c49, 0) as any as S.Schema<CreateEmailDomainAccountFilterRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1558,7 +1563,8 @@ export const createEmailDomainAccountFilterChangeActivity: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(252, __c63, 0) as any as S.Schema<CreateEmailDomainAccountFilterChangeActivityRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1575,7 +1581,8 @@ export const createEmailDomainAccountFilterChangePriority: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(308, __c77, 0) as any as S.Schema<CreateEmailDomainAccountFilterChangePriorityRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1592,7 +1599,8 @@ export const createEmailDomainAccountFilterRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(364, __c91, 0) as any as S.Schema<CreateEmailDomainAccountFilterRuleRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1609,7 +1617,8 @@ export const createEmailDomainAcl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(408, __c102, 0) as any as S.Schema<CreateEmailDomainAclRequest>,
   output: __S(412, __c103, 0) as any as S.Schema<EmailDomainAcl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1626,7 +1635,8 @@ export const createEmailDomainChangeContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(456, __c114, 0) as any as S.Schema<CreateEmailDomainChangeContactRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<CreateEmailDomainChangeContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1643,7 +1653,8 @@ export const createEmailDomainChangeDnsMXFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(16, __c4, 0) as any as S.Schema<CreateEmailDomainChangeDnsMXFilterRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<CreateEmailDomainChangeDnsMXFilterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1664,7 +1675,8 @@ export const createEmailDomainDelegatedAccountChangePassword: API.OperationMetho
     0,
   ) as any as S.Schema<CreateEmailDomainDelegatedAccountChangePasswordRequest>,
   output: __S(12, __c3, 0) as any as S.Schema<EmailDomainTaskPop>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1681,7 +1693,8 @@ export const createEmailDomainDelegatedAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c14, 0) as any as S.Schema<CreateEmailDomainDelegatedAccountFilterRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1702,7 +1715,8 @@ export const createEmailDomainDelegatedAccountFilterChangeActivity: API.Operatio
     0,
   ) as any as S.Schema<CreateEmailDomainDelegatedAccountFilterChangeActivityRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1723,7 +1737,8 @@ export const createEmailDomainDelegatedAccountFilterChangePriority: API.Operatio
     0,
   ) as any as S.Schema<CreateEmailDomainDelegatedAccountFilterChangePriorityRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1740,7 +1755,8 @@ export const createEmailDomainDelegatedAccountFilterRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(68, __c17, 0) as any as S.Schema<CreateEmailDomainDelegatedAccountFilterRuleRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1757,7 +1773,8 @@ export const createEmailDomainDelegatedAccountResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(72, __c18, 0) as any as S.Schema<CreateEmailDomainDelegatedAccountResponderRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1774,7 +1791,8 @@ export const createEmailDomainDelegatedAccountUsage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c20, 0) as any as S.Schema<CreateEmailDomainDelegatedAccountUsageRequest>,
   output: __S(84, __c21, 0) as any as S.Schema<DomainDomainUsageAccountStruct>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1791,7 +1809,8 @@ export const createEmailDomainMailingList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(88, __c22, 0) as any as S.Schema<CreateEmailDomainMailingListRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1808,7 +1827,8 @@ export const createEmailDomainMailingListChangeOption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(100, __c25, 0) as any as S.Schema<CreateEmailDomainMailingListChangeOptionRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1825,7 +1845,8 @@ export const createEmailDomainMailingListModerator: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(108, __c27, 0) as any as S.Schema<CreateEmailDomainMailingListModeratorRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1842,7 +1863,8 @@ export const createEmailDomainMailingListSubscriber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c28, 0) as any as S.Schema<CreateEmailDomainMailingListSubscriberRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1859,7 +1881,8 @@ export const createEmailDomainRedirection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(116, __c29, 0) as any as S.Schema<CreateEmailDomainRedirectionRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1880,7 +1903,8 @@ export const createEmailDomainRedirectionChangeRedirection: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateEmailDomainRedirectionChangeRedirectionRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1897,7 +1921,8 @@ export const createEmailDomainResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(124, __c31, 0) as any as S.Schema<CreateEmailDomainResponderRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1914,7 +1939,8 @@ export const deleteEmailDomainAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c32, 0) as any as S.Schema<DeleteEmailDomainAccountRequest>,
   output: __S(12, __c3, 0) as any as S.Schema<EmailDomainTaskPop>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1931,7 +1957,8 @@ export const deleteEmailDomainAccountDelegation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(132, __c33, 0) as any as S.Schema<DeleteEmailDomainAccountDelegationRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<DeleteEmailDomainAccountDelegationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1948,7 +1975,8 @@ export const deleteEmailDomainAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c34, 0) as any as S.Schema<DeleteEmailDomainAccountFilterRequest>,
   output: __S(141, __c35, 1) as any as S.Schema<DeleteEmailDomainAccountFilterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1965,7 +1993,8 @@ export const deleteEmailDomainAccountFilterRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(144, __c36, 0) as any as S.Schema<DeleteEmailDomainAccountFilterRuleRequest>,
   output: __S(141, __c35, 1) as any as S.Schema<DeleteEmailDomainAccountFilterRuleResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1982,7 +2011,8 @@ export const deleteEmailDomainAcl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(148, __c37, 0) as any as S.Schema<DeleteEmailDomainAclRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<DeleteEmailDomainAclResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1999,7 +2029,8 @@ export const deleteEmailDomainDelegatedAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(156, __c39, 0) as any as S.Schema<DeleteEmailDomainDelegatedAccountFilterRequest>,
   output: __S(141, __c35, 1) as any as S.Schema<DeleteEmailDomainDelegatedAccountFilterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2020,7 +2051,8 @@ export const deleteEmailDomainDelegatedAccountFilterRule: API.OperationMethod<
     __c35,
     1,
   ) as any as S.Schema<DeleteEmailDomainDelegatedAccountFilterRuleResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2037,7 +2069,8 @@ export const deleteEmailDomainDelegatedAccountResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(164, __c41, 0) as any as S.Schema<DeleteEmailDomainDelegatedAccountResponderRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2054,7 +2087,8 @@ export const deleteEmailDomainMailingList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c42, 0) as any as S.Schema<DeleteEmailDomainMailingListRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2071,7 +2105,8 @@ export const deleteEmailDomainMailingListModerator: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(172, __c43, 0) as any as S.Schema<DeleteEmailDomainMailingListModeratorRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2088,7 +2123,8 @@ export const deleteEmailDomainMailingListSubscriber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c44, 0) as any as S.Schema<DeleteEmailDomainMailingListSubscriberRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2105,7 +2141,8 @@ export const deleteEmailDomainRedirection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(180, __c45, 0) as any as S.Schema<DeleteEmailDomainRedirectionRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2122,7 +2159,8 @@ export const deleteEmailDomainResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c46, 0) as any as S.Schema<DeleteEmailDomainResponderRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2139,7 +2177,8 @@ export const getEmailDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(188, __c47, 0) as any as S.Schema<GetEmailDomainRequest>,
   output: __S(191, __c47, 3) as any as S.Schema<EmailDomainDomainServiceWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2156,7 +2195,8 @@ export const getEmailDomainAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c48, 0) as any as S.Schema<GetEmailDomainAccountRequest>,
   output: __S(193, __c48, 1) as any as S.Schema<EmailDomainAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2173,7 +2213,8 @@ export const getEmailDomainAccountDelegation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(204, __c51, 0) as any as S.Schema<GetEmailDomainAccountDelegationRequest>,
   output: __S(412, __c103, 0) as any as S.Schema<EmailDomainDelegation>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2190,7 +2231,8 @@ export const getEmailDomainAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c52, 0) as any as S.Schema<GetEmailDomainAccountFilterRequest>,
   output: __S(212, __c53, 0) as any as S.Schema<EmailDomainFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2207,7 +2249,8 @@ export const getEmailDomainAccountFilterRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(216, __c54, 0) as any as S.Schema<GetEmailDomainAccountFilterRuleRequest>,
   output: __S(220, __c55, 0) as any as S.Schema<EmailDomainRule>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2224,7 +2267,8 @@ export const getEmailDomainAccountMigrate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c56, 0) as any as S.Schema<GetEmailDomainAccountMigrateRequest>,
   output: __S(225, __c56, 1) as any as S.Schema<EmailDomainMigrationService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2245,7 +2289,8 @@ export const getEmailDomainAccountMigrateDestinationEmailAddress: API.OperationM
     0,
   ) as any as S.Schema<GetEmailDomainAccountMigrateDestinationEmailAddressRequest>,
   output: __S(229, __c57, 1) as any as S.Schema<EmailDomainMigrationAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2262,7 +2307,8 @@ export const getEmailDomainAccountUsage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(232, __c58, 0) as any as S.Schema<GetEmailDomainAccountUsageRequest>,
   output: __S(84, __c21, 0) as any as S.Schema<DomainDomainUsageAccountStruct>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2279,7 +2325,8 @@ export const getEmailDomainAcl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(236, __c59, 0) as any as S.Schema<GetEmailDomainAclRequest>,
   output: __S(412, __c103, 0) as any as S.Schema<EmailDomainAcl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2296,7 +2343,8 @@ export const getEmailDomainDelegatedAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c60, 0) as any as S.Schema<GetEmailDomainDelegatedAccountRequest>,
   output: __S(241, __c60, 1) as any as S.Schema<EmailDomainAccountDelegated>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2313,7 +2361,8 @@ export const getEmailDomainDelegatedAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(244, __c61, 0) as any as S.Schema<GetEmailDomainDelegatedAccountFilterRequest>,
   output: __S(212, __c53, 0) as any as S.Schema<EmailDomainFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2330,7 +2379,8 @@ export const getEmailDomainDelegatedAccountFilterRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c62, 0) as any as S.Schema<GetEmailDomainDelegatedAccountFilterRuleRequest>,
   output: __S(220, __c55, 0) as any as S.Schema<EmailDomainRule>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2347,7 +2397,8 @@ export const getEmailDomainDelegatedAccountResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c64, 0) as any as S.Schema<GetEmailDomainDelegatedAccountResponderRequest>,
   output: __S(260, __c65, 0) as any as S.Schema<EmailDomainResponderAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2364,7 +2415,8 @@ export const getEmailDomainDnsMXFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(264, __c66, 0) as any as S.Schema<GetEmailDomainDnsMXFilterRequest>,
   output: __S(265, __c66, 1) as any as S.Schema<GetEmailDomainDnsMXFilterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2381,7 +2433,8 @@ export const getEmailDomainMailingList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(268, __c67, 0) as any as S.Schema<GetEmailDomainMailingListRequest>,
   output: __S(269, __c67, 1) as any as S.Schema<EmailDomainMailingList>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2398,7 +2451,8 @@ export const getEmailDomainMailingListLimits: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(272, __c68, 0) as any as S.Schema<GetEmailDomainMailingListLimitsRequest>,
   output: __S(273, __c68, 1) as any as S.Schema<DomainDomainMlLimits>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2415,7 +2469,8 @@ export const getEmailDomainMailingListModerator: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(276, __c69, 0) as any as S.Schema<GetEmailDomainMailingListModeratorRequest>,
   output: __S(280, __c70, 0) as any as S.Schema<EmailDomainModerator>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2432,7 +2487,8 @@ export const getEmailDomainMailingListSubscriber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(284, __c71, 0) as any as S.Schema<GetEmailDomainMailingListSubscriberRequest>,
   output: __S(280, __c70, 0) as any as S.Schema<EmailDomainSubscriber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2449,7 +2505,8 @@ export const getEmailDomainQuota: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c72, 0) as any as S.Schema<GetEmailDomainQuotaRequest>,
   output: __S(289, __c72, 1) as any as S.Schema<DomainDomainQuota>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2466,7 +2523,8 @@ export const getEmailDomainRedirection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(292, __c73, 0) as any as S.Schema<GetEmailDomainRedirectionRequest>,
   output: __S(293, __c73, 1) as any as S.Schema<EmailDomainRedirectionGlobal>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2483,7 +2541,8 @@ export const getEmailDomainResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(296, __c74, 0) as any as S.Schema<GetEmailDomainResponderRequest>,
   output: __S(260, __c65, 0) as any as S.Schema<EmailDomainResponder>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2500,7 +2559,8 @@ export const getEmailDomainServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(300, __c75, 0) as any as S.Schema<GetEmailDomainServiceInfosRequest>,
   output: __S(301, __c75, 1) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2517,7 +2577,8 @@ export const getEmailDomainSummary: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(312, __c78, 0) as any as S.Schema<GetEmailDomainSummaryRequest>,
   output: __S(313, __c78, 1) as any as S.Schema<DomainDomainSummary>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2534,7 +2595,8 @@ export const getEmailDomainTaskAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(316, __c79, 0) as any as S.Schema<GetEmailDomainTaskAccountRequest>,
   output: __S(12, __c3, 0) as any as S.Schema<EmailDomainTaskPop>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2551,7 +2613,8 @@ export const getEmailDomainTaskAll: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(320, __c80, 0) as any as S.Schema<GetEmailDomainTaskAllRequest>,
   output: __S(324, __c81, 0) as any as S.Schema<EmailDomainTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2568,7 +2631,8 @@ export const getEmailDomainTaskFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(328, __c82, 0) as any as S.Schema<GetEmailDomainTaskFilterRequest>,
   output: __S(200, __c50, 0) as any as S.Schema<EmailDomainTaskFilter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2585,7 +2649,8 @@ export const getEmailDomainTaskMailinglist: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(332, __c83, 0) as any as S.Schema<GetEmailDomainTaskMailinglistRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2602,7 +2667,8 @@ export const getEmailDomainTaskRedirection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(336, __c84, 0) as any as S.Schema<GetEmailDomainTaskRedirectionRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2619,7 +2685,8 @@ export const getEmailDomainTaskResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(340, __c85, 0) as any as S.Schema<GetEmailDomainTaskResponderRequest>,
   output: __S(76, __c19, 0) as any as S.Schema<EmailDomainTaskSpecialAccount>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2636,7 +2703,8 @@ export const listEmailDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(346, __c86, 2) as any as S.Schema<ListEmailDomainRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2653,7 +2721,8 @@ export const listEmailDomainAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(356, __c89, 0) as any as S.Schema<ListEmailDomainAccountRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2670,7 +2739,8 @@ export const listEmailDomainAccountDelegation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(360, __c90, 0) as any as S.Schema<ListEmailDomainAccountDelegationRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainAccountDelegationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2687,7 +2757,8 @@ export const listEmailDomainAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c92, 0) as any as S.Schema<ListEmailDomainAccountFilterRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainAccountFilterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2704,7 +2775,8 @@ export const listEmailDomainAccountFilterRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(372, __c93, 0) as any as S.Schema<ListEmailDomainAccountFilterRuleRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<ListEmailDomainAccountFilterRuleResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2721,7 +2793,8 @@ export const listEmailDomainAccountMigrate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(376, __c94, 0) as any as S.Schema<ListEmailDomainAccountMigrateRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainAccountMigrateResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2746,7 +2819,8 @@ export const listEmailDomainAccountMigrateDestinationEmailAddress: API.Operation
     __c88,
     0,
   ) as any as S.Schema<ListEmailDomainAccountMigrateDestinationEmailAddressResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2767,7 +2841,8 @@ export const listEmailDomainAccountMigrateDestinationEmailAddressCheckMigrate: A
     0,
   ) as any as S.Schema<ListEmailDomainAccountMigrateDestinationEmailAddressCheckMigrateRequest>,
   output: __S(387, __c96, 3) as any as S.Schema<EmailDomainMigrationCheckStruct>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2784,7 +2859,8 @@ export const listEmailDomainAcl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(388, __c97, 0) as any as S.Schema<ListEmailDomainAclRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainAclResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2801,7 +2877,8 @@ export const listEmailDomainDelegatedAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(392, __c98, 0) as any as S.Schema<ListEmailDomainDelegatedAccountRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainDelegatedAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2818,7 +2895,8 @@ export const listEmailDomainDelegatedAccountFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(396, __c99, 0) as any as S.Schema<ListEmailDomainDelegatedAccountFilterRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainDelegatedAccountFilterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2835,7 +2913,8 @@ export const listEmailDomainDelegatedAccountFilterRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(400, __c100, 0) as any as S.Schema<ListEmailDomainDelegatedAccountFilterRuleRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<ListEmailDomainDelegatedAccountFilterRuleResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2852,7 +2931,8 @@ export const listEmailDomainDkim: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(404, __c101, 0) as any as S.Schema<ListEmailDomainDkimRequest>,
   output: __S(407, __c101, 3) as any as S.Schema<EmailDomainDkimSimplified>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2869,7 +2949,8 @@ export const listEmailDomainDnsMXRecords: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(416, __c104, 0) as any as S.Schema<ListEmailDomainDnsMXRecordsRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainDnsMXRecordsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2886,7 +2967,8 @@ export const listEmailDomainMailingList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(420, __c105, 0) as any as S.Schema<ListEmailDomainMailingListRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainMailingListResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2903,7 +2985,8 @@ export const listEmailDomainMailingListModerator: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(424, __c106, 0) as any as S.Schema<ListEmailDomainMailingListModeratorRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainMailingListModeratorResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2920,7 +3003,8 @@ export const listEmailDomainMailingListSubscriber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(428, __c107, 0) as any as S.Schema<ListEmailDomainMailingListSubscriberRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainMailingListSubscriberResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2937,7 +3021,8 @@ export const listEmailDomainRecommendedDNSRecords: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(432, __c108, 0) as any as S.Schema<ListEmailDomainRecommendedDNSRecordsRequest>,
   output: __S(435, __c108, 3) as any as S.Schema<ListEmailDomainRecommendedDNSRecordsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2954,7 +3039,8 @@ export const listEmailDomainRedirection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(436, __c109, 0) as any as S.Schema<ListEmailDomainRedirectionRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainRedirectionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2971,7 +3057,8 @@ export const listEmailDomainResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(440, __c110, 0) as any as S.Schema<ListEmailDomainResponderRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainResponderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2988,7 +3075,8 @@ export const listEmailDomainTaskAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(444, __c111, 0) as any as S.Schema<ListEmailDomainTaskAccountRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<ListEmailDomainTaskAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3005,7 +3093,8 @@ export const listEmailDomainTaskAll: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c112, 0) as any as S.Schema<ListEmailDomainTaskAllRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<ListEmailDomainTaskAllResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3022,7 +3111,8 @@ export const listEmailDomainTaskFilter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(452, __c113, 0) as any as S.Schema<ListEmailDomainTaskFilterRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<ListEmailDomainTaskFilterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3039,7 +3129,8 @@ export const listEmailDomainTaskMailinglist: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(468, __c117, 0) as any as S.Schema<ListEmailDomainTaskMailinglistRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<ListEmailDomainTaskMailinglistResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3056,7 +3147,8 @@ export const listEmailDomainTaskRedirection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(472, __c118, 0) as any as S.Schema<ListEmailDomainTaskRedirectionRequest>,
   output: __S(352, __c88, 0) as any as S.Schema<ListEmailDomainTaskRedirectionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3073,7 +3165,8 @@ export const listEmailDomainTaskResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(476, __c119, 0) as any as S.Schema<ListEmailDomainTaskResponderRequest>,
   output: __S(464, __c116, 0) as any as S.Schema<ListEmailDomainTaskResponderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3094,7 +3187,8 @@ export const migrateEmailDomainAccountMigrateDestinationEmailAddress: API.Operat
     0,
   ) as any as S.Schema<MigrateEmailDomainAccountMigrateDestinationEmailAddressRequest>,
   output: __S(12, __c3, 0) as any as S.Schema<EmailDomainTaskPop>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3111,7 +3205,8 @@ export const migrateEmailDomainDelegationV3toV6: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(484, __c121, 0) as any as S.Schema<MigrateEmailDomainDelegationV3toV6Request>,
   output: __S(20, __c5, 0) as any as S.Schema<MigrateEmailDomainDelegationV3toV6Response>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3128,7 +3223,8 @@ export const putEmailDomainAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(488, __c122, 0) as any as S.Schema<PutEmailDomainAccountRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<PutEmailDomainAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3145,7 +3241,8 @@ export const putEmailDomainDelegatedAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(492, __c123, 0) as any as S.Schema<PutEmailDomainDelegatedAccountRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<PutEmailDomainDelegatedAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3162,7 +3259,8 @@ export const putEmailDomainDelegatedAccountResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(496, __c124, 0) as any as S.Schema<PutEmailDomainDelegatedAccountResponderRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<PutEmailDomainDelegatedAccountResponderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3179,7 +3277,8 @@ export const putEmailDomainDkimDisable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(500, __c125, 0) as any as S.Schema<PutEmailDomainDkimDisableRequest>,
   output: __S(324, __c81, 0) as any as S.Schema<EmailDomainTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3196,7 +3295,8 @@ export const putEmailDomainDkimEnable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(504, __c126, 0) as any as S.Schema<PutEmailDomainDkimEnableRequest>,
   output: __S(324, __c81, 0) as any as S.Schema<EmailDomainTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3213,7 +3313,8 @@ export const putEmailDomainMailingList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c6, 0) as any as S.Schema<PutEmailDomainMailingListRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<PutEmailDomainMailingListResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3230,7 +3331,8 @@ export const putEmailDomainResponder: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(28, __c7, 0) as any as S.Schema<PutEmailDomainResponderRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<PutEmailDomainResponderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3247,7 +3349,8 @@ export const putEmailDomainServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c8, 0) as any as S.Schema<PutEmailDomainServiceInfosRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<PutEmailDomainServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3264,7 +3367,8 @@ export const sendEmailDomainMailingListListByEmail: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(36, __c9, 0) as any as S.Schema<SendEmailDomainMailingListListByEmailRequest>,
   output: __S(92, __c23, 0) as any as S.Schema<EmailDomainTaskMl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3281,7 +3385,8 @@ export const terminateEmailDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c10, 0) as any as S.Schema<TerminateEmailDomainRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<TerminateEmailDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3298,7 +3403,8 @@ export const updateEmailDomainAccountUsage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(44, __c11, 0) as any as S.Schema<UpdateEmailDomainAccountUsageRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<UpdateEmailDomainAccountUsageResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3315,7 +3421,8 @@ export const updateEmailDomainDelegatedAccountUsage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c12, 0) as any as S.Schema<UpdateEmailDomainDelegatedAccountUsageRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<UpdateEmailDomainDelegatedAccountUsageResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3331,7 +3438,7 @@ function __c0(j: number): any {
           domain: S.String.pipe(T.Label()),
           commentary: S.optional(S.String),
           reason: S.optional(S.String),
-          token: S.String,
+          token: S.String.pipe(T.SensitiveValue({})),
         }).pipe(
           T.Http({ method: "POST", uri: "/email/domain/{domain}/confirmTermination", code: 200 }),
         ),

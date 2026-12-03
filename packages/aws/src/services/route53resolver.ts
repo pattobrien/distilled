@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -136,7 +138,7 @@ export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     ResourceType: /*@__PURE__*/ S.optional(S.String),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceExistsException
   extends /*@__PURE__*/ S.TaggedError<ResourceExistsException>()("ResourceExistsException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -168,7 +170,7 @@ export class ServiceQuotaExceededException
 export class ThrottlingException
   extends /*@__PURE__*/ S.TaggedError<ThrottlingException>()("ThrottlingException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class UnknownResourceException
   extends /*@__PURE__*/ S.TaggedError<UnknownResourceException>()("UnknownResourceException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -190,13 +192,13 @@ export interface Tag {
 }
 export type TagList = Tag[];
 export interface AssociateFirewallRuleGroupRequest {
-  CreatorRequestId: string;
+  CreatorRequestId?: string | undefined;
   FirewallRuleGroupId: string;
   VpcId: string;
   Priority: number;
   Name: string;
-  MutationProtection?: MutationProtectionStatus;
-  Tags?: Tag[];
+  MutationProtection?: MutationProtectionStatus | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type Arn = string;
 export type ServicePrinciple = string;
@@ -208,31 +210,31 @@ export type FirewallRuleGroupAssociationStatus =
 export type StatusMessage = string;
 export type Rfc3339TimeString = string;
 export interface FirewallRuleGroupAssociation {
-  Id?: string;
-  Arn?: string;
-  FirewallRuleGroupId?: string;
-  VpcId?: string;
-  Name?: string;
-  Priority?: number;
-  MutationProtection?: MutationProtectionStatus;
-  ManagedOwnerName?: string;
-  Status?: FirewallRuleGroupAssociationStatus;
-  StatusMessage?: string;
-  CreatorRequestId?: string;
-  CreationTime?: string;
-  ModificationTime?: string;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  FirewallRuleGroupId?: string | undefined;
+  VpcId?: string | undefined;
+  Name?: string | undefined;
+  Priority?: number | undefined;
+  MutationProtection?: MutationProtectionStatus | undefined;
+  ManagedOwnerName?: string | undefined;
+  Status?: FirewallRuleGroupAssociationStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
 }
 export interface AssociateFirewallRuleGroupResponse {
-  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation;
+  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation | undefined;
 }
 export type SubnetId = string;
 export type Ip = string;
 export type Ipv6 = string;
 export interface IpAddressUpdate {
-  IpId?: string;
-  SubnetId?: string;
-  Ip?: string;
-  Ipv6?: string;
+  IpId?: string | undefined;
+  SubnetId?: string | undefined;
+  Ip?: string | undefined;
+  Ipv6?: string | undefined;
 }
 export interface AssociateResolverEndpointIpAddressRequest {
   ResolverEndpointId: string;
@@ -263,29 +265,29 @@ export type TargetNameServerMetricsEnabled = boolean;
 export type Dns64Enabled = boolean;
 export type Ipv6InternetAccessEnabled = boolean;
 export interface ResolverEndpoint {
-  Id?: string;
-  CreatorRequestId?: string;
-  Arn?: string;
-  Name?: string;
-  SecurityGroupIds?: string[];
-  Direction?: ResolverEndpointDirection;
-  IpAddressCount?: number;
-  HostVPCId?: string;
-  Status?: ResolverEndpointStatus;
-  StatusMessage?: string;
-  CreationTime?: string;
-  ModificationTime?: string;
-  OutpostArn?: string;
-  PreferredInstanceType?: string;
-  ResolverEndpointType?: ResolverEndpointType;
-  Protocols?: Protocol[];
-  RniEnhancedMetricsEnabled?: boolean;
-  TargetNameServerMetricsEnabled?: boolean;
-  Dns64Enabled?: boolean;
-  Ipv6InternetAccessEnabled?: boolean;
+  Id?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  SecurityGroupIds?: string[] | undefined;
+  Direction?: ResolverEndpointDirection | undefined;
+  IpAddressCount?: number | undefined;
+  HostVPCId?: string | undefined;
+  Status?: ResolverEndpointStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
+  OutpostArn?: string | undefined;
+  PreferredInstanceType?: string | undefined;
+  ResolverEndpointType?: ResolverEndpointType | undefined;
+  Protocols?: Protocol[] | undefined;
+  RniEnhancedMetricsEnabled?: boolean | undefined;
+  TargetNameServerMetricsEnabled?: boolean | undefined;
+  Dns64Enabled?: boolean | undefined;
+  Ipv6InternetAccessEnabled?: boolean | undefined;
 }
 export interface AssociateResolverEndpointIpAddressResponse {
-  ResolverEndpoint?: ResolverEndpoint;
+  ResolverEndpoint?: ResolverEndpoint | undefined;
 }
 export interface AssociateResolverQueryLogConfigRequest {
   ResolverQueryLogConfigId: string;
@@ -306,20 +308,20 @@ export type ResolverQueryLogConfigAssociationError =
   | (string & {});
 export type ResolverQueryLogConfigAssociationErrorMessage = string;
 export interface ResolverQueryLogConfigAssociation {
-  Id?: string;
-  ResolverQueryLogConfigId?: string;
-  ResourceId?: string;
-  Status?: ResolverQueryLogConfigAssociationStatus;
-  Error?: ResolverQueryLogConfigAssociationError;
-  ErrorMessage?: string;
-  CreationTime?: string;
+  Id?: string | undefined;
+  ResolverQueryLogConfigId?: string | undefined;
+  ResourceId?: string | undefined;
+  Status?: ResolverQueryLogConfigAssociationStatus | undefined;
+  Error?: ResolverQueryLogConfigAssociationError | undefined;
+  ErrorMessage?: string | undefined;
+  CreationTime?: string | undefined;
 }
 export interface AssociateResolverQueryLogConfigResponse {
-  ResolverQueryLogConfigAssociation?: ResolverQueryLogConfigAssociation;
+  ResolverQueryLogConfigAssociation?: ResolverQueryLogConfigAssociation | undefined;
 }
 export interface AssociateResolverRuleRequest {
   ResolverRuleId: string;
-  Name?: string;
+  Name?: string | undefined;
   VPCId: string;
 }
 export type ResolverRuleAssociationStatus =
@@ -330,15 +332,15 @@ export type ResolverRuleAssociationStatus =
   | "OVERRIDDEN"
   | (string & {});
 export interface ResolverRuleAssociation {
-  Id?: string;
-  ResolverRuleId?: string;
-  Name?: string;
-  VPCId?: string;
-  Status?: ResolverRuleAssociationStatus;
-  StatusMessage?: string;
+  Id?: string | undefined;
+  ResolverRuleId?: string | undefined;
+  Name?: string | undefined;
+  VPCId?: string | undefined;
+  Status?: ResolverRuleAssociationStatus | undefined;
+  StatusMessage?: string | undefined;
 }
 export interface AssociateResolverRuleResponse {
-  ResolverRuleAssociation?: ResolverRuleAssociation;
+  ResolverRuleAssociation?: ResolverRuleAssociation | undefined;
 }
 export type Action = "ALLOW" | "BLOCK" | "ALERT" | (string & {});
 export type BlockResponse = "NODATA" | "NXDOMAIN" | "OVERRIDE" | (string & {});
@@ -369,28 +371,35 @@ export interface DnsThreatProtectionRuleTypeConfig {
   Value: string;
   ConfidenceThreshold: ConfidenceThreshold;
 }
+export type InitialDataTimeframeHours = number;
+export interface AutoAllowlistConfig {
+  InitialDataTimeframeHours: number;
+  ImportFromFirewallDomainListId?: string | undefined;
+  AutoAllowlistFirewallDomainListId?: string | undefined;
+}
 export interface FirewallRuleType {
-  PartnerThreatProtection?: PartnerThreatProtectionConfig;
-  FirewallAdvancedContentCategory?: FirewallAdvancedContentCategoryConfig;
-  FirewallAdvancedThreatCategory?: FirewallAdvancedThreatCategoryConfig;
-  DnsThreatProtection?: DnsThreatProtectionRuleTypeConfig;
+  PartnerThreatProtection?: PartnerThreatProtectionConfig | undefined;
+  FirewallAdvancedContentCategory?: FirewallAdvancedContentCategoryConfig | undefined;
+  FirewallAdvancedThreatCategory?: FirewallAdvancedThreatCategoryConfig | undefined;
+  DnsThreatProtection?: DnsThreatProtectionRuleTypeConfig | undefined;
+  AutoAllowlist?: AutoAllowlistConfig | undefined;
 }
 export interface CreateFirewallRuleEntry {
   CreatorRequestId: string;
   FirewallRuleGroupId: string;
-  FirewallDomainListId?: string;
+  FirewallDomainListId?: string | undefined;
   Priority: number;
   Action: Action;
-  BlockResponse?: BlockResponse;
-  BlockOverrideDomain?: string;
-  BlockOverrideDnsType?: BlockOverrideDnsType;
-  BlockOverrideTtl?: number;
+  BlockResponse?: BlockResponse | undefined;
+  BlockOverrideDomain?: string | undefined;
+  BlockOverrideDnsType?: BlockOverrideDnsType | undefined;
+  BlockOverrideTtl?: number | undefined;
   Name: string;
-  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction;
-  Qtype?: string;
-  DnsThreatProtection?: DnsThreatProtection;
-  ConfidenceThreshold?: ConfidenceThreshold;
-  FirewallRuleType?: FirewallRuleType;
+  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction | undefined;
+  Qtype?: string | undefined;
+  DnsThreatProtection?: DnsThreatProtection | undefined;
+  ConfidenceThreshold?: ConfidenceThreshold | undefined;
+  FirewallRuleType?: FirewallRuleType | undefined;
 }
 export type CreateFirewallRuleEntries = CreateFirewallRuleEntry[];
 export interface BatchCreateFirewallRuleRequest {
@@ -400,93 +409,93 @@ export type Unsigned = number;
 export type FirewallRuleStatus = string;
 export type FirewallRuleStatusMessage = string;
 export interface FirewallRule {
-  FirewallRuleGroupId?: string;
-  FirewallDomainListId?: string;
-  FirewallThreatProtectionId?: string;
-  Name?: string;
-  Priority?: number;
-  Action?: Action;
-  BlockResponse?: BlockResponse;
-  BlockOverrideDomain?: string;
-  BlockOverrideDnsType?: BlockOverrideDnsType;
-  BlockOverrideTtl?: number;
-  CreatorRequestId?: string;
-  CreationTime?: string;
-  ModificationTime?: string;
-  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction;
-  Qtype?: string;
-  DnsThreatProtection?: DnsThreatProtection;
-  ConfidenceThreshold?: ConfidenceThreshold;
-  FirewallRuleType?: FirewallRuleType;
-  Status?: string;
-  StatusMessage?: string;
+  FirewallRuleGroupId?: string | undefined;
+  FirewallDomainListId?: string | undefined;
+  FirewallThreatProtectionId?: string | undefined;
+  Name?: string | undefined;
+  Priority?: number | undefined;
+  Action?: Action | undefined;
+  BlockResponse?: BlockResponse | undefined;
+  BlockOverrideDomain?: string | undefined;
+  BlockOverrideDnsType?: BlockOverrideDnsType | undefined;
+  BlockOverrideTtl?: number | undefined;
+  CreatorRequestId?: string | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
+  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction | undefined;
+  Qtype?: string | undefined;
+  DnsThreatProtection?: DnsThreatProtection | undefined;
+  ConfidenceThreshold?: ConfidenceThreshold | undefined;
+  FirewallRuleType?: FirewallRuleType | undefined;
+  Status?: string | undefined;
+  StatusMessage?: string | undefined;
 }
 export type FirewallRules = FirewallRule[];
 export interface BatchCreateFirewallRuleError_ {
-  FirewallRule?: CreateFirewallRuleEntry;
-  Code?: string;
-  Message?: string;
+  FirewallRule?: CreateFirewallRuleEntry | undefined;
+  Code?: string | undefined;
+  Message?: string | undefined;
 }
 export type BatchCreateFirewallRuleErrors = BatchCreateFirewallRuleError_[];
 export interface BatchCreateFirewallRuleResponse {
-  CreatedFirewallRules?: FirewallRule[];
-  CreateErrors?: BatchCreateFirewallRuleError_[];
+  CreatedFirewallRules?: FirewallRule[] | undefined;
+  CreateErrors?: BatchCreateFirewallRuleError_[] | undefined;
 }
 export interface DeleteFirewallRuleEntry {
   FirewallRuleGroupId: string;
-  FirewallDomainListId?: string;
-  FirewallThreatProtectionId?: string;
-  Qtype?: string;
+  FirewallDomainListId?: string | undefined;
+  FirewallThreatProtectionId?: string | undefined;
+  Qtype?: string | undefined;
 }
 export type DeleteFirewallRuleEntries = DeleteFirewallRuleEntry[];
 export interface BatchDeleteFirewallRuleRequest {
   DeleteFirewallRuleEntries: DeleteFirewallRuleEntry[];
 }
 export interface BatchDeleteFirewallRuleError_ {
-  FirewallRule?: DeleteFirewallRuleEntry;
-  Code?: string;
-  Message?: string;
+  FirewallRule?: DeleteFirewallRuleEntry | undefined;
+  Code?: string | undefined;
+  Message?: string | undefined;
 }
 export type BatchDeleteFirewallRuleErrors = BatchDeleteFirewallRuleError_[];
 export interface BatchDeleteFirewallRuleResponse {
-  DeletedFirewallRules?: FirewallRule[];
-  DeleteErrors?: BatchDeleteFirewallRuleError_[];
+  DeletedFirewallRules?: FirewallRule[] | undefined;
+  DeleteErrors?: BatchDeleteFirewallRuleError_[] | undefined;
 }
 export interface UpdateFirewallRuleEntry {
   FirewallRuleGroupId: string;
-  FirewallDomainListId?: string;
-  FirewallThreatProtectionId?: string;
-  Priority?: number;
-  Action?: Action;
-  BlockResponse?: BlockResponse;
-  BlockOverrideDomain?: string;
-  BlockOverrideDnsType?: BlockOverrideDnsType;
-  BlockOverrideTtl?: number;
-  Name?: string;
-  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction;
-  Qtype?: string;
-  DnsThreatProtection?: DnsThreatProtection;
-  ConfidenceThreshold?: ConfidenceThreshold;
-  FirewallRuleType?: FirewallRuleType;
+  FirewallDomainListId?: string | undefined;
+  FirewallThreatProtectionId?: string | undefined;
+  Priority?: number | undefined;
+  Action?: Action | undefined;
+  BlockResponse?: BlockResponse | undefined;
+  BlockOverrideDomain?: string | undefined;
+  BlockOverrideDnsType?: BlockOverrideDnsType | undefined;
+  BlockOverrideTtl?: number | undefined;
+  Name?: string | undefined;
+  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction | undefined;
+  Qtype?: string | undefined;
+  DnsThreatProtection?: DnsThreatProtection | undefined;
+  ConfidenceThreshold?: ConfidenceThreshold | undefined;
+  FirewallRuleType?: FirewallRuleType | undefined;
 }
 export type UpdateFirewallRuleEntries = UpdateFirewallRuleEntry[];
 export interface BatchUpdateFirewallRuleRequest {
   UpdateFirewallRuleEntries: UpdateFirewallRuleEntry[];
 }
 export interface BatchUpdateFirewallRuleError_ {
-  FirewallRule?: UpdateFirewallRuleEntry;
-  Code?: string;
-  Message?: string;
+  FirewallRule?: UpdateFirewallRuleEntry | undefined;
+  Code?: string | undefined;
+  Message?: string | undefined;
 }
 export type BatchUpdateFirewallRuleErrors = BatchUpdateFirewallRuleError_[];
 export interface BatchUpdateFirewallRuleResponse {
-  UpdatedFirewallRules?: FirewallRule[];
-  UpdateErrors?: BatchUpdateFirewallRuleError_[];
+  UpdatedFirewallRules?: FirewallRule[] | undefined;
+  UpdateErrors?: BatchUpdateFirewallRuleError_[] | undefined;
 }
 export interface CreateFirewallDomainListRequest {
-  CreatorRequestId: string;
+  CreatorRequestId?: string | undefined;
   Name: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type FirewallDomainListStatus =
   | "COMPLETE"
@@ -496,77 +505,77 @@ export type FirewallDomainListStatus =
   | "UPDATING"
   | (string & {});
 export type Category = string;
-export type DomainListType = "THREAT" | "CONTENT" | (string & {});
+export type DomainListType = "THREAT" | "CONTENT" | "AUTOALLOWLIST" | (string & {});
 export interface FirewallDomainList {
-  Id?: string;
-  Arn?: string;
-  Name?: string;
-  DomainCount?: number;
-  Status?: FirewallDomainListStatus;
-  StatusMessage?: string;
-  ManagedOwnerName?: string;
-  CreatorRequestId?: string;
-  CreationTime?: string;
-  ModificationTime?: string;
-  Category?: string;
-  ManagedListType?: DomainListType;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  DomainCount?: number | undefined;
+  Status?: FirewallDomainListStatus | undefined;
+  StatusMessage?: string | undefined;
+  ManagedOwnerName?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
+  Category?: string | undefined;
+  ManagedListType?: DomainListType | undefined;
 }
 export interface CreateFirewallDomainListResponse {
-  FirewallDomainList?: FirewallDomainList;
+  FirewallDomainList?: FirewallDomainList | undefined;
 }
 export interface CreateFirewallRuleRequest {
-  CreatorRequestId: string;
+  CreatorRequestId?: string | undefined;
   FirewallRuleGroupId: string;
-  FirewallDomainListId?: string;
+  FirewallDomainListId?: string | undefined;
   Priority: number;
   Action: Action;
-  BlockResponse?: BlockResponse;
-  BlockOverrideDomain?: string;
-  BlockOverrideDnsType?: BlockOverrideDnsType;
-  BlockOverrideTtl?: number;
+  BlockResponse?: BlockResponse | undefined;
+  BlockOverrideDomain?: string | undefined;
+  BlockOverrideDnsType?: BlockOverrideDnsType | undefined;
+  BlockOverrideTtl?: number | undefined;
   Name: string;
-  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction;
-  Qtype?: string;
-  DnsThreatProtection?: DnsThreatProtection;
-  ConfidenceThreshold?: ConfidenceThreshold;
-  FirewallRuleType?: FirewallRuleType;
+  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction | undefined;
+  Qtype?: string | undefined;
+  DnsThreatProtection?: DnsThreatProtection | undefined;
+  ConfidenceThreshold?: ConfidenceThreshold | undefined;
+  FirewallRuleType?: FirewallRuleType | undefined;
 }
 export interface CreateFirewallRuleResponse {
-  FirewallRule?: FirewallRule;
+  FirewallRule?: FirewallRule | undefined;
 }
 export interface CreateFirewallRuleGroupRequest {
-  CreatorRequestId: string;
+  CreatorRequestId?: string | undefined;
   Name: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type FirewallRuleGroupStatus = "COMPLETE" | "DELETING" | "UPDATING" | (string & {});
 export type AccountId = string;
 export type ShareStatus = "NOT_SHARED" | "SHARED_WITH_ME" | "SHARED_BY_ME" | (string & {});
 export interface FirewallRuleGroup {
-  Id?: string;
-  Arn?: string;
-  Name?: string;
-  RuleCount?: number;
-  Status?: FirewallRuleGroupStatus;
-  StatusMessage?: string;
-  OwnerId?: string;
-  CreatorRequestId?: string;
-  ShareStatus?: ShareStatus;
-  CreationTime?: string;
-  ModificationTime?: string;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  RuleCount?: number | undefined;
+  Status?: FirewallRuleGroupStatus | undefined;
+  StatusMessage?: string | undefined;
+  OwnerId?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  ShareStatus?: ShareStatus | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
 }
 export interface CreateFirewallRuleGroupResponse {
-  FirewallRuleGroup?: FirewallRuleGroup;
+  FirewallRuleGroup?: FirewallRuleGroup | undefined;
 }
 export type OutpostResolverName = string;
 export type InstanceCount = number;
 export interface CreateOutpostResolverRequest {
   CreatorRequestId: string;
   Name: string;
-  InstanceCount?: number;
+  InstanceCount?: number | undefined;
   PreferredInstanceType: string;
   OutpostArn: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type OutpostResolverStatus =
   | "CREATING"
@@ -579,53 +588,53 @@ export type OutpostResolverStatus =
   | (string & {});
 export type OutpostResolverStatusMessage = string;
 export interface OutpostResolver {
-  Arn?: string;
-  CreationTime?: string;
-  ModificationTime?: string;
-  CreatorRequestId?: string;
-  Id?: string;
-  InstanceCount?: number;
-  PreferredInstanceType?: string;
-  Name?: string;
-  Status?: OutpostResolverStatus;
-  StatusMessage?: string;
-  OutpostArn?: string;
+  Arn?: string | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  Id?: string | undefined;
+  InstanceCount?: number | undefined;
+  PreferredInstanceType?: string | undefined;
+  Name?: string | undefined;
+  Status?: OutpostResolverStatus | undefined;
+  StatusMessage?: string | undefined;
+  OutpostArn?: string | undefined;
 }
 export interface CreateOutpostResolverResponse {
-  OutpostResolver?: OutpostResolver;
+  OutpostResolver?: OutpostResolver | undefined;
 }
 export interface IpAddressRequest {
   SubnetId: string;
-  Ip?: string;
-  Ipv6?: string;
+  Ip?: string | undefined;
+  Ipv6?: string | undefined;
 }
 export type IpAddressesRequest = IpAddressRequest[];
 export interface CreateResolverEndpointRequest {
   CreatorRequestId: string;
-  Name?: string;
+  Name?: string | undefined;
   SecurityGroupIds: string[];
   Direction: ResolverEndpointDirection;
   IpAddresses: IpAddressRequest[];
-  OutpostArn?: string;
-  PreferredInstanceType?: string;
-  Tags?: Tag[];
-  ResolverEndpointType?: ResolverEndpointType;
-  Protocols?: Protocol[];
-  RniEnhancedMetricsEnabled?: boolean;
-  TargetNameServerMetricsEnabled?: boolean;
-  Dns64Enabled?: boolean;
-  Ipv6InternetAccessEnabled?: boolean;
+  OutpostArn?: string | undefined;
+  PreferredInstanceType?: string | undefined;
+  Tags?: Tag[] | undefined;
+  ResolverEndpointType?: ResolverEndpointType | undefined;
+  Protocols?: Protocol[] | undefined;
+  RniEnhancedMetricsEnabled?: boolean | undefined;
+  TargetNameServerMetricsEnabled?: boolean | undefined;
+  Dns64Enabled?: boolean | undefined;
+  Ipv6InternetAccessEnabled?: boolean | undefined;
 }
 export interface CreateResolverEndpointResponse {
-  ResolverEndpoint?: ResolverEndpoint;
+  ResolverEndpoint?: ResolverEndpoint | undefined;
 }
 export type ResolverQueryLogConfigName = string;
 export type DestinationArn = string;
 export interface CreateResolverQueryLogConfigRequest {
   Name: string;
   DestinationArn: string;
-  CreatorRequestId: string;
-  Tags?: Tag[];
+  CreatorRequestId?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type ResolverQueryLogConfigStatus =
   | "CREATING"
@@ -635,135 +644,135 @@ export type ResolverQueryLogConfigStatus =
   | (string & {});
 export type Count = number;
 export interface ResolverQueryLogConfig {
-  Id?: string;
-  OwnerId?: string;
-  Status?: ResolverQueryLogConfigStatus;
-  ShareStatus?: ShareStatus;
-  AssociationCount?: number;
-  Arn?: string;
-  Name?: string;
-  DestinationArn?: string;
-  CreatorRequestId?: string;
-  CreationTime?: string;
+  Id?: string | undefined;
+  OwnerId?: string | undefined;
+  Status?: ResolverQueryLogConfigStatus | undefined;
+  ShareStatus?: ShareStatus | undefined;
+  AssociationCount?: number | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  DestinationArn?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  CreationTime?: string | undefined;
 }
 export interface CreateResolverQueryLogConfigResponse {
-  ResolverQueryLogConfig?: ResolverQueryLogConfig;
+  ResolverQueryLogConfig?: ResolverQueryLogConfig | undefined;
 }
 export type RuleTypeOption = "FORWARD" | "SYSTEM" | "RECURSIVE" | "DELEGATE" | (string & {});
 export type DomainName = string;
 export type Port = number;
 export type ServerNameIndication = string;
 export interface TargetAddress {
-  Ip?: string;
-  Port?: number;
-  Ipv6?: string;
-  Protocol?: Protocol;
-  ServerNameIndication?: string;
+  Ip?: string | undefined;
+  Port?: number | undefined;
+  Ipv6?: string | undefined;
+  Protocol?: Protocol | undefined;
+  ServerNameIndication?: string | undefined;
 }
 export type TargetList = TargetAddress[];
 export type DelegationRecord = string;
 export interface CreateResolverRuleRequest {
   CreatorRequestId: string;
-  Name?: string;
+  Name?: string | undefined;
   RuleType: RuleTypeOption;
-  DomainName?: string;
-  TargetIps?: TargetAddress[];
-  ResolverEndpointId?: string;
-  Tags?: Tag[];
-  DelegationRecord?: string;
+  DomainName?: string | undefined;
+  TargetIps?: TargetAddress[] | undefined;
+  ResolverEndpointId?: string | undefined;
+  Tags?: Tag[] | undefined;
+  DelegationRecord?: string | undefined;
 }
 export type ResolverRuleStatus = "COMPLETE" | "DELETING" | "UPDATING" | "FAILED" | (string & {});
 export interface ResolverRule {
-  Id?: string;
-  CreatorRequestId?: string;
-  Arn?: string;
-  DomainName?: string;
-  Status?: ResolverRuleStatus;
-  StatusMessage?: string;
-  RuleType?: RuleTypeOption;
-  Name?: string;
-  TargetIps?: TargetAddress[];
-  ResolverEndpointId?: string;
-  OwnerId?: string;
-  ShareStatus?: ShareStatus;
-  CreationTime?: string;
-  ModificationTime?: string;
-  DelegationRecord?: string;
+  Id?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  Arn?: string | undefined;
+  DomainName?: string | undefined;
+  Status?: ResolverRuleStatus | undefined;
+  StatusMessage?: string | undefined;
+  RuleType?: RuleTypeOption | undefined;
+  Name?: string | undefined;
+  TargetIps?: TargetAddress[] | undefined;
+  ResolverEndpointId?: string | undefined;
+  OwnerId?: string | undefined;
+  ShareStatus?: ShareStatus | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
+  DelegationRecord?: string | undefined;
 }
 export interface CreateResolverRuleResponse {
-  ResolverRule?: ResolverRule;
+  ResolverRule?: ResolverRule | undefined;
 }
 export interface DeleteFirewallDomainListRequest {
   FirewallDomainListId: string;
 }
 export interface DeleteFirewallDomainListResponse {
-  FirewallDomainList?: FirewallDomainList;
+  FirewallDomainList?: FirewallDomainList | undefined;
 }
 export interface DeleteFirewallRuleRequest {
   FirewallRuleGroupId: string;
-  FirewallDomainListId?: string;
-  FirewallThreatProtectionId?: string;
-  Qtype?: string;
+  FirewallDomainListId?: string | undefined;
+  FirewallThreatProtectionId?: string | undefined;
+  Qtype?: string | undefined;
 }
 export interface DeleteFirewallRuleResponse {
-  FirewallRule?: FirewallRule;
+  FirewallRule?: FirewallRule | undefined;
 }
 export interface DeleteFirewallRuleGroupRequest {
   FirewallRuleGroupId: string;
 }
 export interface DeleteFirewallRuleGroupResponse {
-  FirewallRuleGroup?: FirewallRuleGroup;
+  FirewallRuleGroup?: FirewallRuleGroup | undefined;
 }
 export interface DeleteOutpostResolverRequest {
   Id: string;
 }
 export interface DeleteOutpostResolverResponse {
-  OutpostResolver?: OutpostResolver;
+  OutpostResolver?: OutpostResolver | undefined;
 }
 export interface DeleteResolverEndpointRequest {
   ResolverEndpointId: string;
 }
 export interface DeleteResolverEndpointResponse {
-  ResolverEndpoint?: ResolverEndpoint;
+  ResolverEndpoint?: ResolverEndpoint | undefined;
 }
 export interface DeleteResolverQueryLogConfigRequest {
   ResolverQueryLogConfigId: string;
 }
 export interface DeleteResolverQueryLogConfigResponse {
-  ResolverQueryLogConfig?: ResolverQueryLogConfig;
+  ResolverQueryLogConfig?: ResolverQueryLogConfig | undefined;
 }
 export interface DeleteResolverRuleRequest {
   ResolverRuleId: string;
 }
 export interface DeleteResolverRuleResponse {
-  ResolverRule?: ResolverRule;
+  ResolverRule?: ResolverRule | undefined;
 }
 export interface DisassociateFirewallRuleGroupRequest {
   FirewallRuleGroupAssociationId: string;
 }
 export interface DisassociateFirewallRuleGroupResponse {
-  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation;
+  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation | undefined;
 }
 export interface DisassociateResolverEndpointIpAddressRequest {
   ResolverEndpointId: string;
   IpAddress: IpAddressUpdate;
 }
 export interface DisassociateResolverEndpointIpAddressResponse {
-  ResolverEndpoint?: ResolverEndpoint;
+  ResolverEndpoint?: ResolverEndpoint | undefined;
 }
 export interface DisassociateResolverQueryLogConfigRequest {
   ResolverQueryLogConfigId: string;
   ResourceId: string;
 }
 export interface DisassociateResolverQueryLogConfigResponse {
-  ResolverQueryLogConfigAssociation?: ResolverQueryLogConfigAssociation;
+  ResolverQueryLogConfigAssociation?: ResolverQueryLogConfigAssociation | undefined;
 }
 export interface DisassociateResolverRuleRequest {
   VPCId: string;
   ResolverRuleId: string;
 }
 export interface DisassociateResolverRuleResponse {
-  ResolverRuleAssociation?: ResolverRuleAssociation;
+  ResolverRuleAssociation?: ResolverRuleAssociation | undefined;
 }
 export interface GetFirewallConfigRequest {
   ResourceId: string;
@@ -774,44 +783,46 @@ export type FirewallFailOpenStatus =
   | "USE_LOCAL_RESOURCE_SETTING"
   | (string & {});
 export interface FirewallConfig {
-  Id?: string;
-  ResourceId?: string;
-  OwnerId?: string;
-  FirewallFailOpen?: FirewallFailOpenStatus;
+  Id?: string | undefined;
+  ResourceId?: string | undefined;
+  OwnerId?: string | undefined;
+  FirewallFailOpen?: FirewallFailOpenStatus | undefined;
 }
 export interface GetFirewallConfigResponse {
-  FirewallConfig?: FirewallConfig;
+  FirewallConfig?: FirewallConfig | undefined;
 }
 export interface GetFirewallDomainListRequest {
   FirewallDomainListId: string;
 }
 export interface GetFirewallDomainListResponse {
-  FirewallDomainList?: FirewallDomainList;
+  FirewallDomainList?: FirewallDomainList | undefined;
+  FirewallRuleGroupId?: string | undefined;
+  FirewallThreatProtectionId?: string | undefined;
 }
 export interface GetFirewallRuleGroupRequest {
   FirewallRuleGroupId: string;
 }
 export interface GetFirewallRuleGroupResponse {
-  FirewallRuleGroup?: FirewallRuleGroup;
+  FirewallRuleGroup?: FirewallRuleGroup | undefined;
 }
 export interface GetFirewallRuleGroupAssociationRequest {
   FirewallRuleGroupAssociationId: string;
 }
 export interface GetFirewallRuleGroupAssociationResponse {
-  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation;
+  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation | undefined;
 }
 export interface GetFirewallRuleGroupPolicyRequest {
   Arn: string;
 }
 export type FirewallRuleGroupPolicy = string;
 export interface GetFirewallRuleGroupPolicyResponse {
-  FirewallRuleGroupPolicy?: string;
+  FirewallRuleGroupPolicy?: string | undefined;
 }
 export interface GetOutpostResolverRequest {
   Id: string;
 }
 export interface GetOutpostResolverResponse {
-  OutpostResolver?: OutpostResolver;
+  OutpostResolver?: OutpostResolver | undefined;
 }
 export interface GetResolverConfigRequest {
   ResourceId: string;
@@ -825,13 +836,13 @@ export type ResolverAutodefinedReverseStatus =
   | "USE_LOCAL_RESOURCE_SETTING"
   | (string & {});
 export interface ResolverConfig {
-  Id?: string;
-  ResourceId?: string;
-  OwnerId?: string;
-  AutodefinedReverse?: ResolverAutodefinedReverseStatus;
+  Id?: string | undefined;
+  ResourceId?: string | undefined;
+  OwnerId?: string | undefined;
+  AutodefinedReverse?: ResolverAutodefinedReverseStatus | undefined;
 }
 export interface GetResolverConfigResponse {
-  ResolverConfig?: ResolverConfig;
+  ResolverConfig?: ResolverConfig | undefined;
 }
 export interface GetResolverDnssecConfigRequest {
   ResourceId: string;
@@ -845,57 +856,57 @@ export type ResolverDNSSECValidationStatus =
   | "USE_LOCAL_RESOURCE_SETTING"
   | (string & {});
 export interface ResolverDnssecConfig {
-  Id?: string;
-  OwnerId?: string;
-  ResourceId?: string;
-  ValidationStatus?: ResolverDNSSECValidationStatus;
+  Id?: string | undefined;
+  OwnerId?: string | undefined;
+  ResourceId?: string | undefined;
+  ValidationStatus?: ResolverDNSSECValidationStatus | undefined;
 }
 export interface GetResolverDnssecConfigResponse {
-  ResolverDNSSECConfig?: ResolverDnssecConfig;
+  ResolverDNSSECConfig?: ResolverDnssecConfig | undefined;
 }
 export interface GetResolverEndpointRequest {
   ResolverEndpointId: string;
 }
 export interface GetResolverEndpointResponse {
-  ResolverEndpoint?: ResolverEndpoint;
+  ResolverEndpoint?: ResolverEndpoint | undefined;
 }
 export interface GetResolverQueryLogConfigRequest {
   ResolverQueryLogConfigId: string;
 }
 export interface GetResolverQueryLogConfigResponse {
-  ResolverQueryLogConfig?: ResolverQueryLogConfig;
+  ResolverQueryLogConfig?: ResolverQueryLogConfig | undefined;
 }
 export interface GetResolverQueryLogConfigAssociationRequest {
   ResolverQueryLogConfigAssociationId: string;
 }
 export interface GetResolverQueryLogConfigAssociationResponse {
-  ResolverQueryLogConfigAssociation?: ResolverQueryLogConfigAssociation;
+  ResolverQueryLogConfigAssociation?: ResolverQueryLogConfigAssociation | undefined;
 }
 export interface GetResolverQueryLogConfigPolicyRequest {
   Arn: string;
 }
 export type ResolverQueryLogConfigPolicy = string;
 export interface GetResolverQueryLogConfigPolicyResponse {
-  ResolverQueryLogConfigPolicy?: string;
+  ResolverQueryLogConfigPolicy?: string | undefined;
 }
 export interface GetResolverRuleRequest {
   ResolverRuleId: string;
 }
 export interface GetResolverRuleResponse {
-  ResolverRule?: ResolverRule;
+  ResolverRule?: ResolverRule | undefined;
 }
 export interface GetResolverRuleAssociationRequest {
   ResolverRuleAssociationId: string;
 }
 export interface GetResolverRuleAssociationResponse {
-  ResolverRuleAssociation?: ResolverRuleAssociation;
+  ResolverRuleAssociation?: ResolverRuleAssociation | undefined;
 }
 export interface GetResolverRulePolicyRequest {
   Arn: string;
 }
 export type ResolverRulePolicy = string;
 export interface GetResolverRulePolicyResponse {
-  ResolverRulePolicy?: string;
+  ResolverRulePolicy?: string | undefined;
 }
 export type FirewallDomainImportOperation = "REPLACE" | (string & {});
 export type DomainListFileUrl = string;
@@ -905,99 +916,137 @@ export interface ImportFirewallDomainsRequest {
   DomainFileUrl: string;
 }
 export interface ImportFirewallDomainsResponse {
-  Id?: string;
-  Name?: string;
-  Status?: FirewallDomainListStatus;
-  StatusMessage?: string;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Status?: FirewallDomainListStatus | undefined;
+  StatusMessage?: string | undefined;
 }
 export type ListFirewallConfigsMaxResult = number;
 export type NextToken = string;
 export interface ListFirewallConfigsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type FirewallConfigList = FirewallConfig[];
 export interface ListFirewallConfigsResponse {
-  NextToken?: string;
-  FirewallConfigs?: FirewallConfig[];
+  NextToken?: string | undefined;
+  FirewallConfigs?: FirewallConfig[] | undefined;
 }
 export type MaxResults = number;
 export interface ListFirewallDomainListsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface FirewallDomainListMetadata {
-  Id?: string;
-  Arn?: string;
-  Name?: string;
-  CreatorRequestId?: string;
-  ManagedOwnerName?: string;
-  ManagedListType?: DomainListType;
-  Category?: string;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  ManagedOwnerName?: string | undefined;
+  ManagedListType?: DomainListType | undefined;
+  Category?: string | undefined;
+  FirewallRuleGroupId?: string | undefined;
+  FirewallThreatProtectionId?: string | undefined;
+  Status?: FirewallDomainListStatus | undefined;
 }
 export type FirewallDomainListMetadataList = FirewallDomainListMetadata[];
 export interface ListFirewallDomainListsResponse {
-  NextToken?: string;
-  FirewallDomainLists?: FirewallDomainListMetadata[];
+  NextToken?: string | undefined;
+  FirewallDomainLists?: FirewallDomainListMetadata[] | undefined;
 }
 export type ListDomainMaxResults = number;
 export interface ListFirewallDomainsRequest {
   FirewallDomainListId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type FirewallDomainName = string;
 export type FirewallDomains = string[];
 export interface ListFirewallDomainsResponse {
-  NextToken?: string;
-  Domains?: string[];
+  NextToken?: string | undefined;
+  Domains?: string[] | undefined;
+}
+export type FirewallDomainStatusFilter = "OBSERVED" | "ALLOWED" | "DENIED" | (string & {});
+export type FirewallRuleDomainSortBy =
+  | "TIME_ADDED"
+  | "DAILY_TOTAL"
+  | "TOTAL_REQUESTS"
+  | (string & {});
+export type FirewallRuleDomainSortOrder = "ASC" | "DESC" | (string & {});
+export interface ListFirewallRuleDomainsQueryOptions {
+  DomainStatus?: FirewallDomainStatusFilter | undefined;
+  SortBy?: FirewallRuleDomainSortBy | undefined;
+  SortOrder?: FirewallRuleDomainSortOrder | undefined;
+  DomainNameFilter?: string | undefined;
+}
+export interface ListFirewallRuleDomainsRequest {
+  FirewallRuleGroupId: string;
+  FirewallThreatProtectionId?: string | undefined;
+  FirewallDomainListId?: string | undefined;
+  QueryOptions?: ListFirewallRuleDomainsQueryOptions | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type FirewallDomainStatus = "OBSERVED" | "ALLOWED" | "DENIED" | "UNKNOWN" | (string & {});
+export type FirewallRuleDomainRequestCount = number;
+export interface FirewallRuleDomain {
+  DomainName?: string | undefined;
+  DomainStatus?: FirewallDomainStatus | undefined;
+  Last24HourRequests?: number | undefined;
+  TotalRequests?: number | undefined;
+  AddedTime?: string | undefined;
+}
+export type FirewallRuleDomains = FirewallRuleDomain[];
+export interface ListFirewallRuleDomainsResponse {
+  Domains?: FirewallRuleDomain[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListFirewallRuleGroupAssociationsRequest {
-  FirewallRuleGroupId?: string;
-  VpcId?: string;
-  Priority?: number;
-  Status?: FirewallRuleGroupAssociationStatus;
-  MaxResults?: number;
-  NextToken?: string;
+  FirewallRuleGroupId?: string | undefined;
+  VpcId?: string | undefined;
+  Priority?: number | undefined;
+  Status?: FirewallRuleGroupAssociationStatus | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type FirewallRuleGroupAssociations = FirewallRuleGroupAssociation[];
 export interface ListFirewallRuleGroupAssociationsResponse {
-  NextToken?: string;
-  FirewallRuleGroupAssociations?: FirewallRuleGroupAssociation[];
+  NextToken?: string | undefined;
+  FirewallRuleGroupAssociations?: FirewallRuleGroupAssociation[] | undefined;
 }
 export interface ListFirewallRuleGroupsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface FirewallRuleGroupMetadata {
-  Id?: string;
-  Arn?: string;
-  Name?: string;
-  OwnerId?: string;
-  CreatorRequestId?: string;
-  ShareStatus?: ShareStatus;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  OwnerId?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  ShareStatus?: ShareStatus | undefined;
 }
 export type FirewallRuleGroupMetadataList = FirewallRuleGroupMetadata[];
 export interface ListFirewallRuleGroupsResponse {
-  NextToken?: string;
-  FirewallRuleGroups?: FirewallRuleGroupMetadata[];
+  NextToken?: string | undefined;
+  FirewallRuleGroups?: FirewallRuleGroupMetadata[] | undefined;
 }
 export interface ListFirewallRulesRequest {
   FirewallRuleGroupId: string;
-  Priority?: number;
-  Action?: Action;
-  MaxResults?: number;
-  NextToken?: string;
+  Priority?: number | undefined;
+  Action?: Action | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListFirewallRulesResponse {
-  NextToken?: string;
-  FirewallRules?: FirewallRule[];
+  NextToken?: string | undefined;
+  FirewallRules?: FirewallRule[] | undefined;
 }
 export type RuleTypeName = string;
 export interface ListFirewallRuleTypesRequest {
-  RuleType?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  RuleType?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type RuleTypeValue = string;
 export type DisplayName = string;
@@ -1005,63 +1054,63 @@ export type RuleTypeDescription = string;
 export type VendorName = string;
 export type ProductId = string;
 export interface SubscriptionInfo {
-  VendorName?: string;
-  ProductId?: string;
+  VendorName?: string | undefined;
+  ProductId?: string | undefined;
 }
 export interface FirewallRuleTypeDefinition {
-  RuleType?: string;
-  Value?: string;
-  DisplayName?: string;
-  Description?: string;
-  SubscriptionInfo?: SubscriptionInfo;
+  RuleType?: string | undefined;
+  Value?: string | undefined;
+  DisplayName?: string | undefined;
+  Description?: string | undefined;
+  SubscriptionInfo?: SubscriptionInfo | undefined;
 }
 export type FirewallRuleTypeDefinitions = FirewallRuleTypeDefinition[];
 export interface ListFirewallRuleTypesResponse {
-  FirewallRuleTypes?: FirewallRuleTypeDefinition[];
-  NextToken?: string;
+  FirewallRuleTypes?: FirewallRuleTypeDefinition[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListOutpostResolversRequest {
-  OutpostArn?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  OutpostArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type OutpostResolverList = OutpostResolver[];
 export interface ListOutpostResolversResponse {
-  OutpostResolvers?: OutpostResolver[];
-  NextToken?: string;
+  OutpostResolvers?: OutpostResolver[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ListResolverConfigsMaxResult = number;
 export interface ListResolverConfigsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ResolverConfigList = ResolverConfig[];
 export interface ListResolverConfigsResponse {
-  NextToken?: string;
-  ResolverConfigs?: ResolverConfig[];
+  NextToken?: string | undefined;
+  ResolverConfigs?: ResolverConfig[] | undefined;
 }
 export type FilterName = string;
 export type FilterValue = string;
 export type FilterValues = string[];
 export interface Filter {
-  Name?: string;
-  Values?: string[];
+  Name?: string | undefined;
+  Values?: string[] | undefined;
 }
 export type Filters = Filter[];
 export interface ListResolverDnssecConfigsRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type ResolverDnssecConfigList = ResolverDnssecConfig[];
 export interface ListResolverDnssecConfigsResponse {
-  NextToken?: string;
-  ResolverDnssecConfigs?: ResolverDnssecConfig[];
+  NextToken?: string | undefined;
+  ResolverDnssecConfigs?: ResolverDnssecConfig[] | undefined;
 }
 export interface ListResolverEndpointIpAddressesRequest {
   ResolverEndpointId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type IpAddressStatus =
   | "CREATING"
@@ -1080,113 +1129,113 @@ export type IpAddressStatus =
   | "ISOLATED"
   | (string & {});
 export interface IpAddressResponse {
-  IpId?: string;
-  SubnetId?: string;
-  Ip?: string;
-  Ipv6?: string;
-  Status?: IpAddressStatus;
-  StatusMessage?: string;
-  CreationTime?: string;
-  ModificationTime?: string;
+  IpId?: string | undefined;
+  SubnetId?: string | undefined;
+  Ip?: string | undefined;
+  Ipv6?: string | undefined;
+  Status?: IpAddressStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreationTime?: string | undefined;
+  ModificationTime?: string | undefined;
 }
 export type IpAddressesResponse = IpAddressResponse[];
 export interface ListResolverEndpointIpAddressesResponse {
-  NextToken?: string;
-  MaxResults?: number;
-  IpAddresses?: IpAddressResponse[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  IpAddresses?: IpAddressResponse[] | undefined;
 }
 export interface ListResolverEndpointsRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type ResolverEndpoints = ResolverEndpoint[];
 export interface ListResolverEndpointsResponse {
-  NextToken?: string;
-  MaxResults?: number;
-  ResolverEndpoints?: ResolverEndpoint[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ResolverEndpoints?: ResolverEndpoint[] | undefined;
 }
 export type SortByKey = string;
 export type SortOrder = "ASCENDING" | "DESCENDING" | (string & {});
 export interface ListResolverQueryLogConfigAssociationsRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
-  SortBy?: string;
-  SortOrder?: SortOrder;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
+  SortBy?: string | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type ResolverQueryLogConfigAssociationList = ResolverQueryLogConfigAssociation[];
 export interface ListResolverQueryLogConfigAssociationsResponse {
-  NextToken?: string;
-  TotalCount?: number;
-  TotalFilteredCount?: number;
-  ResolverQueryLogConfigAssociations?: ResolverQueryLogConfigAssociation[];
+  NextToken?: string | undefined;
+  TotalCount?: number | undefined;
+  TotalFilteredCount?: number | undefined;
+  ResolverQueryLogConfigAssociations?: ResolverQueryLogConfigAssociation[] | undefined;
 }
 export interface ListResolverQueryLogConfigsRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
-  SortBy?: string;
-  SortOrder?: SortOrder;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
+  SortBy?: string | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type ResolverQueryLogConfigList = ResolverQueryLogConfig[];
 export interface ListResolverQueryLogConfigsResponse {
-  NextToken?: string;
-  TotalCount?: number;
-  TotalFilteredCount?: number;
-  ResolverQueryLogConfigs?: ResolverQueryLogConfig[];
+  NextToken?: string | undefined;
+  TotalCount?: number | undefined;
+  TotalFilteredCount?: number | undefined;
+  ResolverQueryLogConfigs?: ResolverQueryLogConfig[] | undefined;
 }
 export interface ListResolverRuleAssociationsRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type ResolverRuleAssociations = ResolverRuleAssociation[];
 export interface ListResolverRuleAssociationsResponse {
-  NextToken?: string;
-  MaxResults?: number;
-  ResolverRuleAssociations?: ResolverRuleAssociation[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ResolverRuleAssociations?: ResolverRuleAssociation[] | undefined;
 }
 export interface ListResolverRulesRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type ResolverRules = ResolverRule[];
 export interface ListResolverRulesResponse {
-  NextToken?: string;
-  MaxResults?: number;
-  ResolverRules?: ResolverRule[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ResolverRules?: ResolverRule[] | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
-  NextToken?: string;
+  Tags?: Tag[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface PutFirewallRuleGroupPolicyRequest {
   Arn: string;
   FirewallRuleGroupPolicy: string;
 }
 export interface PutFirewallRuleGroupPolicyResponse {
-  ReturnValue?: boolean;
+  ReturnValue?: boolean | undefined;
 }
 export interface PutResolverQueryLogConfigPolicyRequest {
   Arn: string;
   ResolverQueryLogConfigPolicy: string;
 }
 export interface PutResolverQueryLogConfigPolicyResponse {
-  ReturnValue?: boolean;
+  ReturnValue?: boolean | undefined;
 }
 export interface PutResolverRulePolicyRequest {
   Arn: string;
   ResolverRulePolicy: string;
 }
 export interface PutResolverRulePolicyResponse {
-  ReturnValue?: boolean;
+  ReturnValue?: boolean | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
@@ -1204,57 +1253,57 @@ export interface UpdateFirewallConfigRequest {
   FirewallFailOpen: FirewallFailOpenStatus;
 }
 export interface UpdateFirewallConfigResponse {
-  FirewallConfig?: FirewallConfig;
+  FirewallConfig?: FirewallConfig | undefined;
 }
-export type FirewallDomainUpdateOperation = "ADD" | "REMOVE" | "REPLACE" | (string & {});
+export type FirewallDomainUpdateOperation = "ADD" | "REMOVE" | "REPLACE" | "DENY" | (string & {});
 export interface UpdateFirewallDomainsRequest {
   FirewallDomainListId: string;
   Operation: FirewallDomainUpdateOperation;
   Domains: string[];
 }
 export interface UpdateFirewallDomainsResponse {
-  Id?: string;
-  Name?: string;
-  Status?: FirewallDomainListStatus;
-  StatusMessage?: string;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Status?: FirewallDomainListStatus | undefined;
+  StatusMessage?: string | undefined;
 }
 export interface UpdateFirewallRuleRequest {
   FirewallRuleGroupId: string;
-  FirewallDomainListId?: string;
-  FirewallThreatProtectionId?: string;
-  Priority?: number;
-  Action?: Action;
-  BlockResponse?: BlockResponse;
-  BlockOverrideDomain?: string;
-  BlockOverrideDnsType?: BlockOverrideDnsType;
-  BlockOverrideTtl?: number;
-  Name?: string;
-  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction;
-  Qtype?: string;
-  DnsThreatProtection?: DnsThreatProtection;
-  ConfidenceThreshold?: ConfidenceThreshold;
-  FirewallRuleType?: FirewallRuleType;
+  FirewallDomainListId?: string | undefined;
+  FirewallThreatProtectionId?: string | undefined;
+  Priority?: number | undefined;
+  Action?: Action | undefined;
+  BlockResponse?: BlockResponse | undefined;
+  BlockOverrideDomain?: string | undefined;
+  BlockOverrideDnsType?: BlockOverrideDnsType | undefined;
+  BlockOverrideTtl?: number | undefined;
+  Name?: string | undefined;
+  FirewallDomainRedirectionAction?: FirewallDomainRedirectionAction | undefined;
+  Qtype?: string | undefined;
+  DnsThreatProtection?: DnsThreatProtection | undefined;
+  ConfidenceThreshold?: ConfidenceThreshold | undefined;
+  FirewallRuleType?: FirewallRuleType | undefined;
 }
 export interface UpdateFirewallRuleResponse {
-  FirewallRule?: FirewallRule;
+  FirewallRule?: FirewallRule | undefined;
 }
 export interface UpdateFirewallRuleGroupAssociationRequest {
   FirewallRuleGroupAssociationId: string;
-  Priority?: number;
-  MutationProtection?: MutationProtectionStatus;
-  Name?: string;
+  Priority?: number | undefined;
+  MutationProtection?: MutationProtectionStatus | undefined;
+  Name?: string | undefined;
 }
 export interface UpdateFirewallRuleGroupAssociationResponse {
-  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation;
+  FirewallRuleGroupAssociation?: FirewallRuleGroupAssociation | undefined;
 }
 export interface UpdateOutpostResolverRequest {
   Id: string;
-  Name?: string;
-  InstanceCount?: number;
-  PreferredInstanceType?: string;
+  Name?: string | undefined;
+  InstanceCount?: number | undefined;
+  PreferredInstanceType?: string | undefined;
 }
 export interface UpdateOutpostResolverResponse {
-  OutpostResolver?: OutpostResolver;
+  OutpostResolver?: OutpostResolver | undefined;
 }
 export type AutodefinedReverseFlag =
   | "ENABLE"
@@ -1266,7 +1315,7 @@ export interface UpdateResolverConfigRequest {
   AutodefinedReverseFlag: AutodefinedReverseFlag;
 }
 export interface UpdateResolverConfigResponse {
-  ResolverConfig?: ResolverConfig;
+  ResolverConfig?: ResolverConfig | undefined;
 }
 export type Validation = "ENABLE" | "DISABLE" | "USE_LOCAL_RESOURCE_SETTING" | (string & {});
 export interface UpdateResolverDnssecConfigRequest {
@@ -1274,7 +1323,7 @@ export interface UpdateResolverDnssecConfigRequest {
   Validation: Validation;
 }
 export interface UpdateResolverDnssecConfigResponse {
-  ResolverDNSSECConfig?: ResolverDnssecConfig;
+  ResolverDNSSECConfig?: ResolverDnssecConfig | undefined;
 }
 export interface UpdateIpAddress {
   IpId: string;
@@ -1283,29 +1332,29 @@ export interface UpdateIpAddress {
 export type UpdateIpAddresses = UpdateIpAddress[];
 export interface UpdateResolverEndpointRequest {
   ResolverEndpointId: string;
-  Name?: string;
-  ResolverEndpointType?: ResolverEndpointType;
-  UpdateIpAddresses?: UpdateIpAddress[];
-  Protocols?: Protocol[];
-  RniEnhancedMetricsEnabled?: boolean;
-  TargetNameServerMetricsEnabled?: boolean;
-  Dns64Enabled?: boolean;
-  Ipv6InternetAccessEnabled?: boolean;
+  Name?: string | undefined;
+  ResolverEndpointType?: ResolverEndpointType | undefined;
+  UpdateIpAddresses?: UpdateIpAddress[] | undefined;
+  Protocols?: Protocol[] | undefined;
+  RniEnhancedMetricsEnabled?: boolean | undefined;
+  TargetNameServerMetricsEnabled?: boolean | undefined;
+  Dns64Enabled?: boolean | undefined;
+  Ipv6InternetAccessEnabled?: boolean | undefined;
 }
 export interface UpdateResolverEndpointResponse {
-  ResolverEndpoint?: ResolverEndpoint;
+  ResolverEndpoint?: ResolverEndpoint | undefined;
 }
 export interface ResolverRuleConfig {
-  Name?: string;
-  TargetIps?: TargetAddress[];
-  ResolverEndpointId?: string;
+  Name?: string | undefined;
+  TargetIps?: TargetAddress[] | undefined;
+  ResolverEndpointId?: string | undefined;
 }
 export interface UpdateResolverRuleRequest {
   ResolverRuleId: string;
   Config: ResolverRuleConfig;
 }
 export interface UpdateResolverRuleResponse {
-  ResolverRule?: ResolverRule;
+  ResolverRule?: ResolverRule | undefined;
 }
 export type ExceptionMessage = string;
 export type AssociateFirewallRuleGroupError =
@@ -1323,7 +1372,7 @@ export type AssociateFirewallRuleGroupError =
  * If the rule group contains any rule configured with the `PartnerThreatProtection` rule type, the calling account must hold an active Amazon Web Services Marketplace subscription to the named partner. If the subscription is missing, the association request is rejected.
  */
 export const associateFirewallRuleGroup: API.OperationMethod<
-  AssociateFirewallRuleGroupRequest,
+  AssociateFirewallRuleGroupRequest & RegionInput,
   AssociateFirewallRuleGroupResponse,
   AssociateFirewallRuleGroupError,
   Credentials | HttpClient.HttpClient
@@ -1339,6 +1388,7 @@ export const associateFirewallRuleGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateFirewallRuleGroup",
@@ -1347,6 +1397,7 @@ export const associateFirewallRuleGroup: API.OperationMethod<
 }));
 
 export type AssociateResolverEndpointIpAddressError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -1363,7 +1414,7 @@ export type AssociateResolverEndpointIpAddressError =
  * DisassociateResolverEndpointIpAddress.
  */
 export const associateResolverEndpointIpAddress: API.OperationMethod<
-  AssociateResolverEndpointIpAddressRequest,
+  AssociateResolverEndpointIpAddressRequest & RegionInput,
   AssociateResolverEndpointIpAddressResponse,
   AssociateResolverEndpointIpAddressError,
   Credentials | HttpClient.HttpClient
@@ -1371,6 +1422,7 @@ export const associateResolverEndpointIpAddress: API.OperationMethod<
   input: __S(32, __c4, 0) as any as S.Schema<AssociateResolverEndpointIpAddressRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<AssociateResolverEndpointIpAddressResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
@@ -1379,6 +1431,7 @@ export const associateResolverEndpointIpAddress: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateResolverEndpointIpAddress",
@@ -1407,7 +1460,7 @@ export type AssociateResolverQueryLogConfigError =
  * DisassociateResolverQueryLogConfig.
  */
 export const associateResolverQueryLogConfig: API.OperationMethod<
-  AssociateResolverQueryLogConfigRequest,
+  AssociateResolverQueryLogConfigRequest & RegionInput,
   AssociateResolverQueryLogConfigResponse,
   AssociateResolverQueryLogConfigError,
   Credentials | HttpClient.HttpClient
@@ -1424,6 +1477,7 @@ export const associateResolverQueryLogConfig: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateResolverQueryLogConfig",
@@ -1432,6 +1486,7 @@ export const associateResolverQueryLogConfig: API.OperationMethod<
 }));
 
 export type AssociateResolverRuleError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -1448,7 +1503,7 @@ export type AssociateResolverRuleError =
  * CreateResolverRule.
  */
 export const associateResolverRule: API.OperationMethod<
-  AssociateResolverRuleRequest,
+  AssociateResolverRuleRequest & RegionInput,
   AssociateResolverRuleResponse,
   AssociateResolverRuleError,
   Credentials | HttpClient.HttpClient
@@ -1456,6 +1511,7 @@ export const associateResolverRule: API.OperationMethod<
   input: __S(96, __c12, 0) as any as S.Schema<AssociateResolverRuleRequest>,
   output: __S(104, __c13, 0) as any as S.Schema<AssociateResolverRuleResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
@@ -1465,6 +1521,7 @@ export const associateResolverRule: API.OperationMethod<
     ResourceUnavailableException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateResolverRule",
@@ -1483,7 +1540,7 @@ export type BatchCreateFirewallRuleError =
  * Creates multiple DNS Firewall rules in the specified rule group.
  */
 export const batchCreateFirewallRule: API.OperationMethod<
-  BatchCreateFirewallRuleRequest,
+  BatchCreateFirewallRuleRequest & RegionInput,
   BatchCreateFirewallRuleResponse,
   BatchCreateFirewallRuleError,
   Credentials | HttpClient.HttpClient
@@ -1497,6 +1554,7 @@ export const batchCreateFirewallRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchCreateFirewallRule",
@@ -1515,7 +1573,7 @@ export type BatchDeleteFirewallRuleError =
  * Deletes multiple DNS Firewall rules from the specified rule group.
  */
 export const batchDeleteFirewallRule: API.OperationMethod<
-  BatchDeleteFirewallRuleRequest,
+  BatchDeleteFirewallRuleRequest & RegionInput,
   BatchDeleteFirewallRuleResponse,
   BatchDeleteFirewallRuleError,
   Credentials | HttpClient.HttpClient
@@ -1529,6 +1587,7 @@ export const batchDeleteFirewallRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchDeleteFirewallRule",
@@ -1547,7 +1606,7 @@ export type BatchUpdateFirewallRuleError =
  * Updates multiple DNS Firewall rules in the specified rule group.
  */
 export const batchUpdateFirewallRule: API.OperationMethod<
-  BatchUpdateFirewallRuleRequest,
+  BatchUpdateFirewallRuleRequest & RegionInput,
   BatchUpdateFirewallRuleResponse,
   BatchUpdateFirewallRuleError,
   Credentials | HttpClient.HttpClient
@@ -1561,6 +1620,7 @@ export const batchUpdateFirewallRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchUpdateFirewallRule",
@@ -1579,13 +1639,13 @@ export type CreateFirewallDomainListError =
  * Creates an empty firewall domain list for use in DNS Firewall rules. You can populate the domains for the new list with a file, using ImportFirewallDomains, or with domain strings, using UpdateFirewallDomains.
  */
 export const createFirewallDomainList: API.OperationMethod<
-  CreateFirewallDomainListRequest,
+  CreateFirewallDomainListRequest & RegionInput,
   CreateFirewallDomainListResponse,
   CreateFirewallDomainListError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c20, 0) as any as S.Schema<CreateFirewallDomainListRequest>,
-  output: __S(169, __c21, 1) as any as S.Schema<CreateFirewallDomainListResponse>,
+  output: __S(168, __c21, 0) as any as S.Schema<CreateFirewallDomainListResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -1593,6 +1653,7 @@ export const createFirewallDomainList: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFirewallDomainList",
@@ -1615,18 +1676,18 @@ export type CreateFirewallRuleError =
  *
  * - `DnsThreatProtection` -- match a built-in DNS Firewall Advanced threat detector (`DGA`, `DNS_TUNNELING`, or `DICTIONARY_DGA`).
  *
- * - `FirewallRuleType` -- match one of the rule-type variants returned by ListFirewallRuleTypes: `FirewallAdvancedContentCategory`, `FirewallAdvancedThreatCategory`, `DnsThreatProtection`, or `PartnerThreatProtection`. The `PartnerThreatProtection` variant requires an active Amazon Web Services Marketplace subscription to the named partner product.
+ * - `FirewallRuleType` -- match one of the rule-type variants: `FirewallAdvancedContentCategory`, `FirewallAdvancedThreatCategory`, `DnsThreatProtection`, `PartnerThreatProtection`, or `AutoAllowlist`. ListFirewallRuleTypes returns the first four. The `PartnerThreatProtection` variant requires an active Amazon Web Services Marketplace subscription to the named partner product.
  *
- * For rules that require asynchronous provisioning (today, the `PartnerThreatProtection` rule type), the rule's `Status` begins at `CREATING` and transitions to `COMPLETE` once the rule is provisioned and the marketplace entitlement is verified. If provisioning fails, `Status` becomes `CREATION_FAILED` and `StatusMessage` contains a human-readable reason; the rule is then immutable and must be removed with DeleteFirewallRule.
+ * For rules that require asynchronous provisioning (the `PartnerThreatProtection` and `AutoAllowlist` rule types), the rule's `Status` begins at `CREATING` and transitions to `COMPLETE` once the rule is provisioned: for `PartnerThreatProtection`, when the marketplace entitlement is verified, and for `AutoAllowlist`, when DNS Firewall has read the look-back window of every VPC that uses the rule group, which can take hours for a rule group that many VPCs use. If provisioning fails, `Status` becomes `CREATION_FAILED` and `StatusMessage` contains a human-readable reason; the rule is then immutable and must be removed with DeleteFirewallRule.
  */
 export const createFirewallRule: API.OperationMethod<
-  CreateFirewallRuleRequest,
+  CreateFirewallRuleRequest & RegionInput,
   CreateFirewallRuleResponse,
   CreateFirewallRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<CreateFirewallRuleRequest>,
-  output: __S(184, __c23, 0) as any as S.Schema<CreateFirewallRuleResponse>,
+  input: __S(184, __c23, 0) as any as S.Schema<CreateFirewallRuleRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<CreateFirewallRuleResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -1635,6 +1696,7 @@ export const createFirewallRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFirewallRule",
@@ -1654,13 +1716,13 @@ export type CreateFirewallRuleGroupError =
  * by calling CreateFirewallRule.
  */
 export const createFirewallRuleGroup: API.OperationMethod<
-  CreateFirewallRuleGroupRequest,
+  CreateFirewallRuleGroupRequest & RegionInput,
   CreateFirewallRuleGroupResponse,
   CreateFirewallRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c24, 0) as any as S.Schema<CreateFirewallRuleGroupRequest>,
-  output: __S(201, __c25, 1) as any as S.Schema<CreateFirewallRuleGroupResponse>,
+  input: __S(200, __c25, 0) as any as S.Schema<CreateFirewallRuleGroupRequest>,
+  output: __S(209, __c26, 1) as any as S.Schema<CreateFirewallRuleGroupResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -1668,6 +1730,7 @@ export const createFirewallRuleGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFirewallRuleGroup",
@@ -1690,13 +1753,13 @@ export type CreateOutpostResolverError =
  * is enabled by default and managed automatically by Amazon Web Services, so you don't need to create it.
  */
 export const createOutpostResolver: API.OperationMethod<
-  CreateOutpostResolverRequest,
+  CreateOutpostResolverRequest & RegionInput,
   CreateOutpostResolverResponse,
   CreateOutpostResolverError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c26, 0) as any as S.Schema<CreateOutpostResolverRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<CreateOutpostResolverResponse>,
+  input: __S(216, __c27, 0) as any as S.Schema<CreateOutpostResolverRequest>,
+  output: __S(232, __c29, 0) as any as S.Schema<CreateOutpostResolverResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -1705,6 +1768,7 @@ export const createOutpostResolver: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateOutpostResolver",
@@ -1732,12 +1796,12 @@ export type CreateResolverEndpointError =
  * to your network.
  */
 export const createResolverEndpoint: API.OperationMethod<
-  CreateResolverEndpointRequest,
+  CreateResolverEndpointRequest & RegionInput,
   CreateResolverEndpointResponse,
   CreateResolverEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(234, __c29, 2) as any as S.Schema<CreateResolverEndpointRequest>,
+  input: __S(242, __c30, 2) as any as S.Schema<CreateResolverEndpointRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<CreateResolverEndpointResponse>,
   errors: [
     AccessDeniedException,
@@ -1749,6 +1813,7 @@ export const createResolverEndpoint: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResolverEndpoint",
@@ -1778,13 +1843,13 @@ export type CreateResolverQueryLogConfigError =
  * VPCs that are associated with the configuration.
  */
 export const createResolverQueryLogConfig: API.OperationMethod<
-  CreateResolverQueryLogConfigRequest,
+  CreateResolverQueryLogConfigRequest & RegionInput,
   CreateResolverQueryLogConfigResponse,
   CreateResolverQueryLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c30, 0) as any as S.Schema<CreateResolverQueryLogConfigRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<CreateResolverQueryLogConfigResponse>,
+  input: __S(248, __c31, 0) as any as S.Schema<CreateResolverQueryLogConfigRequest>,
+  output: __S(256, __c32, 0) as any as S.Schema<CreateResolverQueryLogConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -1795,6 +1860,7 @@ export const createResolverQueryLogConfig: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResolverQueryLogConfig",
@@ -1818,13 +1884,13 @@ export type CreateResolverRuleError =
  * one domain name that you want to forward to your network, and the IP addresses of the DNS resolvers in your network.
  */
 export const createResolverRule: API.OperationMethod<
-  CreateResolverRuleRequest,
+  CreateResolverRuleRequest & RegionInput,
   CreateResolverRuleResponse,
   CreateResolverRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(264, __c33, 0) as any as S.Schema<CreateResolverRuleRequest>,
-  output: __S(280, __c35, 0) as any as S.Schema<CreateResolverRuleResponse>,
+  input: __S(272, __c34, 0) as any as S.Schema<CreateResolverRuleRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<CreateResolverRuleResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -1836,6 +1902,7 @@ export const createResolverRule: API.OperationMethod<
     ResourceUnavailableException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResolverRule",
@@ -1854,13 +1921,13 @@ export type DeleteFirewallDomainListError =
  * Deletes the specified domain list.
  */
 export const deleteFirewallDomainList: API.OperationMethod<
-  DeleteFirewallDomainListRequest,
+  DeleteFirewallDomainListRequest & RegionInput,
   DeleteFirewallDomainListResponse,
   DeleteFirewallDomainListError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c36, 0) as any as S.Schema<DeleteFirewallDomainListRequest>,
-  output: __S(169, __c21, 1) as any as S.Schema<DeleteFirewallDomainListResponse>,
+  input: __S(296, __c37, 0) as any as S.Schema<DeleteFirewallDomainListRequest>,
+  output: __S(168, __c21, 0) as any as S.Schema<DeleteFirewallDomainListResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1868,6 +1935,7 @@ export const deleteFirewallDomainList: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFirewallDomainList",
@@ -1888,13 +1956,13 @@ export type DeleteFirewallRuleError =
  * `DeleteFirewallRule` is the only operation that succeeds against a rule whose `Status` is `CREATION_FAILED`.
  */
 export const deleteFirewallRule: API.OperationMethod<
-  DeleteFirewallRuleRequest,
+  DeleteFirewallRuleRequest & RegionInput,
   DeleteFirewallRuleResponse,
   DeleteFirewallRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(296, __c37, 0) as any as S.Schema<DeleteFirewallRuleRequest>,
-  output: __S(184, __c23, 0) as any as S.Schema<DeleteFirewallRuleResponse>,
+  input: __S(304, __c38, 0) as any as S.Schema<DeleteFirewallRuleRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<DeleteFirewallRuleResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -1902,6 +1970,7 @@ export const deleteFirewallRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFirewallRule",
@@ -1921,13 +1990,13 @@ export type DeleteFirewallRuleGroupError =
  * Deletes the specified firewall rule group.
  */
 export const deleteFirewallRuleGroup: API.OperationMethod<
-  DeleteFirewallRuleGroupRequest,
+  DeleteFirewallRuleGroupRequest & RegionInput,
   DeleteFirewallRuleGroupResponse,
   DeleteFirewallRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c38, 0) as any as S.Schema<DeleteFirewallRuleGroupRequest>,
-  output: __S(201, __c25, 1) as any as S.Schema<DeleteFirewallRuleGroupResponse>,
+  input: __S(312, __c39, 0) as any as S.Schema<DeleteFirewallRuleGroupRequest>,
+  output: __S(209, __c26, 1) as any as S.Schema<DeleteFirewallRuleGroupResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1936,6 +2005,7 @@ export const deleteFirewallRuleGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFirewallRuleGroup",
@@ -1959,13 +2029,13 @@ export type DeleteOutpostResolverError =
  * second-generation Outposts, contact Amazon Web Services Support.
  */
 export const deleteOutpostResolver: API.OperationMethod<
-  DeleteOutpostResolverRequest,
+  DeleteOutpostResolverRequest & RegionInput,
   DeleteOutpostResolverResponse,
   DeleteOutpostResolverError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(312, __c39, 0) as any as S.Schema<DeleteOutpostResolverRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<DeleteOutpostResolverResponse>,
+  input: __S(320, __c40, 0) as any as S.Schema<DeleteOutpostResolverRequest>,
+  output: __S(232, __c29, 0) as any as S.Schema<DeleteOutpostResolverResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1974,6 +2044,7 @@ export const deleteOutpostResolver: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOutpostResolver",
@@ -1982,6 +2053,7 @@ export const deleteOutpostResolver: API.OperationMethod<
 }));
 
 export type DeleteResolverEndpointError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -1998,20 +2070,22 @@ export type DeleteResolverEndpointError =
  * - **Outbound**: DNS queries from a VPC are no longer routed to your network.
  */
 export const deleteResolverEndpoint: API.OperationMethod<
-  DeleteResolverEndpointRequest,
+  DeleteResolverEndpointRequest & RegionInput,
   DeleteResolverEndpointResponse,
   DeleteResolverEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c40, 0) as any as S.Schema<DeleteResolverEndpointRequest>,
+  input: __S(328, __c41, 0) as any as S.Schema<DeleteResolverEndpointRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<DeleteResolverEndpointResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResolverEndpoint",
@@ -2041,13 +2115,13 @@ export type DeleteResolverQueryLogConfigError =
  * disassociated from the configuration.
  */
 export const deleteResolverQueryLogConfig: API.OperationMethod<
-  DeleteResolverQueryLogConfigRequest,
+  DeleteResolverQueryLogConfigRequest & RegionInput,
   DeleteResolverQueryLogConfigResponse,
   DeleteResolverQueryLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(328, __c41, 0) as any as S.Schema<DeleteResolverQueryLogConfigRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<DeleteResolverQueryLogConfigResponse>,
+  input: __S(336, __c42, 0) as any as S.Schema<DeleteResolverQueryLogConfigRequest>,
+  output: __S(256, __c32, 0) as any as S.Schema<DeleteResolverQueryLogConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2056,6 +2130,7 @@ export const deleteResolverQueryLogConfig: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResolverQueryLogConfig",
@@ -2064,6 +2139,7 @@ export const deleteResolverQueryLogConfig: API.OperationMethod<
 }));
 
 export type DeleteResolverRuleError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -2077,14 +2153,15 @@ export type DeleteResolverRuleError =
  * DisassociateResolverRule.
  */
 export const deleteResolverRule: API.OperationMethod<
-  DeleteResolverRuleRequest,
+  DeleteResolverRuleRequest & RegionInput,
   DeleteResolverRuleResponse,
   DeleteResolverRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c42, 0) as any as S.Schema<DeleteResolverRuleRequest>,
-  output: __S(280, __c35, 0) as any as S.Schema<DeleteResolverRuleResponse>,
+  input: __S(344, __c43, 0) as any as S.Schema<DeleteResolverRuleRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<DeleteResolverRuleResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
@@ -2092,6 +2169,7 @@ export const deleteResolverRule: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResolverRule",
@@ -2111,12 +2189,12 @@ export type DisassociateFirewallRuleGroupError =
  * Disassociates a FirewallRuleGroup from a VPC, to remove DNS filtering from the VPC.
  */
 export const disassociateFirewallRuleGroup: API.OperationMethod<
-  DisassociateFirewallRuleGroupRequest,
+  DisassociateFirewallRuleGroupRequest & RegionInput,
   DisassociateFirewallRuleGroupResponse,
   DisassociateFirewallRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(344, __c43, 0) as any as S.Schema<DisassociateFirewallRuleGroupRequest>,
+  input: __S(352, __c44, 0) as any as S.Schema<DisassociateFirewallRuleGroupRequest>,
   output: __S(24, __c3, 0) as any as S.Schema<DisassociateFirewallRuleGroupResponse>,
   errors: [
     AccessDeniedException,
@@ -2126,6 +2204,7 @@ export const disassociateFirewallRuleGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateFirewallRuleGroup",
@@ -2134,6 +2213,7 @@ export const disassociateFirewallRuleGroup: API.OperationMethod<
 }));
 
 export type DisassociateResolverEndpointIpAddressError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -2149,14 +2229,15 @@ export type DisassociateResolverEndpointIpAddressError =
  * AssociateResolverEndpointIpAddress.
  */
 export const disassociateResolverEndpointIpAddress: API.OperationMethod<
-  DisassociateResolverEndpointIpAddressRequest,
+  DisassociateResolverEndpointIpAddressRequest & RegionInput,
   DisassociateResolverEndpointIpAddressResponse,
   DisassociateResolverEndpointIpAddressError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<DisassociateResolverEndpointIpAddressRequest>,
+  input: __S(360, __c45, 0) as any as S.Schema<DisassociateResolverEndpointIpAddressRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<DisassociateResolverEndpointIpAddressResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
@@ -2164,6 +2245,7 @@ export const disassociateResolverEndpointIpAddress: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateResolverEndpointIpAddress",
@@ -2192,12 +2274,12 @@ export type DisassociateResolverQueryLogConfigError =
  * - You can stop sharing the configuration.
  */
 export const disassociateResolverQueryLogConfig: API.OperationMethod<
-  DisassociateResolverQueryLogConfigRequest,
+  DisassociateResolverQueryLogConfigRequest & RegionInput,
   DisassociateResolverQueryLogConfigResponse,
   DisassociateResolverQueryLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(360, __c45, 0) as any as S.Schema<DisassociateResolverQueryLogConfigRequest>,
+  input: __S(368, __c46, 0) as any as S.Schema<DisassociateResolverQueryLogConfigRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<DisassociateResolverQueryLogConfigResponse>,
   errors: [
     AccessDeniedException,
@@ -2207,6 +2289,7 @@ export const disassociateResolverQueryLogConfig: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateResolverQueryLogConfig",
@@ -2215,6 +2298,7 @@ export const disassociateResolverQueryLogConfig: API.OperationMethod<
 }));
 
 export type DisassociateResolverRuleError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -2228,20 +2312,22 @@ export type DisassociateResolverRuleError =
  * domain name that you specified in the Resolver rule.
  */
 export const disassociateResolverRule: API.OperationMethod<
-  DisassociateResolverRuleRequest,
+  DisassociateResolverRuleRequest & RegionInput,
   DisassociateResolverRuleResponse,
   DisassociateResolverRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c46, 0) as any as S.Schema<DisassociateResolverRuleRequest>,
+  input: __S(376, __c47, 0) as any as S.Schema<DisassociateResolverRuleRequest>,
   output: __S(104, __c13, 0) as any as S.Schema<DisassociateResolverRuleResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateResolverRule",
@@ -2261,13 +2347,13 @@ export type GetFirewallConfigError =
  * single VPC from Amazon Virtual Private Cloud (Amazon VPC).
  */
 export const getFirewallConfig: API.OperationMethod<
-  GetFirewallConfigRequest,
+  GetFirewallConfigRequest & RegionInput,
   GetFirewallConfigResponse,
   GetFirewallConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(376, __c47, 0) as any as S.Schema<GetFirewallConfigRequest>,
-  output: __S(392, __c49, 0) as any as S.Schema<GetFirewallConfigResponse>,
+  input: __S(384, __c48, 0) as any as S.Schema<GetFirewallConfigRequest>,
+  output: __S(400, __c50, 0) as any as S.Schema<GetFirewallConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2275,6 +2361,7 @@ export const getFirewallConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFirewallConfig",
@@ -2292,19 +2379,20 @@ export type GetFirewallDomainListError =
  * Retrieves the specified firewall domain list.
  */
 export const getFirewallDomainList: API.OperationMethod<
-  GetFirewallDomainListRequest,
+  GetFirewallDomainListRequest & RegionInput,
   GetFirewallDomainListResponse,
   GetFirewallDomainListError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c50, 0) as any as S.Schema<GetFirewallDomainListRequest>,
-  output: __S(169, __c21, 1) as any as S.Schema<GetFirewallDomainListResponse>,
+  input: __S(408, __c51, 0) as any as S.Schema<GetFirewallDomainListRequest>,
+  output: __S(409, __c51, 1) as any as S.Schema<GetFirewallDomainListResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFirewallDomainList",
@@ -2322,19 +2410,20 @@ export type GetFirewallRuleGroupError =
  * Retrieves the specified firewall rule group.
  */
 export const getFirewallRuleGroup: API.OperationMethod<
-  GetFirewallRuleGroupRequest,
+  GetFirewallRuleGroupRequest & RegionInput,
   GetFirewallRuleGroupResponse,
   GetFirewallRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(408, __c51, 0) as any as S.Schema<GetFirewallRuleGroupRequest>,
-  output: __S(201, __c25, 1) as any as S.Schema<GetFirewallRuleGroupResponse>,
+  input: __S(416, __c52, 0) as any as S.Schema<GetFirewallRuleGroupRequest>,
+  output: __S(209, __c26, 1) as any as S.Schema<GetFirewallRuleGroupResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFirewallRuleGroup",
@@ -2352,12 +2441,12 @@ export type GetFirewallRuleGroupAssociationError =
  * Retrieves a firewall rule group association, which enables DNS filtering for a VPC with one rule group. A VPC can have more than one firewall rule group association, and a rule group can be associated with more than one VPC.
  */
 export const getFirewallRuleGroupAssociation: API.OperationMethod<
-  GetFirewallRuleGroupAssociationRequest,
+  GetFirewallRuleGroupAssociationRequest & RegionInput,
   GetFirewallRuleGroupAssociationResponse,
   GetFirewallRuleGroupAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c52, 0) as any as S.Schema<GetFirewallRuleGroupAssociationRequest>,
+  input: __S(424, __c53, 0) as any as S.Schema<GetFirewallRuleGroupAssociationRequest>,
   output: __S(24, __c3, 0) as any as S.Schema<GetFirewallRuleGroupAssociationResponse>,
   errors: [
     AccessDeniedException,
@@ -2365,6 +2454,7 @@ export const getFirewallRuleGroupAssociation: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFirewallRuleGroupAssociation",
@@ -2384,13 +2474,13 @@ export type GetFirewallRuleGroupPolicyError =
  * specified rule group. You can use the policy to share the rule group using Resource Access Manager (RAM).
  */
 export const getFirewallRuleGroupPolicy: API.OperationMethod<
-  GetFirewallRuleGroupPolicyRequest,
+  GetFirewallRuleGroupPolicyRequest & RegionInput,
   GetFirewallRuleGroupPolicyResponse,
   GetFirewallRuleGroupPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(424, __c53, 0) as any as S.Schema<GetFirewallRuleGroupPolicyRequest>,
-  output: __S(425, __c53, 1) as any as S.Schema<GetFirewallRuleGroupPolicyResponse>,
+  input: __S(432, __c54, 0) as any as S.Schema<GetFirewallRuleGroupPolicyRequest>,
+  output: __S(433, __c54, 1) as any as S.Schema<GetFirewallRuleGroupPolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2398,6 +2488,7 @@ export const getFirewallRuleGroupPolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFirewallRuleGroupPolicy",
@@ -2417,13 +2508,13 @@ export type GetOutpostResolverError =
  * type, name, and the current status of the Resolver.
  */
 export const getOutpostResolver: API.OperationMethod<
-  GetOutpostResolverRequest,
+  GetOutpostResolverRequest & RegionInput,
   GetOutpostResolverResponse,
   GetOutpostResolverError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c54, 0) as any as S.Schema<GetOutpostResolverRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<GetOutpostResolverResponse>,
+  input: __S(440, __c55, 0) as any as S.Schema<GetOutpostResolverRequest>,
+  output: __S(232, __c29, 0) as any as S.Schema<GetOutpostResolverResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2431,6 +2522,7 @@ export const getOutpostResolver: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOutpostResolver",
@@ -2451,13 +2543,13 @@ export type GetResolverConfigError =
  * Amazon Virtual Private Cloud.
  */
 export const getResolverConfig: API.OperationMethod<
-  GetResolverConfigRequest,
+  GetResolverConfigRequest & RegionInput,
   GetResolverConfigResponse,
   GetResolverConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(440, __c55, 0) as any as S.Schema<GetResolverConfigRequest>,
-  output: __S(456, __c57, 0) as any as S.Schema<GetResolverConfigResponse>,
+  input: __S(448, __c56, 0) as any as S.Schema<GetResolverConfigRequest>,
+  output: __S(464, __c58, 0) as any as S.Schema<GetResolverConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2466,6 +2558,7 @@ export const getResolverConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverConfig",
@@ -2485,13 +2578,13 @@ export type GetResolverDnssecConfigError =
  * Gets DNSSEC validation information for a specified resource.
  */
 export const getResolverDnssecConfig: API.OperationMethod<
-  GetResolverDnssecConfigRequest,
+  GetResolverDnssecConfigRequest & RegionInput,
   GetResolverDnssecConfigResponse,
   GetResolverDnssecConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c58, 0) as any as S.Schema<GetResolverDnssecConfigRequest>,
-  output: __S(480, __c60, 0) as any as S.Schema<GetResolverDnssecConfigResponse>,
+  input: __S(472, __c59, 0) as any as S.Schema<GetResolverDnssecConfigRequest>,
+  output: __S(488, __c61, 0) as any as S.Schema<GetResolverDnssecConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2500,6 +2593,7 @@ export const getResolverDnssecConfig: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverDnssecConfig",
@@ -2508,6 +2602,7 @@ export const getResolverDnssecConfig: API.OperationMethod<
 }));
 
 export type GetResolverEndpointError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | ResourceNotFoundException
@@ -2518,19 +2613,21 @@ export type GetResolverEndpointError =
  * current status of the endpoint.
  */
 export const getResolverEndpoint: API.OperationMethod<
-  GetResolverEndpointRequest,
+  GetResolverEndpointRequest & RegionInput,
   GetResolverEndpointResponse,
   GetResolverEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(488, __c61, 0) as any as S.Schema<GetResolverEndpointRequest>,
+  input: __S(496, __c62, 0) as any as S.Schema<GetResolverEndpointRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<GetResolverEndpointResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverEndpoint",
@@ -2551,13 +2648,13 @@ export type GetResolverQueryLogConfigError =
  * is logging queries for and the location that logs are sent to.
  */
 export const getResolverQueryLogConfig: API.OperationMethod<
-  GetResolverQueryLogConfigRequest,
+  GetResolverQueryLogConfigRequest & RegionInput,
   GetResolverQueryLogConfigResponse,
   GetResolverQueryLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c62, 0) as any as S.Schema<GetResolverQueryLogConfigRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<GetResolverQueryLogConfigResponse>,
+  input: __S(504, __c63, 0) as any as S.Schema<GetResolverQueryLogConfigRequest>,
+  output: __S(256, __c32, 0) as any as S.Schema<GetResolverQueryLogConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2566,6 +2663,7 @@ export const getResolverQueryLogConfig: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverQueryLogConfig",
@@ -2586,12 +2684,12 @@ export type GetResolverQueryLogConfigAssociationError =
  * with a query logging configuration, Resolver logs DNS queries that originate in that VPC.
  */
 export const getResolverQueryLogConfigAssociation: API.OperationMethod<
-  GetResolverQueryLogConfigAssociationRequest,
+  GetResolverQueryLogConfigAssociationRequest & RegionInput,
   GetResolverQueryLogConfigAssociationResponse,
   GetResolverQueryLogConfigAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(504, __c63, 0) as any as S.Schema<GetResolverQueryLogConfigAssociationRequest>,
+  input: __S(512, __c64, 0) as any as S.Schema<GetResolverQueryLogConfigAssociationRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<GetResolverQueryLogConfigAssociationResponse>,
   errors: [
     AccessDeniedException,
@@ -2601,6 +2699,7 @@ export const getResolverQueryLogConfigAssociation: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverQueryLogConfigAssociation",
@@ -2620,13 +2719,13 @@ export type GetResolverQueryLogConfigPolicyError =
  * operations and resources that you want to allow another Amazon Web Services account to be able to use.
  */
 export const getResolverQueryLogConfigPolicy: API.OperationMethod<
-  GetResolverQueryLogConfigPolicyRequest,
+  GetResolverQueryLogConfigPolicyRequest & RegionInput,
   GetResolverQueryLogConfigPolicyResponse,
   GetResolverQueryLogConfigPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c64, 0) as any as S.Schema<GetResolverQueryLogConfigPolicyRequest>,
-  output: __S(513, __c64, 1) as any as S.Schema<GetResolverQueryLogConfigPolicyResponse>,
+  input: __S(520, __c65, 0) as any as S.Schema<GetResolverQueryLogConfigPolicyRequest>,
+  output: __S(521, __c65, 1) as any as S.Schema<GetResolverQueryLogConfigPolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2634,6 +2733,7 @@ export const getResolverQueryLogConfigPolicy: API.OperationMethod<
     InvalidRequestException,
     UnknownResourceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverQueryLogConfigPolicy",
@@ -2642,6 +2742,7 @@ export const getResolverQueryLogConfigPolicy: API.OperationMethod<
 }));
 
 export type GetResolverRuleError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | ResourceNotFoundException
@@ -2652,19 +2753,21 @@ export type GetResolverRuleError =
  * outbound Resolver endpoint that the rule is associated with.
  */
 export const getResolverRule: API.OperationMethod<
-  GetResolverRuleRequest,
+  GetResolverRuleRequest & RegionInput,
   GetResolverRuleResponse,
   GetResolverRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(520, __c65, 0) as any as S.Schema<GetResolverRuleRequest>,
-  output: __S(280, __c35, 0) as any as S.Schema<GetResolverRuleResponse>,
+  input: __S(528, __c66, 0) as any as S.Schema<GetResolverRuleRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<GetResolverRuleResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverRule",
@@ -2673,6 +2776,7 @@ export const getResolverRule: API.OperationMethod<
 }));
 
 export type GetResolverRuleAssociationError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | ResourceNotFoundException
@@ -2683,19 +2787,21 @@ export type GetResolverRuleAssociationError =
  * AssociateResolverRule.
  */
 export const getResolverRuleAssociation: API.OperationMethod<
-  GetResolverRuleAssociationRequest,
+  GetResolverRuleAssociationRequest & RegionInput,
   GetResolverRuleAssociationResponse,
   GetResolverRuleAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c66, 0) as any as S.Schema<GetResolverRuleAssociationRequest>,
+  input: __S(536, __c67, 0) as any as S.Schema<GetResolverRuleAssociationRequest>,
   output: __S(104, __c13, 0) as any as S.Schema<GetResolverRuleAssociationResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverRuleAssociation",
@@ -2714,19 +2820,20 @@ export type GetResolverRulePolicyError =
  * with another account, the account that you want to share the rule with, and the Resolver operations that you want to allow the account to use.
  */
 export const getResolverRulePolicy: API.OperationMethod<
-  GetResolverRulePolicyRequest,
+  GetResolverRulePolicyRequest & RegionInput,
   GetResolverRulePolicyResponse,
   GetResolverRulePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(536, __c67, 0) as any as S.Schema<GetResolverRulePolicyRequest>,
-  output: __S(537, __c67, 1) as any as S.Schema<GetResolverRulePolicyResponse>,
+  input: __S(544, __c68, 0) as any as S.Schema<GetResolverRulePolicyRequest>,
+  output: __S(545, __c68, 1) as any as S.Schema<GetResolverRulePolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     UnknownResourceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResolverRulePolicy",
@@ -2746,6 +2853,8 @@ export type ImportFirewallDomainsError =
 /**
  * Imports domain names from a file into a domain list, for use in a DNS firewall rule group.
  *
+ * You can't import into an AutoAllowlist rule's managed domain list. To seed such a list, specify `ImportFromFirewallDomainListId` when you create the rule.
+ *
  * Each domain specification in your domain list must satisfy the following
  * requirements:
  *
@@ -2758,13 +2867,13 @@ export type ImportFirewallDomainsError =
  * - It must be from 1-255 characters in length.
  */
 export const importFirewallDomains: API.OperationMethod<
-  ImportFirewallDomainsRequest,
+  ImportFirewallDomainsRequest & RegionInput,
   ImportFirewallDomainsResponse,
   ImportFirewallDomainsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c68, 0) as any as S.Schema<ImportFirewallDomainsRequest>,
-  output: __S(552, __c69, 0) as any as S.Schema<ImportFirewallDomainsResponse>,
+  input: __S(552, __c69, 0) as any as S.Schema<ImportFirewallDomainsRequest>,
+  output: __S(560, __c70, 0) as any as S.Schema<ImportFirewallDomainsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2774,6 +2883,7 @@ export const importFirewallDomains: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ImportFirewallDomains",
@@ -2793,20 +2903,21 @@ export type ListFirewallConfigsError =
  * A single call might return only a partial list of the configurations. For information, see `MaxResults`.
  */
 export const listFirewallConfigs: API.PaginatedOperationMethod<
-  ListFirewallConfigsRequest,
+  ListFirewallConfigsRequest & RegionInput,
   ListFirewallConfigsResponse,
   ListFirewallConfigsError,
   Credentials | HttpClient.HttpClient,
   FirewallConfig
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(560, __c70, 0) as any as S.Schema<ListFirewallConfigsRequest>,
-  output: __S(562, __c70, 2) as any as S.Schema<ListFirewallConfigsResponse>,
+  input: __S(568, __c71, 0) as any as S.Schema<ListFirewallConfigsRequest>,
+  output: __S(570, __c71, 2) as any as S.Schema<ListFirewallConfigsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFirewallConfigs",
@@ -2832,20 +2943,21 @@ export type ListFirewallDomainListsError =
  * A single call to this list operation might return only a partial list of the domain lists. For information, see `MaxResults`.
  */
 export const listFirewallDomainLists: API.PaginatedOperationMethod<
-  ListFirewallDomainListsRequest,
+  ListFirewallDomainListsRequest & RegionInput,
   ListFirewallDomainListsResponse,
   ListFirewallDomainListsError,
   Credentials | HttpClient.HttpClient,
   FirewallDomainListMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(568, __c71, 0) as any as S.Schema<ListFirewallDomainListsRequest>,
-  output: __S(571, __c71, 3) as any as S.Schema<ListFirewallDomainListsResponse>,
+  input: __S(576, __c72, 0) as any as S.Schema<ListFirewallDomainListsRequest>,
+  output: __S(579, __c72, 3) as any as S.Schema<ListFirewallDomainListsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFirewallDomainLists",
@@ -2872,14 +2984,14 @@ export type ListFirewallDomainsError =
  * A single call might return only a partial list of the domains. For information, see `MaxResults`.
  */
 export const listFirewallDomains: API.PaginatedOperationMethod<
-  ListFirewallDomainsRequest,
+  ListFirewallDomainsRequest & RegionInput,
   ListFirewallDomainsResponse,
   ListFirewallDomainsError,
   Credentials | HttpClient.HttpClient,
   FirewallDomainName
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(576, __c72, 0) as any as S.Schema<ListFirewallDomainsRequest>,
-  output: __S(577, __c72, 1) as any as S.Schema<ListFirewallDomainsResponse>,
+  input: __S(584, __c73, 0) as any as S.Schema<ListFirewallDomainsRequest>,
+  output: __S(585, __c73, 1) as any as S.Schema<ListFirewallDomainsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -2887,6 +2999,7 @@ export const listFirewallDomains: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFirewallDomains",
@@ -2898,6 +3011,50 @@ export const listFirewallDomains: API.PaginatedOperationMethod<
   } as const,
   telemetry: TELEMETRY,
   span: "ListFirewallDomains",
+})) as any;
+
+export type ListFirewallRuleDomainsError =
+  | AccessDeniedException
+  | InternalServiceErrorException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Retrieves the domains of an AutoAllowlist firewall rule. Only the owner of the rule group can call this operation. Results are paginated. Use `MaxResults` and `NextToken` to retrieve additional domains.
+ *
+ * Identify the rule by `FirewallThreatProtectionId` to get the domains that DNS Firewall observed in the VPCs that use the rule group, through a rule group association or through a Route 53 Profile that includes the rule group, including VPCs in other accounts. Each domain is returned with its `DomainStatus` and request counts. Use `QueryOptions` to filter and sort the results.
+ *
+ * Identify the rule's managed domain list by `FirewallDomainListId` to get the domains that the rule currently allows. For any other domain list, use ListFirewallDomains.
+ */
+export const listFirewallRuleDomains: API.PaginatedOperationMethod<
+  ListFirewallRuleDomainsRequest & RegionInput,
+  ListFirewallRuleDomainsResponse,
+  ListFirewallRuleDomainsError,
+  Credentials | HttpClient.HttpClient,
+  FirewallRuleDomain
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(593, __c74, 1) as any as S.Schema<ListFirewallRuleDomainsRequest>,
+  output: __S(596, __c74, 4) as any as S.Schema<ListFirewallRuleDomainsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServiceErrorException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListFirewallRuleDomains",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Domains",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListFirewallRuleDomains",
 })) as any;
 
 export type ListFirewallRuleGroupAssociationsError =
@@ -2912,20 +3069,21 @@ export type ListFirewallRuleGroupAssociationsError =
  * A single call might return only a partial list of the associations. For information, see `MaxResults`.
  */
 export const listFirewallRuleGroupAssociations: API.PaginatedOperationMethod<
-  ListFirewallRuleGroupAssociationsRequest,
+  ListFirewallRuleGroupAssociationsRequest & RegionInput,
   ListFirewallRuleGroupAssociationsResponse,
   ListFirewallRuleGroupAssociationsError,
   Credentials | HttpClient.HttpClient,
   FirewallRuleGroupAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(584, __c73, 0) as any as S.Schema<ListFirewallRuleGroupAssociationsRequest>,
-  output: __S(586, __c73, 2) as any as S.Schema<ListFirewallRuleGroupAssociationsResponse>,
+  input: __S(600, __c75, 0) as any as S.Schema<ListFirewallRuleGroupAssociationsRequest>,
+  output: __S(602, __c75, 2) as any as S.Schema<ListFirewallRuleGroupAssociationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFirewallRuleGroupAssociations",
@@ -2951,20 +3109,21 @@ export type ListFirewallRuleGroupsError =
  * A single call might return only a partial list of the rule groups. For information, see `MaxResults`.
  */
 export const listFirewallRuleGroups: API.PaginatedOperationMethod<
-  ListFirewallRuleGroupsRequest,
+  ListFirewallRuleGroupsRequest & RegionInput,
   ListFirewallRuleGroupsResponse,
   ListFirewallRuleGroupsError,
   Credentials | HttpClient.HttpClient,
   FirewallRuleGroupMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(592, __c74, 0) as any as S.Schema<ListFirewallRuleGroupsRequest>,
-  output: __S(595, __c74, 3) as any as S.Schema<ListFirewallRuleGroupsResponse>,
+  input: __S(608, __c76, 0) as any as S.Schema<ListFirewallRuleGroupsRequest>,
+  output: __S(611, __c76, 3) as any as S.Schema<ListFirewallRuleGroupsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFirewallRuleGroups",
@@ -2990,17 +3149,17 @@ export type ListFirewallRulesError =
  *
  * A single call might return only a partial list of the rules. For information, see `MaxResults`.
  *
- * For rules that require asynchronous provisioning, the response includes `Status` (see FirewallRuleStatus) and, on failure, `StatusMessage` with the reason.
+ * For rules that require asynchronous provisioning, the response includes `Status` (see FirewallRule) and, on failure, `StatusMessage` with the reason.
  */
 export const listFirewallRules: API.PaginatedOperationMethod<
-  ListFirewallRulesRequest,
+  ListFirewallRulesRequest & RegionInput,
   ListFirewallRulesResponse,
   ListFirewallRulesError,
   Credentials | HttpClient.HttpClient,
   FirewallRule
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(600, __c75, 0) as any as S.Schema<ListFirewallRulesRequest>,
-  output: __S(601, __c75, 1) as any as S.Schema<ListFirewallRulesResponse>,
+  input: __S(616, __c77, 0) as any as S.Schema<ListFirewallRulesRequest>,
+  output: __S(617, __c77, 1) as any as S.Schema<ListFirewallRulesResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3008,6 +3167,7 @@ export const listFirewallRules: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFirewallRules",
@@ -3031,22 +3191,25 @@ export type ListFirewallRuleTypesError =
  * Retrieves the rule-type variants that can be used in the `FirewallRuleType` field of CreateFirewallRule and UpdateFirewallRule. Each returned FirewallRuleTypeDefinition identifies one variant + value combination -- for example, `FirewallAdvancedContentCategory` + `VIOLENCE_AND_HATE_SPEECH`, or `PartnerThreatProtection` + a partner-managed feed.
  *
  * The supported `RuleType` filter values are `FirewallAdvancedContentCategory`, `FirewallAdvancedThreatCategory`, `DnsThreatProtection`, and `PartnerThreatProtection`. When a returned definition's variant requires an external subscription (currently only `PartnerThreatProtection`), the response also includes a SubscriptionInfo identifying the Amazon Web Services Marketplace product that backs it; absence of `SubscriptionInfo` means the variant is fully managed by Amazon Web Services and requires no separate subscription.
+ *
+ * This operation doesn't return the `AutoAllowlist` variant. Configure an AutoAllowlist rule with AutoAllowlistConfig.
  */
 export const listFirewallRuleTypes: API.PaginatedOperationMethod<
-  ListFirewallRuleTypesRequest,
+  ListFirewallRuleTypesRequest & RegionInput,
   ListFirewallRuleTypesResponse,
   ListFirewallRuleTypesError,
   Credentials | HttpClient.HttpClient,
   FirewallRuleTypeDefinition
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(608, __c76, 0) as any as S.Schema<ListFirewallRuleTypesRequest>,
-  output: __S(612, __c76, 4) as any as S.Schema<ListFirewallRuleTypesResponse>,
+  input: __S(624, __c78, 0) as any as S.Schema<ListFirewallRuleTypesRequest>,
+  output: __S(628, __c78, 4) as any as S.Schema<ListFirewallRuleTypesResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFirewallRuleTypes",
@@ -3071,14 +3234,14 @@ export type ListOutpostResolversError =
  * Lists all the Resolvers on Outposts that were created using the current Amazon Web Services account.
  */
 export const listOutpostResolvers: API.PaginatedOperationMethod<
-  ListOutpostResolversRequest,
+  ListOutpostResolversRequest & RegionInput,
   ListOutpostResolversResponse,
   ListOutpostResolversError,
   Credentials | HttpClient.HttpClient,
   OutpostResolver
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(616, __c77, 0) as any as S.Schema<ListOutpostResolversRequest>,
-  output: __S(618, __c77, 2) as any as S.Schema<ListOutpostResolversResponse>,
+  input: __S(632, __c79, 0) as any as S.Schema<ListOutpostResolversRequest>,
+  output: __S(634, __c79, 2) as any as S.Schema<ListOutpostResolversResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3086,6 +3249,7 @@ export const listOutpostResolvers: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOutpostResolvers",
@@ -3113,14 +3277,14 @@ export type ListResolverConfigsError =
  * Route 53 Resolver uses the configurations to manage DNS resolution behavior for your VPCs.
  */
 export const listResolverConfigs: API.PaginatedOperationMethod<
-  ListResolverConfigsRequest,
+  ListResolverConfigsRequest & RegionInput,
   ListResolverConfigsResponse,
   ListResolverConfigsError,
   Credentials | HttpClient.HttpClient,
   ResolverConfig
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(624, __c78, 0) as any as S.Schema<ListResolverConfigsRequest>,
-  output: __S(626, __c78, 2) as any as S.Schema<ListResolverConfigsResponse>,
+  input: __S(640, __c80, 0) as any as S.Schema<ListResolverConfigsRequest>,
+  output: __S(642, __c80, 2) as any as S.Schema<ListResolverConfigsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3130,6 +3294,7 @@ export const listResolverConfigs: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverConfigs",
@@ -3155,14 +3320,14 @@ export type ListResolverDnssecConfigsError =
  * Lists the configurations for DNSSEC validation that are associated with the current Amazon Web Services account.
  */
 export const listResolverDnssecConfigs: API.PaginatedOperationMethod<
-  ListResolverDnssecConfigsRequest,
+  ListResolverDnssecConfigsRequest & RegionInput,
   ListResolverDnssecConfigsResponse,
   ListResolverDnssecConfigsError,
   Credentials | HttpClient.HttpClient,
   ResolverDnssecConfig
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(632, __c79, 0) as any as S.Schema<ListResolverDnssecConfigsRequest>,
-  output: __S(634, __c79, 2) as any as S.Schema<ListResolverDnssecConfigsResponse>,
+  input: __S(648, __c81, 0) as any as S.Schema<ListResolverDnssecConfigsRequest>,
+  output: __S(650, __c81, 2) as any as S.Schema<ListResolverDnssecConfigsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3171,6 +3336,7 @@ export const listResolverDnssecConfigs: API.PaginatedOperationMethod<
     InvalidRequestException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverDnssecConfigs",
@@ -3185,6 +3351,7 @@ export const listResolverDnssecConfigs: API.PaginatedOperationMethod<
 })) as any;
 
 export type ListResolverEndpointIpAddressesError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidNextTokenException
   | InvalidParameterException
@@ -3195,21 +3362,23 @@ export type ListResolverEndpointIpAddressesError =
  * Gets the IP addresses for a specified Resolver endpoint.
  */
 export const listResolverEndpointIpAddresses: API.PaginatedOperationMethod<
-  ListResolverEndpointIpAddressesRequest,
+  ListResolverEndpointIpAddressesRequest & RegionInput,
   ListResolverEndpointIpAddressesResponse,
   ListResolverEndpointIpAddressesError,
   Credentials | HttpClient.HttpClient,
   IpAddressResponse
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(648, __c81, 0) as any as S.Schema<ListResolverEndpointIpAddressesRequest>,
-  output: __S(651, __c81, 3) as any as S.Schema<ListResolverEndpointIpAddressesResponse>,
+  input: __S(664, __c83, 0) as any as S.Schema<ListResolverEndpointIpAddressesRequest>,
+  output: __S(667, __c83, 3) as any as S.Schema<ListResolverEndpointIpAddressesResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidNextTokenException,
     InvalidParameterException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverEndpointIpAddresses",
@@ -3224,6 +3393,7 @@ export const listResolverEndpointIpAddresses: API.PaginatedOperationMethod<
 })) as any;
 
 export type ListResolverEndpointsError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidNextTokenException
   | InvalidParameterException
@@ -3234,21 +3404,23 @@ export type ListResolverEndpointsError =
  * Lists all the Resolver endpoints that were created using the current Amazon Web Services account.
  */
 export const listResolverEndpoints: API.PaginatedOperationMethod<
-  ListResolverEndpointsRequest,
+  ListResolverEndpointsRequest & RegionInput,
   ListResolverEndpointsResponse,
   ListResolverEndpointsError,
   Credentials | HttpClient.HttpClient,
   ResolverEndpoint
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(656, __c82, 0) as any as S.Schema<ListResolverEndpointsRequest>,
-  output: __S(658, __c82, 2) as any as S.Schema<ListResolverEndpointsResponse>,
+  input: __S(672, __c84, 0) as any as S.Schema<ListResolverEndpointsRequest>,
+  output: __S(674, __c84, 2) as any as S.Schema<ListResolverEndpointsResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidNextTokenException,
     InvalidParameterException,
     InvalidRequestException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverEndpoints",
@@ -3274,14 +3446,14 @@ export type ListResolverQueryLogConfigAssociationsError =
  * Lists information about associations between Amazon VPCs and query logging configurations.
  */
 export const listResolverQueryLogConfigAssociations: API.PaginatedOperationMethod<
-  ListResolverQueryLogConfigAssociationsRequest,
+  ListResolverQueryLogConfigAssociationsRequest & RegionInput,
   ListResolverQueryLogConfigAssociationsResponse,
   ListResolverQueryLogConfigAssociationsError,
   Credentials | HttpClient.HttpClient,
   ResolverQueryLogConfigAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(664, __c83, 0) as any as S.Schema<ListResolverQueryLogConfigAssociationsRequest>,
-  output: __S(666, __c83, 2) as any as S.Schema<ListResolverQueryLogConfigAssociationsResponse>,
+  input: __S(680, __c85, 0) as any as S.Schema<ListResolverQueryLogConfigAssociationsRequest>,
+  output: __S(682, __c85, 2) as any as S.Schema<ListResolverQueryLogConfigAssociationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3290,6 +3462,7 @@ export const listResolverQueryLogConfigAssociations: API.PaginatedOperationMetho
     LimitExceededException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverQueryLogConfigAssociations",
@@ -3316,14 +3489,14 @@ export type ListResolverQueryLogConfigsError =
  * DNS query logs and specifies the VPCs that you want to log queries for.
  */
 export const listResolverQueryLogConfigs: API.PaginatedOperationMethod<
-  ListResolverQueryLogConfigsRequest,
+  ListResolverQueryLogConfigsRequest & RegionInput,
   ListResolverQueryLogConfigsResponse,
   ListResolverQueryLogConfigsError,
   Credentials | HttpClient.HttpClient,
   ResolverQueryLogConfig
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(672, __c84, 0) as any as S.Schema<ListResolverQueryLogConfigsRequest>,
-  output: __S(674, __c84, 2) as any as S.Schema<ListResolverQueryLogConfigsResponse>,
+  input: __S(688, __c86, 0) as any as S.Schema<ListResolverQueryLogConfigsRequest>,
+  output: __S(690, __c86, 2) as any as S.Schema<ListResolverQueryLogConfigsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3332,6 +3505,7 @@ export const listResolverQueryLogConfigs: API.PaginatedOperationMethod<
     InvalidRequestException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverQueryLogConfigs",
@@ -3346,6 +3520,7 @@ export const listResolverQueryLogConfigs: API.PaginatedOperationMethod<
 })) as any;
 
 export type ListResolverRuleAssociationsError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidNextTokenException
   | InvalidParameterException
@@ -3356,21 +3531,23 @@ export type ListResolverRuleAssociationsError =
  * Lists the associations that were created between Resolver rules and VPCs using the current Amazon Web Services account.
  */
 export const listResolverRuleAssociations: API.PaginatedOperationMethod<
-  ListResolverRuleAssociationsRequest,
+  ListResolverRuleAssociationsRequest & RegionInput,
   ListResolverRuleAssociationsResponse,
   ListResolverRuleAssociationsError,
   Credentials | HttpClient.HttpClient,
   ResolverRuleAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(680, __c85, 0) as any as S.Schema<ListResolverRuleAssociationsRequest>,
-  output: __S(682, __c85, 2) as any as S.Schema<ListResolverRuleAssociationsResponse>,
+  input: __S(696, __c87, 0) as any as S.Schema<ListResolverRuleAssociationsRequest>,
+  output: __S(698, __c87, 2) as any as S.Schema<ListResolverRuleAssociationsResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidNextTokenException,
     InvalidParameterException,
     InvalidRequestException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverRuleAssociations",
@@ -3385,6 +3562,7 @@ export const listResolverRuleAssociations: API.PaginatedOperationMethod<
 })) as any;
 
 export type ListResolverRulesError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidNextTokenException
   | InvalidParameterException
@@ -3395,21 +3573,23 @@ export type ListResolverRulesError =
  * Lists the Resolver rules that were created using the current Amazon Web Services account.
  */
 export const listResolverRules: API.PaginatedOperationMethod<
-  ListResolverRulesRequest,
+  ListResolverRulesRequest & RegionInput,
   ListResolverRulesResponse,
   ListResolverRulesError,
   Credentials | HttpClient.HttpClient,
   ResolverRule
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(688, __c86, 0) as any as S.Schema<ListResolverRulesRequest>,
-  output: __S(690, __c86, 2) as any as S.Schema<ListResolverRulesResponse>,
+  input: __S(704, __c88, 0) as any as S.Schema<ListResolverRulesRequest>,
+  output: __S(706, __c88, 2) as any as S.Schema<ListResolverRulesResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidNextTokenException,
     InvalidParameterException,
     InvalidRequestException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResolverRules",
@@ -3424,6 +3604,7 @@ export const listResolverRules: API.PaginatedOperationMethod<
 })) as any;
 
 export type ListTagsForResourceError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidNextTokenException
   | InvalidParameterException
@@ -3435,15 +3616,16 @@ export type ListTagsForResourceError =
  * Lists the tags that you associated with the specified resource.
  */
 export const listTagsForResource: API.PaginatedOperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient,
   Tag
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(696, __c87, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(697, __c87, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(712, __c89, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(713, __c89, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidNextTokenException,
     InvalidParameterException,
@@ -3451,6 +3633,7 @@ export const listTagsForResource: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3477,13 +3660,13 @@ export type PutFirewallRuleGroupPolicyError =
  * (RAM).
  */
 export const putFirewallRuleGroupPolicy: API.OperationMethod<
-  PutFirewallRuleGroupPolicyRequest,
+  PutFirewallRuleGroupPolicyRequest & RegionInput,
   PutFirewallRuleGroupPolicyResponse,
   PutFirewallRuleGroupPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c88, 0) as any as S.Schema<PutFirewallRuleGroupPolicyRequest>,
-  output: __S(712, __c89, 0) as any as S.Schema<PutFirewallRuleGroupPolicyResponse>,
+  input: __S(720, __c90, 0) as any as S.Schema<PutFirewallRuleGroupPolicyRequest>,
+  output: __S(728, __c91, 0) as any as S.Schema<PutFirewallRuleGroupPolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3491,6 +3674,7 @@ export const putFirewallRuleGroupPolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutFirewallRuleGroupPolicy",
@@ -3511,13 +3695,13 @@ export type PutResolverQueryLogConfigPolicyError =
  * and the operations that you want the account to be able to perform on the configuration.
  */
 export const putResolverQueryLogConfigPolicy: API.OperationMethod<
-  PutResolverQueryLogConfigPolicyRequest,
+  PutResolverQueryLogConfigPolicyRequest & RegionInput,
   PutResolverQueryLogConfigPolicyResponse,
   PutResolverQueryLogConfigPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c90, 0) as any as S.Schema<PutResolverQueryLogConfigPolicyRequest>,
-  output: __S(712, __c89, 0) as any as S.Schema<PutResolverQueryLogConfigPolicyResponse>,
+  input: __S(736, __c92, 0) as any as S.Schema<PutResolverQueryLogConfigPolicyRequest>,
+  output: __S(728, __c91, 0) as any as S.Schema<PutResolverQueryLogConfigPolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3526,6 +3710,7 @@ export const putResolverQueryLogConfigPolicy: API.OperationMethod<
     InvalidRequestException,
     UnknownResourceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResolverQueryLogConfigPolicy",
@@ -3545,13 +3730,13 @@ export type PutResolverRulePolicyError =
  * and the operations that you want the account to be able to perform on the rule.
  */
 export const putResolverRulePolicy: API.OperationMethod<
-  PutResolverRulePolicyRequest,
+  PutResolverRulePolicyRequest & RegionInput,
   PutResolverRulePolicyResponse,
   PutResolverRulePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(728, __c91, 0) as any as S.Schema<PutResolverRulePolicyRequest>,
-  output: __S(712, __c89, 0) as any as S.Schema<PutResolverRulePolicyResponse>,
+  input: __S(744, __c93, 0) as any as S.Schema<PutResolverRulePolicyRequest>,
+  output: __S(728, __c91, 0) as any as S.Schema<PutResolverRulePolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3559,6 +3744,7 @@ export const putResolverRulePolicy: API.OperationMethod<
     InvalidPolicyDocument,
     UnknownResourceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResolverRulePolicy",
@@ -3567,6 +3753,7 @@ export const putResolverRulePolicy: API.OperationMethod<
 }));
 
 export type TagResourceError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -3579,14 +3766,15 @@ export type TagResourceError =
  * Adds one or more tags to a specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c92, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(744, __c93, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(752, __c94, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
@@ -3595,6 +3783,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3603,6 +3792,7 @@ export const tagResource: API.OperationMethod<
 }));
 
 export type UntagResourceError =
+  | AccessDeniedException
   | InternalServiceErrorException
   | InvalidParameterException
   | InvalidRequestException
@@ -3613,20 +3803,22 @@ export type UntagResourceError =
  * Removes one or more tags from a specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(752, __c94, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(744, __c93, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(768, __c96, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
+    AccessDeniedException,
     InternalServiceErrorException,
     InvalidParameterException,
     InvalidRequestException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3646,13 +3838,13 @@ export type UpdateFirewallConfigError =
  * VPC from Amazon Virtual Private Cloud (Amazon VPC).
  */
 export const updateFirewallConfig: API.OperationMethod<
-  UpdateFirewallConfigRequest,
+  UpdateFirewallConfigRequest & RegionInput,
   UpdateFirewallConfigResponse,
   UpdateFirewallConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(760, __c95, 0) as any as S.Schema<UpdateFirewallConfigRequest>,
-  output: __S(392, __c49, 0) as any as S.Schema<UpdateFirewallConfigResponse>,
+  input: __S(776, __c97, 0) as any as S.Schema<UpdateFirewallConfigRequest>,
+  output: __S(400, __c50, 0) as any as S.Schema<UpdateFirewallConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3660,6 +3852,7 @@ export const updateFirewallConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFirewallConfig",
@@ -3678,15 +3871,23 @@ export type UpdateFirewallDomainsError =
   | CommonErrors;
 /**
  * Updates the firewall domain list from an array of domain specifications.
+ *
+ * For an AutoAllowlist rule's managed domain list, use `ADD` to approve observed domains, `REMOVE` to stop allowing domains, unless a wildcard entry that's still on the list matches them, and `DENY` to dismiss observed domains. `REPLACE` and ImportFirewallDomains aren't supported for these lists.
+ *
+ * DNS Firewall throttles `UpdateFirewallDomains` requests based on both the request rate and the total number of domains across your requests.
+ *
+ * **Best Practice for Updating Domain Lists**
+ *
+ * If you only need to modify a subset of domains, use the `ADD` or `REMOVE` operations instead of `REPLACE`. With `REPLACE`, you send the complete list you want to end up with, and throttling counts every domain in that request, including domains that aren't changing, which can use up your available throttling capacity.
  */
 export const updateFirewallDomains: API.OperationMethod<
-  UpdateFirewallDomainsRequest,
+  UpdateFirewallDomainsRequest & RegionInput,
   UpdateFirewallDomainsResponse,
   UpdateFirewallDomainsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c96, 0) as any as S.Schema<UpdateFirewallDomainsRequest>,
-  output: __S(552, __c69, 0) as any as S.Schema<UpdateFirewallDomainsResponse>,
+  input: __S(784, __c98, 0) as any as S.Schema<UpdateFirewallDomainsRequest>,
+  output: __S(560, __c70, 0) as any as S.Schema<UpdateFirewallDomainsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3696,6 +3897,7 @@ export const updateFirewallDomains: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFirewallDomains",
@@ -3715,13 +3917,13 @@ export type UpdateFirewallRuleError =
  * Updates the specified firewall rule. The rule's `FirewallRuleType`, `FirewallDomainListId`, and top-level `DnsThreatProtection` match source cannot be changed after creation. Rules whose `Status` is `CREATING` or `CREATION_FAILED` cannot be updated; remove a failed rule with DeleteFirewallRule.
  */
 export const updateFirewallRule: API.OperationMethod<
-  UpdateFirewallRuleRequest,
+  UpdateFirewallRuleRequest & RegionInput,
   UpdateFirewallRuleResponse,
   UpdateFirewallRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(776, __c97, 0) as any as S.Schema<UpdateFirewallRuleRequest>,
-  output: __S(184, __c23, 0) as any as S.Schema<UpdateFirewallRuleResponse>,
+  input: __S(792, __c99, 0) as any as S.Schema<UpdateFirewallRuleRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<UpdateFirewallRuleResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3730,6 +3932,7 @@ export const updateFirewallRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFirewallRule",
@@ -3749,12 +3952,12 @@ export type UpdateFirewallRuleGroupAssociationError =
  * Changes the association of a FirewallRuleGroup with a VPC. The association enables DNS filtering for the VPC.
  */
 export const updateFirewallRuleGroupAssociation: API.OperationMethod<
-  UpdateFirewallRuleGroupAssociationRequest,
+  UpdateFirewallRuleGroupAssociationRequest & RegionInput,
   UpdateFirewallRuleGroupAssociationResponse,
   UpdateFirewallRuleGroupAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c98, 0) as any as S.Schema<UpdateFirewallRuleGroupAssociationRequest>,
+  input: __S(800, __c100, 0) as any as S.Schema<UpdateFirewallRuleGroupAssociationRequest>,
   output: __S(24, __c3, 0) as any as S.Schema<UpdateFirewallRuleGroupAssociationResponse>,
   errors: [
     AccessDeniedException,
@@ -3764,6 +3967,7 @@ export const updateFirewallRuleGroupAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFirewallRuleGroupAssociation",
@@ -3787,13 +3991,13 @@ export type UpdateOutpostResolverError =
  * is managed automatically by Amazon Web Services and can't be updated directly.
  */
 export const updateOutpostResolver: API.OperationMethod<
-  UpdateOutpostResolverRequest,
+  UpdateOutpostResolverRequest & RegionInput,
   UpdateOutpostResolverResponse,
   UpdateOutpostResolverError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(792, __c99, 0) as any as S.Schema<UpdateOutpostResolverRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<UpdateOutpostResolverResponse>,
+  input: __S(808, __c101, 0) as any as S.Schema<UpdateOutpostResolverRequest>,
+  output: __S(232, __c29, 0) as any as S.Schema<UpdateOutpostResolverResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3803,6 +4007,7 @@ export const updateOutpostResolver: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateOutpostResolver",
@@ -3826,13 +4031,13 @@ export type UpdateResolverConfigError =
  * Amazon Virtual Private Cloud.
  */
 export const updateResolverConfig: API.OperationMethod<
-  UpdateResolverConfigRequest,
+  UpdateResolverConfigRequest & RegionInput,
   UpdateResolverConfigResponse,
   UpdateResolverConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c100, 0) as any as S.Schema<UpdateResolverConfigRequest>,
-  output: __S(456, __c57, 0) as any as S.Schema<UpdateResolverConfigResponse>,
+  input: __S(816, __c102, 0) as any as S.Schema<UpdateResolverConfigRequest>,
+  output: __S(464, __c58, 0) as any as S.Schema<UpdateResolverConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3844,6 +4049,7 @@ export const updateResolverConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResolverConfig",
@@ -3863,13 +4069,13 @@ export type UpdateResolverDnssecConfigError =
  * Updates an existing DNSSEC validation configuration. If there is no existing DNSSEC validation configuration, one is created.
  */
 export const updateResolverDnssecConfig: API.OperationMethod<
-  UpdateResolverDnssecConfigRequest,
+  UpdateResolverDnssecConfigRequest & RegionInput,
   UpdateResolverDnssecConfigResponse,
   UpdateResolverDnssecConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(808, __c101, 0) as any as S.Schema<UpdateResolverDnssecConfigRequest>,
-  output: __S(480, __c60, 0) as any as S.Schema<UpdateResolverDnssecConfigResponse>,
+  input: __S(824, __c103, 0) as any as S.Schema<UpdateResolverDnssecConfigRequest>,
+  output: __S(488, __c61, 0) as any as S.Schema<UpdateResolverDnssecConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3878,6 +4084,7 @@ export const updateResolverDnssecConfig: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResolverDnssecConfig",
@@ -3898,12 +4105,12 @@ export type UpdateResolverEndpointError =
  * You can only update between IPV4 and DUALSTACK, IPV6 endpoint type can't be updated to other type.
  */
 export const updateResolverEndpoint: API.OperationMethod<
-  UpdateResolverEndpointRequest,
+  UpdateResolverEndpointRequest & RegionInput,
   UpdateResolverEndpointResponse,
   UpdateResolverEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(818, __c102, 2) as any as S.Schema<UpdateResolverEndpointRequest>,
+  input: __S(834, __c104, 2) as any as S.Schema<UpdateResolverEndpointRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<UpdateResolverEndpointResponse>,
   errors: [
     AccessDeniedException,
@@ -3913,6 +4120,7 @@ export const updateResolverEndpoint: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResolverEndpoint",
@@ -3935,13 +4143,13 @@ export type UpdateResolverRuleError =
  * If you don't specify a parameter, it retains its current value.
  */
 export const updateResolverRule: API.OperationMethod<
-  UpdateResolverRuleRequest,
+  UpdateResolverRuleRequest & RegionInput,
   UpdateResolverRuleResponse,
   UpdateResolverRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(825, __c103, 1) as any as S.Schema<UpdateResolverRuleRequest>,
-  output: __S(280, __c35, 0) as any as S.Schema<UpdateResolverRuleResponse>,
+  input: __S(841, __c105, 1) as any as S.Schema<UpdateResolverRuleRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<UpdateResolverRuleResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceErrorException,
@@ -3952,6 +4160,7 @@ export const updateResolverRule: API.OperationMethod<
     ResourceUnavailableException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResolverRule",
@@ -3965,7 +4174,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          CreatorRequestId: S.String.pipe(T.IdempotencyToken()),
+          CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
           FirewallRuleGroupId: S.String,
           VpcId: S.String,
           Priority: S.Number,
@@ -4170,7 +4379,7 @@ function __c15(j: number): any {
           Qtype: S.optional(S.String),
           DnsThreatProtection: S.optional(S.String),
           ConfidenceThreshold: S.optional(S.String),
-          FirewallRuleType: S.optional(__S(131, __c16, 3)),
+          FirewallRuleType: S.optional(__S(132, __c16, 4)),
         }),
       ).annotate({ identifier: "CreateFirewallRuleEntry" });
     case 1:
@@ -4217,13 +4426,22 @@ function __c16(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
+          InitialDataTimeframeHours: S.Number,
+          ImportFromFirewallDomainListId: S.optional(S.String),
+          AutoAllowlistFirewallDomainListId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AutoAllowlistConfig" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
           PartnerThreatProtection: S.optional(__S(128, __c16, 0)),
           FirewallAdvancedContentCategory: S.optional(__S(129, __c16, 1)),
           FirewallAdvancedThreatCategory: S.optional(__S(129, __c16, 1)),
           DnsThreatProtection: S.optional(__S(130, __c16, 2)),
+          AutoAllowlist: S.optional(__S(131, __c16, 3)),
         }),
       ).annotate({ identifier: "FirewallRuleType" });
-    case 4:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           FirewallRuleGroupId: S.optional(S.String),
@@ -4243,7 +4461,7 @@ function __c16(j: number): any {
           Qtype: S.optional(S.String),
           DnsThreatProtection: S.optional(S.String),
           ConfidenceThreshold: S.optional(S.String),
-          FirewallRuleType: S.optional(__S(131, __c16, 3)),
+          FirewallRuleType: S.optional(__S(132, __c16, 4)),
           Status: S.optional(S.String),
           StatusMessage: S.optional(S.String),
         }),
@@ -4253,7 +4471,7 @@ function __c16(j: number): any {
 function __c17(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(132, __c16, 4));
+      return S.Array(__S(133, __c16, 5));
   }
 }
 function __c18(j: number): any {
@@ -4313,7 +4531,7 @@ function __c19(j: number): any {
           Qtype: S.optional(S.String),
           DnsThreatProtection: S.optional(S.String),
           ConfidenceThreshold: S.optional(S.String),
-          FirewallRuleType: S.optional(__S(131, __c16, 3)),
+          FirewallRuleType: S.optional(__S(132, __c16, 4)),
         }),
       ).annotate({ identifier: "UpdateFirewallRuleEntry" });
     case 1:
@@ -4348,7 +4566,7 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          CreatorRequestId: S.String.pipe(T.IdempotencyToken()),
+          CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
           Name: S.String,
           Tags: S.optional(__S(9, __c1, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -4356,6 +4574,14 @@ function __c20(j: number): any {
   }
 }
 function __c21(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ FirewallDomainList: S.optional(__S(176, __c22, 0)) }),
+      ).annotate({ identifier: "CreateFirewallDomainListResponse" });
+  }
+}
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4374,18 +4600,14 @@ function __c21(j: number): any {
           ManagedListType: S.optional(S.String),
         }),
       ).annotate({ identifier: "FirewallDomainList" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ FirewallDomainList: S.optional(__S(168, __c21, 0)) }),
-      ).annotate({ identifier: "CreateFirewallDomainListResponse" });
   }
 }
-function __c22(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          CreatorRequestId: S.String.pipe(T.IdempotencyToken()),
+          CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
           FirewallRuleGroupId: S.String,
           FirewallDomainListId: S.optional(S.String),
           Priority: S.Number,
@@ -4399,32 +4621,32 @@ function __c22(j: number): any {
           Qtype: S.optional(S.String),
           DnsThreatProtection: S.optional(S.String),
           ConfidenceThreshold: S.optional(S.String),
-          FirewallRuleType: S.optional(__S(131, __c16, 3)),
+          FirewallRuleType: S.optional(__S(132, __c16, 4)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateFirewallRuleRequest" });
-  }
-}
-function __c23(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ FirewallRule: S.optional(__S(132, __c16, 4)) })).annotate({
-        identifier: "CreateFirewallRuleResponse",
-      });
   }
 }
 function __c24(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() => S.Struct({ FirewallRule: S.optional(__S(133, __c16, 5)) })).annotate({
+        identifier: "CreateFirewallRuleResponse",
+      });
+  }
+}
+function __c25(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          CreatorRequestId: S.String.pipe(T.IdempotencyToken()),
+          CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
           Name: S.String,
           Tags: S.optional(__S(9, __c1, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateFirewallRuleGroupRequest" });
   }
 }
-function __c25(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4444,11 +4666,11 @@ function __c25(j: number): any {
       ).annotate({ identifier: "FirewallRuleGroup" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ FirewallRuleGroup: S.optional(__S(200, __c25, 0)) }),
+        S.Struct({ FirewallRuleGroup: S.optional(__S(208, __c26, 0)) }),
       ).annotate({ identifier: "CreateFirewallRuleGroupResponse" });
   }
 }
-function __c26(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4463,7 +4685,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "CreateOutpostResolverRequest" });
   }
 }
-function __c27(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4483,22 +4705,22 @@ function __c27(j: number): any {
       ).annotate({ identifier: "OutpostResolver" });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ OutpostResolver: S.optional(__S(216, __c27, 0)) }),
+        S.Struct({ OutpostResolver: S.optional(__S(224, __c28, 0)) }),
       ).annotate({ identifier: "CreateOutpostResolverResponse" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ SubnetId: S.String, Ip: S.optional(S.String), Ipv6: S.optional(S.String) }),
       ).annotate({ identifier: "IpAddressRequest" });
     case 1:
-      return S.Array(__S(232, __c29, 0));
+      return S.Array(__S(240, __c30, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -4506,7 +4728,7 @@ function __c29(j: number): any {
           Name: S.optional(S.String),
           SecurityGroupIds: __S(40, __c5, 0),
           Direction: S.String,
-          IpAddresses: __S(233, __c29, 1),
+          IpAddresses: __S(241, __c30, 1),
           OutpostArn: S.optional(S.String),
           PreferredInstanceType: S.optional(S.String),
           Tags: S.optional(__S(9, __c1, 1)),
@@ -4520,28 +4742,28 @@ function __c29(j: number): any {
       ).annotate({ identifier: "CreateResolverEndpointRequest" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
           DestinationArn: S.String,
-          CreatorRequestId: S.String.pipe(T.IdempotencyToken()),
+          CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
           Tags: S.optional(__S(9, __c1, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateResolverQueryLogConfigRequest" });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResolverQueryLogConfig: S.optional(__S(256, __c32, 0)) }),
+        S.Struct({ ResolverQueryLogConfig: S.optional(__S(264, __c33, 0)) }),
       ).annotate({ identifier: "CreateResolverQueryLogConfigResponse" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4560,7 +4782,7 @@ function __c32(j: number): any {
       ).annotate({ identifier: "ResolverQueryLogConfig" });
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4569,7 +4791,7 @@ function __c33(j: number): any {
           Name: S.optional(S.String),
           RuleType: S.String,
           DomainName: S.optional(S.String),
-          TargetIps: S.optional(__S(273, __c34, 1)),
+          TargetIps: S.optional(__S(281, __c35, 1)),
           ResolverEndpointId: S.optional(S.String),
           Tags: S.optional(__S(9, __c1, 1)),
           DelegationRecord: S.optional(S.String),
@@ -4577,7 +4799,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "CreateResolverRuleRequest" });
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4590,7 +4812,7 @@ function __c34(j: number): any {
         }),
       ).annotate({ identifier: "TargetAddress" });
     case 1:
-      return S.Array(__S(272, __c34, 0));
+      return S.Array(__S(280, __c35, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -4602,7 +4824,7 @@ function __c34(j: number): any {
           StatusMessage: S.optional(S.String),
           RuleType: S.optional(S.String),
           Name: S.optional(S.String),
-          TargetIps: S.optional(__S(273, __c34, 1)),
+          TargetIps: S.optional(__S(281, __c35, 1)),
           ResolverEndpointId: S.optional(S.String),
           OwnerId: S.optional(S.String),
           ShareStatus: S.optional(S.String),
@@ -4613,15 +4835,15 @@ function __c34(j: number): any {
       ).annotate({ identifier: "ResolverRule" });
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ ResolverRule: S.optional(__S(274, __c34, 2)) })).annotate({
+      return S.suspend(() => S.Struct({ ResolverRule: S.optional(__S(282, __c35, 2)) })).annotate({
         identifier: "CreateResolverRuleResponse",
       });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4631,7 +4853,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "DeleteFirewallDomainListRequest" });
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4644,7 +4866,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "DeleteFirewallRuleRequest" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4654,7 +4876,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "DeleteFirewallRuleGroupRequest" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4664,7 +4886,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "DeleteOutpostResolverRequest" });
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4674,7 +4896,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "DeleteResolverEndpointRequest" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4684,7 +4906,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "DeleteResolverQueryLogConfigRequest" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4694,7 +4916,7 @@ function __c42(j: number): any {
       ).annotate({ identifier: "DeleteResolverRuleRequest" });
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4704,7 +4926,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "DisassociateFirewallRuleGroupRequest" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4714,7 +4936,7 @@ function __c44(j: number): any {
       ).annotate({ identifier: "DisassociateResolverEndpointIpAddressRequest" });
   }
 }
-function __c45(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4724,7 +4946,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "DisassociateResolverQueryLogConfigRequest" });
   }
 }
-function __c46(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4734,7 +4956,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "DisassociateResolverRuleRequest" });
   }
 }
-function __c47(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4744,7 +4966,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "GetFirewallConfigRequest" });
   }
 }
-function __c48(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4757,15 +4979,15 @@ function __c48(j: number): any {
       ).annotate({ identifier: "FirewallConfig" });
   }
 }
-function __c49(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ FirewallConfig: S.optional(__S(384, __c48, 0)) })).annotate(
+      return S.suspend(() => S.Struct({ FirewallConfig: S.optional(__S(392, __c49, 0)) })).annotate(
         { identifier: "GetFirewallConfigResponse" },
       );
   }
 }
-function __c50(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4773,9 +4995,17 @@ function __c50(j: number): any {
           T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "GetFirewallDomainListRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          FirewallDomainList: S.optional(__S(176, __c22, 0)),
+          FirewallRuleGroupId: S.optional(S.String),
+          FirewallThreatProtectionId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "GetFirewallDomainListResponse" });
   }
 }
-function __c51(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4785,7 +5015,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "GetFirewallRuleGroupRequest" });
   }
 }
-function __c52(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4795,7 +5025,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "GetFirewallRuleGroupAssociationRequest" });
   }
 }
-function __c53(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4809,7 +5039,7 @@ function __c53(j: number): any {
       });
   }
 }
-function __c54(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4819,7 +5049,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "GetOutpostResolverRequest" });
   }
 }
-function __c55(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4829,7 +5059,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "GetResolverConfigRequest" });
   }
 }
-function __c56(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4842,15 +5072,15 @@ function __c56(j: number): any {
       ).annotate({ identifier: "ResolverConfig" });
   }
 }
-function __c57(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ ResolverConfig: S.optional(__S(448, __c56, 0)) })).annotate(
+      return S.suspend(() => S.Struct({ ResolverConfig: S.optional(__S(456, __c57, 0)) })).annotate(
         { identifier: "GetResolverConfigResponse" },
       );
   }
 }
-function __c58(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4860,7 +5090,7 @@ function __c58(j: number): any {
       ).annotate({ identifier: "GetResolverDnssecConfigRequest" });
   }
 }
-function __c59(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4873,15 +5103,15 @@ function __c59(j: number): any {
       ).annotate({ identifier: "ResolverDnssecConfig" });
   }
 }
-function __c60(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResolverDNSSECConfig: S.optional(__S(472, __c59, 0)) }),
+        S.Struct({ ResolverDNSSECConfig: S.optional(__S(480, __c60, 0)) }),
       ).annotate({ identifier: "GetResolverDnssecConfigResponse" });
   }
 }
-function __c61(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4891,7 +5121,7 @@ function __c61(j: number): any {
       ).annotate({ identifier: "GetResolverEndpointRequest" });
   }
 }
-function __c62(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4901,7 +5131,7 @@ function __c62(j: number): any {
       ).annotate({ identifier: "GetResolverQueryLogConfigRequest" });
   }
 }
-function __c63(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4911,7 +5141,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "GetResolverQueryLogConfigAssociationRequest" });
   }
 }
-function __c64(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4925,7 +5155,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "GetResolverQueryLogConfigPolicyResponse" });
   }
 }
-function __c65(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4935,7 +5165,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "GetResolverRuleRequest" });
   }
 }
-function __c66(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4945,7 +5175,7 @@ function __c66(j: number): any {
       ).annotate({ identifier: "GetResolverRuleAssociationRequest" });
   }
 }
-function __c67(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4959,7 +5189,7 @@ function __c67(j: number): any {
       });
   }
 }
-function __c68(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4971,7 +5201,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "ImportFirewallDomainsRequest" });
   }
 }
-function __c69(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4984,7 +5214,7 @@ function __c69(j: number): any {
       ).annotate({ identifier: "ImportFirewallDomainsResponse" });
   }
 }
-function __c70(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4993,17 +5223,17 @@ function __c70(j: number): any {
         ),
       ).annotate({ identifier: "ListFirewallConfigsRequest" });
     case 1:
-      return S.Array(__S(384, __c48, 0));
+      return S.Array(__S(392, __c49, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          FirewallConfigs: S.optional(__S(561, __c70, 1)),
+          FirewallConfigs: S.optional(__S(569, __c71, 1)),
         }),
       ).annotate({ identifier: "ListFirewallConfigsResponse" });
   }
 }
-function __c71(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5021,20 +5251,23 @@ function __c71(j: number): any {
           ManagedOwnerName: S.optional(S.String),
           ManagedListType: S.optional(S.String),
           Category: S.optional(S.String),
+          FirewallRuleGroupId: S.optional(S.String),
+          FirewallThreatProtectionId: S.optional(S.String),
+          Status: S.optional(S.String),
         }),
       ).annotate({ identifier: "FirewallDomainListMetadata" });
     case 2:
-      return S.Array(__S(569, __c71, 1));
+      return S.Array(__S(577, __c72, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          FirewallDomainLists: S.optional(__S(570, __c71, 2)),
+          FirewallDomainLists: S.optional(__S(578, __c72, 2)),
         }),
       ).annotate({ identifier: "ListFirewallDomainListsResponse" });
   }
 }
-function __c72(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5050,7 +5283,47 @@ function __c72(j: number): any {
       ).annotate({ identifier: "ListFirewallDomainsResponse" });
   }
 }
-function __c73(j: number): any {
+function __c74(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainStatus: S.optional(S.String),
+          SortBy: S.optional(S.String),
+          SortOrder: S.optional(S.String),
+          DomainNameFilter: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListFirewallRuleDomainsQueryOptions" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          FirewallRuleGroupId: S.String,
+          FirewallThreatProtectionId: S.optional(S.String),
+          FirewallDomainListId: S.optional(S.String),
+          QueryOptions: S.optional(__S(592, __c74, 0)),
+          MaxResults: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListFirewallRuleDomainsRequest" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.optional(S.String),
+          DomainStatus: S.optional(S.String),
+          Last24HourRequests: S.optional(S.Number),
+          TotalRequests: S.optional(S.Number),
+          AddedTime: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "FirewallRuleDomain" });
+    case 3:
+      return S.Array(__S(594, __c74, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({ Domains: S.optional(__S(595, __c74, 3)), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListFirewallRuleDomainsResponse" });
+  }
+}
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5069,12 +5342,12 @@ function __c73(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          FirewallRuleGroupAssociations: S.optional(__S(585, __c73, 1)),
+          FirewallRuleGroupAssociations: S.optional(__S(601, __c75, 1)),
         }),
       ).annotate({ identifier: "ListFirewallRuleGroupAssociationsResponse" });
   }
 }
-function __c74(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5094,17 +5367,17 @@ function __c74(j: number): any {
         }),
       ).annotate({ identifier: "FirewallRuleGroupMetadata" });
     case 2:
-      return S.Array(__S(593, __c74, 1));
+      return S.Array(__S(609, __c76, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          FirewallRuleGroups: S.optional(__S(594, __c74, 2)),
+          FirewallRuleGroups: S.optional(__S(610, __c76, 2)),
         }),
       ).annotate({ identifier: "ListFirewallRuleGroupsResponse" });
   }
 }
-function __c75(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5125,7 +5398,7 @@ function __c75(j: number): any {
       ).annotate({ identifier: "ListFirewallRulesResponse" });
   }
 }
-function __c76(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5146,21 +5419,21 @@ function __c76(j: number): any {
           Value: S.optional(S.String),
           DisplayName: S.optional(S.String),
           Description: S.optional(S.String),
-          SubscriptionInfo: S.optional(__S(609, __c76, 1)),
+          SubscriptionInfo: S.optional(__S(625, __c78, 1)),
         }),
       ).annotate({ identifier: "FirewallRuleTypeDefinition" });
     case 3:
-      return S.Array(__S(610, __c76, 2));
+      return S.Array(__S(626, __c78, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          FirewallRuleTypes: S.optional(__S(611, __c76, 3)),
+          FirewallRuleTypes: S.optional(__S(627, __c78, 3)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListFirewallRuleTypesResponse" });
   }
 }
-function __c77(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5171,17 +5444,17 @@ function __c77(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListOutpostResolversRequest" });
     case 1:
-      return S.Array(__S(216, __c27, 0));
+      return S.Array(__S(224, __c28, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          OutpostResolvers: S.optional(__S(617, __c77, 1)),
+          OutpostResolvers: S.optional(__S(633, __c79, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOutpostResolversResponse" });
   }
 }
-function __c78(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5190,48 +5463,48 @@ function __c78(j: number): any {
         ),
       ).annotate({ identifier: "ListResolverConfigsRequest" });
     case 1:
-      return S.Array(__S(448, __c56, 0));
+      return S.Array(__S(456, __c57, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          ResolverConfigs: S.optional(__S(625, __c78, 1)),
+          ResolverConfigs: S.optional(__S(641, __c80, 1)),
         }),
       ).annotate({ identifier: "ListResolverConfigsResponse" });
   }
 }
-function __c79(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filters: S.optional(__S(641, __c80, 1)),
+          Filters: S.optional(__S(657, __c82, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListResolverDnssecConfigsRequest" });
     case 1:
-      return S.Array(__S(472, __c59, 0));
+      return S.Array(__S(480, __c60, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          ResolverDnssecConfigs: S.optional(__S(633, __c79, 1)),
+          ResolverDnssecConfigs: S.optional(__S(649, __c81, 1)),
         }),
       ).annotate({ identifier: "ListResolverDnssecConfigsResponse" });
   }
 }
-function __c80(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(40, __c5, 0)) }),
       ).annotate({ identifier: "Filter" });
     case 1:
-      return S.Array(__S(640, __c80, 0));
+      return S.Array(__S(656, __c82, 0));
   }
 }
-function __c81(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5255,25 +5528,25 @@ function __c81(j: number): any {
         }),
       ).annotate({ identifier: "IpAddressResponse" });
     case 2:
-      return S.Array(__S(649, __c81, 1));
+      return S.Array(__S(665, __c83, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
-          IpAddresses: S.optional(__S(650, __c81, 2)),
+          IpAddresses: S.optional(__S(666, __c83, 2)),
         }),
       ).annotate({ identifier: "ListResolverEndpointIpAddressesResponse" });
   }
 }
-function __c82(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filters: S.optional(__S(641, __c80, 1)),
+          Filters: S.optional(__S(657, __c82, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListResolverEndpointsRequest" });
     case 1:
@@ -5283,19 +5556,19 @@ function __c82(j: number): any {
         S.Struct({
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
-          ResolverEndpoints: S.optional(__S(657, __c82, 1)),
+          ResolverEndpoints: S.optional(__S(673, __c84, 1)),
         }),
       ).annotate({ identifier: "ListResolverEndpointsResponse" });
   }
 }
-function __c83(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filters: S.optional(__S(641, __c80, 1)),
+          Filters: S.optional(__S(657, __c82, 1)),
           SortBy: S.optional(S.String),
           SortOrder: S.optional(S.String),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -5308,56 +5581,9 @@ function __c83(j: number): any {
           NextToken: S.optional(S.String),
           TotalCount: S.optional(S.Number),
           TotalFilteredCount: S.optional(S.Number),
-          ResolverQueryLogConfigAssociations: S.optional(__S(665, __c83, 1)),
+          ResolverQueryLogConfigAssociations: S.optional(__S(681, __c85, 1)),
         }),
       ).annotate({ identifier: "ListResolverQueryLogConfigAssociationsResponse" });
-  }
-}
-function __c84(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          MaxResults: S.optional(S.Number),
-          NextToken: S.optional(S.String),
-          Filters: S.optional(__S(641, __c80, 1)),
-          SortBy: S.optional(S.String),
-          SortOrder: S.optional(S.String),
-        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "ListResolverQueryLogConfigsRequest" });
-    case 1:
-      return S.Array(__S(256, __c32, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          NextToken: S.optional(S.String),
-          TotalCount: S.optional(S.Number),
-          TotalFilteredCount: S.optional(S.Number),
-          ResolverQueryLogConfigs: S.optional(__S(673, __c84, 1)),
-        }),
-      ).annotate({ identifier: "ListResolverQueryLogConfigsResponse" });
-  }
-}
-function __c85(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          MaxResults: S.optional(S.Number),
-          NextToken: S.optional(S.String),
-          Filters: S.optional(__S(641, __c80, 1)),
-        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "ListResolverRuleAssociationsRequest" });
-    case 1:
-      return S.Array(__S(112, __c14, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          NextToken: S.optional(S.String),
-          MaxResults: S.optional(S.Number),
-          ResolverRuleAssociations: S.optional(__S(681, __c85, 1)),
-        }),
-      ).annotate({ identifier: "ListResolverRuleAssociationsResponse" });
   }
 }
 function __c86(j: number): any {
@@ -5367,22 +5593,69 @@ function __c86(j: number): any {
         S.Struct({
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filters: S.optional(__S(641, __c80, 1)),
+          Filters: S.optional(__S(657, __c82, 1)),
+          SortBy: S.optional(S.String),
+          SortOrder: S.optional(S.String),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "ListResolverRulesRequest" });
+      ).annotate({ identifier: "ListResolverQueryLogConfigsRequest" });
     case 1:
-      return S.Array(__S(274, __c34, 2));
+      return S.Array(__S(264, __c33, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          NextToken: S.optional(S.String),
+          TotalCount: S.optional(S.Number),
+          TotalFilteredCount: S.optional(S.Number),
+          ResolverQueryLogConfigs: S.optional(__S(689, __c86, 1)),
+        }),
+      ).annotate({ identifier: "ListResolverQueryLogConfigsResponse" });
+  }
+}
+function __c87(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          MaxResults: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+          Filters: S.optional(__S(657, __c82, 1)),
+        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListResolverRuleAssociationsRequest" });
+    case 1:
+      return S.Array(__S(112, __c14, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
-          ResolverRules: S.optional(__S(689, __c86, 1)),
+          ResolverRuleAssociations: S.optional(__S(697, __c87, 1)),
+        }),
+      ).annotate({ identifier: "ListResolverRuleAssociationsResponse" });
+  }
+}
+function __c88(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          MaxResults: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+          Filters: S.optional(__S(657, __c82, 1)),
+        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListResolverRulesRequest" });
+    case 1:
+      return S.Array(__S(282, __c35, 2));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          NextToken: S.optional(S.String),
+          MaxResults: S.optional(S.Number),
+          ResolverRules: S.optional(__S(705, __c88, 1)),
         }),
       ).annotate({ identifier: "ListResolverRulesResponse" });
   }
 }
-function __c87(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5398,7 +5671,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceResponse" });
   }
 }
-function __c88(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5408,7 +5681,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "PutFirewallRuleGroupPolicyRequest" });
   }
 }
-function __c89(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ ReturnValue: S.optional(S.Boolean) })).annotate({
@@ -5416,7 +5689,7 @@ function __c89(j: number): any {
       });
   }
 }
-function __c90(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5426,7 +5699,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "PutResolverQueryLogConfigPolicyRequest" });
   }
 }
-function __c91(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5436,7 +5709,7 @@ function __c91(j: number): any {
       ).annotate({ identifier: "PutResolverRulePolicyRequest" });
   }
 }
-function __c92(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5446,13 +5719,13 @@ function __c92(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c93(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "TagResourceResponse" });
   }
 }
-function __c94(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5462,7 +5735,7 @@ function __c94(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c95(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5472,7 +5745,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "UpdateFirewallConfigRequest" });
   }
 }
-function __c96(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5484,7 +5757,7 @@ function __c96(j: number): any {
       ).annotate({ identifier: "UpdateFirewallDomainsRequest" });
   }
 }
-function __c97(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5503,12 +5776,12 @@ function __c97(j: number): any {
           Qtype: S.optional(S.String),
           DnsThreatProtection: S.optional(S.String),
           ConfidenceThreshold: S.optional(S.String),
-          FirewallRuleType: S.optional(__S(131, __c16, 3)),
+          FirewallRuleType: S.optional(__S(132, __c16, 4)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateFirewallRuleRequest" });
   }
 }
-function __c98(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5521,7 +5794,7 @@ function __c98(j: number): any {
       ).annotate({ identifier: "UpdateFirewallRuleGroupAssociationRequest" });
   }
 }
-function __c99(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5534,7 +5807,7 @@ function __c99(j: number): any {
       ).annotate({ identifier: "UpdateOutpostResolverRequest" });
   }
 }
-function __c100(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5544,7 +5817,7 @@ function __c100(j: number): any {
       ).annotate({ identifier: "UpdateResolverConfigRequest" });
   }
 }
-function __c101(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5554,21 +5827,21 @@ function __c101(j: number): any {
       ).annotate({ identifier: "UpdateResolverDnssecConfigRequest" });
   }
 }
-function __c102(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ IpId: S.String, Ipv6: S.String })).annotate({
         identifier: "UpdateIpAddress",
       });
     case 1:
-      return S.Array(__S(816, __c102, 0));
+      return S.Array(__S(832, __c104, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           ResolverEndpointId: S.String,
           Name: S.optional(S.String),
           ResolverEndpointType: S.optional(S.String),
-          UpdateIpAddresses: S.optional(__S(817, __c102, 1)),
+          UpdateIpAddresses: S.optional(__S(833, __c104, 1)),
           Protocols: S.optional(__S(48, __c6, 0)),
           RniEnhancedMetricsEnabled: S.optional(S.Boolean),
           TargetNameServerMetricsEnabled: S.optional(S.Boolean),
@@ -5578,19 +5851,19 @@ function __c102(j: number): any {
       ).annotate({ identifier: "UpdateResolverEndpointRequest" });
   }
 }
-function __c103(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
-          TargetIps: S.optional(__S(273, __c34, 1)),
+          TargetIps: S.optional(__S(281, __c35, 1)),
           ResolverEndpointId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResolverRuleConfig" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResolverRuleId: S.String, Config: __S(824, __c103, 0) }).pipe(
+        S.Struct({ ResolverRuleId: S.String, Config: __S(840, __c105, 0) }).pipe(
           T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "UpdateResolverRuleRequest" });

@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { Conflict, Forbidden, NotFound } from "../errors.ts";
+import { Conflict, FlyIoServiceErrors, Forbidden, NotFound } from "../errors.ts";
 import { FlyApiProtocol, type FlyIoOpError, type FlyIoOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -31,17 +31,17 @@ export interface CreateAttachmentRequest {
   app_name: string;
 }
 export interface CreateAttachmentResponseData {
-  id?: number;
-  app_id?: number;
-  managed_service_id?: number;
-  attached_at?: string;
+  id?: number | undefined;
+  app_id?: number | undefined;
+  managed_service_id?: number | undefined;
+  attached_at?: string | undefined;
 }
 export interface CreateAttachmentResponse {
-  data?: CreateAttachmentResponseData;
+  data?: CreateAttachmentResponseData | undefined;
 }
 export interface CreateBackupRequest {
   id: string;
-  type?: string;
+  type?: string | undefined;
 }
 export interface CreateBackupResponse {}
 export interface CreateClusterRequest {
@@ -49,43 +49,43 @@ export interface CreateClusterRequest {
   name: string;
   region: string;
   plan: string;
-  pg_major_version?: string;
-  storage_in_gb?: number;
-  postgis_enabled?: boolean;
+  pg_major_version?: string | undefined;
+  storage_in_gb?: number | undefined;
+  postgis_enabled?: boolean | undefined;
 }
 export interface Organization {
-  id?: string;
-  name?: string;
-  slug?: string;
-  raw_slug?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  slug?: string | undefined;
+  raw_slug?: string | undefined;
 }
 export type IpAssignments = { [key: string]: string | undefined };
 export interface AttachedApp {
-  name?: string;
-  id?: string;
+  name?: string | undefined;
+  id?: string | undefined;
 }
 export type ManagedClusterAttachedAppsList = Array<AttachedApp>;
 export interface ManagedCluster {
-  id?: string;
-  name?: string;
-  status?: string;
-  engine?: string;
-  plan?: string;
-  region?: string;
-  organization?: Organization;
-  mpgd_cluster_id?: string;
-  disk?: number;
-  replicas?: number;
-  ip_assignments?: IpAssignments;
-  attached_apps?: ManagedClusterAttachedAppsList;
-  postgis_enabled?: boolean;
-  environment?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  status?: string | undefined;
+  engine?: string | undefined;
+  plan?: string | undefined;
+  region?: string | undefined;
+  organization?: Organization | undefined;
+  mpgd_cluster_id?: string | undefined;
+  disk?: number | undefined;
+  replicas?: number | undefined;
+  ip_assignments?: IpAssignments | undefined;
+  attached_apps?: ManagedClusterAttachedAppsList | undefined;
+  postgis_enabled?: boolean | undefined;
+  environment?: string | undefined;
 }
 export type CreateClusterResponseErrorsMap = { [key: string]: unknown | undefined };
 export interface CreateClusterResponse {
-  ok?: boolean;
-  data?: ManagedCluster;
-  errors?: CreateClusterResponseErrorsMap;
+  ok?: boolean | undefined;
+  data?: ManagedCluster | undefined;
+  errors?: CreateClusterResponseErrorsMap | undefined;
 }
 export interface CreateDatabaseRequest {
   id: string;
@@ -99,22 +99,22 @@ export interface CreateUserRequest {
   role: CreateUserRequestRole | (string & {});
 }
 export interface User {
-  name?: string;
-  username?: string;
-  role?: string;
+  name?: string | undefined;
+  username?: string | undefined;
+  role?: string | undefined;
 }
 export interface CreateUserResponse {
-  data?: User;
+  data?: User | undefined;
 }
 export interface DeleteAttachmentRequest {
   id: string;
   app_name: string;
 }
 export interface DeleteAttachmentResponseData {
-  message?: string;
+  message?: string | undefined;
 }
 export interface DeleteAttachmentResponse {
-  data?: DeleteAttachmentResponseData;
+  data?: DeleteAttachmentResponseData | undefined;
 }
 export interface DeleteUserRequest {
   id: string;
@@ -130,15 +130,15 @@ export interface DisableExtensionRequest {
   id: string;
   database: string;
   name: string;
-  force?: boolean;
+  force?: boolean | undefined;
 }
 export interface DisableExtensionResponse {}
 export interface EnableExtensionRequest {
   id: string;
   database: string;
   name: string;
-  schema?: string;
-  create_schema_if_needed?: boolean;
+  schema?: string | undefined;
+  create_schema_if_needed?: boolean | undefined;
 }
 export interface EnableExtensionResponse {}
 export interface GetClusterRequest {
@@ -146,15 +146,15 @@ export interface GetClusterRequest {
   id: string;
 }
 export interface ClusterCredentials {
-  status?: string;
-  user?: string;
-  password?: string | Redacted.Redacted<string>;
-  dbname?: string;
-  pgbouncer_uri?: string | Redacted.Redacted<string>;
+  status?: string | undefined;
+  user?: string | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
+  dbname?: string | undefined;
+  pgbouncer_uri?: string | Redacted.Redacted<string> | undefined;
 }
 export interface GetClusterResponse {
-  data?: ManagedCluster;
-  credentials?: ClusterCredentials;
+  data?: ManagedCluster | undefined;
+  credentials?: ClusterCredentials | undefined;
 }
 export interface GetClusterByIdRequest {
   id: string;
@@ -164,90 +164,90 @@ export interface GetUserCredentialsRequest {
   username: string;
 }
 export interface GetUserCredentialsResponseData {
-  username?: string;
-  user?: string;
-  password?: string | Redacted.Redacted<string>;
+  username?: string | undefined;
+  user?: string | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
 }
 export interface GetUserCredentialsResponse {
-  data?: GetUserCredentialsResponseData;
+  data?: GetUserCredentialsResponseData | undefined;
 }
 export interface ListBackupsRequest {
   id: string;
 }
 export interface ClusterBackup {
-  id?: string;
-  status?: string;
-  type?: string;
-  start?: string;
-  stop?: string;
+  id?: string | undefined;
+  status?: string | undefined;
+  type?: string | undefined;
+  start?: string | undefined;
+  stop?: string | undefined;
 }
 export type ListBackupsResponseDataList = Array<ClusterBackup>;
 export interface ListBackupsResponse {
-  data?: ListBackupsResponseDataList;
+  data?: ListBackupsResponseDataList | undefined;
 }
 export interface ListClustersRequest {
   org_slug: string;
 }
 export type ListClustersResponseDataList = Array<ManagedCluster>;
 export interface ListClustersResponse {
-  data?: ListClustersResponseDataList;
+  data?: ListClustersResponseDataList | undefined;
 }
 export interface ListDatabasesRequest {
   id: string;
 }
 export interface Database {
-  name?: string;
+  name?: string | undefined;
 }
 export type ListDatabasesResponseDataList = Array<Database>;
 export interface ListDatabasesResponse {
-  data?: ListDatabasesResponseDataList;
+  data?: ListDatabasesResponseDataList | undefined;
 }
 export interface ListExtensionsRequest {
   id: string;
   database: string;
 }
 export interface InstalledExtension {
-  version?: string;
-  schema?: string;
+  version?: string | undefined;
+  schema?: string | undefined;
 }
 export interface Extension {
-  name?: string;
-  description?: string;
-  docs_url?: string;
-  default_version?: string;
-  is_system?: boolean;
-  installed?: InstalledExtension;
+  name?: string | undefined;
+  description?: string | undefined;
+  docs_url?: string | undefined;
+  default_version?: string | undefined;
+  is_system?: boolean | undefined;
+  installed?: InstalledExtension | undefined;
 }
 export type ListExtensionsResponseDataList = Array<Extension>;
 export interface ListExtensionsResponse {
-  data?: ListExtensionsResponseDataList;
+  data?: ListExtensionsResponseDataList | undefined;
 }
 export interface ListRegionsRequest {
   org_slug: string;
 }
 export interface Region {
-  code?: string;
-  available?: boolean;
+  code?: string | undefined;
+  available?: boolean | undefined;
 }
 export type ListRegionsResponseDataList = Array<Region>;
 export interface ListRegionsResponse {
-  data?: ListRegionsResponseDataList;
+  data?: ListRegionsResponseDataList | undefined;
 }
 export interface ListUsersRequest {
   id: string;
 }
 export type ListUsersResponseDataList = Array<User>;
 export interface ListUsersResponse {
-  data?: ListUsersResponseDataList;
+  data?: ListUsersResponseDataList | undefined;
 }
 export interface RestoreBackupRequest {
   id: string;
-  backup_id?: string;
-  name?: string;
-  pitr_time?: string;
+  backup_id?: string | undefined;
+  name?: string | undefined;
+  pitr_time?: string | undefined;
 }
 export interface RestoreBackupResponse {
-  data?: ManagedCluster;
+  data?: ManagedCluster | undefined;
 }
 export type UpdateUserRoleRequestRole = "schema_admin" | "writer" | "reader";
 export interface UpdateUserRoleRequest {
@@ -267,6 +267,7 @@ export const createAttachment: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<CreateAttachmentRequest>,
   output: __S(2, __c0, 2) as any as S.Schema<CreateAttachmentResponse>,
   errors: [NotFound, Conflict],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -284,6 +285,7 @@ export const createBackup: API.OperationMethod<
   input: __S(8, __c1, 0) as any as S.Schema<CreateBackupRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<CreateBackupResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -301,6 +303,7 @@ export const createCluster: API.OperationMethod<
   input: __S(112, __c14, 0) as any as S.Schema<CreateClusterRequest>,
   output: __S(114, __c14, 2) as any as S.Schema<CreateClusterResponse>,
   errors: [Forbidden, NotFound, Conflict],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -318,6 +321,7 @@ export const createDatabase: API.OperationMethod<
   input: __S(136, __c17, 0) as any as S.Schema<CreateDatabaseRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<CreateDatabaseResponse>,
   errors: [NotFound, Conflict],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -335,6 +339,7 @@ export const createUser: API.OperationMethod<
   input: __S(144, __c18, 0) as any as S.Schema<CreateUserRequest>,
   output: __S(145, __c18, 1) as any as S.Schema<CreateUserResponse>,
   errors: [NotFound, Conflict],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -352,6 +357,7 @@ export const deleteAttachment: API.OperationMethod<
   input: __S(160, __c20, 0) as any as S.Schema<DeleteAttachmentRequest>,
   output: __S(162, __c20, 2) as any as S.Schema<DeleteAttachmentResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -369,6 +375,7 @@ export const deleteUser: API.OperationMethod<
   input: __S(168, __c21, 0) as any as S.Schema<DeleteUserRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DeleteUserResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -386,6 +393,7 @@ export const destroyCluster: API.OperationMethod<
   input: __S(176, __c22, 0) as any as S.Schema<DestroyClusterRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DestroyClusterResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -403,6 +411,7 @@ export const disableExtension: API.OperationMethod<
   input: __S(184, __c23, 0) as any as S.Schema<DisableExtensionRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DisableExtensionResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -420,6 +429,7 @@ export const enableExtension: API.OperationMethod<
   input: __S(192, __c24, 0) as any as S.Schema<EnableExtensionRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<EnableExtensionResponse>,
   errors: [NotFound, Conflict],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -437,6 +447,7 @@ export const getCluster: API.OperationMethod<
   input: __S(24, __c3, 0) as any as S.Schema<GetClusterRequest>,
   output: __S(33, __c4, 1) as any as S.Schema<GetClusterResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -454,6 +465,7 @@ export const getClusterById: API.OperationMethod<
   input: __S(40, __c5, 0) as any as S.Schema<GetClusterByIdRequest>,
   output: __S(33, __c4, 1) as any as S.Schema<GetClusterResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -471,6 +483,7 @@ export const getUserCredentials: API.OperationMethod<
   input: __S(48, __c6, 0) as any as S.Schema<GetUserCredentialsRequest>,
   output: __S(50, __c6, 2) as any as S.Schema<GetUserCredentialsResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -488,6 +501,7 @@ export const listBackups: API.OperationMethod<
   input: __S(56, __c7, 0) as any as S.Schema<ListBackupsRequest>,
   output: __S(59, __c7, 3) as any as S.Schema<ListBackupsResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -505,6 +519,7 @@ export const listClusters: API.OperationMethod<
   input: __S(64, __c8, 0) as any as S.Schema<ListClustersRequest>,
   output: __S(66, __c8, 2) as any as S.Schema<ListClustersResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -522,6 +537,7 @@ export const listDatabases: API.OperationMethod<
   input: __S(72, __c9, 0) as any as S.Schema<ListDatabasesRequest>,
   output: __S(75, __c9, 3) as any as S.Schema<ListDatabasesResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -539,6 +555,7 @@ export const listExtensions: API.OperationMethod<
   input: __S(80, __c10, 0) as any as S.Schema<ListExtensionsRequest>,
   output: __S(84, __c10, 4) as any as S.Schema<ListExtensionsResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -556,6 +573,7 @@ export const listRegions: API.OperationMethod<
   input: __S(88, __c11, 0) as any as S.Schema<ListRegionsRequest>,
   output: __S(91, __c11, 3) as any as S.Schema<ListRegionsResponse>,
   errors: [],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -573,6 +591,7 @@ export const listUsers: API.OperationMethod<
   input: __S(96, __c12, 0) as any as S.Schema<ListUsersRequest>,
   output: __S(98, __c12, 2) as any as S.Schema<ListUsersResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -590,6 +609,7 @@ export const restoreBackup: API.OperationMethod<
   input: __S(104, __c13, 0) as any as S.Schema<RestoreBackupRequest>,
   output: __S(105, __c13, 1) as any as S.Schema<RestoreBackupResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -607,6 +627,7 @@ export const updateUserRole: API.OperationMethod<
   input: __S(128, __c16, 0) as any as S.Schema<UpdateUserRoleRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<UpdateUserRoleResponse>,
   errors: [NotFound],
+  serviceErrors: FlyIoServiceErrors,
   protocol: FlyApiProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,

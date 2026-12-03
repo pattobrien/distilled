@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -169,7 +171,7 @@ export class ThrottledException
     "ThrottledException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class TooManyTagsException
   extends /*@__PURE__*/ S.TaggedError<TooManyTagsException>()(
     "TooManyTagsException",
@@ -183,27 +185,27 @@ export type TraceId = string;
 export type TraceIdList = string[];
 export interface BatchGetTracesRequest {
   TraceIds: string[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type SegmentId = string;
 export type SegmentDocument = string;
 export interface Segment {
-  Id?: string;
-  Document?: string;
+  Id?: string | undefined;
+  Document?: string | undefined;
 }
 export type SegmentList = Segment[];
 export interface Trace {
-  Id?: string;
-  Duration?: number;
-  LimitExceeded?: boolean;
-  Segments?: Segment[];
+  Id?: string | undefined;
+  Duration?: number | undefined;
+  LimitExceeded?: boolean | undefined;
+  Segments?: Segment[] | undefined;
 }
 export type TraceList = Trace[];
 export type UnprocessedTraceIdList = string[];
 export interface BatchGetTracesResult {
-  Traces?: Trace[];
-  UnprocessedTraceIds?: string[];
-  NextToken?: string;
+  Traces?: Trace[] | undefined;
+  UnprocessedTraceIds?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RetrievalToken = string;
 export interface CancelTraceRetrievalRequest {
@@ -213,8 +215,8 @@ export interface CancelTraceRetrievalResult {}
 export type GroupName = string;
 export type FilterExpression = string;
 export interface InsightsConfiguration {
-  InsightsEnabled?: boolean;
-  NotificationsEnabled?: boolean;
+  InsightsEnabled?: boolean | undefined;
+  NotificationsEnabled?: boolean | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
@@ -225,18 +227,18 @@ export interface Tag {
 export type TagList = Tag[];
 export interface CreateGroupRequest {
   GroupName: string;
-  FilterExpression?: string;
-  InsightsConfiguration?: InsightsConfiguration;
-  Tags?: Tag[];
+  FilterExpression?: string | undefined;
+  InsightsConfiguration?: InsightsConfiguration | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface Group {
-  GroupName?: string;
-  GroupARN?: string;
-  FilterExpression?: string;
-  InsightsConfiguration?: InsightsConfiguration;
+  GroupName?: string | undefined;
+  GroupARN?: string | undefined;
+  FilterExpression?: string | undefined;
+  InsightsConfiguration?: InsightsConfiguration | undefined;
 }
 export interface CreateGroupResult {
-  Group?: Group;
+  Group?: Group | undefined;
 }
 export type RuleName = string;
 export type ResourceARN = string;
@@ -259,8 +261,8 @@ export interface SamplingRateBoost {
   CooldownWindowMinutes: number;
 }
 export interface SamplingRule {
-  RuleName?: string;
-  RuleARN?: string;
+  RuleName?: string | undefined;
+  RuleARN?: string | undefined;
   ResourceARN: string;
   Priority: number;
   FixedRate: number;
@@ -271,91 +273,91 @@ export interface SamplingRule {
   HTTPMethod: string;
   URLPath: string;
   Version: number;
-  Attributes?: { [key: string]: string | undefined };
-  SamplingRateBoost?: SamplingRateBoost;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  SamplingRateBoost?: SamplingRateBoost | undefined;
 }
 export interface CreateSamplingRuleRequest {
   SamplingRule: SamplingRule;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface SamplingRuleRecord {
-  SamplingRule?: SamplingRule;
-  CreatedAt?: Date;
-  ModifiedAt?: Date;
+  SamplingRule?: SamplingRule | undefined;
+  CreatedAt?: Date | undefined;
+  ModifiedAt?: Date | undefined;
 }
 export interface CreateSamplingRuleResult {
-  SamplingRuleRecord?: SamplingRuleRecord;
+  SamplingRuleRecord?: SamplingRuleRecord | undefined;
 }
 export type GroupARN = string;
 export interface DeleteGroupRequest {
-  GroupName?: string;
-  GroupARN?: string;
+  GroupName?: string | undefined;
+  GroupARN?: string | undefined;
 }
 export interface DeleteGroupResult {}
 export type PolicyName = string;
 export type PolicyRevisionId = string;
 export interface DeleteResourcePolicyRequest {
   PolicyName: string;
-  PolicyRevisionId?: string;
+  PolicyRevisionId?: string | undefined;
 }
 export interface DeleteResourcePolicyResult {}
 export interface DeleteSamplingRuleRequest {
-  RuleName?: string;
-  RuleARN?: string;
+  RuleName?: string | undefined;
+  RuleARN?: string | undefined;
 }
 export interface DeleteSamplingRuleResult {
-  SamplingRuleRecord?: SamplingRuleRecord;
+  SamplingRuleRecord?: SamplingRuleRecord | undefined;
 }
 export interface GetEncryptionConfigRequest {}
 export type EncryptionStatus = "UPDATING" | "ACTIVE" | (string & {});
 export type EncryptionType = "NONE" | "KMS" | (string & {});
 export interface EncryptionConfig {
-  KeyId?: string;
-  Status?: EncryptionStatus;
-  Type?: EncryptionType;
+  KeyId?: string | undefined;
+  Status?: EncryptionStatus | undefined;
+  Type?: EncryptionType | undefined;
 }
 export interface GetEncryptionConfigResult {
-  EncryptionConfig?: EncryptionConfig;
+  EncryptionConfig?: EncryptionConfig | undefined;
 }
 export interface GetGroupRequest {
-  GroupName?: string;
-  GroupARN?: string;
+  GroupName?: string | undefined;
+  GroupARN?: string | undefined;
 }
 export interface GetGroupResult {
-  Group?: Group;
+  Group?: Group | undefined;
 }
 export type GetGroupsNextToken = string;
 export interface GetGroupsRequest {
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface GroupSummary {
-  GroupName?: string;
-  GroupARN?: string;
-  FilterExpression?: string;
-  InsightsConfiguration?: InsightsConfiguration;
+  GroupName?: string | undefined;
+  GroupARN?: string | undefined;
+  FilterExpression?: string | undefined;
+  InsightsConfiguration?: InsightsConfiguration | undefined;
 }
 export type GroupSummaryList = GroupSummary[];
 export interface GetGroupsResult {
-  Groups?: GroupSummary[];
-  NextToken?: string;
+  Groups?: GroupSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetIndexingRulesRequest {
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ProbabilisticRuleValue {
   DesiredSamplingPercentage: number;
-  ActualSamplingPercentage?: number;
+  ActualSamplingPercentage?: number | undefined;
 }
 export type IndexingRuleValue = { Probabilistic: ProbabilisticRuleValue };
 export interface IndexingRule {
-  Name?: string;
-  ModifiedAt?: Date;
-  Rule?: IndexingRuleValue;
+  Name?: string | undefined;
+  ModifiedAt?: Date | undefined;
+  Rule?: IndexingRuleValue | undefined;
 }
 export type IndexingRuleList = IndexingRule[];
 export interface GetIndexingRulesResult {
-  IndexingRules?: IndexingRule[];
-  NextToken?: string;
+  IndexingRules?: IndexingRule[] | undefined;
+  NextToken?: string | undefined;
 }
 export type InsightId = string;
 export interface GetInsightRequest {
@@ -363,123 +365,123 @@ export interface GetInsightRequest {
 }
 export type ServiceNames = string[];
 export interface ServiceId {
-  Name?: string;
-  Names?: string[];
-  AccountId?: string;
-  Type?: string;
+  Name?: string | undefined;
+  Names?: string[] | undefined;
+  AccountId?: string | undefined;
+  Type?: string | undefined;
 }
 export type InsightCategory = "FAULT" | (string & {});
 export type InsightCategoryList = InsightCategory[];
 export type InsightState = "ACTIVE" | "CLOSED" | (string & {});
 export type InsightSummaryText = string;
 export interface RequestImpactStatistics {
-  FaultCount?: number;
-  OkCount?: number;
-  TotalCount?: number;
+  FaultCount?: number | undefined;
+  OkCount?: number | undefined;
+  TotalCount?: number | undefined;
 }
 export interface AnomalousService {
-  ServiceId?: ServiceId;
+  ServiceId?: ServiceId | undefined;
 }
 export type AnomalousServiceList = AnomalousService[];
 export interface Insight {
-  InsightId?: string;
-  GroupARN?: string;
-  GroupName?: string;
-  RootCauseServiceId?: ServiceId;
-  Categories?: InsightCategory[];
-  State?: InsightState;
-  StartTime?: Date;
-  EndTime?: Date;
-  Summary?: string;
-  ClientRequestImpactStatistics?: RequestImpactStatistics;
-  RootCauseServiceRequestImpactStatistics?: RequestImpactStatistics;
-  TopAnomalousServices?: AnomalousService[];
+  InsightId?: string | undefined;
+  GroupARN?: string | undefined;
+  GroupName?: string | undefined;
+  RootCauseServiceId?: ServiceId | undefined;
+  Categories?: InsightCategory[] | undefined;
+  State?: InsightState | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Summary?: string | undefined;
+  ClientRequestImpactStatistics?: RequestImpactStatistics | undefined;
+  RootCauseServiceRequestImpactStatistics?: RequestImpactStatistics | undefined;
+  TopAnomalousServices?: AnomalousService[] | undefined;
 }
 export interface GetInsightResult {
-  Insight?: Insight;
+  Insight?: Insight | undefined;
 }
 export type GetInsightEventsMaxResults = number;
 export type Token = string;
 export interface GetInsightEventsRequest {
   InsightId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type EventSummaryText = string;
 export interface InsightEvent {
-  Summary?: string;
-  EventTime?: Date;
-  ClientRequestImpactStatistics?: RequestImpactStatistics;
-  RootCauseServiceRequestImpactStatistics?: RequestImpactStatistics;
-  TopAnomalousServices?: AnomalousService[];
+  Summary?: string | undefined;
+  EventTime?: Date | undefined;
+  ClientRequestImpactStatistics?: RequestImpactStatistics | undefined;
+  RootCauseServiceRequestImpactStatistics?: RequestImpactStatistics | undefined;
+  TopAnomalousServices?: AnomalousService[] | undefined;
 }
 export type InsightEventList = InsightEvent[];
 export interface GetInsightEventsResult {
-  InsightEvents?: InsightEvent[];
-  NextToken?: string;
+  InsightEvents?: InsightEvent[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetInsightImpactGraphRequest {
   InsightId: string;
   StartTime: Date;
   EndTime: Date;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface InsightImpactGraphEdge {
-  ReferenceId?: number;
+  ReferenceId?: number | undefined;
 }
 export type InsightImpactGraphEdgeList = InsightImpactGraphEdge[];
 export interface InsightImpactGraphService {
-  ReferenceId?: number;
-  Type?: string;
-  Name?: string;
-  Names?: string[];
-  AccountId?: string;
-  Edges?: InsightImpactGraphEdge[];
+  ReferenceId?: number | undefined;
+  Type?: string | undefined;
+  Name?: string | undefined;
+  Names?: string[] | undefined;
+  AccountId?: string | undefined;
+  Edges?: InsightImpactGraphEdge[] | undefined;
 }
 export type InsightImpactGraphServiceList = InsightImpactGraphService[];
 export interface GetInsightImpactGraphResult {
-  InsightId?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  ServiceGraphStartTime?: Date;
-  ServiceGraphEndTime?: Date;
-  Services?: InsightImpactGraphService[];
-  NextToken?: string;
+  InsightId?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  ServiceGraphStartTime?: Date | undefined;
+  ServiceGraphEndTime?: Date | undefined;
+  Services?: InsightImpactGraphService[] | undefined;
+  NextToken?: string | undefined;
 }
 export type InsightStateList = InsightState[];
 export type GetInsightSummariesMaxResults = number;
 export interface GetInsightSummariesRequest {
-  States?: InsightState[];
-  GroupARN?: string;
-  GroupName?: string;
+  States?: InsightState[] | undefined;
+  GroupARN?: string | undefined;
+  GroupName?: string | undefined;
   StartTime: Date;
   EndTime: Date;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface InsightSummary {
-  InsightId?: string;
-  GroupARN?: string;
-  GroupName?: string;
-  RootCauseServiceId?: ServiceId;
-  Categories?: InsightCategory[];
-  State?: InsightState;
-  StartTime?: Date;
-  EndTime?: Date;
-  Summary?: string;
-  ClientRequestImpactStatistics?: RequestImpactStatistics;
-  RootCauseServiceRequestImpactStatistics?: RequestImpactStatistics;
-  TopAnomalousServices?: AnomalousService[];
-  LastUpdateTime?: Date;
+  InsightId?: string | undefined;
+  GroupARN?: string | undefined;
+  GroupName?: string | undefined;
+  RootCauseServiceId?: ServiceId | undefined;
+  Categories?: InsightCategory[] | undefined;
+  State?: InsightState | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Summary?: string | undefined;
+  ClientRequestImpactStatistics?: RequestImpactStatistics | undefined;
+  RootCauseServiceRequestImpactStatistics?: RequestImpactStatistics | undefined;
+  TopAnomalousServices?: AnomalousService[] | undefined;
+  LastUpdateTime?: Date | undefined;
 }
 export type InsightSummaryList = InsightSummary[];
 export interface GetInsightSummariesResult {
-  InsightSummaries?: InsightSummary[];
-  NextToken?: string;
+  InsightSummaries?: InsightSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetRetrievedTracesGraphRequest {
   RetrievalToken: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type RetrievalStatus =
   | "SCHEDULED"
@@ -490,104 +492,104 @@ export type RetrievalStatus =
   | "TIMEOUT"
   | (string & {});
 export interface ErrorStatistics {
-  ThrottleCount?: number;
-  OtherCount?: number;
-  TotalCount?: number;
+  ThrottleCount?: number | undefined;
+  OtherCount?: number | undefined;
+  TotalCount?: number | undefined;
 }
 export interface FaultStatistics {
-  OtherCount?: number;
-  TotalCount?: number;
+  OtherCount?: number | undefined;
+  TotalCount?: number | undefined;
 }
 export interface EdgeStatistics {
-  OkCount?: number;
-  ErrorStatistics?: ErrorStatistics;
-  FaultStatistics?: FaultStatistics;
-  TotalCount?: number;
-  TotalResponseTime?: number;
+  OkCount?: number | undefined;
+  ErrorStatistics?: ErrorStatistics | undefined;
+  FaultStatistics?: FaultStatistics | undefined;
+  TotalCount?: number | undefined;
+  TotalResponseTime?: number | undefined;
 }
 export interface HistogramEntry {
-  Value?: number;
-  Count?: number;
+  Value?: number | undefined;
+  Count?: number | undefined;
 }
 export type Histogram = HistogramEntry[];
 export type AliasNames = string[];
 export interface Alias {
-  Name?: string;
-  Names?: string[];
-  Type?: string;
+  Name?: string | undefined;
+  Names?: string[] | undefined;
+  Type?: string | undefined;
 }
 export type AliasList = Alias[];
 export interface Edge {
-  ReferenceId?: number;
-  StartTime?: Date;
-  EndTime?: Date;
-  SummaryStatistics?: EdgeStatistics;
-  ResponseTimeHistogram?: HistogramEntry[];
-  Aliases?: Alias[];
-  EdgeType?: string;
-  ReceivedEventAgeHistogram?: HistogramEntry[];
+  ReferenceId?: number | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  SummaryStatistics?: EdgeStatistics | undefined;
+  ResponseTimeHistogram?: HistogramEntry[] | undefined;
+  Aliases?: Alias[] | undefined;
+  EdgeType?: string | undefined;
+  ReceivedEventAgeHistogram?: HistogramEntry[] | undefined;
 }
 export type EdgeList = Edge[];
 export interface ServiceStatistics {
-  OkCount?: number;
-  ErrorStatistics?: ErrorStatistics;
-  FaultStatistics?: FaultStatistics;
-  TotalCount?: number;
-  TotalResponseTime?: number;
+  OkCount?: number | undefined;
+  ErrorStatistics?: ErrorStatistics | undefined;
+  FaultStatistics?: FaultStatistics | undefined;
+  TotalCount?: number | undefined;
+  TotalResponseTime?: number | undefined;
 }
 export interface Service {
-  ReferenceId?: number;
-  Name?: string;
-  Names?: string[];
-  Root?: boolean;
-  AccountId?: string;
-  Type?: string;
-  State?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  Edges?: Edge[];
-  SummaryStatistics?: ServiceStatistics;
-  DurationHistogram?: HistogramEntry[];
-  ResponseTimeHistogram?: HistogramEntry[];
+  ReferenceId?: number | undefined;
+  Name?: string | undefined;
+  Names?: string[] | undefined;
+  Root?: boolean | undefined;
+  AccountId?: string | undefined;
+  Type?: string | undefined;
+  State?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Edges?: Edge[] | undefined;
+  SummaryStatistics?: ServiceStatistics | undefined;
+  DurationHistogram?: HistogramEntry[] | undefined;
+  ResponseTimeHistogram?: HistogramEntry[] | undefined;
 }
 export interface GraphLink {
-  ReferenceType?: string;
-  SourceTraceId?: string;
-  DestinationTraceIds?: string[];
+  ReferenceType?: string | undefined;
+  SourceTraceId?: string | undefined;
+  DestinationTraceIds?: string[] | undefined;
 }
 export type LinksList = GraphLink[];
 export interface RetrievedService {
-  Service?: Service;
-  Links?: GraphLink[];
+  Service?: Service | undefined;
+  Links?: GraphLink[] | undefined;
 }
 export type RetrievedServicesList = RetrievedService[];
 export interface GetRetrievedTracesGraphResult {
-  RetrievalStatus?: RetrievalStatus;
-  Services?: RetrievedService[];
-  NextToken?: string;
+  RetrievalStatus?: RetrievalStatus | undefined;
+  Services?: RetrievedService[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetSamplingRulesRequest {
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type SamplingRuleRecordList = SamplingRuleRecord[];
 export interface GetSamplingRulesResult {
-  SamplingRuleRecords?: SamplingRuleRecord[];
-  NextToken?: string;
+  SamplingRuleRecords?: SamplingRuleRecord[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetSamplingStatisticSummariesRequest {
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface SamplingStatisticSummary {
-  RuleName?: string;
-  Timestamp?: Date;
-  RequestCount?: number;
-  BorrowCount?: number;
-  SampledCount?: number;
+  RuleName?: string | undefined;
+  Timestamp?: Date | undefined;
+  RequestCount?: number | undefined;
+  BorrowCount?: number | undefined;
+  SampledCount?: number | undefined;
 }
 export type SamplingStatisticSummaryList = SamplingStatisticSummary[];
 export interface GetSamplingStatisticSummariesResult {
-  SamplingStatisticSummaries?: SamplingStatisticSummary[];
-  NextToken?: string;
+  SamplingStatisticSummaries?: SamplingStatisticSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ClientID = string;
 export type RequestCount = number;
@@ -599,7 +601,7 @@ export interface SamplingStatisticsDocument {
   Timestamp: Date;
   RequestCount: number;
   SampledCount: number;
-  BorrowCount?: number;
+  BorrowCount?: number | undefined;
 }
 export type SamplingStatisticsDocumentList = SamplingStatisticsDocument[];
 export type AnomalyCount = number;
@@ -616,328 +618,328 @@ export interface SamplingBoostStatisticsDocument {
 export type SamplingBoostStatisticsDocumentList = SamplingBoostStatisticsDocument[];
 export interface GetSamplingTargetsRequest {
   SamplingStatisticsDocuments: SamplingStatisticsDocument[];
-  SamplingBoostStatisticsDocuments?: SamplingBoostStatisticsDocument[];
+  SamplingBoostStatisticsDocuments?: SamplingBoostStatisticsDocument[] | undefined;
 }
 export interface SamplingBoost {
   BoostRate: number;
   BoostRateTTL: Date;
 }
 export interface SamplingTargetDocument {
-  RuleName?: string;
-  FixedRate?: number;
-  ReservoirQuota?: number;
-  ReservoirQuotaTTL?: Date;
-  Interval?: number;
-  SamplingBoost?: SamplingBoost;
+  RuleName?: string | undefined;
+  FixedRate?: number | undefined;
+  ReservoirQuota?: number | undefined;
+  ReservoirQuotaTTL?: Date | undefined;
+  Interval?: number | undefined;
+  SamplingBoost?: SamplingBoost | undefined;
 }
 export type SamplingTargetDocumentList = SamplingTargetDocument[];
 export interface UnprocessedStatistics {
-  RuleName?: string;
-  ErrorCode?: string;
-  Message?: string;
+  RuleName?: string | undefined;
+  ErrorCode?: string | undefined;
+  Message?: string | undefined;
 }
 export type UnprocessedStatisticsList = UnprocessedStatistics[];
 export interface GetSamplingTargetsResult {
-  SamplingTargetDocuments?: SamplingTargetDocument[];
-  LastRuleModification?: Date;
-  UnprocessedStatistics?: UnprocessedStatistics[];
-  UnprocessedBoostStatistics?: UnprocessedStatistics[];
+  SamplingTargetDocuments?: SamplingTargetDocument[] | undefined;
+  LastRuleModification?: Date | undefined;
+  UnprocessedStatistics?: UnprocessedStatistics[] | undefined;
+  UnprocessedBoostStatistics?: UnprocessedStatistics[] | undefined;
 }
 export interface GetServiceGraphRequest {
   StartTime: Date;
   EndTime: Date;
-  GroupName?: string;
-  GroupARN?: string;
-  NextToken?: string;
+  GroupName?: string | undefined;
+  GroupARN?: string | undefined;
+  NextToken?: string | undefined;
 }
 export type ServiceList = Service[];
 export interface GetServiceGraphResult {
-  StartTime?: Date;
-  EndTime?: Date;
-  Services?: Service[];
-  ContainsOldGroupVersions?: boolean;
-  NextToken?: string;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Services?: Service[] | undefined;
+  ContainsOldGroupVersions?: boolean | undefined;
+  NextToken?: string | undefined;
 }
 export type EntitySelectorExpression = string;
 export interface GetTimeSeriesServiceStatisticsRequest {
   StartTime: Date;
   EndTime: Date;
-  GroupName?: string;
-  GroupARN?: string;
-  EntitySelectorExpression?: string;
-  Period?: number;
-  ForecastStatistics?: boolean;
-  NextToken?: string;
+  GroupName?: string | undefined;
+  GroupARN?: string | undefined;
+  EntitySelectorExpression?: string | undefined;
+  Period?: number | undefined;
+  ForecastStatistics?: boolean | undefined;
+  NextToken?: string | undefined;
 }
 export interface ForecastStatistics {
-  FaultCountHigh?: number;
-  FaultCountLow?: number;
+  FaultCountHigh?: number | undefined;
+  FaultCountLow?: number | undefined;
 }
 export interface TimeSeriesServiceStatistics {
-  Timestamp?: Date;
-  EdgeSummaryStatistics?: EdgeStatistics;
-  ServiceSummaryStatistics?: ServiceStatistics;
-  ServiceForecastStatistics?: ForecastStatistics;
-  ResponseTimeHistogram?: HistogramEntry[];
+  Timestamp?: Date | undefined;
+  EdgeSummaryStatistics?: EdgeStatistics | undefined;
+  ServiceSummaryStatistics?: ServiceStatistics | undefined;
+  ServiceForecastStatistics?: ForecastStatistics | undefined;
+  ResponseTimeHistogram?: HistogramEntry[] | undefined;
 }
 export type TimeSeriesServiceStatisticsList = TimeSeriesServiceStatistics[];
 export interface GetTimeSeriesServiceStatisticsResult {
-  TimeSeriesServiceStatistics?: TimeSeriesServiceStatistics[];
-  ContainsOldGroupVersions?: boolean;
-  NextToken?: string;
+  TimeSeriesServiceStatistics?: TimeSeriesServiceStatistics[] | undefined;
+  ContainsOldGroupVersions?: boolean | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetTraceGraphRequest {
   TraceIds: string[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface GetTraceGraphResult {
-  Services?: Service[];
-  NextToken?: string;
+  Services?: Service[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetTraceSegmentDestinationRequest {}
 export type TraceSegmentDestination = "XRay" | "CloudWatchLogs" | (string & {});
 export type TraceSegmentDestinationStatus = "PENDING" | "ACTIVE" | (string & {});
 export interface GetTraceSegmentDestinationResult {
-  Destination?: TraceSegmentDestination;
-  Status?: TraceSegmentDestinationStatus;
+  Destination?: TraceSegmentDestination | undefined;
+  Status?: TraceSegmentDestinationStatus | undefined;
 }
 export type TimeRangeType = "TraceId" | "Event" | "Service" | (string & {});
 export type SamplingStrategyName = "PartialScan" | "FixedRate" | (string & {});
 export interface SamplingStrategy {
-  Name?: SamplingStrategyName;
-  Value?: number;
+  Name?: SamplingStrategyName | undefined;
+  Value?: number | undefined;
 }
 export interface GetTraceSummariesRequest {
   StartTime: Date;
   EndTime: Date;
-  TimeRangeType?: TimeRangeType;
-  Sampling?: boolean;
-  SamplingStrategy?: SamplingStrategy;
-  FilterExpression?: string;
-  NextToken?: string;
+  TimeRangeType?: TimeRangeType | undefined;
+  Sampling?: boolean | undefined;
+  SamplingStrategy?: SamplingStrategy | undefined;
+  FilterExpression?: string | undefined;
+  NextToken?: string | undefined;
 }
 export interface Http {
-  HttpURL?: string;
-  HttpStatus?: number;
-  HttpMethod?: string;
-  UserAgent?: string;
-  ClientIp?: string;
+  HttpURL?: string | undefined;
+  HttpStatus?: number | undefined;
+  HttpMethod?: string | undefined;
+  UserAgent?: string | undefined;
+  ClientIp?: string | undefined;
 }
 export type AnnotationKey = string;
 export type AnnotationValue =
-  | { NumberValue: number; BooleanValue?: never; StringValue?: never }
-  | { NumberValue?: never; BooleanValue: boolean; StringValue?: never }
-  | { NumberValue?: never; BooleanValue?: never; StringValue: string };
+  | { NumberValue: number; BooleanValue?: undefined; StringValue?: undefined }
+  | { NumberValue?: undefined; BooleanValue: boolean; StringValue?: undefined }
+  | { NumberValue?: undefined; BooleanValue?: undefined; StringValue: string };
 export type ServiceIds = ServiceId[];
 export interface ValueWithServiceIds {
-  AnnotationValue?: AnnotationValue;
-  ServiceIds?: ServiceId[];
+  AnnotationValue?: AnnotationValue | undefined;
+  ServiceIds?: ServiceId[] | undefined;
 }
 export type ValuesWithServiceIds = ValueWithServiceIds[];
 export type Annotations = { [key: string]: ValueWithServiceIds[] | undefined };
 export interface TraceUser {
-  UserName?: string;
-  ServiceIds?: ServiceId[];
+  UserName?: string | undefined;
+  ServiceIds?: ServiceId[] | undefined;
 }
 export type TraceUsers = TraceUser[];
 export interface ResourceARNDetail {
-  ARN?: string;
+  ARN?: string | undefined;
 }
 export type TraceResourceARNs = ResourceARNDetail[];
 export interface InstanceIdDetail {
-  Id?: string;
+  Id?: string | undefined;
 }
 export type TraceInstanceIds = InstanceIdDetail[];
 export interface AvailabilityZoneDetail {
-  Name?: string;
+  Name?: string | undefined;
 }
 export type TraceAvailabilityZones = AvailabilityZoneDetail[];
 export interface RootCauseException {
-  Name?: string;
-  Message?: string;
+  Name?: string | undefined;
+  Message?: string | undefined;
 }
 export type RootCauseExceptions = RootCauseException[];
 export interface FaultRootCauseEntity {
-  Name?: string;
-  Exceptions?: RootCauseException[];
-  Remote?: boolean;
+  Name?: string | undefined;
+  Exceptions?: RootCauseException[] | undefined;
+  Remote?: boolean | undefined;
 }
 export type FaultRootCauseEntityPath = FaultRootCauseEntity[];
 export interface FaultRootCauseService {
-  Name?: string;
-  Names?: string[];
-  Type?: string;
-  AccountId?: string;
-  EntityPath?: FaultRootCauseEntity[];
-  Inferred?: boolean;
+  Name?: string | undefined;
+  Names?: string[] | undefined;
+  Type?: string | undefined;
+  AccountId?: string | undefined;
+  EntityPath?: FaultRootCauseEntity[] | undefined;
+  Inferred?: boolean | undefined;
 }
 export type FaultRootCauseServices = FaultRootCauseService[];
 export interface FaultRootCause {
-  Services?: FaultRootCauseService[];
-  ClientImpacting?: boolean;
+  Services?: FaultRootCauseService[] | undefined;
+  ClientImpacting?: boolean | undefined;
 }
 export type FaultRootCauses = FaultRootCause[];
 export interface ErrorRootCauseEntity {
-  Name?: string;
-  Exceptions?: RootCauseException[];
-  Remote?: boolean;
+  Name?: string | undefined;
+  Exceptions?: RootCauseException[] | undefined;
+  Remote?: boolean | undefined;
 }
 export type ErrorRootCauseEntityPath = ErrorRootCauseEntity[];
 export interface ErrorRootCauseService {
-  Name?: string;
-  Names?: string[];
-  Type?: string;
-  AccountId?: string;
-  EntityPath?: ErrorRootCauseEntity[];
-  Inferred?: boolean;
+  Name?: string | undefined;
+  Names?: string[] | undefined;
+  Type?: string | undefined;
+  AccountId?: string | undefined;
+  EntityPath?: ErrorRootCauseEntity[] | undefined;
+  Inferred?: boolean | undefined;
 }
 export type ErrorRootCauseServices = ErrorRootCauseService[];
 export interface ErrorRootCause {
-  Services?: ErrorRootCauseService[];
-  ClientImpacting?: boolean;
+  Services?: ErrorRootCauseService[] | undefined;
+  ClientImpacting?: boolean | undefined;
 }
 export type ErrorRootCauses = ErrorRootCause[];
 export interface ResponseTimeRootCauseEntity {
-  Name?: string;
-  Coverage?: number;
-  Remote?: boolean;
+  Name?: string | undefined;
+  Coverage?: number | undefined;
+  Remote?: boolean | undefined;
 }
 export type ResponseTimeRootCauseEntityPath = ResponseTimeRootCauseEntity[];
 export interface ResponseTimeRootCauseService {
-  Name?: string;
-  Names?: string[];
-  Type?: string;
-  AccountId?: string;
-  EntityPath?: ResponseTimeRootCauseEntity[];
-  Inferred?: boolean;
+  Name?: string | undefined;
+  Names?: string[] | undefined;
+  Type?: string | undefined;
+  AccountId?: string | undefined;
+  EntityPath?: ResponseTimeRootCauseEntity[] | undefined;
+  Inferred?: boolean | undefined;
 }
 export type ResponseTimeRootCauseServices = ResponseTimeRootCauseService[];
 export interface ResponseTimeRootCause {
-  Services?: ResponseTimeRootCauseService[];
-  ClientImpacting?: boolean;
+  Services?: ResponseTimeRootCauseService[] | undefined;
+  ClientImpacting?: boolean | undefined;
 }
 export type ResponseTimeRootCauses = ResponseTimeRootCause[];
 export interface TraceSummary {
-  Id?: string;
-  StartTime?: Date;
-  Duration?: number;
-  ResponseTime?: number;
-  HasFault?: boolean;
-  HasError?: boolean;
-  HasThrottle?: boolean;
-  IsPartial?: boolean;
-  Http?: Http;
-  Annotations?: { [key: string]: ValueWithServiceIds[] | undefined };
-  Users?: TraceUser[];
-  ServiceIds?: ServiceId[];
-  ResourceARNs?: ResourceARNDetail[];
-  InstanceIds?: InstanceIdDetail[];
-  AvailabilityZones?: AvailabilityZoneDetail[];
-  EntryPoint?: ServiceId;
-  FaultRootCauses?: FaultRootCause[];
-  ErrorRootCauses?: ErrorRootCause[];
-  ResponseTimeRootCauses?: ResponseTimeRootCause[];
-  Revision?: number;
-  MatchedEventTime?: Date;
+  Id?: string | undefined;
+  StartTime?: Date | undefined;
+  Duration?: number | undefined;
+  ResponseTime?: number | undefined;
+  HasFault?: boolean | undefined;
+  HasError?: boolean | undefined;
+  HasThrottle?: boolean | undefined;
+  IsPartial?: boolean | undefined;
+  Http?: Http | undefined;
+  Annotations?: { [key: string]: ValueWithServiceIds[] | undefined } | undefined;
+  Users?: TraceUser[] | undefined;
+  ServiceIds?: ServiceId[] | undefined;
+  ResourceARNs?: ResourceARNDetail[] | undefined;
+  InstanceIds?: InstanceIdDetail[] | undefined;
+  AvailabilityZones?: AvailabilityZoneDetail[] | undefined;
+  EntryPoint?: ServiceId | undefined;
+  FaultRootCauses?: FaultRootCause[] | undefined;
+  ErrorRootCauses?: ErrorRootCause[] | undefined;
+  ResponseTimeRootCauses?: ResponseTimeRootCause[] | undefined;
+  Revision?: number | undefined;
+  MatchedEventTime?: Date | undefined;
 }
 export type TraceSummaryList = TraceSummary[];
 export interface GetTraceSummariesResult {
-  TraceSummaries?: TraceSummary[];
-  ApproximateTime?: Date;
-  TracesProcessedCount?: number;
-  NextToken?: string;
+  TraceSummaries?: TraceSummary[] | undefined;
+  ApproximateTime?: Date | undefined;
+  TracesProcessedCount?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ResourcePolicyNextToken = string;
 export interface ListResourcePoliciesRequest {
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type PolicyDocument = string;
 export interface ResourcePolicy {
-  PolicyName?: string;
-  PolicyDocument?: string;
-  PolicyRevisionId?: string;
-  LastUpdatedTime?: Date;
+  PolicyName?: string | undefined;
+  PolicyDocument?: string | undefined;
+  PolicyRevisionId?: string | undefined;
+  LastUpdatedTime?: Date | undefined;
 }
 export type ResourcePolicyList = ResourcePolicy[];
 export interface ListResourcePoliciesResult {
-  ResourcePolicies?: ResourcePolicy[];
-  NextToken?: string;
+  ResourcePolicies?: ResourcePolicy[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TraceFormatType = "XRAY" | "OTEL" | (string & {});
 export interface ListRetrievedTracesRequest {
   RetrievalToken: string;
-  TraceFormat?: TraceFormatType;
-  NextToken?: string;
+  TraceFormat?: TraceFormatType | undefined;
+  NextToken?: string | undefined;
 }
 export type SpanId = string;
 export type SpanDocument = string;
 export interface Span {
-  Id?: string;
-  Document?: string;
+  Id?: string | undefined;
+  Document?: string | undefined;
 }
 export type SpanList = Span[];
 export interface RetrievedTrace {
-  Id?: string;
-  Duration?: number;
-  Spans?: Span[];
+  Id?: string | undefined;
+  Duration?: number | undefined;
+  Spans?: Span[] | undefined;
 }
 export type TraceSpanList = RetrievedTrace[];
 export interface ListRetrievedTracesResult {
-  RetrievalStatus?: RetrievalStatus;
-  TraceFormat?: TraceFormatType;
-  Traces?: RetrievedTrace[];
-  NextToken?: string;
+  RetrievalStatus?: RetrievalStatus | undefined;
+  TraceFormat?: TraceFormatType | undefined;
+  Traces?: RetrievedTrace[] | undefined;
+  NextToken?: string | undefined;
 }
 export type AmazonResourceName = string;
 export interface ListTagsForResourceRequest {
   ResourceARN: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
-  NextToken?: string;
+  Tags?: Tag[] | undefined;
+  NextToken?: string | undefined;
 }
 export type EncryptionKeyId = string;
 export interface PutEncryptionConfigRequest {
-  KeyId?: string;
+  KeyId?: string | undefined;
   Type: EncryptionType;
 }
 export interface PutEncryptionConfigResult {
-  EncryptionConfig?: EncryptionConfig;
+  EncryptionConfig?: EncryptionConfig | undefined;
 }
 export interface PutResourcePolicyRequest {
   PolicyName: string;
   PolicyDocument: string;
-  PolicyRevisionId?: string;
-  BypassPolicyLockoutCheck?: boolean;
+  PolicyRevisionId?: string | undefined;
+  BypassPolicyLockoutCheck?: boolean | undefined;
 }
 export interface PutResourcePolicyResult {
-  ResourcePolicy?: ResourcePolicy;
+  ResourcePolicy?: ResourcePolicy | undefined;
 }
 export interface BackendConnectionErrors {
-  TimeoutCount?: number;
-  ConnectionRefusedCount?: number;
-  HTTPCode4XXCount?: number;
-  HTTPCode5XXCount?: number;
-  UnknownHostCount?: number;
-  OtherCount?: number;
+  TimeoutCount?: number | undefined;
+  ConnectionRefusedCount?: number | undefined;
+  HTTPCode4XXCount?: number | undefined;
+  HTTPCode5XXCount?: number | undefined;
+  UnknownHostCount?: number | undefined;
+  OtherCount?: number | undefined;
 }
 export interface TelemetryRecord {
   Timestamp: Date;
-  SegmentsReceivedCount?: number;
-  SegmentsSentCount?: number;
-  SegmentsSpilloverCount?: number;
-  SegmentsRejectedCount?: number;
-  BackendConnectionErrors?: BackendConnectionErrors;
+  SegmentsReceivedCount?: number | undefined;
+  SegmentsSentCount?: number | undefined;
+  SegmentsSpilloverCount?: number | undefined;
+  SegmentsRejectedCount?: number | undefined;
+  BackendConnectionErrors?: BackendConnectionErrors | undefined;
 }
 export type TelemetryRecordList = TelemetryRecord[];
 export type EC2InstanceId = string;
 export type Hostname = string;
 export interface PutTelemetryRecordsRequest {
   TelemetryRecords: TelemetryRecord[];
-  EC2InstanceId?: string;
-  Hostname?: string;
-  ResourceARN?: string;
+  EC2InstanceId?: string | undefined;
+  Hostname?: string | undefined;
+  ResourceARN?: string | undefined;
 }
 export interface PutTelemetryRecordsResult {}
 export type TraceSegmentDocument = string;
@@ -946,13 +948,13 @@ export interface PutTraceSegmentsRequest {
   TraceSegmentDocuments: string[];
 }
 export interface UnprocessedTraceSegment {
-  Id?: string;
-  ErrorCode?: string;
-  Message?: string;
+  Id?: string | undefined;
+  ErrorCode?: string | undefined;
+  Message?: string | undefined;
 }
 export type UnprocessedTraceSegmentList = UnprocessedTraceSegment[];
 export interface PutTraceSegmentsResult {
-  UnprocessedTraceSegments?: UnprocessedTraceSegment[];
+  UnprocessedTraceSegments?: UnprocessedTraceSegment[] | undefined;
 }
 export type TraceIdListForRetrieval = string[];
 export interface StartTraceRetrievalRequest {
@@ -961,7 +963,7 @@ export interface StartTraceRetrievalRequest {
   EndTime: Date;
 }
 export interface StartTraceRetrievalResult {
-  RetrievalToken?: string;
+  RetrievalToken?: string | undefined;
 }
 export interface TagResourceRequest {
   ResourceARN: string;
@@ -975,13 +977,13 @@ export interface UntagResourceRequest {
 }
 export interface UntagResourceResponse {}
 export interface UpdateGroupRequest {
-  GroupName?: string;
-  GroupARN?: string;
-  FilterExpression?: string;
-  InsightsConfiguration?: InsightsConfiguration;
+  GroupName?: string | undefined;
+  GroupARN?: string | undefined;
+  FilterExpression?: string | undefined;
+  InsightsConfiguration?: InsightsConfiguration | undefined;
 }
 export interface UpdateGroupResult {
-  Group?: Group;
+  Group?: Group | undefined;
 }
 export interface ProbabilisticRuleValueUpdate {
   DesiredSamplingPercentage: number;
@@ -992,35 +994,40 @@ export interface UpdateIndexingRuleRequest {
   Rule: IndexingRuleValueUpdate;
 }
 export interface UpdateIndexingRuleResult {
-  IndexingRule?: IndexingRule;
+  IndexingRule?: IndexingRule | undefined;
 }
 export interface SamplingRuleUpdate {
-  RuleName?: string;
-  RuleARN?: string;
-  ResourceARN?: string;
-  Priority?: number;
-  FixedRate?: number;
-  ReservoirSize?: number;
-  Host?: string;
-  ServiceName?: string;
-  ServiceType?: string;
-  HTTPMethod?: string;
-  URLPath?: string;
-  Attributes?: { [key: string]: string | undefined };
-  SamplingRateBoost?: SamplingRateBoost;
+  RuleName?: string | undefined;
+  RuleARN?: string | undefined;
+  ResourceARN?: string | undefined;
+  Priority?: number | undefined;
+  FixedRate?: number | undefined;
+  ReservoirSize?: number | undefined;
+  Host?: string | undefined;
+  ServiceName?: string | undefined;
+  ServiceType?: string | undefined;
+  HTTPMethod?: string | undefined;
+  URLPath?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  SamplingRateBoost?: SamplingRateBoost | undefined;
 }
 export interface UpdateSamplingRuleRequest {
   SamplingRuleUpdate: SamplingRuleUpdate;
 }
 export interface UpdateSamplingRuleResult {
-  SamplingRuleRecord?: SamplingRuleRecord;
+  SamplingRuleRecord?: SamplingRuleRecord | undefined;
+}
+export type KmsKeyId = string;
+export interface CloudWatchLogsConfiguration {
+  SpansLogGroupKmsKeyId?: string | undefined;
 }
 export interface UpdateTraceSegmentDestinationRequest {
-  Destination?: TraceSegmentDestination;
+  Destination?: TraceSegmentDestination | undefined;
+  CloudWatchLogsConfiguration?: CloudWatchLogsConfiguration | undefined;
 }
 export interface UpdateTraceSegmentDestinationResult {
-  Destination?: TraceSegmentDestination;
-  Status?: TraceSegmentDestinationStatus;
+  Destination?: TraceSegmentDestination | undefined;
+  Status?: TraceSegmentDestinationStatus | undefined;
 }
 export type ErrorMessage = string;
 export type BatchGetTracesError = InvalidRequestException | ThrottledException | CommonErrors;
@@ -1032,7 +1039,7 @@ export type BatchGetTracesError = InvalidRequestException | ThrottledException |
  * list of trace IDs.
  */
 export const batchGetTraces: API.PaginatedOperationMethod<
-  BatchGetTracesRequest,
+  BatchGetTracesRequest & RegionInput,
   BatchGetTracesResult,
   BatchGetTracesError,
   Credentials | HttpClient.HttpClient,
@@ -1041,6 +1048,7 @@ export const batchGetTraces: API.PaginatedOperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<BatchGetTracesRequest>,
   output: __S(3, __c0, 3) as any as S.Schema<BatchGetTracesResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchGetTraces",
@@ -1058,7 +1066,7 @@ export type CancelTraceRetrievalError =
  * Cancels an ongoing trace retrieval job initiated by `StartTraceRetrieval` using the provided `RetrievalToken`. A successful cancellation will return an HTTP 200 response.
  */
 export const cancelTraceRetrieval: API.OperationMethod<
-  CancelTraceRetrievalRequest,
+  CancelTraceRetrievalRequest & RegionInput,
   CancelTraceRetrievalResult,
   CancelTraceRetrievalError,
   Credentials | HttpClient.HttpClient
@@ -1066,6 +1074,7 @@ export const cancelTraceRetrieval: API.OperationMethod<
   input: __S(96, __c3, 0) as any as S.Schema<CancelTraceRetrievalRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<CancelTraceRetrievalResult>,
   errors: [InvalidRequestException, ResourceNotFoundException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelTraceRetrieval",
@@ -1082,7 +1091,7 @@ export type CreateGroupError =
  * Creates a group resource with a name and a filter expression.
  */
 export const createGroup: API.OperationMethod<
-  CreateGroupRequest,
+  CreateGroupRequest & RegionInput,
   CreateGroupResult,
   CreateGroupError,
   Credentials | HttpClient.HttpClient
@@ -1090,6 +1099,7 @@ export const createGroup: API.OperationMethod<
   input: __S(160, __c5, 0) as any as S.Schema<CreateGroupRequest>,
   output: __S(256, __c8, 0) as any as S.Schema<CreateGroupResult>,
   errors: [InvalidRequestException, ThrottledException, GroupAlreadyExists],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGroup",
@@ -1113,7 +1123,7 @@ export type CreateSamplingRuleError =
  * of borrowing from the reservoir.
  */
 export const createSamplingRule: API.OperationMethod<
-  CreateSamplingRuleRequest,
+  CreateSamplingRuleRequest & RegionInput,
   CreateSamplingRuleResult,
   CreateSamplingRuleError,
   Credentials | HttpClient.HttpClient
@@ -1126,6 +1136,7 @@ export const createSamplingRule: API.OperationMethod<
     ThrottledException,
     SamplingRuleAlreadyExists,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSamplingRule",
@@ -1142,7 +1153,7 @@ export type DeleteGroupError =
  * Deletes a group resource.
  */
 export const deleteGroup: API.OperationMethod<
-  DeleteGroupRequest,
+  DeleteGroupRequest & RegionInput,
   DeleteGroupResult,
   DeleteGroupError,
   Credentials | HttpClient.HttpClient
@@ -1150,6 +1161,7 @@ export const deleteGroup: API.OperationMethod<
   input: __S(384, __c12, 0) as any as S.Schema<DeleteGroupRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<DeleteGroupResult>,
   errors: [InvalidRequestException, ThrottledException, GroupNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGroup",
@@ -1166,7 +1178,7 @@ export type DeleteResourcePolicyError =
  * Deletes a resource policy from the target Amazon Web Services account.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyRequest,
+  DeleteResourcePolicyRequest & RegionInput,
   DeleteResourcePolicyResult,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
@@ -1174,6 +1186,7 @@ export const deleteResourcePolicy: API.OperationMethod<
   input: __S(416, __c13, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<DeleteResourcePolicyResult>,
   errors: [InvalidPolicyRevisionIdException, InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
@@ -1190,7 +1203,7 @@ export type DeleteSamplingRuleError =
  * Deletes a sampling rule.
  */
 export const deleteSamplingRule: API.OperationMethod<
-  DeleteSamplingRuleRequest,
+  DeleteSamplingRuleRequest & RegionInput,
   DeleteSamplingRuleResult,
   DeleteSamplingRuleError,
   Credentials | HttpClient.HttpClient
@@ -1198,6 +1211,7 @@ export const deleteSamplingRule: API.OperationMethod<
   input: __S(448, __c14, 0) as any as S.Schema<DeleteSamplingRuleRequest>,
   output: __S(352, __c11, 0) as any as S.Schema<DeleteSamplingRuleResult>,
   errors: [InvalidRequestException, ThrottledException, SamplingRuleNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSamplingRule",
@@ -1210,7 +1224,7 @@ export type GetEncryptionConfigError = InvalidRequestException | ThrottledExcept
  * Retrieves the current encryption configuration for X-Ray data.
  */
 export const getEncryptionConfig: API.OperationMethod<
-  GetEncryptionConfigRequest,
+  GetEncryptionConfigRequest & RegionInput,
   GetEncryptionConfigResult,
   GetEncryptionConfigError,
   Credentials | HttpClient.HttpClient
@@ -1218,6 +1232,7 @@ export const getEncryptionConfig: API.OperationMethod<
   input: __S(480, __c15, 0) as any as S.Schema<GetEncryptionConfigRequest>,
   output: __S(513, __c16, 1) as any as S.Schema<GetEncryptionConfigResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEncryptionConfig",
@@ -1234,7 +1249,7 @@ export type GetGroupError =
  * Retrieves group resource details.
  */
 export const getGroup: API.OperationMethod<
-  GetGroupRequest,
+  GetGroupRequest & RegionInput,
   GetGroupResult,
   GetGroupError,
   Credentials | HttpClient.HttpClient
@@ -1242,6 +1257,7 @@ export const getGroup: API.OperationMethod<
   input: __S(544, __c17, 0) as any as S.Schema<GetGroupRequest>,
   output: __S(256, __c8, 0) as any as S.Schema<GetGroupResult>,
   errors: [InvalidRequestException, ThrottledException, GroupNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGroup",
@@ -1254,7 +1270,7 @@ export type GetGroupsError = InvalidRequestException | ThrottledException | Comm
  * Retrieves all active group details.
  */
 export const getGroups: API.PaginatedOperationMethod<
-  GetGroupsRequest,
+  GetGroupsRequest & RegionInput,
   GetGroupsResult,
   GetGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -1263,6 +1279,7 @@ export const getGroups: API.PaginatedOperationMethod<
   input: __S(576, __c18, 0) as any as S.Schema<GetGroupsRequest>,
   output: __S(578, __c18, 2) as any as S.Schema<GetGroupsResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGroups",
@@ -1278,7 +1295,7 @@ export type GetIndexingRulesError = InvalidRequestException | ThrottledException
  * Indexing rules are used to determine the server-side sampling rate for spans ingested through the CloudWatchLogs destination and indexed by X-Ray. For more information, see Transaction Search.
  */
 export const getIndexingRules: API.OperationMethod<
-  GetIndexingRulesRequest,
+  GetIndexingRulesRequest & RegionInput,
   GetIndexingRulesResult,
   GetIndexingRulesError,
   Credentials | HttpClient.HttpClient
@@ -1286,6 +1303,7 @@ export const getIndexingRules: API.OperationMethod<
   input: __S(608, __c19, 0) as any as S.Schema<GetIndexingRulesRequest>,
   output: __S(610, __c19, 2) as any as S.Schema<GetIndexingRulesResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIndexingRules",
@@ -1300,7 +1318,7 @@ export type GetInsightError = InvalidRequestException | ThrottledException | Com
  * and the start and end time of the insight.
  */
 export const getInsight: API.OperationMethod<
-  GetInsightRequest,
+  GetInsightRequest & RegionInput,
   GetInsightResult,
   GetInsightError,
   Credentials | HttpClient.HttpClient
@@ -1308,6 +1326,7 @@ export const getInsight: API.OperationMethod<
   input: __S(672, __c21, 0) as any as S.Schema<GetInsightRequest>,
   output: __S(674, __c21, 2) as any as S.Schema<GetInsightResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInsight",
@@ -1322,7 +1341,7 @@ export type GetInsightEventsError = InvalidRequestException | ThrottledException
  * console.
  */
 export const getInsightEvents: API.PaginatedOperationMethod<
-  GetInsightEventsRequest,
+  GetInsightEventsRequest & RegionInput,
   GetInsightEventsResult,
   GetInsightEventsError,
   Credentials | HttpClient.HttpClient,
@@ -1331,6 +1350,7 @@ export const getInsightEvents: API.PaginatedOperationMethod<
   input: __S(800, __c25, 0) as any as S.Schema<GetInsightEventsRequest>,
   output: __S(803, __c25, 3) as any as S.Schema<GetInsightEventsResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInsightEvents",
@@ -1352,7 +1372,7 @@ export type GetInsightImpactGraphError =
  * structural information. For a complete service graph, use this API with the GetServiceGraph API.
  */
 export const getInsightImpactGraph: API.OperationMethod<
-  GetInsightImpactGraphRequest,
+  GetInsightImpactGraphRequest & RegionInput,
   GetInsightImpactGraphResult,
   GetInsightImpactGraphError,
   Credentials | HttpClient.HttpClient
@@ -1360,6 +1380,7 @@ export const getInsightImpactGraph: API.OperationMethod<
   input: __S(832, __c26, 0) as any as S.Schema<GetInsightImpactGraphRequest>,
   output: __S(837, __c26, 5) as any as S.Schema<GetInsightImpactGraphResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInsightImpactGraph",
@@ -1372,7 +1393,7 @@ export type GetInsightSummariesError = InvalidRequestException | ThrottledExcept
  * Retrieves the summaries of all insights in the specified group matching the provided filter values.
  */
 export const getInsightSummaries: API.PaginatedOperationMethod<
-  GetInsightSummariesRequest,
+  GetInsightSummariesRequest & RegionInput,
   GetInsightSummariesResult,
   GetInsightSummariesError,
   Credentials | HttpClient.HttpClient,
@@ -1381,6 +1402,7 @@ export const getInsightSummaries: API.PaginatedOperationMethod<
   input: __S(864, __c27, 0) as any as S.Schema<GetInsightSummariesRequest>,
   output: __S(867, __c27, 3) as any as S.Schema<GetInsightSummariesResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInsightSummaries",
@@ -1410,7 +1432,7 @@ export type GetRetrievedTracesGraphError =
  * For retrieving graphs from X-Ray directly as opposed to the Transaction-Search Log group, see GetTraceGraph.
  */
 export const getRetrievedTracesGraph: API.OperationMethod<
-  GetRetrievedTracesGraphRequest,
+  GetRetrievedTracesGraphRequest & RegionInput,
   GetRetrievedTracesGraphResult,
   GetRetrievedTracesGraphError,
   Credentials | HttpClient.HttpClient
@@ -1418,6 +1440,7 @@ export const getRetrievedTracesGraph: API.OperationMethod<
   input: __S(896, __c28, 0) as any as S.Schema<GetRetrievedTracesGraphRequest>,
   output: __S(901, __c28, 5) as any as S.Schema<GetRetrievedTracesGraphResult>,
   errors: [InvalidRequestException, ResourceNotFoundException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRetrievedTracesGraph",
@@ -1430,7 +1453,7 @@ export type GetSamplingRulesError = InvalidRequestException | ThrottledException
  * Retrieves all sampling rules.
  */
 export const getSamplingRules: API.PaginatedOperationMethod<
-  GetSamplingRulesRequest,
+  GetSamplingRulesRequest & RegionInput,
   GetSamplingRulesResult,
   GetSamplingRulesError,
   Credentials | HttpClient.HttpClient,
@@ -1439,6 +1462,7 @@ export const getSamplingRules: API.PaginatedOperationMethod<
   input: __S(992, __c31, 0) as any as S.Schema<GetSamplingRulesRequest>,
   output: __S(994, __c31, 2) as any as S.Schema<GetSamplingRulesResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSamplingRules",
@@ -1459,7 +1483,7 @@ export type GetSamplingStatisticSummariesError =
  * Retrieves information about recent sampling results for all sampling rules.
  */
 export const getSamplingStatisticSummaries: API.PaginatedOperationMethod<
-  GetSamplingStatisticSummariesRequest,
+  GetSamplingStatisticSummariesRequest & RegionInput,
   GetSamplingStatisticSummariesResult,
   GetSamplingStatisticSummariesError,
   Credentials | HttpClient.HttpClient,
@@ -1468,6 +1492,7 @@ export const getSamplingStatisticSummaries: API.PaginatedOperationMethod<
   input: __S(1024, __c32, 0) as any as S.Schema<GetSamplingStatisticSummariesRequest>,
   output: __S(1027, __c32, 3) as any as S.Schema<GetSamplingStatisticSummariesResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSamplingStatisticSummaries",
@@ -1485,7 +1510,7 @@ export type GetSamplingTargetsError = InvalidRequestException | ThrottledExcepti
  * Requests a sampling quota for rules that the service is using to sample requests.
  */
 export const getSamplingTargets: API.OperationMethod<
-  GetSamplingTargetsRequest,
+  GetSamplingTargetsRequest & RegionInput,
   GetSamplingTargetsResult,
   GetSamplingTargetsError,
   Credentials | HttpClient.HttpClient
@@ -1493,6 +1518,7 @@ export const getSamplingTargets: API.OperationMethod<
   input: __S(1060, __c33, 4) as any as S.Schema<GetSamplingTargetsRequest>,
   output: __S(1066, __c33, 10) as any as S.Schema<GetSamplingTargetsResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSamplingTargets",
@@ -1509,7 +1535,7 @@ export type GetServiceGraphError = InvalidRequestException | ThrottledException 
  * databases.
  */
 export const getServiceGraph: API.PaginatedOperationMethod<
-  GetServiceGraphRequest,
+  GetServiceGraphRequest & RegionInput,
   GetServiceGraphResult,
   GetServiceGraphError,
   Credentials | HttpClient.HttpClient,
@@ -1518,6 +1544,7 @@ export const getServiceGraph: API.PaginatedOperationMethod<
   input: __S(1088, __c34, 0) as any as S.Schema<GetServiceGraphRequest>,
   output: __S(1089, __c34, 1) as any as S.Schema<GetServiceGraphResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetServiceGraph",
@@ -1535,7 +1562,7 @@ export type GetTimeSeriesServiceStatisticsError =
  * range.
  */
 export const getTimeSeriesServiceStatistics: API.PaginatedOperationMethod<
-  GetTimeSeriesServiceStatisticsRequest,
+  GetTimeSeriesServiceStatisticsRequest & RegionInput,
   GetTimeSeriesServiceStatisticsResult,
   GetTimeSeriesServiceStatisticsError,
   Credentials | HttpClient.HttpClient,
@@ -1544,6 +1571,7 @@ export const getTimeSeriesServiceStatistics: API.PaginatedOperationMethod<
   input: __S(1152, __c36, 0) as any as S.Schema<GetTimeSeriesServiceStatisticsRequest>,
   output: __S(1156, __c36, 4) as any as S.Schema<GetTimeSeriesServiceStatisticsResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTimeSeriesServiceStatistics",
@@ -1561,7 +1589,7 @@ export type GetTraceGraphError = InvalidRequestException | ThrottledException | 
  * Retrieves a service graph for one or more specific trace IDs.
  */
 export const getTraceGraph: API.PaginatedOperationMethod<
-  GetTraceGraphRequest,
+  GetTraceGraphRequest & RegionInput,
   GetTraceGraphResult,
   GetTraceGraphError,
   Credentials | HttpClient.HttpClient,
@@ -1570,6 +1598,7 @@ export const getTraceGraph: API.PaginatedOperationMethod<
   input: __S(1184, __c37, 0) as any as S.Schema<GetTraceGraphRequest>,
   output: __S(1185, __c37, 1) as any as S.Schema<GetTraceGraphResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTraceGraph",
@@ -1586,7 +1615,7 @@ export type GetTraceSegmentDestinationError =
  * Retrieves the current destination of data sent to `PutTraceSegments` and *OpenTelemetry protocol (OTLP)* endpoint. The Transaction Search feature requires a CloudWatchLogs destination. For more information, see Transaction Search and OpenTelemetry.
  */
 export const getTraceSegmentDestination: API.OperationMethod<
-  GetTraceSegmentDestinationRequest,
+  GetTraceSegmentDestinationRequest & RegionInput,
   GetTraceSegmentDestinationResult,
   GetTraceSegmentDestinationError,
   Credentials | HttpClient.HttpClient
@@ -1594,6 +1623,7 @@ export const getTraceSegmentDestination: API.OperationMethod<
   input: __S(1216, __c38, 0) as any as S.Schema<GetTraceSegmentDestinationRequest>,
   output: __S(1248, __c39, 0) as any as S.Schema<GetTraceSegmentDestinationResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTraceSegmentDestination",
@@ -1623,7 +1653,7 @@ export type GetTraceSummariesError = InvalidRequestException | ThrottledExceptio
  * expressions in the *Amazon Web Services X-Ray Developer Guide*.
  */
 export const getTraceSummaries: API.PaginatedOperationMethod<
-  GetTraceSummariesRequest,
+  GetTraceSummariesRequest & RegionInput,
   GetTraceSummariesResult,
   GetTraceSummariesError,
   Credentials | HttpClient.HttpClient,
@@ -1632,6 +1662,7 @@ export const getTraceSummaries: API.PaginatedOperationMethod<
   input: __S(1281, __c40, 1) as any as S.Schema<GetTraceSummariesRequest>,
   output: __S(1312, __c41, 0) as any as S.Schema<GetTraceSummariesResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTraceSummaries",
@@ -1649,7 +1680,7 @@ export type ListResourcePoliciesError = InvalidRequestException | ThrottledExcep
  * Returns the list of resource policies in the target Amazon Web Services account.
  */
 export const listResourcePolicies: API.PaginatedOperationMethod<
-  ListResourcePoliciesRequest,
+  ListResourcePoliciesRequest & RegionInput,
   ListResourcePoliciesResult,
   ListResourcePoliciesError,
   Credentials | HttpClient.HttpClient,
@@ -1658,6 +1689,7 @@ export const listResourcePolicies: API.PaginatedOperationMethod<
   input: __S(1344, __c42, 0) as any as S.Schema<ListResourcePoliciesRequest>,
   output: __S(1346, __c42, 2) as any as S.Schema<ListResourcePoliciesResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResourcePolicies",
@@ -1687,7 +1719,7 @@ export type ListRetrievedTracesError =
  * For retrieving data from X-Ray directly as opposed to the Transaction Search generated log group, see BatchGetTraces.
  */
 export const listRetrievedTraces: API.OperationMethod<
-  ListRetrievedTracesRequest,
+  ListRetrievedTracesRequest & RegionInput,
   ListRetrievedTracesResult,
   ListRetrievedTracesError,
   Credentials | HttpClient.HttpClient
@@ -1695,6 +1727,7 @@ export const listRetrievedTraces: API.OperationMethod<
   input: __S(1408, __c44, 0) as any as S.Schema<ListRetrievedTracesRequest>,
   output: __S(1411, __c44, 3) as any as S.Schema<ListRetrievedTracesResult>,
   errors: [InvalidRequestException, ResourceNotFoundException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRetrievedTraces",
@@ -1711,7 +1744,7 @@ export type ListTagsForResourceError =
  * Returns a list of tags that are applied to the specified Amazon Web Services X-Ray group or sampling rule.
  */
 export const listTagsForResource: API.PaginatedOperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient,
@@ -1720,6 +1753,7 @@ export const listTagsForResource: API.PaginatedOperationMethod<
   input: __S(1440, __c45, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(1441, __c45, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InvalidRequestException, ResourceNotFoundException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1733,7 +1767,7 @@ export type PutEncryptionConfigError = InvalidRequestException | ThrottledExcept
  * Updates the encryption configuration for X-Ray data.
  */
 export const putEncryptionConfig: API.OperationMethod<
-  PutEncryptionConfigRequest,
+  PutEncryptionConfigRequest & RegionInput,
   PutEncryptionConfigResult,
   PutEncryptionConfigError,
   Credentials | HttpClient.HttpClient
@@ -1741,6 +1775,7 @@ export const putEncryptionConfig: API.OperationMethod<
   input: __S(1472, __c46, 0) as any as S.Schema<PutEncryptionConfigRequest>,
   output: __S(513, __c16, 1) as any as S.Schema<PutEncryptionConfigResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutEncryptionConfig",
@@ -1763,7 +1798,7 @@ export type PutResourcePolicyError =
  * unique within that account. The maximum size of each resource policy is 5KB.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyRequest,
+  PutResourcePolicyRequest & RegionInput,
   PutResourcePolicyResult,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
@@ -1778,6 +1813,7 @@ export const putResourcePolicy: API.OperationMethod<
     PolicySizeLimitExceededException,
     ThrottledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
@@ -1790,7 +1826,7 @@ export type PutTelemetryRecordsError = InvalidRequestException | ThrottledExcept
  * Used by the Amazon Web Services X-Ray daemon to upload telemetry.
  */
 export const putTelemetryRecords: API.OperationMethod<
-  PutTelemetryRecordsRequest,
+  PutTelemetryRecordsRequest & RegionInput,
   PutTelemetryRecordsResult,
   PutTelemetryRecordsError,
   Credentials | HttpClient.HttpClient
@@ -1798,6 +1834,7 @@ export const putTelemetryRecords: API.OperationMethod<
   input: __S(1539, __c48, 3) as any as S.Schema<PutTelemetryRecordsRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<PutTelemetryRecordsResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTelemetryRecords",
@@ -1861,7 +1898,7 @@ export type PutTraceSegmentsError = InvalidRequestException | ThrottledException
  * the original request timestamp in Unix epoch time, this is not required or validated.
  */
 export const putTraceSegments: API.OperationMethod<
-  PutTraceSegmentsRequest,
+  PutTraceSegmentsRequest & RegionInput,
   PutTraceSegmentsResult,
   PutTraceSegmentsError,
   Credentials | HttpClient.HttpClient
@@ -1869,6 +1906,7 @@ export const putTraceSegments: API.OperationMethod<
   input: __S(1568, __c49, 0) as any as S.Schema<PutTraceSegmentsRequest>,
   output: __S(1571, __c49, 3) as any as S.Schema<PutTraceSegmentsResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTraceSegments",
@@ -1891,7 +1929,7 @@ export type StartTraceRetrievalError =
  * For retrieving data from X-Ray directly as opposed to the Transaction-Search Log group, see BatchGetTraces.
  */
 export const startTraceRetrieval: API.OperationMethod<
-  StartTraceRetrievalRequest,
+  StartTraceRetrievalRequest & RegionInput,
   StartTraceRetrievalResult,
   StartTraceRetrievalError,
   Credentials | HttpClient.HttpClient
@@ -1899,6 +1937,7 @@ export const startTraceRetrieval: API.OperationMethod<
   input: __S(1600, __c50, 0) as any as S.Schema<StartTraceRetrievalRequest>,
   output: __S(1601, __c50, 1) as any as S.Schema<StartTraceRetrievalResult>,
   errors: [InvalidRequestException, ResourceNotFoundException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartTraceRetrieval",
@@ -1916,7 +1955,7 @@ export type TagResourceError =
  * Applies tags to an existing Amazon Web Services X-Ray group or sampling rule.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1929,6 +1968,7 @@ export const tagResource: API.OperationMethod<
     ThrottledException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1946,7 +1986,7 @@ export type UntagResourceError =
  * tags (those with an `aws:` prefix).
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1954,6 +1994,7 @@ export const untagResource: API.OperationMethod<
   input: __S(1664, __c52, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(128, __c4, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InvalidRequestException, ResourceNotFoundException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1970,7 +2011,7 @@ export type UpdateGroupError =
  * Updates a group resource.
  */
 export const updateGroup: API.OperationMethod<
-  UpdateGroupRequest,
+  UpdateGroupRequest & RegionInput,
   UpdateGroupResult,
   UpdateGroupError,
   Credentials | HttpClient.HttpClient
@@ -1978,6 +2019,7 @@ export const updateGroup: API.OperationMethod<
   input: __S(1696, __c53, 0) as any as S.Schema<UpdateGroupRequest>,
   output: __S(256, __c8, 0) as any as S.Schema<UpdateGroupResult>,
   errors: [InvalidRequestException, ThrottledException, GroupNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGroup",
@@ -1996,7 +2038,7 @@ export type UpdateIndexingRuleError =
  * Indexing rules are used for determining the sampling rate for spans indexed from CloudWatch Logs. For more information, see Transaction Search.
  */
 export const updateIndexingRule: API.OperationMethod<
-  UpdateIndexingRuleRequest,
+  UpdateIndexingRuleRequest & RegionInput,
   UpdateIndexingRuleResult,
   UpdateIndexingRuleError,
   Credentials | HttpClient.HttpClient
@@ -2004,6 +2046,7 @@ export const updateIndexingRule: API.OperationMethod<
   input: __S(1730, __c54, 2) as any as S.Schema<UpdateIndexingRuleRequest>,
   output: __S(1731, __c54, 3) as any as S.Schema<UpdateIndexingRuleResult>,
   errors: [InvalidRequestException, ResourceNotFoundException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateIndexingRule",
@@ -2020,7 +2063,7 @@ export type UpdateSamplingRuleError =
  * Modifies a sampling rule's configuration.
  */
 export const updateSamplingRule: API.OperationMethod<
-  UpdateSamplingRuleRequest,
+  UpdateSamplingRuleRequest & RegionInput,
   UpdateSamplingRuleResult,
   UpdateSamplingRuleError,
   Credentials | HttpClient.HttpClient
@@ -2028,6 +2071,7 @@ export const updateSamplingRule: API.OperationMethod<
   input: __S(1761, __c55, 1) as any as S.Schema<UpdateSamplingRuleRequest>,
   output: __S(352, __c11, 0) as any as S.Schema<UpdateSamplingRuleResult>,
   errors: [InvalidRequestException, ThrottledException, SamplingRuleNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSamplingRule",
@@ -2043,14 +2087,15 @@ export type UpdateTraceSegmentDestinationError =
  * Modifies the destination of data sent to `PutTraceSegments`. The Transaction Search feature requires the CloudWatchLogs destination. For more information, see Transaction Search.
  */
 export const updateTraceSegmentDestination: API.OperationMethod<
-  UpdateTraceSegmentDestinationRequest,
+  UpdateTraceSegmentDestinationRequest & RegionInput,
   UpdateTraceSegmentDestinationResult,
   UpdateTraceSegmentDestinationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<UpdateTraceSegmentDestinationRequest>,
+  input: __S(1793, __c56, 1) as any as S.Schema<UpdateTraceSegmentDestinationRequest>,
   output: __S(1248, __c39, 0) as any as S.Schema<UpdateTraceSegmentDestinationResult>,
   errors: [InvalidRequestException, ThrottledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTraceSegmentDestination",
@@ -3471,8 +3516,15 @@ function __c55(j: number): any {
 function __c56(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() => S.Struct({ SpansLogGroupKmsKeyId: S.optional(S.String) })).annotate({
+        identifier: "CloudWatchLogsConfiguration",
+      });
+    case 1:
       return S.suspend(() =>
-        S.Struct({ Destination: S.optional(S.String) }).pipe(
+        S.Struct({
+          Destination: S.optional(S.String),
+          CloudWatchLogsConfiguration: S.optional(__S(1792, __c56, 0)),
+        }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/UpdateTraceSegmentDestination" }),
             svc,

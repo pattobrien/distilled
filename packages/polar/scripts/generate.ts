@@ -63,6 +63,7 @@ const polarSpec: SdkSpec = {
   paginationProfiles: {
     page: {
       strategy: "paginatePolar",
+      requires: () => ["inputToken", "outputToken"],
       itemsFallback: "items",
     },
   },
@@ -70,7 +71,7 @@ const polarSpec: SdkSpec = {
   operationDecl: {
     contextType: "PolarOpContext",
     commonErrorType: "PolarOpError",
-    commonErrorClasses: ["UnknownPolarError"],
+    serviceErrors: "PolarServiceErrors",
     protocol: "PolarProtocol",
     retry: "Retry.Retry",
   },

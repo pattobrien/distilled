@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownOvhError } from "../errors.ts";
+import { OvhServiceErrors } from "../errors.ts";
 import { OvhProtocol, type OvhOpError, type OvhOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -90,15 +90,15 @@ export type EmailProTaskStatusEnum = "cancelled" | "doing" | "done" | "error" | 
 /** Organization task details */
 export interface EmailProTask {
   /** Completion date */
-  finishDate?: string | null;
+  finishDate?: string | null | undefined;
   /** Function name */
-  function?: EmailProTaskFunctionEnum;
+  function?: EmailProTaskFunctionEnum | undefined;
   /** Task id */
-  id?: number;
+  id?: number | undefined;
   /** Task status */
-  status?: EmailProTaskStatusEnum;
+  status?: EmailProTaskStatusEnum | undefined;
   /** Creation date */
-  todoDate?: string;
+  todoDate?: string | undefined;
 }
 export interface CreateEmailProAccountChangePasswordRequest {
   /** The internal name of your pro organization */
@@ -128,11 +128,11 @@ export interface CreateEmailProChangeContactRequest {
   /** The internal name of your pro organization */
   service: string;
   /** The contact to set as admin contact */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** The contact to set as billing contact */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** The contact to set as tech contact */
-  contactTech?: string;
+  contactTech?: string | undefined;
 }
 export type CreateEmailProChangeContactResponseBodyList = Array<number>;
 export type CreateEmailProChangeContactResponse = CreateEmailProChangeContactResponseBodyList;
@@ -142,17 +142,17 @@ export interface CreateEmailProDomainRequest {
   /** The internal name of your pro organization */
   service: string;
   /** Enable DKIM automatically after DKIM configuration */
-  autoEnableDKIM?: boolean;
+  autoEnableDKIM?: boolean | undefined;
   /** If you host domain in OVH we can configure autodiscover record automatically */
-  configureAutodiscover?: boolean;
+  configureAutodiscover?: boolean | undefined;
   /** Launch configuration of DKIM automatically for the domain */
-  configureDKIM?: boolean;
+  configureDKIM?: boolean | undefined;
   /** If you host domain in OVH we can configure mx record automatically */
-  configureMx?: boolean;
+  configureMx?: boolean | undefined;
   /** Enable automatic SPF record (only for domains hosted by OVHcloud) */
-  configureSPF?: boolean;
+  configureSPF?: boolean | undefined;
   /** If specified, emails to not existing address will be redirected to that domain */
-  mxRelay?: string;
+  mxRelay?: string | undefined;
   /** Domain to install on server */
   name: string;
   /** Type of domain that You want to install */
@@ -166,7 +166,7 @@ export interface CreateEmailProDomainDisclaimerRequest {
   /** Signature, added at the bottom of your organization emails */
   content: string;
   /** Activate the disclaimer only for external emails */
-  outsideOnly?: boolean;
+  outsideOnly?: boolean | undefined;
 }
 export interface CreateEmailProDomainDkimRequest {
   /** The internal name of your pro organization */
@@ -174,9 +174,9 @@ export interface CreateEmailProDomainDkimRequest {
   /** Domain name */
   domainName: string;
   /** Enable DKIM automatically after DKIM configuration */
-  autoEnableDKIM?: boolean;
+  autoEnableDKIM?: boolean | undefined;
   /** If you host domain in OVH we can configure dkim dns record automatically */
-  configureDkim?: boolean;
+  configureDkim?: boolean | undefined;
   /** selector name for DKIM */
   selectorName: string;
 }
@@ -184,17 +184,17 @@ export interface CreateEmailProExternalContactRequest {
   /** The internal name of your pro organization */
   service: string;
   /** Contact display name */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Contact email address */
   externalEmailAddress: string;
   /** Contact first name */
-  firstName?: string;
+  firstName?: string | undefined;
   /** Hide the contact in Global Address List */
-  hiddenFromGAL?: boolean;
+  hiddenFromGAL?: boolean | undefined;
   /** Contact initials */
-  initials?: string;
+  initials?: string | undefined;
   /** Contact last name */
-  lastName?: string;
+  lastName?: string | undefined;
 }
 export interface DeleteEmailProAccountRequest {
   /** The internal name of your pro organization */
@@ -285,32 +285,32 @@ export type IamResourceMetadataTagsMap = { [key: string]: string | undefined };
 /** IAM resource metadata embedded in services models */
 export interface IamResourceMetadata {
   /** Resource display name */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Unique identifier of the resource */
-  id?: string;
+  id?: string | undefined;
   /** Resource tags. Tags that were internally computed are prefixed with ovh: */
-  tags?: IamResourceMetadataTagsMap | null;
+  tags?: IamResourceMetadataTagsMap | null | undefined;
   /** Unique resource name used in policies */
-  urn?: string;
+  urn?: string | undefined;
 }
 /** Service Offer name */
 export type EmailProServiceOfferEnum = "emailpro";
 /** Spam and Antyvirus configuration */
 export interface EmailProSpamAndVirusConfiguration {
   /** Check DKIM of message */
-  checkDKIM?: boolean;
+  checkDKIM?: boolean | undefined;
   /** Check SPF of message */
-  checkSPF?: boolean;
+  checkSPF?: boolean | undefined;
   /** If message is a spam delete it */
-  deleteSpam?: boolean;
+  deleteSpam?: boolean | undefined;
   /** If message is a virus delete it */
-  deleteVirus?: boolean;
+  deleteVirus?: boolean | undefined;
   /** If message is a spam or virus put in junk. Overridden by deleteSpam or deleteVirus */
-  putInJunk?: boolean;
+  putInJunk?: boolean | undefined;
   /** If message is a spam change its subject */
-  tagSpam?: boolean;
+  tagSpam?: boolean | undefined;
   /** If message is a virus change its subject */
-  tagVirus?: boolean;
+  tagVirus?: boolean | undefined;
 }
 /** Service State */
 export type EmailProServiceStateEnum =
@@ -324,43 +324,43 @@ export type EmailProServiceStateEnum =
 /** Email pro service */
 export interface EmailProServiceNativeWithIAM {
   /** enable policy for strong and secure passwords */
-  complexityEnabled?: boolean;
+  complexityEnabled?: boolean | undefined;
   /** service displayName */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Domain name of your service */
-  domain?: string;
+  domain?: string | undefined;
   /** Hostname of your service */
-  hostname?: string | null;
+  hostname?: string | null | undefined;
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
+  iam?: IamResourceMetadata | null | undefined;
   /** Update date */
-  lastUpdateDate?: string | null;
+  lastUpdateDate?: string | null | undefined;
   /** number of minutes account will remain locked if it occurs */
-  lockoutDuration?: number;
+  lockoutDuration?: number | undefined;
   /** number of minutes that must elapse after a failed logon to reset lockout trigger */
-  lockoutObservationWindow?: number;
+  lockoutObservationWindow?: number | undefined;
   /** number of attempts before account to be locked */
-  lockoutThreshold?: number | null;
+  lockoutThreshold?: number | null | undefined;
   /** maximum number of days that account's password is valid before expiration */
-  maxPasswordAge?: number | null;
+  maxPasswordAge?: number | null | undefined;
   /** Maximum message size that You can receive in MB */
-  maxReceiveSize?: number;
+  maxReceiveSize?: number | undefined;
   /** Maximum message size that You can send in MB */
-  maxSendSize?: number;
+  maxSendSize?: number | undefined;
   /** minimum number of days before able to change account's password */
-  minPasswordAge?: number | null;
+  minPasswordAge?: number | null | undefined;
   /** minimum number of characters password must contain */
-  minPasswordLength?: number | null;
+  minPasswordLength?: number | null | undefined;
   /** Type of your offer */
-  offer?: EmailProServiceOfferEnum;
+  offer?: EmailProServiceOfferEnum | undefined;
   /** Spam and Antivirus configuration */
-  spamAndVirusConfiguration?: EmailProSpamAndVirusConfiguration;
+  spamAndVirusConfiguration?: EmailProSpamAndVirusConfiguration | undefined;
   /** State of your service */
-  state?: EmailProServiceStateEnum;
+  state?: EmailProServiceStateEnum | undefined;
   /** Task pending id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
   /** URL for web interface */
-  webUrl?: string | null;
+  webUrl?: string | null | undefined;
 }
 export interface GetEmailProAccountRequest {
   /** Service */
@@ -386,61 +386,61 @@ export type EmailProObjectStateEnum =
 /** Mailbox */
 export interface EmailProAccountNative {
   /** SAM account name */
-  SAMAccountName?: string | null;
+  SAMAccountName?: string | null | undefined;
   /** Indicates if the account is configured */
-  configured?: boolean;
+  configured?: boolean | undefined;
   /** Creation date */
-  creationDate?: string | null;
+  creationDate?: string | null | undefined;
   /** Mailbox usage */
-  currentUsage?: number | null;
+  currentUsage?: number | null | undefined;
   /** delete at expiration */
-  deleteAtExpiration?: boolean | null;
+  deleteAtExpiration?: boolean | null | undefined;
   /** Account display name */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Email domain */
-  domain?: string;
+  domain?: string | undefined;
   /** expiration date */
-  expirationDate?: string | null;
+  expirationDate?: string | null | undefined;
   /** expiration date */
-  expirationOutlookDate?: string | null;
+  expirationOutlookDate?: string | null | undefined;
   /** Account first name */
-  firstName?: string | null;
+  firstName?: string | null | undefined;
   /** Hide account in Global Address List */
-  hiddenFromGAL?: boolean;
+  hiddenFromGAL?: boolean | undefined;
   /** Account id */
-  id?: number;
+  id?: number | undefined;
   /** Account initials */
-  initial?: string | null;
+  initial?: string | null | undefined;
   /** Last logoff */
-  lastLogoffDate?: string | null;
+  lastLogoffDate?: string | null | undefined;
   /** Last logon */
-  lastLogonDate?: string | null;
+  lastLogonDate?: string | null | undefined;
   /** Account last name */
-  lastName?: string | null;
+  lastName?: string | null | undefined;
   /** Last update */
-  lastUpdateDate?: string | null;
+  lastUpdateDate?: string | null | undefined;
   /** Account login */
-  login?: string;
+  login?: string | undefined;
   /** Enable or disable anti-virus and anti-spam */
-  mailingFilter?: EmailProAccountNativeMailingFilterList | null;
+  mailingFilter?: EmailProAccountNativeMailingFilterList | null | undefined;
   /** Time of account's password last update */
-  passwordLastUpdate?: string | Redacted.Redacted<string> | null;
+  passwordLastUpdate?: string | Redacted.Redacted<string> | null | undefined;
   /** Default email for this mailbox */
-  primaryEmailAddress?: string;
+  primaryEmailAddress?: string | undefined;
   /** Account maximum size */
-  quota?: number;
+  quota?: number | undefined;
   /** change the renew period */
-  renewPeriod?: EmailProRenewPeriodEnum | null;
+  renewPeriod?: EmailProRenewPeriodEnum | null | undefined;
   /** Spam and Antivirus configuration */
-  spamAndVirusConfiguration?: EmailProSpamAndVirusConfiguration;
+  spamAndVirusConfiguration?: EmailProSpamAndVirusConfiguration | undefined;
   /** Account was sending spam */
-  spamDetected?: boolean;
+  spamDetected?: boolean | undefined;
   /** Ticket number of spam detection */
-  spamTicketNumber?: number | null;
+  spamTicketNumber?: number | null | undefined;
   /** Account state */
-  state?: EmailProObjectStateEnum;
+  state?: EmailProObjectStateEnum | undefined;
   /** Pending tasks for this account */
-  taskPendingId?: number | null;
+  taskPendingId?: number | null | undefined;
 }
 export interface GetEmailProAccountAliasRequest {
   /** Service */
@@ -453,11 +453,11 @@ export interface GetEmailProAccountAliasRequest {
 /** Aliases on this mailbox */
 export interface EmailProAccountAlias {
   /** Alias */
-  alias?: string;
+  alias?: string | undefined;
   /** Creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Pending task id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
 }
 export interface GetEmailProAccountDiagnosticsRequest {
   /** Service */
@@ -468,23 +468,23 @@ export interface GetEmailProAccountDiagnosticsRequest {
 /** Account Diagnosis */
 export interface EmailProAccountDiagnosis {
   /** Determines if ingoing message has been received */
-  canReceiveEmail?: boolean;
+  canReceiveEmail?: boolean | undefined;
   /** Determines if outgoing message has been delivered */
-  canSendEmail?: boolean;
+  canSendEmail?: boolean | undefined;
   /** Determines if possible to authenticate with credentials */
-  connectiveWebmail?: boolean;
+  connectiveWebmail?: boolean | undefined;
   /** Determines if account is locked */
-  isLocked?: boolean;
+  isLocked?: boolean | undefined;
   /** Determines if MX record for account's domain is properly set */
-  isMxValid?: boolean;
+  isMxValid?: boolean | undefined;
   /** Determines if account is flagged as spammer */
-  isSpammer?: boolean;
+  isSpammer?: boolean | undefined;
   /** Determines if SRV (autodiscovery) record for account's domain is properly set */
-  isSrvValid?: boolean;
+  isSrvValid?: boolean | undefined;
   /** Determines if account is suspended */
-  isSuspended?: boolean;
+  isSuspended?: boolean | undefined;
   /** Last performed diagnostics date */
-  lastCheck?: string;
+  lastCheck?: string | undefined;
 }
 export interface GetEmailProAccountFullAccessRequest {
   /** Service */
@@ -497,11 +497,11 @@ export interface GetEmailProAccountFullAccessRequest {
 /** Users having full access on this mailbox */
 export interface EmailProAccountFullAccess {
   /** Account id to give full access */
-  allowedAccountId?: number;
+  allowedAccountId?: number | undefined;
   /** Creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Pending task id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
 }
 export interface GetEmailProAccountSendAsRequest {
   /** Service */
@@ -514,11 +514,11 @@ export interface GetEmailProAccountSendAsRequest {
 /** Users authorized to send mails from this mailbox */
 export interface EmailProAccountSendAs {
   /** Account id to give send as */
-  allowedAccountId?: number;
+  allowedAccountId?: number | undefined;
   /** Creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Pending task id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
 }
 export interface GetEmailProAccountSendOnBehalfToRequest {
   /** Service */
@@ -531,11 +531,11 @@ export interface GetEmailProAccountSendOnBehalfToRequest {
 /** Get users authorized to Send On Behalf To mails from this mailbox */
 export interface EmailProAccountSendOnBehalfTo {
   /** Account id to give send on behalf to */
-  allowedAccountId?: number;
+  allowedAccountId?: number | undefined;
   /** Creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Pending task id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
 }
 export interface GetEmailProAccountTaskRequest {
   /** Service */
@@ -571,11 +571,11 @@ export type EmailProDomainDkimDiagnosticsStateEnum =
 /** Dkim selectors and DNS configuration state */
 export interface EmailProDomainDkimDiagnostics {
   /** Error code related to misconfiguration of DKIM, if exists */
-  errorCode?: number | null;
+  errorCode?: number | null | undefined;
   /** DKIM misconfiguration description, if exists */
-  message?: string | null;
+  message?: string | null | undefined;
   /** State of DKIM selectors */
-  state?: EmailProDomainDkimDiagnosticsStateEnum | null;
+  state?: EmailProDomainDkimDiagnosticsStateEnum | null | undefined;
 }
 /** List of aliases for this domain */
 export type EmailProDomainNativeDomainAliasesList = Array<string>;
@@ -590,43 +590,43 @@ export type EmailProDomainNativeSrvRecordList = Array<string>;
 /** Domain */
 export interface EmailProDomainNative {
   /** Cname that will be checked to prove the domain ownership */
-  cnameToCheck?: string | null;
+  cnameToCheck?: string | null | undefined;
   /** Dkim selectors and DNS configuration state */
-  dkimDiagnostics?: EmailProDomainDkimDiagnostics | null;
+  dkimDiagnostics?: EmailProDomainDkimDiagnostics | null | undefined;
   /** List of aliases for this domain */
-  domainAliases?: EmailProDomainNativeDomainAliasesList;
+  domainAliases?: EmailProDomainNativeDomainAliasesList | undefined;
   /** Domain validation status */
-  domainValidated?: boolean;
+  domainValidated?: boolean | undefined;
   /** Expected SRV record on this domain */
-  expectedAutodiscoverSRV?: string;
+  expectedAutodiscoverSRV?: string | undefined;
   /** Expected MX record(s) on this domain */
-  expectedMX?: EmailProDomainNativeExpectedMXList;
+  expectedMX?: EmailProDomainNativeExpectedMXList | undefined;
   /** Expected SPF record on this domain */
-  expectedSPF?: string;
+  expectedSPF?: string | undefined;
   /** Indicate if this domain is an alias for another domain */
-  isAliasDomain?: boolean;
+  isAliasDomain?: boolean | undefined;
   /** If true your DNS MX configuration is valid */
-  mxIsValid?: boolean;
+  mxIsValid?: boolean | undefined;
   /** Domain MX record configured in DNS */
-  mxRecord?: EmailProDomainNativeMxRecordList | null;
+  mxRecord?: EmailProDomainNativeMxRecordList | null | undefined;
   /** If specified, emails to not existing address will be redirected to that domain */
-  mxRelay?: string | null;
+  mxRelay?: string | null | undefined;
   /** Domain name */
-  name?: string;
+  name?: string | undefined;
   /** SPF record validation passed */
-  spfIsValid?: boolean;
+  spfIsValid?: boolean | undefined;
   /** Domain's SPF record configured in the DNS */
-  spfRecord?: EmailProDomainNativeSpfRecordList | null;
+  spfRecord?: EmailProDomainNativeSpfRecordList | null | undefined;
   /** If true your DNS SRV record is valid */
-  srvIsValid?: boolean;
+  srvIsValid?: boolean | undefined;
   /** Domain SRV record configured in DNS */
-  srvRecord?: EmailProDomainNativeSrvRecordList | null;
+  srvRecord?: EmailProDomainNativeSrvRecordList | null | undefined;
   /** Domain state */
-  state?: EmailProObjectStateEnum;
+  state?: EmailProObjectStateEnum | undefined;
   /** Pending tasks id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
   /** Domain type */
-  type?: EmailProDomainTypeEnum;
+  type?: EmailProDomainTypeEnum | undefined;
 }
 export interface GetEmailProDomainDisclaimerRequest {
   /** Service */
@@ -637,15 +637,15 @@ export interface GetEmailProDomainDisclaimerRequest {
 /** disclaimer */
 export interface EmailProDisclaimerNative {
   /** Signature, added at the bottom of your organization emails */
-  content?: string;
+  content?: string | undefined;
   /** Creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Disclaimer name */
-  name?: string;
+  name?: string | undefined;
   /** Activate the disclaimer only for external emails */
-  outsideOnly?: boolean;
+  outsideOnly?: boolean | undefined;
   /** task pending id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
 }
 export interface GetEmailProDomainDkimRequest {
   /** Service */
@@ -669,23 +669,23 @@ export type EmailProDkimStatusEnum =
 /** DKIM for a domain */
 export interface EmailProDkim {
   /** DNS CNAME validation passed */
-  cnameIsValid?: boolean;
+  cnameIsValid?: boolean | undefined;
   /** Customer DNS record */
-  customerRecord?: string;
+  customerRecord?: string | undefined;
   /** Header used for DKIM signature */
-  header?: string;
+  header?: string | undefined;
   /** Last update date */
-  lastUpdate?: string | null;
+  lastUpdate?: string | null | undefined;
   /** Record type of the customer record */
-  recordType?: EmailProDkimRecordTypeEnum;
+  recordType?: EmailProDkimRecordTypeEnum | undefined;
   /** Selector name */
-  selectorName?: string;
+  selectorName?: string | undefined;
   /** DKIM status */
-  status?: EmailProDkimStatusEnum;
+  status?: EmailProDkimStatusEnum | undefined;
   /** Target of the customer record */
-  targetRecord?: string | null;
+  targetRecord?: string | null | undefined;
   /** Pending task for this DKIM */
-  taskPendingId?: number | null;
+  taskPendingId?: number | null | undefined;
 }
 export interface GetEmailProExternalContactRequest {
   /** Service */
@@ -696,25 +696,25 @@ export interface GetEmailProExternalContactRequest {
 /** External contact for this pro service */
 export interface EmailProExternalContactNative {
   /** Creation date */
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** Contact display name */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Contact email */
-  externalEmailAddress?: string;
+  externalEmailAddress?: string | undefined;
   /** Contact first name */
-  firstName?: string | null;
+  firstName?: string | null | undefined;
   /** Hide the contact in Global Address List */
-  hiddenFromGAL?: boolean;
+  hiddenFromGAL?: boolean | undefined;
   /** Contact id */
-  id?: number;
+  id?: number | undefined;
   /** Contact initals */
-  initials?: string | null;
+  initials?: string | null | undefined;
   /** Contact last name */
-  lastName?: string | null;
+  lastName?: string | null | undefined;
   /** Contact state */
-  state?: EmailProObjectStateEnum;
+  state?: EmailProObjectStateEnum | undefined;
   /** Task pending id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
 }
 export interface GetEmailProServerRequest {
   /** Service */
@@ -725,27 +725,27 @@ export type EmailProServerStateEnum = "configurationPending" | "notConfigured" |
 /** Server */
 export interface EmailProServer {
   /** Current disk usage in MB */
-  currentDiskUsage?: number | null;
+  currentDiskUsage?: number | null | undefined;
   /** Total disk size in MB */
-  diskSize?: number | null;
+  diskSize?: number | null | undefined;
   /** ipV4 */
-  ip?: string;
+  ip?: string | undefined;
   /** ipV6 */
-  ipV6?: string | null;
+  ipV6?: string | null | undefined;
   /** If true your dns A record is valid */
-  isAValid?: boolean;
+  isAValid?: boolean | undefined;
   /** If true your dns AAAA record is valid */
-  isAaaaValid?: boolean;
+  isAaaaValid?: boolean | undefined;
   /** If true your dns ptrV6 record is valid */
-  isPtrV6Valid?: boolean;
+  isPtrV6Valid?: boolean | undefined;
   /** If true your dns ptr record is valid */
-  isPtrValid?: boolean;
+  isPtrValid?: boolean | undefined;
   /** Server state */
-  state?: EmailProServerStateEnum;
+  state?: EmailProServerStateEnum | undefined;
   /** Task pending id */
-  taskPendingId?: number;
+  taskPendingId?: number | undefined;
   /** Server version */
-  version?: string | null;
+  version?: string | null | undefined;
 }
 export interface GetEmailProServiceInfosRequest {
   /** The internal name of your pro organization */
@@ -756,15 +756,15 @@ export type ServicesServicePossibleRenewPeriodList = Array<number>;
 /** Map a possible renew for a specific service */
 export interface ServiceRenewType {
   /** The service is automatically renewed */
-  automatic?: boolean;
+  automatic?: boolean | undefined;
   /** The service will be deleted at expiration */
-  deleteAtExpiration?: boolean;
+  deleteAtExpiration?: boolean | undefined;
   /** The service forced to be renewed */
-  forced?: boolean;
+  forced?: boolean | undefined;
   /** The service needs to be manually renewed and paid */
-  manualPayment?: boolean | null;
+  manualPayment?: boolean | null | undefined;
   /** period of renew in month */
-  period?: number | null;
+  period?: number | null | undefined;
 }
 /** Detailed renewal type of a service */
 export type ServiceRenewalTypeEnum =
@@ -786,21 +786,21 @@ export type ServiceStateEnum =
 /** Details about a Service */
 export interface ServicesService {
   /** Indicates that the service can be set up to be deleted at expiration */
-  canDeleteAtExpiration?: boolean;
-  contactAdmin?: string;
-  contactBilling?: string;
-  contactTech?: string;
-  creation?: string;
-  domain?: string;
-  engagedUpTo?: string | null;
-  expiration?: string;
+  canDeleteAtExpiration?: boolean | undefined;
+  contactAdmin?: string | undefined;
+  contactBilling?: string | undefined;
+  contactTech?: string | undefined;
+  creation?: string | undefined;
+  domain?: string | undefined;
+  engagedUpTo?: string | null | undefined;
+  expiration?: string | undefined;
   /** All the possible renew period of your service in month */
-  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null;
+  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null | undefined;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
-  renewalType?: ServiceRenewalTypeEnum;
-  serviceId?: number;
-  status?: ServiceStateEnum;
+  renew?: ServiceRenewType | null | undefined;
+  renewalType?: ServiceRenewalTypeEnum | undefined;
+  serviceId?: number | undefined;
+  status?: ServiceStateEnum | undefined;
 }
 export interface GetEmailProTaskRequest {
   /** Service */
@@ -816,7 +816,7 @@ export type ListEmailProRequestIamTagsMap = {
 };
 export interface ListEmailProRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListEmailProRequestIamTagsMap;
+  iamTags?: ListEmailProRequestIamTagsMap | undefined;
 }
 export type ListEmailProResponseBodyList = Array<string>;
 export type ListEmailProResponse = ListEmailProResponseBodyList;
@@ -824,9 +824,9 @@ export interface ListEmailProAccountRequest {
   /** Service */
   service: string;
   /** Filter the value of id property (like) */
-  id?: number;
+  id?: number | undefined;
   /** Filter the value of primaryEmailAddress property (like) */
-  primaryEmailAddress?: string;
+  primaryEmailAddress?: string | undefined;
 }
 export type ListEmailProAccountResponseBodyList = Array<string>;
 export type ListEmailProAccountResponse = ListEmailProAccountResponseBodyList;
@@ -875,7 +875,7 @@ export interface ListEmailProDomainRequest {
   /** Service */
   service: string;
   /** Filter the value of state property (=) */
-  state?: EmailProObjectStateEnum | (string & {});
+  state?: EmailProObjectStateEnum | (string & {}) | undefined;
 }
 export type ListEmailProDomainResponseBodyList = Array<string>;
 export type ListEmailProDomainResponse = ListEmailProDomainResponseBodyList;
@@ -936,15 +936,15 @@ export interface ListEmailProExternalContactRequest {
   /** Service */
   service: string;
   /** Filter the value of displayName property (like) */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Filter the value of externalEmailAddress property (like) */
-  externalEmailAddress?: string;
+  externalEmailAddress?: string | undefined;
   /** Filter the value of firstName property (like) */
-  firstName?: string;
+  firstName?: string | undefined;
   /** Filter the value of id property (like) */
-  id?: number;
+  id?: number | undefined;
   /** Filter the value of lastName property (like) */
-  lastName?: string;
+  lastName?: string | undefined;
 }
 export type ListEmailProExternalContactResponseBodyList = Array<string>;
 export type ListEmailProExternalContactResponse = ListEmailProExternalContactResponseBodyList;
@@ -960,27 +960,27 @@ export interface PutEmailProRequest {
   /** The internal name of your pro organization */
   service: string;
   /** enable policy for strong and secure passwords */
-  complexityEnabled?: boolean;
+  complexityEnabled?: boolean | undefined;
   /** service displayName */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** number of minutes account will remain locked if it occurs */
-  lockoutDuration?: number;
+  lockoutDuration?: number | undefined;
   /** number of minutes that must elapse after a failed logon to reset lockout trigger */
-  lockoutObservationWindow?: number;
+  lockoutObservationWindow?: number | undefined;
   /** number of attempts before account to be locked */
-  lockoutThreshold?: number | null;
+  lockoutThreshold?: number | null | undefined;
   /** maximum number of days that account's password is valid before expiration */
-  maxPasswordAge?: number | null;
+  maxPasswordAge?: number | null | undefined;
   /** Maximum message size that You can receive in MB */
-  maxReceiveSize?: number;
+  maxReceiveSize?: number | undefined;
   /** Maximum message size that You can send in MB */
-  maxSendSize?: number;
+  maxSendSize?: number | undefined;
   /** minimum number of days before able to change account's password */
-  minPasswordAge?: number | null;
+  minPasswordAge?: number | null | undefined;
   /** minimum number of characters password must contain */
-  minPasswordLength?: number | null;
+  minPasswordLength?: number | null | undefined;
   /** Spam and Antivirus configuration */
-  spamAndVirusConfiguration?: IamResourceTagFilterInput;
+  spamAndVirusConfiguration?: IamResourceTagFilterInput | undefined;
 }
 export interface PutEmailProResponse {}
 /** Enable or disable anti-virus and anti-spam */
@@ -993,29 +993,29 @@ export interface PutEmailProAccountRequest {
   /** Default email for this mailbox */
   email: string;
   /** delete at expiration */
-  deleteAtExpiration?: boolean | null;
+  deleteAtExpiration?: boolean | null | undefined;
   /** Account display name */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Email domain */
-  domain?: string;
+  domain?: string | undefined;
   /** Account first name */
-  firstName?: string | null;
+  firstName?: string | null | undefined;
   /** Hide account in Global Address List */
-  hiddenFromGAL?: boolean;
+  hiddenFromGAL?: boolean | undefined;
   /** Account initials */
-  initial?: string | null;
+  initial?: string | null | undefined;
   /** Account last name */
-  lastName?: string | null;
+  lastName?: string | null | undefined;
   /** Account login */
-  login?: string;
+  login?: string | undefined;
   /** Enable or disable anti-virus and anti-spam */
-  mailingFilter?: PutEmailProAccountRequestMailingFilterList | null;
+  mailingFilter?: PutEmailProAccountRequestMailingFilterList | null | undefined;
   /** Account maximum size */
-  quota?: number;
+  quota?: number | undefined;
   /** change the renew period */
-  renewPeriod?: EmailProRenewPeriodEnum | (string & {}) | null;
+  renewPeriod?: EmailProRenewPeriodEnum | (string & {}) | null | undefined;
   /** Spam and Antivirus configuration */
-  spamAndVirusConfiguration?: IamResourceTagFilterInput;
+  spamAndVirusConfiguration?: IamResourceTagFilterInput | undefined;
 }
 export interface PutEmailProAccountResponse {}
 export interface PutEmailProDomainRequest {
@@ -1024,9 +1024,9 @@ export interface PutEmailProDomainRequest {
   /** Domain name */
   domainName: string;
   /** If specified, emails to not existing address will be redirected to that domain */
-  mxRelay?: string | null;
+  mxRelay?: string | null | undefined;
   /** Domain type */
-  type?: EmailProDomainTypeEnum | (string & {});
+  type?: EmailProDomainTypeEnum | (string & {}) | undefined;
 }
 export interface PutEmailProDomainResponse {}
 export interface PutEmailProDomainDisclaimerRequest {
@@ -1035,9 +1035,9 @@ export interface PutEmailProDomainDisclaimerRequest {
   /** Domain name */
   domainName: string;
   /** Signature, added at the bottom of your organization emails */
-  content?: string;
+  content?: string | undefined;
   /** Activate the disclaimer only for external emails */
-  outsideOnly?: boolean;
+  outsideOnly?: boolean | undefined;
 }
 export interface PutEmailProDomainDisclaimerResponse {}
 export interface PutEmailProExternalContactRequest {
@@ -1046,22 +1046,22 @@ export interface PutEmailProExternalContactRequest {
   /** Contact email */
   externalEmailAddress: string;
   /** Contact display name */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Contact first name */
-  firstName?: string | null;
+  firstName?: string | null | undefined;
   /** Hide the contact in Global Address List */
-  hiddenFromGAL?: boolean;
+  hiddenFromGAL?: boolean | undefined;
   /** Contact initals */
-  initials?: string | null;
+  initials?: string | null | undefined;
   /** Contact last name */
-  lastName?: string | null;
+  lastName?: string | null | undefined;
 }
 export interface PutEmailProExternalContactResponse {}
 export interface PutEmailProServiceInfosRequest {
   /** The internal name of your pro organization */
   service: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutEmailProServiceInfosResponse {}
 export interface SendEmailProAccountAsRequest {
@@ -1102,7 +1102,8 @@ export const createEmailProAccountAlias: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CreateEmailProAccountAliasRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1119,7 +1120,8 @@ export const createEmailProAccountChangePassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8, __c2, 0) as any as S.Schema<CreateEmailProAccountChangePasswordRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1136,7 +1138,8 @@ export const createEmailProAccountDiagnostic: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(52, __c13, 0) as any as S.Schema<CreateEmailProAccountDiagnosticRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1153,7 +1156,8 @@ export const createEmailProAccountFullAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c28, 0) as any as S.Schema<CreateEmailProAccountFullAccessRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1170,7 +1174,8 @@ export const createEmailProChangeContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(172, __c43, 0) as any as S.Schema<CreateEmailProChangeContactRequest>,
   output: __S(180, __c45, 0) as any as S.Schema<CreateEmailProChangeContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1187,7 +1192,8 @@ export const createEmailProDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c56, 0) as any as S.Schema<CreateEmailProDomainRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1204,7 +1210,8 @@ export const createEmailProDomainDisclaimer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(268, __c67, 0) as any as S.Schema<CreateEmailProDomainDisclaimerRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1221,7 +1228,8 @@ export const createEmailProDomainDkim: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(272, __c68, 0) as any as S.Schema<CreateEmailProDomainDkimRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1238,7 +1246,8 @@ export const createEmailProExternalContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(276, __c69, 0) as any as S.Schema<CreateEmailProExternalContactRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1255,7 +1264,8 @@ export const deleteEmailProAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(280, __c70, 0) as any as S.Schema<DeleteEmailProAccountRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1272,7 +1282,8 @@ export const deleteEmailProAccountAlias: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(12, __c3, 0) as any as S.Schema<DeleteEmailProAccountAliasRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1289,7 +1300,8 @@ export const deleteEmailProAccountFullAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(16, __c4, 0) as any as S.Schema<DeleteEmailProAccountFullAccessRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1306,7 +1318,8 @@ export const deleteEmailProAccountSendAs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(20, __c5, 0) as any as S.Schema<DeleteEmailProAccountSendAsRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1323,7 +1336,8 @@ export const deleteEmailProAccountSendOnBehalfTo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c6, 0) as any as S.Schema<DeleteEmailProAccountSendOnBehalfToRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1340,7 +1354,8 @@ export const deleteEmailProDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(28, __c7, 0) as any as S.Schema<DeleteEmailProDomainRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1357,7 +1372,8 @@ export const deleteEmailProDomainDisclaimer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c8, 0) as any as S.Schema<DeleteEmailProDomainDisclaimerRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1374,7 +1390,8 @@ export const deleteEmailProDomainDkim: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(36, __c9, 0) as any as S.Schema<DeleteEmailProDomainDkimRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1391,7 +1408,8 @@ export const deleteEmailProExternalContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c10, 0) as any as S.Schema<DeleteEmailProExternalContactRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1408,7 +1426,8 @@ export const disableEmailProDomainDkim: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(44, __c11, 0) as any as S.Schema<DisableEmailProDomainDkimRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1425,7 +1444,8 @@ export const enableEmailProDomainDkim: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c12, 0) as any as S.Schema<EnableEmailProDomainDkimRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1442,7 +1462,8 @@ export const getEmailPro: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c14, 0) as any as S.Schema<GetEmailProRequest>,
   output: __S(59, __c14, 3) as any as S.Schema<EmailProServiceNativeWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1459,7 +1480,8 @@ export const getEmailProAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c16, 0) as any as S.Schema<GetEmailProAccountRequest>,
   output: __S(65, __c16, 1) as any as S.Schema<EmailProAccountNative>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1476,7 +1498,8 @@ export const getEmailProAccountAlias: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(72, __c18, 0) as any as S.Schema<GetEmailProAccountAliasRequest>,
   output: __S(73, __c18, 1) as any as S.Schema<EmailProAccountAlias>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1493,7 +1516,8 @@ export const getEmailProAccountDiagnostics: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(76, __c19, 0) as any as S.Schema<GetEmailProAccountDiagnosticsRequest>,
   output: __S(77, __c19, 1) as any as S.Schema<EmailProAccountDiagnosis>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1510,7 +1534,8 @@ export const getEmailProAccountFullAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c20, 0) as any as S.Schema<GetEmailProAccountFullAccessRequest>,
   output: __S(84, __c21, 0) as any as S.Schema<EmailProAccountFullAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1527,7 +1552,8 @@ export const getEmailProAccountSendAs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(88, __c22, 0) as any as S.Schema<GetEmailProAccountSendAsRequest>,
   output: __S(84, __c21, 0) as any as S.Schema<EmailProAccountSendAs>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1544,7 +1570,8 @@ export const getEmailProAccountSendOnBehalfTo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(92, __c23, 0) as any as S.Schema<GetEmailProAccountSendOnBehalfToRequest>,
   output: __S(84, __c21, 0) as any as S.Schema<EmailProAccountSendOnBehalfTo>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1561,7 +1588,8 @@ export const getEmailProAccountTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(96, __c24, 0) as any as S.Schema<GetEmailProAccountTaskRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1578,7 +1606,8 @@ export const getEmailProBillingMigrated: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(100, __c25, 0) as any as S.Schema<GetEmailProBillingMigratedRequest>,
   output: __S(101, __c25, 1) as any as S.Schema<GetEmailProBillingMigratedResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1595,7 +1624,8 @@ export const getEmailProBillingPlan: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(104, __c26, 0) as any as S.Schema<GetEmailProBillingPlanRequest>,
   output: __S(108, __c27, 0) as any as S.Schema<GetEmailProBillingPlanResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1612,7 +1642,8 @@ export const getEmailProDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(116, __c29, 0) as any as S.Schema<GetEmailProDomainRequest>,
   output: __S(118, __c29, 2) as any as S.Schema<EmailProDomainNative>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1629,7 +1660,8 @@ export const getEmailProDomainDisclaimer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(124, __c31, 0) as any as S.Schema<GetEmailProDomainDisclaimerRequest>,
   output: __S(125, __c31, 1) as any as S.Schema<EmailProDisclaimerNative>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1646,7 +1678,8 @@ export const getEmailProDomainDkim: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c32, 0) as any as S.Schema<GetEmailProDomainDkimRequest>,
   output: __S(129, __c32, 1) as any as S.Schema<EmailProDkim>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1663,7 +1696,8 @@ export const getEmailProExternalContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(132, __c33, 0) as any as S.Schema<GetEmailProExternalContactRequest>,
   output: __S(133, __c33, 1) as any as S.Schema<EmailProExternalContactNative>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1680,7 +1714,8 @@ export const getEmailProServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c34, 0) as any as S.Schema<GetEmailProServerRequest>,
   output: __S(137, __c34, 1) as any as S.Schema<EmailProServer>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1697,7 +1732,8 @@ export const getEmailProServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(140, __c35, 0) as any as S.Schema<GetEmailProServiceInfosRequest>,
   output: __S(141, __c35, 1) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1714,7 +1750,8 @@ export const getEmailProTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(148, __c37, 0) as any as S.Schema<GetEmailProTaskRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1731,7 +1768,8 @@ export const listEmailPro: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(154, __c38, 2) as any as S.Schema<ListEmailProRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<ListEmailProResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1748,7 +1786,8 @@ export const listEmailProAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(164, __c41, 0) as any as S.Schema<ListEmailProAccountRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<ListEmailProAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1765,7 +1804,8 @@ export const listEmailProAccountAlias: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c42, 0) as any as S.Schema<ListEmailProAccountAliasRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<ListEmailProAccountAliasResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1782,7 +1822,8 @@ export const listEmailProAccountFullAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c46, 0) as any as S.Schema<ListEmailProAccountFullAccessRequest>,
   output: __S(180, __c45, 0) as any as S.Schema<ListEmailProAccountFullAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1799,7 +1840,8 @@ export const listEmailProAccountSendAs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(188, __c47, 0) as any as S.Schema<ListEmailProAccountSendAsRequest>,
   output: __S(180, __c45, 0) as any as S.Schema<ListEmailProAccountSendAsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1816,7 +1858,8 @@ export const listEmailProAccountSendOnBehalfTo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c48, 0) as any as S.Schema<ListEmailProAccountSendOnBehalfToRequest>,
   output: __S(180, __c45, 0) as any as S.Schema<ListEmailProAccountSendOnBehalfToResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1833,7 +1876,8 @@ export const listEmailProAccountTasks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(196, __c49, 0) as any as S.Schema<ListEmailProAccountTasksRequest>,
   output: __S(180, __c45, 0) as any as S.Schema<ListEmailProAccountTasksResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1850,7 +1894,8 @@ export const listEmailProDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(200, __c50, 0) as any as S.Schema<ListEmailProDomainRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<ListEmailProDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1867,7 +1912,8 @@ export const listEmailProDomainDisclaimerAttribute: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(204, __c51, 0) as any as S.Schema<ListEmailProDomainDisclaimerAttributeRequest>,
   output: __S(205, __c51, 1) as any as S.Schema<ListEmailProDomainDisclaimerAttributeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1884,7 +1930,8 @@ export const listEmailProDomainDkim: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c52, 0) as any as S.Schema<ListEmailProDomainDkimRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<ListEmailProDomainDkimResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1901,7 +1948,8 @@ export const listEmailProDomainDkimSelector: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(212, __c53, 0) as any as S.Schema<ListEmailProDomainDkimSelectorRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<ListEmailProDomainDkimSelectorResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1918,7 +1966,8 @@ export const listEmailProExternalContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(216, __c54, 0) as any as S.Schema<ListEmailProExternalContactRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<ListEmailProExternalContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1935,7 +1984,8 @@ export const listEmailProTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(220, __c55, 0) as any as S.Schema<ListEmailProTaskRequest>,
   output: __S(180, __c45, 0) as any as S.Schema<ListEmailProTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1952,7 +2002,8 @@ export const putEmailPro: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(228, __c57, 0) as any as S.Schema<PutEmailProRequest>,
   output: __S(160, __c40, 0) as any as S.Schema<PutEmailProResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1969,7 +2020,8 @@ export const putEmailProAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(232, __c58, 0) as any as S.Schema<PutEmailProAccountRequest>,
   output: __S(160, __c40, 0) as any as S.Schema<PutEmailProAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1986,7 +2038,8 @@ export const putEmailProDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(236, __c59, 0) as any as S.Schema<PutEmailProDomainRequest>,
   output: __S(160, __c40, 0) as any as S.Schema<PutEmailProDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2003,7 +2056,8 @@ export const putEmailProDomainDisclaimer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c60, 0) as any as S.Schema<PutEmailProDomainDisclaimerRequest>,
   output: __S(160, __c40, 0) as any as S.Schema<PutEmailProDomainDisclaimerResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2020,7 +2074,8 @@ export const putEmailProExternalContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(244, __c61, 0) as any as S.Schema<PutEmailProExternalContactRequest>,
   output: __S(160, __c40, 0) as any as S.Schema<PutEmailProExternalContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2037,7 +2092,8 @@ export const putEmailProServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c62, 0) as any as S.Schema<PutEmailProServiceInfosRequest>,
   output: __S(160, __c40, 0) as any as S.Schema<PutEmailProServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2054,7 +2110,8 @@ export const sendEmailProAccountAs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(252, __c63, 0) as any as S.Schema<SendEmailProAccountAsRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2071,7 +2128,8 @@ export const sendEmailProAccountOnBehalfTo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c64, 0) as any as S.Schema<SendEmailProAccountOnBehalfToRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<EmailProTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2088,7 +2146,8 @@ export const terminateEmailProAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(260, __c65, 0) as any as S.Schema<TerminateEmailProAccountRequest>,
   output: __S(108, __c27, 0) as any as S.Schema<TerminateEmailProAccountResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2105,7 +2164,8 @@ export const updateEmailProFlagsOnAllAccounts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(264, __c66, 0) as any as S.Schema<UpdateEmailProFlagsOnAllAccountsRequest>,
   output: __S(160, __c40, 0) as any as S.Schema<UpdateEmailProFlagsOnAllAccountsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,

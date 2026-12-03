@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -40,43 +40,43 @@ export type MonitorPropertiesInputMonitoringStatus = "Enabled" | "Disabled";
 /** Specify the Datadog organization name. In the case of linking to existing organizations, Id, ApiKey, and Applicationkey is required as well. */
 export interface DatadogOrganizationProperties {
   /** Name of the Datadog organization. */
-  name?: string;
+  name?: string | undefined;
   /** Id of the Datadog organization. */
-  id?: string;
+  id?: string | undefined;
   /** The auth code used to linking to an existing Datadog organization. */
-  linkingAuthCode?: string;
+  linkingAuthCode?: string | Redacted.Redacted<string> | undefined;
   /** The client_id from an existing in exchange for an auth token to link organization. */
-  linkingClientId?: string;
+  linkingClientId?: string | Redacted.Redacted<string> | undefined;
   /** The redirect URI for linking. */
-  redirectUri?: string;
+  redirectUri?: string | undefined;
   /** Api key associated to the Datadog organization. */
-  apiKey?: string | Redacted.Redacted<string>;
+  apiKey?: string | Redacted.Redacted<string> | undefined;
   /** Application key associated to the Datadog organization. */
-  applicationKey?: string;
+  applicationKey?: string | Redacted.Redacted<string> | undefined;
   /** The Id of the Enterprise App used for Single sign on. */
-  enterpriseAppId?: string;
+  enterpriseAppId?: string | undefined;
   /** The configuration which describes the state of cloud security posture management. This collects configuration information for all resources in a subscription and track conformance to industry benchmarks. */
-  cspm?: boolean;
+  cspm?: boolean | undefined;
   /** The configuration which describes the state of resource collection. This collects configuration information for all resources in a subscription. */
-  resourceCollection?: boolean;
+  resourceCollection?: boolean | undefined;
 }
 /** Includes name, email and optionally, phone number. User Information can't be null. */
 export interface UserInfo {
   /** Name of the user */
-  name?: string;
+  name?: string | undefined;
   /** Email of the user used by Datadog for contacting them if needed */
-  emailAddress?: string;
+  emailAddress?: string | undefined;
   /** Phone number of the user used by Datadog for contacting them if needed */
-  phoneNumber?: string;
+  phoneNumber?: string | undefined;
 }
 /** Properties specific to the monitor resource. */
 export interface MonitorPropertiesInput {
   /** Flag specifying if the resource monitoring is enabled or disabled. */
-  monitoringStatus?: MonitorPropertiesInputMonitoringStatus | (string & {});
+  monitoringStatus?: MonitorPropertiesInputMonitoringStatus | (string & {}) | undefined;
   /** Specify the Datadog organization name. In the case of linking to existing organizations, Id, ApiKey, and Applicationkey is required as well. */
-  datadogOrganizationProperties?: DatadogOrganizationProperties;
+  datadogOrganizationProperties?: DatadogOrganizationProperties | undefined;
   /** Includes name, email and optionally, phone number. User Information can't be null. */
-  userInfo?: UserInfo;
+  userInfo?: UserInfo | undefined;
 }
 export interface ResourceSku {
   /** Name of the SKU in {PlanId} format. For Terraform, the only allowed value is 'Linked'. */
@@ -86,7 +86,7 @@ export interface ResourceSku {
 export type ManagedIdentityTypes = "SystemAssigned" | "UserAssigned";
 export interface IdentityPropertiesInput {
   /** Specifies the identity type of the Datadog Monitor. At this time the only allowed value is 'SystemAssigned'. */
-  type?: ManagedIdentityTypes | (string & {});
+  type?: ManagedIdentityTypes | (string & {}) | undefined;
 }
 export interface CreateMonitorRequest {
   /** The ID of the target subscription. */
@@ -96,13 +96,13 @@ export interface CreateMonitorRequest {
   /** Monitor resource name */
   monitorName: string;
   /** Resource tags. */
-  tags?: CreateMonitorRequestTagsMap;
+  tags?: CreateMonitorRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties specific to the monitor resource. */
-  properties?: MonitorPropertiesInput;
-  sku?: ResourceSku;
-  identity?: IdentityPropertiesInput;
+  properties?: MonitorPropertiesInput | undefined;
+  sku?: ResourceSku | undefined;
+  identity?: IdentityPropertiesInput | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -111,17 +111,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type CreateMonitorResponseTagsMap = { [key: string]: string | undefined };
@@ -146,48 +146,48 @@ export type MarketplaceSubscriptionStatus =
 export type LiftrResourceCategories = "Unknown" | "MonitorLogs";
 /** Properties specific to the monitor resource. */
 export interface MonitorProperties {
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** Flag specifying if the resource monitoring is enabled or disabled. */
-  monitoringStatus?: MonitorPropertiesMonitoringStatus;
+  monitoringStatus?: MonitorPropertiesMonitoringStatus | undefined;
   /** Flag specifying the Marketplace Subscription Status of the resource. If payment is not made in time, the resource will go in Suspended state. */
-  marketplaceSubscriptionStatus?: MarketplaceSubscriptionStatus;
+  marketplaceSubscriptionStatus?: MarketplaceSubscriptionStatus | undefined;
   /** Specify the Datadog organization name. In the case of linking to existing organizations, Id, ApiKey, and Applicationkey is required as well. */
-  datadogOrganizationProperties?: DatadogOrganizationProperties;
+  datadogOrganizationProperties?: DatadogOrganizationProperties | undefined;
   /** Includes name, email and optionally, phone number. User Information can't be null. */
-  userInfo?: UserInfo;
-  liftrResourceCategory?: LiftrResourceCategories;
+  userInfo?: UserInfo | undefined;
+  liftrResourceCategory?: LiftrResourceCategories | undefined;
   /** The priority of the resource. */
-  liftrResourcePreference?: number;
+  liftrResourcePreference?: number | undefined;
 }
 export interface IdentityProperties {
   /** The identity ID. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of resource. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   /** Specifies the identity type of the Datadog Monitor. At this time the only allowed value is 'SystemAssigned'. */
-  type?: ManagedIdentityTypes;
+  type?: ManagedIdentityTypes | undefined;
 }
 export interface CreateMonitorResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateMonitorResponseTagsMap;
+  tags?: CreateMonitorResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties specific to the monitor resource. */
-  properties?: MonitorProperties;
-  sku?: ResourceSku;
-  identity?: IdentityProperties;
+  properties?: MonitorProperties | undefined;
+  sku?: ResourceSku | undefined;
+  identity?: IdentityProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteMonitorRequest {
   /** The ID of the target subscription. */
@@ -199,9 +199,9 @@ export interface DeleteMonitorRequest {
 }
 export interface DeleteMonitorResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteMonitoredSubscriptionRequest {
   /** The ID of the target subscription. */
@@ -215,9 +215,9 @@ export interface DeleteMonitoredSubscriptionRequest {
 }
 export interface DeleteMonitoredSubscriptionResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface GetBillingInfoRequest {
   /** The ID of the target subscription. */
@@ -230,31 +230,31 @@ export interface GetBillingInfoRequest {
 /** Marketplace SAAS Info of the resource. */
 export interface MarketplaceSaaSInfo {
   /** Marketplace Subscription Id. This is a GUID-formatted string. */
-  marketplaceSubscriptionId?: string;
+  marketplaceSubscriptionId?: string | undefined;
   /** Marketplace Subscription Details: SAAS Name */
-  marketplaceName?: string;
+  marketplaceName?: string | undefined;
   /** Marketplace Subscription Details: SaaS Subscription Status */
-  marketplaceStatus?: string;
+  marketplaceStatus?: string | undefined;
   /** The Azure Subscription ID to which the Marketplace Subscription belongs and gets billed into. */
-  billedAzureSubscriptionId?: string;
+  billedAzureSubscriptionId?: string | undefined;
   /** Flag specifying if the Marketplace status is subscribed or not. */
-  subscribed?: boolean;
+  subscribed?: boolean | undefined;
 }
 /** Partner Billing details associated with the resource. */
 export interface PartnerBillingEntity {
   /** The Datadog Organization Id. */
-  id?: string;
+  id?: string | undefined;
   /** The Datadog Organization Name. */
-  name?: string;
+  name?: string | undefined;
   /** Link to the datadog organization page */
-  partnerEntityUri?: string;
+  partnerEntityUri?: string | undefined;
 }
 /** Marketplace Subscription and Organization details to which resource gets billed into. */
 export interface BillingInfoResponse {
   /** Marketplace Subscription details */
-  marketplaceSaasInfo?: MarketplaceSaaSInfo;
+  marketplaceSaasInfo?: MarketplaceSaaSInfo | undefined;
   /** Partner Billing Entity details: Organization Info */
-  partnerBillingEntity?: PartnerBillingEntity;
+  partnerBillingEntity?: PartnerBillingEntity | undefined;
 }
 export interface GetCreationSupportedRequest {
   /** The ID of the target subscription. */
@@ -265,14 +265,14 @@ export interface GetCreationSupportedRequest {
 /** Datadog resource can be created or not properties. */
 export interface CreateResourceSupportedProperties {
   /** The ARM id of the subscription. */
-  name?: string;
+  name?: string | undefined;
   /** Indicates if selected subscription supports Datadog resource creation, if not it is already being monitored for the selected organization via multi subscription feature. */
-  creationSupported?: boolean;
+  creationSupported?: boolean | undefined;
 }
 /** Datadog resource can be created or not. */
 export interface CreateResourceSupportedResponse {
   /** Represents the properties of the resource. */
-  properties?: CreateResourceSupportedProperties;
+  properties?: CreateResourceSupportedProperties | undefined;
 }
 export interface GetMonitorRequest {
   /** The ID of the target subscription. */
@@ -286,21 +286,21 @@ export interface GetMonitorRequest {
 export type GetMonitorResponseTagsMap = { [key: string]: string | undefined };
 export interface GetMonitorResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetMonitorResponseTagsMap;
+  tags?: GetMonitorResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties specific to the monitor resource. */
-  properties?: MonitorProperties;
-  sku?: ResourceSku;
-  identity?: IdentityProperties;
+  properties?: MonitorProperties | undefined;
+  sku?: ResourceSku | undefined;
+  identity?: IdentityProperties | undefined;
 }
 export interface GetMonitorDefaultKeyRequest {
   /** The ID of the target subscription. */
@@ -312,13 +312,13 @@ export interface GetMonitorDefaultKeyRequest {
 }
 export interface DatadogApiKey {
   /** The user that created the API key. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The name of the API key. */
-  name?: string;
+  name?: string | undefined;
   /** The value of the API key. */
   key: string;
   /** The time of creation of the API key. */
-  created?: string;
+  created?: string | undefined;
 }
 export interface GetMonitoredSubscriptionRequest {
   /** The ID of the target subscription. */
@@ -339,86 +339,86 @@ export type TagAction = "Include" | "Exclude";
 /** The definition of a filtering tag. Filtering tags are used for capturing resources and include/exclude them from being monitored. */
 export interface FilteringTag {
   /** The name (also known as the key) of the tag. */
-  name?: string;
+  name?: string | undefined;
   /** The value of the tag. */
-  value?: string;
+  value?: string | undefined;
   /** Valid actions for a filtering tag. Exclusion takes priority over inclusion. */
-  action?: TagAction | (string & {});
+  action?: TagAction | (string & {}) | undefined;
 }
 /** List of filtering tags to be used for capturing logs. This only takes effect if SendResourceLogs flag is enabled. If empty, all resources will be captured. If only Exclude action is specified, the rules will apply to the list of all available resources. If Include actions are specified, the rules will only include resources with the associated tags. */
 export type LogRulesFilteringTagsList = Array<FilteringTag>;
 /** Set of rules for sending logs for the Monitor resource. */
 export interface LogRules {
   /** Flag specifying if AAD logs should be sent for the Monitor resource. */
-  sendAadLogs?: boolean;
+  sendAadLogs?: boolean | undefined;
   /** Flag specifying if Azure subscription logs should be sent for the Monitor resource. */
-  sendSubscriptionLogs?: boolean;
+  sendSubscriptionLogs?: boolean | undefined;
   /** Flag specifying if Azure resource logs should be sent for the Monitor resource. */
-  sendResourceLogs?: boolean;
+  sendResourceLogs?: boolean | undefined;
   /** List of filtering tags to be used for capturing logs. This only takes effect if SendResourceLogs flag is enabled. If empty, all resources will be captured. If only Exclude action is specified, the rules will apply to the list of all available resources. If Include actions are specified, the rules will only include resources with the associated tags. */
-  filteringTags?: LogRulesFilteringTagsList;
+  filteringTags?: LogRulesFilteringTagsList | undefined;
 }
 /** List of filtering tags to be used for capturing metrics. If empty, all resources will be captured. If only Exclude action is specified, the rules will apply to the list of all available resources. If Include actions are specified, the rules will only include resources with the associated tags. */
 export type MetricRulesFilteringTagsList = Array<FilteringTag>;
 /** Set of rules for sending metrics for the Monitor resource. */
 export interface MetricRules {
   /** List of filtering tags to be used for capturing metrics. If empty, all resources will be captured. If only Exclude action is specified, the rules will apply to the list of all available resources. If Include actions are specified, the rules will only include resources with the associated tags. */
-  filteringTags?: MetricRulesFilteringTagsList;
+  filteringTags?: MetricRulesFilteringTagsList | undefined;
 }
 /** List of filtering tags to be used for capturing metrics. If empty, all resources will be captured. If only Exclude action is specified, the rules will apply to the list of all available resources. If Include actions are specified, the rules will only include resources with the associated tags. */
 export type AgentRulesFilteringTagsList = Array<FilteringTag>;
 /** Set of rules for managing agents for the Monitor resource. */
 export interface AgentRules {
   /** Flag specifying if agent monitoring should be enabled for the Monitor resource. */
-  enableAgentMonitoring?: boolean;
+  enableAgentMonitoring?: boolean | undefined;
   /** List of filtering tags to be used for capturing metrics. If empty, all resources will be captured. If only Exclude action is specified, the rules will apply to the list of all available resources. If Include actions are specified, the rules will only include resources with the associated tags. */
-  filteringTags?: AgentRulesFilteringTagsList;
+  filteringTags?: AgentRulesFilteringTagsList | undefined;
 }
 /** Definition of the properties for a TagRules resource. */
 export interface MonitoringTagRulesProperties {
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** Set of rules for sending logs for the Monitor resource. */
-  logRules?: LogRules;
+  logRules?: LogRules | undefined;
   /** Set of rules for sending metrics for the Monitor resource. */
-  metricRules?: MetricRules;
+  metricRules?: MetricRules | undefined;
   /** Set of rules for managing agents for the Monitor resource. */
-  agentRules?: AgentRules;
+  agentRules?: AgentRules | undefined;
   /** Configuration to enable/disable auto-muting flag */
-  automuting?: boolean;
+  automuting?: boolean | undefined;
   /** Configuration to enable/disable custom metrics. If enabled, custom metrics from app insights will be sent. */
-  customMetrics?: boolean;
+  customMetrics?: boolean | undefined;
 }
 /** The list of subscriptions and it's monitoring status by current Datadog monitor. */
 export interface MonitoredSubscription {
   /** The subscriptionId to be monitored. */
-  subscriptionId?: string;
+  subscriptionId?: string | undefined;
   /** The state of monitoring. */
-  status?: Status;
+  status?: Status | undefined;
   /** The reason of not monitoring the subscription. */
-  error?: string;
+  error?: string | undefined;
   /** Definition of the properties for a TagRules resource. */
-  tagRules?: MonitoringTagRulesProperties;
+  tagRules?: MonitoringTagRulesProperties | undefined;
 }
 /** List of subscriptions and the state of the monitoring. */
 export type SubscriptionListMonitoredSubscriptionListList = Array<MonitoredSubscription>;
 /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
 export interface SubscriptionList {
   /** The operation for the patch on the resource. */
-  operation?: Operation;
+  operation?: Operation | undefined;
   /** List of subscriptions and the state of the monitoring. */
-  monitoredSubscriptionList?: SubscriptionListMonitoredSubscriptionListList;
+  monitoredSubscriptionList?: SubscriptionListMonitoredSubscriptionListList | undefined;
 }
 export interface GetMonitoredSubscriptionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
-  properties?: SubscriptionList;
+  properties?: SubscriptionList | undefined;
 }
 export interface GetSingleSignOnConfigurationRequest {
   /** The ID of the target subscription. */
@@ -433,24 +433,24 @@ export interface GetSingleSignOnConfigurationRequest {
 /** Various states of the SSO resource */
 export type SingleSignOnStates = "Initial" | "Enable" | "Disable" | "Existing";
 export interface DatadogSingleSignOnProperties {
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** Various states of the SSO resource */
-  singleSignOnState?: SingleSignOnStates;
+  singleSignOnState?: SingleSignOnStates | undefined;
   /** The Id of the Enterprise App used for Single sign-on. */
-  enterpriseAppId?: string;
+  enterpriseAppId?: string | undefined;
   /** The login URL specific to this Datadog Organization. */
-  singleSignOnUrl?: string;
+  singleSignOnUrl?: string | undefined;
 }
 export interface GetSingleSignOnConfigurationResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  properties?: DatadogSingleSignOnProperties;
+  systemData?: SystemData | undefined;
+  properties?: DatadogSingleSignOnProperties | undefined;
 }
 export interface GetTagRuleRequest {
   /** The ID of the target subscription. */
@@ -464,21 +464,23 @@ export interface GetTagRuleRequest {
 }
 export interface GetTagRuleResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Definition of the properties for a TagRules resource. */
-  properties?: MonitoringTagRulesProperties;
+  properties?: MonitoringTagRulesProperties | undefined;
 }
 export interface ListCreationSupportedRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** Datadog Organization Id */
   datadogOrganizationId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The CreateResourceSupportedResponse items on this page */
 export type CreateResourceSupportedResponseListValueList = Array<CreateResourceSupportedResponse>;
@@ -487,30 +489,32 @@ export interface CreateResourceSupportedResponseList {
   /** The CreateResourceSupportedResponse items on this page */
   value: CreateResourceSupportedResponseListValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMarketplaceAgreementsRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Terms properties. */
 export interface DatadogAgreementProperties {
   /** Publisher identifier string. */
-  publisher?: string;
+  publisher?: string | undefined;
   /** Product identifier string. */
-  product?: string;
+  product?: string | undefined;
   /** Plan identifier string. */
-  plan?: string;
+  plan?: string | undefined;
   /** Link to HTML with Microsoft and Publisher terms. */
-  licenseTextLink?: string;
+  licenseTextLink?: string | undefined;
   /** Link to the privacy policy of the publisher. */
-  privacyPolicyLink?: string;
+  privacyPolicyLink?: string | undefined;
   /** Date and time in UTC of when the terms were accepted. This is empty if Accepted is false. */
-  retrieveDatetime?: string;
+  retrieveDatetime?: string | undefined;
   /** Terms signature. */
-  signature?: string;
+  signature?: string | undefined;
   /** If any version of the terms have been accepted, otherwise false. */
-  accepted?: boolean;
+  accepted?: boolean | undefined;
 }
 /** The type of identity that created the resource. */
 export type DatadogAgreementResourceSystemDataCreatedByType =
@@ -527,29 +531,29 @@ export type DatadogAgreementResourceSystemDataLastModifiedByType =
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface DatadogAgreementResourceSystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: DatadogAgreementResourceSystemDataCreatedByType;
+  createdByType?: DatadogAgreementResourceSystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: DatadogAgreementResourceSystemDataLastModifiedByType;
+  lastModifiedByType?: DatadogAgreementResourceSystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 export interface DatadogAgreementResource {
   /** ARM id of the resource. */
-  id?: string;
+  id?: string | undefined;
   /** Name of the agreement. */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. */
-  type?: string;
+  type?: string | undefined;
   /** Represents the properties of the resource. */
-  properties?: DatadogAgreementProperties;
+  properties?: DatadogAgreementProperties | undefined;
   /** Metadata pertaining to creation and last modification of the resource. */
-  systemData?: DatadogAgreementResourceSystemData;
+  systemData?: DatadogAgreementResourceSystemData | undefined;
 }
 /** The DatadogAgreementResource items on this page */
 export type DatadogAgreementResourceListResponseValueList = Array<DatadogAgreementResource>;
@@ -558,7 +562,7 @@ export interface DatadogAgreementResourceListResponse {
   /** The DatadogAgreementResource items on this page */
   value: DatadogAgreementResourceListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMonitorApiKeysRequest {
   /** The ID of the target subscription. */
@@ -567,6 +571,8 @@ export interface ListMonitorApiKeysRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The DatadogApiKey items on this page */
 export type DatadogApiKeyListResponseValueList = Array<DatadogApiKey>;
@@ -575,34 +581,36 @@ export interface DatadogApiKeyListResponse {
   /** The DatadogApiKey items on this page */
   value: DatadogApiKeyListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMonitorByResourceGroupRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DatadogMonitorResourceTagsMap = { [key: string]: string | undefined };
 /** Concrete tracked resource types can be created by aliasing this type using a specific property type. */
 export interface DatadogMonitorResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DatadogMonitorResourceTagsMap;
+  tags?: DatadogMonitorResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties specific to the monitor resource. */
-  properties?: MonitorProperties;
-  sku?: ResourceSku;
-  identity?: IdentityProperties;
+  properties?: MonitorProperties | undefined;
+  sku?: ResourceSku | undefined;
+  identity?: IdentityProperties | undefined;
 }
 /** The DatadogMonitorResource items on this page */
 export type DatadogMonitorResourceListResponseValueList = Array<DatadogMonitorResource>;
@@ -611,7 +619,7 @@ export interface DatadogMonitorResourceListResponse {
   /** The DatadogMonitorResource items on this page */
   value: DatadogMonitorResourceListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMonitoredSubscriptionsRequest {
   /** The ID of the target subscription. */
@@ -620,19 +628,21 @@ export interface ListMonitoredSubscriptionsRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
 export interface MonitoredSubscriptionProperties {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
-  properties?: SubscriptionList;
+  properties?: SubscriptionList | undefined;
 }
 /** The MonitoredSubscriptionProperties items on this page */
 export type MonitoredSubscriptionPropertiesListValueList = Array<MonitoredSubscriptionProperties>;
@@ -641,7 +651,7 @@ export interface MonitoredSubscriptionPropertiesList {
   /** The MonitoredSubscriptionProperties items on this page */
   value: MonitoredSubscriptionPropertiesListValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMonitorHostsRequest {
   /** The ID of the target subscription. */
@@ -650,6 +660,8 @@ export interface ListMonitorHostsRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The aliases for the host installed via the Datadog agent. */
 export type DatadogHostAliasesList = Array<string>;
@@ -657,30 +669,30 @@ export type DatadogHostAliasesList = Array<string>;
 export type DatadogHostAppsList = Array<string>;
 export interface DatadogInstallMethod {
   /** The tool. */
-  tool?: string;
+  tool?: string | undefined;
   /** The tool version. */
-  toolVersion?: string;
+  toolVersion?: string | undefined;
   /** The installer version. */
-  installerVersion?: string;
+  installerVersion?: string | undefined;
 }
 export interface DatadogLogsAgent {
   /** The transport. */
-  transport?: string;
+  transport?: string | undefined;
 }
 export interface DatadogHostMetadata {
   /** The agent version. */
-  agentVersion?: string;
-  installMethod?: DatadogInstallMethod;
-  logsAgent?: DatadogLogsAgent;
+  agentVersion?: string | undefined;
+  installMethod?: DatadogInstallMethod | undefined;
+  logsAgent?: DatadogLogsAgent | undefined;
 }
 export interface DatadogHost {
   /** The name of the host. */
-  name?: string;
+  name?: string | undefined;
   /** The aliases for the host installed via the Datadog agent. */
-  aliases?: DatadogHostAliasesList;
+  aliases?: DatadogHostAliasesList | undefined;
   /** The Datadog integrations reporting metrics for the host. */
-  apps?: DatadogHostAppsList;
-  meta?: DatadogHostMetadata;
+  apps?: DatadogHostAppsList | undefined;
+  meta?: DatadogHostMetadata | undefined;
 }
 /** The DatadogHost items on this page */
 export type DatadogHostListResponseValueList = Array<DatadogHost>;
@@ -689,7 +701,7 @@ export interface DatadogHostListResponse {
   /** The DatadogHost items on this page */
   value: DatadogHostListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMonitorLinkedResourcesRequest {
   /** The ID of the target subscription. */
@@ -698,13 +710,15 @@ export interface ListMonitorLinkedResourcesRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The definition of a linked resource. */
 export interface LinkedResource {
   /** The ARM id of the linked resource. */
-  id?: string;
+  id?: string | undefined;
   /** The location of the linked resource. */
-  location?: string;
+  location?: string | undefined;
 }
 /** The LinkedResource items on this page */
 export type LinkedResourceListResponseValueList = Array<LinkedResource>;
@@ -713,7 +727,7 @@ export interface LinkedResourceListResponse {
   /** The LinkedResource items on this page */
   value: LinkedResourceListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMonitorMonitoredResourcesRequest {
   /** The ID of the target subscription. */
@@ -722,19 +736,21 @@ export interface ListMonitorMonitoredResourcesRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The properties of a resource currently being monitored by the Datadog monitor resource. */
 export interface MonitoredResource {
   /** The ARM id of the resource. */
-  id?: string;
+  id?: string | undefined;
   /** Flag indicating if resource is sending metrics to Datadog. */
-  sendingMetrics?: boolean;
+  sendingMetrics?: boolean | undefined;
   /** Reason for why the resource is sending metrics (or why it is not sending). */
-  reasonForMetricsStatus?: string;
+  reasonForMetricsStatus?: string | undefined;
   /** Flag indicating if resource is sending logs to Datadog. */
-  sendingLogs?: boolean;
+  sendingLogs?: boolean | undefined;
   /** Reason for why the resource is sending logs (or why it is not sending). */
-  reasonForLogsStatus?: string;
+  reasonForLogsStatus?: string | undefined;
 }
 /** The MonitoredResource items on this page */
 export type MonitoredResourceListResponseValueList = Array<MonitoredResource>;
@@ -743,32 +759,37 @@ export interface MonitoredResourceListResponse {
   /** The MonitoredResource items on this page */
   value: MonitoredResourceListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMonitorsRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** The object that represents the operation. */
 export interface OperationDisplay {
   /** Service provider, i.e., Microsoft.Datadog. */
-  provider?: string;
+  provider?: string | undefined;
   /** Type on which the operation is performed, e.g., 'monitors'. */
-  resource?: string;
+  resource?: string | undefined;
   /** Operation type, e.g., read, write, delete, etc. */
-  operation?: string;
+  operation?: string | undefined;
   /** Description of the operation, e.g., 'Write monitors'. */
-  description?: string;
+  description?: string | undefined;
 }
 /** A Microsoft.Datadog REST API operation. */
 export interface OperationResult {
   /** Operation name, i.e., {provider}/{resource}/{operation}. */
-  name?: string;
+  name?: string | undefined;
   /** The object that represents the operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** Indicates whether the operation is a data action */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
 }
 /** The list of operations. */
 export type OperationListResultValueList = Array<OperationResult>;
@@ -777,7 +798,7 @@ export interface OperationListResult {
   /** The list of operations. */
   value: OperationListResultValueList;
   /** The URL to get the next set of results, if any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSingleSignOnConfigurationsRequest {
   /** The ID of the target subscription. */
@@ -786,18 +807,20 @@ export interface ListSingleSignOnConfigurationsRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Concrete proxy resource types can be created by aliasing this type using a specific property type. */
 export interface DatadogSingleSignOnResource {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  properties?: DatadogSingleSignOnProperties;
+  systemData?: SystemData | undefined;
+  properties?: DatadogSingleSignOnProperties | undefined;
 }
 /** The DatadogSingleSignOnResource items on this page */
 export type DatadogSingleSignOnResourceListResponseValueList = Array<DatadogSingleSignOnResource>;
@@ -806,7 +829,7 @@ export interface DatadogSingleSignOnResourceListResponse {
   /** The DatadogSingleSignOnResource items on this page */
   value: DatadogSingleSignOnResourceListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListTagRulesRequest {
   /** The ID of the target subscription. */
@@ -815,19 +838,21 @@ export interface ListTagRulesRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Capture logs and metrics of Azure resources based on ARM tags. */
 export interface MonitoringTagRules {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Definition of the properties for a TagRules resource. */
-  properties?: MonitoringTagRulesProperties;
+  properties?: MonitoringTagRulesProperties | undefined;
 }
 /** The MonitoringTagRules items on this page */
 export type MonitoringTagRulesListResponseValueList = Array<MonitoringTagRules>;
@@ -836,13 +861,13 @@ export interface MonitoringTagRulesListResponse {
   /** The MonitoringTagRules items on this page */
   value: MonitoringTagRulesListResponseValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface MarketplaceAgreementsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** Represents the properties of the resource. */
-  properties?: DatadogAgreementProperties;
+  properties?: DatadogAgreementProperties | undefined;
 }
 export interface OrganizationsResubscribeRequest {
   /** The ID of the target subscription. */
@@ -851,35 +876,35 @@ export interface OrganizationsResubscribeRequest {
   resourceGroupName: string;
   /** Monitor resource name */
   monitorName: string;
-  sku?: ResourceSku;
+  sku?: ResourceSku | undefined;
   /** Newly selected Azure Subscription Id in which the new Marketplace subscription will be created for Resubscribe */
-  azureSubscriptionId?: string;
+  azureSubscriptionId?: string | undefined;
   /** Newly selected Azure resource group in which the new Marketplace subscription will be created for Resubscribe */
-  resourceGroup?: string;
+  resourceGroup?: string | undefined;
 }
 /** Resource tags. */
 export type OrganizationsResubscribeResponseTagsMap = { [key: string]: string | undefined };
 export interface OrganizationsResubscribeResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: OrganizationsResubscribeResponseTagsMap;
+  tags?: OrganizationsResubscribeResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties specific to the monitor resource. */
-  properties?: MonitorProperties;
-  sku?: ResourceSku;
-  identity?: IdentityProperties;
+  properties?: MonitorProperties | undefined;
+  sku?: ResourceSku | undefined;
+  identity?: IdentityProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface RefreshMonitorSetPasswordLinkRequest {
   /** The ID of the target subscription. */
@@ -890,7 +915,7 @@ export interface RefreshMonitorSetPasswordLinkRequest {
   monitorName: string;
 }
 export interface DatadogSetPasswordLink {
-  setPasswordLink?: string | Redacted.Redacted<string>;
+  setPasswordLink?: string | Redacted.Redacted<string> | undefined;
 }
 export interface SetMonitorDefaultKeyRequest {
   /** The ID of the target subscription. */
@@ -900,20 +925,20 @@ export interface SetMonitorDefaultKeyRequest {
   /** Monitor resource name */
   monitorName: string;
   /** The user that created the API key. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The name of the API key. */
-  name?: string;
+  name?: string | undefined;
   /** The value of the API key. */
   key: string;
   /** The time of creation of the API key. */
-  created?: string;
+  created?: string | undefined;
 }
 export interface SetMonitorDefaultKeyResponse {}
 export interface DatadogSingleSignOnPropertiesInput {
   /** Various states of the SSO resource */
-  singleSignOnState?: SingleSignOnStates | (string & {});
+  singleSignOnState?: SingleSignOnStates | (string & {}) | undefined;
   /** The Id of the Enterprise App used for Single sign-on. */
-  enterpriseAppId?: string;
+  enterpriseAppId?: string | undefined;
 }
 export interface SingleSignOnConfigurationsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -924,35 +949,35 @@ export interface SingleSignOnConfigurationsCreateOrUpdateRequest {
   monitorName: string;
   /** Configuration name */
   configurationName: string;
-  properties?: DatadogSingleSignOnPropertiesInput;
+  properties?: DatadogSingleSignOnPropertiesInput | undefined;
 }
 export interface SingleSignOnConfigurationsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  properties?: DatadogSingleSignOnProperties;
+  systemData?: SystemData | undefined;
+  properties?: DatadogSingleSignOnProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Definition of the properties for a TagRules resource. */
 export interface MonitoringTagRulesPropertiesInput {
   /** Set of rules for sending logs for the Monitor resource. */
-  logRules?: LogRules;
+  logRules?: LogRules | undefined;
   /** Set of rules for sending metrics for the Monitor resource. */
-  metricRules?: MetricRules;
+  metricRules?: MetricRules | undefined;
   /** Set of rules for managing agents for the Monitor resource. */
-  agentRules?: AgentRules;
+  agentRules?: AgentRules | undefined;
   /** Configuration to enable/disable auto-muting flag */
-  automuting?: boolean;
+  automuting?: boolean | undefined;
   /** Configuration to enable/disable custom metrics. If enabled, custom metrics from app insights will be sent. */
-  customMetrics?: boolean;
+  customMetrics?: boolean | undefined;
 }
 export interface TagRulesCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -964,30 +989,30 @@ export interface TagRulesCreateOrUpdateRequest {
   /** Rule set name */
   ruleSetName: string;
   /** Definition of the properties for a TagRules resource. */
-  properties?: MonitoringTagRulesPropertiesInput;
+  properties?: MonitoringTagRulesPropertiesInput | undefined;
 }
 export interface TagRulesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Definition of the properties for a TagRules resource. */
-  properties?: MonitoringTagRulesProperties;
+  properties?: MonitoringTagRulesProperties | undefined;
 }
 /** Flag specifying if the resource monitoring is enabled or disabled. */
 export type MonitorUpdatePropertiesMonitoringStatus = "Enabled" | "Disabled";
 /** The set of properties that can be update in a PATCH request to a monitor resource. */
 export interface MonitorUpdateProperties {
   /** Flag specifying if the resource monitoring is enabled or disabled. */
-  monitoringStatus?: MonitorUpdatePropertiesMonitoringStatus | (string & {});
+  monitoringStatus?: MonitorUpdatePropertiesMonitoringStatus | (string & {}) | undefined;
   /** The new cloud security posture management value of the monitor resource. This collects configuration information for all resources in a subscription and track conformance to industry benchmarks. */
-  cspm?: boolean;
+  cspm?: boolean | undefined;
   /** The new resource collection value of the monitor resource. This collects configuration information for all resources in a subscription. */
-  resourceCollection?: boolean;
+  resourceCollection?: boolean | undefined;
 }
 /** The new tags of the monitor resource. */
 export type UpdateMonitorRequestTagsMap = { [key: string]: string | undefined };
@@ -999,54 +1024,54 @@ export interface UpdateMonitorRequest {
   /** Monitor resource name */
   monitorName: string;
   /** The set of properties that can be update in a PATCH request to a monitor resource. */
-  properties?: MonitorUpdateProperties;
+  properties?: MonitorUpdateProperties | undefined;
   /** The new tags of the monitor resource. */
-  tags?: UpdateMonitorRequestTagsMap;
-  sku?: ResourceSku;
+  tags?: UpdateMonitorRequestTagsMap | undefined;
+  sku?: ResourceSku | undefined;
 }
 /** Resource tags. */
 export type UpdateMonitorResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateMonitorResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateMonitorResponseTagsMap;
+  tags?: UpdateMonitorResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties specific to the monitor resource. */
-  properties?: MonitorProperties;
-  sku?: ResourceSku;
-  identity?: IdentityProperties;
+  properties?: MonitorProperties | undefined;
+  sku?: ResourceSku | undefined;
+  identity?: IdentityProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** The list of subscriptions and it's monitoring status by current Datadog monitor. */
 export interface MonitoredSubscriptionInput {
   /** The subscriptionId to be monitored. */
-  subscriptionId?: string;
+  subscriptionId?: string | undefined;
   /** The state of monitoring. */
-  status?: Status | (string & {});
+  status?: Status | (string & {}) | undefined;
   /** The reason of not monitoring the subscription. */
-  error?: string;
+  error?: string | undefined;
   /** Definition of the properties for a TagRules resource. */
-  tagRules?: MonitoringTagRulesPropertiesInput;
+  tagRules?: MonitoringTagRulesPropertiesInput | undefined;
 }
 /** List of subscriptions and the state of the monitoring. */
 export type SubscriptionListInputMonitoredSubscriptionListList = Array<MonitoredSubscriptionInput>;
 /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
 export interface SubscriptionListInput {
   /** The operation for the patch on the resource. */
-  operation?: Operation | (string & {});
+  operation?: Operation | (string & {}) | undefined;
   /** List of subscriptions and the state of the monitoring. */
-  monitoredSubscriptionList?: SubscriptionListInputMonitoredSubscriptionListList;
+  monitoredSubscriptionList?: SubscriptionListInputMonitoredSubscriptionListList | undefined;
 }
 export interface UpdateMonitoredSubscriptionRequest {
   /** The ID of the target subscription. */
@@ -1058,23 +1083,23 @@ export interface UpdateMonitoredSubscriptionRequest {
   /** The configuration name. Only 'default' value is supported. */
   configurationName: string;
   /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
-  properties?: SubscriptionListInput;
+  properties?: SubscriptionListInput | undefined;
 }
 export interface UpdateMonitoredSubscriptionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
-  properties?: SubscriptionList;
+  properties?: SubscriptionList | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface UpdateMonitoredSubscriptionsCreateorRequest {
   /** The ID of the target subscription. */
@@ -1086,23 +1111,23 @@ export interface UpdateMonitoredSubscriptionsCreateorRequest {
   /** The configuration name. Only 'default' value is supported. */
   configurationName: string;
   /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
-  properties?: SubscriptionListInput;
+  properties?: SubscriptionListInput | undefined;
 }
 export interface UpdateMonitoredSubscriptionsCreateorResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The request to update subscriptions needed to be monitored by the Datadog monitor resource. */
-  properties?: SubscriptionList;
+  properties?: SubscriptionList | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type CreateMonitorError = AzureOpError;
 /** Create a monitor resource. Create a monitor resource. */
@@ -1114,7 +1139,8 @@ export const CreateMonitor: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2, __c0, 2) as any as S.Schema<CreateMonitorRequest>,
   output: __S(3, __c0, 3) as any as S.Schema<CreateMonitorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1131,7 +1157,8 @@ export const DeleteMonitor: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c3, 0) as any as S.Schema<DeleteMonitorRequest>,
   output: __S(32, __c4, 0) as any as S.Schema<DeleteMonitorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1148,7 +1175,8 @@ export const DeleteMonitoredSubscription: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c17, 0) as any as S.Schema<DeleteMonitoredSubscriptionRequest>,
   output: __S(32, __c4, 0) as any as S.Schema<DeleteMonitoredSubscriptionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1165,7 +1193,8 @@ export const GetBillingInfo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c31, 0) as any as S.Schema<GetBillingInfoRequest>,
   output: __S(251, __c31, 3) as any as S.Schema<BillingInfoResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1182,7 +1211,8 @@ export const GetCreationSupported: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(264, __c33, 0) as any as S.Schema<GetCreationSupportedRequest>,
   output: __S(273, __c34, 1) as any as S.Schema<CreateResourceSupportedResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1199,7 +1229,8 @@ export const GetMonitor: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(280, __c35, 0) as any as S.Schema<GetMonitorRequest>,
   output: __S(288, __c36, 0) as any as S.Schema<GetMonitorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1216,7 +1247,8 @@ export const GetMonitorDefaultKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(296, __c37, 0) as any as S.Schema<GetMonitorDefaultKeyRequest>,
   output: __S(304, __c38, 0) as any as S.Schema<DatadogApiKey>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1233,7 +1265,8 @@ export const GetMonitoredSubscription: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(312, __c39, 0) as any as S.Schema<GetMonitoredSubscriptionRequest>,
   output: __S(320, __c40, 0) as any as S.Schema<GetMonitoredSubscriptionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1250,7 +1283,8 @@ export const GetSingleSignOnConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(344, __c43, 0) as any as S.Schema<GetSingleSignOnConfigurationRequest>,
   output: __S(352, __c44, 0) as any as S.Schema<GetSingleSignOnConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1267,7 +1301,8 @@ export const GetTagRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c46, 0) as any as S.Schema<GetTagRuleRequest>,
   output: __S(376, __c47, 0) as any as S.Schema<GetTagRuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1276,207 +1311,303 @@ export const GetTagRule: API.OperationMethod<
 
 export type ListCreationSupportedError = AzureOpError;
 /** Informs if the current subscription is being already monitored for selected Datadog organization. Informs if the current subscription is being already monitored for selected Datadog organization. */
-export const ListCreationSupported: API.OperationMethod<
+export const ListCreationSupported: API.PaginatedOperationMethod<
   ListCreationSupportedRequest,
   CreateResourceSupportedResponseList,
   ListCreationSupportedError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CreateResourceSupportedResponse
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(40, __c5, 0) as any as S.Schema<ListCreationSupportedRequest>,
   output: __S(42, __c5, 2) as any as S.Schema<CreateResourceSupportedResponseList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCreationSupported",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMarketplaceAgreementsError = AzureOpError;
 /** List Datadog marketplace agreements in the subscription. List Datadog marketplace agreements in the subscription. */
-export const ListMarketplaceAgreements: API.OperationMethod<
+export const ListMarketplaceAgreements: API.PaginatedOperationMethod<
   ListMarketplaceAgreementsRequest,
   DatadogAgreementResourceListResponse,
   ListMarketplaceAgreementsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatadogAgreementResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(48, __c6, 0) as any as S.Schema<ListMarketplaceAgreementsRequest>,
   output: __S(50, __c6, 2) as any as S.Schema<DatadogAgreementResourceListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMarketplaceAgreements",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMonitorApiKeysError = AzureOpError;
 /** List the api keys for a given monitor resource. List the api keys for a given monitor resource. */
-export const ListMonitorApiKeys: API.OperationMethod<
+export const ListMonitorApiKeys: API.PaginatedOperationMethod<
   ListMonitorApiKeysRequest,
   DatadogApiKeyListResponse,
   ListMonitorApiKeysError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatadogApiKey
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<ListMonitorApiKeysRequest>,
   output: __S(66, __c8, 2) as any as S.Schema<DatadogApiKeyListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMonitorApiKeys",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMonitorByResourceGroupError = AzureOpError;
 /** List all monitors under the specified resource group. List all monitors under the specified resource group. */
-export const ListMonitorByResourceGroup: API.OperationMethod<
+export const ListMonitorByResourceGroup: API.PaginatedOperationMethod<
   ListMonitorByResourceGroupRequest,
   DatadogMonitorResourceListResponse,
   ListMonitorByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatadogMonitorResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(72, __c9, 0) as any as S.Schema<ListMonitorByResourceGroupRequest>,
   output: __S(81, __c10, 1) as any as S.Schema<DatadogMonitorResourceListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMonitorByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMonitoredSubscriptionsError = AzureOpError;
 /** List the subscriptions currently being monitored by the Datadog monitor resource. List the subscriptions currently being monitored by the Datadog monitor resource. */
-export const ListMonitoredSubscriptions: API.OperationMethod<
+export const ListMonitoredSubscriptions: API.PaginatedOperationMethod<
   ListMonitoredSubscriptionsRequest,
   MonitoredSubscriptionPropertiesList,
   ListMonitoredSubscriptionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MonitoredSubscriptionProperties
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(88, __c11, 0) as any as S.Schema<ListMonitoredSubscriptionsRequest>,
   output: __S(90, __c11, 2) as any as S.Schema<MonitoredSubscriptionPropertiesList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMonitoredSubscriptions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMonitorHostsError = AzureOpError;
 /** List the hosts for a given monitor resource. List the hosts for a given monitor resource. */
-export const ListMonitorHosts: API.OperationMethod<
+export const ListMonitorHosts: API.PaginatedOperationMethod<
   ListMonitorHostsRequest,
   DatadogHostListResponse,
   ListMonitorHostsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatadogHost
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(96, __c12, 0) as any as S.Schema<ListMonitorHostsRequest>,
   output: __S(103, __c12, 7) as any as S.Schema<DatadogHostListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMonitorHosts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMonitorLinkedResourcesError = AzureOpError;
 /** List all Azure resources associated to the same Datadog organization as the target resource. List all Azure resources associated to the same Datadog organization as the target resource. */
-export const ListMonitorLinkedResources: API.OperationMethod<
+export const ListMonitorLinkedResources: API.PaginatedOperationMethod<
   ListMonitorLinkedResourcesRequest,
   LinkedResourceListResponse,
   ListMonitorLinkedResourcesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  LinkedResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(104, __c13, 0) as any as S.Schema<ListMonitorLinkedResourcesRequest>,
   output: __S(107, __c13, 3) as any as S.Schema<LinkedResourceListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMonitorLinkedResources",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMonitorMonitoredResourcesError = AzureOpError;
 /** List the resources currently being monitored by the Datadog monitor resource. List the resources currently being monitored by the Datadog monitor resource. */
-export const ListMonitorMonitoredResources: API.OperationMethod<
+export const ListMonitorMonitoredResources: API.PaginatedOperationMethod<
   ListMonitorMonitoredResourcesRequest,
   MonitoredResourceListResponse,
   ListMonitorMonitoredResourcesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MonitoredResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(112, __c14, 0) as any as S.Schema<ListMonitorMonitoredResourcesRequest>,
   output: __S(115, __c14, 3) as any as S.Schema<MonitoredResourceListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMonitorMonitoredResources",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMonitorsError = AzureOpError;
 /** List all monitors under the specified subscription. List all monitors under the specified subscription. */
-export const ListMonitors: API.OperationMethod<
+export const ListMonitors: API.PaginatedOperationMethod<
   ListMonitorsRequest,
   DatadogMonitorResourceListResponse,
   ListMonitorsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatadogMonitorResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(120, __c15, 0) as any as S.Schema<ListMonitorsRequest>,
   output: __S(81, __c10, 1) as any as S.Schema<DatadogMonitorResourceListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMonitors",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** List all operations provided by Microsoft.Datadog for the 2025-06-11 api version. List all operations provided by Microsoft.Datadog for the 2025-06-11 api version. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   OperationListResult,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  OperationResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(128, __c16, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(132, __c16, 4) as any as S.Schema<OperationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSingleSignOnConfigurationsError = AzureOpError;
 /** List the single sign-on configurations for a given monitor resource. List the single sign-on configurations for a given monitor resource. */
-export const ListSingleSignOnConfigurations: API.OperationMethod<
+export const ListSingleSignOnConfigurations: API.PaginatedOperationMethod<
   ListSingleSignOnConfigurationsRequest,
   DatadogSingleSignOnResourceListResponse,
   ListSingleSignOnConfigurationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatadogSingleSignOnResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(144, __c18, 0) as any as S.Schema<ListSingleSignOnConfigurationsRequest>,
   output: __S(146, __c18, 2) as any as S.Schema<DatadogSingleSignOnResourceListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSingleSignOnConfigurations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListTagRulesError = AzureOpError;
 /** List the tag rules for a given monitor resource. List the tag rules for a given monitor resource. */
-export const ListTagRules: API.OperationMethod<
+export const ListTagRules: API.PaginatedOperationMethod<
   ListTagRulesRequest,
   MonitoringTagRulesListResponse,
   ListTagRulesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MonitoringTagRules
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(152, __c19, 0) as any as S.Schema<ListTagRulesRequest>,
   output: __S(154, __c19, 2) as any as S.Schema<MonitoringTagRulesListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTagRules",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type MarketplaceAgreementsCreateOrUpdateError = AzureOpError;
 /** Create Datadog marketplace agreement in the subscription. Create Datadog marketplace agreement in the subscription. */
@@ -1488,7 +1619,8 @@ export const MarketplaceAgreementsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c20, 0) as any as S.Schema<MarketplaceAgreementsCreateOrUpdateRequest>,
   output: __S(57, __c7, 1) as any as S.Schema<DatadogAgreementResource>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1505,7 +1637,8 @@ export const OrganizationsResubscribe: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c21, 0) as any as S.Schema<OrganizationsResubscribeRequest>,
   output: __S(176, __c22, 0) as any as S.Schema<OrganizationsResubscribeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1522,7 +1655,8 @@ export const RefreshMonitorSetPasswordLink: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c23, 0) as any as S.Schema<RefreshMonitorSetPasswordLinkRequest>,
   output: __S(185, __c23, 1) as any as S.Schema<DatadogSetPasswordLink>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1539,7 +1673,8 @@ export const SetMonitorDefaultKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c24, 0) as any as S.Schema<SetMonitorDefaultKeyRequest>,
   output: __S(193, __c24, 1) as any as S.Schema<SetMonitorDefaultKeyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1556,7 +1691,8 @@ export const SingleSignOnConfigurationsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(201, __c25, 1) as any as S.Schema<SingleSignOnConfigurationsCreateOrUpdateRequest>,
   output: __S(202, __c25, 2) as any as S.Schema<SingleSignOnConfigurationsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1573,7 +1709,8 @@ export const TagRulesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c26, 0) as any as S.Schema<TagRulesCreateOrUpdateRequest>,
   output: __S(376, __c47, 0) as any as S.Schema<TagRulesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1590,7 +1727,8 @@ export const UpdateMonitor: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(225, __c28, 1) as any as S.Schema<UpdateMonitorRequest>,
   output: __S(176, __c22, 0) as any as S.Schema<UpdateMonitorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1607,7 +1745,8 @@ export const UpdateMonitoredSubscription: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(232, __c29, 0) as any as S.Schema<UpdateMonitoredSubscriptionRequest>,
   output: __S(243, __c30, 3) as any as S.Schema<UpdateMonitoredSubscriptionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1624,7 +1763,8 @@ export const UpdateMonitoredSubscriptionsCreateor: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c32, 0) as any as S.Schema<UpdateMonitoredSubscriptionsCreateorRequest>,
   output: __S(243, __c30, 3) as any as S.Schema<UpdateMonitoredSubscriptionsCreateorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1695,11 +1835,11 @@ function __c1(j: number): any {
         S.Struct({
           name: S.optional(S.String),
           id: S.optional(S.String),
-          linkingAuthCode: S.optional(S.String),
-          linkingClientId: S.optional(S.String),
+          linkingAuthCode: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          linkingClientId: S.optional(S.String.pipe(T.SensitiveValue({}))),
           redirectUri: S.optional(S.String),
           apiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          applicationKey: S.optional(S.String),
+          applicationKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
           enterpriseAppId: S.optional(S.String),
           cspm: S.optional(S.Boolean),
           resourceCollection: S.optional(S.Boolean),
@@ -1793,12 +1933,14 @@ function __c5(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           datadogOrganizationId: S.String.pipe(T.Query()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Datadog/subscriptionStatuses",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCreationSupportedRequest" });
@@ -1819,12 +1961,14 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Datadog/agreements",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMarketplaceAgreementsRequest" });
@@ -1874,12 +2018,14 @@ function __c8(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           monitorName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors/{monitorName}/listApiKeys",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMonitorApiKeysRequest" });
@@ -1901,12 +2047,14 @@ function __c9(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMonitorByResourceGroupRequest" });
@@ -1933,12 +2081,14 @@ function __c11(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           monitorName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors/{monitorName}/monitoredSubscriptions",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMonitoredSubscriptionsRequest" });
@@ -1961,12 +2111,14 @@ function __c12(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           monitorName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors/{monitorName}/listHosts",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMonitorHostsRequest" });
@@ -2022,12 +2174,14 @@ function __c13(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           monitorName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors/{monitorName}/listLinkedResources",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMonitorLinkedResourcesRequest" });
@@ -2057,12 +2211,14 @@ function __c14(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           monitorName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors/{monitorName}/listMonitoredResources",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMonitorMonitoredResourcesRequest" });
@@ -2093,12 +2249,14 @@ function __c15(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Datadog/monitors",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMonitorsRequest" });
@@ -2108,12 +2266,15 @@ function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.Datadog/operations",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -2173,12 +2334,14 @@ function __c18(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           monitorName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors/{monitorName}/singleSignOnConfigurations",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSingleSignOnConfigurationsRequest" });
@@ -2201,12 +2364,14 @@ function __c19(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           monitorName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Datadog/monitors/{monitorName}/tagRules",
             code: 200,
             apiVersion: "2025-06-11",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListTagRulesRequest" });

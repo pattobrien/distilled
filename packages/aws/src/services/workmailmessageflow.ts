@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -124,7 +126,7 @@ export type S3VersionType = string;
 export interface S3Reference {
   bucket: string;
   key: string;
-  objectVersion?: string;
+  objectVersion?: string | undefined;
 }
 export interface RawMessageContent {
   s3Reference: S3Reference;
@@ -140,7 +142,7 @@ export type GetRawMessageContentError = ResourceNotFoundException | CommonErrors
  * Retrieves the raw content of an in-transit email message, in MIME format.
  */
 export const getRawMessageContent: API.OperationMethod<
-  GetRawMessageContentRequest,
+  GetRawMessageContentRequest & RegionInput,
   GetRawMessageContentResponse,
   GetRawMessageContentError,
   Credentials | HttpClient.HttpClient
@@ -148,6 +150,7 @@ export const getRawMessageContent: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<GetRawMessageContentRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<GetRawMessageContentResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRawMessageContent",
@@ -175,7 +178,7 @@ export type PutRawMessageContentError =
  * message.
  */
 export const putRawMessageContent: API.OperationMethod<
-  PutRawMessageContentRequest,
+  PutRawMessageContentRequest & RegionInput,
   PutRawMessageContentResponse,
   PutRawMessageContentError,
   Credentials | HttpClient.HttpClient
@@ -183,6 +186,7 @@ export const putRawMessageContent: API.OperationMethod<
   input: __S(6, __c1, 2) as any as S.Schema<PutRawMessageContentRequest>,
   output: __S(7, __c1, 3) as any as S.Schema<PutRawMessageContentResponse>,
   errors: [InvalidContentLocation, MessageFrozen, MessageRejected, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRawMessageContent",

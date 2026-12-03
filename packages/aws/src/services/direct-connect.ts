@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -103,7 +105,7 @@ export class DirectConnectServerException
     "DirectConnectServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class DuplicateTagKeysException
   extends /*@__PURE__*/ S.TaggedError<DuplicateTagKeysException>()("DuplicateTagKeysException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -113,7 +115,7 @@ export class LimitExceededException
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withBadRequestError, C.withThrottlingError, C.withRetryableError) {}
 export class TooManyTagsException
   extends /*@__PURE__*/ S.TaggedError<TooManyTagsException>()("TooManyTagsException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -123,14 +125,14 @@ export type DirectConnectGatewayAssociationProposalId = string;
 export type OwnerAccount = string;
 export type CIDR = string;
 export interface RouteFilterPrefix {
-  cidr?: string;
+  cidr?: string | undefined;
 }
 export type RouteFilterPrefixList = RouteFilterPrefix[];
 export interface AcceptDirectConnectGatewayAssociationProposalRequest {
   directConnectGatewayId: string;
   proposalId: string;
   associatedGatewayOwnerAccount: string;
-  overrideAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
+  overrideAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
 }
 export type DirectConnectGatewayAssociationState =
   | "associating"
@@ -144,36 +146,36 @@ export type GatewayIdentifier = string;
 export type GatewayType = "virtualPrivateGateway" | "transitGateway" | (string & {});
 export type Region = string;
 export interface AssociatedGateway {
-  id?: string;
-  type?: GatewayType;
-  ownerAccount?: string;
-  region?: string;
+  id?: string | undefined;
+  type?: GatewayType | undefined;
+  ownerAccount?: string | undefined;
+  region?: string | undefined;
 }
 export type DirectConnectGatewayAssociationId = string;
 export type CoreNetworkIdentifier = string;
 export type CoreNetworkAttachmentId = string;
 export interface AssociatedCoreNetwork {
-  id?: string;
-  ownerAccount?: string;
-  attachmentId?: string;
+  id?: string | undefined;
+  ownerAccount?: string | undefined;
+  attachmentId?: string | undefined;
 }
 export type VirtualGatewayId = string;
 export type VirtualGatewayRegion = string;
 export interface DirectConnectGatewayAssociation {
-  directConnectGatewayId?: string;
-  directConnectGatewayOwnerAccount?: string;
-  associationState?: DirectConnectGatewayAssociationState;
-  stateChangeError?: string;
-  associatedGateway?: AssociatedGateway;
-  associationId?: string;
-  allowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
-  associatedCoreNetwork?: AssociatedCoreNetwork;
-  virtualGatewayId?: string;
-  virtualGatewayRegion?: string;
-  virtualGatewayOwnerAccount?: string;
+  directConnectGatewayId?: string | undefined;
+  directConnectGatewayOwnerAccount?: string | undefined;
+  associationState?: DirectConnectGatewayAssociationState | undefined;
+  stateChangeError?: string | undefined;
+  associatedGateway?: AssociatedGateway | undefined;
+  associationId?: string | undefined;
+  allowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
+  associatedCoreNetwork?: AssociatedCoreNetwork | undefined;
+  virtualGatewayId?: string | undefined;
+  virtualGatewayRegion?: string | undefined;
+  virtualGatewayOwnerAccount?: string | undefined;
 }
 export interface AcceptDirectConnectGatewayAssociationProposalResult {
-  directConnectGatewayAssociation?: DirectConnectGatewayAssociation;
+  directConnectGatewayAssociation?: DirectConnectGatewayAssociation | undefined;
 }
 export type Bandwidth = string;
 export type ConnectionName = string;
@@ -211,7 +213,7 @@ export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
   key: string;
-  value?: string;
+  value?: string | undefined;
 }
 export type TagList = Tag[];
 export type ProviderName = string;
@@ -223,18 +225,18 @@ export type Ckn = string;
 export type State = string;
 export type StartOnDate = string;
 export interface MacSecKey {
-  secretARN?: string;
-  ckn?: string;
-  state?: string;
-  startOn?: string;
+  secretARN?: string | undefined;
+  ckn?: string | undefined;
+  state?: string | undefined;
+  startOn?: string | undefined;
 }
 export type MacSecKeyList = MacSecKey[];
 export type Count = number;
 export interface RateLimiterStatus {
-  maxAllowed?: number;
-  inUse?: number;
-  remaining?: number;
-  totalBandwidth?: string;
+  maxAllowed?: number | undefined;
+  inUse?: number | undefined;
+  remaining?: number | undefined;
+  totalBandwidth?: string | undefined;
 }
 export type PartnerInterconnectMacSecCapable = boolean;
 export type PrefixPoolSize = number;
@@ -253,35 +255,35 @@ export type BillingMode =
   | "PortPairFlatRateTier5"
   | (string & {});
 export interface Connection {
-  ownerAccount?: string;
-  connectionId?: string;
-  connectionName?: string;
-  connectionState?: ConnectionState;
-  region?: string;
-  location?: string;
-  bandwidth?: string;
-  vlan?: number;
-  partnerName?: string;
-  loaIssueTime?: Date;
-  lagId?: string;
-  awsDevice?: string;
-  jumboFrameCapable?: boolean;
-  awsDeviceV2?: string;
-  awsLogicalDeviceId?: string;
-  hasLogicalRedundancy?: HasLogicalRedundancy;
-  tags?: Tag[];
-  providerName?: string;
-  macSecCapable?: boolean;
-  portEncryptionStatus?: string;
-  encryptionMode?: string;
-  macSecKeys?: MacSecKey[];
-  rateLimiterStatus?: RateLimiterStatus;
-  partnerInterconnectMacSecCapable?: boolean;
-  prefixPoolSizeIpv4?: number;
-  prefixPoolSizeIpv6?: number;
-  prefixPoolUnallocatedCountIpv4?: number;
-  prefixPoolUnallocatedCountIpv6?: number;
-  billingMode?: BillingMode;
+  ownerAccount?: string | undefined;
+  connectionId?: string | undefined;
+  connectionName?: string | undefined;
+  connectionState?: ConnectionState | undefined;
+  region?: string | undefined;
+  location?: string | undefined;
+  bandwidth?: string | undefined;
+  vlan?: number | undefined;
+  partnerName?: string | undefined;
+  loaIssueTime?: Date | undefined;
+  lagId?: string | undefined;
+  awsDevice?: string | undefined;
+  jumboFrameCapable?: boolean | undefined;
+  awsDeviceV2?: string | undefined;
+  awsLogicalDeviceId?: string | undefined;
+  hasLogicalRedundancy?: HasLogicalRedundancy | undefined;
+  tags?: Tag[] | undefined;
+  providerName?: string | undefined;
+  macSecCapable?: boolean | undefined;
+  portEncryptionStatus?: string | undefined;
+  encryptionMode?: string | undefined;
+  macSecKeys?: MacSecKey[] | undefined;
+  rateLimiterStatus?: RateLimiterStatus | undefined;
+  partnerInterconnectMacSecCapable?: boolean | undefined;
+  prefixPoolSizeIpv4?: number | undefined;
+  prefixPoolSizeIpv6?: number | undefined;
+  prefixPoolUnallocatedCountIpv4?: number | undefined;
+  prefixPoolUnallocatedCountIpv6?: number | undefined;
+  billingMode?: BillingMode | undefined;
 }
 export interface AllocateHostedConnectionRequest {
   connectionId: string;
@@ -289,7 +291,7 @@ export interface AllocateHostedConnectionRequest {
   bandwidth: string;
   connectionName: string;
   vlan: number;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export type VirtualInterfaceName = string;
 export type ASN = number;
@@ -303,15 +305,15 @@ export type RateLimit = string;
 export interface NewPrivateVirtualInterfaceAllocation {
   virtualInterfaceName: string;
   vlan: number;
-  asn?: number;
-  asnLong?: number;
-  mtu?: number;
-  authKey?: string;
-  amazonAddress?: string;
-  addressFamily?: AddressFamily;
-  customerAddress?: string;
-  tags?: Tag[];
-  rateLimit?: string;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  mtu?: number | undefined;
+  authKey?: string | undefined;
+  amazonAddress?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  customerAddress?: string | undefined;
+  tags?: Tag[] | undefined;
+  rateLimit?: string | undefined;
 }
 export interface AllocatePrivateVirtualInterfaceRequest {
   connectionId: string;
@@ -343,65 +345,65 @@ export type BGPPeerState =
   | (string & {});
 export type BGPStatus = "up" | "down" | "unknown" | (string & {});
 export interface BGPPeer {
-  bgpPeerId?: string;
-  asn?: number;
-  asnLong?: number;
-  authKey?: string;
-  addressFamily?: AddressFamily;
-  amazonAddress?: string;
-  customerAddress?: string;
-  bgpPeerState?: BGPPeerState;
-  bgpStatus?: BGPStatus;
-  awsDeviceV2?: string;
-  awsLogicalDeviceId?: string;
+  bgpPeerId?: string | undefined;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  authKey?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
+  bgpPeerState?: BGPPeerState | undefined;
+  bgpStatus?: BGPStatus | undefined;
+  awsDeviceV2?: string | undefined;
+  awsLogicalDeviceId?: string | undefined;
 }
 export type BGPPeerList = BGPPeer[];
 export type SiteLinkEnabled = boolean;
 export type PrefixPoolAllocatedCount = number;
 export interface VirtualInterface {
-  ownerAccount?: string;
-  virtualInterfaceId?: string;
-  location?: string;
-  connectionId?: string;
-  virtualInterfaceType?: string;
-  virtualInterfaceName?: string;
-  vlan?: number;
-  asn?: number;
-  asnLong?: number;
-  amazonSideAsn?: number;
-  authKey?: string;
-  amazonAddress?: string;
-  customerAddress?: string;
-  addressFamily?: AddressFamily;
-  virtualInterfaceState?: VirtualInterfaceState;
-  customerRouterConfig?: string;
-  mtu?: number;
-  jumboFrameCapable?: boolean;
-  virtualGatewayId?: string;
-  directConnectGatewayId?: string;
-  routeFilterPrefixes?: RouteFilterPrefix[];
-  bgpPeers?: BGPPeer[];
-  region?: string;
-  awsDeviceV2?: string;
-  awsLogicalDeviceId?: string;
-  tags?: Tag[];
-  siteLinkEnabled?: boolean;
-  prefixPoolAllocatedCountIpv4?: number;
-  prefixPoolAllocatedCountIpv6?: number;
-  rateLimit?: string;
+  ownerAccount?: string | undefined;
+  virtualInterfaceId?: string | undefined;
+  location?: string | undefined;
+  connectionId?: string | undefined;
+  virtualInterfaceType?: string | undefined;
+  virtualInterfaceName?: string | undefined;
+  vlan?: number | undefined;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  amazonSideAsn?: number | undefined;
+  authKey?: string | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  virtualInterfaceState?: VirtualInterfaceState | undefined;
+  customerRouterConfig?: string | undefined;
+  mtu?: number | undefined;
+  jumboFrameCapable?: boolean | undefined;
+  virtualGatewayId?: string | undefined;
+  directConnectGatewayId?: string | undefined;
+  routeFilterPrefixes?: RouteFilterPrefix[] | undefined;
+  bgpPeers?: BGPPeer[] | undefined;
+  region?: string | undefined;
+  awsDeviceV2?: string | undefined;
+  awsLogicalDeviceId?: string | undefined;
+  tags?: Tag[] | undefined;
+  siteLinkEnabled?: boolean | undefined;
+  prefixPoolAllocatedCountIpv4?: number | undefined;
+  prefixPoolAllocatedCountIpv6?: number | undefined;
+  rateLimit?: string | undefined;
 }
 export interface NewPublicVirtualInterfaceAllocation {
   virtualInterfaceName: string;
   vlan: number;
-  asn?: number;
-  asnLong?: number;
-  authKey?: string;
-  amazonAddress?: string;
-  customerAddress?: string;
-  addressFamily?: AddressFamily;
-  routeFilterPrefixes?: RouteFilterPrefix[];
-  tags?: Tag[];
-  rateLimit?: string;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  authKey?: string | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  routeFilterPrefixes?: RouteFilterPrefix[] | undefined;
+  tags?: Tag[] | undefined;
+  rateLimit?: string | undefined;
 }
 export interface AllocatePublicVirtualInterfaceRequest {
   connectionId: string;
@@ -409,17 +411,17 @@ export interface AllocatePublicVirtualInterfaceRequest {
   newPublicVirtualInterfaceAllocation: NewPublicVirtualInterfaceAllocation;
 }
 export interface NewTransitVirtualInterfaceAllocation {
-  virtualInterfaceName?: string;
-  vlan?: number;
-  asn?: number;
-  asnLong?: number;
-  mtu?: number;
-  authKey?: string;
-  amazonAddress?: string;
-  customerAddress?: string;
-  addressFamily?: AddressFamily;
-  tags?: Tag[];
-  rateLimit?: string;
+  virtualInterfaceName?: string | undefined;
+  vlan?: number | undefined;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  mtu?: number | undefined;
+  authKey?: string | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  tags?: Tag[] | undefined;
+  rateLimit?: string | undefined;
 }
 export interface AllocateTransitVirtualInterfaceRequest {
   connectionId: string;
@@ -427,7 +429,7 @@ export interface AllocateTransitVirtualInterfaceRequest {
   newTransitVirtualInterfaceAllocation: NewTransitVirtualInterfaceAllocation;
 }
 export interface AllocateTransitVirtualInterfaceResult {
-  virtualInterface?: VirtualInterface;
+  virtualInterface?: VirtualInterface | undefined;
 }
 export type ConnectionIdentifier = string;
 export type ConnectionIdentifierList = string[];
@@ -436,7 +438,7 @@ export type IdempotencyToken = string;
 export interface AssociateConnectionsToResiliencyGroupRequest {
   connectionIdentifiers: string[];
   resiliencyGroupId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export type ConnectionArn = string;
 export type ResiliencyGroupAssociationState =
@@ -446,13 +448,13 @@ export type ResiliencyGroupAssociationState =
   | "disassociated"
   | (string & {});
 export interface ResiliencyGroupAssociation {
-  resiliencyGroupId?: string;
-  connectionArn?: string;
-  state?: ResiliencyGroupAssociationState;
+  resiliencyGroupId?: string | undefined;
+  connectionArn?: string | undefined;
+  state?: ResiliencyGroupAssociationState | undefined;
 }
 export type ResiliencyGroupAssociationList = ResiliencyGroupAssociation[];
 export interface AssociateConnectionsToResiliencyGroupResult {
-  resiliencyGroupAssociations?: ResiliencyGroupAssociation[];
+  resiliencyGroupAssociations?: ResiliencyGroupAssociation[] | undefined;
 }
 export interface AssociateConnectionWithLagRequest {
   connectionId: string;
@@ -465,13 +467,13 @@ export interface AssociateHostedConnectionRequest {
 export type Cak = string;
 export interface AssociateMacSecKeyRequest {
   connectionId: string;
-  secretARN?: string;
-  ckn?: string;
-  cak?: string;
+  secretARN?: string | undefined;
+  ckn?: string | undefined;
+  cak?: string | undefined;
 }
 export interface AssociateMacSecKeyResponse {
-  connectionId?: string;
-  macSecKeys?: MacSecKey[];
+  connectionId?: string | undefined;
+  macSecKeys?: MacSecKey[] | undefined;
 }
 export interface AssociateVirtualInterfaceRequest {
   virtualInterfaceId: string;
@@ -481,51 +483,51 @@ export interface ConfirmConnectionRequest {
   connectionId: string;
 }
 export interface ConfirmConnectionResponse {
-  connectionState?: ConnectionState;
+  connectionState?: ConnectionState | undefined;
 }
 export type AgreementName = string;
 export interface ConfirmCustomerAgreementRequest {
-  agreementName?: string;
+  agreementName?: string | undefined;
 }
 export type Status = string;
 export interface ConfirmCustomerAgreementResponse {
-  status?: string;
+  status?: string | undefined;
 }
 export interface ConfirmPrivateVirtualInterfaceRequest {
   virtualInterfaceId: string;
-  virtualGatewayId?: string;
-  directConnectGatewayId?: string;
+  virtualGatewayId?: string | undefined;
+  directConnectGatewayId?: string | undefined;
 }
 export interface ConfirmPrivateVirtualInterfaceResponse {
-  virtualInterfaceState?: VirtualInterfaceState;
+  virtualInterfaceState?: VirtualInterfaceState | undefined;
 }
 export interface ConfirmPublicVirtualInterfaceRequest {
   virtualInterfaceId: string;
 }
 export interface ConfirmPublicVirtualInterfaceResponse {
-  virtualInterfaceState?: VirtualInterfaceState;
+  virtualInterfaceState?: VirtualInterfaceState | undefined;
 }
 export interface ConfirmTransitVirtualInterfaceRequest {
   virtualInterfaceId: string;
   directConnectGatewayId: string;
 }
 export interface ConfirmTransitVirtualInterfaceResponse {
-  virtualInterfaceState?: VirtualInterfaceState;
+  virtualInterfaceState?: VirtualInterfaceState | undefined;
 }
 export interface NewBGPPeer {
-  asn?: number;
-  asnLong?: number;
-  authKey?: string;
-  addressFamily?: AddressFamily;
-  amazonAddress?: string;
-  customerAddress?: string;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  authKey?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
 }
 export interface CreateBGPPeerRequest {
-  virtualInterfaceId?: string;
-  newBGPPeer?: NewBGPPeer;
+  virtualInterfaceId?: string | undefined;
+  newBGPPeer?: NewBGPPeer | undefined;
 }
 export interface CreateBGPPeerResponse {
-  virtualInterface?: VirtualInterface;
+  virtualInterface?: VirtualInterface | undefined;
 }
 export type RequestMACSec = boolean;
 export type RequestBillingMode =
@@ -540,17 +542,17 @@ export interface CreateConnectionRequest {
   location: string;
   bandwidth: string;
   connectionName: string;
-  lagId?: string;
-  tags?: Tag[];
-  providerName?: string;
-  requestMACSec?: boolean;
-  billingMode?: RequestBillingMode;
+  lagId?: string | undefined;
+  tags?: Tag[] | undefined;
+  providerName?: string | undefined;
+  requestMACSec?: boolean | undefined;
+  billingMode?: RequestBillingMode | undefined;
 }
 export type DirectConnectGatewayName = string;
 export interface CreateDirectConnectGatewayRequest {
   directConnectGatewayName: string;
-  tags?: Tag[];
-  amazonSideAsn?: number;
+  tags?: Tag[] | undefined;
+  amazonSideAsn?: number | undefined;
 }
 export type DirectConnectGatewayState =
   | "pending"
@@ -559,34 +561,34 @@ export type DirectConnectGatewayState =
   | "deleted"
   | (string & {});
 export interface DirectConnectGateway {
-  directConnectGatewayId?: string;
-  directConnectGatewayName?: string;
-  amazonSideAsn?: number;
-  ownerAccount?: string;
-  directConnectGatewayState?: DirectConnectGatewayState;
-  stateChangeError?: string;
-  totalPrefixPoolAllocations?: number;
-  tags?: Tag[];
+  directConnectGatewayId?: string | undefined;
+  directConnectGatewayName?: string | undefined;
+  amazonSideAsn?: number | undefined;
+  ownerAccount?: string | undefined;
+  directConnectGatewayState?: DirectConnectGatewayState | undefined;
+  stateChangeError?: string | undefined;
+  totalPrefixPoolAllocations?: number | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateDirectConnectGatewayResult {
-  directConnectGateway?: DirectConnectGateway;
+  directConnectGateway?: DirectConnectGateway | undefined;
 }
 export type GatewayIdToAssociate = string;
 export interface CreateDirectConnectGatewayAssociationRequest {
   directConnectGatewayId: string;
-  gatewayId?: string;
-  addAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
-  virtualGatewayId?: string;
+  gatewayId?: string | undefined;
+  addAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
+  virtualGatewayId?: string | undefined;
 }
 export interface CreateDirectConnectGatewayAssociationResult {
-  directConnectGatewayAssociation?: DirectConnectGatewayAssociation;
+  directConnectGatewayAssociation?: DirectConnectGatewayAssociation | undefined;
 }
 export interface CreateDirectConnectGatewayAssociationProposalRequest {
   directConnectGatewayId: string;
   directConnectGatewayOwnerAccount: string;
   gatewayId: string;
-  addAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
-  removeAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
+  addAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
+  removeAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
 }
 export type DirectConnectGatewayAssociationProposalState =
   | "requested"
@@ -594,26 +596,26 @@ export type DirectConnectGatewayAssociationProposalState =
   | "deleted"
   | (string & {});
 export interface DirectConnectGatewayAssociationProposal {
-  proposalId?: string;
-  directConnectGatewayId?: string;
-  directConnectGatewayOwnerAccount?: string;
-  proposalState?: DirectConnectGatewayAssociationProposalState;
-  associatedGateway?: AssociatedGateway;
-  existingAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
-  requestedAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
+  proposalId?: string | undefined;
+  directConnectGatewayId?: string | undefined;
+  directConnectGatewayOwnerAccount?: string | undefined;
+  proposalState?: DirectConnectGatewayAssociationProposalState | undefined;
+  associatedGateway?: AssociatedGateway | undefined;
+  existingAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
+  requestedAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
 }
 export interface CreateDirectConnectGatewayAssociationProposalResult {
-  directConnectGatewayAssociationProposal?: DirectConnectGatewayAssociationProposal;
+  directConnectGatewayAssociationProposal?: DirectConnectGatewayAssociationProposal | undefined;
 }
 export type InterconnectName = string;
 export interface CreateInterconnectRequest {
   interconnectName: string;
   bandwidth: string;
   location: string;
-  lagId?: string;
-  tags?: Tag[];
-  providerName?: string;
-  requestMACSec?: boolean;
+  lagId?: string | undefined;
+  tags?: Tag[] | undefined;
+  providerName?: string | undefined;
+  requestMACSec?: boolean | undefined;
 }
 export type InterconnectState =
   | "requested"
@@ -625,25 +627,25 @@ export type InterconnectState =
   | "unknown"
   | (string & {});
 export interface Interconnect {
-  interconnectId?: string;
-  interconnectName?: string;
-  interconnectState?: InterconnectState;
-  region?: string;
-  location?: string;
-  bandwidth?: string;
-  loaIssueTime?: Date;
-  lagId?: string;
-  awsDevice?: string;
-  jumboFrameCapable?: boolean;
-  awsDeviceV2?: string;
-  awsLogicalDeviceId?: string;
-  hasLogicalRedundancy?: HasLogicalRedundancy;
-  tags?: Tag[];
-  providerName?: string;
-  macSecCapable?: boolean;
-  portEncryptionStatus?: string;
-  encryptionMode?: string;
-  macSecKeys?: MacSecKey[];
+  interconnectId?: string | undefined;
+  interconnectName?: string | undefined;
+  interconnectState?: InterconnectState | undefined;
+  region?: string | undefined;
+  location?: string | undefined;
+  bandwidth?: string | undefined;
+  loaIssueTime?: Date | undefined;
+  lagId?: string | undefined;
+  awsDevice?: string | undefined;
+  jumboFrameCapable?: boolean | undefined;
+  awsDeviceV2?: string | undefined;
+  awsLogicalDeviceId?: string | undefined;
+  hasLogicalRedundancy?: HasLogicalRedundancy | undefined;
+  tags?: Tag[] | undefined;
+  providerName?: string | undefined;
+  macSecCapable?: boolean | undefined;
+  portEncryptionStatus?: string | undefined;
+  encryptionMode?: string | undefined;
+  macSecKeys?: MacSecKey[] | undefined;
 }
 export type LagName = string;
 export interface CreateLagRequest {
@@ -651,12 +653,12 @@ export interface CreateLagRequest {
   location: string;
   connectionsBandwidth: string;
   lagName: string;
-  connectionId?: string;
-  tags?: Tag[];
-  childConnectionTags?: Tag[];
-  providerName?: string;
-  requestMACSec?: boolean;
-  billingMode?: RequestBillingMode;
+  connectionId?: string | undefined;
+  tags?: Tag[] | undefined;
+  childConnectionTags?: Tag[] | undefined;
+  providerName?: string | undefined;
+  requestMACSec?: boolean | undefined;
+  billingMode?: RequestBillingMode | undefined;
 }
 export type LagState =
   | "requested"
@@ -670,52 +672,52 @@ export type LagState =
 export type ConnectionList = Connection[];
 export type BooleanFlag = boolean;
 export interface Lag {
-  connectionsBandwidth?: string;
-  numberOfConnections?: number;
-  lagId?: string;
-  ownerAccount?: string;
-  lagName?: string;
-  lagState?: LagState;
-  location?: string;
-  region?: string;
-  minimumLinks?: number;
-  awsDevice?: string;
-  awsDeviceV2?: string;
-  awsLogicalDeviceId?: string;
-  connections?: Connection[];
-  allowsHostedConnections?: boolean;
-  jumboFrameCapable?: boolean;
-  hasLogicalRedundancy?: HasLogicalRedundancy;
-  tags?: Tag[];
-  providerName?: string;
-  macSecCapable?: boolean;
-  encryptionMode?: string;
-  macSecKeys?: MacSecKey[];
-  prefixPoolSizeIpv4?: number;
-  prefixPoolSizeIpv6?: number;
-  prefixPoolUnallocatedCountIpv4?: number;
-  prefixPoolUnallocatedCountIpv6?: number;
-  rateLimiterStatus?: RateLimiterStatus;
-  billingMode?: BillingMode;
+  connectionsBandwidth?: string | undefined;
+  numberOfConnections?: number | undefined;
+  lagId?: string | undefined;
+  ownerAccount?: string | undefined;
+  lagName?: string | undefined;
+  lagState?: LagState | undefined;
+  location?: string | undefined;
+  region?: string | undefined;
+  minimumLinks?: number | undefined;
+  awsDevice?: string | undefined;
+  awsDeviceV2?: string | undefined;
+  awsLogicalDeviceId?: string | undefined;
+  connections?: Connection[] | undefined;
+  allowsHostedConnections?: boolean | undefined;
+  jumboFrameCapable?: boolean | undefined;
+  hasLogicalRedundancy?: HasLogicalRedundancy | undefined;
+  tags?: Tag[] | undefined;
+  providerName?: string | undefined;
+  macSecCapable?: boolean | undefined;
+  encryptionMode?: string | undefined;
+  macSecKeys?: MacSecKey[] | undefined;
+  prefixPoolSizeIpv4?: number | undefined;
+  prefixPoolSizeIpv6?: number | undefined;
+  prefixPoolUnallocatedCountIpv4?: number | undefined;
+  prefixPoolUnallocatedCountIpv6?: number | undefined;
+  rateLimiterStatus?: RateLimiterStatus | undefined;
+  billingMode?: BillingMode | undefined;
 }
 export type EnableSiteLink = boolean;
 export interface NewPrivateVirtualInterface {
   virtualInterfaceName: string;
   vlan: number;
-  asn?: number;
-  asnLong?: number;
-  mtu?: number;
-  authKey?: string;
-  amazonAddress?: string;
-  customerAddress?: string;
-  addressFamily?: AddressFamily;
-  virtualGatewayId?: string;
-  directConnectGatewayId?: string;
-  tags?: Tag[];
-  enableSiteLink?: boolean;
-  prefixPoolAllocatedCountIpv4?: number;
-  prefixPoolAllocatedCountIpv6?: number;
-  rateLimit?: string;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  mtu?: number | undefined;
+  authKey?: string | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  virtualGatewayId?: string | undefined;
+  directConnectGatewayId?: string | undefined;
+  tags?: Tag[] | undefined;
+  enableSiteLink?: boolean | undefined;
+  prefixPoolAllocatedCountIpv4?: number | undefined;
+  prefixPoolAllocatedCountIpv6?: number | undefined;
+  rateLimit?: string | undefined;
 }
 export interface CreatePrivateVirtualInterfaceRequest {
   connectionId: string;
@@ -724,15 +726,15 @@ export interface CreatePrivateVirtualInterfaceRequest {
 export interface NewPublicVirtualInterface {
   virtualInterfaceName: string;
   vlan: number;
-  asn?: number;
-  asnLong?: number;
-  authKey?: string;
-  amazonAddress?: string;
-  customerAddress?: string;
-  addressFamily?: AddressFamily;
-  routeFilterPrefixes?: RouteFilterPrefix[];
-  tags?: Tag[];
-  rateLimit?: string;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  authKey?: string | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  routeFilterPrefixes?: RouteFilterPrefix[] | undefined;
+  tags?: Tag[] | undefined;
+  rateLimit?: string | undefined;
 }
 export interface CreatePublicVirtualInterfaceRequest {
   connectionId: string;
@@ -747,57 +749,57 @@ export type ResiliencyModel =
 export interface CreateResiliencyGroupRequest {
   resiliencyGroupName: string;
   intendedResiliencyModel: ResiliencyModel;
-  clientToken?: string;
-  tags?: Tag[];
+  clientToken?: string | undefined;
+  tags?: Tag[] | undefined;
 }
 export type ResiliencyGroupArn = string;
 export type ResiliencyGroupType = "Managed" | (string & {});
 export type ResiliencyGroupState = "pending" | "available" | "deleting" | "deleted" | (string & {});
 export interface ResiliencyGroup {
-  resiliencyGroupId?: string;
-  resiliencyGroupArn?: string;
-  resiliencyGroupName?: string;
-  resiliencyGroupType?: ResiliencyGroupType;
-  ownerAccount?: string;
-  state?: ResiliencyGroupState;
-  tags?: Tag[];
+  resiliencyGroupId?: string | undefined;
+  resiliencyGroupArn?: string | undefined;
+  resiliencyGroupName?: string | undefined;
+  resiliencyGroupType?: ResiliencyGroupType | undefined;
+  ownerAccount?: string | undefined;
+  state?: ResiliencyGroupState | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateResiliencyGroupResult {
-  resiliencyGroup?: ResiliencyGroup;
+  resiliencyGroup?: ResiliencyGroup | undefined;
 }
 export interface NewTransitVirtualInterface {
-  virtualInterfaceName?: string;
-  vlan?: number;
-  asn?: number;
-  asnLong?: number;
-  mtu?: number;
-  authKey?: string;
-  amazonAddress?: string;
-  customerAddress?: string;
-  addressFamily?: AddressFamily;
-  directConnectGatewayId?: string;
-  tags?: Tag[];
-  enableSiteLink?: boolean;
-  prefixPoolAllocatedCountIpv4?: number;
-  prefixPoolAllocatedCountIpv6?: number;
-  rateLimit?: string;
+  virtualInterfaceName?: string | undefined;
+  vlan?: number | undefined;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  mtu?: number | undefined;
+  authKey?: string | undefined;
+  amazonAddress?: string | undefined;
+  customerAddress?: string | undefined;
+  addressFamily?: AddressFamily | undefined;
+  directConnectGatewayId?: string | undefined;
+  tags?: Tag[] | undefined;
+  enableSiteLink?: boolean | undefined;
+  prefixPoolAllocatedCountIpv4?: number | undefined;
+  prefixPoolAllocatedCountIpv6?: number | undefined;
+  rateLimit?: string | undefined;
 }
 export interface CreateTransitVirtualInterfaceRequest {
   connectionId: string;
   newTransitVirtualInterface: NewTransitVirtualInterface;
 }
 export interface CreateTransitVirtualInterfaceResult {
-  virtualInterface?: VirtualInterface;
+  virtualInterface?: VirtualInterface | undefined;
 }
 export interface DeleteBGPPeerRequest {
-  virtualInterfaceId?: string;
-  asn?: number;
-  asnLong?: number;
-  customerAddress?: string;
-  bgpPeerId?: string;
+  virtualInterfaceId?: string | undefined;
+  asn?: number | undefined;
+  asnLong?: number | undefined;
+  customerAddress?: string | undefined;
+  bgpPeerId?: string | undefined;
 }
 export interface DeleteBGPPeerResponse {
-  virtualInterface?: VirtualInterface;
+  virtualInterface?: VirtualInterface | undefined;
 }
 export interface DeleteConnectionRequest {
   connectionId: string;
@@ -806,27 +808,27 @@ export interface DeleteDirectConnectGatewayRequest {
   directConnectGatewayId: string;
 }
 export interface DeleteDirectConnectGatewayResult {
-  directConnectGateway?: DirectConnectGateway;
+  directConnectGateway?: DirectConnectGateway | undefined;
 }
 export interface DeleteDirectConnectGatewayAssociationRequest {
-  associationId?: string;
-  directConnectGatewayId?: string;
-  virtualGatewayId?: string;
+  associationId?: string | undefined;
+  directConnectGatewayId?: string | undefined;
+  virtualGatewayId?: string | undefined;
 }
 export interface DeleteDirectConnectGatewayAssociationResult {
-  directConnectGatewayAssociation?: DirectConnectGatewayAssociation;
+  directConnectGatewayAssociation?: DirectConnectGatewayAssociation | undefined;
 }
 export interface DeleteDirectConnectGatewayAssociationProposalRequest {
   proposalId: string;
 }
 export interface DeleteDirectConnectGatewayAssociationProposalResult {
-  directConnectGatewayAssociationProposal?: DirectConnectGatewayAssociationProposal;
+  directConnectGatewayAssociationProposal?: DirectConnectGatewayAssociationProposal | undefined;
 }
 export interface DeleteInterconnectRequest {
   interconnectId: string;
 }
 export interface DeleteInterconnectResponse {
-  interconnectState?: InterconnectState;
+  interconnectState?: InterconnectState | undefined;
 }
 export interface DeleteLagRequest {
   lagId: string;
@@ -835,84 +837,84 @@ export interface DeleteResiliencyGroupRequest {
   resiliencyGroupId: string;
 }
 export interface DeleteResiliencyGroupResult {
-  resiliencyGroup?: ResiliencyGroup;
+  resiliencyGroup?: ResiliencyGroup | undefined;
 }
 export interface DeleteVirtualInterfaceRequest {
   virtualInterfaceId: string;
 }
 export interface DeleteVirtualInterfaceResponse {
-  virtualInterfaceState?: VirtualInterfaceState;
+  virtualInterfaceState?: VirtualInterfaceState | undefined;
 }
 export type LoaContentType = "application/pdf" | (string & {});
 export interface DescribeConnectionLoaRequest {
   connectionId: string;
-  providerName?: string;
-  loaContentType?: LoaContentType;
+  providerName?: string | undefined;
+  loaContentType?: LoaContentType | undefined;
 }
 export type LoaContent = Uint8Array;
 export interface Loa {
-  loaContent?: Uint8Array;
-  loaContentType?: LoaContentType;
+  loaContent?: Uint8Array | undefined;
+  loaContentType?: LoaContentType | undefined;
 }
 export interface DescribeConnectionLoaResponse {
-  loa?: Loa;
+  loa?: Loa | undefined;
 }
 export type MaxResultSetSize = number;
 export type PaginationToken = string;
 export interface DescribeConnectionsRequest {
-  connectionId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  connectionId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface Connections {
-  connections?: Connection[];
-  nextToken?: string;
+  connections?: Connection[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeConnectionsOnInterconnectRequest {
   interconnectId: string;
 }
 export interface DescribeCustomerMetadataRequest {}
 export interface CustomerAgreement {
-  agreementName?: string;
-  status?: string;
+  agreementName?: string | undefined;
+  status?: string | undefined;
 }
 export type AgreementList = CustomerAgreement[];
 export type NniPartnerType = "v1" | "v2" | "nonPartner" | (string & {});
 export interface DescribeCustomerMetadataResponse {
-  agreements?: CustomerAgreement[];
-  nniPartnerType?: NniPartnerType;
+  agreements?: CustomerAgreement[] | undefined;
+  nniPartnerType?: NniPartnerType | undefined;
 }
 export type AssociatedGatewayId = string;
 export interface DescribeDirectConnectGatewayAssociationProposalsRequest {
-  directConnectGatewayId?: string;
-  proposalId?: string;
-  associatedGatewayId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  directConnectGatewayId?: string | undefined;
+  proposalId?: string | undefined;
+  associatedGatewayId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type DirectConnectGatewayAssociationProposalList = DirectConnectGatewayAssociationProposal[];
 export interface DescribeDirectConnectGatewayAssociationProposalsResult {
-  directConnectGatewayAssociationProposals?: DirectConnectGatewayAssociationProposal[];
-  nextToken?: string;
+  directConnectGatewayAssociationProposals?: DirectConnectGatewayAssociationProposal[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeDirectConnectGatewayAssociationsRequest {
-  associationId?: string;
-  associatedGatewayId?: string;
-  directConnectGatewayId?: string;
-  maxResults?: number;
-  nextToken?: string;
-  virtualGatewayId?: string;
+  associationId?: string | undefined;
+  associatedGatewayId?: string | undefined;
+  directConnectGatewayId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  virtualGatewayId?: string | undefined;
 }
 export type DirectConnectGatewayAssociationList = DirectConnectGatewayAssociation[];
 export interface DescribeDirectConnectGatewayAssociationsResult {
-  directConnectGatewayAssociations?: DirectConnectGatewayAssociation[];
-  nextToken?: string;
+  directConnectGatewayAssociations?: DirectConnectGatewayAssociation[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeDirectConnectGatewayAttachmentsRequest {
-  directConnectGatewayId?: string;
-  virtualInterfaceId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  directConnectGatewayId?: string | undefined;
+  virtualInterfaceId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type VirtualInterfaceRegion = string;
 export type DirectConnectGatewayAttachmentState =
@@ -926,66 +928,66 @@ export type DirectConnectGatewayAttachmentType =
   | "PrivateVirtualInterface"
   | (string & {});
 export interface DirectConnectGatewayAttachment {
-  directConnectGatewayId?: string;
-  virtualInterfaceId?: string;
-  virtualInterfaceRegion?: string;
-  virtualInterfaceOwnerAccount?: string;
-  attachmentState?: DirectConnectGatewayAttachmentState;
-  attachmentType?: DirectConnectGatewayAttachmentType;
-  stateChangeError?: string;
+  directConnectGatewayId?: string | undefined;
+  virtualInterfaceId?: string | undefined;
+  virtualInterfaceRegion?: string | undefined;
+  virtualInterfaceOwnerAccount?: string | undefined;
+  attachmentState?: DirectConnectGatewayAttachmentState | undefined;
+  attachmentType?: DirectConnectGatewayAttachmentType | undefined;
+  stateChangeError?: string | undefined;
 }
 export type DirectConnectGatewayAttachmentList = DirectConnectGatewayAttachment[];
 export interface DescribeDirectConnectGatewayAttachmentsResult {
-  directConnectGatewayAttachments?: DirectConnectGatewayAttachment[];
-  nextToken?: string;
+  directConnectGatewayAttachments?: DirectConnectGatewayAttachment[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeDirectConnectGatewaysRequest {
-  directConnectGatewayId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  directConnectGatewayId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type DirectConnectGatewayList = DirectConnectGateway[];
 export interface DescribeDirectConnectGatewaysResult {
-  directConnectGateways?: DirectConnectGateway[];
-  nextToken?: string;
+  directConnectGateways?: DirectConnectGateway[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeHostedConnectionsRequest {
   connectionId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeInterconnectLoaRequest {
   interconnectId: string;
-  providerName?: string;
-  loaContentType?: LoaContentType;
+  providerName?: string | undefined;
+  loaContentType?: LoaContentType | undefined;
 }
 export interface DescribeInterconnectLoaResponse {
-  loa?: Loa;
+  loa?: Loa | undefined;
 }
 export interface DescribeInterconnectsRequest {
-  interconnectId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  interconnectId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type InterconnectList = Interconnect[];
 export interface Interconnects {
-  interconnects?: Interconnect[];
-  nextToken?: string;
+  interconnects?: Interconnect[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeLagsRequest {
-  lagId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  lagId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type LagList = Lag[];
 export interface Lags {
-  lags?: Lag[];
-  nextToken?: string;
+  lags?: Lag[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeLoaRequest {
   connectionId: string;
-  providerName?: string;
-  loaContentType?: LoaContentType;
+  providerName?: string | undefined;
+  loaContentType?: LoaContentType | undefined;
 }
 export interface DescribeLocationsRequest {}
 export type LocationName = string;
@@ -995,28 +997,28 @@ export type ProviderList = string[];
 export type AvailableMacSecPortSpeeds = string[];
 export type IncludedRegionList = string[];
 export interface AvailableBillingMode {
-  billingMode?: BillingMode;
-  availablePortSpeeds?: string[];
-  includedRegions?: string[];
+  billingMode?: BillingMode | undefined;
+  availablePortSpeeds?: string[] | undefined;
+  includedRegions?: string[] | undefined;
 }
 export type AvailableBillingModeList = AvailableBillingMode[];
 export interface Location {
-  locationCode?: string;
-  locationName?: string;
-  region?: string;
-  availablePortSpeeds?: string[];
-  availableProviders?: string[];
-  availableMacSecPortSpeeds?: string[];
-  availableBillingModes?: AvailableBillingMode[];
+  locationCode?: string | undefined;
+  locationName?: string | undefined;
+  region?: string | undefined;
+  availablePortSpeeds?: string[] | undefined;
+  availableProviders?: string[] | undefined;
+  availableMacSecPortSpeeds?: string[] | undefined;
+  availableBillingModes?: AvailableBillingMode[] | undefined;
 }
 export type LocationList = Location[];
 export interface Locations {
-  locations?: Location[];
+  locations?: Location[] | undefined;
 }
 export type RouterTypeIdentifier = string;
 export interface DescribeRouterConfigurationRequest {
   virtualInterfaceId: string;
-  routerTypeIdentifier?: string;
+  routerTypeIdentifier?: string | undefined;
 }
 export type Vendor = string;
 export type Platform = string;
@@ -1024,18 +1026,18 @@ export type Software = string;
 export type XsltTemplateName = string;
 export type XsltTemplateNameForMacSec = string;
 export interface RouterType {
-  vendor?: string;
-  platform?: string;
-  software?: string;
-  xsltTemplateName?: string;
-  xsltTemplateNameForMacSec?: string;
-  routerTypeIdentifier?: string;
+  vendor?: string | undefined;
+  platform?: string | undefined;
+  software?: string | undefined;
+  xsltTemplateName?: string | undefined;
+  xsltTemplateNameForMacSec?: string | undefined;
+  routerTypeIdentifier?: string | undefined;
 }
 export interface DescribeRouterConfigurationResponse {
-  customerRouterConfig?: string;
-  router?: RouterType;
-  virtualInterfaceId?: string;
-  virtualInterfaceName?: string;
+  customerRouterConfig?: string | undefined;
+  router?: RouterType | undefined;
+  virtualInterfaceId?: string | undefined;
+  virtualInterfaceName?: string | undefined;
 }
 export type ResourceArn = string;
 export type ResourceArnList = string[];
@@ -1043,33 +1045,33 @@ export interface DescribeTagsRequest {
   resourceArns: string[];
 }
 export interface ResourceTag {
-  resourceArn?: string;
-  tags?: Tag[];
+  resourceArn?: string | undefined;
+  tags?: Tag[] | undefined;
 }
 export type ResourceTagList = ResourceTag[];
 export interface DescribeTagsResponse {
-  resourceTags?: ResourceTag[];
+  resourceTags?: ResourceTag[] | undefined;
 }
 export interface DescribeVirtualGatewaysRequest {}
 export type VirtualGatewayState = string;
 export interface VirtualGateway {
-  virtualGatewayId?: string;
-  virtualGatewayState?: string;
+  virtualGatewayId?: string | undefined;
+  virtualGatewayState?: string | undefined;
 }
 export type VirtualGatewayList = VirtualGateway[];
 export interface VirtualGateways {
-  virtualGateways?: VirtualGateway[];
+  virtualGateways?: VirtualGateway[] | undefined;
 }
 export interface DescribeVirtualInterfacesRequest {
-  connectionId?: string;
-  virtualInterfaceId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  connectionId?: string | undefined;
+  virtualInterfaceId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type VirtualInterfaceList = VirtualInterface[];
 export interface VirtualInterfaces {
-  virtualInterfaces?: VirtualInterface[];
-  nextToken?: string;
+  virtualInterfaces?: VirtualInterface[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DisassociateConnectionFromLagRequest {
   connectionId: string;
@@ -1078,50 +1080,50 @@ export interface DisassociateConnectionFromLagRequest {
 export interface DisassociateConnectionsFromResiliencyGroupRequest {
   connectionIdentifiers: string[];
   resiliencyGroupId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DisassociateConnectionsFromResiliencyGroupResult {
-  resiliencyGroupAssociations?: ResiliencyGroupAssociation[];
+  resiliencyGroupAssociations?: ResiliencyGroupAssociation[] | undefined;
 }
 export interface DisassociateMacSecKeyRequest {
   connectionId: string;
   secretARN: string;
 }
 export interface DisassociateMacSecKeyResponse {
-  connectionId?: string;
-  macSecKeys?: MacSecKey[];
+  connectionId?: string | undefined;
+  macSecKeys?: MacSecKey[] | undefined;
 }
 export interface GetResiliencyGroupRequest {
   resiliencyGroupId: string;
 }
 export interface GetResiliencyGroupResult {
-  resiliencyGroup?: ResiliencyGroup;
+  resiliencyGroup?: ResiliencyGroup | undefined;
 }
 export interface ListResiliencyGroupAssociationsRequest {
   resiliencyGroupId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListResiliencyGroupAssociationsResult {
-  items?: ResiliencyGroupAssociation[];
-  nextToken?: string;
+  items?: ResiliencyGroupAssociation[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListResiliencyGroupsRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ResiliencyGroupSummary {
-  resiliencyGroupId?: string;
-  resiliencyGroupArn?: string;
-  resiliencyGroupName?: string;
-  resiliencyGroupType?: ResiliencyGroupType;
-  ownerAccount?: string;
-  state?: ResiliencyGroupState;
+  resiliencyGroupId?: string | undefined;
+  resiliencyGroupArn?: string | undefined;
+  resiliencyGroupName?: string | undefined;
+  resiliencyGroupType?: ResiliencyGroupType | undefined;
+  ownerAccount?: string | undefined;
+  state?: ResiliencyGroupState | undefined;
 }
 export type ResiliencyGroupSummaryList = ResiliencyGroupSummary[];
 export interface ListResiliencyGroupsResult {
-  items?: ResiliencyGroupSummary[];
-  nextToken?: string;
+  items?: ResiliencyGroupSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export type RouteDirection = "accepted" | "advertised" | (string & {});
 export type RouteFilterCidrString = string;
@@ -1130,83 +1132,83 @@ export type AsPathList = number[];
 export type CommunityEntry = string;
 export type CommunityList = string[];
 export interface RouteFilters {
-  routeDirection?: RouteDirection;
-  addressFamily?: AddressFamily;
-  cidrs?: string[];
-  asPath?: number[];
-  communities?: string[];
+  routeDirection?: RouteDirection | undefined;
+  addressFamily?: AddressFamily | undefined;
+  cidrs?: string[] | undefined;
+  asPath?: number[] | undefined;
+  communities?: string[] | undefined;
 }
 export interface ListVirtualInterfaceRoutesRequest {
-  virtualInterfaceId?: string;
-  filters?: RouteFilters;
-  maxResults?: number;
-  nextToken?: string;
+  virtualInterfaceId?: string | undefined;
+  filters?: RouteFilters | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type RouteCidr = string;
 export type AsPathType = "seq" | "set" | (string & {});
 export interface AsPathSegment {
-  pathType?: AsPathType;
-  path?: number[];
+  pathType?: AsPathType | undefined;
+  path?: number[] | undefined;
 }
 export type AsPathSegmentList = AsPathSegment[];
 export type RouteInstalledAt = Date;
 export interface Route {
-  cidr?: string;
-  routeDirection?: RouteDirection;
-  addressFamily?: AddressFamily;
-  asPath?: AsPathSegment[];
-  communities?: string[];
-  awsLogicalDeviceId?: string;
-  routeInstalledAt?: Date;
+  cidr?: string | undefined;
+  routeDirection?: RouteDirection | undefined;
+  addressFamily?: AddressFamily | undefined;
+  asPath?: AsPathSegment[] | undefined;
+  communities?: string[] | undefined;
+  awsLogicalDeviceId?: string | undefined;
+  routeInstalledAt?: Date | undefined;
 }
 export type RouteList = Route[];
 export interface ListVirtualInterfaceRoutesResponse {
-  virtualInterfaceId?: string;
-  routes?: Route[];
-  nextToken?: string;
+  virtualInterfaceId?: string | undefined;
+  routes?: Route[] | undefined;
+  nextToken?: string | undefined;
 }
 export type TestId = string;
 export type BGPPeerIdList = string[];
 export type FailureTestHistoryStatus = string;
 export interface ListVirtualInterfaceTestHistoryRequest {
-  testId?: string;
-  virtualInterfaceId?: string;
-  bgpPeers?: string[];
-  status?: string;
-  maxResults?: number;
-  nextToken?: string;
+  testId?: string | undefined;
+  virtualInterfaceId?: string | undefined;
+  bgpPeers?: string[] | undefined;
+  status?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type TestDuration = number;
 export type StartTime = Date;
 export type EndTime = Date;
 export interface VirtualInterfaceTestHistory {
-  testId?: string;
-  virtualInterfaceId?: string;
-  bgpPeers?: string[];
-  status?: string;
-  ownerAccount?: string;
-  testDurationInMinutes?: number;
-  startTime?: Date;
-  endTime?: Date;
+  testId?: string | undefined;
+  virtualInterfaceId?: string | undefined;
+  bgpPeers?: string[] | undefined;
+  status?: string | undefined;
+  ownerAccount?: string | undefined;
+  testDurationInMinutes?: number | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
 }
 export type VirtualInterfaceTestHistoryList = VirtualInterfaceTestHistory[];
 export interface ListVirtualInterfaceTestHistoryResponse {
-  virtualInterfaceTestHistory?: VirtualInterfaceTestHistory[];
-  nextToken?: string;
+  virtualInterfaceTestHistory?: VirtualInterfaceTestHistory[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface StartBgpFailoverTestRequest {
   virtualInterfaceId: string;
-  bgpPeers?: string[];
-  testDurationInMinutes?: number;
+  bgpPeers?: string[] | undefined;
+  testDurationInMinutes?: number | undefined;
 }
 export interface StartBgpFailoverTestResponse {
-  virtualInterfaceTest?: VirtualInterfaceTestHistory;
+  virtualInterfaceTest?: VirtualInterfaceTestHistory | undefined;
 }
 export interface StopBgpFailoverTestRequest {
   virtualInterfaceId: string;
 }
 export interface StopBgpFailoverTestResponse {
-  virtualInterfaceTest?: VirtualInterfaceTestHistory;
+  virtualInterfaceTest?: VirtualInterfaceTestHistory | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -1221,8 +1223,8 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateConnectionRequest {
   connectionId: string;
-  connectionName?: string;
-  encryptionMode?: string;
+  connectionName?: string | undefined;
+  encryptionMode?: string | undefined;
 }
 export type ConnectionIdList = string[];
 export interface UpdateConnectionsBillingModeRequest {
@@ -1230,46 +1232,46 @@ export interface UpdateConnectionsBillingModeRequest {
   billingMode: RequestBillingMode;
 }
 export interface UpdateConnectionsBillingModeResponse {
-  billingMode?: BillingMode;
-  connections?: Connection[];
+  billingMode?: BillingMode | undefined;
+  connections?: Connection[] | undefined;
 }
 export interface UpdateDirectConnectGatewayRequest {
   directConnectGatewayId: string;
   newDirectConnectGatewayName: string;
 }
 export interface UpdateDirectConnectGatewayResponse {
-  directConnectGateway?: DirectConnectGateway;
+  directConnectGateway?: DirectConnectGateway | undefined;
 }
 export interface UpdateDirectConnectGatewayAssociationRequest {
-  associationId?: string;
-  addAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
-  removeAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[];
+  associationId?: string | undefined;
+  addAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
+  removeAllowedPrefixesToDirectConnectGateway?: RouteFilterPrefix[] | undefined;
 }
 export interface UpdateDirectConnectGatewayAssociationResult {
-  directConnectGatewayAssociation?: DirectConnectGatewayAssociation;
+  directConnectGatewayAssociation?: DirectConnectGatewayAssociation | undefined;
 }
 export interface UpdateLagRequest {
   lagId: string;
-  lagName?: string;
-  minimumLinks?: number;
-  encryptionMode?: string;
+  lagName?: string | undefined;
+  minimumLinks?: number | undefined;
+  encryptionMode?: string | undefined;
 }
 export interface UpdateResiliencyGroupRequest {
   resiliencyGroupId: string;
   resiliencyGroupName: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface UpdateResiliencyGroupResult {
-  resiliencyGroup?: ResiliencyGroup;
+  resiliencyGroup?: ResiliencyGroup | undefined;
 }
 export interface UpdateVirtualInterfaceAttributesRequest {
   virtualInterfaceId: string;
-  mtu?: number;
-  enableSiteLink?: boolean;
-  virtualInterfaceName?: string;
-  prefixPoolAllocatedCountIpv4?: number;
-  prefixPoolAllocatedCountIpv6?: number;
-  rateLimit?: string;
+  mtu?: number | undefined;
+  enableSiteLink?: boolean | undefined;
+  virtualInterfaceName?: string | undefined;
+  prefixPoolAllocatedCountIpv4?: number | undefined;
+  prefixPoolAllocatedCountIpv6?: number | undefined;
+  rateLimit?: string | undefined;
 }
 export type ErrorMessage = string;
 export type AcceptDirectConnectGatewayAssociationProposalError =
@@ -1280,7 +1282,7 @@ export type AcceptDirectConnectGatewayAssociationProposalError =
  * Accepts a proposal request to attach a virtual private gateway or transit gateway to a Direct Connect gateway.
  */
 export const acceptDirectConnectGatewayAssociationProposal: API.OperationMethod<
-  AcceptDirectConnectGatewayAssociationProposalRequest,
+  AcceptDirectConnectGatewayAssociationProposalRequest & RegionInput,
   AcceptDirectConnectGatewayAssociationProposalResult,
   AcceptDirectConnectGatewayAssociationProposalError,
   Credentials | HttpClient.HttpClient
@@ -1296,6 +1298,7 @@ export const acceptDirectConnectGatewayAssociationProposal: API.OperationMethod<
     0,
   ) as any as S.Schema<AcceptDirectConnectGatewayAssociationProposalResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AcceptDirectConnectGatewayAssociationProposal",
@@ -1317,7 +1320,7 @@ export type AllocateConnectionOnInterconnectError =
  * Intended for use by Direct Connect Partners only.
  */
 export const allocateConnectionOnInterconnect: API.OperationMethod<
-  AllocateConnectionOnInterconnectRequest,
+  AllocateConnectionOnInterconnectRequest & RegionInput,
   Connection,
   AllocateConnectionOnInterconnectError,
   Credentials | HttpClient.HttpClient
@@ -1325,6 +1328,7 @@ export const allocateConnectionOnInterconnect: API.OperationMethod<
   input: __S(576, __c72, 0) as any as S.Schema<AllocateConnectionOnInterconnectRequest>,
   output: __S(593, __c74, 1) as any as S.Schema<Connection>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AllocateConnectionOnInterconnect",
@@ -1347,7 +1351,7 @@ export type AllocateHostedConnectionError =
  * Intended for use by Direct Connect Partners only.
  */
 export const allocateHostedConnection: API.OperationMethod<
-  AllocateHostedConnectionRequest,
+  AllocateHostedConnectionRequest & RegionInput,
   Connection,
   AllocateHostedConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1360,6 +1364,7 @@ export const allocateHostedConnection: API.OperationMethod<
     DuplicateTagKeysException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AllocateHostedConnection",
@@ -1381,7 +1386,7 @@ export type AllocatePrivateVirtualInterfaceError =
  * Until then, the virtual interface is in the `Confirming` state and is not available to handle traffic.
  */
 export const allocatePrivateVirtualInterface: API.OperationMethod<
-  AllocatePrivateVirtualInterfaceRequest,
+  AllocatePrivateVirtualInterfaceRequest & RegionInput,
   VirtualInterface,
   AllocatePrivateVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -1395,6 +1400,7 @@ export const allocatePrivateVirtualInterface: API.OperationMethod<
     LimitExceededException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AllocatePrivateVirtualInterface",
@@ -1421,7 +1427,7 @@ export type AllocatePublicVirtualInterfaceError =
  * the Amazon pool of IPv6 addresses; you cannot specify custom IPv6 addresses.
  */
 export const allocatePublicVirtualInterface: API.OperationMethod<
-  AllocatePublicVirtualInterfaceRequest,
+  AllocatePublicVirtualInterfaceRequest & RegionInput,
   VirtualInterface,
   AllocatePublicVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -1435,6 +1441,7 @@ export const allocatePublicVirtualInterface: API.OperationMethod<
     LimitExceededException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AllocatePublicVirtualInterface",
@@ -1457,7 +1464,7 @@ export type AllocateTransitVirtualInterfaceError =
  * After you create a transit virtual interface, it must be confirmed by the owner using ConfirmTransitVirtualInterface. Until this step has been completed, the transit virtual interface is in the `requested` state and is not available to handle traffic.
  */
 export const allocateTransitVirtualInterface: API.OperationMethod<
-  AllocateTransitVirtualInterfaceRequest,
+  AllocateTransitVirtualInterfaceRequest & RegionInput,
   AllocateTransitVirtualInterfaceResult,
   AllocateTransitVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -1471,6 +1478,7 @@ export const allocateTransitVirtualInterface: API.OperationMethod<
     LimitExceededException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AllocateTransitVirtualInterface",
@@ -1489,7 +1497,7 @@ export type AssociateConnectionsToResiliencyGroupError =
  * changes are made.
  */
 export const associateConnectionsToResiliencyGroup: API.OperationMethod<
-  AssociateConnectionsToResiliencyGroupRequest,
+  AssociateConnectionsToResiliencyGroupRequest & RegionInput,
   AssociateConnectionsToResiliencyGroupResult,
   AssociateConnectionsToResiliencyGroupError,
   Credentials | HttpClient.HttpClient
@@ -1497,6 +1505,7 @@ export const associateConnectionsToResiliencyGroup: API.OperationMethod<
   input: __S(16, __c2, 0) as any as S.Schema<AssociateConnectionsToResiliencyGroupRequest>,
   output: __S(32, __c4, 0) as any as S.Schema<AssociateConnectionsToResiliencyGroupResult>,
   errors: [DirectConnectClientException, DirectConnectServerException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateConnectionsToResiliencyGroup",
@@ -1528,7 +1537,7 @@ export type AssociateConnectionWithLagError =
  * connections remain associated with the original LAG.
  */
 export const associateConnectionWithLag: API.OperationMethod<
-  AssociateConnectionWithLagRequest,
+  AssociateConnectionWithLagRequest & RegionInput,
   Connection,
   AssociateConnectionWithLagError,
   Credentials | HttpClient.HttpClient
@@ -1536,6 +1545,7 @@ export const associateConnectionWithLag: API.OperationMethod<
   input: __S(48, __c6, 0) as any as S.Schema<AssociateConnectionWithLagRequest>,
   output: __S(593, __c74, 1) as any as S.Schema<Connection>,
   errors: [DirectConnectClientException, DirectConnectServerException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateConnectionWithLag",
@@ -1557,7 +1567,7 @@ export type AssociateHostedConnectionError =
  * Intended for use by Direct Connect Partners only.
  */
 export const associateHostedConnection: API.OperationMethod<
-  AssociateHostedConnectionRequest,
+  AssociateHostedConnectionRequest & RegionInput,
   Connection,
   AssociateHostedConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1565,6 +1575,7 @@ export const associateHostedConnection: API.OperationMethod<
   input: __S(56, __c7, 0) as any as S.Schema<AssociateHostedConnectionRequest>,
   output: __S(593, __c74, 1) as any as S.Schema<Connection>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateHostedConnection",
@@ -1584,7 +1595,7 @@ export type AssociateMacSecKeyError =
  * For information about MAC Security (MACsec) key considerations, see MACsec pre-shared CKN/CAK key considerations in the *Direct Connect User Guide*.
  */
 export const associateMacSecKey: API.OperationMethod<
-  AssociateMacSecKeyRequest,
+  AssociateMacSecKeyRequest & RegionInput,
   AssociateMacSecKeyResponse,
   AssociateMacSecKeyError,
   Credentials | HttpClient.HttpClient
@@ -1592,6 +1603,7 @@ export const associateMacSecKey: API.OperationMethod<
   input: __S(64, __c8, 0) as any as S.Schema<AssociateMacSecKeyRequest>,
   output: __S(72, __c9, 0) as any as S.Schema<AssociateMacSecKeyResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateMacSecKey",
@@ -1618,7 +1630,7 @@ export type AssociateVirtualInterfaceError =
  * or LAG for the association.
  */
 export const associateVirtualInterface: API.OperationMethod<
-  AssociateVirtualInterfaceRequest,
+  AssociateVirtualInterfaceRequest & RegionInput,
   VirtualInterface,
   AssociateVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -1626,6 +1638,7 @@ export const associateVirtualInterface: API.OperationMethod<
   input: __S(80, __c10, 0) as any as S.Schema<AssociateVirtualInterfaceRequest>,
   output: __S(794, __c99, 2) as any as S.Schema<VirtualInterface>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateVirtualInterface",
@@ -1644,7 +1657,7 @@ export type ConfirmConnectionError =
  * remains in this state until the owner confirms creation of the hosted connection.
  */
 export const confirmConnection: API.OperationMethod<
-  ConfirmConnectionRequest,
+  ConfirmConnectionRequest & RegionInput,
   ConfirmConnectionResponse,
   ConfirmConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1652,6 +1665,7 @@ export const confirmConnection: API.OperationMethod<
   input: __S(88, __c11, 0) as any as S.Schema<ConfirmConnectionRequest>,
   output: __S(89, __c11, 1) as any as S.Schema<ConfirmConnectionResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmConnection",
@@ -1667,7 +1681,7 @@ export type ConfirmCustomerAgreementError =
  * The confirmation of the terms of agreement when creating the connection/link aggregation group (LAG).
  */
 export const confirmCustomerAgreement: API.OperationMethod<
-  ConfirmCustomerAgreementRequest,
+  ConfirmCustomerAgreementRequest & RegionInput,
   ConfirmCustomerAgreementResponse,
   ConfirmCustomerAgreementError,
   Credentials | HttpClient.HttpClient
@@ -1675,6 +1689,7 @@ export const confirmCustomerAgreement: API.OperationMethod<
   input: __S(96, __c12, 0) as any as S.Schema<ConfirmCustomerAgreementRequest>,
   output: __S(97, __c12, 1) as any as S.Schema<ConfirmCustomerAgreementResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmCustomerAgreement",
@@ -1694,7 +1709,7 @@ export type ConfirmPrivateVirtualInterfaceError =
  * made available to handle traffic.
  */
 export const confirmPrivateVirtualInterface: API.OperationMethod<
-  ConfirmPrivateVirtualInterfaceRequest,
+  ConfirmPrivateVirtualInterfaceRequest & RegionInput,
   ConfirmPrivateVirtualInterfaceResponse,
   ConfirmPrivateVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -1702,6 +1717,7 @@ export const confirmPrivateVirtualInterface: API.OperationMethod<
   input: __S(104, __c13, 0) as any as S.Schema<ConfirmPrivateVirtualInterfaceRequest>,
   output: __S(112, __c14, 0) as any as S.Schema<ConfirmPrivateVirtualInterfaceResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmPrivateVirtualInterface",
@@ -1720,7 +1736,7 @@ export type ConfirmPublicVirtualInterfaceError =
  * created and made available to handle traffic.
  */
 export const confirmPublicVirtualInterface: API.OperationMethod<
-  ConfirmPublicVirtualInterfaceRequest,
+  ConfirmPublicVirtualInterfaceRequest & RegionInput,
   ConfirmPublicVirtualInterfaceResponse,
   ConfirmPublicVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -1728,6 +1744,7 @@ export const confirmPublicVirtualInterface: API.OperationMethod<
   input: __S(120, __c15, 0) as any as S.Schema<ConfirmPublicVirtualInterfaceRequest>,
   output: __S(112, __c14, 0) as any as S.Schema<ConfirmPublicVirtualInterfaceResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmPublicVirtualInterface",
@@ -1745,7 +1762,7 @@ export type ConfirmTransitVirtualInterfaceError =
  * After the owner of the transit virtual interface makes this call, the specified transit virtual interface is created and made available to handle traffic.
  */
 export const confirmTransitVirtualInterface: API.OperationMethod<
-  ConfirmTransitVirtualInterfaceRequest,
+  ConfirmTransitVirtualInterfaceRequest & RegionInput,
   ConfirmTransitVirtualInterfaceResponse,
   ConfirmTransitVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -1753,6 +1770,7 @@ export const confirmTransitVirtualInterface: API.OperationMethod<
   input: __S(128, __c16, 0) as any as S.Schema<ConfirmTransitVirtualInterfaceRequest>,
   output: __S(112, __c14, 0) as any as S.Schema<ConfirmTransitVirtualInterfaceResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmTransitVirtualInterface",
@@ -1786,7 +1804,7 @@ export type CreateBGPPeerError =
  * For a public virtual interface, the Autonomous System Number (ASN) must be private or already on the allow list for the virtual interface.
  */
 export const createBGPPeer: API.OperationMethod<
-  CreateBGPPeerRequest,
+  CreateBGPPeerRequest & RegionInput,
   CreateBGPPeerResponse,
   CreateBGPPeerError,
   Credentials | HttpClient.HttpClient
@@ -1794,6 +1812,7 @@ export const createBGPPeer: API.OperationMethod<
   input: __S(137, __c17, 1) as any as S.Schema<CreateBGPPeerRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateBGPPeerResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBGPPeer",
@@ -1821,7 +1840,7 @@ export type CreateConnectionError =
  * the request fails and no connection is created.
  */
 export const createConnection: API.OperationMethod<
-  CreateConnectionRequest,
+  CreateConnectionRequest & RegionInput,
   Connection,
   CreateConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1834,6 +1853,7 @@ export const createConnection: API.OperationMethod<
     DuplicateTagKeysException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnection",
@@ -1854,7 +1874,7 @@ export type CreateDirectConnectGatewayError =
  * are located, and pass traffic between them.
  */
 export const createDirectConnectGateway: API.OperationMethod<
-  CreateDirectConnectGatewayRequest,
+  CreateDirectConnectGatewayRequest & RegionInput,
   CreateDirectConnectGatewayResult,
   CreateDirectConnectGatewayError,
   Credentials | HttpClient.HttpClient
@@ -1862,6 +1882,7 @@ export const createDirectConnectGateway: API.OperationMethod<
   input: __S(152, __c19, 0) as any as S.Schema<CreateDirectConnectGatewayRequest>,
   output: __S(168, __c21, 0) as any as S.Schema<CreateDirectConnectGatewayResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDirectConnectGateway",
@@ -1878,7 +1899,7 @@ export type CreateDirectConnectGatewayAssociationError =
  * private gateway must be attached to a VPC and must not be associated with another Direct Connect gateway.
  */
 export const createDirectConnectGatewayAssociation: API.OperationMethod<
-  CreateDirectConnectGatewayAssociationRequest,
+  CreateDirectConnectGatewayAssociationRequest & RegionInput,
   CreateDirectConnectGatewayAssociationResult,
   CreateDirectConnectGatewayAssociationError,
   Credentials | HttpClient.HttpClient
@@ -1886,6 +1907,7 @@ export const createDirectConnectGatewayAssociation: API.OperationMethod<
   input: __S(176, __c22, 0) as any as S.Schema<CreateDirectConnectGatewayAssociationRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<CreateDirectConnectGatewayAssociationResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDirectConnectGatewayAssociation",
@@ -1903,7 +1925,7 @@ export type CreateDirectConnectGatewayAssociationProposalError =
  * You can associate a Direct Connect gateway and virtual private gateway or transit gateway that is owned by any Amazon Web Services account.
  */
 export const createDirectConnectGatewayAssociationProposal: API.OperationMethod<
-  CreateDirectConnectGatewayAssociationProposalRequest,
+  CreateDirectConnectGatewayAssociationProposalRequest & RegionInput,
   CreateDirectConnectGatewayAssociationProposalResult,
   CreateDirectConnectGatewayAssociationProposalError,
   Credentials | HttpClient.HttpClient
@@ -1919,6 +1941,7 @@ export const createDirectConnectGatewayAssociationProposal: API.OperationMethod<
     0,
   ) as any as S.Schema<CreateDirectConnectGatewayAssociationProposalResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDirectConnectGatewayAssociationProposal",
@@ -1953,7 +1976,7 @@ export type CreateInterconnectError =
  * Intended for use by Direct Connect Partners only.
  */
 export const createInterconnect: API.OperationMethod<
-  CreateInterconnectRequest,
+  CreateInterconnectRequest & RegionInput,
   Interconnect,
   CreateInterconnectError,
   Credentials | HttpClient.HttpClient
@@ -1966,6 +1989,7 @@ export const createInterconnect: API.OperationMethod<
     DuplicateTagKeysException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateInterconnect",
@@ -2005,7 +2029,7 @@ export type CreateLagError =
  * interfaces cannot be directly configured.
  */
 export const createLag: API.OperationMethod<
-  CreateLagRequest,
+  CreateLagRequest & RegionInput,
   Lag,
   CreateLagError,
   Credentials | HttpClient.HttpClient
@@ -2018,6 +2042,7 @@ export const createLag: API.OperationMethod<
     DuplicateTagKeysException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLag",
@@ -2047,7 +2072,7 @@ export type CreatePrivateVirtualInterfaceError =
  * interface supports jumbo frames, call DescribeVirtualInterfaces.
  */
 export const createPrivateVirtualInterface: API.OperationMethod<
-  CreatePrivateVirtualInterfaceRequest,
+  CreatePrivateVirtualInterfaceRequest & RegionInput,
   VirtualInterface,
   CreatePrivateVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -2061,6 +2086,7 @@ export const createPrivateVirtualInterface: API.OperationMethod<
     LimitExceededException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePrivateVirtualInterface",
@@ -2083,7 +2109,7 @@ export type CreatePublicVirtualInterfaceError =
  * and `amazon` address fields blank to use auto-assigned IPv6 space. Custom IPv6 addresses are not supported.
  */
 export const createPublicVirtualInterface: API.OperationMethod<
-  CreatePublicVirtualInterfaceRequest,
+  CreatePublicVirtualInterfaceRequest & RegionInput,
   VirtualInterface,
   CreatePublicVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -2097,6 +2123,7 @@ export const createPublicVirtualInterface: API.OperationMethod<
     LimitExceededException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePublicVirtualInterface",
@@ -2116,7 +2143,7 @@ export type CreateResiliencyGroupError =
  * and manage them as a single unit to meet a target resiliency model.
  */
 export const createResiliencyGroup: API.OperationMethod<
-  CreateResiliencyGroupRequest,
+  CreateResiliencyGroupRequest & RegionInput,
   CreateResiliencyGroupResult,
   CreateResiliencyGroupError,
   Credentials | HttpClient.HttpClient
@@ -2130,6 +2157,7 @@ export const createResiliencyGroup: API.OperationMethod<
     LimitExceededException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResiliencyGroup",
@@ -2157,7 +2185,7 @@ export type CreateTransitVirtualInterfaceError =
  * frames, call DescribeVirtualInterfaces.
  */
 export const createTransitVirtualInterface: API.OperationMethod<
-  CreateTransitVirtualInterfaceRequest,
+  CreateTransitVirtualInterfaceRequest & RegionInput,
   CreateTransitVirtualInterfaceResult,
   CreateTransitVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -2171,6 +2199,7 @@ export const createTransitVirtualInterface: API.OperationMethod<
     LimitExceededException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTransitVirtualInterface",
@@ -2188,7 +2217,7 @@ export type DeleteBGPPeerError =
  * You cannot delete the last BGP peer from a virtual interface.
  */
 export const deleteBGPPeer: API.OperationMethod<
-  DeleteBGPPeerRequest,
+  DeleteBGPPeerRequest & RegionInput,
   DeleteBGPPeerResponse,
   DeleteBGPPeerError,
   Credentials | HttpClient.HttpClient
@@ -2196,6 +2225,7 @@ export const deleteBGPPeer: API.OperationMethod<
   input: __S(288, __c36, 0) as any as S.Schema<DeleteBGPPeerRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteBGPPeerResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBGPPeer",
@@ -2215,7 +2245,7 @@ export type DeleteConnectionError =
  * you must cancel your service with them separately.
  */
 export const deleteConnection: API.OperationMethod<
-  DeleteConnectionRequest,
+  DeleteConnectionRequest & RegionInput,
   Connection,
   DeleteConnectionError,
   Credentials | HttpClient.HttpClient
@@ -2223,6 +2253,7 @@ export const deleteConnection: API.OperationMethod<
   input: __S(296, __c37, 0) as any as S.Schema<DeleteConnectionRequest>,
   output: __S(593, __c74, 1) as any as S.Schema<Connection>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnection",
@@ -2240,7 +2271,7 @@ export type DeleteDirectConnectGatewayError =
  * with the Direct Connect gateway.
  */
 export const deleteDirectConnectGateway: API.OperationMethod<
-  DeleteDirectConnectGatewayRequest,
+  DeleteDirectConnectGatewayRequest & RegionInput,
   DeleteDirectConnectGatewayResult,
   DeleteDirectConnectGatewayError,
   Credentials | HttpClient.HttpClient
@@ -2248,6 +2279,7 @@ export const deleteDirectConnectGateway: API.OperationMethod<
   input: __S(304, __c38, 0) as any as S.Schema<DeleteDirectConnectGatewayRequest>,
   output: __S(168, __c21, 0) as any as S.Schema<DeleteDirectConnectGatewayResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDirectConnectGateway",
@@ -2265,7 +2297,7 @@ export type DeleteDirectConnectGatewayAssociationError =
  * We recommend that you specify the `associationID` to delete the association. Alternatively, if you own virtual gateway and a Direct Connect gateway association, you can specify the `virtualGatewayId` and `directConnectGatewayId` to delete an association.
  */
 export const deleteDirectConnectGatewayAssociation: API.OperationMethod<
-  DeleteDirectConnectGatewayAssociationRequest,
+  DeleteDirectConnectGatewayAssociationRequest & RegionInput,
   DeleteDirectConnectGatewayAssociationResult,
   DeleteDirectConnectGatewayAssociationError,
   Credentials | HttpClient.HttpClient
@@ -2273,6 +2305,7 @@ export const deleteDirectConnectGatewayAssociation: API.OperationMethod<
   input: __S(312, __c39, 0) as any as S.Schema<DeleteDirectConnectGatewayAssociationRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<DeleteDirectConnectGatewayAssociationResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDirectConnectGatewayAssociation",
@@ -2288,7 +2321,7 @@ export type DeleteDirectConnectGatewayAssociationProposalError =
  * Deletes the association proposal request between the specified Direct Connect gateway and virtual private gateway or transit gateway.
  */
 export const deleteDirectConnectGatewayAssociationProposal: API.OperationMethod<
-  DeleteDirectConnectGatewayAssociationProposalRequest,
+  DeleteDirectConnectGatewayAssociationProposalRequest & RegionInput,
   DeleteDirectConnectGatewayAssociationProposalResult,
   DeleteDirectConnectGatewayAssociationProposalError,
   Credentials | HttpClient.HttpClient
@@ -2304,6 +2337,7 @@ export const deleteDirectConnectGatewayAssociationProposal: API.OperationMethod<
     0,
   ) as any as S.Schema<DeleteDirectConnectGatewayAssociationProposalResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDirectConnectGatewayAssociationProposal",
@@ -2322,7 +2356,7 @@ export type DeleteInterconnectError =
  * by Direct Connect Partners only.
  */
 export const deleteInterconnect: API.OperationMethod<
-  DeleteInterconnectRequest,
+  DeleteInterconnectRequest & RegionInput,
   DeleteInterconnectResponse,
   DeleteInterconnectError,
   Credentials | HttpClient.HttpClient
@@ -2330,6 +2364,7 @@ export const deleteInterconnect: API.OperationMethod<
   input: __S(328, __c41, 0) as any as S.Schema<DeleteInterconnectRequest>,
   output: __S(329, __c41, 1) as any as S.Schema<DeleteInterconnectResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteInterconnect",
@@ -2346,7 +2381,7 @@ export type DeleteLagError =
  * virtual interfaces or hosted connections.
  */
 export const deleteLag: API.OperationMethod<
-  DeleteLagRequest,
+  DeleteLagRequest & RegionInput,
   Lag,
   DeleteLagError,
   Credentials | HttpClient.HttpClient
@@ -2354,6 +2389,7 @@ export const deleteLag: API.OperationMethod<
   input: __S(336, __c42, 0) as any as S.Schema<DeleteLagRequest>,
   output: __S(240, __c30, 0) as any as S.Schema<Lag>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLag",
@@ -2372,7 +2408,7 @@ export type DeleteResiliencyGroupError =
  * current state without a subsequent GetResiliencyGroup call.
  */
 export const deleteResiliencyGroup: API.OperationMethod<
-  DeleteResiliencyGroupRequest,
+  DeleteResiliencyGroupRequest & RegionInput,
   DeleteResiliencyGroupResult,
   DeleteResiliencyGroupError,
   Credentials | HttpClient.HttpClient
@@ -2380,6 +2416,7 @@ export const deleteResiliencyGroup: API.OperationMethod<
   input: __S(344, __c43, 0) as any as S.Schema<DeleteResiliencyGroupRequest>,
   output: __S(273, __c34, 1) as any as S.Schema<DeleteResiliencyGroupResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResiliencyGroup",
@@ -2395,7 +2432,7 @@ export type DeleteVirtualInterfaceError =
  * Deletes a virtual interface.
  */
 export const deleteVirtualInterface: API.OperationMethod<
-  DeleteVirtualInterfaceRequest,
+  DeleteVirtualInterfaceRequest & RegionInput,
   DeleteVirtualInterfaceResponse,
   DeleteVirtualInterfaceError,
   Credentials | HttpClient.HttpClient
@@ -2403,6 +2440,7 @@ export const deleteVirtualInterface: API.OperationMethod<
   input: __S(352, __c44, 0) as any as S.Schema<DeleteVirtualInterfaceRequest>,
   output: __S(112, __c14, 0) as any as S.Schema<DeleteVirtualInterfaceResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVirtualInterface",
@@ -2425,7 +2463,7 @@ export type DescribeConnectionLoaError =
  * at Direct Connect Locations in the *Direct Connect User Guide*.
  */
 export const describeConnectionLoa: API.OperationMethod<
-  DescribeConnectionLoaRequest,
+  DescribeConnectionLoaRequest & RegionInput,
   DescribeConnectionLoaResponse,
   DescribeConnectionLoaError,
   Credentials | HttpClient.HttpClient
@@ -2433,6 +2471,7 @@ export const describeConnectionLoa: API.OperationMethod<
   input: __S(360, __c45, 0) as any as S.Schema<DescribeConnectionLoaRequest>,
   output: __S(368, __c46, 0) as any as S.Schema<DescribeConnectionLoaResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConnectionLoa",
@@ -2448,7 +2487,7 @@ export type DescribeConnectionsError =
  * Displays the specified connection or all connections in this Region.
  */
 export const describeConnections: API.OperationMethod<
-  DescribeConnectionsRequest,
+  DescribeConnectionsRequest & RegionInput,
   Connections,
   DescribeConnectionsError,
   Credentials | HttpClient.HttpClient
@@ -2456,6 +2495,7 @@ export const describeConnections: API.OperationMethod<
   input: __S(384, __c48, 0) as any as S.Schema<DescribeConnectionsRequest>,
   output: __S(392, __c49, 0) as any as S.Schema<Connections>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConnections",
@@ -2475,7 +2515,7 @@ export type DescribeConnectionsOnInterconnectError =
  * Intended for use by Direct Connect Partners only.
  */
 export const describeConnectionsOnInterconnect: API.OperationMethod<
-  DescribeConnectionsOnInterconnectRequest,
+  DescribeConnectionsOnInterconnectRequest & RegionInput,
   Connections,
   DescribeConnectionsOnInterconnectError,
   Credentials | HttpClient.HttpClient
@@ -2483,6 +2523,7 @@ export const describeConnectionsOnInterconnect: API.OperationMethod<
   input: __S(400, __c50, 0) as any as S.Schema<DescribeConnectionsOnInterconnectRequest>,
   output: __S(392, __c49, 0) as any as S.Schema<Connections>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConnectionsOnInterconnect",
@@ -2498,7 +2539,7 @@ export type DescribeCustomerMetadataError =
  * Get and view a list of customer agreements, along with their signed status and whether the customer is an NNIPartner, NNIPartnerV2, or a nonPartner.
  */
 export const describeCustomerMetadata: API.OperationMethod<
-  DescribeCustomerMetadataRequest,
+  DescribeCustomerMetadataRequest & RegionInput,
   DescribeCustomerMetadataResponse,
   DescribeCustomerMetadataError,
   Credentials | HttpClient.HttpClient
@@ -2506,6 +2547,7 @@ export const describeCustomerMetadata: API.OperationMethod<
   input: __S(408, __c51, 0) as any as S.Schema<DescribeCustomerMetadataRequest>,
   output: __S(411, __c51, 3) as any as S.Schema<DescribeCustomerMetadataResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCustomerMetadata",
@@ -2521,7 +2563,7 @@ export type DescribeDirectConnectGatewayAssociationProposalsError =
  * Describes one or more association proposals for connection between a virtual private gateway or transit gateway and a Direct Connect gateway.
  */
 export const describeDirectConnectGatewayAssociationProposals: API.OperationMethod<
-  DescribeDirectConnectGatewayAssociationProposalsRequest,
+  DescribeDirectConnectGatewayAssociationProposalsRequest & RegionInput,
   DescribeDirectConnectGatewayAssociationProposalsResult,
   DescribeDirectConnectGatewayAssociationProposalsError,
   Credentials | HttpClient.HttpClient
@@ -2537,6 +2579,7 @@ export const describeDirectConnectGatewayAssociationProposals: API.OperationMeth
     2,
   ) as any as S.Schema<DescribeDirectConnectGatewayAssociationProposalsResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDirectConnectGatewayAssociationProposals",
@@ -2580,7 +2623,7 @@ export type DescribeDirectConnectGatewayAssociationsError =
  * The response contains the Cloud WAN core network ID that the Direct Connect gateway is associated to.
  */
 export const describeDirectConnectGatewayAssociations: API.OperationMethod<
-  DescribeDirectConnectGatewayAssociationsRequest,
+  DescribeDirectConnectGatewayAssociationsRequest & RegionInput,
   DescribeDirectConnectGatewayAssociationsResult,
   DescribeDirectConnectGatewayAssociationsError,
   Credentials | HttpClient.HttpClient
@@ -2588,6 +2631,7 @@ export const describeDirectConnectGatewayAssociations: API.OperationMethod<
   input: __S(424, __c53, 0) as any as S.Schema<DescribeDirectConnectGatewayAssociationsRequest>,
   output: __S(426, __c53, 2) as any as S.Schema<DescribeDirectConnectGatewayAssociationsResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDirectConnectGatewayAssociations",
@@ -2607,7 +2651,7 @@ export type DescribeDirectConnectGatewayAttachmentsError =
  * the response contains the attachment between the Direct Connect gateway and the virtual interface.
  */
 export const describeDirectConnectGatewayAttachments: API.OperationMethod<
-  DescribeDirectConnectGatewayAttachmentsRequest,
+  DescribeDirectConnectGatewayAttachmentsRequest & RegionInput,
   DescribeDirectConnectGatewayAttachmentsResult,
   DescribeDirectConnectGatewayAttachmentsError,
   Credentials | HttpClient.HttpClient
@@ -2615,6 +2659,7 @@ export const describeDirectConnectGatewayAttachments: API.OperationMethod<
   input: __S(432, __c54, 0) as any as S.Schema<DescribeDirectConnectGatewayAttachmentsRequest>,
   output: __S(435, __c54, 3) as any as S.Schema<DescribeDirectConnectGatewayAttachmentsResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDirectConnectGatewayAttachments",
@@ -2630,7 +2675,7 @@ export type DescribeDirectConnectGatewaysError =
  * Lists all your Direct Connect gateways or only the specified Direct Connect gateway. Deleted Direct Connect gateways are not returned.
  */
 export const describeDirectConnectGateways: API.OperationMethod<
-  DescribeDirectConnectGatewaysRequest,
+  DescribeDirectConnectGatewaysRequest & RegionInput,
   DescribeDirectConnectGatewaysResult,
   DescribeDirectConnectGatewaysError,
   Credentials | HttpClient.HttpClient
@@ -2638,6 +2683,7 @@ export const describeDirectConnectGateways: API.OperationMethod<
   input: __S(440, __c55, 0) as any as S.Schema<DescribeDirectConnectGatewaysRequest>,
   output: __S(442, __c55, 2) as any as S.Schema<DescribeDirectConnectGatewaysResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDirectConnectGateways",
@@ -2656,7 +2702,7 @@ export type DescribeHostedConnectionsError =
  * Intended for use by Direct Connect Partners only.
  */
 export const describeHostedConnections: API.OperationMethod<
-  DescribeHostedConnectionsRequest,
+  DescribeHostedConnectionsRequest & RegionInput,
   Connections,
   DescribeHostedConnectionsError,
   Credentials | HttpClient.HttpClient
@@ -2664,6 +2710,7 @@ export const describeHostedConnections: API.OperationMethod<
   input: __S(448, __c56, 0) as any as S.Schema<DescribeHostedConnectionsRequest>,
   output: __S(392, __c49, 0) as any as S.Schema<Connections>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeHostedConnections",
@@ -2685,7 +2732,7 @@ export type DescribeInterconnectLoaError =
  * in the *Direct Connect User Guide*.
  */
 export const describeInterconnectLoa: API.OperationMethod<
-  DescribeInterconnectLoaRequest,
+  DescribeInterconnectLoaRequest & RegionInput,
   DescribeInterconnectLoaResponse,
   DescribeInterconnectLoaError,
   Credentials | HttpClient.HttpClient
@@ -2693,6 +2740,7 @@ export const describeInterconnectLoa: API.OperationMethod<
   input: __S(496, __c62, 0) as any as S.Schema<DescribeInterconnectLoaRequest>,
   output: __S(368, __c46, 0) as any as S.Schema<DescribeInterconnectLoaResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeInterconnectLoa",
@@ -2708,7 +2756,7 @@ export type DescribeInterconnectsError =
  * Lists the interconnects owned by the Amazon Web Services account or only the specified interconnect.
  */
 export const describeInterconnects: API.OperationMethod<
-  DescribeInterconnectsRequest,
+  DescribeInterconnectsRequest & RegionInput,
   Interconnects,
   DescribeInterconnectsError,
   Credentials | HttpClient.HttpClient
@@ -2716,6 +2764,7 @@ export const describeInterconnects: API.OperationMethod<
   input: __S(504, __c63, 0) as any as S.Schema<DescribeInterconnectsRequest>,
   output: __S(506, __c63, 2) as any as S.Schema<Interconnects>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeInterconnects",
@@ -2731,7 +2780,7 @@ export type DescribeLagsError =
  * Describes all your link aggregation groups (LAG) or the specified LAG.
  */
 export const describeLags: API.OperationMethod<
-  DescribeLagsRequest,
+  DescribeLagsRequest & RegionInput,
   Lags,
   DescribeLagsError,
   Credentials | HttpClient.HttpClient
@@ -2739,6 +2788,7 @@ export const describeLags: API.OperationMethod<
   input: __S(512, __c64, 0) as any as S.Schema<DescribeLagsRequest>,
   output: __S(514, __c64, 2) as any as S.Schema<Lags>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLags",
@@ -2758,7 +2808,7 @@ export type DescribeLoaError =
  * in the *Direct Connect User Guide*.
  */
 export const describeLoa: API.OperationMethod<
-  DescribeLoaRequest,
+  DescribeLoaRequest & RegionInput,
   Loa,
   DescribeLoaError,
   Credentials | HttpClient.HttpClient
@@ -2766,6 +2816,7 @@ export const describeLoa: API.OperationMethod<
   input: __S(520, __c65, 0) as any as S.Schema<DescribeLoaRequest>,
   output: __S(376, __c47, 0) as any as S.Schema<Loa>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLoa",
@@ -2782,7 +2833,7 @@ export type DescribeLocationsError =
  * CreateConnection or CreateInterconnect.
  */
 export const describeLocations: API.OperationMethod<
-  DescribeLocationsRequest,
+  DescribeLocationsRequest & RegionInput,
   Locations,
   DescribeLocationsError,
   Credentials | HttpClient.HttpClient
@@ -2790,6 +2841,7 @@ export const describeLocations: API.OperationMethod<
   input: __S(528, __c66, 0) as any as S.Schema<DescribeLocationsRequest>,
   output: __S(533, __c66, 5) as any as S.Schema<Locations>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLocations",
@@ -2805,7 +2857,7 @@ export type DescribeRouterConfigurationError =
  * Details about the router.
  */
 export const describeRouterConfiguration: API.OperationMethod<
-  DescribeRouterConfigurationRequest,
+  DescribeRouterConfigurationRequest & RegionInput,
   DescribeRouterConfigurationResponse,
   DescribeRouterConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -2813,6 +2865,7 @@ export const describeRouterConfiguration: API.OperationMethod<
   input: __S(536, __c67, 0) as any as S.Schema<DescribeRouterConfigurationRequest>,
   output: __S(538, __c67, 2) as any as S.Schema<DescribeRouterConfigurationResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRouterConfiguration",
@@ -2828,7 +2881,7 @@ export type DescribeTagsError =
  * Describes the tags associated with the specified Direct Connect resources.
  */
 export const describeTags: API.OperationMethod<
-  DescribeTagsRequest,
+  DescribeTagsRequest & RegionInput,
   DescribeTagsResponse,
   DescribeTagsError,
   Credentials | HttpClient.HttpClient
@@ -2836,6 +2889,7 @@ export const describeTags: API.OperationMethod<
   input: __S(544, __c68, 0) as any as S.Schema<DescribeTagsRequest>,
   output: __S(547, __c68, 3) as any as S.Schema<DescribeTagsResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTags",
@@ -2855,7 +2909,7 @@ export type DescribeVirtualGatewaysError =
  * You can create one or more Direct Connect private virtual interfaces linked to a virtual private gateway.
  */
 export const describeVirtualGateways: API.OperationMethod<
-  DescribeVirtualGatewaysRequest,
+  DescribeVirtualGatewaysRequest & RegionInput,
   VirtualGateways,
   DescribeVirtualGatewaysError,
   Credentials | HttpClient.HttpClient
@@ -2863,6 +2917,7 @@ export const describeVirtualGateways: API.OperationMethod<
   input: __S(552, __c69, 0) as any as S.Schema<DescribeVirtualGatewaysRequest>,
   output: __S(555, __c69, 3) as any as S.Schema<VirtualGateways>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeVirtualGateways",
@@ -2887,7 +2942,7 @@ export type DescribeVirtualInterfacesError =
  * - If you're using `asnLong`, the response returns a value of `0` (zero) for the `asn` attribute because it exceeds the highest ASN value of 2,147,483,647 that it can support
  */
 export const describeVirtualInterfaces: API.OperationMethod<
-  DescribeVirtualInterfacesRequest,
+  DescribeVirtualInterfacesRequest & RegionInput,
   VirtualInterfaces,
   DescribeVirtualInterfacesError,
   Credentials | HttpClient.HttpClient
@@ -2895,6 +2950,7 @@ export const describeVirtualInterfaces: API.OperationMethod<
   input: __S(560, __c70, 0) as any as S.Schema<DescribeVirtualInterfacesRequest>,
   output: __S(562, __c70, 2) as any as S.Schema<VirtualInterfaces>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeVirtualInterfaces",
@@ -2920,7 +2976,7 @@ export type DisassociateConnectionFromLagError =
  * an empty LAG with no physical connections.
  */
 export const disassociateConnectionFromLag: API.OperationMethod<
-  DisassociateConnectionFromLagRequest,
+  DisassociateConnectionFromLagRequest & RegionInput,
   Connection,
   DisassociateConnectionFromLagError,
   Credentials | HttpClient.HttpClient
@@ -2928,6 +2984,7 @@ export const disassociateConnectionFromLag: API.OperationMethod<
   input: __S(568, __c71, 0) as any as S.Schema<DisassociateConnectionFromLagRequest>,
   output: __S(593, __c74, 1) as any as S.Schema<Connection>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateConnectionFromLag",
@@ -2945,7 +3002,7 @@ export type DisassociateConnectionsFromResiliencyGroupError =
  * and no changes are made.
  */
 export const disassociateConnectionsFromResiliencyGroup: API.OperationMethod<
-  DisassociateConnectionsFromResiliencyGroupRequest,
+  DisassociateConnectionsFromResiliencyGroupRequest & RegionInput,
   DisassociateConnectionsFromResiliencyGroupResult,
   DisassociateConnectionsFromResiliencyGroupError,
   Credentials | HttpClient.HttpClient
@@ -2953,6 +3010,7 @@ export const disassociateConnectionsFromResiliencyGroup: API.OperationMethod<
   input: __S(608, __c76, 0) as any as S.Schema<DisassociateConnectionsFromResiliencyGroupRequest>,
   output: __S(32, __c4, 0) as any as S.Schema<DisassociateConnectionsFromResiliencyGroupResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateConnectionsFromResiliencyGroup",
@@ -2968,7 +3026,7 @@ export type DisassociateMacSecKeyError =
  * Removes the association between a MAC Security (MACsec) security key and a Direct Connect connection.
  */
 export const disassociateMacSecKey: API.OperationMethod<
-  DisassociateMacSecKeyRequest,
+  DisassociateMacSecKeyRequest & RegionInput,
   DisassociateMacSecKeyResponse,
   DisassociateMacSecKeyError,
   Credentials | HttpClient.HttpClient
@@ -2976,6 +3034,7 @@ export const disassociateMacSecKey: API.OperationMethod<
   input: __S(616, __c77, 0) as any as S.Schema<DisassociateMacSecKeyRequest>,
   output: __S(72, __c9, 0) as any as S.Schema<DisassociateMacSecKeyResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateMacSecKey",
@@ -2991,7 +3050,7 @@ export type GetResiliencyGroupError =
  * Gets information about the specified resiliency group.
  */
 export const getResiliencyGroup: API.OperationMethod<
-  GetResiliencyGroupRequest,
+  GetResiliencyGroupRequest & RegionInput,
   GetResiliencyGroupResult,
   GetResiliencyGroupError,
   Credentials | HttpClient.HttpClient
@@ -2999,6 +3058,7 @@ export const getResiliencyGroup: API.OperationMethod<
   input: __S(624, __c78, 0) as any as S.Schema<GetResiliencyGroupRequest>,
   output: __S(273, __c34, 1) as any as S.Schema<GetResiliencyGroupResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResiliencyGroup",
@@ -3014,7 +3074,7 @@ export type ListResiliencyGroupAssociationsError =
  * Lists the connection associations for the specified resiliency group.
  */
 export const listResiliencyGroupAssociations: API.OperationMethod<
-  ListResiliencyGroupAssociationsRequest,
+  ListResiliencyGroupAssociationsRequest & RegionInput,
   ListResiliencyGroupAssociationsResult,
   ListResiliencyGroupAssociationsError,
   Credentials | HttpClient.HttpClient
@@ -3022,6 +3082,7 @@ export const listResiliencyGroupAssociations: API.OperationMethod<
   input: __S(632, __c79, 0) as any as S.Schema<ListResiliencyGroupAssociationsRequest>,
   output: __S(633, __c79, 1) as any as S.Schema<ListResiliencyGroupAssociationsResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResiliencyGroupAssociations",
@@ -3038,7 +3099,7 @@ export type ListResiliencyGroupsError =
  * Amazon Web Services Region.
  */
 export const listResiliencyGroups: API.OperationMethod<
-  ListResiliencyGroupsRequest,
+  ListResiliencyGroupsRequest & RegionInput,
   ListResiliencyGroupsResult,
   ListResiliencyGroupsError,
   Credentials | HttpClient.HttpClient
@@ -3046,6 +3107,7 @@ export const listResiliencyGroups: API.OperationMethod<
   input: __S(640, __c80, 0) as any as S.Schema<ListResiliencyGroupsRequest>,
   output: __S(643, __c80, 3) as any as S.Schema<ListResiliencyGroupsResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResiliencyGroups",
@@ -3067,7 +3129,7 @@ export type ListVirtualInterfaceRoutesError =
  * - `advertised`: routes advertised to the customer network over the virtual interface.
  */
 export const listVirtualInterfaceRoutes: API.OperationMethod<
-  ListVirtualInterfaceRoutesRequest,
+  ListVirtualInterfaceRoutesRequest & RegionInput,
   ListVirtualInterfaceRoutesResponse,
   ListVirtualInterfaceRoutesError,
   Credentials | HttpClient.HttpClient
@@ -3075,6 +3137,7 @@ export const listVirtualInterfaceRoutes: API.OperationMethod<
   input: __S(650, __c81, 2) as any as S.Schema<ListVirtualInterfaceRoutesRequest>,
   output: __S(655, __c81, 7) as any as S.Schema<ListVirtualInterfaceRoutesResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVirtualInterfaceRoutes",
@@ -3090,7 +3153,7 @@ export type ListVirtualInterfaceTestHistoryError =
  * Lists the virtual interface failover test history.
  */
 export const listVirtualInterfaceTestHistory: API.OperationMethod<
-  ListVirtualInterfaceTestHistoryRequest,
+  ListVirtualInterfaceTestHistoryRequest & RegionInput,
   ListVirtualInterfaceTestHistoryResponse,
   ListVirtualInterfaceTestHistoryError,
   Credentials | HttpClient.HttpClient
@@ -3098,6 +3161,7 @@ export const listVirtualInterfaceTestHistory: API.OperationMethod<
   input: __S(656, __c82, 0) as any as S.Schema<ListVirtualInterfaceTestHistoryRequest>,
   output: __S(658, __c82, 2) as any as S.Schema<ListVirtualInterfaceTestHistoryResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVirtualInterfaceTestHistory",
@@ -3119,7 +3183,7 @@ export type StartBgpFailoverTestError =
  * If you need to stop the test before the test interval completes, use StopBgpFailoverTest.
  */
 export const startBgpFailoverTest: API.OperationMethod<
-  StartBgpFailoverTestRequest,
+  StartBgpFailoverTestRequest & RegionInput,
   StartBgpFailoverTestResponse,
   StartBgpFailoverTestError,
   Credentials | HttpClient.HttpClient
@@ -3127,6 +3191,7 @@ export const startBgpFailoverTest: API.OperationMethod<
   input: __S(672, __c84, 0) as any as S.Schema<StartBgpFailoverTestRequest>,
   output: __S(680, __c85, 0) as any as S.Schema<StartBgpFailoverTestResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartBgpFailoverTest",
@@ -3142,7 +3207,7 @@ export type StopBgpFailoverTestError =
  * Stops the virtual interface failover test.
  */
 export const stopBgpFailoverTest: API.OperationMethod<
-  StopBgpFailoverTestRequest,
+  StopBgpFailoverTestRequest & RegionInput,
   StopBgpFailoverTestResponse,
   StopBgpFailoverTestError,
   Credentials | HttpClient.HttpClient
@@ -3150,6 +3215,7 @@ export const stopBgpFailoverTest: API.OperationMethod<
   input: __S(688, __c86, 0) as any as S.Schema<StopBgpFailoverTestRequest>,
   output: __S(680, __c85, 0) as any as S.Schema<StopBgpFailoverTestResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopBgpFailoverTest",
@@ -3169,7 +3235,7 @@ export type TagResourceError =
  * Each tag consists of a key and an optional value. If a tag with the same key is already associated with the resource, this action updates its value.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3182,6 +3248,7 @@ export const tagResource: API.OperationMethod<
     DuplicateTagKeysException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3197,7 +3264,7 @@ export type UntagResourceError =
  * Removes one or more tags from the specified Direct Connect resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3205,6 +3272,7 @@ export const untagResource: API.OperationMethod<
   input: __S(720, __c90, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(704, __c88, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3226,7 +3294,7 @@ export type UpdateConnectionError =
  * - The connection's MAC Security (MACsec) encryption mode.
  */
 export const updateConnection: API.OperationMethod<
-  UpdateConnectionRequest,
+  UpdateConnectionRequest & RegionInput,
   Connection,
   UpdateConnectionError,
   Credentials | HttpClient.HttpClient
@@ -3234,6 +3302,7 @@ export const updateConnection: API.OperationMethod<
   input: __S(728, __c91, 0) as any as S.Schema<UpdateConnectionRequest>,
   output: __S(593, __c74, 1) as any as S.Schema<Connection>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConnection",
@@ -3250,7 +3319,7 @@ export type UpdateConnectionsBillingModeError =
  * mode for up to 200 connections in a single request.
  */
 export const updateConnectionsBillingMode: API.OperationMethod<
-  UpdateConnectionsBillingModeRequest,
+  UpdateConnectionsBillingModeRequest & RegionInput,
   UpdateConnectionsBillingModeResponse,
   UpdateConnectionsBillingModeError,
   Credentials | HttpClient.HttpClient
@@ -3258,6 +3327,7 @@ export const updateConnectionsBillingMode: API.OperationMethod<
   input: __S(736, __c92, 0) as any as S.Schema<UpdateConnectionsBillingModeRequest>,
   output: __S(737, __c92, 1) as any as S.Schema<UpdateConnectionsBillingModeResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConnectionsBillingMode",
@@ -3273,7 +3343,7 @@ export type UpdateDirectConnectGatewayError =
  * Updates the name of a current Direct Connect gateway.
  */
 export const updateDirectConnectGateway: API.OperationMethod<
-  UpdateDirectConnectGatewayRequest,
+  UpdateDirectConnectGatewayRequest & RegionInput,
   UpdateDirectConnectGatewayResponse,
   UpdateDirectConnectGatewayError,
   Credentials | HttpClient.HttpClient
@@ -3281,6 +3351,7 @@ export const updateDirectConnectGateway: API.OperationMethod<
   input: __S(744, __c93, 0) as any as S.Schema<UpdateDirectConnectGatewayRequest>,
   output: __S(168, __c21, 0) as any as S.Schema<UpdateDirectConnectGatewayResponse>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDirectConnectGateway",
@@ -3298,7 +3369,7 @@ export type UpdateDirectConnectGatewayAssociationError =
  * Add or remove prefixes from the association.
  */
 export const updateDirectConnectGatewayAssociation: API.OperationMethod<
-  UpdateDirectConnectGatewayAssociationRequest,
+  UpdateDirectConnectGatewayAssociationRequest & RegionInput,
   UpdateDirectConnectGatewayAssociationResult,
   UpdateDirectConnectGatewayAssociationError,
   Credentials | HttpClient.HttpClient
@@ -3306,6 +3377,7 @@ export const updateDirectConnectGatewayAssociation: API.OperationMethod<
   input: __S(752, __c94, 0) as any as S.Schema<UpdateDirectConnectGatewayAssociationRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<UpdateDirectConnectGatewayAssociationResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDirectConnectGatewayAssociation",
@@ -3338,7 +3410,7 @@ export type UpdateLagError =
  * non-operational.
  */
 export const updateLag: API.OperationMethod<
-  UpdateLagRequest,
+  UpdateLagRequest & RegionInput,
   Lag,
   UpdateLagError,
   Credentials | HttpClient.HttpClient
@@ -3346,6 +3418,7 @@ export const updateLag: API.OperationMethod<
   input: __S(760, __c95, 0) as any as S.Schema<UpdateLagRequest>,
   output: __S(240, __c30, 0) as any as S.Schema<Lag>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateLag",
@@ -3361,7 +3434,7 @@ export type UpdateResiliencyGroupError =
  * Updates the name of the specified resiliency group.
  */
 export const updateResiliencyGroup: API.OperationMethod<
-  UpdateResiliencyGroupRequest,
+  UpdateResiliencyGroupRequest & RegionInput,
   UpdateResiliencyGroupResult,
   UpdateResiliencyGroupError,
   Credentials | HttpClient.HttpClient
@@ -3369,6 +3442,7 @@ export const updateResiliencyGroup: API.OperationMethod<
   input: __S(768, __c96, 0) as any as S.Schema<UpdateResiliencyGroupRequest>,
   output: __S(273, __c34, 1) as any as S.Schema<UpdateResiliencyGroupResult>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResiliencyGroup",
@@ -3391,7 +3465,7 @@ export type UpdateVirtualInterfaceAttributesError =
  * interface supports jumbo frames, call DescribeVirtualInterfaces.
  */
 export const updateVirtualInterfaceAttributes: API.OperationMethod<
-  UpdateVirtualInterfaceAttributesRequest,
+  UpdateVirtualInterfaceAttributesRequest & RegionInput,
   VirtualInterface,
   UpdateVirtualInterfaceAttributesError,
   Credentials | HttpClient.HttpClient
@@ -3399,6 +3473,7 @@ export const updateVirtualInterfaceAttributes: API.OperationMethod<
   input: __S(776, __c97, 0) as any as S.Schema<UpdateVirtualInterfaceAttributesRequest>,
   output: __S(794, __c99, 2) as any as S.Schema<VirtualInterface>,
   errors: [DirectConnectClientException, DirectConnectServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVirtualInterfaceAttributes",

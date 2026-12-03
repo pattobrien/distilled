@@ -24,6 +24,7 @@ export {
 } from "@distilled.cloud/core/errors";
 import * as Category from "@distilled.cloud/core/category";
 import type { DefaultErrors as CoreDefaultErrors } from "@distilled.cloud/core/errors";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /**
@@ -31,11 +32,10 @@ import * as Schema from "@distilled.cloud/core/schema-lite-typed";
  * mapped error class. Carries the raw body for later cataloging.
  */
 export class UnknownModalError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownModalError>()("UnknownModalError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownModalError>()(
+    "UnknownModalError",
+    UnknownErrorFields,
+  ) {}
 
 /** Schema parse error wrapper. */
 export class ModalParseError
@@ -55,3 +55,13 @@ export type ClientErrors = UnknownModalError | ModalParseError;
  * plus the client-level fallback/decode errors.
  */
 export type DefaultErrors = CoreDefaultErrors | ClientErrors;
+
+/**
+ * The errors declared on the Modal service: any operation can return them,
+ * and every generated operation lists them as its `serviceErrors`. Each of
+ * core's status classes: a gRPC status is read by the HTTP status it maps
+ * to (`NOT_FOUND` is 404 `NotFound`, `UNAVAILABLE` is 503
+ * `ServiceUnavailable`, ...).
+ */
+export const ModalServiceErrors = API_ERRORS;
+export type ModalServiceError = InstanceType<(typeof ModalServiceErrors)[number]>;

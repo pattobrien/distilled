@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -164,9 +166,9 @@ export type Dimension = "USAGE_ACCOUNT_ID" | "REGION" | "SERVICE" | (string & {}
 export type DimensionList = Dimension[];
 export type DimensionValue = string;
 export type DimensionValueList = string[];
-export type DimensionListMap = { [key in Dimension]?: string[] };
+export type DimensionListMap = { [key in Dimension]?: string[] | undefined };
 export interface FilterExpression {
-  Dimensions?: { [key: string]: string[] | undefined };
+  Dimensions?: { [key: string]: string[] | undefined } | undefined;
 }
 export type EmissionsType =
   | "TOTAL_LBM_CARBON_EMISSIONS"
@@ -187,28 +189,28 @@ export type TimeGranularity =
   | (string & {});
 export type Month = number;
 export interface GranularityConfiguration {
-  FiscalYearStartMonth?: number;
+  FiscalYearStartMonth?: number | undefined;
 }
 export type MaxResults = number;
 export type NextToken = string;
 export interface GetEstimatedCarbonEmissionsRequest {
   TimePeriod: TimePeriod;
-  GroupBy?: Dimension[];
-  FilterBy?: FilterExpression;
-  EmissionsTypes?: EmissionsType[];
-  Granularity?: TimeGranularity;
-  GranularityConfiguration?: GranularityConfiguration;
-  MaxResults?: number;
-  NextToken?: string;
+  GroupBy?: Dimension[] | undefined;
+  FilterBy?: FilterExpression | undefined;
+  EmissionsTypes?: EmissionsType[] | undefined;
+  Granularity?: TimeGranularity | undefined;
+  GranularityConfiguration?: GranularityConfiguration | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
-export type DimensionsMap = { [key in Dimension]?: string };
+export type DimensionsMap = { [key in Dimension]?: string | undefined };
 export type ModelVersion = string;
 export type EmissionsUnit = "MTCO2e" | (string & {});
 export interface Emissions {
   Value: number;
   Unit: EmissionsUnit;
 }
-export type EmissionsMap = { [key in EmissionsType]?: Emissions };
+export type EmissionsMap = { [key in EmissionsType]?: Emissions | undefined };
 export interface EstimatedCarbonEmissions {
   TimePeriod: TimePeriod;
   DimensionsValues: { [key: string]: string | undefined };
@@ -218,13 +220,13 @@ export interface EstimatedCarbonEmissions {
 export type EstimatedCarbonEmissionsList = EstimatedCarbonEmissions[];
 export interface GetEstimatedCarbonEmissionsResponse {
   Results: EstimatedCarbonEmissions[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface GetEstimatedCarbonEmissionsDimensionValuesRequest {
   TimePeriod: TimePeriod;
   Dimensions: Dimension[];
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface DimensionEntry {
   Dimension: Dimension;
@@ -232,26 +234,26 @@ export interface DimensionEntry {
 }
 export type DimensionEntryList = DimensionEntry[];
 export interface GetEstimatedCarbonEmissionsDimensionValuesResponse {
-  Results?: DimensionEntry[];
-  NextToken?: string;
+  Results?: DimensionEntry[] | undefined;
+  NextToken?: string | undefined;
 }
 export type WaterAllocationType = "TOTAL_WATER_WITHDRAWALS" | (string & {});
 export type WaterAllocationTypeList = WaterAllocationType[];
 export interface GetEstimatedWaterAllocationRequest {
   TimePeriod: TimePeriod;
-  GroupBy?: Dimension[];
-  FilterBy?: FilterExpression;
-  AllocationTypes?: WaterAllocationType[];
-  Granularity?: TimeGranularity;
-  MaxResults?: number;
-  NextToken?: string;
+  GroupBy?: Dimension[] | undefined;
+  FilterBy?: FilterExpression | undefined;
+  AllocationTypes?: WaterAllocationType[] | undefined;
+  Granularity?: TimeGranularity | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type WaterAllocationUnit = "m3" | (string & {});
 export interface WaterAllocation {
   Value: number;
   Unit: WaterAllocationUnit;
 }
-export type WaterAllocationMap = { [key in WaterAllocationType]?: WaterAllocation };
+export type WaterAllocationMap = { [key in WaterAllocationType]?: WaterAllocation | undefined };
 export interface EstimatedWaterAllocation {
   TimePeriod: TimePeriod;
   DimensionsValues: { [key: string]: string | undefined };
@@ -261,17 +263,17 @@ export interface EstimatedWaterAllocation {
 export type EstimatedWaterAllocationList = EstimatedWaterAllocation[];
 export interface GetEstimatedWaterAllocationResponse {
   Results: EstimatedWaterAllocation[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface GetEstimatedWaterAllocationDimensionValuesRequest {
   TimePeriod: TimePeriod;
   Dimensions: Dimension[];
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetEstimatedWaterAllocationDimensionValuesResponse {
   Results: DimensionEntry[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type GetEstimatedCarbonEmissionsError =
   | AccessDeniedException
@@ -283,7 +285,7 @@ export type GetEstimatedCarbonEmissionsError =
  * Returns estimated carbon emission values based on customer grouping and filtering parameters. We recommend using pagination to ensure that the operation returns quickly and successfully.
  */
 export const getEstimatedCarbonEmissions: API.PaginatedOperationMethod<
-  GetEstimatedCarbonEmissionsRequest,
+  GetEstimatedCarbonEmissionsRequest & RegionInput,
   GetEstimatedCarbonEmissionsResponse,
   GetEstimatedCarbonEmissionsError,
   Credentials | HttpClient.HttpClient,
@@ -297,6 +299,7 @@ export const getEstimatedCarbonEmissions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEstimatedCarbonEmissions",
@@ -320,7 +323,7 @@ export type GetEstimatedCarbonEmissionsDimensionValuesError =
  * Returns the possible dimension values available for a customer's account. We recommend using pagination to ensure that the operation returns quickly and successfully.
  */
 export const getEstimatedCarbonEmissionsDimensionValues: API.PaginatedOperationMethod<
-  GetEstimatedCarbonEmissionsDimensionValuesRequest,
+  GetEstimatedCarbonEmissionsDimensionValuesRequest & RegionInput,
   GetEstimatedCarbonEmissionsDimensionValuesResponse,
   GetEstimatedCarbonEmissionsDimensionValuesError,
   Credentials | HttpClient.HttpClient,
@@ -334,6 +337,7 @@ export const getEstimatedCarbonEmissionsDimensionValues: API.PaginatedOperationM
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEstimatedCarbonEmissionsDimensionValues",
@@ -357,7 +361,7 @@ export type GetEstimatedWaterAllocationError =
  * Returns estimated water allocation values based on customer grouping and filtering parameters. We recommend using pagination to ensure that the operation returns quickly and successfully.
  */
 export const getEstimatedWaterAllocation: API.PaginatedOperationMethod<
-  GetEstimatedWaterAllocationRequest,
+  GetEstimatedWaterAllocationRequest & RegionInput,
   GetEstimatedWaterAllocationResponse,
   GetEstimatedWaterAllocationError,
   Credentials | HttpClient.HttpClient,
@@ -371,6 +375,7 @@ export const getEstimatedWaterAllocation: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEstimatedWaterAllocation",
@@ -394,7 +399,7 @@ export type GetEstimatedWaterAllocationDimensionValuesError =
  * Returns the possible dimension values available for a customer's account. We recommend using pagination to ensure that the operation returns quickly and successfully.
  */
 export const getEstimatedWaterAllocationDimensionValues: API.PaginatedOperationMethod<
-  GetEstimatedWaterAllocationDimensionValuesRequest,
+  GetEstimatedWaterAllocationDimensionValuesRequest & RegionInput,
   GetEstimatedWaterAllocationDimensionValuesResponse,
   GetEstimatedWaterAllocationDimensionValuesError,
   Credentials | HttpClient.HttpClient,
@@ -408,6 +413,7 @@ export const getEstimatedWaterAllocationDimensionValues: API.PaginatedOperationM
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEstimatedWaterAllocationDimensionValues",

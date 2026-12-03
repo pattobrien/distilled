@@ -1,11 +1,14 @@
-import type * as API from "@distilled.cloud/core/api";
-import type { API_ERRORS, ConfigError, InvalidInput } from "@distilled.cloud/core/errors";
-import { makeRestProtocol, type RestErrorEnvelope } from "@distilled.cloud/core/protocol-rest";
+import type { ErrorOf } from "@distilled.cloud/core/protocol";
+import {
+  restProtocol,
+  type RestErrorEnvelope,
+  unknownErrorProps,
+} from "@distilled.cloud/core/protocol-rest";
 /**
  * ClerkProtocol -- hand-written.
  *
  * Clerk speaks bearer-authenticated JSON REST (no response envelope), so the
- * protocol is one `makeRestProtocol` call from `core/protocol-rest`:
+ * protocol is one `restProtocol` call from `core/protocol-rest`:
  *
  *   request:  credentials -> `Authorization: Bearer <secret>` +
  *             `Clerk-API-Version` + base URL (default
@@ -19,28 +22,28 @@ import { makeRestProtocol, type RestErrorEnvelope } from "@distilled.cloud/core/
  */
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
-import type * as HttpClientError from "effect/http/HttpClientError";
-import type * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
-import { Credentials, type Config } from "./credentials.ts";
-import { UnknownClerkError, ClerkParseError } from "./errors.ts";
+import { Credentials, PlatformCredentials } from "./credentials.ts";
+import { UnknownClerkError, ClerkParseError, type ClerkServiceError } from "./errors.ts";
 
 /**
- * Error channel shared by every generated Clerk operation. Generated service
- * files annotate operations with `API.OperationMethod<I, O, ClerkOpError,
- * ClerkOpContext>` explicitly so the compiler never infers these back out of
- * the schema generics.
+ * What every generated Clerk operation fails with besides its own errors: the
+ * service's errors, the protocol's, and what resolving the credentials fails
+ * with. Generated service files annotate operations with
+ * `API.OperationMethod<I, O, ClerkOpError, ClerkOpContext>` explicitly so the
+ * compiler never infers these back out of the schema generics.
  */
 export type ClerkOpError =
-  | InstanceType<(typeof API_ERRORS)[number]>
-  | UnknownClerkError
-  | ConfigError
-  | HttpClientError.HttpClientError
-  | ClerkParseError
-  | InvalidInput;
+  | ClerkServiceError
+  | ErrorOf<typeof ClerkProtocol | typeof ClerkPlatformProtocol>;
 
 /** Context (requirements) shared by every generated Clerk operation. */
 export type ClerkOpContext = Credentials | HttpClient.HttpClient;
+
+/**
+ * Context required by Platform operations; Backend credentials cannot satisfy it.
+ */
+export type ClerkPlatformOpContext = PlatformCredentials | HttpClient.HttpClient;
 
 /**
  * Clerk's error body is `{ errors: [{ message, long_message?, code }],
@@ -71,21 +74,34 @@ const errorEnvelope = (body: unknown): RestErrorEnvelope | undefined => {
   return { code, message };
 };
 
-export const ClerkProtocol: Layer.Layer<API.Protocol> = /*@__PURE__*/ makeRestProtocol<Config>({
+export const ClerkProtocol = /*@__PURE__*/ restProtocol({
   // The Credentials service holds an effect -- resolving it here (per
   // request, on the calling fiber) picks up context-provided credentials.
-  credentials: /*@__PURE__*/ Effect.flatMap(Credentials, (resolve) => resolve),
+  credentials: /*@__PURE__*/ Effect.flatten(Credentials),
   baseUrl: (creds) => creds.apiBaseUrl,
   headers: (creds) => ({
     Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
     "Clerk-API-Version": creds.apiVersion,
   }),
   errorEnvelope,
-  unknownError: ({ code, message, body }) =>
-    new UnknownClerkError({
-      code: typeof code === "string" ? code : code !== undefined ? String(code) : undefined,
-      message,
-      body,
-    }),
+  unknownError: (info) => new UnknownClerkError(unknownErrorProps(info)),
+  parseError: ({ body, cause }) => new ClerkParseError({ body, cause }),
+});
+
+/**
+ * Platform JSON REST protocol using a supplied bearer access token.
+ * Accepts a host or /v1 base URL and does not send the Backend API version header.
+ */
+export const ClerkPlatformProtocol = /*@__PURE__*/ restProtocol({
+  credentials: /*@__PURE__*/ Effect.flatten(PlatformCredentials),
+  baseUrl: (creds) => {
+    const baseUrl = creds.apiBaseUrl.replace(/\/+$/, "");
+    return baseUrl.endsWith("/v1") ? baseUrl : `${baseUrl}/v1`;
+  },
+  headers: (creds) => ({
+    Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
+  }),
+  errorEnvelope,
+  unknownError: (info) => new UnknownClerkError(unknownErrorProps(info)),
   parseError: ({ body, cause }) => new ClerkParseError({ body, cause }),
 });

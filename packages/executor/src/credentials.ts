@@ -17,7 +17,7 @@ export interface Config {
 }
 
 export class Credentials
-  extends /*@__PURE__*/ Context.Service<Credentials, Effect.Effect<Config, ConfigError>>()(
+  extends /*@__PURE__*/ Context.Service<Credentials, Effect.Effect<Config>>()(
     "ExecutorCredentials",
   ) {}
 
@@ -47,14 +47,18 @@ export const fromApiKey = (config: {
   readonly apiKey: Redacted.Redacted<string>;
   readonly baseUrl: string;
   readonly headers?: Readonly<Record<string, Redacted.Redacted<string>>>;
-}): Layer.Layer<Credentials> => Layer.succeed(Credentials, resolve(config));
+}): Layer.Layer<Credentials, ConfigError> =>
+  Layer.effect(
+    Credentials,
+    Effect.map(resolve(config), (resolved) => Effect.succeed(resolved)),
+  );
 
 const envConfig = /*@__PURE__*/ EffectConfig.all({
   apiKey: /*@__PURE__*/ EffectConfig.Redacted("EXECUTOR_API_KEY"),
   baseUrl: /*@__PURE__*/ EffectConfig.String("EXECUTOR_URL"),
 });
 
-export const CredentialsFromEnv: Layer.Layer<Credentials> = /*@__PURE__*/ Layer.succeed(
+export const CredentialsFromEnv: Layer.Layer<Credentials, ConfigError> = /*@__PURE__*/ Layer.effect(
   Credentials,
   /*@__PURE__*/ envConfig.pipe(
     /*@__PURE__*/ Effect.mapError(
@@ -64,5 +68,6 @@ export const CredentialsFromEnv: Layer.Layer<Credentials> = /*@__PURE__*/ Layer.
         }),
     ),
     /*@__PURE__*/ Effect.flatMap(resolve),
+    /*@__PURE__*/ Effect.map((resolved) => Effect.succeed(resolved)),
   ),
 );

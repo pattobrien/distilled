@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -117,7 +119,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class NotFoundException
   extends /*@__PURE__*/ S.TaggedError<NotFoundException>()(
     "NotFoundException",
@@ -153,19 +155,19 @@ export type QuoteOptionIdentifier = string;
 export type SkuCode = string;
 export type LineItemQuantity = number;
 export interface LineItemRequest {
-  CatalogItemId?: string;
-  Quantity?: number;
+  CatalogItemId?: string | undefined;
+  Quantity?: number | undefined;
 }
 export type LineItemRequestListDefinition = LineItemRequest[];
 export type PaymentOption = "ALL_UPFRONT" | "NO_UPFRONT" | "PARTIAL_UPFRONT" | (string & {});
 export type PaymentTerm = "THREE_YEARS" | "ONE_YEAR" | "FIVE_YEARS" | (string & {});
 export interface CreateOrderInput {
   OutpostIdentifier: string;
-  QuoteIdentifier?: string;
-  QuoteOptionIdentifier?: string;
-  LineItems?: LineItemRequest[];
+  QuoteIdentifier?: string | undefined;
+  QuoteOptionIdentifier?: string | undefined;
+  LineItems?: LineItemRequest[] | undefined;
   PaymentOption: PaymentOption;
-  PaymentTerm?: PaymentTerm;
+  PaymentTerm?: PaymentTerm | undefined;
 }
 export type OutpostIdOnly = string;
 export type OrderStatus =
@@ -196,45 +198,45 @@ export type LineItemStatus =
 export type TrackingId = string;
 export type ShipmentCarrier = "DHL" | "DBS" | "FEDEX" | "UPS" | "EXPEDITORS" | (string & {});
 export interface ShipmentInformation {
-  ShipmentTrackingNumber?: string;
-  ShipmentCarrier?: ShipmentCarrier;
+  ShipmentTrackingNumber?: string | undefined;
+  ShipmentCarrier?: ShipmentCarrier | undefined;
 }
 export type AssetId = string;
 export type MacAddress = string;
 export type MacAddressList = string[];
 export interface LineItemAssetInformation {
-  AssetId?: string;
-  MacAddressList?: string[];
+  AssetId?: string | undefined;
+  MacAddressList?: string[] | undefined;
 }
 export type LineItemAssetInformationList = LineItemAssetInformation[];
 export interface LineItem {
-  CatalogItemId?: string;
-  LineItemId?: string;
-  Quantity?: number;
-  Status?: LineItemStatus;
-  ShipmentInformation?: ShipmentInformation;
-  AssetInformationList?: LineItemAssetInformation[];
-  PreviousLineItemId?: string;
-  PreviousOrderId?: string;
+  CatalogItemId?: string | undefined;
+  LineItemId?: string | undefined;
+  Quantity?: number | undefined;
+  Status?: LineItemStatus | undefined;
+  ShipmentInformation?: ShipmentInformation | undefined;
+  AssetInformationList?: LineItemAssetInformation[] | undefined;
+  PreviousLineItemId?: string | undefined;
+  PreviousOrderId?: string | undefined;
 }
 export type LineItemListDefinition = LineItem[];
 export type ISO8601Timestamp = Date;
 export type OrderType = "OUTPOST" | "REPLACEMENT" | (string & {});
 export interface Order {
-  OutpostId?: string;
-  QuoteIdentifier?: string;
-  QuoteOptionIdentifier?: string;
-  OrderId?: string;
-  Status?: OrderStatus;
-  LineItems?: LineItem[];
-  PaymentOption?: PaymentOption;
-  OrderSubmissionDate?: Date;
-  OrderFulfilledDate?: Date;
-  PaymentTerm?: PaymentTerm;
-  OrderType?: OrderType;
+  OutpostId?: string | undefined;
+  QuoteIdentifier?: string | undefined;
+  QuoteOptionIdentifier?: string | undefined;
+  OrderId?: string | undefined;
+  Status?: OrderStatus | undefined;
+  LineItems?: LineItem[] | undefined;
+  PaymentOption?: PaymentOption | undefined;
+  OrderSubmissionDate?: Date | undefined;
+  OrderFulfilledDate?: Date | undefined;
+  PaymentTerm?: PaymentTerm | undefined;
+  OrderType?: OrderType | undefined;
 }
 export interface CreateOrderOutput {
-  Order?: Order;
+  Order?: Order | undefined;
 }
 export type OutpostName = string;
 export type OutpostDescription = string;
@@ -247,12 +249,12 @@ export type TagMap = { [key: string]: string | undefined };
 export type SupportedHardwareType = "RACK" | "SERVER" | (string & {});
 export interface CreateOutpostInput {
   Name: string;
-  Description?: string;
+  Description?: string | undefined;
   SiteId: string;
-  AvailabilityZone?: string;
-  AvailabilityZoneId?: string;
-  Tags?: { [key: string]: string | undefined };
-  SupportedHardwareType?: SupportedHardwareType;
+  AvailabilityZone?: string | undefined;
+  AvailabilityZoneId?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  SupportedHardwareType?: SupportedHardwareType | undefined;
 }
 export type OutpostId = string;
 export type OwnerId = string;
@@ -262,32 +264,32 @@ export type SiteArn = string;
 export type OutpostGeneration = "GENERATION_2" | "GENERATION_1" | (string & {});
 export type RackScalingType = "SINGLE_RACK" | "MULTI_RACK" | (string & {});
 export interface Outpost {
-  OutpostId?: string;
-  OwnerId?: string;
-  OutpostArn?: string;
-  SiteId?: string;
-  Name?: string;
-  Description?: string;
-  LifeCycleStatus?: string;
-  AvailabilityZone?: string;
-  AvailabilityZoneId?: string;
-  Tags?: { [key: string]: string | undefined };
-  SiteArn?: string;
-  SupportedHardwareType?: SupportedHardwareType;
-  Generation?: OutpostGeneration;
-  RackScalingType?: RackScalingType;
+  OutpostId?: string | undefined;
+  OwnerId?: string | undefined;
+  OutpostArn?: string | undefined;
+  SiteId?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  LifeCycleStatus?: string | undefined;
+  AvailabilityZone?: string | undefined;
+  AvailabilityZoneId?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  SiteArn?: string | undefined;
+  SupportedHardwareType?: SupportedHardwareType | undefined;
+  Generation?: OutpostGeneration | undefined;
+  RackScalingType?: RackScalingType | undefined;
 }
 export interface CreateOutpostOutput {
-  Outpost?: Outpost;
+  Outpost?: Outpost | undefined;
 }
 export type VpcId = string;
 export type SubnetId = string;
 export type SubnetIds = string[];
 export type VpcEndpointId = string;
 export interface VpcInformation {
-  VpcId?: string;
-  SubnetIds?: string[];
-  VpcEndpointId?: string;
+  VpcId?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  VpcEndpointId?: string | undefined;
 }
 export type VpcInformationList = VpcInformation[];
 export interface CreatePrivateConnectivityConfigInput {
@@ -297,21 +299,21 @@ export interface CreatePrivateConnectivityConfigInput {
 export type RoleArn = string;
 export type PrivateConnectivityStatus = "ENABLED" | "DISABLED" | (string & {});
 export interface PrivateConnectivityConfig {
-  RoleArn?: string;
-  PrivateConnectivityStatus?: PrivateConnectivityStatus;
-  VpcInformationList?: VpcInformation[];
-  ProvisioningRoleArn?: string;
+  RoleArn?: string | undefined;
+  PrivateConnectivityStatus?: PrivateConnectivityStatus | undefined;
+  VpcInformationList?: VpcInformation[] | undefined;
+  ProvisioningRoleArn?: string | undefined;
 }
 export interface CreatePrivateConnectivityConfigOutput {
-  PrivateConnectivityConfig?: PrivateConnectivityConfig;
-  OutpostId?: string;
+  PrivateConnectivityConfig?: PrivateConnectivityConfig | undefined;
+  OutpostId?: string | undefined;
 }
 export type CountryCode = string;
 export type QuoteCapacityType = "EC2" | "EBS" | "S3" | (string & {});
 export interface QuoteCapacity {
-  QuoteCapacityType?: QuoteCapacityType;
-  Unit?: string;
-  Quantity?: number;
+  QuoteCapacityType?: QuoteCapacityType | undefined;
+  Unit?: string | undefined;
+  Quantity?: number | undefined;
 }
 export type QuoteCapacityList = QuoteCapacity[];
 export type QuoteConstraintType =
@@ -322,30 +324,30 @@ export type QuoteConstraintType =
   | (string & {});
 export type ConstraintValue = string;
 export interface QuoteConstraint {
-  QuoteConstraintType?: QuoteConstraintType;
-  Value?: string;
+  QuoteConstraintType?: QuoteConstraintType | undefined;
+  Value?: string | undefined;
 }
 export type QuoteConstraintList = QuoteConstraint[];
 export type PaymentOptionList = PaymentOption[];
 export type PaymentTermList = PaymentTerm[];
 export type QuoteDescription = string | redacted.Redacted<string>;
 export interface CreateQuoteInput {
-  OutpostIdentifier?: string;
+  OutpostIdentifier?: string | undefined;
   CountryCode: string;
   RequestedCapacities: QuoteCapacity[];
-  RequestedConstraints?: QuoteConstraint[];
-  RequestedPaymentOptions?: PaymentOption[];
-  RequestedPaymentTerms?: PaymentTerm[];
-  Description?: string | redacted.Redacted<string>;
+  RequestedConstraints?: QuoteConstraint[] | undefined;
+  RequestedPaymentOptions?: PaymentOption[] | undefined;
+  RequestedPaymentTerms?: PaymentTerm[] | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
 }
 export type QuoteId = string;
 export type AccountId = string;
 export type QuoteStatus = "CREATED" | "ORDER_SUBMITTED" | "EXPIRED" | (string & {});
 export type StatusMessage = string;
 export interface CapacitySummary {
-  ExistingCapacities?: QuoteCapacity[];
-  FinalCapacities?: QuoteCapacity[];
-  CapacityChange?: QuoteCapacity[];
+  ExistingCapacities?: QuoteCapacity[] | undefined;
+  FinalCapacities?: QuoteCapacity[] | undefined;
+  CapacityChange?: QuoteCapacity[] | undefined;
 }
 export type QuoteSpecificationType =
   | "UPDATED_RACK"
@@ -360,58 +362,58 @@ export type Family = string;
 export type MaxSize = string;
 export type Quantity = string;
 export interface EC2Capacity {
-  Family?: string;
-  MaxSize?: string;
-  Quantity?: string;
+  Family?: string | undefined;
+  MaxSize?: string | undefined;
+  Quantity?: string | undefined;
 }
 export type EC2CapacityListDefinition = EC2Capacity[];
 export interface RackSpecificationDetails {
-  RackId?: string;
-  RackUse?: QuoteRackUseType;
-  RackPowerDrawKva?: number;
-  RackWeightLbs?: number;
-  RackHeightInches?: number;
-  RackWidthInches?: number;
-  RackDepthInches?: number;
-  RackUnitHeight?: RackUnitHeight;
-  EC2Capacities?: EC2Capacity[];
+  RackId?: string | undefined;
+  RackUse?: QuoteRackUseType | undefined;
+  RackPowerDrawKva?: number | undefined;
+  RackWeightLbs?: number | undefined;
+  RackHeightInches?: number | undefined;
+  RackWidthInches?: number | undefined;
+  RackDepthInches?: number | undefined;
+  RackUnitHeight?: RackUnitHeight | undefined;
+  EC2Capacities?: EC2Capacity[] | undefined;
 }
 export interface ServerSpecificationDetails {
-  ServerPowerDrawKva?: number;
-  ServerWeightLbs?: number;
-  ServerHeightInches?: number;
-  ServerWidthInches?: number;
-  ServerDepthInches?: number;
-  RackUnitHeight?: RackUnitHeight;
-  EC2Capacities?: EC2Capacity[];
+  ServerPowerDrawKva?: number | undefined;
+  ServerWeightLbs?: number | undefined;
+  ServerHeightInches?: number | undefined;
+  ServerWidthInches?: number | undefined;
+  ServerDepthInches?: number | undefined;
+  RackUnitHeight?: RackUnitHeight | undefined;
+  EC2Capacities?: EC2Capacity[] | undefined;
 }
 export interface QuoteSpecification {
-  QuoteSpecificationType?: QuoteSpecificationType;
-  ExistingRackSpecificationDetails?: RackSpecificationDetails;
-  FinalRackSpecificationDetails?: RackSpecificationDetails;
-  ServerSpecificationDetails?: ServerSpecificationDetails;
+  QuoteSpecificationType?: QuoteSpecificationType | undefined;
+  ExistingRackSpecificationDetails?: RackSpecificationDetails | undefined;
+  FinalRackSpecificationDetails?: RackSpecificationDetails | undefined;
+  ServerSpecificationDetails?: ServerSpecificationDetails | undefined;
 }
 export type QuoteSpecificationList = QuoteSpecification[];
 export type QuotePricingType = "SUBSCRIPTION" | (string & {});
 export type CurrencyCode = "USD" | (string & {});
 export interface SubscriptionPricingDetails {
-  PaymentOption?: PaymentOption;
-  PaymentTerm?: PaymentTerm;
-  UpfrontPrice?: number;
-  MonthlyRecurringPrice?: number;
-  Currency?: CurrencyCode;
+  PaymentOption?: PaymentOption | undefined;
+  PaymentTerm?: PaymentTerm | undefined;
+  UpfrontPrice?: number | undefined;
+  MonthlyRecurringPrice?: number | undefined;
+  Currency?: CurrencyCode | undefined;
 }
 export interface PricingOption {
-  PricingType?: QuotePricingType;
-  SubscriptionPricingDetails?: SubscriptionPricingDetails;
+  PricingType?: QuotePricingType | undefined;
+  SubscriptionPricingDetails?: SubscriptionPricingDetails | undefined;
 }
 export type PricingOptionList = PricingOption[];
 export interface QuoteOption {
-  QuoteOptionIdentifier?: string;
-  Capacities?: QuoteCapacity[];
-  CapacitySummary?: CapacitySummary;
-  Specifications?: QuoteSpecification[];
-  PricingOptions?: PricingOption[];
+  QuoteOptionIdentifier?: string | undefined;
+  Capacities?: QuoteCapacity[] | undefined;
+  CapacitySummary?: CapacitySummary | undefined;
+  Specifications?: QuoteSpecification[] | undefined;
+  PricingOptions?: PricingOption[] | undefined;
 }
 export type QuoteOptionList = QuoteOption[];
 export type OrderingRequirementType =
@@ -435,47 +437,47 @@ export type OrderingRequirementType =
   | (string & {});
 export type OrderingRequirementStatus = "PASS" | "FAIL" | "EXEMPT" | (string & {});
 export interface OrderingRequirement {
-  StatusMessage?: string;
-  OrderingRequirementType?: OrderingRequirementType;
-  Status?: OrderingRequirementStatus;
+  StatusMessage?: string | undefined;
+  OrderingRequirementType?: OrderingRequirementType | undefined;
+  Status?: OrderingRequirementStatus | undefined;
 }
 export type OrderingRequirementList = OrderingRequirement[];
 export type OrderIdentifier = string;
 export interface Quote {
-  QuoteId?: string;
-  AccountId?: string;
-  QuoteStatus?: QuoteStatus;
-  StatusMessage?: string;
-  OutpostArn?: string;
-  CountryCode?: string;
-  RequestedCapacities?: QuoteCapacity[];
-  RequestedConstraints?: QuoteConstraint[];
-  RequestedPaymentOptions?: PaymentOption[];
-  RequestedPaymentTerms?: PaymentTerm[];
-  QuoteOptions?: QuoteOption[];
-  OrderingRequirements?: OrderingRequirement[];
-  SubmittedOrderId?: string;
-  CreatedDate?: Date;
-  ExpirationDate?: Date;
-  Description?: string | redacted.Redacted<string>;
+  QuoteId?: string | undefined;
+  AccountId?: string | undefined;
+  QuoteStatus?: QuoteStatus | undefined;
+  StatusMessage?: string | undefined;
+  OutpostArn?: string | undefined;
+  CountryCode?: string | undefined;
+  RequestedCapacities?: QuoteCapacity[] | undefined;
+  RequestedConstraints?: QuoteConstraint[] | undefined;
+  RequestedPaymentOptions?: PaymentOption[] | undefined;
+  RequestedPaymentTerms?: PaymentTerm[] | undefined;
+  QuoteOptions?: QuoteOption[] | undefined;
+  OrderingRequirements?: OrderingRequirement[] | undefined;
+  SubmittedOrderId?: string | undefined;
+  CreatedDate?: Date | undefined;
+  ExpirationDate?: Date | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
 }
 export interface CreateQuoteOutput {
-  Quote?: Quote;
+  Quote?: Quote | undefined;
 }
 export type AutoFillIdempotencyToken = string;
 export interface CreateRenewalInput {
   PaymentOption: PaymentOption;
   PaymentTerm: PaymentTerm;
   OutpostIdentifier: string;
-  ClientToken?: string;
+  ClientToken?: string | undefined;
 }
 export interface CreateRenewalOutput {
-  PaymentOption?: PaymentOption;
-  PaymentTerm?: PaymentTerm;
-  OutpostId?: string;
-  UpfrontPrice?: number;
-  MonthlyRecurringPrice?: number;
-  Currency?: CurrencyCode;
+  PaymentOption?: PaymentOption | undefined;
+  PaymentTerm?: PaymentTerm | undefined;
+  OutpostId?: string | undefined;
+  UpfrontPrice?: number | undefined;
+  MonthlyRecurringPrice?: number | undefined;
+  Currency?: CurrencyCode | undefined;
 }
 export type SiteName = string;
 export type SiteDescription = string;
@@ -494,14 +496,14 @@ export interface Address {
   ContactName: string;
   ContactPhoneNumber: string;
   AddressLine1: string;
-  AddressLine2?: string;
-  AddressLine3?: string;
+  AddressLine2?: string | undefined;
+  AddressLine3?: string | undefined;
   City: string;
   StateOrRegion: string;
-  DistrictOrCounty?: string;
+  DistrictOrCounty?: string | undefined;
   PostalCode: string;
   CountryCode: string;
-  Municipality?: string;
+  Municipality?: string | undefined;
 }
 export type PowerDrawKva =
   | "POWER_5_KVA"
@@ -555,40 +557,40 @@ export type MaximumSupportedWeightLbs =
   | "MAX_2000_LBS"
   | (string & {});
 export interface RackPhysicalProperties {
-  PowerDrawKva?: PowerDrawKva;
-  PowerPhase?: PowerPhase;
-  PowerConnector?: PowerConnector;
-  PowerFeedDrop?: PowerFeedDrop;
-  UplinkGbps?: UplinkGbps;
-  UplinkCount?: UplinkCount;
-  FiberOpticCableType?: FiberOpticCableType;
-  OpticalStandard?: OpticalStandard;
-  MaximumSupportedWeightLbs?: MaximumSupportedWeightLbs;
+  PowerDrawKva?: PowerDrawKva | undefined;
+  PowerPhase?: PowerPhase | undefined;
+  PowerConnector?: PowerConnector | undefined;
+  PowerFeedDrop?: PowerFeedDrop | undefined;
+  UplinkGbps?: UplinkGbps | undefined;
+  UplinkCount?: UplinkCount | undefined;
+  FiberOpticCableType?: FiberOpticCableType | undefined;
+  OpticalStandard?: OpticalStandard | undefined;
+  MaximumSupportedWeightLbs?: MaximumSupportedWeightLbs | undefined;
 }
 export interface CreateSiteInput {
   Name: string;
-  Description?: string;
-  Notes?: string;
-  Tags?: { [key: string]: string | undefined };
-  OperatingAddress?: Address;
-  ShippingAddress?: Address;
-  RackPhysicalProperties?: RackPhysicalProperties;
+  Description?: string | undefined;
+  Notes?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  OperatingAddress?: Address | undefined;
+  ShippingAddress?: Address | undefined;
+  RackPhysicalProperties?: RackPhysicalProperties | undefined;
 }
 export interface Site {
-  SiteId?: string;
-  AccountId?: string;
-  Name?: string;
-  Description?: string;
-  Tags?: { [key: string]: string | undefined };
-  SiteArn?: string;
-  Notes?: string;
-  OperatingAddressCountryCode?: string;
-  OperatingAddressStateOrRegion?: string;
-  OperatingAddressCity?: string;
-  RackPhysicalProperties?: RackPhysicalProperties;
+  SiteId?: string | undefined;
+  AccountId?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  SiteArn?: string | undefined;
+  Notes?: string | undefined;
+  OperatingAddressCountryCode?: string | undefined;
+  OperatingAddressStateOrRegion?: string | undefined;
+  OperatingAddressCity?: string | undefined;
+  RackPhysicalProperties?: RackPhysicalProperties | undefined;
 }
 export interface CreateSiteOutput {
-  Site?: Site;
+  Site?: Site | undefined;
 }
 export interface DeleteOutpostInput {
   OutpostId: string;
@@ -627,9 +629,9 @@ export type AWSServiceName =
   | (string & {});
 export type AWSServiceNameList = AWSServiceName[];
 export interface InstancesToExclude {
-  Instances?: string[];
-  AccountIds?: string[];
-  Services?: AWSServiceName[];
+  Instances?: string[] | undefined;
+  AccountIds?: string[] | undefined;
+  Services?: AWSServiceName[] | undefined;
 }
 export type DryRun = boolean;
 export type CapacityTaskStatus =
@@ -651,23 +653,23 @@ export type CapacityTaskFailureType =
   | (string & {});
 export interface CapacityTaskFailure {
   Reason: string;
-  Type?: CapacityTaskFailureType;
+  Type?: CapacityTaskFailureType | undefined;
 }
 export type TaskActionOnBlockingInstances = "WAIT_FOR_EVACUATION" | "FAIL_TASK" | (string & {});
 export interface GetCapacityTaskOutput {
-  CapacityTaskId?: string;
-  OutpostId?: string;
-  OrderId?: string;
-  AssetId?: string;
-  RequestedInstancePools?: InstanceTypeCapacity[];
-  InstancesToExclude?: InstancesToExclude;
-  DryRun?: boolean;
-  CapacityTaskStatus?: CapacityTaskStatus;
-  Failed?: CapacityTaskFailure;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  LastModifiedDate?: Date;
-  TaskActionOnBlockingInstances?: TaskActionOnBlockingInstances;
+  CapacityTaskId?: string | undefined;
+  OutpostId?: string | undefined;
+  OrderId?: string | undefined;
+  AssetId?: string | undefined;
+  RequestedInstancePools?: InstanceTypeCapacity[] | undefined;
+  InstancesToExclude?: InstancesToExclude | undefined;
+  DryRun?: boolean | undefined;
+  CapacityTaskStatus?: CapacityTaskStatus | undefined;
+  Failed?: CapacityTaskFailure | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  LastModifiedDate?: Date | undefined;
+  TaskActionOnBlockingInstances?: TaskActionOnBlockingInstances | undefined;
 }
 export interface GetCatalogItemInput {
   CatalogItemId: string;
@@ -680,17 +682,17 @@ export type SupportedUplinkGbpsListDefinition = number[];
 export type SupportedStorageEnum = "EBS" | "S3" | (string & {});
 export type SupportedStorageList = SupportedStorageEnum[];
 export interface CatalogItem {
-  CatalogItemId?: string;
-  ItemStatus?: CatalogItemStatus;
-  EC2Capacities?: EC2Capacity[];
-  PowerKva?: number;
-  WeightLbs?: number;
-  SupportedUplinkGbps?: number[];
-  SupportedStorage?: SupportedStorageEnum[];
-  RackScalingType?: RackScalingType;
+  CatalogItemId?: string | undefined;
+  ItemStatus?: CatalogItemStatus | undefined;
+  EC2Capacities?: EC2Capacity[] | undefined;
+  PowerKva?: number | undefined;
+  WeightLbs?: number | undefined;
+  SupportedUplinkGbps?: number[] | undefined;
+  SupportedStorage?: SupportedStorageEnum[] | undefined;
+  RackScalingType?: RackScalingType | undefined;
 }
 export interface GetCatalogItemOutput {
-  CatalogItem?: CatalogItem;
+  CatalogItem?: CatalogItem | undefined;
 }
 export type ConnectionId = string;
 export interface GetConnectionRequest {
@@ -701,113 +703,113 @@ export type ServerEndpoint = string;
 export type CIDR = string;
 export type CIDRList = string[];
 export interface ConnectionDetails {
-  ClientPublicKey?: string;
-  ServerPublicKey?: string;
-  ServerEndpoint?: string;
-  ClientTunnelAddress?: string;
-  ServerTunnelAddress?: string;
-  AllowedIps?: string[];
+  ClientPublicKey?: string | undefined;
+  ServerPublicKey?: string | undefined;
+  ServerEndpoint?: string | undefined;
+  ClientTunnelAddress?: string | undefined;
+  ServerTunnelAddress?: string | undefined;
+  AllowedIps?: string[] | undefined;
 }
 export interface GetConnectionResponse {
-  ConnectionId?: string;
-  ConnectionDetails?: ConnectionDetails;
+  ConnectionId?: string | undefined;
+  ConnectionDetails?: ConnectionDetails | undefined;
 }
 export interface GetOrderInput {
   OrderId: string;
 }
 export interface GetOrderOutput {
-  Order?: Order;
+  Order?: Order | undefined;
 }
 export interface GetOutpostInput {
   OutpostId: string;
 }
 export interface GetOutpostOutput {
-  Outpost?: Outpost;
+  Outpost?: Outpost | undefined;
 }
 export type Token = string;
 export type MaxResults1000 = number;
 export interface GetOutpostBillingInformationInput {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   OutpostIdentifier: string;
 }
 export type SubscriptionType = "ORIGINAL" | "RENEWAL" | "CAPACITY_INCREASE" | (string & {});
 export type SubscriptionStatus = "ACTIVE" | "PENDING" | "INACTIVE" | "CANCELLED" | (string & {});
 export type OrderIdList = string[];
 export interface Subscription {
-  SubscriptionId?: string;
-  SubscriptionType?: SubscriptionType;
-  SubscriptionStatus?: SubscriptionStatus;
-  OrderIds?: string[];
-  BeginDate?: Date;
-  EndDate?: Date;
-  Currency?: CurrencyCode;
-  MonthlyRecurringPrice?: number;
-  UpfrontPrice?: number;
+  SubscriptionId?: string | undefined;
+  SubscriptionType?: SubscriptionType | undefined;
+  SubscriptionStatus?: SubscriptionStatus | undefined;
+  OrderIds?: string[] | undefined;
+  BeginDate?: Date | undefined;
+  EndDate?: Date | undefined;
+  Currency?: CurrencyCode | undefined;
+  MonthlyRecurringPrice?: number | undefined;
+  UpfrontPrice?: number | undefined;
 }
 export type SubscriptionList = Subscription[];
 export interface GetOutpostBillingInformationOutput {
-  NextToken?: string;
-  Subscriptions?: Subscription[];
-  ContractEndDate?: string;
-  PaymentTerm?: PaymentTerm;
-  PaymentOption?: PaymentOption;
+  NextToken?: string | undefined;
+  Subscriptions?: Subscription[] | undefined;
+  ContractEndDate?: string | undefined;
+  PaymentTerm?: PaymentTerm | undefined;
+  PaymentOption?: PaymentOption | undefined;
 }
 export interface GetOutpostInstanceTypesInput {
   OutpostId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type InstanceType = string;
 export type VCPUCount = number;
 export interface InstanceTypeItem {
-  InstanceType?: string;
-  VCPUs?: number;
+  InstanceType?: string | undefined;
+  VCPUs?: number | undefined;
 }
 export type InstanceTypeListDefinition = InstanceTypeItem[];
 export interface GetOutpostInstanceTypesOutput {
-  InstanceTypes?: InstanceTypeItem[];
-  NextToken?: string;
-  OutpostId?: string;
-  OutpostArn?: string;
+  InstanceTypes?: InstanceTypeItem[] | undefined;
+  NextToken?: string | undefined;
+  OutpostId?: string | undefined;
+  OutpostArn?: string | undefined;
 }
 export type AssetIdInput = string;
 export interface GetOutpostSupportedInstanceTypesInput {
   OutpostIdentifier: string;
-  OrderId?: string;
-  AssetId?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  OrderId?: string | undefined;
+  AssetId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetOutpostSupportedInstanceTypesOutput {
-  InstanceTypes?: InstanceTypeItem[];
-  NextToken?: string;
+  InstanceTypes?: InstanceTypeItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetPrivateConnectivityConfigInput {
   OutpostId: string;
 }
 export interface GetPrivateConnectivityConfigOutput {
-  PrivateConnectivityConfig?: PrivateConnectivityConfig;
+  PrivateConnectivityConfig?: PrivateConnectivityConfig | undefined;
 }
 export interface GetQuoteInput {
   QuoteIdentifier: string;
 }
 export interface GetQuoteOutput {
-  Quote?: Quote;
+  Quote?: Quote | undefined;
 }
 export interface GetRenewalPricingInput {
   OutpostIdentifier: string;
 }
 export type PricingResult = "PRICED" | "UNABLE_TO_PRICE" | (string & {});
 export interface GetRenewalPricingOutput {
-  PricingResult?: PricingResult;
-  PricingOptions?: PricingOption[];
+  PricingResult?: PricingResult | undefined;
+  PricingOptions?: PricingOption[] | undefined;
 }
 export interface GetSiteInput {
   SiteId: string;
 }
 export interface GetSiteOutput {
-  Site?: Site;
+  Site?: Site | undefined;
 }
 export type AddressType = "SHIPPING_ADDRESS" | "OPERATING_ADDRESS" | (string & {});
 export interface GetSiteAddressInput {
@@ -815,33 +817,33 @@ export interface GetSiteAddressInput {
   AddressType: AddressType;
 }
 export interface GetSiteAddressOutput {
-  SiteId?: string;
-  AddressType?: AddressType;
-  Address?: Address;
+  SiteId?: string | undefined;
+  AddressType?: AddressType | undefined;
+  Address?: Address | undefined;
 }
 export type AssetIdList = string[];
 export type OutpostInstanceType = string;
 export type OutpostInstanceTypeList = string[];
 export interface ListAssetInstancesInput {
   OutpostIdentifier: string;
-  AssetIdFilter?: string[];
-  InstanceTypeFilter?: string[];
-  AccountIdFilter?: string[];
-  AwsServiceFilter?: AWSServiceName[];
-  MaxResults?: number;
-  NextToken?: string;
+  AssetIdFilter?: string[] | undefined;
+  InstanceTypeFilter?: string[] | undefined;
+  AccountIdFilter?: string[] | undefined;
+  AwsServiceFilter?: AWSServiceName[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AssetInstance {
-  InstanceId?: string;
-  InstanceType?: string;
-  AssetId?: string;
-  AccountId?: string;
-  AwsServiceName?: AWSServiceName;
+  InstanceId?: string | undefined;
+  InstanceType?: string | undefined;
+  AssetId?: string | undefined;
+  AccountId?: string | undefined;
+  AwsServiceName?: AWSServiceName | undefined;
 }
 export type AssetInstanceList = AssetInstance[];
 export interface ListAssetInstancesOutput {
-  AssetInstances?: AssetInstance[];
-  NextToken?: string;
+  AssetInstances?: AssetInstance[] | undefined;
+  NextToken?: string | undefined;
 }
 export type HostId = string;
 export type HostIdList = string[];
@@ -857,11 +859,11 @@ export type AssetType =
 export type AssetTypeList = AssetType[];
 export interface ListAssetsInput {
   OutpostIdentifier: string;
-  HostIdFilter?: string[];
-  MaxResults?: number;
-  NextToken?: string;
-  StatusFilter?: AssetState[];
-  AssetTypeFilter?: AssetType[];
+  HostIdFilter?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  StatusFilter?: AssetState[] | undefined;
+  AssetTypeFilter?: AssetType[] | undefined;
 }
 export type ComputeAssetState = "ACTIVE" | "ISOLATED" | "RETIRING" | "INSTALLING" | (string & {});
 export type InstanceFamilyName = string;
@@ -872,230 +874,230 @@ export interface AssetInstanceTypeCapacity {
 }
 export type AssetInstanceCapacityList = AssetInstanceTypeCapacity[];
 export interface ComputeAttributes {
-  HostId?: string;
-  State?: ComputeAssetState;
-  InstanceFamilies?: string[];
-  InstanceTypeCapacities?: AssetInstanceTypeCapacity[];
-  MaxVcpus?: number;
+  HostId?: string | undefined;
+  State?: ComputeAssetState | undefined;
+  InstanceFamilies?: string[] | undefined;
+  InstanceTypeCapacities?: AssetInstanceTypeCapacity[] | undefined;
+  MaxVcpus?: number | undefined;
 }
 export type RackElevation = number;
 export interface AssetLocation {
-  RackElevation?: number;
+  RackElevation?: number | undefined;
 }
 export interface AssetInfo {
-  AssetId?: string;
-  RackId?: string;
-  AssetType?: AssetType;
-  ComputeAttributes?: ComputeAttributes;
-  AssetLocation?: AssetLocation;
+  AssetId?: string | undefined;
+  RackId?: string | undefined;
+  AssetType?: AssetType | undefined;
+  ComputeAttributes?: ComputeAttributes | undefined;
+  AssetLocation?: AssetLocation | undefined;
 }
 export type AssetListDefinition = AssetInfo[];
 export interface ListAssetsOutput {
-  Assets?: AssetInfo[];
-  NextToken?: string;
+  Assets?: AssetInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListBlockingInstancesForCapacityTaskInput {
   OutpostIdentifier: string;
   CapacityTaskId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface BlockingInstance {
-  InstanceId?: string;
-  AccountId?: string;
-  AwsServiceName?: AWSServiceName;
+  InstanceId?: string | undefined;
+  AccountId?: string | undefined;
+  AwsServiceName?: AWSServiceName | undefined;
 }
 export type BlockingInstancesList = BlockingInstance[];
 export interface ListBlockingInstancesForCapacityTaskOutput {
-  BlockingInstances?: BlockingInstance[];
-  NextToken?: string;
+  BlockingInstances?: BlockingInstance[] | undefined;
+  NextToken?: string | undefined;
 }
 export type CapacityTaskStatusList = CapacityTaskStatus[];
 export interface ListCapacityTasksInput {
-  OutpostIdentifierFilter?: string;
-  MaxResults?: number;
-  NextToken?: string;
-  CapacityTaskStatusFilter?: CapacityTaskStatus[];
+  OutpostIdentifierFilter?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  CapacityTaskStatusFilter?: CapacityTaskStatus[] | undefined;
 }
 export interface CapacityTaskSummary {
-  CapacityTaskId?: string;
-  OutpostId?: string;
-  OrderId?: string;
-  AssetId?: string;
-  CapacityTaskStatus?: CapacityTaskStatus;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  LastModifiedDate?: Date;
+  CapacityTaskId?: string | undefined;
+  OutpostId?: string | undefined;
+  OrderId?: string | undefined;
+  AssetId?: string | undefined;
+  CapacityTaskStatus?: CapacityTaskStatus | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  LastModifiedDate?: Date | undefined;
 }
 export type CapacityTaskList = CapacityTaskSummary[];
 export interface ListCapacityTasksOutput {
-  CapacityTasks?: CapacityTaskSummary[];
-  NextToken?: string;
+  CapacityTasks?: CapacityTaskSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type CatalogItemClass = "RACK" | "SERVER" | (string & {});
 export type CatalogItemClassList = CatalogItemClass[];
 export type EC2FamilyList = string[];
 export interface ListCatalogItemsInput {
-  NextToken?: string;
-  MaxResults?: number;
-  ItemClassFilter?: CatalogItemClass[];
-  SupportedStorageFilter?: SupportedStorageEnum[];
-  EC2FamilyFilter?: string[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ItemClassFilter?: CatalogItemClass[] | undefined;
+  SupportedStorageFilter?: SupportedStorageEnum[] | undefined;
+  EC2FamilyFilter?: string[] | undefined;
 }
 export type CatalogItemListDefinition = CatalogItem[];
 export interface ListCatalogItemsOutput {
-  CatalogItems?: CatalogItem[];
-  NextToken?: string;
+  CatalogItems?: CatalogItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListOrderableInstanceTypesInput {
-  OutpostGenerationFilter?: OutpostGeneration;
-  MaxResults?: number;
-  NextToken?: string;
+  OutpostGenerationFilter?: OutpostGeneration | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type MemoryInMib = number;
 export type NetworkPerformance = string;
 export type FormFactor = "RACK" | "SERVER" | (string & {});
 export interface FormFactorConfig {
-  FormFactor?: FormFactor;
-  OutpostGeneration?: OutpostGeneration;
+  FormFactor?: FormFactor | undefined;
+  OutpostGeneration?: OutpostGeneration | undefined;
 }
 export type FormFactorConfigList = FormFactorConfig[];
 export interface DetailedInstanceTypeItem {
-  InstanceType?: string;
-  VCPUs?: number;
-  MemoryInMib?: number;
-  NetworkPerformance?: string;
-  FormFactorConfigs?: FormFactorConfig[];
+  InstanceType?: string | undefined;
+  VCPUs?: number | undefined;
+  MemoryInMib?: number | undefined;
+  NetworkPerformance?: string | undefined;
+  FormFactorConfigs?: FormFactorConfig[] | undefined;
 }
 export type DetailedInstanceTypeListDefinition = DetailedInstanceTypeItem[];
 export interface ListOrderableInstanceTypesOutput {
-  InstanceTypes?: DetailedInstanceTypeItem[];
-  NextToken?: string;
+  InstanceTypes?: DetailedInstanceTypeItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListOrdersInput {
-  OutpostIdentifierFilter?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  OutpostIdentifierFilter?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
-export type LineItemStatusCounts = { [key in LineItemStatus]?: number };
+export type LineItemStatusCounts = { [key in LineItemStatus]?: number | undefined };
 export interface OrderSummary {
-  OutpostId?: string;
-  OrderId?: string;
-  OrderType?: OrderType;
-  Status?: OrderStatus;
-  LineItemCountsByStatus?: { [key: string]: number | undefined };
-  OrderSubmissionDate?: Date;
-  OrderFulfilledDate?: Date;
+  OutpostId?: string | undefined;
+  OrderId?: string | undefined;
+  OrderType?: OrderType | undefined;
+  Status?: OrderStatus | undefined;
+  LineItemCountsByStatus?: { [key: string]: number | undefined } | undefined;
+  OrderSubmissionDate?: Date | undefined;
+  OrderFulfilledDate?: Date | undefined;
 }
 export type OrderSummaryListDefinition = OrderSummary[];
 export interface ListOrdersOutput {
-  Orders?: OrderSummary[];
-  NextToken?: string;
+  Orders?: OrderSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type LifeCycleStatusList = string[];
 export type AvailabilityZoneList = string[];
 export type AvailabilityZoneIdList = string[];
 export interface ListOutpostsInput {
-  NextToken?: string;
-  MaxResults?: number;
-  LifeCycleStatusFilter?: string[];
-  AvailabilityZoneFilter?: string[];
-  AvailabilityZoneIdFilter?: string[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  LifeCycleStatusFilter?: string[] | undefined;
+  AvailabilityZoneFilter?: string[] | undefined;
+  AvailabilityZoneIdFilter?: string[] | undefined;
 }
 export type OutpostListDefinition = Outpost[];
 export interface ListOutpostsOutput {
-  Outposts?: Outpost[];
-  NextToken?: string;
+  Outposts?: Outpost[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListQuotesInput {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface QuoteSummary {
-  QuoteId?: string;
-  AccountId?: string;
-  QuoteStatus?: QuoteStatus;
-  StatusMessage?: string;
-  OutpostArn?: string;
-  CountryCode?: string;
-  RequestedCapacities?: QuoteCapacity[];
-  RequestedConstraints?: QuoteConstraint[];
-  RequestedPaymentOptions?: PaymentOption[];
-  RequestedPaymentTerms?: PaymentTerm[];
-  QuoteOptions?: QuoteOption[];
-  SubmittedOrderId?: string;
-  CreatedDate?: Date;
-  ExpirationDate?: Date;
-  Description?: string | redacted.Redacted<string>;
+  QuoteId?: string | undefined;
+  AccountId?: string | undefined;
+  QuoteStatus?: QuoteStatus | undefined;
+  StatusMessage?: string | undefined;
+  OutpostArn?: string | undefined;
+  CountryCode?: string | undefined;
+  RequestedCapacities?: QuoteCapacity[] | undefined;
+  RequestedConstraints?: QuoteConstraint[] | undefined;
+  RequestedPaymentOptions?: PaymentOption[] | undefined;
+  RequestedPaymentTerms?: PaymentTerm[] | undefined;
+  QuoteOptions?: QuoteOption[] | undefined;
+  SubmittedOrderId?: string | undefined;
+  CreatedDate?: Date | undefined;
+  ExpirationDate?: Date | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
 }
 export type QuoteSummaryListDefinition = QuoteSummary[];
 export interface ListQuotesOutput {
-  Quotes?: QuoteSummary[];
-  NextToken?: string;
+  Quotes?: QuoteSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type CountryCodeList = string[];
 export type StateOrRegionList = string[];
 export type CityList = string[];
 export interface ListSitesInput {
-  NextToken?: string;
-  MaxResults?: number;
-  OperatingAddressCountryCodeFilter?: string[];
-  OperatingAddressStateOrRegionFilter?: string[];
-  OperatingAddressCityFilter?: string[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  OperatingAddressCountryCodeFilter?: string[] | undefined;
+  OperatingAddressStateOrRegionFilter?: string[] | undefined;
+  OperatingAddressCityFilter?: string[] | undefined;
 }
 export type SiteListDefinition = Site[];
 export interface ListSitesOutput {
-  Sites?: Site[];
-  NextToken?: string;
+  Sites?: Site[] | undefined;
+  NextToken?: string | undefined;
 }
 export type Arn = string;
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface StartCapacityTaskInput {
   OutpostIdentifier: string;
-  OrderId?: string;
-  AssetId?: string;
+  OrderId?: string | undefined;
+  AssetId?: string | undefined;
   InstancePools: InstanceTypeCapacity[];
-  InstancesToExclude?: InstancesToExclude;
-  DryRun?: boolean;
-  TaskActionOnBlockingInstances?: TaskActionOnBlockingInstances;
+  InstancesToExclude?: InstancesToExclude | undefined;
+  DryRun?: boolean | undefined;
+  TaskActionOnBlockingInstances?: TaskActionOnBlockingInstances | undefined;
 }
 export interface StartCapacityTaskOutput {
-  CapacityTaskId?: string;
-  OutpostId?: string;
-  OrderId?: string;
-  AssetId?: string;
-  RequestedInstancePools?: InstanceTypeCapacity[];
-  InstancesToExclude?: InstancesToExclude;
-  DryRun?: boolean;
-  CapacityTaskStatus?: CapacityTaskStatus;
-  Failed?: CapacityTaskFailure;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  LastModifiedDate?: Date;
-  TaskActionOnBlockingInstances?: TaskActionOnBlockingInstances;
+  CapacityTaskId?: string | undefined;
+  OutpostId?: string | undefined;
+  OrderId?: string | undefined;
+  AssetId?: string | undefined;
+  RequestedInstancePools?: InstanceTypeCapacity[] | undefined;
+  InstancesToExclude?: InstancesToExclude | undefined;
+  DryRun?: boolean | undefined;
+  CapacityTaskStatus?: CapacityTaskStatus | undefined;
+  Failed?: CapacityTaskFailure | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  LastModifiedDate?: Date | undefined;
+  TaskActionOnBlockingInstances?: TaskActionOnBlockingInstances | undefined;
 }
 export type DeviceSerialNumber = string;
 export type NetworkInterfaceDeviceIndex = number;
 export interface StartConnectionRequest {
-  DeviceSerialNumber?: string;
+  DeviceSerialNumber?: string | undefined;
   AssetId: string;
   ClientPublicKey: string;
   NetworkInterfaceDeviceIndex: number;
 }
 export type UnderlayIpAddress = string;
 export interface StartConnectionResponse {
-  ConnectionId?: string;
-  UnderlayIpAddress?: string;
+  ConnectionId?: string | undefined;
+  UnderlayIpAddress?: string | undefined;
 }
 export type ValidateOnly = boolean;
 export interface StartOutpostDecommissionInput {
   OutpostIdentifier: string;
-  ValidateOnly?: boolean;
+  ValidateOnly?: boolean | undefined;
 }
 export type DecommissionRequestStatus = "SKIPPED" | "BLOCKED" | "REQUESTED" | (string & {});
 export type BlockingResourceType =
@@ -1109,8 +1111,8 @@ export type BlockingResourceType =
   | (string & {});
 export type BlockingResourceTypeList = BlockingResourceType[];
 export interface StartOutpostDecommissionOutput {
-  Status?: DecommissionRequestStatus;
-  BlockingResourceTypes?: BlockingResourceType[];
+  Status?: DecommissionRequestStatus | undefined;
+  BlockingResourceTypes?: BlockingResourceType[] | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
@@ -1125,35 +1127,35 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateOutpostInput {
   OutpostId: string;
-  Name?: string;
-  Description?: string;
-  SupportedHardwareType?: SupportedHardwareType;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  SupportedHardwareType?: SupportedHardwareType | undefined;
 }
 export interface UpdateOutpostOutput {
-  Outpost?: Outpost;
+  Outpost?: Outpost | undefined;
 }
 export type OutpostIdentifierOrEmpty = string;
 export interface UpdateQuoteInput {
   QuoteIdentifier: string;
-  OutpostIdentifier?: string;
-  CountryCode?: string;
-  RequestedCapacities?: QuoteCapacity[];
-  RequestedConstraints?: QuoteConstraint[];
-  RequestedPaymentOptions?: PaymentOption[];
-  RequestedPaymentTerms?: PaymentTerm[];
-  Description?: string | redacted.Redacted<string>;
+  OutpostIdentifier?: string | undefined;
+  CountryCode?: string | undefined;
+  RequestedCapacities?: QuoteCapacity[] | undefined;
+  RequestedConstraints?: QuoteConstraint[] | undefined;
+  RequestedPaymentOptions?: PaymentOption[] | undefined;
+  RequestedPaymentTerms?: PaymentTerm[] | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateQuoteOutput {
-  Quote?: Quote;
+  Quote?: Quote | undefined;
 }
 export interface UpdateSiteInput {
   SiteId: string;
-  Name?: string;
-  Description?: string;
-  Notes?: string;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  Notes?: string | undefined;
 }
 export interface UpdateSiteOutput {
-  Site?: Site;
+  Site?: Site | undefined;
 }
 export interface UpdateSiteAddressInput {
   SiteId: string;
@@ -1161,23 +1163,23 @@ export interface UpdateSiteAddressInput {
   Address: Address;
 }
 export interface UpdateSiteAddressOutput {
-  AddressType?: AddressType;
-  Address?: Address;
+  AddressType?: AddressType | undefined;
+  Address?: Address | undefined;
 }
 export interface UpdateSiteRackPhysicalPropertiesInput {
   SiteId: string;
-  PowerDrawKva?: PowerDrawKva;
-  PowerPhase?: PowerPhase;
-  PowerConnector?: PowerConnector;
-  PowerFeedDrop?: PowerFeedDrop;
-  UplinkGbps?: UplinkGbps;
-  UplinkCount?: UplinkCount;
-  FiberOpticCableType?: FiberOpticCableType;
-  OpticalStandard?: OpticalStandard;
-  MaximumSupportedWeightLbs?: MaximumSupportedWeightLbs;
+  PowerDrawKva?: PowerDrawKva | undefined;
+  PowerPhase?: PowerPhase | undefined;
+  PowerConnector?: PowerConnector | undefined;
+  PowerFeedDrop?: PowerFeedDrop | undefined;
+  UplinkGbps?: UplinkGbps | undefined;
+  UplinkCount?: UplinkCount | undefined;
+  FiberOpticCableType?: FiberOpticCableType | undefined;
+  OpticalStandard?: OpticalStandard | undefined;
+  MaximumSupportedWeightLbs?: MaximumSupportedWeightLbs | undefined;
 }
 export interface UpdateSiteRackPhysicalPropertiesOutput {
-  Site?: Site;
+  Site?: Site | undefined;
 }
 export type ErrorMessage = string;
 export type ResourceType = "OUTPOST" | "ORDER" | (string & {});
@@ -1192,7 +1194,7 @@ export type CancelCapacityTaskError =
  * Cancels the capacity task.
  */
 export const cancelCapacityTask: API.OperationMethod<
-  CancelCapacityTaskInput,
+  CancelCapacityTaskInput & RegionInput,
   CancelCapacityTaskOutput,
   CancelCapacityTaskError,
   Credentials | HttpClient.HttpClient
@@ -1206,6 +1208,7 @@ export const cancelCapacityTask: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelCapacityTask",
@@ -1224,7 +1227,7 @@ export type CancelOrderError =
  * Cancels the specified order for an Outpost.
  */
 export const cancelOrder: API.OperationMethod<
-  CancelOrderInput,
+  CancelOrderInput & RegionInput,
   CancelOrderOutput,
   CancelOrderError,
   Credentials | HttpClient.HttpClient
@@ -1238,6 +1241,7 @@ export const cancelOrder: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelOrder",
@@ -1257,7 +1261,7 @@ export type CreateOrderError =
  * Creates an order for an Outpost.
  */
 export const createOrder: API.OperationMethod<
-  CreateOrderInput,
+  CreateOrderInput & RegionInput,
   CreateOrderOutput,
   CreateOrderError,
   Credentials | HttpClient.HttpClient
@@ -1272,6 +1276,7 @@ export const createOrder: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateOrder",
@@ -1293,7 +1298,7 @@ export type CreateOutpostError =
  * You can specify either an Availability one or an AZ ID.
  */
 export const createOutpost: API.OperationMethod<
-  CreateOutpostInput,
+  CreateOutpostInput & RegionInput,
   CreateOutpostOutput,
   CreateOutpostError,
   Credentials | HttpClient.HttpClient
@@ -1308,6 +1313,7 @@ export const createOutpost: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateOutpost",
@@ -1329,7 +1335,7 @@ export type CreatePrivateConnectivityConfigError =
  * to flow through your VPC and minimizes public internet exposure.
  */
 export const createPrivateConnectivityConfig: API.OperationMethod<
-  CreatePrivateConnectivityConfigInput,
+  CreatePrivateConnectivityConfigInput & RegionInput,
   CreatePrivateConnectivityConfigOutput,
   CreatePrivateConnectivityConfigError,
   Credentials | HttpClient.HttpClient
@@ -1343,6 +1349,7 @@ export const createPrivateConnectivityConfig: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePrivateConnectivityConfig",
@@ -1362,7 +1369,7 @@ export type CreateQuoteError =
  * create a standalone quote by specifying only the country code and requested capacities.
  */
 export const createQuote: API.OperationMethod<
-  CreateQuoteInput,
+  CreateQuoteInput & RegionInput,
   CreateQuoteOutput,
   CreateQuoteError,
   Credentials | HttpClient.HttpClient
@@ -1370,6 +1377,7 @@ export const createQuote: API.OperationMethod<
   input: __S(32, __c2, 0) as any as S.Schema<CreateQuoteInput>,
   output: __S(115, __c7, 3) as any as S.Schema<CreateQuoteOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateQuote",
@@ -1387,7 +1395,7 @@ export type CreateRenewalError =
  * Creates a renewal contract for the specified Outpost.
  */
 export const createRenewal: API.OperationMethod<
-  CreateRenewalInput,
+  CreateRenewalInput & RegionInput,
   CreateRenewalOutput,
   CreateRenewalError,
   Credentials | HttpClient.HttpClient
@@ -1395,6 +1403,7 @@ export const createRenewal: API.OperationMethod<
   input: __S(128, __c8, 0) as any as S.Schema<CreateRenewalInput>,
   output: __S(129, __c8, 1) as any as S.Schema<CreateRenewalOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRenewal",
@@ -1413,7 +1422,7 @@ export type CreateSiteError =
  * Creates a site for an Outpost.
  */
 export const createSite: API.OperationMethod<
-  CreateSiteInput,
+  CreateSiteInput & RegionInput,
   CreateSiteOutput,
   CreateSiteError,
   Credentials | HttpClient.HttpClient
@@ -1427,6 +1436,7 @@ export const createSite: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSite",
@@ -1445,7 +1455,7 @@ export type DeleteOutpostError =
  * Deletes the specified Outpost.
  */
 export const deleteOutpost: API.OperationMethod<
-  DeleteOutpostInput,
+  DeleteOutpostInput & RegionInput,
   DeleteOutpostOutput,
   DeleteOutpostError,
   Credentials | HttpClient.HttpClient
@@ -1459,6 +1469,7 @@ export const deleteOutpost: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOutpost",
@@ -1476,7 +1487,7 @@ export type DeleteQuoteError =
  * Deletes the specified quote.
  */
 export const deleteQuote: API.OperationMethod<
-  DeleteQuoteInput,
+  DeleteQuoteInput & RegionInput,
   DeleteQuoteOutput,
   DeleteQuoteError,
   Credentials | HttpClient.HttpClient
@@ -1484,6 +1495,7 @@ export const deleteQuote: API.OperationMethod<
   input: __S(224, __c14, 0) as any as S.Schema<DeleteQuoteInput>,
   output: __S(880, __c55, 0) as any as S.Schema<DeleteQuoteOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteQuote",
@@ -1502,7 +1514,7 @@ export type DeleteSiteError =
  * Deletes the specified site.
  */
 export const deleteSite: API.OperationMethod<
-  DeleteSiteInput,
+  DeleteSiteInput & RegionInput,
   DeleteSiteOutput,
   DeleteSiteError,
   Credentials | HttpClient.HttpClient
@@ -1516,6 +1528,7 @@ export const deleteSite: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSite",
@@ -1533,7 +1546,7 @@ export type GetCapacityTaskError =
  * Gets details of the specified capacity task.
  */
 export const getCapacityTask: API.OperationMethod<
-  GetCapacityTaskInput,
+  GetCapacityTaskInput & RegionInput,
   GetCapacityTaskOutput,
   GetCapacityTaskError,
   Credentials | HttpClient.HttpClient
@@ -1541,6 +1554,7 @@ export const getCapacityTask: API.OperationMethod<
   input: __S(256, __c16, 0) as any as S.Schema<GetCapacityTaskInput>,
   output: __S(290, __c18, 2) as any as S.Schema<GetCapacityTaskOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCapacityTask",
@@ -1558,7 +1572,7 @@ export type GetCatalogItemError =
  * Gets information about the specified catalog item.
  */
 export const getCatalogItem: API.OperationMethod<
-  GetCatalogItemInput,
+  GetCatalogItemInput & RegionInput,
   GetCatalogItemOutput,
   GetCatalogItemError,
   Credentials | HttpClient.HttpClient
@@ -1566,6 +1580,7 @@ export const getCatalogItem: API.OperationMethod<
   input: __S(304, __c19, 0) as any as S.Schema<GetCatalogItemInput>,
   output: __S(305, __c19, 1) as any as S.Schema<GetCatalogItemOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCatalogItem",
@@ -1590,7 +1605,7 @@ export type GetConnectionError =
  * Logging Amazon Web Services Outposts API calls with Amazon Web Services CloudTrail in the *Amazon Web Services Outposts User Guide*.
  */
 export const getConnection: API.OperationMethod<
-  GetConnectionRequest,
+  GetConnectionRequest & RegionInput,
   GetConnectionResponse,
   GetConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1598,6 +1613,7 @@ export const getConnection: API.OperationMethod<
   input: __S(336, __c21, 0) as any as S.Schema<GetConnectionRequest>,
   output: __S(338, __c21, 2) as any as S.Schema<GetConnectionResponse>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnection",
@@ -1614,7 +1630,7 @@ export type GetOrderError =
  * Gets information about the specified order.
  */
 export const getOrder: API.OperationMethod<
-  GetOrderInput,
+  GetOrderInput & RegionInput,
   GetOrderOutput,
   GetOrderError,
   Credentials | HttpClient.HttpClient
@@ -1622,6 +1638,7 @@ export const getOrder: API.OperationMethod<
   input: __S(352, __c22, 0) as any as S.Schema<GetOrderInput>,
   output: __S(950, __c59, 6) as any as S.Schema<GetOrderOutput>,
   errors: [InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOrder",
@@ -1639,7 +1656,7 @@ export type GetOutpostError =
  * Gets information about the specified Outpost.
  */
 export const getOutpost: API.OperationMethod<
-  GetOutpostInput,
+  GetOutpostInput & RegionInput,
   GetOutpostOutput,
   GetOutpostError,
   Credentials | HttpClient.HttpClient
@@ -1647,6 +1664,7 @@ export const getOutpost: API.OperationMethod<
   input: __S(368, __c23, 0) as any as S.Schema<GetOutpostInput>,
   output: __S(1008, __c63, 0) as any as S.Schema<GetOutpostOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOutpost",
@@ -1663,7 +1681,7 @@ export type GetOutpostBillingInformationError =
  * Gets current and historical billing information about the specified Outpost.
  */
 export const getOutpostBillingInformation: API.PaginatedOperationMethod<
-  GetOutpostBillingInformationInput,
+  GetOutpostBillingInformationInput & RegionInput,
   GetOutpostBillingInformationOutput,
   GetOutpostBillingInformationError,
   Credentials | HttpClient.HttpClient,
@@ -1672,6 +1690,7 @@ export const getOutpostBillingInformation: API.PaginatedOperationMethod<
   input: __S(384, __c24, 0) as any as S.Schema<GetOutpostBillingInformationInput>,
   output: __S(387, __c24, 3) as any as S.Schema<GetOutpostBillingInformationOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOutpostBillingInformation",
@@ -1695,7 +1714,7 @@ export type GetOutpostInstanceTypesError =
  * Gets the instance types for the specified Outpost.
  */
 export const getOutpostInstanceTypes: API.PaginatedOperationMethod<
-  GetOutpostInstanceTypesInput,
+  GetOutpostInstanceTypesInput & RegionInput,
   GetOutpostInstanceTypesOutput,
   GetOutpostInstanceTypesError,
   Credentials | HttpClient.HttpClient,
@@ -1704,6 +1723,7 @@ export const getOutpostInstanceTypes: API.PaginatedOperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<GetOutpostInstanceTypesInput>,
   output: __S(401, __c25, 1) as any as S.Schema<GetOutpostInstanceTypesOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOutpostInstanceTypes",
@@ -1729,7 +1749,7 @@ export type GetOutpostSupportedInstanceTypesError =
  * cannot be launched with the current Outpost capacity configuration.
  */
 export const getOutpostSupportedInstanceTypes: API.PaginatedOperationMethod<
-  GetOutpostSupportedInstanceTypesInput,
+  GetOutpostSupportedInstanceTypesInput & RegionInput,
   GetOutpostSupportedInstanceTypesOutput,
   GetOutpostSupportedInstanceTypesError,
   Credentials | HttpClient.HttpClient,
@@ -1738,6 +1758,7 @@ export const getOutpostSupportedInstanceTypes: API.PaginatedOperationMethod<
   input: __S(432, __c27, 0) as any as S.Schema<GetOutpostSupportedInstanceTypesInput>,
   output: __S(433, __c27, 1) as any as S.Schema<GetOutpostSupportedInstanceTypesOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOutpostSupportedInstanceTypes",
@@ -1761,7 +1782,7 @@ export type GetPrivateConnectivityConfigError =
  * Gets the private connectivity configuration for the specified Outpost.
  */
 export const getPrivateConnectivityConfig: API.OperationMethod<
-  GetPrivateConnectivityConfigInput,
+  GetPrivateConnectivityConfigInput & RegionInput,
   GetPrivateConnectivityConfigOutput,
   GetPrivateConnectivityConfigError,
   Credentials | HttpClient.HttpClient
@@ -1769,6 +1790,7 @@ export const getPrivateConnectivityConfig: API.OperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<GetPrivateConnectivityConfigInput>,
   output: __S(449, __c28, 1) as any as S.Schema<GetPrivateConnectivityConfigOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPrivateConnectivityConfig",
@@ -1786,7 +1808,7 @@ export type GetQuoteError =
  * Gets information about the specified quote.
  */
 export const getQuote: API.OperationMethod<
-  GetQuoteInput,
+  GetQuoteInput & RegionInput,
   GetQuoteOutput,
   GetQuoteError,
   Credentials | HttpClient.HttpClient
@@ -1794,6 +1816,7 @@ export const getQuote: API.OperationMethod<
   input: __S(464, __c29, 0) as any as S.Schema<GetQuoteInput>,
   output: __S(115, __c7, 3) as any as S.Schema<GetQuoteOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetQuote",
@@ -1811,7 +1834,7 @@ export type GetRenewalPricingError =
  * Gets all available renewal pricing options for the specified Outpost.
  */
 export const getRenewalPricing: API.OperationMethod<
-  GetRenewalPricingInput,
+  GetRenewalPricingInput & RegionInput,
   GetRenewalPricingOutput,
   GetRenewalPricingError,
   Credentials | HttpClient.HttpClient
@@ -1819,6 +1842,7 @@ export const getRenewalPricing: API.OperationMethod<
   input: __S(480, __c30, 0) as any as S.Schema<GetRenewalPricingInput>,
   output: __S(481, __c30, 1) as any as S.Schema<GetRenewalPricingOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRenewalPricing",
@@ -1836,7 +1860,7 @@ export type GetSiteError =
  * Gets information about the specified Outpost site.
  */
 export const getSite: API.OperationMethod<
-  GetSiteInput,
+  GetSiteInput & RegionInput,
   GetSiteOutput,
   GetSiteError,
   Credentials | HttpClient.HttpClient
@@ -1844,6 +1868,7 @@ export const getSite: API.OperationMethod<
   input: __S(496, __c31, 0) as any as S.Schema<GetSiteInput>,
   output: __S(176, __c11, 0) as any as S.Schema<GetSiteOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSite",
@@ -1861,7 +1886,7 @@ export type GetSiteAddressError =
  * Gets the site address of the specified site.
  */
 export const getSiteAddress: API.OperationMethod<
-  GetSiteAddressInput,
+  GetSiteAddressInput & RegionInput,
   GetSiteAddressOutput,
   GetSiteAddressError,
   Credentials | HttpClient.HttpClient
@@ -1869,6 +1894,7 @@ export const getSiteAddress: API.OperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<GetSiteAddressInput>,
   output: __S(513, __c32, 1) as any as S.Schema<GetSiteAddressOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSiteAddress",
@@ -1887,7 +1913,7 @@ export type ListAssetInstancesError =
  * Does not include Amazon EBS or Amazon S3 instances.
  */
 export const listAssetInstances: API.PaginatedOperationMethod<
-  ListAssetInstancesInput,
+  ListAssetInstancesInput & RegionInput,
   ListAssetInstancesOutput,
   ListAssetInstancesError,
   Credentials | HttpClient.HttpClient,
@@ -1896,6 +1922,7 @@ export const listAssetInstances: API.PaginatedOperationMethod<
   input: __S(528, __c33, 0) as any as S.Schema<ListAssetInstancesInput>,
   output: __S(531, __c33, 3) as any as S.Schema<ListAssetInstancesOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssetInstances",
@@ -1923,7 +1950,7 @@ export type ListAssetsError =
  * items that match any of the values that you specify for the filter.
  */
 export const listAssets: API.PaginatedOperationMethod<
-  ListAssetsInput,
+  ListAssetsInput & RegionInput,
   ListAssetsOutput,
   ListAssetsError,
   Credentials | HttpClient.HttpClient,
@@ -1932,6 +1959,7 @@ export const listAssets: API.PaginatedOperationMethod<
   input: __S(544, __c34, 0) as any as S.Schema<ListAssetsInput>,
   output: __S(549, __c34, 5) as any as S.Schema<ListAssetsOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssets",
@@ -1957,7 +1985,7 @@ export type ListBlockingInstancesForCapacityTaskError =
  * capacity to run the capacity task.
  */
 export const listBlockingInstancesForCapacityTask: API.PaginatedOperationMethod<
-  ListBlockingInstancesForCapacityTaskInput,
+  ListBlockingInstancesForCapacityTaskInput & RegionInput,
   ListBlockingInstancesForCapacityTaskOutput,
   ListBlockingInstancesForCapacityTaskError,
   Credentials | HttpClient.HttpClient,
@@ -1966,6 +1994,7 @@ export const listBlockingInstancesForCapacityTask: API.PaginatedOperationMethod<
   input: __S(560, __c35, 0) as any as S.Schema<ListBlockingInstancesForCapacityTaskInput>,
   output: __S(563, __c35, 3) as any as S.Schema<ListBlockingInstancesForCapacityTaskOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBlockingInstancesForCapacityTask",
@@ -1993,7 +2022,7 @@ export type ListCapacityTasksError =
  * items that match any of the values that you specify for the filter.
  */
 export const listCapacityTasks: API.PaginatedOperationMethod<
-  ListCapacityTasksInput,
+  ListCapacityTasksInput & RegionInput,
   ListCapacityTasksOutput,
   ListCapacityTasksError,
   Credentials | HttpClient.HttpClient,
@@ -2002,6 +2031,7 @@ export const listCapacityTasks: API.PaginatedOperationMethod<
   input: __S(576, __c36, 0) as any as S.Schema<ListCapacityTasksInput>,
   output: __S(579, __c36, 3) as any as S.Schema<ListCapacityTasksOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCapacityTasks",
@@ -2029,7 +2059,7 @@ export type ListCatalogItemsError =
  * items that match any of the values that you specify for the filter.
  */
 export const listCatalogItems: API.PaginatedOperationMethod<
-  ListCatalogItemsInput,
+  ListCatalogItemsInput & RegionInput,
   ListCatalogItemsOutput,
   ListCatalogItemsError,
   Credentials | HttpClient.HttpClient,
@@ -2038,6 +2068,7 @@ export const listCatalogItems: API.PaginatedOperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<ListCatalogItemsInput>,
   output: __S(594, __c37, 2) as any as S.Schema<ListCatalogItemsOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCatalogItems",
@@ -2062,7 +2093,7 @@ export type ListOrderableInstanceTypesError =
  * by Outpost generation.
  */
 export const listOrderableInstanceTypes: API.PaginatedOperationMethod<
-  ListOrderableInstanceTypesInput,
+  ListOrderableInstanceTypesInput & RegionInput,
   ListOrderableInstanceTypesOutput,
   ListOrderableInstanceTypesError,
   Credentials | HttpClient.HttpClient,
@@ -2071,6 +2102,7 @@ export const listOrderableInstanceTypes: API.PaginatedOperationMethod<
   input: __S(608, __c38, 0) as any as S.Schema<ListOrderableInstanceTypesInput>,
   output: __S(613, __c38, 5) as any as S.Schema<ListOrderableInstanceTypesOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOrderableInstanceTypes",
@@ -2094,7 +2126,7 @@ export type ListOrdersError =
  * Lists the Outpost orders for your Amazon Web Services account.
  */
 export const listOrders: API.PaginatedOperationMethod<
-  ListOrdersInput,
+  ListOrdersInput & RegionInput,
   ListOrdersOutput,
   ListOrdersError,
   Credentials | HttpClient.HttpClient,
@@ -2103,6 +2135,7 @@ export const listOrders: API.PaginatedOperationMethod<
   input: __S(624, __c39, 0) as any as S.Schema<ListOrdersInput>,
   output: __S(628, __c39, 4) as any as S.Schema<ListOrdersOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOrders",
@@ -2129,7 +2162,7 @@ export type ListOutpostsError =
  * items that match any of the values that you specify for the filter.
  */
 export const listOutposts: API.PaginatedOperationMethod<
-  ListOutpostsInput,
+  ListOutpostsInput & RegionInput,
   ListOutpostsOutput,
   ListOutpostsError,
   Credentials | HttpClient.HttpClient,
@@ -2138,6 +2171,7 @@ export const listOutposts: API.PaginatedOperationMethod<
   input: __S(640, __c40, 0) as any as S.Schema<ListOutpostsInput>,
   output: __S(642, __c40, 2) as any as S.Schema<ListOutpostsOutput>,
   errors: [AccessDeniedException, InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOutposts",
@@ -2156,7 +2190,7 @@ export type ListQuotesError = AccessDeniedException | InternalServerException | 
  * Lists the quotes for your Amazon Web Services account.
  */
 export const listQuotes: API.PaginatedOperationMethod<
-  ListQuotesInput,
+  ListQuotesInput & RegionInput,
   ListQuotesOutput,
   ListQuotesError,
   Credentials | HttpClient.HttpClient,
@@ -2165,6 +2199,7 @@ export const listQuotes: API.PaginatedOperationMethod<
   input: __S(656, __c41, 0) as any as S.Schema<ListQuotesInput>,
   output: __S(659, __c41, 3) as any as S.Schema<ListQuotesOutput>,
   errors: [AccessDeniedException, InternalServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListQuotes",
@@ -2192,7 +2227,7 @@ export type ListSitesError =
  * items that match any of the values that you specify for the filter.
  */
 export const listSites: API.PaginatedOperationMethod<
-  ListSitesInput,
+  ListSitesInput & RegionInput,
   ListSitesOutput,
   ListSitesError,
   Credentials | HttpClient.HttpClient,
@@ -2201,6 +2236,7 @@ export const listSites: API.PaginatedOperationMethod<
   input: __S(672, __c42, 0) as any as S.Schema<ListSitesInput>,
   output: __S(674, __c42, 2) as any as S.Schema<ListSitesOutput>,
   errors: [AccessDeniedException, InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSites",
@@ -2223,7 +2259,7 @@ export type ListTagsForResourceError =
  * Lists the tags for the specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -2231,6 +2267,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(688, __c43, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(689, __c43, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -2250,7 +2287,7 @@ export type StartCapacityTaskError =
  * and each Outpost.
  */
 export const startCapacityTask: API.OperationMethod<
-  StartCapacityTaskInput,
+  StartCapacityTaskInput & RegionInput,
   StartCapacityTaskOutput,
   StartCapacityTaskError,
   Credentials | HttpClient.HttpClient
@@ -2264,6 +2301,7 @@ export const startCapacityTask: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartCapacityTask",
@@ -2288,7 +2326,7 @@ export type StartConnectionError =
  * Logging Amazon Web Services Outposts API calls with Amazon Web Services CloudTrail in the *Amazon Web Services Outposts User Guide*.
  */
 export const startConnection: API.OperationMethod<
-  StartConnectionRequest,
+  StartConnectionRequest & RegionInput,
   StartConnectionResponse,
   StartConnectionError,
   Credentials | HttpClient.HttpClient
@@ -2296,6 +2334,7 @@ export const startConnection: API.OperationMethod<
   input: __S(720, __c45, 0) as any as S.Schema<StartConnectionRequest>,
   output: __S(721, __c45, 1) as any as S.Schema<StartConnectionResponse>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartConnection",
@@ -2314,7 +2353,7 @@ export type StartOutpostDecommissionError =
  * Starts the decommission process to return the Outposts racks or servers.
  */
 export const startOutpostDecommission: API.OperationMethod<
-  StartOutpostDecommissionInput,
+  StartOutpostDecommissionInput & RegionInput,
   StartOutpostDecommissionOutput,
   StartOutpostDecommissionError,
   Credentials | HttpClient.HttpClient
@@ -2328,6 +2367,7 @@ export const startOutpostDecommission: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartOutpostDecommission",
@@ -2344,7 +2384,7 @@ export type TagResourceError =
  * Adds tags to the specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2352,6 +2392,7 @@ export const tagResource: API.OperationMethod<
   input: __S(752, __c47, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(880, __c55, 0) as any as S.Schema<TagResourceResponse>,
   errors: [InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -2368,7 +2409,7 @@ export type UntagResourceError =
  * Removes tags from the specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2376,6 +2417,7 @@ export const untagResource: API.OperationMethod<
   input: __S(768, __c48, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(880, __c55, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2394,7 +2436,7 @@ export type UpdateOutpostError =
  * Updates an Outpost.
  */
 export const updateOutpost: API.OperationMethod<
-  UpdateOutpostInput,
+  UpdateOutpostInput & RegionInput,
   UpdateOutpostOutput,
   UpdateOutpostError,
   Credentials | HttpClient.HttpClient
@@ -2408,6 +2450,7 @@ export const updateOutpost: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateOutpost",
@@ -2426,7 +2469,7 @@ export type UpdateQuoteError =
  * payment options, payment terms, or Outpost association.
  */
 export const updateQuote: API.OperationMethod<
-  UpdateQuoteInput,
+  UpdateQuoteInput & RegionInput,
   UpdateQuoteOutput,
   UpdateQuoteError,
   Credentials | HttpClient.HttpClient
@@ -2434,6 +2477,7 @@ export const updateQuote: API.OperationMethod<
   input: __S(800, __c50, 0) as any as S.Schema<UpdateQuoteInput>,
   output: __S(115, __c7, 3) as any as S.Schema<UpdateQuoteOutput>,
   errors: [AccessDeniedException, InternalServerException, NotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateQuote",
@@ -2452,7 +2496,7 @@ export type UpdateSiteError =
  * Updates the specified site.
  */
 export const updateSite: API.OperationMethod<
-  UpdateSiteInput,
+  UpdateSiteInput & RegionInput,
   UpdateSiteOutput,
   UpdateSiteError,
   Credentials | HttpClient.HttpClient
@@ -2466,6 +2510,7 @@ export const updateSite: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSite",
@@ -2490,7 +2535,7 @@ export type UpdateSiteAddressError =
  * Outposts that belong to the site have been deactivated.
  */
 export const updateSiteAddress: API.OperationMethod<
-  UpdateSiteAddressInput,
+  UpdateSiteAddressInput & RegionInput,
   UpdateSiteAddressOutput,
   UpdateSiteAddressError,
   Credentials | HttpClient.HttpClient
@@ -2504,6 +2549,7 @@ export const updateSiteAddress: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSiteAddress",
@@ -2527,7 +2573,7 @@ export type UpdateSiteRackPhysicalPropertiesError =
  * the order to complete or cancel the order.
  */
 export const updateSiteRackPhysicalProperties: API.OperationMethod<
-  UpdateSiteRackPhysicalPropertiesInput,
+  UpdateSiteRackPhysicalPropertiesInput & RegionInput,
   UpdateSiteRackPhysicalPropertiesOutput,
   UpdateSiteRackPhysicalPropertiesError,
   Credentials | HttpClient.HttpClient
@@ -2541,6 +2587,7 @@ export const updateSiteRackPhysicalProperties: API.OperationMethod<
     NotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSiteRackPhysicalProperties",

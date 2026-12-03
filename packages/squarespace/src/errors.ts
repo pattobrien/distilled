@@ -28,15 +28,15 @@ export {
 export type { DefaultErrors } from "@distilled.cloud/core/errors";
 
 import * as Category from "@distilled.cloud/core/category";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /** Unknown Squarespace error -- returned when nothing else matches the failure. */
 export class UnknownSquarespaceError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownSquarespaceError>()("UnknownSquarespaceError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownSquarespaceError>()(
+    "UnknownSquarespaceError",
+    UnknownErrorFields,
+  ) {}
 
 /** Schema parse error wrapper (kept for v0 surface parity). */
 export class SquarespaceParseError
@@ -44,3 +44,11 @@ export class SquarespaceParseError
     body: Schema.Unknown,
     cause: Schema.Unknown,
   }).pipe(Category.withParseError) {}
+
+/**
+ * The errors declared on the Squarespace service: any operation can return
+ * them, and every generated operation lists them as its `serviceErrors`. Today
+ * that is each of core's status classes (401, 403, 404, 429, the 5xx ...).
+ */
+export const SquarespaceServiceErrors = API_ERRORS;
+export type SquarespaceServiceError = InstanceType<(typeof SquarespaceServiceErrors)[number]>;

@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -155,95 +157,95 @@ export interface CancelJobResult {}
 export type AddressId = string;
 export type AddressType = "CUST_PICKUP" | "AWS_SHIP" | (string & {});
 export interface Address {
-  AddressId?: string;
-  Name?: string;
-  Company?: string;
-  Street1?: string;
-  Street2?: string;
-  Street3?: string;
-  City?: string;
-  StateOrProvince?: string;
-  PrefectureOrDistrict?: string;
-  Landmark?: string;
-  Country?: string;
-  PostalCode?: string;
-  PhoneNumber?: string;
-  IsRestricted?: boolean;
-  Type?: AddressType;
+  AddressId?: string | undefined;
+  Name?: string | undefined;
+  Company?: string | undefined;
+  Street1?: string | undefined;
+  Street2?: string | undefined;
+  Street3?: string | undefined;
+  City?: string | undefined;
+  StateOrProvince?: string | undefined;
+  PrefectureOrDistrict?: string | undefined;
+  Landmark?: string | undefined;
+  Country?: string | undefined;
+  PostalCode?: string | undefined;
+  PhoneNumber?: string | undefined;
+  IsRestricted?: boolean | undefined;
+  Type?: AddressType | undefined;
 }
 export interface CreateAddressRequest {
   Address: Address;
 }
 export interface CreateAddressResult {
-  AddressId?: string;
+  AddressId?: string | undefined;
 }
 export type JobType = "IMPORT" | "EXPORT" | "LOCAL_USE" | (string & {});
 export type ResourceARN = string;
 export interface KeyRange {
-  BeginMarker?: string;
-  EndMarker?: string;
+  BeginMarker?: string | undefined;
+  EndMarker?: string | undefined;
 }
 export type DeviceServiceName = "NFS_ON_DEVICE_SERVICE" | "S3_ON_DEVICE_SERVICE" | (string & {});
 export type TransferOption = "IMPORT" | "EXPORT" | "LOCAL_USE" | (string & {});
 export interface TargetOnDeviceService {
-  ServiceName?: DeviceServiceName;
-  TransferOption?: TransferOption;
+  ServiceName?: DeviceServiceName | undefined;
+  TransferOption?: TransferOption | undefined;
 }
 export type TargetOnDeviceServiceList = TargetOnDeviceService[];
 export interface S3Resource {
-  BucketArn?: string;
-  KeyRange?: KeyRange;
-  TargetOnDeviceServices?: TargetOnDeviceService[];
+  BucketArn?: string | undefined;
+  KeyRange?: KeyRange | undefined;
+  TargetOnDeviceServices?: TargetOnDeviceService[] | undefined;
 }
 export type S3ResourceList = S3Resource[];
 export interface EventTriggerDefinition {
-  EventResourceARN?: string;
+  EventResourceARN?: string | undefined;
 }
 export type EventTriggerDefinitionList = EventTriggerDefinition[];
 export interface LambdaResource {
-  LambdaArn?: string;
-  EventTriggers?: EventTriggerDefinition[];
+  LambdaArn?: string | undefined;
+  EventTriggers?: EventTriggerDefinition[] | undefined;
 }
 export type LambdaResourceList = LambdaResource[];
 export type AmiId = string;
 export interface Ec2AmiResource {
   AmiId: string;
-  SnowballAmiId?: string;
+  SnowballAmiId?: string | undefined;
 }
 export type Ec2AmiResourceList = Ec2AmiResource[];
 export interface JobResource {
-  S3Resources?: S3Resource[];
-  LambdaResources?: LambdaResource[];
-  Ec2AmiResources?: Ec2AmiResource[];
+  S3Resources?: S3Resource[] | undefined;
+  LambdaResources?: LambdaResource[] | undefined;
+  Ec2AmiResources?: Ec2AmiResource[] | undefined;
 }
 export type StorageLimit = number;
 export type StorageUnit = "TB" | (string & {});
 export interface NFSOnDeviceServiceConfiguration {
-  StorageLimit?: number;
-  StorageUnit?: StorageUnit;
+  StorageLimit?: number | undefined;
+  StorageUnit?: StorageUnit | undefined;
 }
 export interface TGWOnDeviceServiceConfiguration {
-  StorageLimit?: number;
-  StorageUnit?: StorageUnit;
+  StorageLimit?: number | undefined;
+  StorageUnit?: StorageUnit | undefined;
 }
 export interface EKSOnDeviceServiceConfiguration {
-  KubernetesVersion?: string;
-  EKSAnywhereVersion?: string;
+  KubernetesVersion?: string | undefined;
+  EKSAnywhereVersion?: string | undefined;
 }
 export type S3StorageLimit = number;
 export type ServiceSize = number;
 export type NodeFaultTolerance = number;
 export interface S3OnDeviceServiceConfiguration {
-  StorageLimit?: number;
-  StorageUnit?: StorageUnit;
-  ServiceSize?: number;
-  FaultTolerance?: number;
+  StorageLimit?: number | undefined;
+  StorageUnit?: StorageUnit | undefined;
+  ServiceSize?: number | undefined;
+  FaultTolerance?: number | undefined;
 }
 export interface OnDeviceServiceConfiguration {
-  NFSOnDeviceService?: NFSOnDeviceServiceConfiguration;
-  TGWOnDeviceService?: TGWOnDeviceServiceConfiguration;
-  EKSOnDeviceService?: EKSOnDeviceServiceConfiguration;
-  S3OnDeviceService?: S3OnDeviceServiceConfiguration;
+  NFSOnDeviceService?: NFSOnDeviceServiceConfiguration | undefined;
+  TGWOnDeviceService?: TGWOnDeviceServiceConfiguration | undefined;
+  EKSOnDeviceService?: EKSOnDeviceServiceConfiguration | undefined;
+  S3OnDeviceService?: S3OnDeviceServiceConfiguration | undefined;
 }
 export type KmsKeyARN = string;
 export type RoleARN = string;
@@ -278,17 +280,17 @@ export type JobState =
   | (string & {});
 export type JobStateList = JobState[];
 export interface Notification {
-  SnsTopicARN?: string;
-  JobStatesToNotify?: JobState[];
-  NotifyAll?: boolean;
-  DevicePickupSnsTopicARN?: string;
+  SnsTopicARN?: string | undefined;
+  JobStatesToNotify?: JobState[] | undefined;
+  NotifyAll?: boolean | undefined;
+  DevicePickupSnsTopicARN?: string | undefined;
 }
 export type GSTIN = string;
 export interface INDTaxDocuments {
-  GSTIN?: string;
+  GSTIN?: string | undefined;
 }
 export interface TaxDocuments {
-  IND?: INDTaxDocuments;
+  IND?: INDTaxDocuments | undefined;
 }
 export type RemoteManagement =
   | "INSTALLED_ONLY"
@@ -313,96 +315,96 @@ export type SnowballCapacity =
   | (string & {});
 export interface CreateClusterRequest {
   JobType: JobType;
-  Resources?: JobResource;
-  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration;
-  Description?: string;
+  Resources?: JobResource | undefined;
+  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration | undefined;
+  Description?: string | undefined;
   AddressId: string;
-  KmsKeyARN?: string;
-  RoleARN?: string;
+  KmsKeyARN?: string | undefined;
+  RoleARN?: string | undefined;
   SnowballType: SnowballType;
   ShippingOption: ShippingOption;
-  Notification?: Notification;
-  ForwardingAddressId?: string;
-  TaxDocuments?: TaxDocuments;
-  RemoteManagement?: RemoteManagement;
-  InitialClusterSize?: number;
-  ForceCreateJobs?: boolean;
-  LongTermPricingIds?: string[];
-  SnowballCapacityPreference?: SnowballCapacity;
+  Notification?: Notification | undefined;
+  ForwardingAddressId?: string | undefined;
+  TaxDocuments?: TaxDocuments | undefined;
+  RemoteManagement?: RemoteManagement | undefined;
+  InitialClusterSize?: number | undefined;
+  ForceCreateJobs?: boolean | undefined;
+  LongTermPricingIds?: string[] | undefined;
+  SnowballCapacityPreference?: SnowballCapacity | undefined;
 }
 export interface JobListEntry {
-  JobId?: string;
-  JobState?: JobState;
-  IsMaster?: boolean;
-  JobType?: JobType;
-  SnowballType?: SnowballType;
-  CreationDate?: Date;
-  Description?: string;
+  JobId?: string | undefined;
+  JobState?: JobState | undefined;
+  IsMaster?: boolean | undefined;
+  JobType?: JobType | undefined;
+  SnowballType?: SnowballType | undefined;
+  CreationDate?: Date | undefined;
+  Description?: string | undefined;
 }
 export type JobListEntryList = JobListEntry[];
 export interface CreateClusterResult {
-  ClusterId?: string;
-  JobListEntries?: JobListEntry[];
+  ClusterId?: string | undefined;
+  JobListEntries?: JobListEntry[] | undefined;
 }
 export interface WirelessConnection {
-  IsWifiEnabled?: boolean;
+  IsWifiEnabled?: boolean | undefined;
 }
 export interface SnowconeDeviceConfiguration {
-  WirelessConnection?: WirelessConnection;
+  WirelessConnection?: WirelessConnection | undefined;
 }
 export interface DeviceConfiguration {
-  SnowconeDeviceConfiguration?: SnowconeDeviceConfiguration;
+  SnowconeDeviceConfiguration?: SnowconeDeviceConfiguration | undefined;
 }
 export type ImpactLevel = "IL2" | "IL4" | "IL5" | "IL6" | "IL99" | (string & {});
 export type PhoneNumber = string | redacted.Redacted<string>;
 export type Email = string | redacted.Redacted<string>;
 export type DevicePickupId = string;
 export interface PickupDetails {
-  Name?: string;
-  PhoneNumber?: string | redacted.Redacted<string>;
-  Email?: string | redacted.Redacted<string>;
-  IdentificationNumber?: string;
-  IdentificationExpirationDate?: Date;
-  IdentificationIssuingOrg?: string;
-  DevicePickupId?: string;
+  Name?: string | undefined;
+  PhoneNumber?: string | redacted.Redacted<string> | undefined;
+  Email?: string | redacted.Redacted<string> | undefined;
+  IdentificationNumber?: string | undefined;
+  IdentificationExpirationDate?: Date | undefined;
+  IdentificationIssuingOrg?: string | undefined;
+  DevicePickupId?: string | undefined;
 }
 export interface CreateJobRequest {
-  JobType?: JobType;
-  Resources?: JobResource;
-  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration;
-  Description?: string;
-  AddressId?: string;
-  KmsKeyARN?: string;
-  RoleARN?: string;
-  SnowballCapacityPreference?: SnowballCapacity;
-  ShippingOption?: ShippingOption;
-  Notification?: Notification;
-  ClusterId?: string;
-  SnowballType?: SnowballType;
-  ForwardingAddressId?: string;
-  TaxDocuments?: TaxDocuments;
-  DeviceConfiguration?: DeviceConfiguration;
-  RemoteManagement?: RemoteManagement;
-  LongTermPricingId?: string;
-  ImpactLevel?: ImpactLevel;
-  PickupDetails?: PickupDetails;
+  JobType?: JobType | undefined;
+  Resources?: JobResource | undefined;
+  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration | undefined;
+  Description?: string | undefined;
+  AddressId?: string | undefined;
+  KmsKeyARN?: string | undefined;
+  RoleARN?: string | undefined;
+  SnowballCapacityPreference?: SnowballCapacity | undefined;
+  ShippingOption?: ShippingOption | undefined;
+  Notification?: Notification | undefined;
+  ClusterId?: string | undefined;
+  SnowballType?: SnowballType | undefined;
+  ForwardingAddressId?: string | undefined;
+  TaxDocuments?: TaxDocuments | undefined;
+  DeviceConfiguration?: DeviceConfiguration | undefined;
+  RemoteManagement?: RemoteManagement | undefined;
+  LongTermPricingId?: string | undefined;
+  ImpactLevel?: ImpactLevel | undefined;
+  PickupDetails?: PickupDetails | undefined;
 }
 export interface CreateJobResult {
-  JobId?: string;
+  JobId?: string | undefined;
 }
 export type LongTermPricingType = "OneYear" | "ThreeYear" | "OneMonth" | (string & {});
 export type JavaBoolean = boolean;
 export interface CreateLongTermPricingRequest {
   LongTermPricingType: LongTermPricingType;
-  IsLongTermPricingAutoRenew?: boolean;
+  IsLongTermPricingAutoRenew?: boolean | undefined;
   SnowballType: SnowballType;
 }
 export interface CreateLongTermPricingResult {
-  LongTermPricingId?: string;
+  LongTermPricingId?: string | undefined;
 }
 export interface CreateReturnShippingLabelRequest {
   JobId: string;
-  ShippingOption?: ShippingOption;
+  ShippingOption?: ShippingOption | undefined;
 }
 export type ShippingLabelStatus =
   | "InProgress"
@@ -411,23 +413,23 @@ export type ShippingLabelStatus =
   | "Failed"
   | (string & {});
 export interface CreateReturnShippingLabelResult {
-  Status?: ShippingLabelStatus;
+  Status?: ShippingLabelStatus | undefined;
 }
 export interface DescribeAddressRequest {
   AddressId: string;
 }
 export interface DescribeAddressResult {
-  Address?: Address;
+  Address?: Address | undefined;
 }
 export type ListLimit = number;
 export interface DescribeAddressesRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type AddressList = Address[];
 export interface DescribeAddressesResult {
-  Addresses?: Address[];
-  NextToken?: string;
+  Addresses?: Address[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeClusterRequest {
   ClusterId: string;
@@ -440,232 +442,232 @@ export type ClusterState =
   | "Cancelled"
   | (string & {});
 export interface ClusterMetadata {
-  ClusterId?: string;
-  Description?: string;
-  KmsKeyARN?: string;
-  RoleARN?: string;
-  ClusterState?: ClusterState;
-  JobType?: JobType;
-  SnowballType?: SnowballType;
-  CreationDate?: Date;
-  Resources?: JobResource;
-  AddressId?: string;
-  ShippingOption?: ShippingOption;
-  Notification?: Notification;
-  ForwardingAddressId?: string;
-  TaxDocuments?: TaxDocuments;
-  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration;
+  ClusterId?: string | undefined;
+  Description?: string | undefined;
+  KmsKeyARN?: string | undefined;
+  RoleARN?: string | undefined;
+  ClusterState?: ClusterState | undefined;
+  JobType?: JobType | undefined;
+  SnowballType?: SnowballType | undefined;
+  CreationDate?: Date | undefined;
+  Resources?: JobResource | undefined;
+  AddressId?: string | undefined;
+  ShippingOption?: ShippingOption | undefined;
+  Notification?: Notification | undefined;
+  ForwardingAddressId?: string | undefined;
+  TaxDocuments?: TaxDocuments | undefined;
+  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration | undefined;
 }
 export interface DescribeClusterResult {
-  ClusterMetadata?: ClusterMetadata;
+  ClusterMetadata?: ClusterMetadata | undefined;
 }
 export interface DescribeJobRequest {
   JobId: string;
 }
 export interface Shipment {
-  Status?: string;
-  TrackingNumber?: string;
+  Status?: string | undefined;
+  TrackingNumber?: string | undefined;
 }
 export interface ShippingDetails {
-  ShippingOption?: ShippingOption;
-  InboundShipment?: Shipment;
-  OutboundShipment?: Shipment;
+  ShippingOption?: ShippingOption | undefined;
+  InboundShipment?: Shipment | undefined;
+  OutboundShipment?: Shipment | undefined;
 }
 export interface DataTransfer {
-  BytesTransferred?: number;
-  ObjectsTransferred?: number;
-  TotalBytes?: number;
-  TotalObjects?: number;
+  BytesTransferred?: number | undefined;
+  ObjectsTransferred?: number | undefined;
+  TotalBytes?: number | undefined;
+  TotalObjects?: number | undefined;
 }
 export interface JobLogs {
-  JobCompletionReportURI?: string;
-  JobSuccessLogURI?: string;
-  JobFailureLogURI?: string;
+  JobCompletionReportURI?: string | undefined;
+  JobSuccessLogURI?: string | undefined;
+  JobFailureLogURI?: string | undefined;
 }
 export interface JobMetadata {
-  JobId?: string;
-  JobState?: JobState;
-  JobType?: JobType;
-  SnowballType?: SnowballType;
-  CreationDate?: Date;
-  Resources?: JobResource;
-  Description?: string;
-  KmsKeyARN?: string;
-  RoleARN?: string;
-  AddressId?: string;
-  ShippingDetails?: ShippingDetails;
-  SnowballCapacityPreference?: SnowballCapacity;
-  Notification?: Notification;
-  DataTransferProgress?: DataTransfer;
-  JobLogInfo?: JobLogs;
-  ClusterId?: string;
-  ForwardingAddressId?: string;
-  TaxDocuments?: TaxDocuments;
-  DeviceConfiguration?: DeviceConfiguration;
-  RemoteManagement?: RemoteManagement;
-  LongTermPricingId?: string;
-  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration;
-  ImpactLevel?: ImpactLevel;
-  PickupDetails?: PickupDetails;
-  SnowballId?: string;
+  JobId?: string | undefined;
+  JobState?: JobState | undefined;
+  JobType?: JobType | undefined;
+  SnowballType?: SnowballType | undefined;
+  CreationDate?: Date | undefined;
+  Resources?: JobResource | undefined;
+  Description?: string | undefined;
+  KmsKeyARN?: string | undefined;
+  RoleARN?: string | undefined;
+  AddressId?: string | undefined;
+  ShippingDetails?: ShippingDetails | undefined;
+  SnowballCapacityPreference?: SnowballCapacity | undefined;
+  Notification?: Notification | undefined;
+  DataTransferProgress?: DataTransfer | undefined;
+  JobLogInfo?: JobLogs | undefined;
+  ClusterId?: string | undefined;
+  ForwardingAddressId?: string | undefined;
+  TaxDocuments?: TaxDocuments | undefined;
+  DeviceConfiguration?: DeviceConfiguration | undefined;
+  RemoteManagement?: RemoteManagement | undefined;
+  LongTermPricingId?: string | undefined;
+  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration | undefined;
+  ImpactLevel?: ImpactLevel | undefined;
+  PickupDetails?: PickupDetails | undefined;
+  SnowballId?: string | undefined;
 }
 export type JobMetadataList = JobMetadata[];
 export interface DescribeJobResult {
-  JobMetadata?: JobMetadata;
-  SubJobMetadata?: JobMetadata[];
+  JobMetadata?: JobMetadata | undefined;
+  SubJobMetadata?: JobMetadata[] | undefined;
 }
 export interface DescribeReturnShippingLabelRequest {
   JobId: string;
 }
 export interface DescribeReturnShippingLabelResult {
-  Status?: ShippingLabelStatus;
-  ExpirationDate?: Date;
-  ReturnShippingLabelURI?: string;
+  Status?: ShippingLabelStatus | undefined;
+  ExpirationDate?: Date | undefined;
+  ReturnShippingLabelURI?: string | undefined;
 }
 export interface GetJobManifestRequest {
   JobId: string;
 }
 export interface GetJobManifestResult {
-  ManifestURI?: string;
+  ManifestURI?: string | undefined;
 }
 export interface GetJobUnlockCodeRequest {
   JobId: string;
 }
 export interface GetJobUnlockCodeResult {
-  UnlockCode?: string;
+  UnlockCode?: string | undefined;
 }
 export interface GetSnowballUsageRequest {}
 export interface GetSnowballUsageResult {
-  SnowballLimit?: number;
-  SnowballsInUse?: number;
+  SnowballLimit?: number | undefined;
+  SnowballsInUse?: number | undefined;
 }
 export interface GetSoftwareUpdatesRequest {
   JobId: string;
 }
 export interface GetSoftwareUpdatesResult {
-  UpdatesURI?: string;
+  UpdatesURI?: string | undefined;
 }
 export interface ListClusterJobsRequest {
   ClusterId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListClusterJobsResult {
-  JobListEntries?: JobListEntry[];
-  NextToken?: string;
+  JobListEntries?: JobListEntry[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListClustersRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ClusterListEntry {
-  ClusterId?: string;
-  ClusterState?: ClusterState;
-  CreationDate?: Date;
-  Description?: string;
+  ClusterId?: string | undefined;
+  ClusterState?: ClusterState | undefined;
+  CreationDate?: Date | undefined;
+  Description?: string | undefined;
 }
 export type ClusterListEntryList = ClusterListEntry[];
 export interface ListClustersResult {
-  ClusterListEntries?: ClusterListEntry[];
-  NextToken?: string;
+  ClusterListEntries?: ClusterListEntry[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCompatibleImagesRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface CompatibleImage {
-  AmiId?: string;
-  Name?: string;
+  AmiId?: string | undefined;
+  Name?: string | undefined;
 }
 export type CompatibleImageList = CompatibleImage[];
 export interface ListCompatibleImagesResult {
-  CompatibleImages?: CompatibleImage[];
-  NextToken?: string;
+  CompatibleImages?: CompatibleImage[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListJobsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListJobsResult {
-  JobListEntries?: JobListEntry[];
-  NextToken?: string;
+  JobListEntries?: JobListEntry[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListLongTermPricingRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type LongTermPricingAssociatedJobIdList = string[];
 export interface LongTermPricingListEntry {
-  LongTermPricingId?: string;
-  LongTermPricingEndDate?: Date;
-  LongTermPricingStartDate?: Date;
-  LongTermPricingType?: LongTermPricingType;
-  CurrentActiveJob?: string;
-  ReplacementJob?: string;
-  IsLongTermPricingAutoRenew?: boolean;
-  LongTermPricingStatus?: string;
-  SnowballType?: SnowballType;
-  JobIds?: string[];
+  LongTermPricingId?: string | undefined;
+  LongTermPricingEndDate?: Date | undefined;
+  LongTermPricingStartDate?: Date | undefined;
+  LongTermPricingType?: LongTermPricingType | undefined;
+  CurrentActiveJob?: string | undefined;
+  ReplacementJob?: string | undefined;
+  IsLongTermPricingAutoRenew?: boolean | undefined;
+  LongTermPricingStatus?: string | undefined;
+  SnowballType?: SnowballType | undefined;
+  JobIds?: string[] | undefined;
 }
 export type LongTermPricingEntryList = LongTermPricingListEntry[];
 export interface ListLongTermPricingResult {
-  LongTermPricingEntries?: LongTermPricingListEntry[];
-  NextToken?: string;
+  LongTermPricingEntries?: LongTermPricingListEntry[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPickupLocationsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPickupLocationsResult {
-  Addresses?: Address[];
-  NextToken?: string;
+  Addresses?: Address[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ServiceName = "KUBERNETES" | "EKS_ANYWHERE" | (string & {});
 export interface ServiceVersion {
-  Version?: string;
+  Version?: string | undefined;
 }
 export interface DependentService {
-  ServiceName?: ServiceName;
-  ServiceVersion?: ServiceVersion;
+  ServiceName?: ServiceName | undefined;
+  ServiceVersion?: ServiceVersion | undefined;
 }
 export type DependentServiceList = DependentService[];
 export interface ListServiceVersionsRequest {
   ServiceName: ServiceName;
-  DependentServices?: DependentService[];
-  MaxResults?: number;
-  NextToken?: string;
+  DependentServices?: DependentService[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ServiceVersionList = ServiceVersion[];
 export interface ListServiceVersionsResult {
   ServiceVersions: ServiceVersion[];
   ServiceName: ServiceName;
-  DependentServices?: DependentService[];
-  NextToken?: string;
+  DependentServices?: DependentService[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface UpdateClusterRequest {
   ClusterId: string;
-  RoleARN?: string;
-  Description?: string;
-  Resources?: JobResource;
-  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration;
-  AddressId?: string;
-  ShippingOption?: ShippingOption;
-  Notification?: Notification;
-  ForwardingAddressId?: string;
+  RoleARN?: string | undefined;
+  Description?: string | undefined;
+  Resources?: JobResource | undefined;
+  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration | undefined;
+  AddressId?: string | undefined;
+  ShippingOption?: ShippingOption | undefined;
+  Notification?: Notification | undefined;
+  ForwardingAddressId?: string | undefined;
 }
 export interface UpdateClusterResult {}
 export interface UpdateJobRequest {
   JobId: string;
-  RoleARN?: string;
-  Notification?: Notification;
-  Resources?: JobResource;
-  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration;
-  AddressId?: string;
-  ShippingOption?: ShippingOption;
-  Description?: string;
-  SnowballCapacityPreference?: SnowballCapacity;
-  ForwardingAddressId?: string;
-  PickupDetails?: PickupDetails;
+  RoleARN?: string | undefined;
+  Notification?: Notification | undefined;
+  Resources?: JobResource | undefined;
+  OnDeviceServiceConfiguration?: OnDeviceServiceConfiguration | undefined;
+  AddressId?: string | undefined;
+  ShippingOption?: ShippingOption | undefined;
+  Description?: string | undefined;
+  SnowballCapacityPreference?: SnowballCapacity | undefined;
+  ForwardingAddressId?: string | undefined;
+  PickupDetails?: PickupDetails | undefined;
 }
 export interface UpdateJobResult {}
 export type ShipmentState = "RECEIVED" | "RETURNED" | (string & {});
@@ -676,8 +678,8 @@ export interface UpdateJobShipmentStateRequest {
 export interface UpdateJobShipmentStateResult {}
 export interface UpdateLongTermPricingRequest {
   LongTermPricingId: string;
-  ReplacementJob?: string;
-  IsLongTermPricingAutoRenew?: boolean;
+  ReplacementJob?: string | undefined;
+  IsLongTermPricingAutoRenew?: boolean | undefined;
 }
 export interface UpdateLongTermPricingResult {}
 export type CancelClusterError =
@@ -691,7 +693,7 @@ export type CancelClusterError =
  * job to cancel it.
  */
 export const cancelCluster: API.OperationMethod<
-  CancelClusterRequest,
+  CancelClusterRequest & RegionInput,
   CancelClusterResult,
   CancelClusterError,
   Credentials | HttpClient.HttpClient
@@ -699,6 +701,7 @@ export const cancelCluster: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<CancelClusterRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<CancelClusterResult>,
   errors: [InvalidJobStateException, InvalidResourceException, KMSRequestFailedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelCluster",
@@ -718,7 +721,7 @@ export type CancelJobError =
  * response element data returned.
  */
 export const cancelJob: API.OperationMethod<
-  CancelJobRequest,
+  CancelJobRequest & RegionInput,
   CancelJobResult,
   CancelJobError,
   Credentials | HttpClient.HttpClient
@@ -726,6 +729,7 @@ export const cancelJob: API.OperationMethod<
   input: __S(64, __c2, 0) as any as S.Schema<CancelJobRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<CancelJobResult>,
   errors: [InvalidJobStateException, InvalidResourceException, KMSRequestFailedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelJob",
@@ -744,7 +748,7 @@ export type CreateAddressError =
  * exception is thrown. If providing an address as a JSON file through the `cli-input-json` option, include the full file path. For example, `--cli-input-json file://create-address.json`.
  */
 export const createAddress: API.OperationMethod<
-  CreateAddressRequest,
+  CreateAddressRequest & RegionInput,
   CreateAddressResult,
   CreateAddressError,
   Credentials | HttpClient.HttpClient
@@ -752,6 +756,7 @@ export const createAddress: API.OperationMethod<
   input: __S(96, __c3, 0) as any as S.Schema<CreateAddressRequest>,
   output: __S(97, __c3, 1) as any as S.Schema<CreateAddressResult>,
   errors: [InvalidAddressException, UnsupportedAddressException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAddress",
@@ -770,7 +775,7 @@ export type CreateClusterError =
  * cluster does not ship until these five node jobs have been created.
  */
 export const createCluster: API.OperationMethod<
-  CreateClusterRequest,
+  CreateClusterRequest & RegionInput,
   CreateClusterResult,
   CreateClusterError,
   Credentials | HttpClient.HttpClient
@@ -783,6 +788,7 @@ export const createCluster: API.OperationMethod<
     InvalidResourceException,
     KMSRequestFailedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCluster",
@@ -880,7 +886,7 @@ export type CreateJobError =
  * - Description: Snowball Edge Storage Optimized 210TB
  */
 export const createJob: API.OperationMethod<
-  CreateJobRequest,
+  CreateJobRequest & RegionInput,
   CreateJobResult,
   CreateJobError,
   Credentials | HttpClient.HttpClient
@@ -894,6 +900,7 @@ export const createJob: API.OperationMethod<
     InvalidResourceException,
     KMSRequestFailedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateJob",
@@ -907,7 +914,7 @@ export type CreateLongTermPricingError = InvalidResourceException | CommonErrors
  * 1-year or 3-year long-term pricing type for the device. You are billed upfront, and Amazon Web Services provides discounts for long-term pricing.
  */
 export const createLongTermPricing: API.OperationMethod<
-  CreateLongTermPricingRequest,
+  CreateLongTermPricingRequest & RegionInput,
   CreateLongTermPricingResult,
   CreateLongTermPricingError,
   Credentials | HttpClient.HttpClient
@@ -915,6 +922,7 @@ export const createLongTermPricing: API.OperationMethod<
   input: __S(416, __c13, 0) as any as S.Schema<CreateLongTermPricingRequest>,
   output: __S(417, __c13, 1) as any as S.Schema<CreateLongTermPricingResult>,
   errors: [InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLongTermPricing",
@@ -933,7 +941,7 @@ export type CreateReturnShippingLabelError =
  * Creates a shipping label that will be used to return the Snow device to Amazon Web Services.
  */
 export const createReturnShippingLabel: API.OperationMethod<
-  CreateReturnShippingLabelRequest,
+  CreateReturnShippingLabelRequest & RegionInput,
   CreateReturnShippingLabelResult,
   CreateReturnShippingLabelError,
   Credentials | HttpClient.HttpClient
@@ -947,6 +955,7 @@ export const createReturnShippingLabel: API.OperationMethod<
     InvalidResourceException,
     ReturnShippingLabelAlreadyExistsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReturnShippingLabel",
@@ -960,7 +969,7 @@ export type DescribeAddressError = InvalidResourceException | CommonErrors;
  * form of an `Address` object.
  */
 export const describeAddress: API.OperationMethod<
-  DescribeAddressRequest,
+  DescribeAddressRequest & RegionInput,
   DescribeAddressResult,
   DescribeAddressError,
   Credentials | HttpClient.HttpClient
@@ -968,6 +977,7 @@ export const describeAddress: API.OperationMethod<
   input: __S(480, __c15, 0) as any as S.Schema<DescribeAddressRequest>,
   output: __S(481, __c15, 1) as any as S.Schema<DescribeAddressResult>,
   errors: [InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAddress",
@@ -985,7 +995,7 @@ export type DescribeAddressesError =
  * account in all US regions.
  */
 export const describeAddresses: API.PaginatedOperationMethod<
-  DescribeAddressesRequest,
+  DescribeAddressesRequest & RegionInput,
   DescribeAddressesResult,
   DescribeAddressesError,
   Credentials | HttpClient.HttpClient,
@@ -994,6 +1004,7 @@ export const describeAddresses: API.PaginatedOperationMethod<
   input: __S(512, __c16, 0) as any as S.Schema<DescribeAddressesRequest>,
   output: __S(545, __c17, 1) as any as S.Schema<DescribeAddressesResult>,
   errors: [InvalidNextTokenException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAddresses",
@@ -1013,7 +1024,7 @@ export type DescribeClusterError = InvalidResourceException | CommonErrors;
  * status, and other important metadata.
  */
 export const describeCluster: API.OperationMethod<
-  DescribeClusterRequest,
+  DescribeClusterRequest & RegionInput,
   DescribeClusterResult,
   DescribeClusterError,
   Credentials | HttpClient.HttpClient
@@ -1021,6 +1032,7 @@ export const describeCluster: API.OperationMethod<
   input: __S(576, __c18, 0) as any as S.Schema<DescribeClusterRequest>,
   output: __S(578, __c18, 2) as any as S.Schema<DescribeClusterResult>,
   errors: [InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCluster",
@@ -1034,7 +1046,7 @@ export type DescribeJobError = InvalidResourceException | CommonErrors;
  * and other important metadata.
  */
 export const describeJob: API.OperationMethod<
-  DescribeJobRequest,
+  DescribeJobRequest & RegionInput,
   DescribeJobResult,
   DescribeJobError,
   Credentials | HttpClient.HttpClient
@@ -1042,6 +1054,7 @@ export const describeJob: API.OperationMethod<
   input: __S(608, __c19, 0) as any as S.Schema<DescribeJobRequest>,
   output: __S(615, __c19, 7) as any as S.Schema<DescribeJobResult>,
   errors: [InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeJob",
@@ -1058,7 +1071,7 @@ export type DescribeReturnShippingLabelError =
  * Information on the shipping label of a Snow device that is being returned to Amazon Web Services.
  */
 export const describeReturnShippingLabel: API.OperationMethod<
-  DescribeReturnShippingLabelRequest,
+  DescribeReturnShippingLabelRequest & RegionInput,
   DescribeReturnShippingLabelResult,
   DescribeReturnShippingLabelError,
   Credentials | HttpClient.HttpClient
@@ -1066,6 +1079,7 @@ export const describeReturnShippingLabel: API.OperationMethod<
   input: __S(640, __c20, 0) as any as S.Schema<DescribeReturnShippingLabelRequest>,
   output: __S(641, __c20, 1) as any as S.Schema<DescribeReturnShippingLabelResult>,
   errors: [ConflictException, InvalidJobStateException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReturnShippingLabel",
@@ -1099,7 +1113,7 @@ export type GetJobManifestError =
  * days after the job is created.
  */
 export const getJobManifest: API.OperationMethod<
-  GetJobManifestRequest,
+  GetJobManifestRequest & RegionInput,
   GetJobManifestResult,
   GetJobManifestError,
   Credentials | HttpClient.HttpClient
@@ -1107,6 +1121,7 @@ export const getJobManifest: API.OperationMethod<
   input: __S(672, __c21, 0) as any as S.Schema<GetJobManifestRequest>,
   output: __S(673, __c21, 1) as any as S.Schema<GetJobManifestResult>,
   errors: [InvalidJobStateException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetJobManifest",
@@ -1136,7 +1151,7 @@ export type GetJobUnlockCodeError =
  * associated with that job.
  */
 export const getJobUnlockCode: API.OperationMethod<
-  GetJobUnlockCodeRequest,
+  GetJobUnlockCodeRequest & RegionInput,
   GetJobUnlockCodeResult,
   GetJobUnlockCodeError,
   Credentials | HttpClient.HttpClient
@@ -1144,6 +1159,7 @@ export const getJobUnlockCode: API.OperationMethod<
   input: __S(704, __c22, 0) as any as S.Schema<GetJobUnlockCodeRequest>,
   output: __S(705, __c22, 1) as any as S.Schema<GetJobUnlockCodeResult>,
   errors: [InvalidJobStateException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetJobUnlockCode",
@@ -1160,7 +1176,7 @@ export type GetSnowballUsageError = CommonErrors;
  * is 1. If you want to increase your service limit, contact Amazon Web Services Support.
  */
 export const getSnowballUsage: API.OperationMethod<
-  GetSnowballUsageRequest,
+  GetSnowballUsageRequest & RegionInput,
   GetSnowballUsageResult,
   GetSnowballUsageError,
   Credentials | HttpClient.HttpClient
@@ -1168,6 +1184,7 @@ export const getSnowballUsage: API.OperationMethod<
   input: __S(736, __c23, 0) as any as S.Schema<GetSnowballUsageRequest>,
   output: __S(737, __c23, 1) as any as S.Schema<GetSnowballUsageResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSnowballUsage",
@@ -1184,7 +1201,7 @@ export type GetSoftwareUpdatesError =
  * `JobId`.
  */
 export const getSoftwareUpdates: API.OperationMethod<
-  GetSoftwareUpdatesRequest,
+  GetSoftwareUpdatesRequest & RegionInput,
   GetSoftwareUpdatesResult,
   GetSoftwareUpdatesError,
   Credentials | HttpClient.HttpClient
@@ -1192,6 +1209,7 @@ export const getSoftwareUpdates: API.OperationMethod<
   input: __S(768, __c24, 0) as any as S.Schema<GetSoftwareUpdatesRequest>,
   output: __S(769, __c24, 1) as any as S.Schema<GetSoftwareUpdatesResult>,
   errors: [InvalidJobStateException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSoftwareUpdates",
@@ -1209,7 +1227,7 @@ export type ListClusterJobsError =
  * state, a job's ID, and other information.
  */
 export const listClusterJobs: API.PaginatedOperationMethod<
-  ListClusterJobsRequest,
+  ListClusterJobsRequest & RegionInput,
   ListClusterJobsResult,
   ListClusterJobsError,
   Credentials | HttpClient.HttpClient,
@@ -1218,6 +1236,7 @@ export const listClusterJobs: API.PaginatedOperationMethod<
   input: __S(800, __c25, 0) as any as S.Schema<ListClusterJobsRequest>,
   output: __S(832, __c26, 0) as any as S.Schema<ListClusterJobsResult>,
   errors: [InvalidNextTokenException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClusterJobs",
@@ -1238,7 +1257,7 @@ export type ListClustersError = InvalidNextTokenException | CommonErrors;
  * important status information.
  */
 export const listClusters: API.PaginatedOperationMethod<
-  ListClustersRequest,
+  ListClustersRequest & RegionInput,
   ListClustersResult,
   ListClustersError,
   Credentials | HttpClient.HttpClient,
@@ -1247,6 +1266,7 @@ export const listClusters: API.PaginatedOperationMethod<
   input: __S(864, __c27, 0) as any as S.Schema<ListClustersRequest>,
   output: __S(867, __c27, 3) as any as S.Schema<ListClustersResult>,
   errors: [InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClusters",
@@ -1271,7 +1291,7 @@ export type ListCompatibleImagesError =
  * Amazon Web Services Marketplace. Ubuntu 16.04 LTS - Xenial (HVM) images are no longer supported in the Market, but still supported for use on devices through Amazon EC2 VM Import/Export and running locally in AMIs.
  */
 export const listCompatibleImages: API.PaginatedOperationMethod<
-  ListCompatibleImagesRequest,
+  ListCompatibleImagesRequest & RegionInput,
   ListCompatibleImagesResult,
   ListCompatibleImagesError,
   Credentials | HttpClient.HttpClient,
@@ -1280,6 +1300,7 @@ export const listCompatibleImages: API.PaginatedOperationMethod<
   input: __S(896, __c28, 0) as any as S.Schema<ListCompatibleImagesRequest>,
   output: __S(899, __c28, 3) as any as S.Schema<ListCompatibleImagesResult>,
   errors: [Ec2RequestFailedException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCompatibleImages",
@@ -1302,7 +1323,7 @@ export type ListJobsError = InvalidNextTokenException | CommonErrors;
  * account in all US regions.
  */
 export const listJobs: API.PaginatedOperationMethod<
-  ListJobsRequest,
+  ListJobsRequest & RegionInput,
   ListJobsResult,
   ListJobsError,
   Credentials | HttpClient.HttpClient,
@@ -1311,6 +1332,7 @@ export const listJobs: API.PaginatedOperationMethod<
   input: __S(928, __c29, 0) as any as S.Schema<ListJobsRequest>,
   output: __S(832, __c26, 0) as any as S.Schema<ListJobsResult>,
   errors: [InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListJobs",
@@ -1332,7 +1354,7 @@ export type ListLongTermPricingError =
  * Lists all long-term pricing types.
  */
 export const listLongTermPricing: API.PaginatedOperationMethod<
-  ListLongTermPricingRequest,
+  ListLongTermPricingRequest & RegionInput,
   ListLongTermPricingResult,
   ListLongTermPricingError,
   Credentials | HttpClient.HttpClient,
@@ -1341,6 +1363,7 @@ export const listLongTermPricing: API.PaginatedOperationMethod<
   input: __S(960, __c30, 0) as any as S.Schema<ListLongTermPricingRequest>,
   output: __S(963, __c30, 3) as any as S.Schema<ListLongTermPricingResult>,
   errors: [InvalidNextTokenException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLongTermPricing",
@@ -1359,7 +1382,7 @@ export type ListPickupLocationsError = InvalidResourceException | CommonErrors;
  * A list of locations from which the customer can choose to pickup a device.
  */
 export const listPickupLocations: API.PaginatedOperationMethod<
-  ListPickupLocationsRequest,
+  ListPickupLocationsRequest & RegionInput,
   ListPickupLocationsResult,
   ListPickupLocationsError,
   Credentials | HttpClient.HttpClient,
@@ -1368,6 +1391,7 @@ export const listPickupLocations: API.PaginatedOperationMethod<
   input: __S(992, __c31, 0) as any as S.Schema<ListPickupLocationsRequest>,
   output: __S(545, __c17, 1) as any as S.Schema<ListPickupLocationsResult>,
   errors: [InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPickupLocations",
@@ -1389,7 +1413,7 @@ export type ListServiceVersionsError =
  * array of `ServiceVersion` object containing the supported versions for a particular service.
  */
 export const listServiceVersions: API.OperationMethod<
-  ListServiceVersionsRequest,
+  ListServiceVersionsRequest & RegionInput,
   ListServiceVersionsResult,
   ListServiceVersionsError,
   Credentials | HttpClient.HttpClient
@@ -1397,6 +1421,7 @@ export const listServiceVersions: API.OperationMethod<
   input: __S(1027, __c32, 3) as any as S.Schema<ListServiceVersionsRequest>,
   output: __S(1029, __c32, 5) as any as S.Schema<ListServiceVersionsResult>,
   errors: [InvalidNextTokenException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListServiceVersions",
@@ -1418,7 +1443,7 @@ export type UpdateClusterError =
  * action is no longer available.
  */
 export const updateCluster: API.OperationMethod<
-  UpdateClusterRequest,
+  UpdateClusterRequest & RegionInput,
   UpdateClusterResult,
   UpdateClusterError,
   Credentials | HttpClient.HttpClient
@@ -1432,6 +1457,7 @@ export const updateCluster: API.OperationMethod<
     InvalidResourceException,
     KMSRequestFailedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCluster",
@@ -1453,7 +1479,7 @@ export type UpdateJobError =
  * within 60 minutes of the job being created, this action is no longer available.
  */
 export const updateJob: API.OperationMethod<
-  UpdateJobRequest,
+  UpdateJobRequest & RegionInput,
   UpdateJobResult,
   UpdateJobError,
   Credentials | HttpClient.HttpClient
@@ -1468,6 +1494,7 @@ export const updateJob: API.OperationMethod<
     InvalidResourceException,
     KMSRequestFailedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateJob",
@@ -1483,7 +1510,7 @@ export type UpdateJobShipmentStateError =
  * Updates the state when a shipment state changes to a different state.
  */
 export const updateJobShipmentState: API.OperationMethod<
-  UpdateJobShipmentStateRequest,
+  UpdateJobShipmentStateRequest & RegionInput,
   UpdateJobShipmentStateResult,
   UpdateJobShipmentStateError,
   Credentials | HttpClient.HttpClient
@@ -1491,6 +1518,7 @@ export const updateJobShipmentState: API.OperationMethod<
   input: __S(1120, __c35, 0) as any as S.Schema<UpdateJobShipmentStateRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<UpdateJobShipmentStateResult>,
   errors: [InvalidJobStateException, InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateJobShipmentState",
@@ -1503,7 +1531,7 @@ export type UpdateLongTermPricingError = InvalidResourceException | CommonErrors
  * Updates the long-term pricing type.
  */
 export const updateLongTermPricing: API.OperationMethod<
-  UpdateLongTermPricingRequest,
+  UpdateLongTermPricingRequest & RegionInput,
   UpdateLongTermPricingResult,
   UpdateLongTermPricingError,
   Credentials | HttpClient.HttpClient
@@ -1511,6 +1539,7 @@ export const updateLongTermPricing: API.OperationMethod<
   input: __S(1152, __c36, 0) as any as S.Schema<UpdateLongTermPricingRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<UpdateLongTermPricingResult>,
   errors: [InvalidResourceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateLongTermPricing",

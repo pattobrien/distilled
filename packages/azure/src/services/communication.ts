@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -49,27 +49,27 @@ export interface CancelDomainVerificationRequest {
 }
 export interface CancelDomainVerificationResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface CheckCommunicationServiceNameAvailabilityRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource for which availability needs to be checked. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
 }
 /** The reason why the given name is not available. */
 export type CheckCommunicationServiceNameAvailabilityResponseReason = "Invalid" | "AlreadyExists";
 export interface CheckCommunicationServiceNameAvailabilityResponse {
   /** Indicates if the resource name is available. */
-  nameAvailable?: boolean;
+  nameAvailable?: boolean | undefined;
   /** The reason why the given name is not available. */
-  reason?: CheckCommunicationServiceNameAvailabilityResponseReason;
+  reason?: CheckCommunicationServiceNameAvailabilityResponseReason | undefined;
   /** Detailed reason why the given name is available. */
-  message?: string;
+  message?: string | undefined;
 }
 /** Resource tags. */
 export type CommunicationServicesCreateOrUpdateRequestTagsMap = {
@@ -87,11 +87,14 @@ export interface CommunicationServicePropertiesInput {
   /** The location where the communication service stores its data at rest. */
   dataLocation: string;
   /** List of email Domain resource Ids. */
-  linkedDomains?: DomainsResourceList;
+  linkedDomains?: DomainsResourceList | undefined;
   /** Allow, disallow, or let network security perimeter configuration control public network access to the protected resource. Value is optional but if passed in, it must be 'Enabled', 'Disabled' or 'SecuredByPerimeter'. */
-  publicNetworkAccess?: CommunicationServicePropertiesInputPublicNetworkAccess | (string & {});
+  publicNetworkAccess?:
+    | CommunicationServicePropertiesInputPublicNetworkAccess
+    | (string & {})
+    | undefined;
   /** Disable local authentication for the CommunicationService. */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
 }
 /** Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed). */
 export type ManagedServiceIdentityType =
@@ -109,7 +112,9 @@ export type CommunicationServicesCreateOrUpdateRequestIdentityUserAssignedIdenti
 export interface CommunicationServicesCreateOrUpdateRequestIdentity {
   type: ManagedServiceIdentityType | (string & {});
   /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
-  userAssignedIdentities?: CommunicationServicesCreateOrUpdateRequestIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?:
+    | CommunicationServicesCreateOrUpdateRequestIdentityUserAssignedIdentitiesMap
+    | undefined;
 }
 export interface CommunicationServicesCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -119,13 +124,13 @@ export interface CommunicationServicesCreateOrUpdateRequest {
   /** The name of the CommunicationService resource. */
   communicationServiceName: string;
   /** Resource tags. */
-  tags?: CommunicationServicesCreateOrUpdateRequestTagsMap;
+  tags?: CommunicationServicesCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: CommunicationServicePropertiesInput;
+  properties?: CommunicationServicePropertiesInput | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CommunicationServicesCreateOrUpdateRequestIdentity;
+  identity?: CommunicationServicesCreateOrUpdateRequestIdentity | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -134,17 +139,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type CommunicationServicesCreateOrUpdateResponseTagsMap = {
@@ -169,30 +174,30 @@ export type CommunicationServicePropertiesPublicNetworkAccess =
 /** A class that describes the properties of the CommunicationService. */
 export interface CommunicationServiceProperties {
   /** Provisioning state of the resource. */
-  provisioningState?: CommunicationServicesProvisioningState;
+  provisioningState?: CommunicationServicesProvisioningState | undefined;
   /** FQDN of the CommunicationService instance. */
-  hostName?: string;
+  hostName?: string | undefined;
   /** The location where the communication service stores its data at rest. */
   dataLocation: string;
   /** Resource ID of an Azure Notification Hub linked to this resource. */
-  notificationHubId?: string;
+  notificationHubId?: string | undefined;
   /** Version of the CommunicationService resource. Probably you need the same or higher version of client SDKs. */
-  version?: string;
+  version?: string | undefined;
   /** The immutable resource Id of the communication service. */
-  immutableResourceId?: string;
+  immutableResourceId?: string | undefined;
   /** List of email Domain resource Ids. */
-  linkedDomains?: DomainsResourceList;
+  linkedDomains?: DomainsResourceList | undefined;
   /** Allow, disallow, or let network security perimeter configuration control public network access to the protected resource. Value is optional but if passed in, it must be 'Enabled', 'Disabled' or 'SecuredByPerimeter'. */
-  publicNetworkAccess?: CommunicationServicePropertiesPublicNetworkAccess;
+  publicNetworkAccess?: CommunicationServicePropertiesPublicNetworkAccess | undefined;
   /** Disable local authentication for the CommunicationService. */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
 }
 /** User assigned identity properties */
 export interface UserAssignedIdentity {
   /** The principal ID of the assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The client ID of the assigned identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
 export type CommunicationServicesCreateOrUpdateResponseIdentityUserAssignedIdentitiesMap = {
@@ -201,34 +206,36 @@ export type CommunicationServicesCreateOrUpdateResponseIdentityUserAssignedIdent
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface CommunicationServicesCreateOrUpdateResponseIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: ManagedServiceIdentityType;
   /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
-  userAssignedIdentities?: CommunicationServicesCreateOrUpdateResponseIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?:
+    | CommunicationServicesCreateOrUpdateResponseIdentityUserAssignedIdentitiesMap
+    | undefined;
 }
 export interface CommunicationServicesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CommunicationServicesCreateOrUpdateResponseTagsMap;
+  tags?: CommunicationServicesCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: CommunicationServiceProperties;
+  properties?: CommunicationServiceProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CommunicationServicesCreateOrUpdateResponseIdentity;
+  identity?: CommunicationServicesCreateOrUpdateResponseIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface CommunicationServicesLinkNotificationHubRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -245,7 +252,7 @@ export interface CommunicationServicesLinkNotificationHubRequest {
 /** A notification hub that has been linked to the communication service */
 export interface LinkedNotificationHub {
   /** The resource ID of the notification hub */
-  resourceId?: string;
+  resourceId?: string | undefined;
 }
 export interface DeleteCommunicationServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -257,9 +264,9 @@ export interface DeleteCommunicationServiceRequest {
 }
 export interface DeleteCommunicationServiceResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteDomainRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -273,9 +280,9 @@ export interface DeleteDomainRequest {
 }
 export interface DeleteDomainResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteEmailServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -287,9 +294,9 @@ export interface DeleteEmailServiceRequest {
 }
 export interface DeleteEmailServiceResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteSenderUsernameRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -357,7 +364,7 @@ export interface DomainPropertiesInput {
   /** Describes how a Domains resource is being managed. */
   domainManagement: DomainManagement | (string & {});
   /** Describes whether user engagement tracking is enabled or disabled. */
-  userEngagementTracking?: UserEngagementTracking | (string & {});
+  userEngagementTracking?: UserEngagementTracking | (string & {}) | undefined;
 }
 export interface DomainsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -369,11 +376,11 @@ export interface DomainsCreateOrUpdateRequest {
   /** The name of the Domains resource. */
   domainName: string;
   /** Resource tags. */
-  tags?: DomainsCreateOrUpdateRequestTagsMap;
+  tags?: DomainsCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of a Domains resource. */
-  properties?: DomainPropertiesInput;
+  properties?: DomainPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type DomainsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -399,85 +406,85 @@ export type VerificationStatus =
 /** A class that represents a VerificationStatus record. */
 export interface VerificationStatusRecord {
   /** Status of the verification operation. */
-  status?: VerificationStatus;
+  status?: VerificationStatus | undefined;
   /** Error code. This property will only be present if the status is UnableToVerify. */
-  errorCode?: string;
+  errorCode?: string | undefined;
 }
 /** List of VerificationStatusRecord */
 export interface DomainPropertiesVerificationStates {
   /** A class that represents a VerificationStatus record. */
-  Domain?: VerificationStatusRecord;
+  Domain?: VerificationStatusRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  SPF?: VerificationStatusRecord;
+  SPF?: VerificationStatusRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  DKIM?: VerificationStatusRecord;
+  DKIM?: VerificationStatusRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  DKIM2?: VerificationStatusRecord;
+  DKIM2?: VerificationStatusRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  DMARC?: VerificationStatusRecord;
+  DMARC?: VerificationStatusRecord | undefined;
 }
 /** A class that represents a VerificationStatus record. */
 export interface DnsRecord {
   /** Type of the DNS record. Example: TXT */
-  type?: string;
+  type?: string | undefined;
   /** Name of the DNS record. */
-  name?: string;
+  name?: string | undefined;
   /** Value of the DNS record. */
-  value?: string;
+  value?: string | undefined;
   /** Represents an expiry time in seconds to represent how long this entry can be cached by the resolver, default = 3600sec. */
-  ttl?: number;
+  ttl?: number | undefined;
 }
 /** List of DnsRecord */
 export interface DomainPropertiesVerificationRecords {
   /** A class that represents a VerificationStatus record. */
-  Domain?: DnsRecord;
+  Domain?: DnsRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  SPF?: DnsRecord;
+  SPF?: DnsRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  DKIM?: DnsRecord;
+  DKIM?: DnsRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  DKIM2?: DnsRecord;
+  DKIM2?: DnsRecord | undefined;
   /** A class that represents a VerificationStatus record. */
-  DMARC?: DnsRecord;
+  DMARC?: DnsRecord | undefined;
 }
 /** A class that describes the properties of a Domains resource. */
 export interface DomainProperties {
   /** Provisioning state of the resource. */
-  provisioningState?: DomainsProvisioningState;
+  provisioningState?: DomainsProvisioningState | undefined;
   /** The location where the Domains resource data is stored at rest. */
-  dataLocation?: string;
+  dataLocation?: string | undefined;
   /** P2 sender domain that is displayed to the email recipients [RFC 5322]. */
-  fromSenderDomain?: string;
+  fromSenderDomain?: string | undefined;
   /** P1 sender domain that is present on the email envelope [RFC 5321]. */
-  mailFromSenderDomain?: string;
+  mailFromSenderDomain?: string | undefined;
   /** Describes how a Domains resource is being managed. */
   domainManagement: DomainManagement;
   /** List of VerificationStatusRecord */
-  verificationStates?: DomainPropertiesVerificationStates;
+  verificationStates?: DomainPropertiesVerificationStates | undefined;
   /** List of DnsRecord */
-  verificationRecords?: DomainPropertiesVerificationRecords;
+  verificationRecords?: DomainPropertiesVerificationRecords | undefined;
   /** Describes whether user engagement tracking is enabled or disabled. */
-  userEngagementTracking?: UserEngagementTracking;
+  userEngagementTracking?: UserEngagementTracking | undefined;
 }
 export interface DomainsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DomainsCreateOrUpdateResponseTagsMap;
+  tags?: DomainsCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of a Domains resource. */
-  properties?: DomainProperties;
+  properties?: DomainProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DomainsInitiateVerificationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -493,9 +500,9 @@ export interface DomainsInitiateVerificationRequest {
 }
 export interface DomainsInitiateVerificationResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Resource tags. */
 export type EmailServicesCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -513,7 +520,7 @@ export type EmailServicesProvisioningState =
 /** A class that describes the properties of the EmailService. */
 export interface EmailServiceProperties {
   /** Provisioning state of the resource. */
-  provisioningState?: EmailServicesProvisioningState | (string & {});
+  provisioningState?: EmailServicesProvisioningState | (string & {}) | undefined;
   /** The location where the email service stores its data at rest. */
   dataLocation: string;
 }
@@ -525,33 +532,33 @@ export interface EmailServicesCreateOrUpdateRequest {
   /** The name of the EmailService resource. */
   emailServiceName: string;
   /** Resource tags. */
-  tags?: EmailServicesCreateOrUpdateRequestTagsMap;
+  tags?: EmailServicesCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: EmailServiceProperties;
+  properties?: EmailServiceProperties | undefined;
 }
 /** Resource tags. */
 export type EmailServicesCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface EmailServicesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: EmailServicesCreateOrUpdateResponseTagsMap;
+  tags?: EmailServicesCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: EmailServiceProperties;
+  properties?: EmailServiceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface GetCommunicationServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -570,30 +577,32 @@ export type GetCommunicationServiceResponseIdentityUserAssignedIdentitiesMap = {
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface GetCommunicationServiceResponseIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: ManagedServiceIdentityType;
   /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
-  userAssignedIdentities?: GetCommunicationServiceResponseIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?:
+    | GetCommunicationServiceResponseIdentityUserAssignedIdentitiesMap
+    | undefined;
 }
 export interface GetCommunicationServiceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetCommunicationServiceResponseTagsMap;
+  tags?: GetCommunicationServiceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: CommunicationServiceProperties;
+  properties?: CommunicationServiceProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: GetCommunicationServiceResponseIdentity;
+  identity?: GetCommunicationServiceResponseIdentity | undefined;
 }
 export interface GetDomainRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -609,19 +618,19 @@ export interface GetDomainRequest {
 export type GetDomainResponseTagsMap = { [key: string]: string | undefined };
 export interface GetDomainResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetDomainResponseTagsMap;
+  tags?: GetDomainResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of a Domains resource. */
-  properties?: DomainProperties;
+  properties?: DomainProperties | undefined;
 }
 export interface GetEmailServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -635,19 +644,19 @@ export interface GetEmailServiceRequest {
 export type GetEmailServiceResponseTagsMap = { [key: string]: string | undefined };
 export interface GetEmailServiceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetEmailServiceResponseTagsMap;
+  tags?: GetEmailServiceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: EmailServiceProperties;
+  properties?: EmailServiceProperties | undefined;
 }
 export interface GetSenderUsernameRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -675,25 +684,25 @@ export type ProvisioningState =
 /** A class that describes the properties of a SenderUsername resource. */
 export interface SenderUsernameProperties {
   /** The location where the SenderUsername resource data is stored at rest. */
-  dataLocation?: string;
+  dataLocation?: string | undefined;
   /** A sender senderUsername to be used when sending emails. */
   username: string;
   /** The display name for the senderUsername. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Provisioning state of the resource. Unknown is the default state for Communication Services. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 export interface GetSenderUsernameResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SenderUsername resource. */
-  properties?: SenderUsernameProperties;
+  properties?: SenderUsernameProperties | undefined;
 }
 export interface GetSmtpUsernameRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -716,15 +725,15 @@ export interface SmtpUsernameProperties {
 }
 export interface GetSmtpUsernameResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SmtpUsername resource. */
-  properties?: SmtpUsernameProperties;
+  properties?: SmtpUsernameProperties | undefined;
 }
 export interface GetSuppressionListRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -741,25 +750,25 @@ export interface GetSuppressionListRequest {
 /** A class that describes the properties of a SuppressionList resource. */
 export interface SuppressionListProperties {
   /** The name of the suppression list. This value must match one of the valid sender usernames of the sending domain. */
-  listName?: string;
+  listName?: string | undefined;
   /** The date the resource was last updated. */
-  lastUpdatedTimeStamp?: string;
+  lastUpdatedTimeStamp?: string | undefined;
   /** The date the resource was created. */
-  createdTimeStamp?: string;
+  createdTimeStamp?: string | undefined;
   /** The location where the SuppressionListAddress data is stored at rest. This value is inherited from the parent Domains resource. */
-  dataLocation?: string;
+  dataLocation?: string | undefined;
 }
 export interface GetSuppressionListResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SuppressionList resource. */
-  properties?: SuppressionListProperties;
+  properties?: SuppressionListProperties | undefined;
 }
 export interface GetSuppressionListAddressRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -780,33 +789,35 @@ export interface SuppressionListAddressProperties {
   /** Email address of the recipient. */
   email: string;
   /** The first name of the email recipient. */
-  firstName?: string;
+  firstName?: string | undefined;
   /** The last name of the email recipient. */
-  lastName?: string;
+  lastName?: string | undefined;
   /** An optional property to provide contextual notes or a description for an address. */
-  notes?: string;
+  notes?: string | undefined;
   /** The date the address was last updated in a suppression list. */
-  lastModified?: string;
+  lastModified?: string | undefined;
   /** The location where the SuppressionListAddress data is stored at rest. This value is inherited from the parent Domains resource. */
-  dataLocation?: string;
+  dataLocation?: string | undefined;
 }
 export interface GetSuppressionListAddressResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SuppressionListAddress resource. */
-  properties?: SuppressionListAddressProperties;
+  properties?: SuppressionListAddressProperties | undefined;
 }
 export interface ListCommunicationServiceByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type CommunicationServiceResourceTagsMap = { [key: string]: string | undefined };
@@ -817,31 +828,33 @@ export type CommunicationServiceResourceIdentityUserAssignedIdentitiesMap = {
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface CommunicationServiceResourceIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: ManagedServiceIdentityType;
   /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
-  userAssignedIdentities?: CommunicationServiceResourceIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?:
+    | CommunicationServiceResourceIdentityUserAssignedIdentitiesMap
+    | undefined;
 }
 /** A class representing a CommunicationService resource. */
 export interface CommunicationServiceResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CommunicationServiceResourceTagsMap;
+  tags?: CommunicationServiceResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: CommunicationServiceProperties;
+  properties?: CommunicationServiceProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CommunicationServiceResourceIdentity;
+  identity?: CommunicationServiceResourceIdentity | undefined;
 }
 /** The CommunicationServiceResource items on this page */
 export type CommunicationServiceResourceListValueList = Array<CommunicationServiceResource>;
@@ -850,11 +863,13 @@ export interface CommunicationServiceResourceList {
   /** The CommunicationServiceResource items on this page */
   value: CommunicationServiceResourceListValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCommunicationServiceBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListCommunicationServiceKeysRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -867,13 +882,13 @@ export interface ListCommunicationServiceKeysRequest {
 /** A class representing the access keys of a CommunicationService. */
 export interface CommunicationServiceKeys {
   /** The primary access key. */
-  primaryKey?: string;
+  primaryKey?: string | undefined;
   /** The secondary access key. */
-  secondaryKey?: string;
+  secondaryKey?: string | undefined;
   /** CommunicationService connection string constructed via the primaryKey */
-  primaryConnectionString?: string;
+  primaryConnectionString?: string | Redacted.Redacted<string> | undefined;
   /** CommunicationService connection string constructed via the secondaryKey */
-  secondaryConnectionString?: string;
+  secondaryConnectionString?: string | Redacted.Redacted<string> | undefined;
 }
 export interface ListDomainByEmailServiceResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -882,25 +897,27 @@ export interface ListDomainByEmailServiceResourceRequest {
   resourceGroupName: string;
   /** The name of the EmailService resource. */
   emailServiceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DomainResourceTagsMap = { [key: string]: string | undefined };
 /** A class representing a Domains resource. */
 export interface DomainResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DomainResourceTagsMap;
+  tags?: DomainResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of a Domains resource. */
-  properties?: DomainProperties;
+  properties?: DomainProperties | undefined;
 }
 /** The DomainResource items on this page */
 export type DomainResourceListValueList = Array<DomainResource>;
@@ -909,32 +926,34 @@ export interface DomainResourceList {
   /** The DomainResource items on this page */
   value: DomainResourceListValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListEmailServiceByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type EmailServiceResourceTagsMap = { [key: string]: string | undefined };
 /** A class representing an EmailService resource. */
 export interface EmailServiceResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: EmailServiceResourceTagsMap;
+  tags?: EmailServiceResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: EmailServiceProperties;
+  properties?: EmailServiceProperties | undefined;
 }
 /** The EmailServiceResource items on this page */
 export type EmailServiceResourceListValueList = Array<EmailServiceResource>;
@@ -943,11 +962,13 @@ export interface EmailServiceResourceList {
   /** The EmailServiceResource items on this page */
   value: EmailServiceResourceListValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListEmailServiceBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListEmailServiceVerifiedExchangeOnlineDomainsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -957,17 +978,20 @@ export interface ListEmailServiceVerifiedExchangeOnlineDomainsRequest {
 export type VerifiedExchangeOnlineDomainList = Array<string>;
 export type ListEmailServiceVerifiedExchangeOnlineDomainsResponse =
   VerifiedExchangeOnlineDomainList;
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Localized display information for this particular operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
-  provider?: string;
+  provider?: string | undefined;
   /** The localized friendly name of the resource type related to this operation. E.g. "Virtual Machines" or "Job Schedule Collections". */
-  resource?: string;
+  resource?: string | undefined;
   /** The concise, localized friendly name for the operation; suitable for dropdowns. E.g. "Create or Update Virtual Machine", "Restart Virtual Machine". */
-  operation?: string;
+  operation?: string | undefined;
   /** The short, localized friendly description of the operation; suitable for tool tips and detailed views. */
-  description?: string;
+  description?: string | undefined;
 }
 /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
 export type OperationOrigin = "user" | "system" | "user,system";
@@ -976,23 +1000,23 @@ export type OperationActionType = "Internal";
 /** Details of a REST API operation, returned from the Resource Provider Operations API */
 export interface Operation {
   /** The name of the operation, as per Resource-Based Access Control (RBAC). Examples: "Microsoft.Compute/virtualMachines/write", "Microsoft.Compute/virtualMachines/capture/action" */
-  name?: string;
+  name?: string | undefined;
   /** Whether the operation applies to data-plane. This is "true" for data-plane operations and "false" for ARM/control-plane operations. */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** Localized display information for this particular operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Enum. Indicates the action type. "Internal" refers to actions that are for internal only APIs. */
-  actionType?: OperationActionType;
+  actionType?: OperationActionType | undefined;
 }
 /** List of operations supported by the resource provider */
 export type ListOperationsResponseValueList = Array<Operation>;
 export interface ListOperationsResponse {
   /** List of operations supported by the resource provider */
-  value?: ListOperationsResponseValueList;
+  value: ListOperationsResponseValueList;
   /** URL to get the next set of operation list results (if there are any). */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSenderUsernameByDomainsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1003,19 +1027,21 @@ export interface ListSenderUsernameByDomainsRequest {
   emailServiceName: string;
   /** The name of the Domains resource. */
   domainName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A class representing a SenderUsername resource. */
 export interface SenderUsernameResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SenderUsername resource. */
-  properties?: SenderUsernameProperties;
+  properties?: SenderUsernameProperties | undefined;
 }
 /** The SenderUsernameResource items on this page */
 export type SenderUsernameResourceCollectionValueList = Array<SenderUsernameResource>;
@@ -1024,7 +1050,7 @@ export interface SenderUsernameResourceCollection {
   /** The SenderUsernameResource items on this page */
   value: SenderUsernameResourceCollectionValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSmtpUsernamesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1033,19 +1059,21 @@ export interface ListSmtpUsernamesRequest {
   resourceGroupName: string;
   /** The name of the CommunicationService resource. */
   communicationServiceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The object describing the smtp username resource. */
 export interface SmtpUsernameResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SmtpUsername resource. */
-  properties?: SmtpUsernameProperties;
+  properties?: SmtpUsernameProperties | undefined;
 }
 /** The SmtpUsernameResource items on this page */
 export type SmtpUsernameResourceCollectionValueList = Array<SmtpUsernameResource>;
@@ -1054,7 +1082,7 @@ export interface SmtpUsernameResourceCollection {
   /** The SmtpUsernameResource items on this page */
   value: SmtpUsernameResourceCollectionValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSuppressionListAddressesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1067,19 +1095,21 @@ export interface ListSuppressionListAddressesRequest {
   domainName: string;
   /** The name of the suppression list. */
   suppressionListName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A object that represents a SuppressionList record. */
 export interface SuppressionListAddressResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SuppressionListAddress resource. */
-  properties?: SuppressionListAddressProperties;
+  properties?: SuppressionListAddressProperties | undefined;
 }
 /** The SuppressionListAddressResource items on this page */
 export type SuppressionListAddressResourceCollectionValueList =
@@ -1089,7 +1119,7 @@ export interface SuppressionListAddressResourceCollection {
   /** The SuppressionListAddressResource items on this page */
   value: SuppressionListAddressResourceCollectionValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSuppressionListByDomainRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1100,19 +1130,21 @@ export interface ListSuppressionListByDomainRequest {
   emailServiceName: string;
   /** The name of the Domains resource. */
   domainName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A class representing a SuppressionList resource. */
 export interface SuppressionListResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SuppressionList resource. */
-  properties?: SuppressionListProperties;
+  properties?: SuppressionListProperties | undefined;
 }
 /** The SuppressionListResource items on this page */
 export type SuppressionListResourceCollectionValueList = Array<SuppressionListResource>;
@@ -1121,7 +1153,7 @@ export interface SuppressionListResourceCollection {
   /** The SuppressionListResource items on this page */
   value: SuppressionListResourceCollectionValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** The keyType to regenerate. Must be either 'primary' or 'secondary'(case-insensitive). */
 export type KeyType = "Primary" | "Secondary";
@@ -1133,14 +1165,14 @@ export interface RegenerateCommunicationServiceKeyRequest {
   /** The name of the CommunicationService resource. */
   communicationServiceName: string;
   /** The keyType to regenerate. Must be either 'primary' or 'secondary'(case-insensitive). */
-  keyType?: KeyType | (string & {});
+  keyType?: KeyType | (string & {}) | undefined;
 }
 /** A class that describes the properties of a SenderUsername resource. */
 export interface SenderUsernamePropertiesInput {
   /** A sender senderUsername to be used when sending emails. */
   username: string;
   /** The display name for the senderUsername. */
-  displayName?: string;
+  displayName?: string | undefined;
 }
 export interface SenderUsernamesCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1154,19 +1186,19 @@ export interface SenderUsernamesCreateOrUpdateRequest {
   /** The valid sender Username. */
   senderUsername: string;
   /** The properties of a SenderUsername resource. */
-  properties?: SenderUsernamePropertiesInput;
+  properties?: SenderUsernamePropertiesInput | undefined;
 }
 export interface SenderUsernamesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SenderUsername resource. */
-  properties?: SenderUsernameProperties;
+  properties?: SenderUsernameProperties | undefined;
 }
 export interface SmtpUsernamesCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1178,30 +1210,30 @@ export interface SmtpUsernamesCreateOrUpdateRequest {
   /** The name of the SmtpUsernameResource. */
   smtpUsername: string;
   /** The properties of a SmtpUsername resource. */
-  properties?: SmtpUsernameProperties;
+  properties?: SmtpUsernameProperties | undefined;
 }
 export interface SmtpUsernamesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SmtpUsername resource. */
-  properties?: SmtpUsernameProperties;
+  properties?: SmtpUsernameProperties | undefined;
 }
 /** A class that describes the properties of a SuppressionListAddress resource. */
 export interface SuppressionListAddressPropertiesInput {
   /** Email address of the recipient. */
   email: string;
   /** The first name of the email recipient. */
-  firstName?: string;
+  firstName?: string | undefined;
   /** The last name of the email recipient. */
-  lastName?: string;
+  lastName?: string | undefined;
   /** An optional property to provide contextual notes or a description for an address. */
-  notes?: string;
+  notes?: string | undefined;
 }
 export interface SuppressionListAddressesCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1217,24 +1249,24 @@ export interface SuppressionListAddressesCreateOrUpdateRequest {
   /** The id of the address in a suppression list. */
   addressId: string;
   /** The properties of a SuppressionListAddress resource. */
-  properties?: SuppressionListAddressPropertiesInput;
+  properties?: SuppressionListAddressPropertiesInput | undefined;
 }
 export interface SuppressionListAddressesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SuppressionListAddress resource. */
-  properties?: SuppressionListAddressProperties;
+  properties?: SuppressionListAddressProperties | undefined;
 }
 /** A class that describes the properties of a SuppressionList resource. */
 export interface SuppressionListPropertiesInput {
   /** The name of the suppression list. This value must match one of the valid sender usernames of the sending domain. */
-  listName?: string;
+  listName?: string | undefined;
 }
 export interface SuppressionListsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1248,19 +1280,19 @@ export interface SuppressionListsCreateOrUpdateRequest {
   /** The name of the suppression list. */
   suppressionListName: string;
   /** The properties of a SuppressionList resource. */
-  properties?: SuppressionListPropertiesInput;
+  properties?: SuppressionListPropertiesInput | undefined;
 }
 export interface SuppressionListsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a SuppressionList resource. */
-  properties?: SuppressionListProperties;
+  properties?: SuppressionListProperties | undefined;
 }
 /** Tags of the service which is a list of key value pairs that describe the resource. */
 export type UpdateCommunicationServiceRequestTagsMap = { [key: string]: string | undefined };
@@ -1272,11 +1304,14 @@ export type CommunicationServiceUpdatePropertiesPublicNetworkAccess =
 /** A class that describes the properties that can be updated for CommunicationService resource. */
 export interface CommunicationServiceUpdateProperties {
   /** List of email Domain resource Ids. */
-  linkedDomains?: DomainsResourceList;
+  linkedDomains?: DomainsResourceList | undefined;
   /** Allow, disallow, or let network security perimeter configuration control public network access to the protected resource. Value is optional but if passed in, it must be 'Enabled', 'Disabled' or 'SecuredByPerimeter'. */
-  publicNetworkAccess?: CommunicationServiceUpdatePropertiesPublicNetworkAccess | (string & {});
+  publicNetworkAccess?:
+    | CommunicationServiceUpdatePropertiesPublicNetworkAccess
+    | (string & {})
+    | undefined;
   /** Disable local authentication for the CommunicationService. */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
 }
 /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
 export type UpdateCommunicationServiceRequestIdentityUserAssignedIdentitiesMap = {
@@ -1286,7 +1321,9 @@ export type UpdateCommunicationServiceRequestIdentityUserAssignedIdentitiesMap =
 export interface UpdateCommunicationServiceRequestIdentity {
   type: ManagedServiceIdentityType | (string & {});
   /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
-  userAssignedIdentities?: UpdateCommunicationServiceRequestIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?:
+    | UpdateCommunicationServiceRequestIdentityUserAssignedIdentitiesMap
+    | undefined;
 }
 export interface UpdateCommunicationServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1296,11 +1333,11 @@ export interface UpdateCommunicationServiceRequest {
   /** The name of the CommunicationService resource. */
   communicationServiceName: string;
   /** Tags of the service which is a list of key value pairs that describe the resource. */
-  tags?: UpdateCommunicationServiceRequestTagsMap;
+  tags?: UpdateCommunicationServiceRequestTagsMap | undefined;
   /** The properties of the service. */
-  properties?: CommunicationServiceUpdateProperties;
+  properties?: CommunicationServiceUpdateProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: UpdateCommunicationServiceRequestIdentity;
+  identity?: UpdateCommunicationServiceRequestIdentity | undefined;
 }
 /** Resource tags. */
 export type UpdateCommunicationServiceResponseTagsMap = { [key: string]: string | undefined };
@@ -1311,37 +1348,39 @@ export type UpdateCommunicationServiceResponseIdentityUserAssignedIdentitiesMap 
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface UpdateCommunicationServiceResponseIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: ManagedServiceIdentityType;
   /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
-  userAssignedIdentities?: UpdateCommunicationServiceResponseIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?:
+    | UpdateCommunicationServiceResponseIdentityUserAssignedIdentitiesMap
+    | undefined;
 }
 export interface UpdateCommunicationServiceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateCommunicationServiceResponseTagsMap;
+  tags?: UpdateCommunicationServiceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: CommunicationServiceProperties;
+  properties?: CommunicationServiceProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: UpdateCommunicationServiceResponseIdentity;
+  identity?: UpdateCommunicationServiceResponseIdentity | undefined;
 }
 /** Tags of the service which is a list of key value pairs that describe the resource. */
 export type UpdateDomainRequestTagsMap = { [key: string]: string | undefined };
 /** A class that describes the updatable properties of a Domains resource. */
 export interface UpdateDomainProperties {
   /** Describes whether user engagement tracking is enabled or disabled. */
-  userEngagementTracking?: UserEngagementTracking | (string & {});
+  userEngagementTracking?: UserEngagementTracking | (string & {}) | undefined;
 }
 export interface UpdateDomainRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1353,31 +1392,31 @@ export interface UpdateDomainRequest {
   /** The name of the Domains resource. */
   domainName: string;
   /** Tags of the service which is a list of key value pairs that describe the resource. */
-  tags?: UpdateDomainRequestTagsMap;
+  tags?: UpdateDomainRequestTagsMap | undefined;
   /** A class that describes the updatable properties of a Domains resource. */
-  properties?: UpdateDomainProperties;
+  properties?: UpdateDomainProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateDomainResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateDomainResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateDomainResponseTagsMap;
+  tags?: UpdateDomainResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of a Domains resource. */
-  properties?: DomainProperties;
+  properties?: DomainProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags of the service which is a list of key value pairs that describe the resource. */
 export type UpdateEmailServiceRequestTagsMap = { [key: string]: string | undefined };
@@ -1389,29 +1428,29 @@ export interface UpdateEmailServiceRequest {
   /** The name of the EmailService resource. */
   emailServiceName: string;
   /** Tags of the service which is a list of key value pairs that describe the resource. */
-  tags?: UpdateEmailServiceRequestTagsMap;
+  tags?: UpdateEmailServiceRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateEmailServiceResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateEmailServiceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateEmailServiceResponseTagsMap;
+  tags?: UpdateEmailServiceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties of the service. */
-  properties?: EmailServiceProperties;
+  properties?: EmailServiceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type CancelDomainVerificationError = AzureOpError;
 /** Cancel Verification Cancel verification of DNS record. */
@@ -1423,7 +1462,8 @@ export const CancelDomainVerification: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CancelDomainVerificationRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CancelDomainVerificationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1440,7 +1480,8 @@ export const CheckCommunicationServiceNameAvailability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(16, __c2, 0) as any as S.Schema<CheckCommunicationServiceNameAvailabilityRequest>,
   output: __S(17, __c2, 1) as any as S.Schema<CheckCommunicationServiceNameAvailabilityResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1457,7 +1498,8 @@ export const CommunicationServicesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(185, __c23, 1) as any as S.Schema<CommunicationServicesCreateOrUpdateRequest>,
   output: __S(186, __c23, 2) as any as S.Schema<CommunicationServicesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1474,7 +1516,8 @@ export const CommunicationServicesLinkNotificationHub: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c44, 0) as any as S.Schema<CommunicationServicesLinkNotificationHubRequest>,
   output: __S(353, __c44, 1) as any as S.Schema<LinkedNotificationHub>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1491,7 +1534,8 @@ export const DeleteCommunicationService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(440, __c55, 0) as any as S.Schema<DeleteCommunicationServiceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteCommunicationServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1508,7 +1552,8 @@ export const DeleteDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(456, __c57, 0) as any as S.Schema<DeleteDomainRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteDomainResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1525,7 +1570,8 @@ export const DeleteEmailService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(464, __c58, 0) as any as S.Schema<DeleteEmailServiceRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteEmailServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1542,7 +1588,8 @@ export const DeleteSenderUsername: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(472, __c59, 0) as any as S.Schema<DeleteSenderUsernameRequest>,
   output: __S(232, __c29, 0) as any as S.Schema<DeleteSenderUsernameResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1559,7 +1606,8 @@ export const DeleteSmtpUsername: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c60, 0) as any as S.Schema<DeleteSmtpUsernameRequest>,
   output: __S(232, __c29, 0) as any as S.Schema<DeleteSmtpUsernameResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1576,7 +1624,8 @@ export const DeleteSuppressionList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(488, __c61, 0) as any as S.Schema<DeleteSuppressionListRequest>,
   output: __S(232, __c29, 0) as any as S.Schema<DeleteSuppressionListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1593,7 +1642,8 @@ export const DeleteSuppressionListAddress: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c3, 0) as any as S.Schema<DeleteSuppressionListAddressRequest>,
   output: __S(232, __c29, 0) as any as S.Schema<DeleteSuppressionListAddressResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1610,7 +1660,8 @@ export const DomainsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(33, __c4, 1) as any as S.Schema<DomainsCreateOrUpdateRequest>,
   output: __S(48, __c6, 0) as any as S.Schema<DomainsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1627,7 +1678,8 @@ export const DomainsInitiateVerification: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c7, 0) as any as S.Schema<DomainsInitiateVerificationRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DomainsInitiateVerificationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1644,7 +1696,8 @@ export const EmailServicesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<EmailServicesCreateOrUpdateRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<EmailServicesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1661,7 +1714,8 @@ export const GetCommunicationService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(88, __c11, 0) as any as S.Schema<GetCommunicationServiceRequest>,
   output: __S(96, __c12, 0) as any as S.Schema<GetCommunicationServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1678,7 +1732,8 @@ export const GetDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(104, __c13, 0) as any as S.Schema<GetDomainRequest>,
   output: __S(112, __c14, 0) as any as S.Schema<GetDomainResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1695,7 +1750,8 @@ export const GetEmailService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(120, __c15, 0) as any as S.Schema<GetEmailServiceRequest>,
   output: __S(128, __c16, 0) as any as S.Schema<GetEmailServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1712,7 +1768,8 @@ export const GetSenderUsername: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c17, 0) as any as S.Schema<GetSenderUsernameRequest>,
   output: __S(145, __c18, 1) as any as S.Schema<GetSenderUsernameResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1729,7 +1786,8 @@ export const GetSmtpUsername: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(152, __c19, 0) as any as S.Schema<GetSmtpUsernameRequest>,
   output: __S(161, __c20, 1) as any as S.Schema<GetSmtpUsernameResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1746,7 +1804,8 @@ export const GetSuppressionList: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c21, 0) as any as S.Schema<GetSuppressionListRequest>,
   output: __S(177, __c22, 1) as any as S.Schema<GetSuppressionListResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1763,7 +1822,8 @@ export const GetSuppressionListAddress: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c30, 0) as any as S.Schema<GetSuppressionListAddressRequest>,
   output: __S(249, __c31, 1) as any as S.Schema<GetSuppressionListAddressResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1772,37 +1832,53 @@ export const GetSuppressionListAddress: API.OperationMethod<
 
 export type ListCommunicationServiceByResourceGroupError = AzureOpError;
 /** List By Resource Group Handles requests to list all resources in a resource group. */
-export const ListCommunicationServiceByResourceGroup: API.OperationMethod<
+export const ListCommunicationServiceByResourceGroup: API.PaginatedOperationMethod<
   ListCommunicationServiceByResourceGroupRequest,
   CommunicationServiceResourceList,
   ListCommunicationServiceByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CommunicationServiceResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(256, __c32, 0) as any as S.Schema<ListCommunicationServiceByResourceGroupRequest>,
   output: __S(265, __c33, 1) as any as S.Schema<CommunicationServiceResourceList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCommunicationServiceByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCommunicationServiceBySubscriptionError = AzureOpError;
 /** List By Subscription Handles requests to list all resources in a subscription. */
-export const ListCommunicationServiceBySubscription: API.OperationMethod<
+export const ListCommunicationServiceBySubscription: API.PaginatedOperationMethod<
   ListCommunicationServiceBySubscriptionRequest,
   CommunicationServiceResourceList,
   ListCommunicationServiceBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CommunicationServiceResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(272, __c34, 0) as any as S.Schema<ListCommunicationServiceBySubscriptionRequest>,
   output: __S(265, __c33, 1) as any as S.Schema<CommunicationServiceResourceList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCommunicationServiceBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCommunicationServiceKeysError = AzureOpError;
 /** List Keys Get the access keys of the CommunicationService resource. */
@@ -1814,7 +1890,8 @@ export const ListCommunicationServiceKeys: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(280, __c35, 0) as any as S.Schema<ListCommunicationServiceKeysRequest>,
   output: __S(288, __c36, 0) as any as S.Schema<CommunicationServiceKeys>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1823,54 +1900,78 @@ export const ListCommunicationServiceKeys: API.OperationMethod<
 
 export type ListDomainByEmailServiceResourceError = AzureOpError;
 /** List by EmailService Handles requests to list all Domains resources under the parent EmailServices resource. */
-export const ListDomainByEmailServiceResource: API.OperationMethod<
+export const ListDomainByEmailServiceResource: API.PaginatedOperationMethod<
   ListDomainByEmailServiceResourceRequest,
   DomainResourceList,
   ListDomainByEmailServiceResourceError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DomainResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(296, __c37, 0) as any as S.Schema<ListDomainByEmailServiceResourceRequest>,
   output: __S(298, __c37, 2) as any as S.Schema<DomainResourceList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDomainByEmailServiceResource",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListEmailServiceByResourceGroupError = AzureOpError;
 /** List By Resource Group Handles requests to list all resources in a resource group. */
-export const ListEmailServiceByResourceGroup: API.OperationMethod<
+export const ListEmailServiceByResourceGroup: API.PaginatedOperationMethod<
   ListEmailServiceByResourceGroupRequest,
   EmailServiceResourceList,
   ListEmailServiceByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  EmailServiceResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(304, __c38, 0) as any as S.Schema<ListEmailServiceByResourceGroupRequest>,
   output: __S(313, __c39, 1) as any as S.Schema<EmailServiceResourceList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListEmailServiceByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListEmailServiceBySubscriptionError = AzureOpError;
 /** List By Subscription Handles requests to list all resources in a subscription. */
-export const ListEmailServiceBySubscription: API.OperationMethod<
+export const ListEmailServiceBySubscription: API.PaginatedOperationMethod<
   ListEmailServiceBySubscriptionRequest,
   EmailServiceResourceList,
   ListEmailServiceBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  EmailServiceResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(320, __c40, 0) as any as S.Schema<ListEmailServiceBySubscriptionRequest>,
   output: __S(313, __c39, 1) as any as S.Schema<EmailServiceResourceList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListEmailServiceBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListEmailServiceVerifiedExchangeOnlineDomainsError = AzureOpError;
 /** List Verified Domains From Exchange Online Get a list of domains that are fully verified in Exchange Online. */
@@ -1890,7 +1991,8 @@ export const ListEmailServiceVerifiedExchangeOnlineDomains: API.OperationMethod<
     __c41,
     1,
   ) as any as S.Schema<ListEmailServiceVerifiedExchangeOnlineDomainsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1899,88 +2001,128 @@ export const ListEmailServiceVerifiedExchangeOnlineDomains: API.OperationMethod<
 
 export type ListOperationsError = AzureOpError;
 /** List Operations Lists all of the available REST API operations of the Microsoft.Communication provider. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ListOperationsResponse,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(336, __c42, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(340, __c42, 4) as any as S.Schema<ListOperationsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSenderUsernameByDomainsError = AzureOpError;
 /** ListBy_Domains List all valid sender usernames for a domains resource. */
-export const ListSenderUsernameByDomains: API.OperationMethod<
+export const ListSenderUsernameByDomains: API.PaginatedOperationMethod<
   ListSenderUsernameByDomainsRequest,
   SenderUsernameResourceCollection,
   ListSenderUsernameByDomainsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SenderUsernameResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(344, __c43, 0) as any as S.Schema<ListSenderUsernameByDomainsRequest>,
   output: __S(346, __c43, 2) as any as S.Schema<SenderUsernameResourceCollection>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSenderUsernameByDomains",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSmtpUsernamesError = AzureOpError;
 /** Get Get all SmtpUsernameResources for a Communication resource. */
-export const ListSmtpUsernames: API.OperationMethod<
+export const ListSmtpUsernames: API.PaginatedOperationMethod<
   ListSmtpUsernamesRequest,
   SmtpUsernameResourceCollection,
   ListSmtpUsernamesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SmtpUsernameResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(360, __c45, 0) as any as S.Schema<ListSmtpUsernamesRequest>,
   output: __S(362, __c45, 2) as any as S.Schema<SmtpUsernameResourceCollection>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSmtpUsernames",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSuppressionListAddressesError = AzureOpError;
 /** Get Get all the addresses in a suppression list. */
-export const ListSuppressionListAddresses: API.OperationMethod<
+export const ListSuppressionListAddresses: API.PaginatedOperationMethod<
   ListSuppressionListAddressesRequest,
   SuppressionListAddressResourceCollection,
   ListSuppressionListAddressesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SuppressionListAddressResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(368, __c46, 0) as any as S.Schema<ListSuppressionListAddressesRequest>,
   output: __S(370, __c46, 2) as any as S.Schema<SuppressionListAddressResourceCollection>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSuppressionListAddresses",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSuppressionListByDomainError = AzureOpError;
 /** List List all suppression lists for a domains resource. */
-export const ListSuppressionListByDomain: API.OperationMethod<
+export const ListSuppressionListByDomain: API.PaginatedOperationMethod<
   ListSuppressionListByDomainRequest,
   SuppressionListResourceCollection,
   ListSuppressionListByDomainError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SuppressionListResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(376, __c47, 0) as any as S.Schema<ListSuppressionListByDomainRequest>,
   output: __S(378, __c47, 2) as any as S.Schema<SuppressionListResourceCollection>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSuppressionListByDomain",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type RegenerateCommunicationServiceKeyError = AzureOpError;
 /** Regenerate Key Regenerate CommunicationService access key. PrimaryKey and SecondaryKey cannot be regenerated at the same time. */
@@ -1992,7 +2134,8 @@ export const RegenerateCommunicationServiceKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(384, __c48, 0) as any as S.Schema<RegenerateCommunicationServiceKeyRequest>,
   output: __S(288, __c36, 0) as any as S.Schema<CommunicationServiceKeys>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2009,7 +2152,8 @@ export const SenderUsernamesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(393, __c49, 1) as any as S.Schema<SenderUsernamesCreateOrUpdateRequest>,
   output: __S(145, __c18, 1) as any as S.Schema<SenderUsernamesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2026,7 +2170,8 @@ export const SmtpUsernamesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(400, __c50, 0) as any as S.Schema<SmtpUsernamesCreateOrUpdateRequest>,
   output: __S(161, __c20, 1) as any as S.Schema<SmtpUsernamesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2043,7 +2188,8 @@ export const SuppressionListAddressesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(409, __c51, 1) as any as S.Schema<SuppressionListAddressesCreateOrUpdateRequest>,
   output: __S(249, __c31, 1) as any as S.Schema<SuppressionListAddressesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2060,7 +2206,8 @@ export const SuppressionListsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(417, __c52, 1) as any as S.Schema<SuppressionListsCreateOrUpdateRequest>,
   output: __S(177, __c22, 1) as any as S.Schema<SuppressionListsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2077,7 +2224,8 @@ export const UpdateCommunicationService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(425, __c53, 1) as any as S.Schema<UpdateCommunicationServiceRequest>,
   output: __S(96, __c12, 0) as any as S.Schema<UpdateCommunicationServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2094,7 +2242,8 @@ export const UpdateDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(433, __c54, 1) as any as S.Schema<UpdateDomainRequest>,
   output: __S(48, __c6, 0) as any as S.Schema<UpdateDomainResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2111,7 +2260,8 @@ export const UpdateEmailService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c56, 0) as any as S.Schema<UpdateEmailServiceRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<UpdateEmailServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2793,12 +2943,14 @@ function __c32(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Communication/communicationServices",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCommunicationServiceByResourceGroupRequest" });
@@ -2823,12 +2975,14 @@ function __c34(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Communication/communicationServices",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCommunicationServiceBySubscriptionRequest" });
@@ -2860,8 +3014,8 @@ function __c36(j: number): any {
         S.Struct({
           primaryKey: S.optional(S.String),
           secondaryKey: S.optional(S.String),
-          primaryConnectionString: S.optional(S.String),
-          secondaryConnectionString: S.optional(S.String),
+          primaryConnectionString: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          secondaryConnectionString: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "CommunicationServiceKeys" });
   }
@@ -2874,12 +3028,14 @@ function __c37(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           emailServiceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Communication/emailServices/{emailServiceName}/domains",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDomainByEmailServiceResourceRequest" });
@@ -2901,12 +3057,14 @@ function __c38(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Communication/emailServices",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListEmailServiceByResourceGroupRequest" });
@@ -2931,12 +3089,14 @@ function __c40(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Communication/emailServices",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListEmailServiceBySubscriptionRequest" });
@@ -2967,12 +3127,15 @@ function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.Communication/operations",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -3000,7 +3163,7 @@ function __c42(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(339, __c42, 3)),
+          value: __S(339, __c42, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
@@ -3015,12 +3178,14 @@ function __c43(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           emailServiceName: S.String.pipe(T.Label()),
           domainName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Communication/emailServices/{emailServiceName}/domains/{domainName}/senderUsernames",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSenderUsernameByDomainsRequest" });
@@ -3070,12 +3235,14 @@ function __c45(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           communicationServiceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Communication/communicationServices/{communicationServiceName}/smtpUsernames",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSmtpUsernamesRequest" });
@@ -3100,12 +3267,14 @@ function __c46(j: number): any {
           emailServiceName: S.String.pipe(T.Label()),
           domainName: S.String.pipe(T.Label()),
           suppressionListName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Communication/emailServices/{emailServiceName}/domains/{domainName}/suppressionLists/{suppressionListName}/suppressionListAddresses",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSuppressionListAddressesRequest" });
@@ -3129,12 +3298,14 @@ function __c47(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           emailServiceName: S.String.pipe(T.Label()),
           domainName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Communication/emailServices/{emailServiceName}/domains/{domainName}/suppressionLists",
             code: 200,
             apiVersion: "2026-03-18",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSuppressionListByDomainRequest" });

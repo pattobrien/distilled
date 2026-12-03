@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -118,6 +120,15 @@ export class DBClusterAlreadyExistsFault
       /*@__PURE__*/ T.HttpError(400),
     ),
   ).pipe(C.withBadRequestError, C.withAlreadyExistsError) {}
+export class DBClusterDeletionProtected
+  extends /*@__PURE__*/ S.TaggedError<DBClusterDeletionProtected>()(
+    "DBClusterDeletionProtected",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.SyntheticError({
+      from: "InvalidParameterCombination",
+      message: { includes: "Cannot delete protected Cluster" },
+    }),
+  ) {}
 export class DBClusterEndpointAlreadyExistsFault
   extends /*@__PURE__*/ S.TaggedError<DBClusterEndpointAlreadyExistsFault>()(
     "DBClusterEndpointAlreadyExistsFault",
@@ -773,843 +784,844 @@ export class SubscriptionNotFoundFault
     ),
   ).pipe(C.withBadRequestError) {}
 export interface AddRoleToDBClusterMessage {
-  DBClusterIdentifier?: string;
-  RoleArn?: string;
-  FeatureName?: string;
+  DBClusterIdentifier?: string | undefined;
+  RoleArn?: string | undefined;
+  FeatureName?: string | undefined;
 }
 export interface AddRoleToDBClusterResponse {}
 export interface AddSourceIdentifierToSubscriptionMessage {
-  SubscriptionName?: string;
-  SourceIdentifier?: string;
+  SubscriptionName?: string | undefined;
+  SourceIdentifier?: string | undefined;
 }
 export type SourceIdsList = string[];
 export type EventCategoriesList = string[];
 export interface EventSubscription {
-  CustomerAwsId?: string;
-  CustSubscriptionId?: string;
-  SnsTopicArn?: string;
-  Status?: string;
-  SubscriptionCreationTime?: string;
-  SourceType?: string;
-  SourceIdsList?: string[];
-  EventCategoriesList?: string[];
-  Enabled?: boolean;
-  EventSubscriptionArn?: string;
+  CustomerAwsId?: string | undefined;
+  CustSubscriptionId?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  Status?: string | undefined;
+  SubscriptionCreationTime?: string | undefined;
+  SourceType?: string | undefined;
+  SourceIdsList?: string[] | undefined;
+  EventCategoriesList?: string[] | undefined;
+  Enabled?: boolean | undefined;
+  EventSubscriptionArn?: string | undefined;
 }
 export interface AddSourceIdentifierToSubscriptionResult {
-  EventSubscription?: EventSubscription;
+  EventSubscription?: EventSubscription | undefined;
 }
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface AddTagsToResourceMessage {
-  ResourceName?: string;
-  Tags?: Tag[];
+  ResourceName?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface AddTagsToResourceResponse {}
 export interface ApplyPendingMaintenanceActionMessage {
-  ResourceIdentifier?: string;
-  ApplyAction?: string;
-  OptInType?: string;
+  ResourceIdentifier?: string | undefined;
+  ApplyAction?: string | undefined;
+  OptInType?: string | undefined;
 }
 export interface PendingMaintenanceAction {
-  Action?: string;
-  AutoAppliedAfterDate?: Date;
-  ForcedApplyDate?: Date;
-  OptInStatus?: string;
-  CurrentApplyDate?: Date;
-  Description?: string;
+  Action?: string | undefined;
+  AutoAppliedAfterDate?: Date | undefined;
+  ForcedApplyDate?: Date | undefined;
+  OptInStatus?: string | undefined;
+  CurrentApplyDate?: Date | undefined;
+  Description?: string | undefined;
 }
 export type PendingMaintenanceActionDetails = PendingMaintenanceAction[];
 export interface ResourcePendingMaintenanceActions {
-  ResourceIdentifier?: string;
-  PendingMaintenanceActionDetails?: PendingMaintenanceAction[];
+  ResourceIdentifier?: string | undefined;
+  PendingMaintenanceActionDetails?: PendingMaintenanceAction[] | undefined;
 }
 export interface ApplyPendingMaintenanceActionResult {
-  ResourcePendingMaintenanceActions?: ResourcePendingMaintenanceActions;
+  ResourcePendingMaintenanceActions?: ResourcePendingMaintenanceActions | undefined;
 }
 export interface CopyDBClusterParameterGroupMessage {
-  SourceDBClusterParameterGroupIdentifier?: string;
-  TargetDBClusterParameterGroupIdentifier?: string;
-  TargetDBClusterParameterGroupDescription?: string;
-  Tags?: Tag[];
+  SourceDBClusterParameterGroupIdentifier?: string | undefined;
+  TargetDBClusterParameterGroupIdentifier?: string | undefined;
+  TargetDBClusterParameterGroupDescription?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface DBClusterParameterGroup {
-  DBClusterParameterGroupName?: string;
-  DBParameterGroupFamily?: string;
-  Description?: string;
-  DBClusterParameterGroupArn?: string;
+  DBClusterParameterGroupName?: string | undefined;
+  DBParameterGroupFamily?: string | undefined;
+  Description?: string | undefined;
+  DBClusterParameterGroupArn?: string | undefined;
 }
 export interface CopyDBClusterParameterGroupResult {
-  DBClusterParameterGroup?: DBClusterParameterGroup;
+  DBClusterParameterGroup?: DBClusterParameterGroup | undefined;
 }
 export interface CopyDBClusterSnapshotMessage {
-  SourceDBClusterSnapshotIdentifier?: string;
-  TargetDBClusterSnapshotIdentifier?: string;
-  KmsKeyId?: string;
-  PreSignedUrl?: string;
-  CopyTags?: boolean;
-  Tags?: Tag[];
+  SourceDBClusterSnapshotIdentifier?: string | undefined;
+  TargetDBClusterSnapshotIdentifier?: string | undefined;
+  KmsKeyId?: string | undefined;
+  PreSignedUrl?: string | undefined;
+  CopyTags?: boolean | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type AvailabilityZones = string[];
 export interface DBClusterSnapshot {
-  AvailabilityZones?: string[];
-  DBClusterSnapshotIdentifier?: string;
-  DBClusterIdentifier?: string;
-  SnapshotCreateTime?: Date;
-  Engine?: string;
-  AllocatedStorage?: number;
-  Status?: string;
-  Port?: number;
-  VpcId?: string;
-  ClusterCreateTime?: Date;
-  MasterUsername?: string;
-  EngineVersion?: string;
-  LicenseModel?: string;
-  SnapshotType?: string;
-  PercentProgress?: number;
-  StorageEncrypted?: boolean;
-  KmsKeyId?: string;
-  DBClusterSnapshotArn?: string;
-  SourceDBClusterSnapshotArn?: string;
-  IAMDatabaseAuthenticationEnabled?: boolean;
-  StorageType?: string;
+  AvailabilityZones?: string[] | undefined;
+  DBClusterSnapshotIdentifier?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  SnapshotCreateTime?: Date | undefined;
+  Engine?: string | undefined;
+  AllocatedStorage?: number | undefined;
+  Status?: string | undefined;
+  Port?: number | undefined;
+  VpcId?: string | undefined;
+  ClusterCreateTime?: Date | undefined;
+  MasterUsername?: string | undefined;
+  EngineVersion?: string | undefined;
+  LicenseModel?: string | undefined;
+  SnapshotType?: string | undefined;
+  PercentProgress?: number | undefined;
+  StorageEncrypted?: boolean | undefined;
+  KmsKeyId?: string | undefined;
+  DBClusterSnapshotArn?: string | undefined;
+  SourceDBClusterSnapshotArn?: string | undefined;
+  IAMDatabaseAuthenticationEnabled?: boolean | undefined;
+  StorageType?: string | undefined;
 }
 export interface CopyDBClusterSnapshotResult {
-  DBClusterSnapshot?: DBClusterSnapshot;
+  DBClusterSnapshot?: DBClusterSnapshot | undefined;
 }
 export interface CopyDBParameterGroupMessage {
-  SourceDBParameterGroupIdentifier?: string;
-  TargetDBParameterGroupIdentifier?: string;
-  TargetDBParameterGroupDescription?: string;
-  Tags?: Tag[];
+  SourceDBParameterGroupIdentifier?: string | undefined;
+  TargetDBParameterGroupIdentifier?: string | undefined;
+  TargetDBParameterGroupDescription?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface DBParameterGroup {
-  DBParameterGroupName?: string;
-  DBParameterGroupFamily?: string;
-  Description?: string;
-  DBParameterGroupArn?: string;
+  DBParameterGroupName?: string | undefined;
+  DBParameterGroupFamily?: string | undefined;
+  Description?: string | undefined;
+  DBParameterGroupArn?: string | undefined;
 }
 export interface CopyDBParameterGroupResult {
-  DBParameterGroup?: DBParameterGroup;
+  DBParameterGroup?: DBParameterGroup | undefined;
 }
 export type VpcSecurityGroupIdList = string[];
 export type LogTypeList = string[];
 export interface ServerlessV2ScalingConfiguration {
-  MinCapacity?: number;
-  MaxCapacity?: number;
+  MinCapacity?: number | undefined;
+  MaxCapacity?: number | undefined;
 }
 export type GlobalClusterIdentifier = string;
 export interface CreateDBClusterMessage {
-  AvailabilityZones?: string[];
-  BackupRetentionPeriod?: number;
-  CharacterSetName?: string;
-  CopyTagsToSnapshot?: boolean;
-  DatabaseName?: string;
-  DBClusterIdentifier?: string;
-  DBClusterParameterGroupName?: string;
-  VpcSecurityGroupIds?: string[];
-  DBSubnetGroupName?: string;
-  Engine?: string;
-  EngineVersion?: string;
-  Port?: number;
-  MasterUsername?: string;
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  OptionGroupName?: string;
-  PreferredBackupWindow?: string;
-  PreferredMaintenanceWindow?: string;
-  ReplicationSourceIdentifier?: string;
-  Tags?: Tag[];
-  StorageEncrypted?: boolean;
-  KmsKeyId?: string;
-  PreSignedUrl?: string;
-  EnableIAMDatabaseAuthentication?: boolean;
-  EnableCloudwatchLogsExports?: string[];
-  DeletionProtection?: boolean;
-  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration;
-  GlobalClusterIdentifier?: string;
-  StorageType?: string;
-  NetworkType?: string;
+  AvailabilityZones?: string[] | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  CharacterSetName?: string | undefined;
+  CopyTagsToSnapshot?: boolean | undefined;
+  DatabaseName?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterParameterGroupName?: string | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  DBSubnetGroupName?: string | undefined;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  Port?: number | undefined;
+  MasterUsername?: string | undefined;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  OptionGroupName?: string | undefined;
+  PreferredBackupWindow?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  ReplicationSourceIdentifier?: string | undefined;
+  Tags?: Tag[] | undefined;
+  StorageEncrypted?: boolean | undefined;
+  KmsKeyId?: string | undefined;
+  PreSignedUrl?: string | undefined;
+  EnableIAMDatabaseAuthentication?: boolean | undefined;
+  EnableCloudwatchLogsExports?: string[] | undefined;
+  DeletionProtection?: boolean | undefined;
+  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration | undefined;
+  GlobalClusterIdentifier?: string | undefined;
+  StorageType?: string | undefined;
+  NetworkType?: string | undefined;
 }
 export interface DBClusterOptionGroupStatus {
-  DBClusterOptionGroupName?: string;
-  Status?: string;
+  DBClusterOptionGroupName?: string | undefined;
+  Status?: string | undefined;
 }
 export type DBClusterOptionGroupMemberships = DBClusterOptionGroupStatus[];
 export type ReadReplicaIdentifierList = string[];
 export interface DBClusterMember {
-  DBInstanceIdentifier?: string;
-  IsClusterWriter?: boolean;
-  DBClusterParameterGroupStatus?: string;
-  PromotionTier?: number;
+  DBInstanceIdentifier?: string | undefined;
+  IsClusterWriter?: boolean | undefined;
+  DBClusterParameterGroupStatus?: string | undefined;
+  PromotionTier?: number | undefined;
 }
 export type DBClusterMemberList = DBClusterMember[];
 export interface VpcSecurityGroupMembership {
-  VpcSecurityGroupId?: string;
-  Status?: string;
+  VpcSecurityGroupId?: string | undefined;
+  Status?: string | undefined;
 }
 export type VpcSecurityGroupMembershipList = VpcSecurityGroupMembership[];
 export interface DBClusterRole {
-  RoleArn?: string;
-  Status?: string;
-  FeatureName?: string;
+  RoleArn?: string | undefined;
+  Status?: string | undefined;
+  FeatureName?: string | undefined;
 }
 export type DBClusterRoles = DBClusterRole[];
 export interface PendingCloudwatchLogsExports {
-  LogTypesToEnable?: string[];
-  LogTypesToDisable?: string[];
+  LogTypesToEnable?: string[] | undefined;
+  LogTypesToDisable?: string[] | undefined;
 }
 export interface ClusterPendingModifiedValues {
-  PendingCloudwatchLogsExports?: PendingCloudwatchLogsExports;
-  DBClusterIdentifier?: string;
-  IAMDatabaseAuthenticationEnabled?: boolean;
-  EngineVersion?: string;
-  BackupRetentionPeriod?: number;
-  StorageType?: string;
-  AllocatedStorage?: number;
-  Iops?: number;
-  NetworkType?: string;
+  PendingCloudwatchLogsExports?: PendingCloudwatchLogsExports | undefined;
+  DBClusterIdentifier?: string | undefined;
+  IAMDatabaseAuthenticationEnabled?: boolean | undefined;
+  EngineVersion?: string | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  StorageType?: string | undefined;
+  AllocatedStorage?: number | undefined;
+  Iops?: number | undefined;
+  NetworkType?: string | undefined;
 }
 export interface ServerlessV2ScalingConfigurationInfo {
-  MinCapacity?: number;
-  MaxCapacity?: number;
+  MinCapacity?: number | undefined;
+  MaxCapacity?: number | undefined;
 }
 export interface DBCluster {
-  AllocatedStorage?: number;
-  AvailabilityZones?: string[];
-  BackupRetentionPeriod?: number;
-  CharacterSetName?: string;
-  DatabaseName?: string;
-  DBClusterIdentifier?: string;
-  DBClusterParameterGroup?: string;
-  DBSubnetGroup?: string;
-  Status?: string;
-  PercentProgress?: string;
-  EarliestRestorableTime?: Date;
-  Endpoint?: string;
-  ReaderEndpoint?: string;
-  MultiAZ?: boolean;
-  Engine?: string;
-  EngineVersion?: string;
-  LatestRestorableTime?: Date;
-  Port?: number;
-  MasterUsername?: string;
-  DBClusterOptionGroupMemberships?: DBClusterOptionGroupStatus[];
-  PreferredBackupWindow?: string;
-  PreferredMaintenanceWindow?: string;
-  ReplicationSourceIdentifier?: string;
-  ReadReplicaIdentifiers?: string[];
-  DBClusterMembers?: DBClusterMember[];
-  VpcSecurityGroups?: VpcSecurityGroupMembership[];
-  HostedZoneId?: string;
-  StorageEncrypted?: boolean;
-  KmsKeyId?: string;
-  DbClusterResourceId?: string;
-  DBClusterArn?: string;
-  AssociatedRoles?: DBClusterRole[];
-  IAMDatabaseAuthenticationEnabled?: boolean;
-  CloneGroupId?: string;
-  ClusterCreateTime?: Date;
-  CopyTagsToSnapshot?: boolean;
-  EnabledCloudwatchLogsExports?: string[];
-  PendingModifiedValues?: ClusterPendingModifiedValues;
-  DeletionProtection?: boolean;
-  CrossAccountClone?: boolean;
-  AutomaticRestartTime?: Date;
-  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfigurationInfo;
-  GlobalClusterIdentifier?: string;
-  IOOptimizedNextAllowedModificationTime?: Date;
-  StorageType?: string;
-  NetworkType?: string;
+  AllocatedStorage?: number | undefined;
+  AvailabilityZones?: string[] | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  CharacterSetName?: string | undefined;
+  DatabaseName?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterParameterGroup?: string | undefined;
+  DBSubnetGroup?: string | undefined;
+  Status?: string | undefined;
+  PercentProgress?: string | undefined;
+  EarliestRestorableTime?: Date | undefined;
+  Endpoint?: string | undefined;
+  ReaderEndpoint?: string | undefined;
+  MultiAZ?: boolean | undefined;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  LatestRestorableTime?: Date | undefined;
+  Port?: number | undefined;
+  MasterUsername?: string | undefined;
+  DBClusterOptionGroupMemberships?: DBClusterOptionGroupStatus[] | undefined;
+  PreferredBackupWindow?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  ReplicationSourceIdentifier?: string | undefined;
+  ReadReplicaIdentifiers?: string[] | undefined;
+  DBClusterMembers?: DBClusterMember[] | undefined;
+  VpcSecurityGroups?: VpcSecurityGroupMembership[] | undefined;
+  HostedZoneId?: string | undefined;
+  StorageEncrypted?: boolean | undefined;
+  KmsKeyId?: string | undefined;
+  DbClusterResourceId?: string | undefined;
+  DBClusterArn?: string | undefined;
+  AssociatedRoles?: DBClusterRole[] | undefined;
+  IAMDatabaseAuthenticationEnabled?: boolean | undefined;
+  CloneGroupId?: string | undefined;
+  ClusterCreateTime?: Date | undefined;
+  CopyTagsToSnapshot?: boolean | undefined;
+  EnabledCloudwatchLogsExports?: string[] | undefined;
+  PendingModifiedValues?: ClusterPendingModifiedValues | undefined;
+  DeletionProtection?: boolean | undefined;
+  CrossAccountClone?: boolean | undefined;
+  AutomaticRestartTime?: Date | undefined;
+  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfigurationInfo | undefined;
+  ServerlessV2PlatformVersion?: string | undefined;
+  GlobalClusterIdentifier?: string | undefined;
+  IOOptimizedNextAllowedModificationTime?: Date | undefined;
+  StorageType?: string | undefined;
+  NetworkType?: string | undefined;
 }
 export interface CreateDBClusterResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export type StringList = string[];
 export interface CreateDBClusterEndpointMessage {
-  DBClusterIdentifier?: string;
-  DBClusterEndpointIdentifier?: string;
-  EndpointType?: string;
-  StaticMembers?: string[];
-  ExcludedMembers?: string[];
-  Tags?: Tag[];
+  DBClusterIdentifier?: string | undefined;
+  DBClusterEndpointIdentifier?: string | undefined;
+  EndpointType?: string | undefined;
+  StaticMembers?: string[] | undefined;
+  ExcludedMembers?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDBClusterEndpointOutput {
-  DBClusterEndpointIdentifier?: string;
-  DBClusterIdentifier?: string;
-  DBClusterEndpointResourceIdentifier?: string;
-  Endpoint?: string;
-  Status?: string;
-  EndpointType?: string;
-  CustomEndpointType?: string;
-  StaticMembers?: string[];
-  ExcludedMembers?: string[];
-  DBClusterEndpointArn?: string;
+  DBClusterEndpointIdentifier?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterEndpointResourceIdentifier?: string | undefined;
+  Endpoint?: string | undefined;
+  Status?: string | undefined;
+  EndpointType?: string | undefined;
+  CustomEndpointType?: string | undefined;
+  StaticMembers?: string[] | undefined;
+  ExcludedMembers?: string[] | undefined;
+  DBClusterEndpointArn?: string | undefined;
 }
 export interface CreateDBClusterParameterGroupMessage {
-  DBClusterParameterGroupName?: string;
-  DBParameterGroupFamily?: string;
-  Description?: string;
-  Tags?: Tag[];
+  DBClusterParameterGroupName?: string | undefined;
+  DBParameterGroupFamily?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDBClusterParameterGroupResult {
-  DBClusterParameterGroup?: DBClusterParameterGroup;
+  DBClusterParameterGroup?: DBClusterParameterGroup | undefined;
 }
 export interface CreateDBClusterSnapshotMessage {
-  DBClusterSnapshotIdentifier?: string;
-  DBClusterIdentifier?: string;
-  Tags?: Tag[];
+  DBClusterSnapshotIdentifier?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDBClusterSnapshotResult {
-  DBClusterSnapshot?: DBClusterSnapshot;
+  DBClusterSnapshot?: DBClusterSnapshot | undefined;
 }
 export type DBSecurityGroupNameList = string[];
 export type SensitiveString = string | redacted.Redacted<string>;
 export interface CreateDBInstanceMessage {
-  DBName?: string;
-  DBInstanceIdentifier?: string;
-  AllocatedStorage?: number;
-  DBInstanceClass?: string;
-  Engine?: string;
-  MasterUsername?: string;
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  DBSecurityGroups?: string[];
-  VpcSecurityGroupIds?: string[];
-  AvailabilityZone?: string;
-  DBSubnetGroupName?: string;
-  PreferredMaintenanceWindow?: string;
-  DBParameterGroupName?: string;
-  BackupRetentionPeriod?: number;
-  PreferredBackupWindow?: string;
-  Port?: number;
-  MultiAZ?: boolean;
-  EngineVersion?: string;
-  AutoMinorVersionUpgrade?: boolean;
-  LicenseModel?: string;
-  Iops?: number;
-  OptionGroupName?: string;
-  CharacterSetName?: string;
-  PubliclyAccessible?: boolean;
-  Tags?: Tag[];
-  DBClusterIdentifier?: string;
-  StorageType?: string;
-  TdeCredentialArn?: string;
-  TdeCredentialPassword?: string | redacted.Redacted<string>;
-  StorageEncrypted?: boolean;
-  KmsKeyId?: string;
-  Domain?: string;
-  CopyTagsToSnapshot?: boolean;
-  MonitoringInterval?: number;
-  MonitoringRoleArn?: string;
-  DomainIAMRoleName?: string;
-  PromotionTier?: number;
-  Timezone?: string;
-  EnableIAMDatabaseAuthentication?: boolean;
-  EnablePerformanceInsights?: boolean;
-  PerformanceInsightsKMSKeyId?: string;
-  EnableCloudwatchLogsExports?: string[];
-  DeletionProtection?: boolean;
+  DBName?: string | undefined;
+  DBInstanceIdentifier?: string | undefined;
+  AllocatedStorage?: number | undefined;
+  DBInstanceClass?: string | undefined;
+  Engine?: string | undefined;
+  MasterUsername?: string | undefined;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  DBSecurityGroups?: string[] | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  AvailabilityZone?: string | undefined;
+  DBSubnetGroupName?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  DBParameterGroupName?: string | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  PreferredBackupWindow?: string | undefined;
+  Port?: number | undefined;
+  MultiAZ?: boolean | undefined;
+  EngineVersion?: string | undefined;
+  AutoMinorVersionUpgrade?: boolean | undefined;
+  LicenseModel?: string | undefined;
+  Iops?: number | undefined;
+  OptionGroupName?: string | undefined;
+  CharacterSetName?: string | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  Tags?: Tag[] | undefined;
+  DBClusterIdentifier?: string | undefined;
+  StorageType?: string | undefined;
+  TdeCredentialArn?: string | undefined;
+  TdeCredentialPassword?: string | redacted.Redacted<string> | undefined;
+  StorageEncrypted?: boolean | undefined;
+  KmsKeyId?: string | undefined;
+  Domain?: string | undefined;
+  CopyTagsToSnapshot?: boolean | undefined;
+  MonitoringInterval?: number | undefined;
+  MonitoringRoleArn?: string | undefined;
+  DomainIAMRoleName?: string | undefined;
+  PromotionTier?: number | undefined;
+  Timezone?: string | undefined;
+  EnableIAMDatabaseAuthentication?: boolean | undefined;
+  EnablePerformanceInsights?: boolean | undefined;
+  PerformanceInsightsKMSKeyId?: string | undefined;
+  EnableCloudwatchLogsExports?: string[] | undefined;
+  DeletionProtection?: boolean | undefined;
 }
 export interface Endpoint {
-  Address?: string;
-  Port?: number;
-  HostedZoneId?: string;
+  Address?: string | undefined;
+  Port?: number | undefined;
+  HostedZoneId?: string | undefined;
 }
-const Endpoint = /*@__PURE__*/ __L.at(__c43, 0) as any as S.Schema<Endpoint>;
+const Endpoint = /*@__PURE__*/ __L.at(__c45, 0) as any as S.Schema<Endpoint>;
 export interface DBSecurityGroupMembership {
-  DBSecurityGroupName?: string;
-  Status?: string;
+  DBSecurityGroupName?: string | undefined;
+  Status?: string | undefined;
 }
 export type DBSecurityGroupMembershipList = DBSecurityGroupMembership[];
 export interface DBParameterGroupStatus {
-  DBParameterGroupName?: string;
-  ParameterApplyStatus?: string;
+  DBParameterGroupName?: string | undefined;
+  ParameterApplyStatus?: string | undefined;
 }
 export type DBParameterGroupStatusList = DBParameterGroupStatus[];
 export interface AvailabilityZone {
-  Name?: string;
+  Name?: string | undefined;
 }
 export interface Subnet {
-  SubnetIdentifier?: string;
-  SubnetAvailabilityZone?: AvailabilityZone;
-  SubnetStatus?: string;
+  SubnetIdentifier?: string | undefined;
+  SubnetAvailabilityZone?: AvailabilityZone | undefined;
+  SubnetStatus?: string | undefined;
 }
 export type SubnetList = Subnet[];
 export interface DBSubnetGroup {
-  DBSubnetGroupName?: string;
-  DBSubnetGroupDescription?: string;
-  VpcId?: string;
-  SubnetGroupStatus?: string;
-  Subnets?: Subnet[];
-  DBSubnetGroupArn?: string;
-  SupportedNetworkTypes?: string[];
+  DBSubnetGroupName?: string | undefined;
+  DBSubnetGroupDescription?: string | undefined;
+  VpcId?: string | undefined;
+  SubnetGroupStatus?: string | undefined;
+  Subnets?: Subnet[] | undefined;
+  DBSubnetGroupArn?: string | undefined;
+  SupportedNetworkTypes?: string[] | undefined;
 }
 export interface PendingModifiedValues {
-  DBInstanceClass?: string;
-  AllocatedStorage?: number;
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  Port?: number;
-  BackupRetentionPeriod?: number;
-  MultiAZ?: boolean;
-  EngineVersion?: string;
-  LicenseModel?: string;
-  Iops?: number;
-  DBInstanceIdentifier?: string;
-  StorageType?: string;
-  CACertificateIdentifier?: string;
-  DBSubnetGroupName?: string;
-  PendingCloudwatchLogsExports?: PendingCloudwatchLogsExports;
+  DBInstanceClass?: string | undefined;
+  AllocatedStorage?: number | undefined;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  Port?: number | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  MultiAZ?: boolean | undefined;
+  EngineVersion?: string | undefined;
+  LicenseModel?: string | undefined;
+  Iops?: number | undefined;
+  DBInstanceIdentifier?: string | undefined;
+  StorageType?: string | undefined;
+  CACertificateIdentifier?: string | undefined;
+  DBSubnetGroupName?: string | undefined;
+  PendingCloudwatchLogsExports?: PendingCloudwatchLogsExports | undefined;
 }
 export type ReadReplicaDBInstanceIdentifierList = string[];
 export type ReadReplicaDBClusterIdentifierList = string[];
 export interface OptionGroupMembership {
-  OptionGroupName?: string;
-  Status?: string;
+  OptionGroupName?: string | undefined;
+  Status?: string | undefined;
 }
 export type OptionGroupMembershipList = OptionGroupMembership[];
 export interface DBInstanceStatusInfo {
-  StatusType?: string;
-  Normal?: boolean;
-  Status?: string;
-  Message?: string;
+  StatusType?: string | undefined;
+  Normal?: boolean | undefined;
+  Status?: string | undefined;
+  Message?: string | undefined;
 }
 export type DBInstanceStatusInfoList = DBInstanceStatusInfo[];
 export interface DomainMembership {
-  Domain?: string;
-  Status?: string;
-  FQDN?: string;
-  IAMRoleName?: string;
+  Domain?: string | undefined;
+  Status?: string | undefined;
+  FQDN?: string | undefined;
+  IAMRoleName?: string | undefined;
 }
 export type DomainMembershipList = DomainMembership[];
 export interface DBInstance {
-  DBInstanceIdentifier?: string;
-  DBInstanceClass?: string;
-  Engine?: string;
-  DBInstanceStatus?: string;
-  MasterUsername?: string;
-  DBName?: string;
-  Endpoint?: Endpoint;
-  AllocatedStorage?: number;
-  InstanceCreateTime?: Date;
-  PreferredBackupWindow?: string;
-  BackupRetentionPeriod?: number;
-  DBSecurityGroups?: DBSecurityGroupMembership[];
-  VpcSecurityGroups?: VpcSecurityGroupMembership[];
-  DBParameterGroups?: DBParameterGroupStatus[];
-  AvailabilityZone?: string;
-  DBSubnetGroup?: DBSubnetGroup;
-  PreferredMaintenanceWindow?: string;
-  PendingModifiedValues?: PendingModifiedValues;
-  LatestRestorableTime?: Date;
-  MultiAZ?: boolean;
-  EngineVersion?: string;
-  AutoMinorVersionUpgrade?: boolean;
-  ReadReplicaSourceDBInstanceIdentifier?: string;
-  ReadReplicaDBInstanceIdentifiers?: string[];
-  ReadReplicaDBClusterIdentifiers?: string[];
-  LicenseModel?: string;
-  Iops?: number;
-  OptionGroupMemberships?: OptionGroupMembership[];
-  CharacterSetName?: string;
-  SecondaryAvailabilityZone?: string;
-  PubliclyAccessible?: boolean;
-  StatusInfos?: DBInstanceStatusInfo[];
-  StorageType?: string;
-  TdeCredentialArn?: string;
-  DbInstancePort?: number;
-  DBClusterIdentifier?: string;
-  StorageEncrypted?: boolean;
-  KmsKeyId?: string;
-  DbiResourceId?: string;
-  CACertificateIdentifier?: string;
-  DomainMemberships?: DomainMembership[];
-  CopyTagsToSnapshot?: boolean;
-  MonitoringInterval?: number;
-  EnhancedMonitoringResourceArn?: string;
-  MonitoringRoleArn?: string;
-  PromotionTier?: number;
-  DBInstanceArn?: string;
-  Timezone?: string;
-  IAMDatabaseAuthenticationEnabled?: boolean;
-  PerformanceInsightsEnabled?: boolean;
-  PerformanceInsightsKMSKeyId?: string;
-  EnabledCloudwatchLogsExports?: string[];
-  DeletionProtection?: boolean;
-  NetworkType?: string;
+  DBInstanceIdentifier?: string | undefined;
+  DBInstanceClass?: string | undefined;
+  Engine?: string | undefined;
+  DBInstanceStatus?: string | undefined;
+  MasterUsername?: string | undefined;
+  DBName?: string | undefined;
+  Endpoint?: Endpoint | undefined;
+  AllocatedStorage?: number | undefined;
+  InstanceCreateTime?: Date | undefined;
+  PreferredBackupWindow?: string | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  DBSecurityGroups?: DBSecurityGroupMembership[] | undefined;
+  VpcSecurityGroups?: VpcSecurityGroupMembership[] | undefined;
+  DBParameterGroups?: DBParameterGroupStatus[] | undefined;
+  AvailabilityZone?: string | undefined;
+  DBSubnetGroup?: DBSubnetGroup | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  PendingModifiedValues?: PendingModifiedValues | undefined;
+  LatestRestorableTime?: Date | undefined;
+  MultiAZ?: boolean | undefined;
+  EngineVersion?: string | undefined;
+  AutoMinorVersionUpgrade?: boolean | undefined;
+  ReadReplicaSourceDBInstanceIdentifier?: string | undefined;
+  ReadReplicaDBInstanceIdentifiers?: string[] | undefined;
+  ReadReplicaDBClusterIdentifiers?: string[] | undefined;
+  LicenseModel?: string | undefined;
+  Iops?: number | undefined;
+  OptionGroupMemberships?: OptionGroupMembership[] | undefined;
+  CharacterSetName?: string | undefined;
+  SecondaryAvailabilityZone?: string | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  StatusInfos?: DBInstanceStatusInfo[] | undefined;
+  StorageType?: string | undefined;
+  TdeCredentialArn?: string | undefined;
+  DbInstancePort?: number | undefined;
+  DBClusterIdentifier?: string | undefined;
+  StorageEncrypted?: boolean | undefined;
+  KmsKeyId?: string | undefined;
+  DbiResourceId?: string | undefined;
+  CACertificateIdentifier?: string | undefined;
+  DomainMemberships?: DomainMembership[] | undefined;
+  CopyTagsToSnapshot?: boolean | undefined;
+  MonitoringInterval?: number | undefined;
+  EnhancedMonitoringResourceArn?: string | undefined;
+  MonitoringRoleArn?: string | undefined;
+  PromotionTier?: number | undefined;
+  DBInstanceArn?: string | undefined;
+  Timezone?: string | undefined;
+  IAMDatabaseAuthenticationEnabled?: boolean | undefined;
+  PerformanceInsightsEnabled?: boolean | undefined;
+  PerformanceInsightsKMSKeyId?: string | undefined;
+  EnabledCloudwatchLogsExports?: string[] | undefined;
+  DeletionProtection?: boolean | undefined;
+  NetworkType?: string | undefined;
 }
 export interface CreateDBInstanceResult {
-  DBInstance?: DBInstance;
+  DBInstance?: DBInstance | undefined;
 }
 export interface CreateDBParameterGroupMessage {
-  DBParameterGroupName?: string;
-  DBParameterGroupFamily?: string;
-  Description?: string;
-  Tags?: Tag[];
+  DBParameterGroupName?: string | undefined;
+  DBParameterGroupFamily?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDBParameterGroupResult {
-  DBParameterGroup?: DBParameterGroup;
+  DBParameterGroup?: DBParameterGroup | undefined;
 }
 export type SubnetIdentifierList = string[];
 export interface CreateDBSubnetGroupMessage {
-  DBSubnetGroupName?: string;
-  DBSubnetGroupDescription?: string;
-  SubnetIds?: string[];
-  Tags?: Tag[];
+  DBSubnetGroupName?: string | undefined;
+  DBSubnetGroupDescription?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDBSubnetGroupResult {
-  DBSubnetGroup?: DBSubnetGroup;
+  DBSubnetGroup?: DBSubnetGroup | undefined;
 }
 export interface CreateEventSubscriptionMessage {
-  SubscriptionName?: string;
-  SnsTopicArn?: string;
-  SourceType?: string;
-  EventCategories?: string[];
-  SourceIds?: string[];
-  Enabled?: boolean;
-  Tags?: Tag[];
+  SubscriptionName?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  SourceType?: string | undefined;
+  EventCategories?: string[] | undefined;
+  SourceIds?: string[] | undefined;
+  Enabled?: boolean | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateEventSubscriptionResult {
-  EventSubscription?: EventSubscription;
+  EventSubscription?: EventSubscription | undefined;
 }
 export interface CreateGlobalClusterMessage {
-  GlobalClusterIdentifier?: string;
-  SourceDBClusterIdentifier?: string;
-  Engine?: string;
-  EngineVersion?: string;
-  DeletionProtection?: boolean;
-  DatabaseName?: string;
-  Tags?: Tag[];
-  StorageEncrypted?: boolean;
+  GlobalClusterIdentifier?: string | undefined;
+  SourceDBClusterIdentifier?: string | undefined;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  DeletionProtection?: boolean | undefined;
+  DatabaseName?: string | undefined;
+  Tags?: Tag[] | undefined;
+  StorageEncrypted?: boolean | undefined;
 }
 export type ReadersArnList = string[];
 export interface GlobalClusterMember {
-  DBClusterArn?: string;
-  Readers?: string[];
-  IsWriter?: boolean;
+  DBClusterArn?: string | undefined;
+  Readers?: string[] | undefined;
+  IsWriter?: boolean | undefined;
 }
 export type GlobalClusterMemberList = GlobalClusterMember[];
 export type FailoverStatus = "pending" | "failing-over" | "cancelling" | (string & {});
 export interface FailoverState {
-  Status?: FailoverStatus;
-  FromDbClusterArn?: string;
-  ToDbClusterArn?: string;
-  IsDataLossAllowed?: boolean;
+  Status?: FailoverStatus | undefined;
+  FromDbClusterArn?: string | undefined;
+  ToDbClusterArn?: string | undefined;
+  IsDataLossAllowed?: boolean | undefined;
 }
 export interface GlobalCluster {
-  GlobalClusterIdentifier?: string;
-  GlobalClusterResourceId?: string;
-  GlobalClusterArn?: string;
-  Status?: string;
-  Engine?: string;
-  EngineVersion?: string;
-  DatabaseName?: string;
-  StorageEncrypted?: boolean;
-  DeletionProtection?: boolean;
-  GlobalClusterMembers?: GlobalClusterMember[];
-  FailoverState?: FailoverState;
-  TagList?: Tag[];
+  GlobalClusterIdentifier?: string | undefined;
+  GlobalClusterResourceId?: string | undefined;
+  GlobalClusterArn?: string | undefined;
+  Status?: string | undefined;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  DatabaseName?: string | undefined;
+  StorageEncrypted?: boolean | undefined;
+  DeletionProtection?: boolean | undefined;
+  GlobalClusterMembers?: GlobalClusterMember[] | undefined;
+  FailoverState?: FailoverState | undefined;
+  TagList?: Tag[] | undefined;
 }
 export interface CreateGlobalClusterResult {
-  GlobalCluster?: GlobalCluster;
+  GlobalCluster?: GlobalCluster | undefined;
 }
 export interface DeleteDBClusterMessage {
-  DBClusterIdentifier?: string;
-  SkipFinalSnapshot?: boolean;
-  FinalDBSnapshotIdentifier?: string;
+  DBClusterIdentifier?: string | undefined;
+  SkipFinalSnapshot?: boolean | undefined;
+  FinalDBSnapshotIdentifier?: string | undefined;
 }
 export interface DeleteDBClusterResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface DeleteDBClusterEndpointMessage {
-  DBClusterEndpointIdentifier?: string;
+  DBClusterEndpointIdentifier?: string | undefined;
 }
 export interface DeleteDBClusterEndpointOutput {
-  DBClusterEndpointIdentifier?: string;
-  DBClusterIdentifier?: string;
-  DBClusterEndpointResourceIdentifier?: string;
-  Endpoint?: string;
-  Status?: string;
-  EndpointType?: string;
-  CustomEndpointType?: string;
-  StaticMembers?: string[];
-  ExcludedMembers?: string[];
-  DBClusterEndpointArn?: string;
+  DBClusterEndpointIdentifier?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterEndpointResourceIdentifier?: string | undefined;
+  Endpoint?: string | undefined;
+  Status?: string | undefined;
+  EndpointType?: string | undefined;
+  CustomEndpointType?: string | undefined;
+  StaticMembers?: string[] | undefined;
+  ExcludedMembers?: string[] | undefined;
+  DBClusterEndpointArn?: string | undefined;
 }
 export interface DeleteDBClusterParameterGroupMessage {
-  DBClusterParameterGroupName?: string;
+  DBClusterParameterGroupName?: string | undefined;
 }
 export interface DeleteDBClusterParameterGroupResponse {}
 export interface DeleteDBClusterSnapshotMessage {
-  DBClusterSnapshotIdentifier?: string;
+  DBClusterSnapshotIdentifier?: string | undefined;
 }
 export interface DeleteDBClusterSnapshotResult {
-  DBClusterSnapshot?: DBClusterSnapshot;
+  DBClusterSnapshot?: DBClusterSnapshot | undefined;
 }
 export interface DeleteDBInstanceMessage {
-  DBInstanceIdentifier?: string;
-  SkipFinalSnapshot?: boolean;
-  FinalDBSnapshotIdentifier?: string;
+  DBInstanceIdentifier?: string | undefined;
+  SkipFinalSnapshot?: boolean | undefined;
+  FinalDBSnapshotIdentifier?: string | undefined;
 }
 export interface DeleteDBInstanceResult {
-  DBInstance?: DBInstance;
+  DBInstance?: DBInstance | undefined;
 }
 export interface DeleteDBParameterGroupMessage {
-  DBParameterGroupName?: string;
+  DBParameterGroupName?: string | undefined;
 }
 export interface DeleteDBParameterGroupResponse {}
 export interface DeleteDBSubnetGroupMessage {
-  DBSubnetGroupName?: string;
+  DBSubnetGroupName?: string | undefined;
 }
 export interface DeleteDBSubnetGroupResponse {}
 export interface DeleteEventSubscriptionMessage {
-  SubscriptionName?: string;
+  SubscriptionName?: string | undefined;
 }
 export interface DeleteEventSubscriptionResult {
-  EventSubscription?: EventSubscription;
+  EventSubscription?: EventSubscription | undefined;
 }
 export interface DeleteGlobalClusterMessage {
-  GlobalClusterIdentifier?: string;
+  GlobalClusterIdentifier?: string | undefined;
 }
 export interface DeleteGlobalClusterResult {
-  GlobalCluster?: GlobalCluster;
+  GlobalCluster?: GlobalCluster | undefined;
 }
 export type FilterValueList = string[];
 export interface Filter {
-  Name?: string;
-  Values?: string[];
+  Name?: string | undefined;
+  Values?: string[] | undefined;
 }
 export type FilterList = Filter[];
 export interface DescribeDBClusterEndpointsMessage {
-  DBClusterIdentifier?: string;
-  DBClusterEndpointIdentifier?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterEndpointIdentifier?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface DBClusterEndpoint {
-  DBClusterEndpointIdentifier?: string;
-  DBClusterIdentifier?: string;
-  DBClusterEndpointResourceIdentifier?: string;
-  Endpoint?: string;
-  Status?: string;
-  EndpointType?: string;
-  CustomEndpointType?: string;
-  StaticMembers?: string[];
-  ExcludedMembers?: string[];
-  DBClusterEndpointArn?: string;
+  DBClusterEndpointIdentifier?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterEndpointResourceIdentifier?: string | undefined;
+  Endpoint?: string | undefined;
+  Status?: string | undefined;
+  EndpointType?: string | undefined;
+  CustomEndpointType?: string | undefined;
+  StaticMembers?: string[] | undefined;
+  ExcludedMembers?: string[] | undefined;
+  DBClusterEndpointArn?: string | undefined;
 }
 export type DBClusterEndpointList = DBClusterEndpoint[];
 export interface DBClusterEndpointMessage {
-  Marker?: string;
-  DBClusterEndpoints?: DBClusterEndpoint[];
+  Marker?: string | undefined;
+  DBClusterEndpoints?: DBClusterEndpoint[] | undefined;
 }
 export interface DescribeDBClusterParameterGroupsMessage {
-  DBClusterParameterGroupName?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBClusterParameterGroupName?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type DBClusterParameterGroupList = DBClusterParameterGroup[];
 export interface DBClusterParameterGroupsMessage {
-  Marker?: string;
-  DBClusterParameterGroups?: DBClusterParameterGroup[];
+  Marker?: string | undefined;
+  DBClusterParameterGroups?: DBClusterParameterGroup[] | undefined;
 }
 export interface DescribeDBClusterParametersMessage {
-  DBClusterParameterGroupName?: string;
-  Source?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBClusterParameterGroupName?: string | undefined;
+  Source?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type ApplyMethod = "immediate" | "pending-reboot" | (string & {});
 export interface Parameter {
-  ParameterName?: string;
-  ParameterValue?: string;
-  Description?: string;
-  Source?: string;
-  ApplyType?: string;
-  DataType?: string;
-  AllowedValues?: string;
-  IsModifiable?: boolean;
-  MinimumEngineVersion?: string;
-  ApplyMethod?: ApplyMethod;
+  ParameterName?: string | undefined;
+  ParameterValue?: string | undefined;
+  Description?: string | undefined;
+  Source?: string | undefined;
+  ApplyType?: string | undefined;
+  DataType?: string | undefined;
+  AllowedValues?: string | undefined;
+  IsModifiable?: boolean | undefined;
+  MinimumEngineVersion?: string | undefined;
+  ApplyMethod?: ApplyMethod | undefined;
 }
 export type ParametersList = Parameter[];
 export interface DBClusterParameterGroupDetails {
-  Parameters?: Parameter[];
-  Marker?: string;
+  Parameters?: Parameter[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeDBClustersMessage {
-  DBClusterIdentifier?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBClusterIdentifier?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type DBClusterList = DBCluster[];
 export interface DBClusterMessage {
-  Marker?: string;
-  DBClusters?: DBCluster[];
+  Marker?: string | undefined;
+  DBClusters?: DBCluster[] | undefined;
 }
 export interface DescribeDBClusterSnapshotAttributesMessage {
-  DBClusterSnapshotIdentifier?: string;
+  DBClusterSnapshotIdentifier?: string | undefined;
 }
 export type AttributeValueList = string[];
 export interface DBClusterSnapshotAttribute {
-  AttributeName?: string;
-  AttributeValues?: string[];
+  AttributeName?: string | undefined;
+  AttributeValues?: string[] | undefined;
 }
 export type DBClusterSnapshotAttributeList = DBClusterSnapshotAttribute[];
 export interface DBClusterSnapshotAttributesResult {
-  DBClusterSnapshotIdentifier?: string;
-  DBClusterSnapshotAttributes?: DBClusterSnapshotAttribute[];
+  DBClusterSnapshotIdentifier?: string | undefined;
+  DBClusterSnapshotAttributes?: DBClusterSnapshotAttribute[] | undefined;
 }
 export interface DescribeDBClusterSnapshotAttributesResult {
-  DBClusterSnapshotAttributesResult?: DBClusterSnapshotAttributesResult;
+  DBClusterSnapshotAttributesResult?: DBClusterSnapshotAttributesResult | undefined;
 }
 export interface DescribeDBClusterSnapshotsMessage {
-  DBClusterIdentifier?: string;
-  DBClusterSnapshotIdentifier?: string;
-  SnapshotType?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
-  IncludeShared?: boolean;
-  IncludePublic?: boolean;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterSnapshotIdentifier?: string | undefined;
+  SnapshotType?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  IncludeShared?: boolean | undefined;
+  IncludePublic?: boolean | undefined;
 }
 export type DBClusterSnapshotList = DBClusterSnapshot[];
 export interface DBClusterSnapshotMessage {
-  Marker?: string;
-  DBClusterSnapshots?: DBClusterSnapshot[];
+  Marker?: string | undefined;
+  DBClusterSnapshots?: DBClusterSnapshot[] | undefined;
 }
 export interface DescribeDBEngineVersionsMessage {
-  Engine?: string;
-  EngineVersion?: string;
-  DBParameterGroupFamily?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
-  DefaultOnly?: boolean;
-  ListSupportedCharacterSets?: boolean;
-  ListSupportedTimezones?: boolean;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  DBParameterGroupFamily?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  DefaultOnly?: boolean | undefined;
+  ListSupportedCharacterSets?: boolean | undefined;
+  ListSupportedTimezones?: boolean | undefined;
 }
 export interface CharacterSet {
-  CharacterSetName?: string;
-  CharacterSetDescription?: string;
+  CharacterSetName?: string | undefined;
+  CharacterSetDescription?: string | undefined;
 }
 export type SupportedCharacterSetsList = CharacterSet[];
 export interface UpgradeTarget {
-  Engine?: string;
-  EngineVersion?: string;
-  Description?: string;
-  AutoUpgrade?: boolean;
-  IsMajorVersionUpgrade?: boolean;
-  SupportsGlobalDatabases?: boolean;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  Description?: string | undefined;
+  AutoUpgrade?: boolean | undefined;
+  IsMajorVersionUpgrade?: boolean | undefined;
+  SupportsGlobalDatabases?: boolean | undefined;
 }
 export type ValidUpgradeTargetList = UpgradeTarget[];
 export interface Timezone {
-  TimezoneName?: string;
+  TimezoneName?: string | undefined;
 }
 export type SupportedTimezonesList = Timezone[];
 export interface DBEngineVersion {
-  Engine?: string;
-  EngineVersion?: string;
-  DBParameterGroupFamily?: string;
-  DBEngineDescription?: string;
-  DBEngineVersionDescription?: string;
-  DefaultCharacterSet?: CharacterSet;
-  SupportedCharacterSets?: CharacterSet[];
-  ValidUpgradeTarget?: UpgradeTarget[];
-  SupportedTimezones?: Timezone[];
-  ExportableLogTypes?: string[];
-  SupportsLogExportsToCloudwatchLogs?: boolean;
-  SupportsReadReplica?: boolean;
-  SupportsGlobalDatabases?: boolean;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  DBParameterGroupFamily?: string | undefined;
+  DBEngineDescription?: string | undefined;
+  DBEngineVersionDescription?: string | undefined;
+  DefaultCharacterSet?: CharacterSet | undefined;
+  SupportedCharacterSets?: CharacterSet[] | undefined;
+  ValidUpgradeTarget?: UpgradeTarget[] | undefined;
+  SupportedTimezones?: Timezone[] | undefined;
+  ExportableLogTypes?: string[] | undefined;
+  SupportsLogExportsToCloudwatchLogs?: boolean | undefined;
+  SupportsReadReplica?: boolean | undefined;
+  SupportsGlobalDatabases?: boolean | undefined;
 }
 export type DBEngineVersionList = DBEngineVersion[];
 export interface DBEngineVersionMessage {
-  Marker?: string;
-  DBEngineVersions?: DBEngineVersion[];
+  Marker?: string | undefined;
+  DBEngineVersions?: DBEngineVersion[] | undefined;
 }
 export interface DescribeDBInstancesMessage {
-  DBInstanceIdentifier?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBInstanceIdentifier?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type DBInstanceList = DBInstance[];
 export interface DBInstanceMessage {
-  Marker?: string;
-  DBInstances?: DBInstance[];
+  Marker?: string | undefined;
+  DBInstances?: DBInstance[] | undefined;
 }
 export interface DescribeDBParameterGroupsMessage {
-  DBParameterGroupName?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBParameterGroupName?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type DBParameterGroupList = DBParameterGroup[];
 export interface DBParameterGroupsMessage {
-  Marker?: string;
-  DBParameterGroups?: DBParameterGroup[];
+  Marker?: string | undefined;
+  DBParameterGroups?: DBParameterGroup[] | undefined;
 }
 export interface DescribeDBParametersMessage {
-  DBParameterGroupName?: string;
-  Source?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBParameterGroupName?: string | undefined;
+  Source?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface DBParameterGroupDetails {
-  Parameters?: Parameter[];
-  Marker?: string;
+  Parameters?: Parameter[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeDBSubnetGroupsMessage {
-  DBSubnetGroupName?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBSubnetGroupName?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type DBSubnetGroups = DBSubnetGroup[];
 export interface DBSubnetGroupMessage {
-  Marker?: string;
-  DBSubnetGroups?: DBSubnetGroup[];
+  Marker?: string | undefined;
+  DBSubnetGroups?: DBSubnetGroup[] | undefined;
 }
 export interface DescribeEngineDefaultClusterParametersMessage {
-  DBParameterGroupFamily?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBParameterGroupFamily?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface EngineDefaults {
-  DBParameterGroupFamily?: string;
-  Marker?: string;
-  Parameters?: Parameter[];
+  DBParameterGroupFamily?: string | undefined;
+  Marker?: string | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface DescribeEngineDefaultClusterParametersResult {
-  EngineDefaults?: EngineDefaults;
+  EngineDefaults?: EngineDefaults | undefined;
 }
 export interface DescribeEngineDefaultParametersMessage {
-  DBParameterGroupFamily?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  DBParameterGroupFamily?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeEngineDefaultParametersResult {
-  EngineDefaults?: EngineDefaults;
+  EngineDefaults?: EngineDefaults | undefined;
 }
 export interface DescribeEventCategoriesMessage {
-  SourceType?: string;
-  Filters?: Filter[];
+  SourceType?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface EventCategoriesMap {
-  SourceType?: string;
-  EventCategories?: string[];
+  SourceType?: string | undefined;
+  EventCategories?: string[] | undefined;
 }
 export type EventCategoriesMapList = EventCategoriesMap[];
 export interface EventCategoriesMessage {
-  EventCategoriesMapList?: EventCategoriesMap[];
+  EventCategoriesMapList?: EventCategoriesMap[] | undefined;
 }
 export type SourceType =
   | "db-instance"
@@ -1620,407 +1632,433 @@ export type SourceType =
   | "db-cluster-snapshot"
   | (string & {});
 export interface DescribeEventsMessage {
-  SourceIdentifier?: string;
-  SourceType?: SourceType;
-  StartTime?: Date;
-  EndTime?: Date;
-  Duration?: number;
-  EventCategories?: string[];
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  SourceIdentifier?: string | undefined;
+  SourceType?: SourceType | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Duration?: number | undefined;
+  EventCategories?: string[] | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface Event {
-  SourceIdentifier?: string;
-  SourceType?: SourceType;
-  Message?: string;
-  EventCategories?: string[];
-  Date?: Date;
-  SourceArn?: string;
+  SourceIdentifier?: string | undefined;
+  SourceType?: SourceType | undefined;
+  Message?: string | undefined;
+  EventCategories?: string[] | undefined;
+  Date?: Date | undefined;
+  SourceArn?: string | undefined;
 }
 export type EventList = Event[];
 export interface EventsMessage {
-  Marker?: string;
-  Events?: Event[];
+  Marker?: string | undefined;
+  Events?: Event[] | undefined;
 }
 export interface DescribeEventSubscriptionsMessage {
-  SubscriptionName?: string;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  SubscriptionName?: string | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type EventSubscriptionsList = EventSubscription[];
 export interface EventSubscriptionsMessage {
-  Marker?: string;
-  EventSubscriptionsList?: EventSubscription[];
+  Marker?: string | undefined;
+  EventSubscriptionsList?: EventSubscription[] | undefined;
 }
 export interface DescribeGlobalClustersMessage {
-  GlobalClusterIdentifier?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  GlobalClusterIdentifier?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type GlobalClusterList = GlobalCluster[];
 export interface GlobalClustersMessage {
-  Marker?: string;
-  GlobalClusters?: GlobalCluster[];
+  Marker?: string | undefined;
+  GlobalClusters?: GlobalCluster[] | undefined;
 }
 export interface DescribeOrderableDBInstanceOptionsMessage {
-  Engine?: string;
-  EngineVersion?: string;
-  DBInstanceClass?: string;
-  LicenseModel?: string;
-  Vpc?: boolean;
-  Filters?: Filter[];
-  MaxRecords?: number;
-  Marker?: string;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  DBInstanceClass?: string | undefined;
+  LicenseModel?: string | undefined;
+  Vpc?: boolean | undefined;
+  Filters?: Filter[] | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type AvailabilityZoneList = AvailabilityZone[];
 export interface OrderableDBInstanceOption {
-  Engine?: string;
-  EngineVersion?: string;
-  DBInstanceClass?: string;
-  LicenseModel?: string;
-  AvailabilityZones?: AvailabilityZone[];
-  MultiAZCapable?: boolean;
-  ReadReplicaCapable?: boolean;
-  Vpc?: boolean;
-  SupportsStorageEncryption?: boolean;
-  StorageType?: string;
-  SupportsIops?: boolean;
-  SupportsEnhancedMonitoring?: boolean;
-  SupportsIAMDatabaseAuthentication?: boolean;
-  SupportsPerformanceInsights?: boolean;
-  MinStorageSize?: number;
-  MaxStorageSize?: number;
-  MinIopsPerDbInstance?: number;
-  MaxIopsPerDbInstance?: number;
-  MinIopsPerGib?: number;
-  MaxIopsPerGib?: number;
-  SupportsGlobalDatabases?: boolean;
-  SupportedNetworkTypes?: string[];
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  DBInstanceClass?: string | undefined;
+  LicenseModel?: string | undefined;
+  AvailabilityZones?: AvailabilityZone[] | undefined;
+  MultiAZCapable?: boolean | undefined;
+  ReadReplicaCapable?: boolean | undefined;
+  Vpc?: boolean | undefined;
+  SupportsStorageEncryption?: boolean | undefined;
+  StorageType?: string | undefined;
+  SupportsIops?: boolean | undefined;
+  SupportsEnhancedMonitoring?: boolean | undefined;
+  SupportsIAMDatabaseAuthentication?: boolean | undefined;
+  SupportsPerformanceInsights?: boolean | undefined;
+  MinStorageSize?: number | undefined;
+  MaxStorageSize?: number | undefined;
+  MinIopsPerDbInstance?: number | undefined;
+  MaxIopsPerDbInstance?: number | undefined;
+  MinIopsPerGib?: number | undefined;
+  MaxIopsPerGib?: number | undefined;
+  SupportsGlobalDatabases?: boolean | undefined;
+  SupportedNetworkTypes?: string[] | undefined;
 }
 export type OrderableDBInstanceOptionsList = OrderableDBInstanceOption[];
 export interface OrderableDBInstanceOptionsMessage {
-  OrderableDBInstanceOptions?: OrderableDBInstanceOption[];
-  Marker?: string;
+  OrderableDBInstanceOptions?: OrderableDBInstanceOption[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribePendingMaintenanceActionsMessage {
-  ResourceIdentifier?: string;
-  Filters?: Filter[];
-  Marker?: string;
-  MaxRecords?: number;
+  ResourceIdentifier?: string | undefined;
+  Filters?: Filter[] | undefined;
+  Marker?: string | undefined;
+  MaxRecords?: number | undefined;
 }
 export type PendingMaintenanceActions = ResourcePendingMaintenanceActions[];
 export interface PendingMaintenanceActionsMessage {
-  PendingMaintenanceActions?: ResourcePendingMaintenanceActions[];
-  Marker?: string;
+  PendingMaintenanceActions?: ResourcePendingMaintenanceActions[] | undefined;
+  Marker?: string | undefined;
+}
+export interface DescribeServerlessV2PlatformVersionsMessage {
+  ServerlessV2PlatformVersion?: string | undefined;
+  Engine?: string | undefined;
+  Filters?: Filter[] | undefined;
+  DefaultOnly?: boolean | undefined;
+  IncludeAll?: boolean | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+}
+export interface ServerlessV2FeaturesSupport {
+  MinCapacity?: number | undefined;
+  MaxCapacity?: number | undefined;
+}
+export interface ServerlessV2PlatformVersionInfo {
+  ServerlessV2PlatformVersion?: string | undefined;
+  ServerlessV2PlatformVersionDescription?: string | undefined;
+  Engine?: string | undefined;
+  ServerlessV2FeaturesSupport?: ServerlessV2FeaturesSupport | undefined;
+  Status?: string | undefined;
+  IsDefault?: boolean | undefined;
+}
+export type ServerlessV2PlatformVersionList = ServerlessV2PlatformVersionInfo[];
+export interface ServerlessV2PlatformVersionsMessage {
+  Marker?: string | undefined;
+  ServerlessV2PlatformVersions?: ServerlessV2PlatformVersionInfo[] | undefined;
 }
 export interface DescribeValidDBInstanceModificationsMessage {
-  DBInstanceIdentifier?: string;
+  DBInstanceIdentifier?: string | undefined;
 }
 export interface Range {
-  From?: number;
-  To?: number;
-  Step?: number;
+  From?: number | undefined;
+  To?: number | undefined;
+  Step?: number | undefined;
 }
 export type RangeList = Range[];
 export interface DoubleRange {
-  From?: number;
-  To?: number;
+  From?: number | undefined;
+  To?: number | undefined;
 }
 export type DoubleRangeList = DoubleRange[];
 export interface ValidStorageOptions {
-  StorageType?: string;
-  StorageSize?: Range[];
-  ProvisionedIops?: Range[];
-  IopsToStorageRatio?: DoubleRange[];
+  StorageType?: string | undefined;
+  StorageSize?: Range[] | undefined;
+  ProvisionedIops?: Range[] | undefined;
+  IopsToStorageRatio?: DoubleRange[] | undefined;
 }
 export type ValidStorageOptionsList = ValidStorageOptions[];
 export interface ValidDBInstanceModificationsMessage {
-  Storage?: ValidStorageOptions[];
+  Storage?: ValidStorageOptions[] | undefined;
 }
 export interface DescribeValidDBInstanceModificationsResult {
-  ValidDBInstanceModificationsMessage?: ValidDBInstanceModificationsMessage;
+  ValidDBInstanceModificationsMessage?: ValidDBInstanceModificationsMessage | undefined;
 }
 export interface FailoverDBClusterMessage {
-  DBClusterIdentifier?: string;
-  TargetDBInstanceIdentifier?: string;
+  DBClusterIdentifier?: string | undefined;
+  TargetDBInstanceIdentifier?: string | undefined;
 }
 export interface FailoverDBClusterResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface FailoverGlobalClusterMessage {
-  GlobalClusterIdentifier?: string;
-  TargetDbClusterIdentifier?: string;
-  AllowDataLoss?: boolean;
-  Switchover?: boolean;
+  GlobalClusterIdentifier?: string | undefined;
+  TargetDbClusterIdentifier?: string | undefined;
+  AllowDataLoss?: boolean | undefined;
+  Switchover?: boolean | undefined;
 }
 export interface FailoverGlobalClusterResult {
-  GlobalCluster?: GlobalCluster;
+  GlobalCluster?: GlobalCluster | undefined;
 }
 export interface ListTagsForResourceMessage {
-  ResourceName?: string;
-  Filters?: Filter[];
+  ResourceName?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface TagListMessage {
-  TagList?: Tag[];
+  TagList?: Tag[] | undefined;
 }
 export interface CloudwatchLogsExportConfiguration {
-  EnableLogTypes?: string[];
-  DisableLogTypes?: string[];
+  EnableLogTypes?: string[] | undefined;
+  DisableLogTypes?: string[] | undefined;
 }
 export interface ModifyDBClusterMessage {
-  DBClusterIdentifier?: string;
-  NewDBClusterIdentifier?: string;
-  ApplyImmediately?: boolean;
-  BackupRetentionPeriod?: number;
-  DBClusterParameterGroupName?: string;
-  VpcSecurityGroupIds?: string[];
-  Port?: number;
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  OptionGroupName?: string;
-  PreferredBackupWindow?: string;
-  PreferredMaintenanceWindow?: string;
-  EnableIAMDatabaseAuthentication?: boolean;
-  CloudwatchLogsExportConfiguration?: CloudwatchLogsExportConfiguration;
-  EngineVersion?: string;
-  AllowMajorVersionUpgrade?: boolean;
-  DBInstanceParameterGroupName?: string;
-  DeletionProtection?: boolean;
-  CopyTagsToSnapshot?: boolean;
-  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration;
-  StorageType?: string;
-  NetworkType?: string;
+  DBClusterIdentifier?: string | undefined;
+  NewDBClusterIdentifier?: string | undefined;
+  ApplyImmediately?: boolean | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  DBClusterParameterGroupName?: string | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  Port?: number | undefined;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  OptionGroupName?: string | undefined;
+  PreferredBackupWindow?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  EnableIAMDatabaseAuthentication?: boolean | undefined;
+  CloudwatchLogsExportConfiguration?: CloudwatchLogsExportConfiguration | undefined;
+  EngineVersion?: string | undefined;
+  AllowMajorVersionUpgrade?: boolean | undefined;
+  DBInstanceParameterGroupName?: string | undefined;
+  DeletionProtection?: boolean | undefined;
+  CopyTagsToSnapshot?: boolean | undefined;
+  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration | undefined;
+  StorageType?: string | undefined;
+  NetworkType?: string | undefined;
 }
 export interface ModifyDBClusterResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface ModifyDBClusterEndpointMessage {
-  DBClusterEndpointIdentifier?: string;
-  EndpointType?: string;
-  StaticMembers?: string[];
-  ExcludedMembers?: string[];
+  DBClusterEndpointIdentifier?: string | undefined;
+  EndpointType?: string | undefined;
+  StaticMembers?: string[] | undefined;
+  ExcludedMembers?: string[] | undefined;
 }
 export interface ModifyDBClusterEndpointOutput {
-  DBClusterEndpointIdentifier?: string;
-  DBClusterIdentifier?: string;
-  DBClusterEndpointResourceIdentifier?: string;
-  Endpoint?: string;
-  Status?: string;
-  EndpointType?: string;
-  CustomEndpointType?: string;
-  StaticMembers?: string[];
-  ExcludedMembers?: string[];
-  DBClusterEndpointArn?: string;
+  DBClusterEndpointIdentifier?: string | undefined;
+  DBClusterIdentifier?: string | undefined;
+  DBClusterEndpointResourceIdentifier?: string | undefined;
+  Endpoint?: string | undefined;
+  Status?: string | undefined;
+  EndpointType?: string | undefined;
+  CustomEndpointType?: string | undefined;
+  StaticMembers?: string[] | undefined;
+  ExcludedMembers?: string[] | undefined;
+  DBClusterEndpointArn?: string | undefined;
 }
 export interface ModifyDBClusterParameterGroupMessage {
-  DBClusterParameterGroupName?: string;
-  Parameters?: Parameter[];
+  DBClusterParameterGroupName?: string | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface DBClusterParameterGroupNameMessage {
-  DBClusterParameterGroupName?: string;
+  DBClusterParameterGroupName?: string | undefined;
 }
 export interface ModifyDBClusterSnapshotAttributeMessage {
-  DBClusterSnapshotIdentifier?: string;
-  AttributeName?: string;
-  ValuesToAdd?: string[];
-  ValuesToRemove?: string[];
+  DBClusterSnapshotIdentifier?: string | undefined;
+  AttributeName?: string | undefined;
+  ValuesToAdd?: string[] | undefined;
+  ValuesToRemove?: string[] | undefined;
 }
 export interface ModifyDBClusterSnapshotAttributeResult {
-  DBClusterSnapshotAttributesResult?: DBClusterSnapshotAttributesResult;
+  DBClusterSnapshotAttributesResult?: DBClusterSnapshotAttributesResult | undefined;
 }
 export interface ModifyDBInstanceMessage {
-  DBInstanceIdentifier?: string;
-  AllocatedStorage?: number;
-  DBInstanceClass?: string;
-  DBSubnetGroupName?: string;
-  DBSecurityGroups?: string[];
-  VpcSecurityGroupIds?: string[];
-  ApplyImmediately?: boolean;
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  DBParameterGroupName?: string;
-  BackupRetentionPeriod?: number;
-  PreferredBackupWindow?: string;
-  PreferredMaintenanceWindow?: string;
-  MultiAZ?: boolean;
-  EngineVersion?: string;
-  AllowMajorVersionUpgrade?: boolean;
-  AutoMinorVersionUpgrade?: boolean;
-  LicenseModel?: string;
-  Iops?: number;
-  OptionGroupName?: string;
-  NewDBInstanceIdentifier?: string;
-  StorageType?: string;
-  TdeCredentialArn?: string;
-  TdeCredentialPassword?: string | redacted.Redacted<string>;
-  CACertificateIdentifier?: string;
-  Domain?: string;
-  CopyTagsToSnapshot?: boolean;
-  MonitoringInterval?: number;
-  DBPortNumber?: number;
-  PubliclyAccessible?: boolean;
-  MonitoringRoleArn?: string;
-  DomainIAMRoleName?: string;
-  PromotionTier?: number;
-  EnableIAMDatabaseAuthentication?: boolean;
-  EnablePerformanceInsights?: boolean;
-  PerformanceInsightsKMSKeyId?: string;
-  CloudwatchLogsExportConfiguration?: CloudwatchLogsExportConfiguration;
-  DeletionProtection?: boolean;
+  DBInstanceIdentifier?: string | undefined;
+  AllocatedStorage?: number | undefined;
+  DBInstanceClass?: string | undefined;
+  DBSubnetGroupName?: string | undefined;
+  DBSecurityGroups?: string[] | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  ApplyImmediately?: boolean | undefined;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  DBParameterGroupName?: string | undefined;
+  BackupRetentionPeriod?: number | undefined;
+  PreferredBackupWindow?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  MultiAZ?: boolean | undefined;
+  EngineVersion?: string | undefined;
+  AllowMajorVersionUpgrade?: boolean | undefined;
+  AutoMinorVersionUpgrade?: boolean | undefined;
+  LicenseModel?: string | undefined;
+  Iops?: number | undefined;
+  OptionGroupName?: string | undefined;
+  NewDBInstanceIdentifier?: string | undefined;
+  StorageType?: string | undefined;
+  TdeCredentialArn?: string | undefined;
+  TdeCredentialPassword?: string | redacted.Redacted<string> | undefined;
+  CACertificateIdentifier?: string | undefined;
+  Domain?: string | undefined;
+  CopyTagsToSnapshot?: boolean | undefined;
+  MonitoringInterval?: number | undefined;
+  DBPortNumber?: number | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  MonitoringRoleArn?: string | undefined;
+  DomainIAMRoleName?: string | undefined;
+  PromotionTier?: number | undefined;
+  EnableIAMDatabaseAuthentication?: boolean | undefined;
+  EnablePerformanceInsights?: boolean | undefined;
+  PerformanceInsightsKMSKeyId?: string | undefined;
+  CloudwatchLogsExportConfiguration?: CloudwatchLogsExportConfiguration | undefined;
+  DeletionProtection?: boolean | undefined;
 }
 export interface ModifyDBInstanceResult {
-  DBInstance?: DBInstance;
+  DBInstance?: DBInstance | undefined;
 }
 export interface ModifyDBParameterGroupMessage {
-  DBParameterGroupName?: string;
-  Parameters?: Parameter[];
+  DBParameterGroupName?: string | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface DBParameterGroupNameMessage {
-  DBParameterGroupName?: string;
+  DBParameterGroupName?: string | undefined;
 }
 export interface ModifyDBSubnetGroupMessage {
-  DBSubnetGroupName?: string;
-  DBSubnetGroupDescription?: string;
-  SubnetIds?: string[];
+  DBSubnetGroupName?: string | undefined;
+  DBSubnetGroupDescription?: string | undefined;
+  SubnetIds?: string[] | undefined;
 }
 export interface ModifyDBSubnetGroupResult {
-  DBSubnetGroup?: DBSubnetGroup;
+  DBSubnetGroup?: DBSubnetGroup | undefined;
 }
 export interface ModifyEventSubscriptionMessage {
-  SubscriptionName?: string;
-  SnsTopicArn?: string;
-  SourceType?: string;
-  EventCategories?: string[];
-  Enabled?: boolean;
+  SubscriptionName?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  SourceType?: string | undefined;
+  EventCategories?: string[] | undefined;
+  Enabled?: boolean | undefined;
 }
 export interface ModifyEventSubscriptionResult {
-  EventSubscription?: EventSubscription;
+  EventSubscription?: EventSubscription | undefined;
 }
 export interface ModifyGlobalClusterMessage {
-  GlobalClusterIdentifier?: string;
-  NewGlobalClusterIdentifier?: string;
-  DeletionProtection?: boolean;
-  EngineVersion?: string;
-  AllowMajorVersionUpgrade?: boolean;
+  GlobalClusterIdentifier?: string | undefined;
+  NewGlobalClusterIdentifier?: string | undefined;
+  DeletionProtection?: boolean | undefined;
+  EngineVersion?: string | undefined;
+  AllowMajorVersionUpgrade?: boolean | undefined;
 }
 export interface ModifyGlobalClusterResult {
-  GlobalCluster?: GlobalCluster;
+  GlobalCluster?: GlobalCluster | undefined;
 }
 export interface PromoteReadReplicaDBClusterMessage {
-  DBClusterIdentifier?: string;
+  DBClusterIdentifier?: string | undefined;
 }
 export interface PromoteReadReplicaDBClusterResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface RebootDBInstanceMessage {
-  DBInstanceIdentifier?: string;
-  ForceFailover?: boolean;
+  DBInstanceIdentifier?: string | undefined;
+  ForceFailover?: boolean | undefined;
 }
 export interface RebootDBInstanceResult {
-  DBInstance?: DBInstance;
+  DBInstance?: DBInstance | undefined;
 }
 export interface RemoveFromGlobalClusterMessage {
-  GlobalClusterIdentifier?: string;
-  DbClusterIdentifier?: string;
+  GlobalClusterIdentifier?: string | undefined;
+  DbClusterIdentifier?: string | undefined;
 }
 export interface RemoveFromGlobalClusterResult {
-  GlobalCluster?: GlobalCluster;
+  GlobalCluster?: GlobalCluster | undefined;
 }
 export interface RemoveRoleFromDBClusterMessage {
-  DBClusterIdentifier?: string;
-  RoleArn?: string;
-  FeatureName?: string;
+  DBClusterIdentifier?: string | undefined;
+  RoleArn?: string | undefined;
+  FeatureName?: string | undefined;
 }
 export interface RemoveRoleFromDBClusterResponse {}
 export interface RemoveSourceIdentifierFromSubscriptionMessage {
-  SubscriptionName?: string;
-  SourceIdentifier?: string;
+  SubscriptionName?: string | undefined;
+  SourceIdentifier?: string | undefined;
 }
 export interface RemoveSourceIdentifierFromSubscriptionResult {
-  EventSubscription?: EventSubscription;
+  EventSubscription?: EventSubscription | undefined;
 }
 export type KeyList = string[];
 export interface RemoveTagsFromResourceMessage {
-  ResourceName?: string;
-  TagKeys?: string[];
+  ResourceName?: string | undefined;
+  TagKeys?: string[] | undefined;
 }
 export interface RemoveTagsFromResourceResponse {}
 export interface ResetDBClusterParameterGroupMessage {
-  DBClusterParameterGroupName?: string;
-  ResetAllParameters?: boolean;
-  Parameters?: Parameter[];
+  DBClusterParameterGroupName?: string | undefined;
+  ResetAllParameters?: boolean | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface ResetDBParameterGroupMessage {
-  DBParameterGroupName?: string;
-  ResetAllParameters?: boolean;
-  Parameters?: Parameter[];
+  DBParameterGroupName?: string | undefined;
+  ResetAllParameters?: boolean | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface RestoreDBClusterFromSnapshotMessage {
-  AvailabilityZones?: string[];
-  DBClusterIdentifier?: string;
-  SnapshotIdentifier?: string;
-  Engine?: string;
-  EngineVersion?: string;
-  Port?: number;
-  DBSubnetGroupName?: string;
-  DatabaseName?: string;
-  OptionGroupName?: string;
-  VpcSecurityGroupIds?: string[];
-  Tags?: Tag[];
-  KmsKeyId?: string;
-  EnableIAMDatabaseAuthentication?: boolean;
-  EnableCloudwatchLogsExports?: string[];
-  DBClusterParameterGroupName?: string;
-  DeletionProtection?: boolean;
-  CopyTagsToSnapshot?: boolean;
-  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration;
-  StorageType?: string;
-  NetworkType?: string;
+  AvailabilityZones?: string[] | undefined;
+  DBClusterIdentifier?: string | undefined;
+  SnapshotIdentifier?: string | undefined;
+  Engine?: string | undefined;
+  EngineVersion?: string | undefined;
+  Port?: number | undefined;
+  DBSubnetGroupName?: string | undefined;
+  DatabaseName?: string | undefined;
+  OptionGroupName?: string | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  Tags?: Tag[] | undefined;
+  KmsKeyId?: string | undefined;
+  EnableIAMDatabaseAuthentication?: boolean | undefined;
+  EnableCloudwatchLogsExports?: string[] | undefined;
+  DBClusterParameterGroupName?: string | undefined;
+  DeletionProtection?: boolean | undefined;
+  CopyTagsToSnapshot?: boolean | undefined;
+  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration | undefined;
+  StorageType?: string | undefined;
+  NetworkType?: string | undefined;
 }
 export interface RestoreDBClusterFromSnapshotResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface RestoreDBClusterToPointInTimeMessage {
-  DBClusterIdentifier?: string;
-  RestoreType?: string;
-  SourceDBClusterIdentifier?: string;
-  RestoreToTime?: Date;
-  UseLatestRestorableTime?: boolean;
-  Port?: number;
-  DBSubnetGroupName?: string;
-  OptionGroupName?: string;
-  VpcSecurityGroupIds?: string[];
-  Tags?: Tag[];
-  KmsKeyId?: string;
-  EnableIAMDatabaseAuthentication?: boolean;
-  EnableCloudwatchLogsExports?: string[];
-  DBClusterParameterGroupName?: string;
-  DeletionProtection?: boolean;
-  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration;
-  StorageType?: string;
-  NetworkType?: string;
+  DBClusterIdentifier?: string | undefined;
+  RestoreType?: string | undefined;
+  SourceDBClusterIdentifier?: string | undefined;
+  RestoreToTime?: Date | undefined;
+  UseLatestRestorableTime?: boolean | undefined;
+  Port?: number | undefined;
+  DBSubnetGroupName?: string | undefined;
+  OptionGroupName?: string | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  Tags?: Tag[] | undefined;
+  KmsKeyId?: string | undefined;
+  EnableIAMDatabaseAuthentication?: boolean | undefined;
+  EnableCloudwatchLogsExports?: string[] | undefined;
+  DBClusterParameterGroupName?: string | undefined;
+  DeletionProtection?: boolean | undefined;
+  ServerlessV2ScalingConfiguration?: ServerlessV2ScalingConfiguration | undefined;
+  StorageType?: string | undefined;
+  NetworkType?: string | undefined;
 }
 export interface RestoreDBClusterToPointInTimeResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface StartDBClusterMessage {
-  DBClusterIdentifier?: string;
+  DBClusterIdentifier?: string | undefined;
 }
 export interface StartDBClusterResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface StopDBClusterMessage {
-  DBClusterIdentifier?: string;
+  DBClusterIdentifier?: string | undefined;
 }
 export interface StopDBClusterResult {
-  DBCluster?: DBCluster;
+  DBCluster?: DBCluster | undefined;
 }
 export interface SwitchoverGlobalClusterMessage {
-  GlobalClusterIdentifier?: string;
-  TargetDbClusterIdentifier?: string;
+  GlobalClusterIdentifier?: string | undefined;
+  TargetDbClusterIdentifier?: string | undefined;
 }
 export interface SwitchoverGlobalClusterResult {
-  GlobalCluster?: GlobalCluster;
+  GlobalCluster?: GlobalCluster | undefined;
 }
 export type ExceptionMessage = string;
 export type AddRoleToDBClusterError =
@@ -2034,19 +2072,20 @@ export type AddRoleToDBClusterError =
  * Neptune DB cluster.
  */
 export const addRoleToDBCluster: API.OperationMethod<
-  AddRoleToDBClusterMessage,
+  AddRoleToDBClusterMessage & RegionInput,
   AddRoleToDBClusterResponse,
   AddRoleToDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c42, 0) as any as S.Schema<AddRoleToDBClusterMessage>,
-  output: __S(673, __c42, 1) as any as S.Schema<AddRoleToDBClusterResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<AddRoleToDBClusterMessage>,
+  output: __S(705, __c44, 1) as any as S.Schema<AddRoleToDBClusterResponse>,
   errors: [
     DBClusterNotFoundFault,
     DBClusterRoleAlreadyExistsFault,
     DBClusterRoleQuotaExceededFault,
     InvalidDBClusterStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddRoleToDBCluster",
@@ -2062,14 +2101,15 @@ export type AddSourceIdentifierToSubscriptionError =
  * Adds a source identifier to an existing event notification subscription.
  */
 export const addSourceIdentifierToSubscription: API.OperationMethod<
-  AddSourceIdentifierToSubscriptionMessage,
+  AddSourceIdentifierToSubscriptionMessage & RegionInput,
   AddSourceIdentifierToSubscriptionResult,
   AddSourceIdentifierToSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<AddSourceIdentifierToSubscriptionMessage>,
-  output: __S(705, __c44, 1) as any as S.Schema<AddSourceIdentifierToSubscriptionResult>,
+  input: __S(736, __c46, 0) as any as S.Schema<AddSourceIdentifierToSubscriptionMessage>,
+  output: __S(737, __c46, 1) as any as S.Schema<AddSourceIdentifierToSubscriptionResult>,
   errors: [SourceNotFoundFault, SubscriptionNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddSourceIdentifierToSubscription",
@@ -2088,14 +2128,15 @@ export type AddTagsToResourceError =
  * Condition statement in an IAM policy for Amazon Neptune.
  */
 export const addTagsToResource: API.OperationMethod<
-  AddTagsToResourceMessage,
+  AddTagsToResourceMessage & RegionInput,
   AddTagsToResourceResponse,
   AddTagsToResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(752, __c47, 0) as any as S.Schema<AddTagsToResourceMessage>,
-  output: __S(753, __c47, 1) as any as S.Schema<AddTagsToResourceResponse>,
+  input: __S(784, __c49, 0) as any as S.Schema<AddTagsToResourceMessage>,
+  output: __S(785, __c49, 1) as any as S.Schema<AddTagsToResourceResponse>,
   errors: [DBClusterNotFoundFault, DBInstanceNotFoundFault, DBSnapshotNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddTagsToResource",
@@ -2108,14 +2149,15 @@ export type ApplyPendingMaintenanceActionError = ResourceNotFoundFault | CommonE
  * Applies a pending maintenance action to a resource (for example, to a DB instance).
  */
 export const applyPendingMaintenanceAction: API.OperationMethod<
-  ApplyPendingMaintenanceActionMessage,
+  ApplyPendingMaintenanceActionMessage & RegionInput,
   ApplyPendingMaintenanceActionResult,
   ApplyPendingMaintenanceActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<ApplyPendingMaintenanceActionMessage>,
-  output: __S(785, __c49, 1) as any as S.Schema<ApplyPendingMaintenanceActionResult>,
+  input: __S(816, __c51, 0) as any as S.Schema<ApplyPendingMaintenanceActionMessage>,
+  output: __S(817, __c51, 1) as any as S.Schema<ApplyPendingMaintenanceActionResult>,
   errors: [ResourceNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ApplyPendingMaintenanceAction",
@@ -2132,18 +2174,19 @@ export type CopyDBClusterParameterGroupError =
  * Copies the specified DB cluster parameter group.
  */
 export const copyDBClusterParameterGroup: API.OperationMethod<
-  CopyDBClusterParameterGroupMessage,
+  CopyDBClusterParameterGroupMessage & RegionInput,
   CopyDBClusterParameterGroupResult,
   CopyDBClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<CopyDBClusterParameterGroupMessage>,
-  output: __S(817, __c51, 1) as any as S.Schema<CopyDBClusterParameterGroupResult>,
+  input: __S(848, __c53, 0) as any as S.Schema<CopyDBClusterParameterGroupMessage>,
+  output: __S(849, __c53, 1) as any as S.Schema<CopyDBClusterParameterGroupResult>,
   errors: [
     DBParameterGroupAlreadyExistsFault,
     DBParameterGroupNotFoundFault,
     DBParameterGroupQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CopyDBClusterParameterGroup",
@@ -2167,13 +2210,13 @@ export type CopyDBClusterSnapshotError =
  * shared DB cluster snapshot.
  */
 export const copyDBClusterSnapshot: API.OperationMethod<
-  CopyDBClusterSnapshotMessage,
+  CopyDBClusterSnapshotMessage & RegionInput,
   CopyDBClusterSnapshotResult,
   CopyDBClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c53, 0) as any as S.Schema<CopyDBClusterSnapshotMessage>,
-  output: __S(849, __c53, 1) as any as S.Schema<CopyDBClusterSnapshotResult>,
+  input: __S(880, __c55, 0) as any as S.Schema<CopyDBClusterSnapshotMessage>,
+  output: __S(881, __c55, 1) as any as S.Schema<CopyDBClusterSnapshotResult>,
   errors: [
     DBClusterSnapshotAlreadyExistsFault,
     DBClusterSnapshotNotFoundFault,
@@ -2182,6 +2225,7 @@ export const copyDBClusterSnapshot: API.OperationMethod<
     KMSKeyNotAccessibleFault,
     SnapshotQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CopyDBClusterSnapshot",
@@ -2198,18 +2242,19 @@ export type CopyDBParameterGroupError =
  * Copies the specified DB parameter group.
  */
 export const copyDBParameterGroup: API.OperationMethod<
-  CopyDBParameterGroupMessage,
+  CopyDBParameterGroupMessage & RegionInput,
   CopyDBParameterGroupResult,
   CopyDBParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<CopyDBParameterGroupMessage>,
-  output: __S(897, __c56, 1) as any as S.Schema<CopyDBParameterGroupResult>,
+  input: __S(928, __c58, 0) as any as S.Schema<CopyDBParameterGroupMessage>,
+  output: __S(929, __c58, 1) as any as S.Schema<CopyDBParameterGroupResult>,
   errors: [
     DBParameterGroupAlreadyExistsFault,
     DBParameterGroupNotFoundFault,
     DBParameterGroupQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CopyDBParameterGroup",
@@ -2249,13 +2294,13 @@ export type CreateDBClusterError =
  * cluster if its `DeletionProtection` field is set to `false`.
  */
 export const createDBCluster: API.OperationMethod<
-  CreateDBClusterMessage,
+  CreateDBClusterMessage & RegionInput,
   CreateDBClusterResult,
   CreateDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<CreateDBClusterMessage>,
-  output: __S(929, __c58, 1) as any as S.Schema<CreateDBClusterResult>,
+  input: __S(960, __c60, 0) as any as S.Schema<CreateDBClusterMessage>,
+  output: __S(961, __c60, 1) as any as S.Schema<CreateDBClusterResult>,
   errors: [
     DBClusterAlreadyExistsFault,
     DBClusterNotFoundFault,
@@ -2276,6 +2321,7 @@ export const createDBCluster: API.OperationMethod<
     NetworkTypeNotSupportedFault,
     StorageQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDBCluster",
@@ -2295,13 +2341,13 @@ export type CreateDBClusterEndpointError =
  * Creates a new custom endpoint and associates it with an Amazon Neptune DB cluster.
  */
 export const createDBClusterEndpoint: API.OperationMethod<
-  CreateDBClusterEndpointMessage,
+  CreateDBClusterEndpointMessage & RegionInput,
   CreateDBClusterEndpointOutput,
   CreateDBClusterEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<CreateDBClusterEndpointMessage>,
-  output: __S(1025, __c64, 1) as any as S.Schema<CreateDBClusterEndpointOutput>,
+  input: __S(1056, __c66, 0) as any as S.Schema<CreateDBClusterEndpointMessage>,
+  output: __S(1057, __c66, 1) as any as S.Schema<CreateDBClusterEndpointOutput>,
   errors: [
     DBClusterEndpointAlreadyExistsFault,
     DBClusterEndpointQuotaExceededFault,
@@ -2310,6 +2356,7 @@ export const createDBClusterEndpoint: API.OperationMethod<
     InvalidDBClusterStateFault,
     InvalidDBInstanceStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDBClusterEndpoint",
@@ -2336,28 +2383,17 @@ export type CreateDBClusterParameterGroupError =
  * When you associate a new DB cluster parameter group with a running DB cluster,
  * you need to reboot the DB instances in the DB cluster without failover for the
  * new DB cluster parameter group and associated settings to take effect.
- *
- * After you create a DB cluster parameter group, you should wait at least
- * 5 minutes before creating your first DB cluster that uses that DB cluster
- * parameter group as the default parameter group. This allows Amazon Neptune
- * to fully complete the create action before the DB cluster parameter group
- * is used as the default for a new DB cluster. This is especially important for
- * parameters that are critical when creating the default database for a DB
- * cluster, such as the character set for the default database defined by the
- * `character_set_database` parameter. You can use the Parameter
- * Groups option of the Amazon Neptune
- * console or the DescribeDBClusterParameters
- * command to verify that your DB cluster parameter group has been created or modified.
  */
 export const createDBClusterParameterGroup: API.OperationMethod<
-  CreateDBClusterParameterGroupMessage,
+  CreateDBClusterParameterGroupMessage & RegionInput,
   CreateDBClusterParameterGroupResult,
   CreateDBClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c66, 0) as any as S.Schema<CreateDBClusterParameterGroupMessage>,
-  output: __S(1057, __c66, 1) as any as S.Schema<CreateDBClusterParameterGroupResult>,
+  input: __S(1088, __c68, 0) as any as S.Schema<CreateDBClusterParameterGroupMessage>,
+  output: __S(1089, __c68, 1) as any as S.Schema<CreateDBClusterParameterGroupResult>,
   errors: [DBParameterGroupAlreadyExistsFault, DBParameterGroupQuotaExceededFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDBClusterParameterGroup",
@@ -2376,13 +2412,13 @@ export type CreateDBClusterSnapshotError =
  * Creates a snapshot of a DB cluster.
  */
 export const createDBClusterSnapshot: API.OperationMethod<
-  CreateDBClusterSnapshotMessage,
+  CreateDBClusterSnapshotMessage & RegionInput,
   CreateDBClusterSnapshotResult,
   CreateDBClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1072, __c67, 0) as any as S.Schema<CreateDBClusterSnapshotMessage>,
-  output: __S(1073, __c67, 1) as any as S.Schema<CreateDBClusterSnapshotResult>,
+  input: __S(1104, __c69, 0) as any as S.Schema<CreateDBClusterSnapshotMessage>,
+  output: __S(1105, __c69, 1) as any as S.Schema<CreateDBClusterSnapshotResult>,
   errors: [
     DBClusterNotFoundFault,
     DBClusterSnapshotAlreadyExistsFault,
@@ -2390,6 +2426,7 @@ export const createDBClusterSnapshot: API.OperationMethod<
     InvalidDBClusterStateFault,
     SnapshotQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDBClusterSnapshot",
@@ -2421,13 +2458,13 @@ export type CreateDBInstanceError =
  * Creates a new DB instance.
  */
 export const createDBInstance: API.OperationMethod<
-  CreateDBInstanceMessage,
+  CreateDBInstanceMessage & RegionInput,
   CreateDBInstanceResult,
   CreateDBInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c68, 0) as any as S.Schema<CreateDBInstanceMessage>,
-  output: __S(1089, __c68, 1) as any as S.Schema<CreateDBInstanceResult>,
+  input: __S(1120, __c70, 0) as any as S.Schema<CreateDBInstanceMessage>,
+  output: __S(1121, __c70, 1) as any as S.Schema<CreateDBInstanceResult>,
   errors: [
     AuthorizationNotFoundFault,
     DBClusterNotFoundFault,
@@ -2448,6 +2485,7 @@ export const createDBInstance: API.OperationMethod<
     StorageQuotaExceededFault,
     StorageTypeNotSupportedFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDBInstance",
@@ -2482,14 +2520,15 @@ export type CreateDBParameterGroupError =
  * been created or modified.
  */
 export const createDBParameterGroup: API.OperationMethod<
-  CreateDBParameterGroupMessage,
+  CreateDBParameterGroupMessage & RegionInput,
   CreateDBParameterGroupResult,
   CreateDBParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1168, __c73, 0) as any as S.Schema<CreateDBParameterGroupMessage>,
-  output: __S(1169, __c73, 1) as any as S.Schema<CreateDBParameterGroupResult>,
+  input: __S(1200, __c75, 0) as any as S.Schema<CreateDBParameterGroupMessage>,
+  output: __S(1201, __c75, 1) as any as S.Schema<CreateDBParameterGroupResult>,
   errors: [DBParameterGroupAlreadyExistsFault, DBParameterGroupQuotaExceededFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDBParameterGroup",
@@ -2509,13 +2548,13 @@ export type CreateDBSubnetGroupError =
  * least two AZs in the Amazon Region.
  */
 export const createDBSubnetGroup: API.OperationMethod<
-  CreateDBSubnetGroupMessage,
+  CreateDBSubnetGroupMessage & RegionInput,
   CreateDBSubnetGroupResult,
   CreateDBSubnetGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c74, 0) as any as S.Schema<CreateDBSubnetGroupMessage>,
-  output: __S(1185, __c74, 1) as any as S.Schema<CreateDBSubnetGroupResult>,
+  input: __S(1216, __c76, 0) as any as S.Schema<CreateDBSubnetGroupMessage>,
+  output: __S(1217, __c76, 1) as any as S.Schema<CreateDBSubnetGroupResult>,
   errors: [
     DBSubnetGroupAlreadyExistsFault,
     DBSubnetGroupDoesNotCoverEnoughAZs,
@@ -2523,6 +2562,7 @@ export const createDBSubnetGroup: API.OperationMethod<
     DBSubnetQuotaExceededFault,
     InvalidSubnet,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDBSubnetGroup",
@@ -2559,13 +2599,13 @@ export type CreateEventSubscriptionError =
  * from all Neptune sources belonging to your customer account.
  */
 export const createEventSubscription: API.OperationMethod<
-  CreateEventSubscriptionMessage,
+  CreateEventSubscriptionMessage & RegionInput,
   CreateEventSubscriptionResult,
   CreateEventSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c76, 0) as any as S.Schema<CreateEventSubscriptionMessage>,
-  output: __S(1217, __c76, 1) as any as S.Schema<CreateEventSubscriptionResult>,
+  input: __S(1248, __c78, 0) as any as S.Schema<CreateEventSubscriptionMessage>,
+  output: __S(1249, __c78, 1) as any as S.Schema<CreateEventSubscriptionResult>,
   errors: [
     EventSubscriptionQuotaExceededFault,
     SNSInvalidTopicFault,
@@ -2575,6 +2615,7 @@ export const createEventSubscription: API.OperationMethod<
     SubscriptionAlreadyExistFault,
     SubscriptionCategoryNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEventSubscription",
@@ -2601,19 +2642,20 @@ export type CreateGlobalClusterError =
  * primary cluster of the global database.
  */
 export const createGlobalCluster: API.OperationMethod<
-  CreateGlobalClusterMessage,
+  CreateGlobalClusterMessage & RegionInput,
   CreateGlobalClusterResult,
   CreateGlobalClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1232, __c77, 0) as any as S.Schema<CreateGlobalClusterMessage>,
-  output: __S(1233, __c77, 1) as any as S.Schema<CreateGlobalClusterResult>,
+  input: __S(1264, __c79, 0) as any as S.Schema<CreateGlobalClusterMessage>,
+  output: __S(1265, __c79, 1) as any as S.Schema<CreateGlobalClusterResult>,
   errors: [
     DBClusterNotFoundFault,
     GlobalClusterAlreadyExistsFault,
     GlobalClusterQuotaExceededFault,
     InvalidDBClusterStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGlobalCluster",
@@ -2627,6 +2669,7 @@ export type DeleteDBClusterError =
   | InvalidDBClusterSnapshotStateFault
   | InvalidDBClusterStateFault
   | SnapshotQuotaExceededFault
+  | DBClusterDeletionProtected
   | CommonErrors;
 /**
  * The DeleteDBCluster action deletes a previously provisioned DB cluster. When you delete a
@@ -2638,20 +2681,22 @@ export type DeleteDBClusterError =
  * `False`.
  */
 export const deleteDBCluster: API.OperationMethod<
-  DeleteDBClusterMessage,
+  DeleteDBClusterMessage & RegionInput,
   DeleteDBClusterResult,
   DeleteDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1264, __c79, 0) as any as S.Schema<DeleteDBClusterMessage>,
-  output: __S(1265, __c79, 1) as any as S.Schema<DeleteDBClusterResult>,
+  input: __S(1296, __c81, 0) as any as S.Schema<DeleteDBClusterMessage>,
+  output: __S(1297, __c81, 1) as any as S.Schema<DeleteDBClusterResult>,
   errors: [
     DBClusterNotFoundFault,
     DBClusterSnapshotAlreadyExistsFault,
     InvalidDBClusterSnapshotStateFault,
     InvalidDBClusterStateFault,
     SnapshotQuotaExceededFault,
+    DBClusterDeletionProtected,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDBCluster",
@@ -2668,18 +2713,19 @@ export type DeleteDBClusterEndpointError =
  * Deletes a custom endpoint and removes it from an Amazon Neptune DB cluster.
  */
 export const deleteDBClusterEndpoint: API.OperationMethod<
-  DeleteDBClusterEndpointMessage,
+  DeleteDBClusterEndpointMessage & RegionInput,
   DeleteDBClusterEndpointOutput,
   DeleteDBClusterEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c80, 0) as any as S.Schema<DeleteDBClusterEndpointMessage>,
-  output: __S(1281, __c80, 1) as any as S.Schema<DeleteDBClusterEndpointOutput>,
+  input: __S(1312, __c82, 0) as any as S.Schema<DeleteDBClusterEndpointMessage>,
+  output: __S(1313, __c82, 1) as any as S.Schema<DeleteDBClusterEndpointOutput>,
   errors: [
     DBClusterEndpointNotFoundFault,
     InvalidDBClusterEndpointStateFault,
     InvalidDBClusterStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDBClusterEndpoint",
@@ -2696,14 +2742,15 @@ export type DeleteDBClusterParameterGroupError =
  * deleted can't be associated with any DB clusters.
  */
 export const deleteDBClusterParameterGroup: API.OperationMethod<
-  DeleteDBClusterParameterGroupMessage,
+  DeleteDBClusterParameterGroupMessage & RegionInput,
   DeleteDBClusterParameterGroupResponse,
   DeleteDBClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1296, __c81, 0) as any as S.Schema<DeleteDBClusterParameterGroupMessage>,
-  output: __S(1297, __c81, 1) as any as S.Schema<DeleteDBClusterParameterGroupResponse>,
+  input: __S(1328, __c83, 0) as any as S.Schema<DeleteDBClusterParameterGroupMessage>,
+  output: __S(1329, __c83, 1) as any as S.Schema<DeleteDBClusterParameterGroupResponse>,
   errors: [DBParameterGroupNotFoundFault, InvalidDBParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDBClusterParameterGroup",
@@ -2723,14 +2770,15 @@ export type DeleteDBClusterSnapshotError =
  * deleted.
  */
 export const deleteDBClusterSnapshot: API.OperationMethod<
-  DeleteDBClusterSnapshotMessage,
+  DeleteDBClusterSnapshotMessage & RegionInput,
   DeleteDBClusterSnapshotResult,
   DeleteDBClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c82, 0) as any as S.Schema<DeleteDBClusterSnapshotMessage>,
-  output: __S(1313, __c82, 1) as any as S.Schema<DeleteDBClusterSnapshotResult>,
+  input: __S(1344, __c84, 0) as any as S.Schema<DeleteDBClusterSnapshotMessage>,
+  output: __S(1345, __c84, 1) as any as S.Schema<DeleteDBClusterSnapshotResult>,
   errors: [DBClusterSnapshotNotFoundFault, InvalidDBClusterSnapshotStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDBClusterSnapshot",
@@ -2765,13 +2813,13 @@ export type DeleteDBInstanceError =
  * if it has deletion protection enabled.
  */
 export const deleteDBInstance: API.OperationMethod<
-  DeleteDBInstanceMessage,
+  DeleteDBInstanceMessage & RegionInput,
   DeleteDBInstanceResult,
   DeleteDBInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1328, __c83, 0) as any as S.Schema<DeleteDBInstanceMessage>,
-  output: __S(1329, __c83, 1) as any as S.Schema<DeleteDBInstanceResult>,
+  input: __S(1360, __c85, 0) as any as S.Schema<DeleteDBInstanceMessage>,
+  output: __S(1361, __c85, 1) as any as S.Schema<DeleteDBInstanceResult>,
   errors: [
     DBInstanceNotFoundFault,
     DBSnapshotAlreadyExistsFault,
@@ -2779,6 +2827,7 @@ export const deleteDBInstance: API.OperationMethod<
     InvalidDBInstanceStateFault,
     SnapshotQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDBInstance",
@@ -2795,14 +2844,15 @@ export type DeleteDBParameterGroupError =
  * associated with any DB instances.
  */
 export const deleteDBParameterGroup: API.OperationMethod<
-  DeleteDBParameterGroupMessage,
+  DeleteDBParameterGroupMessage & RegionInput,
   DeleteDBParameterGroupResponse,
   DeleteDBParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c84, 0) as any as S.Schema<DeleteDBParameterGroupMessage>,
-  output: __S(1345, __c84, 1) as any as S.Schema<DeleteDBParameterGroupResponse>,
+  input: __S(1376, __c86, 0) as any as S.Schema<DeleteDBParameterGroupMessage>,
+  output: __S(1377, __c86, 1) as any as S.Schema<DeleteDBParameterGroupResponse>,
   errors: [DBParameterGroupNotFoundFault, InvalidDBParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDBParameterGroup",
@@ -2821,14 +2871,15 @@ export type DeleteDBSubnetGroupError =
  * The specified database subnet group must not be associated with any DB instances.
  */
 export const deleteDBSubnetGroup: API.OperationMethod<
-  DeleteDBSubnetGroupMessage,
+  DeleteDBSubnetGroupMessage & RegionInput,
   DeleteDBSubnetGroupResponse,
   DeleteDBSubnetGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1360, __c85, 0) as any as S.Schema<DeleteDBSubnetGroupMessage>,
-  output: __S(1361, __c85, 1) as any as S.Schema<DeleteDBSubnetGroupResponse>,
+  input: __S(1392, __c87, 0) as any as S.Schema<DeleteDBSubnetGroupMessage>,
+  output: __S(1393, __c87, 1) as any as S.Schema<DeleteDBSubnetGroupResponse>,
   errors: [DBSubnetGroupNotFoundFault, InvalidDBSubnetGroupStateFault, InvalidDBSubnetStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDBSubnetGroup",
@@ -2844,14 +2895,15 @@ export type DeleteEventSubscriptionError =
  * Deletes an event notification subscription.
  */
 export const deleteEventSubscription: API.OperationMethod<
-  DeleteEventSubscriptionMessage,
+  DeleteEventSubscriptionMessage & RegionInput,
   DeleteEventSubscriptionResult,
   DeleteEventSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c86, 0) as any as S.Schema<DeleteEventSubscriptionMessage>,
-  output: __S(1377, __c86, 1) as any as S.Schema<DeleteEventSubscriptionResult>,
+  input: __S(1408, __c88, 0) as any as S.Schema<DeleteEventSubscriptionMessage>,
+  output: __S(1409, __c88, 1) as any as S.Schema<DeleteEventSubscriptionResult>,
   errors: [InvalidEventSubscriptionStateFault, SubscriptionNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEventSubscription",
@@ -2868,14 +2920,15 @@ export type DeleteGlobalClusterError =
  * already be detached or deleted first.
  */
 export const deleteGlobalCluster: API.OperationMethod<
-  DeleteGlobalClusterMessage,
+  DeleteGlobalClusterMessage & RegionInput,
   DeleteGlobalClusterResult,
   DeleteGlobalClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1392, __c87, 0) as any as S.Schema<DeleteGlobalClusterMessage>,
-  output: __S(1393, __c87, 1) as any as S.Schema<DeleteGlobalClusterResult>,
+  input: __S(1424, __c89, 0) as any as S.Schema<DeleteGlobalClusterMessage>,
+  output: __S(1425, __c89, 1) as any as S.Schema<DeleteGlobalClusterResult>,
   errors: [GlobalClusterNotFoundFault, InvalidGlobalClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGlobalCluster",
@@ -2891,15 +2944,16 @@ export type DescribeDBClusterEndpointsError = DBClusterNotFoundFault | CommonErr
  * and Amazon DocDB clusters.
  */
 export const describeDBClusterEndpoints: API.PaginatedOperationMethod<
-  DescribeDBClusterEndpointsMessage,
+  DescribeDBClusterEndpointsMessage & RegionInput,
   DBClusterEndpointMessage,
   DescribeDBClusterEndpointsError,
   Credentials | HttpClient.HttpClient,
   DBClusterEndpoint
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1408, __c88, 0) as any as S.Schema<DescribeDBClusterEndpointsMessage>,
-  output: __S(1411, __c88, 3) as any as S.Schema<DBClusterEndpointMessage>,
+  input: __S(1440, __c90, 0) as any as S.Schema<DescribeDBClusterEndpointsMessage>,
+  output: __S(1443, __c90, 3) as any as S.Schema<DBClusterEndpointMessage>,
   errors: [DBClusterNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBClusterEndpoints",
@@ -2920,15 +2974,16 @@ export type DescribeDBClusterParameterGroupsError = DBParameterGroupNotFoundFaul
  * the description of the specified DB cluster parameter group.
  */
 export const describeDBClusterParameterGroups: API.PaginatedOperationMethod<
-  DescribeDBClusterParameterGroupsMessage,
+  DescribeDBClusterParameterGroupsMessage & RegionInput,
   DBClusterParameterGroupsMessage,
   DescribeDBClusterParameterGroupsError,
   Credentials | HttpClient.HttpClient,
   DBClusterParameterGroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1440, __c90, 0) as any as S.Schema<DescribeDBClusterParameterGroupsMessage>,
-  output: __S(1442, __c90, 2) as any as S.Schema<DBClusterParameterGroupsMessage>,
+  input: __S(1472, __c92, 0) as any as S.Schema<DescribeDBClusterParameterGroupsMessage>,
+  output: __S(1474, __c92, 2) as any as S.Schema<DBClusterParameterGroupsMessage>,
   errors: [DBParameterGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBClusterParameterGroups",
@@ -2947,15 +3002,16 @@ export type DescribeDBClusterParametersError = DBParameterGroupNotFoundFault | C
  * Returns the detailed parameter list for a particular DB cluster parameter group.
  */
 export const describeDBClusterParameters: API.PaginatedOperationMethod<
-  DescribeDBClusterParametersMessage,
+  DescribeDBClusterParametersMessage & RegionInput,
   DBClusterParameterGroupDetails,
   DescribeDBClusterParametersError,
   Credentials | HttpClient.HttpClient,
   Parameter
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1456, __c91, 0) as any as S.Schema<DescribeDBClusterParametersMessage>,
-  output: __S(1457, __c91, 1) as any as S.Schema<DBClusterParameterGroupDetails>,
+  input: __S(1488, __c93, 0) as any as S.Schema<DescribeDBClusterParametersMessage>,
+  output: __S(1489, __c93, 1) as any as S.Schema<DBClusterParameterGroupDetails>,
   errors: [DBParameterGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBClusterParameters",
@@ -2978,15 +3034,16 @@ export type DescribeDBClustersError = DBClusterNotFoundFault | CommonErrors;
  * and Amazon DocDB clusters.
  */
 export const describeDBClusters: API.PaginatedOperationMethod<
-  DescribeDBClustersMessage,
+  DescribeDBClustersMessage & RegionInput,
   DBClusterMessage,
   DescribeDBClustersError,
   Credentials | HttpClient.HttpClient,
   DBCluster
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1488, __c93, 0) as any as S.Schema<DescribeDBClustersMessage>,
-  output: __S(1490, __c93, 2) as any as S.Schema<DBClusterMessage>,
+  input: __S(1520, __c95, 0) as any as S.Schema<DescribeDBClustersMessage>,
+  output: __S(1522, __c95, 2) as any as S.Schema<DBClusterMessage>,
   errors: [DBClusterNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBClusters",
@@ -3018,14 +3075,15 @@ export type DescribeDBClusterSnapshotAttributesError =
  * snapshot, or to make the manual DB cluster snapshot public or private, use the ModifyDBClusterSnapshotAttribute API action.
  */
 export const describeDBClusterSnapshotAttributes: API.OperationMethod<
-  DescribeDBClusterSnapshotAttributesMessage,
+  DescribeDBClusterSnapshotAttributesMessage & RegionInput,
   DescribeDBClusterSnapshotAttributesResult,
   DescribeDBClusterSnapshotAttributesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c94, 0) as any as S.Schema<DescribeDBClusterSnapshotAttributesMessage>,
-  output: __S(1505, __c94, 1) as any as S.Schema<DescribeDBClusterSnapshotAttributesResult>,
+  input: __S(1536, __c96, 0) as any as S.Schema<DescribeDBClusterSnapshotAttributesMessage>,
+  output: __S(1537, __c96, 1) as any as S.Schema<DescribeDBClusterSnapshotAttributesResult>,
   errors: [DBClusterSnapshotNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBClusterSnapshotAttributes",
@@ -3039,15 +3097,16 @@ export type DescribeDBClusterSnapshotsError = DBClusterSnapshotNotFoundFault | C
  * pagination.
  */
 export const describeDBClusterSnapshots: API.PaginatedOperationMethod<
-  DescribeDBClusterSnapshotsMessage,
+  DescribeDBClusterSnapshotsMessage & RegionInput,
   DBClusterSnapshotMessage,
   DescribeDBClusterSnapshotsError,
   Credentials | HttpClient.HttpClient,
   DBClusterSnapshot
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1536, __c96, 0) as any as S.Schema<DescribeDBClusterSnapshotsMessage>,
-  output: __S(1538, __c96, 2) as any as S.Schema<DBClusterSnapshotMessage>,
+  input: __S(1568, __c98, 0) as any as S.Schema<DescribeDBClusterSnapshotsMessage>,
+  output: __S(1570, __c98, 2) as any as S.Schema<DBClusterSnapshotMessage>,
   errors: [DBClusterSnapshotNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBClusterSnapshots",
@@ -3066,15 +3125,16 @@ export type DescribeDBEngineVersionsError = CommonErrors;
  * Returns a list of the available DB engines.
  */
 export const describeDBEngineVersions: API.PaginatedOperationMethod<
-  DescribeDBEngineVersionsMessage,
+  DescribeDBEngineVersionsMessage & RegionInput,
   DBEngineVersionMessage,
   DescribeDBEngineVersionsError,
   Credentials | HttpClient.HttpClient,
   DBEngineVersion
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1552, __c97, 0) as any as S.Schema<DescribeDBEngineVersionsMessage>,
-  output: __S(1561, __c97, 9) as any as S.Schema<DBEngineVersionMessage>,
+  input: __S(0, __c0, 0) as any as S.Schema<DescribeDBEngineVersionsMessage>,
+  output: __S(9, __c0, 9) as any as S.Schema<DBEngineVersionMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBEngineVersions",
@@ -3096,15 +3156,16 @@ export type DescribeDBInstancesError = DBInstanceNotFoundFault | CommonErrors;
  * and Amazon DocDB instances.
  */
 export const describeDBInstances: API.PaginatedOperationMethod<
-  DescribeDBInstancesMessage,
+  DescribeDBInstancesMessage & RegionInput,
   DBInstanceMessage,
   DescribeDBInstancesError,
   Credentials | HttpClient.HttpClient,
   DBInstance
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<DescribeDBInstancesMessage>,
-  output: __S(2, __c0, 2) as any as S.Schema<DBInstanceMessage>,
+  input: __S(16, __c1, 0) as any as S.Schema<DescribeDBInstancesMessage>,
+  output: __S(18, __c1, 2) as any as S.Schema<DBInstanceMessage>,
   errors: [DBInstanceNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBInstances",
@@ -3125,15 +3186,16 @@ export type DescribeDBParameterGroupsError = DBParameterGroupNotFoundFault | Com
  * the specified DB parameter group.
  */
 export const describeDBParameterGroups: API.PaginatedOperationMethod<
-  DescribeDBParameterGroupsMessage,
+  DescribeDBParameterGroupsMessage & RegionInput,
   DBParameterGroupsMessage,
   DescribeDBParameterGroupsError,
   Credentials | HttpClient.HttpClient,
   DBParameterGroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(16, __c1, 0) as any as S.Schema<DescribeDBParameterGroupsMessage>,
-  output: __S(18, __c1, 2) as any as S.Schema<DBParameterGroupsMessage>,
+  input: __S(32, __c2, 0) as any as S.Schema<DescribeDBParameterGroupsMessage>,
+  output: __S(34, __c2, 2) as any as S.Schema<DBParameterGroupsMessage>,
   errors: [DBParameterGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBParameterGroups",
@@ -3152,15 +3214,16 @@ export type DescribeDBParametersError = DBParameterGroupNotFoundFault | CommonEr
  * Returns the detailed parameter list for a particular DB parameter group.
  */
 export const describeDBParameters: API.PaginatedOperationMethod<
-  DescribeDBParametersMessage,
+  DescribeDBParametersMessage & RegionInput,
   DBParameterGroupDetails,
   DescribeDBParametersError,
   Credentials | HttpClient.HttpClient,
   Parameter
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<DescribeDBParametersMessage>,
-  output: __S(33, __c2, 1) as any as S.Schema<DBParameterGroupDetails>,
+  input: __S(48, __c3, 0) as any as S.Schema<DescribeDBParametersMessage>,
+  output: __S(49, __c3, 1) as any as S.Schema<DBParameterGroupDetails>,
   errors: [DBParameterGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBParameters",
@@ -3182,15 +3245,16 @@ export type DescribeDBSubnetGroupsError = DBSubnetGroupNotFoundFault | CommonErr
  * For an overview of CIDR ranges, go to the Wikipedia Tutorial.
  */
 export const describeDBSubnetGroups: API.PaginatedOperationMethod<
-  DescribeDBSubnetGroupsMessage,
+  DescribeDBSubnetGroupsMessage & RegionInput,
   DBSubnetGroupMessage,
   DescribeDBSubnetGroupsError,
   Credentials | HttpClient.HttpClient,
   DBSubnetGroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(48, __c3, 0) as any as S.Schema<DescribeDBSubnetGroupsMessage>,
-  output: __S(50, __c3, 2) as any as S.Schema<DBSubnetGroupMessage>,
+  input: __S(64, __c4, 0) as any as S.Schema<DescribeDBSubnetGroupsMessage>,
+  output: __S(66, __c4, 2) as any as S.Schema<DBSubnetGroupMessage>,
   errors: [DBSubnetGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDBSubnetGroups",
@@ -3210,14 +3274,15 @@ export type DescribeEngineDefaultClusterParametersError = CommonErrors;
  * engine.
  */
 export const describeEngineDefaultClusterParameters: API.OperationMethod<
-  DescribeEngineDefaultClusterParametersMessage,
+  DescribeEngineDefaultClusterParametersMessage & RegionInput,
   DescribeEngineDefaultClusterParametersResult,
   DescribeEngineDefaultClusterParametersError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<DescribeEngineDefaultClusterParametersMessage>,
-  output: __S(65, __c4, 1) as any as S.Schema<DescribeEngineDefaultClusterParametersResult>,
+  input: __S(80, __c5, 0) as any as S.Schema<DescribeEngineDefaultClusterParametersMessage>,
+  output: __S(81, __c5, 1) as any as S.Schema<DescribeEngineDefaultClusterParametersResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEngineDefaultClusterParameters",
@@ -3231,15 +3296,16 @@ export type DescribeEngineDefaultParametersError = CommonErrors;
  * engine.
  */
 export const describeEngineDefaultParameters: API.PaginatedOperationMethod<
-  DescribeEngineDefaultParametersMessage,
+  DescribeEngineDefaultParametersMessage & RegionInput,
   DescribeEngineDefaultParametersResult,
   DescribeEngineDefaultParametersError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<DescribeEngineDefaultParametersMessage>,
-  output: __S(97, __c6, 1) as any as S.Schema<DescribeEngineDefaultParametersResult>,
+  input: __S(112, __c7, 0) as any as S.Schema<DescribeEngineDefaultParametersMessage>,
+  output: __S(113, __c7, 1) as any as S.Schema<DescribeEngineDefaultParametersResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEngineDefaultParameters",
@@ -3259,14 +3325,15 @@ export type DescribeEventCategoriesError = CommonErrors;
  * specified source type.
  */
 export const describeEventCategories: API.OperationMethod<
-  DescribeEventCategoriesMessage,
+  DescribeEventCategoriesMessage & RegionInput,
   EventCategoriesMessage,
   DescribeEventCategoriesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<DescribeEventCategoriesMessage>,
-  output: __S(115, __c7, 3) as any as S.Schema<EventCategoriesMessage>,
+  input: __S(128, __c8, 0) as any as S.Schema<DescribeEventCategoriesMessage>,
+  output: __S(131, __c8, 3) as any as S.Schema<EventCategoriesMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventCategories",
@@ -3282,15 +3349,16 @@ export type DescribeEventsError = CommonErrors;
  * By default, the past hour of events are returned.
  */
 export const describeEvents: API.PaginatedOperationMethod<
-  DescribeEventsMessage,
+  DescribeEventsMessage & RegionInput,
   EventsMessage,
   DescribeEventsError,
   Credentials | HttpClient.HttpClient,
   Event
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<DescribeEventsMessage>,
-  output: __S(131, __c8, 3) as any as S.Schema<EventsMessage>,
+  input: __S(144, __c9, 0) as any as S.Schema<DescribeEventsMessage>,
+  output: __S(147, __c9, 3) as any as S.Schema<EventsMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEvents",
@@ -3313,15 +3381,16 @@ export type DescribeEventSubscriptionsError = SubscriptionNotFoundFault | Common
  * If you specify a SubscriptionName, lists the description for that subscription.
  */
 export const describeEventSubscriptions: API.PaginatedOperationMethod<
-  DescribeEventSubscriptionsMessage,
+  DescribeEventSubscriptionsMessage & RegionInput,
   EventSubscriptionsMessage,
   DescribeEventSubscriptionsError,
   Credentials | HttpClient.HttpClient,
   EventSubscription
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<DescribeEventSubscriptionsMessage>,
-  output: __S(146, __c9, 2) as any as S.Schema<EventSubscriptionsMessage>,
+  input: __S(160, __c10, 0) as any as S.Schema<DescribeEventSubscriptionsMessage>,
+  output: __S(162, __c10, 2) as any as S.Schema<EventSubscriptionsMessage>,
   errors: [SubscriptionNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventSubscriptions",
@@ -3341,15 +3410,16 @@ export type DescribeGlobalClustersError = GlobalClusterNotFoundFault | CommonErr
  * supports pagination.
  */
 export const describeGlobalClusters: API.PaginatedOperationMethod<
-  DescribeGlobalClustersMessage,
+  DescribeGlobalClustersMessage & RegionInput,
   GlobalClustersMessage,
   DescribeGlobalClustersError,
   Credentials | HttpClient.HttpClient,
   GlobalCluster
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<DescribeGlobalClustersMessage>,
-  output: __S(162, __c10, 2) as any as S.Schema<GlobalClustersMessage>,
+  input: __S(176, __c11, 0) as any as S.Schema<DescribeGlobalClustersMessage>,
+  output: __S(178, __c11, 2) as any as S.Schema<GlobalClustersMessage>,
   errors: [GlobalClusterNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeGlobalClusters",
@@ -3368,15 +3438,16 @@ export type DescribeOrderableDBInstanceOptionsError = CommonErrors;
  * Returns a list of orderable DB instance options for the specified engine.
  */
 export const describeOrderableDBInstanceOptions: API.PaginatedOperationMethod<
-  DescribeOrderableDBInstanceOptionsMessage,
+  DescribeOrderableDBInstanceOptionsMessage & RegionInput,
   OrderableDBInstanceOptionsMessage,
   DescribeOrderableDBInstanceOptionsError,
   Credentials | HttpClient.HttpClient,
   OrderableDBInstanceOption
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(176, __c11, 0) as any as S.Schema<DescribeOrderableDBInstanceOptionsMessage>,
-  output: __S(180, __c11, 4) as any as S.Schema<OrderableDBInstanceOptionsMessage>,
+  input: __S(192, __c12, 0) as any as S.Schema<DescribeOrderableDBInstanceOptionsMessage>,
+  output: __S(196, __c12, 4) as any as S.Schema<OrderableDBInstanceOptionsMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeOrderableDBInstanceOptions",
@@ -3396,15 +3467,16 @@ export type DescribePendingMaintenanceActionsError = ResourceNotFoundFault | Com
  * maintenance action.
  */
 export const describePendingMaintenanceActions: API.PaginatedOperationMethod<
-  DescribePendingMaintenanceActionsMessage,
+  DescribePendingMaintenanceActionsMessage & RegionInput,
   PendingMaintenanceActionsMessage,
   DescribePendingMaintenanceActionsError,
   Credentials | HttpClient.HttpClient,
   ResourcePendingMaintenanceActions
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<DescribePendingMaintenanceActionsMessage>,
-  output: __S(194, __c12, 2) as any as S.Schema<PendingMaintenanceActionsMessage>,
+  input: __S(208, __c13, 0) as any as S.Schema<DescribePendingMaintenanceActionsMessage>,
+  output: __S(210, __c13, 2) as any as S.Schema<PendingMaintenanceActionsMessage>,
   errors: [ResourceNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePendingMaintenanceActions",
@@ -3418,6 +3490,34 @@ export const describePendingMaintenanceActions: API.PaginatedOperationMethod<
   span: "DescribePendingMaintenanceActions",
 })) as any;
 
+export type DescribeServerlessV2PlatformVersionsError = CommonErrors;
+/**
+ * Describes the properties of specific platform versions for Neptune Serverless.
+ */
+export const describeServerlessV2PlatformVersions: API.PaginatedOperationMethod<
+  DescribeServerlessV2PlatformVersionsMessage & RegionInput,
+  ServerlessV2PlatformVersionsMessage,
+  DescribeServerlessV2PlatformVersionsError,
+  Credentials | HttpClient.HttpClient,
+  ServerlessV2PlatformVersionInfo
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(224, __c14, 0) as any as S.Schema<DescribeServerlessV2PlatformVersionsMessage>,
+  output: __S(228, __c14, 4) as any as S.Schema<ServerlessV2PlatformVersionsMessage>,
+  errors: [],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DescribeServerlessV2PlatformVersions",
+  pagination: {
+    inputToken: "Marker",
+    outputToken: "Marker",
+    items: "ServerlessV2PlatformVersions",
+    pageSize: "MaxRecords",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "DescribeServerlessV2PlatformVersions",
+})) as any;
+
 export type DescribeValidDBInstanceModificationsError =
   | DBInstanceNotFoundFault
   | InvalidDBInstanceStateFault
@@ -3428,14 +3528,15 @@ export type DescribeValidDBInstanceModificationsError =
  * information when you call ModifyDBInstance.
  */
 export const describeValidDBInstanceModifications: API.OperationMethod<
-  DescribeValidDBInstanceModificationsMessage,
+  DescribeValidDBInstanceModificationsMessage & RegionInput,
   DescribeValidDBInstanceModificationsResult,
   DescribeValidDBInstanceModificationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<DescribeValidDBInstanceModificationsMessage>,
-  output: __S(216, __c13, 8) as any as S.Schema<DescribeValidDBInstanceModificationsResult>,
+  input: __S(240, __c15, 0) as any as S.Schema<DescribeValidDBInstanceModificationsMessage>,
+  output: __S(248, __c15, 8) as any as S.Schema<DescribeValidDBInstanceModificationsResult>,
   errors: [DBInstanceNotFoundFault, InvalidDBInstanceStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeValidDBInstanceModifications",
@@ -3461,14 +3562,15 @@ export type FailoverDBClusterError =
  * endpoint addresses when the failover is complete.
  */
 export const failoverDBCluster: API.OperationMethod<
-  FailoverDBClusterMessage,
+  FailoverDBClusterMessage & RegionInput,
   FailoverDBClusterResult,
   FailoverDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<FailoverDBClusterMessage>,
-  output: __S(225, __c14, 1) as any as S.Schema<FailoverDBClusterResult>,
+  input: __S(256, __c16, 0) as any as S.Schema<FailoverDBClusterMessage>,
+  output: __S(257, __c16, 1) as any as S.Schema<FailoverDBClusterResult>,
   errors: [DBClusterNotFoundFault, InvalidDBClusterStateFault, InvalidDBInstanceStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "FailoverDBCluster",
@@ -3499,19 +3601,20 @@ export type FailoverGlobalClusterError =
  * database topology.
  */
 export const failoverGlobalCluster: API.OperationMethod<
-  FailoverGlobalClusterMessage,
+  FailoverGlobalClusterMessage & RegionInput,
   FailoverGlobalClusterResult,
   FailoverGlobalClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<FailoverGlobalClusterMessage>,
-  output: __S(241, __c15, 1) as any as S.Schema<FailoverGlobalClusterResult>,
+  input: __S(272, __c17, 0) as any as S.Schema<FailoverGlobalClusterMessage>,
+  output: __S(273, __c17, 1) as any as S.Schema<FailoverGlobalClusterResult>,
   errors: [
     DBClusterNotFoundFault,
     GlobalClusterNotFoundFault,
     InvalidDBClusterStateFault,
     InvalidGlobalClusterStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "FailoverGlobalCluster",
@@ -3528,14 +3631,15 @@ export type ListTagsForResourceError =
  * Lists all tags on an Amazon Neptune resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceMessage,
+  ListTagsForResourceMessage & RegionInput,
   TagListMessage,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<ListTagsForResourceMessage>,
-  output: __S(257, __c16, 1) as any as S.Schema<TagListMessage>,
+  input: __S(288, __c18, 0) as any as S.Schema<ListTagsForResourceMessage>,
+  output: __S(289, __c18, 1) as any as S.Schema<TagListMessage>,
   errors: [DBClusterNotFoundFault, DBInstanceNotFoundFault, DBSnapshotNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3563,13 +3667,13 @@ export type ModifyDBClusterError =
  * parameters by specifying these parameters and the new values in the request.
  */
 export const modifyDBCluster: API.OperationMethod<
-  ModifyDBClusterMessage,
+  ModifyDBClusterMessage & RegionInput,
   ModifyDBClusterResult,
   ModifyDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c17, 0) as any as S.Schema<ModifyDBClusterMessage>,
-  output: __S(273, __c17, 1) as any as S.Schema<ModifyDBClusterResult>,
+  input: __S(304, __c19, 0) as any as S.Schema<ModifyDBClusterMessage>,
+  output: __S(305, __c19, 1) as any as S.Schema<ModifyDBClusterResult>,
   errors: [
     DBClusterAlreadyExistsFault,
     DBClusterNotFoundFault,
@@ -3585,6 +3689,7 @@ export const modifyDBCluster: API.OperationMethod<
     StorageQuotaExceededFault,
     StorageTypeNotSupportedFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyDBCluster",
@@ -3603,13 +3708,13 @@ export type ModifyDBClusterEndpointError =
  * Modifies the properties of an endpoint in an Amazon Neptune DB cluster.
  */
 export const modifyDBClusterEndpoint: API.OperationMethod<
-  ModifyDBClusterEndpointMessage,
+  ModifyDBClusterEndpointMessage & RegionInput,
   ModifyDBClusterEndpointOutput,
   ModifyDBClusterEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<ModifyDBClusterEndpointMessage>,
-  output: __S(305, __c19, 1) as any as S.Schema<ModifyDBClusterEndpointOutput>,
+  input: __S(336, __c21, 0) as any as S.Schema<ModifyDBClusterEndpointMessage>,
+  output: __S(337, __c21, 1) as any as S.Schema<ModifyDBClusterEndpointOutput>,
   errors: [
     DBClusterEndpointNotFoundFault,
     DBInstanceNotFoundFault,
@@ -3617,6 +3722,7 @@ export const modifyDBClusterEndpoint: API.OperationMethod<
     InvalidDBClusterStateFault,
     InvalidDBInstanceStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyDBClusterEndpoint",
@@ -3649,14 +3755,15 @@ export type ModifyDBClusterParameterGroupError =
  * group has been created or modified.
  */
 export const modifyDBClusterParameterGroup: API.OperationMethod<
-  ModifyDBClusterParameterGroupMessage,
+  ModifyDBClusterParameterGroupMessage & RegionInput,
   DBClusterParameterGroupNameMessage,
   ModifyDBClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<ModifyDBClusterParameterGroupMessage>,
-  output: __S(336, __c21, 0) as any as S.Schema<DBClusterParameterGroupNameMessage>,
+  input: __S(352, __c22, 0) as any as S.Schema<ModifyDBClusterParameterGroupMessage>,
+  output: __S(368, __c23, 0) as any as S.Schema<DBClusterParameterGroupNameMessage>,
   errors: [DBParameterGroupNotFoundFault, InvalidDBParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyDBClusterParameterGroup",
@@ -3688,18 +3795,19 @@ export type ModifyDBClusterSnapshotAttributeError =
  * whether a manual DB cluster snapshot public or private, use the DescribeDBClusterSnapshotAttributes API action.
  */
 export const modifyDBClusterSnapshotAttribute: API.OperationMethod<
-  ModifyDBClusterSnapshotAttributeMessage,
+  ModifyDBClusterSnapshotAttributeMessage & RegionInput,
   ModifyDBClusterSnapshotAttributeResult,
   ModifyDBClusterSnapshotAttributeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<ModifyDBClusterSnapshotAttributeMessage>,
-  output: __S(353, __c22, 1) as any as S.Schema<ModifyDBClusterSnapshotAttributeResult>,
+  input: __S(384, __c24, 0) as any as S.Schema<ModifyDBClusterSnapshotAttributeMessage>,
+  output: __S(385, __c24, 1) as any as S.Schema<ModifyDBClusterSnapshotAttributeResult>,
   errors: [
     DBClusterSnapshotNotFoundFault,
     InvalidDBClusterSnapshotStateFault,
     SharedSnapshotQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyDBClusterSnapshotAttribute",
@@ -3731,13 +3839,13 @@ export type ModifyDBInstanceError =
  * modifications you can make to your DB instance, call DescribeValidDBInstanceModifications before you call ModifyDBInstance.
  */
 export const modifyDBInstance: API.OperationMethod<
-  ModifyDBInstanceMessage,
+  ModifyDBInstanceMessage & RegionInput,
   ModifyDBInstanceResult,
   ModifyDBInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<ModifyDBInstanceMessage>,
-  output: __S(369, __c23, 1) as any as S.Schema<ModifyDBInstanceResult>,
+  input: __S(400, __c25, 0) as any as S.Schema<ModifyDBInstanceMessage>,
+  output: __S(401, __c25, 1) as any as S.Schema<ModifyDBInstanceResult>,
   errors: [
     AuthorizationNotFoundFault,
     CertificateNotFoundFault,
@@ -3756,6 +3864,7 @@ export const modifyDBInstance: API.OperationMethod<
     StorageQuotaExceededFault,
     StorageTypeNotSupportedFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyDBInstance",
@@ -3788,14 +3897,15 @@ export type ModifyDBParameterGroupError =
  * been created or modified.
  */
 export const modifyDBParameterGroup: API.OperationMethod<
-  ModifyDBParameterGroupMessage,
+  ModifyDBParameterGroupMessage & RegionInput,
   DBParameterGroupNameMessage,
   ModifyDBParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<ModifyDBParameterGroupMessage>,
-  output: __S(400, __c25, 0) as any as S.Schema<DBParameterGroupNameMessage>,
+  input: __S(416, __c26, 0) as any as S.Schema<ModifyDBParameterGroupMessage>,
+  output: __S(432, __c27, 0) as any as S.Schema<DBParameterGroupNameMessage>,
   errors: [DBParameterGroupNotFoundFault, InvalidDBParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyDBParameterGroup",
@@ -3815,13 +3925,13 @@ export type ModifyDBSubnetGroupError =
  * at least two AZs in the Amazon Region.
  */
 export const modifyDBSubnetGroup: API.OperationMethod<
-  ModifyDBSubnetGroupMessage,
+  ModifyDBSubnetGroupMessage & RegionInput,
   ModifyDBSubnetGroupResult,
   ModifyDBSubnetGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<ModifyDBSubnetGroupMessage>,
-  output: __S(417, __c26, 1) as any as S.Schema<ModifyDBSubnetGroupResult>,
+  input: __S(448, __c28, 0) as any as S.Schema<ModifyDBSubnetGroupMessage>,
+  output: __S(449, __c28, 1) as any as S.Schema<ModifyDBSubnetGroupResult>,
   errors: [
     DBSubnetGroupDoesNotCoverEnoughAZs,
     DBSubnetGroupNotFoundFault,
@@ -3829,6 +3939,7 @@ export const modifyDBSubnetGroup: API.OperationMethod<
     InvalidSubnet,
     SubnetAlreadyInUse,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyDBSubnetGroup",
@@ -3853,13 +3964,13 @@ export type ModifyEventSubscriptionError =
  * by using the **DescribeEventCategories** action.
  */
 export const modifyEventSubscription: API.OperationMethod<
-  ModifyEventSubscriptionMessage,
+  ModifyEventSubscriptionMessage & RegionInput,
   ModifyEventSubscriptionResult,
   ModifyEventSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<ModifyEventSubscriptionMessage>,
-  output: __S(433, __c27, 1) as any as S.Schema<ModifyEventSubscriptionResult>,
+  input: __S(464, __c29, 0) as any as S.Schema<ModifyEventSubscriptionMessage>,
+  output: __S(465, __c29, 1) as any as S.Schema<ModifyEventSubscriptionResult>,
   errors: [
     EventSubscriptionQuotaExceededFault,
     SNSInvalidTopicFault,
@@ -3868,6 +3979,7 @@ export const modifyEventSubscription: API.OperationMethod<
     SubscriptionCategoryNotFoundFault,
     SubscriptionNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyEventSubscription",
@@ -3888,13 +4000,13 @@ export type ModifyGlobalClusterError =
  * and their new values in the request.
  */
 export const modifyGlobalCluster: API.OperationMethod<
-  ModifyGlobalClusterMessage,
+  ModifyGlobalClusterMessage & RegionInput,
   ModifyGlobalClusterResult,
   ModifyGlobalClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<ModifyGlobalClusterMessage>,
-  output: __S(449, __c28, 1) as any as S.Schema<ModifyGlobalClusterResult>,
+  input: __S(480, __c30, 0) as any as S.Schema<ModifyGlobalClusterMessage>,
+  output: __S(481, __c30, 1) as any as S.Schema<ModifyGlobalClusterResult>,
   errors: [
     GlobalClusterAlreadyExistsFault,
     GlobalClusterNotFoundFault,
@@ -3902,6 +4014,7 @@ export const modifyGlobalCluster: API.OperationMethod<
     InvalidDBInstanceStateFault,
     InvalidGlobalClusterStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyGlobalCluster",
@@ -3917,14 +4030,15 @@ export type PromoteReadReplicaDBClusterError =
  * Not supported.
  */
 export const promoteReadReplicaDBCluster: API.OperationMethod<
-  PromoteReadReplicaDBClusterMessage,
+  PromoteReadReplicaDBClusterMessage & RegionInput,
   PromoteReadReplicaDBClusterResult,
   PromoteReadReplicaDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<PromoteReadReplicaDBClusterMessage>,
-  output: __S(465, __c29, 1) as any as S.Schema<PromoteReadReplicaDBClusterResult>,
+  input: __S(496, __c31, 0) as any as S.Schema<PromoteReadReplicaDBClusterMessage>,
+  output: __S(497, __c31, 1) as any as S.Schema<PromoteReadReplicaDBClusterResult>,
   errors: [DBClusterNotFoundFault, InvalidDBClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PromoteReadReplicaDBCluster",
@@ -3945,14 +4059,15 @@ export type RebootDBInstanceError =
  * results in a momentary outage, during which the DB instance status is set to rebooting.
  */
 export const rebootDBInstance: API.OperationMethod<
-  RebootDBInstanceMessage,
+  RebootDBInstanceMessage & RegionInput,
   RebootDBInstanceResult,
   RebootDBInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<RebootDBInstanceMessage>,
-  output: __S(481, __c30, 1) as any as S.Schema<RebootDBInstanceResult>,
+  input: __S(512, __c32, 0) as any as S.Schema<RebootDBInstanceMessage>,
+  output: __S(513, __c32, 1) as any as S.Schema<RebootDBInstanceResult>,
   errors: [DBInstanceNotFoundFault, InvalidDBInstanceStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RebootDBInstance",
@@ -3972,14 +4087,15 @@ export type RemoveFromGlobalClusterError =
  * primary cluster.
  */
 export const removeFromGlobalCluster: API.OperationMethod<
-  RemoveFromGlobalClusterMessage,
+  RemoveFromGlobalClusterMessage & RegionInput,
   RemoveFromGlobalClusterResult,
   RemoveFromGlobalClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<RemoveFromGlobalClusterMessage>,
-  output: __S(497, __c31, 1) as any as S.Schema<RemoveFromGlobalClusterResult>,
+  input: __S(528, __c33, 0) as any as S.Schema<RemoveFromGlobalClusterMessage>,
+  output: __S(529, __c33, 1) as any as S.Schema<RemoveFromGlobalClusterResult>,
   errors: [DBClusterNotFoundFault, GlobalClusterNotFoundFault, InvalidGlobalClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveFromGlobalCluster",
@@ -3996,14 +4112,15 @@ export type RemoveRoleFromDBClusterError =
  * Disassociates an Identity and Access Management (IAM) role from a DB cluster.
  */
 export const removeRoleFromDBCluster: API.OperationMethod<
-  RemoveRoleFromDBClusterMessage,
+  RemoveRoleFromDBClusterMessage & RegionInput,
   RemoveRoleFromDBClusterResponse,
   RemoveRoleFromDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c32, 0) as any as S.Schema<RemoveRoleFromDBClusterMessage>,
-  output: __S(513, __c32, 1) as any as S.Schema<RemoveRoleFromDBClusterResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<RemoveRoleFromDBClusterMessage>,
+  output: __S(545, __c34, 1) as any as S.Schema<RemoveRoleFromDBClusterResponse>,
   errors: [DBClusterNotFoundFault, DBClusterRoleNotFoundFault, InvalidDBClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveRoleFromDBCluster",
@@ -4019,14 +4136,15 @@ export type RemoveSourceIdentifierFromSubscriptionError =
  * Removes a source identifier from an existing event notification subscription.
  */
 export const removeSourceIdentifierFromSubscription: API.OperationMethod<
-  RemoveSourceIdentifierFromSubscriptionMessage,
+  RemoveSourceIdentifierFromSubscriptionMessage & RegionInput,
   RemoveSourceIdentifierFromSubscriptionResult,
   RemoveSourceIdentifierFromSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<RemoveSourceIdentifierFromSubscriptionMessage>,
-  output: __S(529, __c33, 1) as any as S.Schema<RemoveSourceIdentifierFromSubscriptionResult>,
+  input: __S(560, __c35, 0) as any as S.Schema<RemoveSourceIdentifierFromSubscriptionMessage>,
+  output: __S(561, __c35, 1) as any as S.Schema<RemoveSourceIdentifierFromSubscriptionResult>,
   errors: [SourceNotFoundFault, SubscriptionNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveSourceIdentifierFromSubscription",
@@ -4043,14 +4161,15 @@ export type RemoveTagsFromResourceError =
  * Removes metadata tags from an Amazon Neptune resource.
  */
 export const removeTagsFromResource: API.OperationMethod<
-  RemoveTagsFromResourceMessage,
+  RemoveTagsFromResourceMessage & RegionInput,
   RemoveTagsFromResourceResponse,
   RemoveTagsFromResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(545, __c34, 1) as any as S.Schema<RemoveTagsFromResourceMessage>,
-  output: __S(546, __c34, 2) as any as S.Schema<RemoveTagsFromResourceResponse>,
+  input: __S(577, __c36, 1) as any as S.Schema<RemoveTagsFromResourceMessage>,
+  output: __S(578, __c36, 2) as any as S.Schema<RemoveTagsFromResourceResponse>,
   errors: [DBClusterNotFoundFault, DBInstanceNotFoundFault, DBSnapshotNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveTagsFromResource",
@@ -4074,14 +4193,15 @@ export type ResetDBClusterParameterGroupError =
  * that you want the updated static parameter to apply to.
  */
 export const resetDBClusterParameterGroup: API.OperationMethod<
-  ResetDBClusterParameterGroupMessage,
+  ResetDBClusterParameterGroupMessage & RegionInput,
   DBClusterParameterGroupNameMessage,
   ResetDBClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c35, 0) as any as S.Schema<ResetDBClusterParameterGroupMessage>,
-  output: __S(336, __c21, 0) as any as S.Schema<DBClusterParameterGroupNameMessage>,
+  input: __S(592, __c37, 0) as any as S.Schema<ResetDBClusterParameterGroupMessage>,
+  output: __S(368, __c23, 0) as any as S.Schema<DBClusterParameterGroupNameMessage>,
   errors: [DBParameterGroupNotFoundFault, InvalidDBParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResetDBClusterParameterGroup",
@@ -4103,14 +4223,15 @@ export type ResetDBParameterGroupError =
  * `RebootDBInstance` request.
  */
 export const resetDBParameterGroup: API.OperationMethod<
-  ResetDBParameterGroupMessage,
+  ResetDBParameterGroupMessage & RegionInput,
   DBParameterGroupNameMessage,
   ResetDBParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<ResetDBParameterGroupMessage>,
-  output: __S(400, __c25, 0) as any as S.Schema<DBParameterGroupNameMessage>,
+  input: __S(608, __c38, 0) as any as S.Schema<ResetDBParameterGroupMessage>,
+  output: __S(432, __c27, 0) as any as S.Schema<DBParameterGroupNameMessage>,
   errors: [DBParameterGroupNotFoundFault, InvalidDBParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResetDBParameterGroup",
@@ -4148,13 +4269,13 @@ export type RestoreDBClusterFromSnapshotError =
  * that the new DB cluster is created with the default security group.
  */
 export const restoreDBClusterFromSnapshot: API.OperationMethod<
-  RestoreDBClusterFromSnapshotMessage,
+  RestoreDBClusterFromSnapshotMessage & RegionInput,
   RestoreDBClusterFromSnapshotResult,
   RestoreDBClusterFromSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<RestoreDBClusterFromSnapshotMessage>,
-  output: __S(593, __c37, 1) as any as S.Schema<RestoreDBClusterFromSnapshotResult>,
+  input: __S(624, __c39, 0) as any as S.Schema<RestoreDBClusterFromSnapshotMessage>,
+  output: __S(625, __c39, 1) as any as S.Schema<RestoreDBClusterFromSnapshotResult>,
   errors: [
     DBClusterAlreadyExistsFault,
     DBClusterParameterGroupNotFoundFault,
@@ -4174,6 +4295,7 @@ export const restoreDBClusterFromSnapshot: API.OperationMethod<
     OptionGroupNotFoundFault,
     StorageQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreDBClusterFromSnapshot",
@@ -4216,13 +4338,13 @@ export type RestoreDBClusterToPointInTimeError =
  * available.
  */
 export const restoreDBClusterToPointInTime: API.OperationMethod<
-  RestoreDBClusterToPointInTimeMessage,
+  RestoreDBClusterToPointInTimeMessage & RegionInput,
   RestoreDBClusterToPointInTimeResult,
   RestoreDBClusterToPointInTimeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<RestoreDBClusterToPointInTimeMessage>,
-  output: __S(609, __c38, 1) as any as S.Schema<RestoreDBClusterToPointInTimeResult>,
+  input: __S(640, __c40, 0) as any as S.Schema<RestoreDBClusterToPointInTimeMessage>,
+  output: __S(641, __c40, 1) as any as S.Schema<RestoreDBClusterToPointInTimeResult>,
   errors: [
     DBClusterAlreadyExistsFault,
     DBClusterNotFoundFault,
@@ -4243,6 +4365,7 @@ export const restoreDBClusterToPointInTime: API.OperationMethod<
     OptionGroupNotFoundFault,
     StorageQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreDBClusterToPointInTime",
@@ -4260,14 +4383,15 @@ export type StartDBClusterError =
  * console, the Amazon CLI stop-db-cluster command, or the StopDBCluster API.
  */
 export const startDBCluster: API.OperationMethod<
-  StartDBClusterMessage,
+  StartDBClusterMessage & RegionInput,
   StartDBClusterResult,
   StartDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<StartDBClusterMessage>,
-  output: __S(625, __c39, 1) as any as S.Schema<StartDBClusterResult>,
+  input: __S(656, __c41, 0) as any as S.Schema<StartDBClusterMessage>,
+  output: __S(657, __c41, 1) as any as S.Schema<StartDBClusterResult>,
   errors: [DBClusterNotFoundFault, InvalidDBClusterStateFault, InvalidDBInstanceStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartDBCluster",
@@ -4289,14 +4413,15 @@ export type StopDBClusterError =
  * restore if necessary.
  */
 export const stopDBCluster: API.OperationMethod<
-  StopDBClusterMessage,
+  StopDBClusterMessage & RegionInput,
   StopDBClusterResult,
   StopDBClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<StopDBClusterMessage>,
-  output: __S(641, __c40, 1) as any as S.Schema<StopDBClusterResult>,
+  input: __S(672, __c42, 0) as any as S.Schema<StopDBClusterMessage>,
+  output: __S(673, __c42, 1) as any as S.Schema<StopDBClusterResult>,
   errors: [DBClusterNotFoundFault, InvalidDBClusterStateFault, InvalidDBInstanceStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopDBCluster",
@@ -4324,19 +4449,20 @@ export type SwitchoverGlobalClusterError =
  * to fall back to the original primary after a global database failover.
  */
 export const switchoverGlobalCluster: API.OperationMethod<
-  SwitchoverGlobalClusterMessage,
+  SwitchoverGlobalClusterMessage & RegionInput,
   SwitchoverGlobalClusterResult,
   SwitchoverGlobalClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<SwitchoverGlobalClusterMessage>,
-  output: __S(657, __c41, 1) as any as S.Schema<SwitchoverGlobalClusterResult>,
+  input: __S(688, __c43, 0) as any as S.Schema<SwitchoverGlobalClusterMessage>,
+  output: __S(689, __c43, 1) as any as S.Schema<SwitchoverGlobalClusterResult>,
   errors: [
     DBClusterNotFoundFault,
     GlobalClusterNotFoundFault,
     InvalidDBClusterStateFault,
     InvalidGlobalClusterStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SwitchoverGlobalCluster",
@@ -4350,24 +4476,88 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          DBInstanceIdentifier: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Engine: S.optional(S.String),
+          EngineVersion: S.optional(S.String),
+          DBParameterGroupFamily: S.optional(S.String),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
+          DefaultOnly: S.optional(S.Boolean),
+          ListSupportedCharacterSets: S.optional(S.Boolean),
+          ListSupportedTimezones: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeDBInstancesMessage" });
+      ).annotate({ identifier: "DescribeDBEngineVersionsMessage" });
     case 1:
-      return S.Array(
-        /*@__PURE__*/ __S(1165, __c72, 13)
-          .pipe(/*@__PURE__*/ T.XmlName("DBInstance"))
-          .annotate({ identifier: "DBInstance" }),
-      );
-    case 2:
       return S.suspend(() =>
-        S.Struct({ Marker: S.optional(S.String), DBInstances: S.optional(__S(1, __c0, 1)) }).pipe(
-          ns,
-        ),
-      ).annotate({ identifier: "DBInstanceMessage" });
+        S.Struct({
+          CharacterSetName: S.optional(S.String),
+          CharacterSetDescription: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CharacterSet" });
+    case 2:
+      return S.Array(
+        /*@__PURE__*/ __S(1, __c0, 1)
+          .pipe(/*@__PURE__*/ T.XmlName("CharacterSet"))
+          .annotate({ identifier: "CharacterSet" }),
+      );
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Engine: S.optional(S.String),
+          EngineVersion: S.optional(S.String),
+          Description: S.optional(S.String),
+          AutoUpgrade: S.optional(S.Boolean),
+          IsMajorVersionUpgrade: S.optional(S.Boolean),
+          SupportsGlobalDatabases: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "UpgradeTarget" });
+    case 4:
+      return S.Array(
+        /*@__PURE__*/ __S(3, __c0, 3)
+          .pipe(/*@__PURE__*/ T.XmlName("UpgradeTarget"))
+          .annotate({ identifier: "UpgradeTarget" }),
+      );
+    case 5:
+      return S.suspend(() => S.Struct({ TimezoneName: S.optional(S.String) })).annotate({
+        identifier: "Timezone",
+      });
+    case 6:
+      return S.Array(
+        /*@__PURE__*/ __S(5, __c0, 5)
+          .pipe(/*@__PURE__*/ T.XmlName("Timezone"))
+          .annotate({ identifier: "Timezone" }),
+      );
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          Engine: S.optional(S.String),
+          EngineVersion: S.optional(S.String),
+          DBParameterGroupFamily: S.optional(S.String),
+          DBEngineDescription: S.optional(S.String),
+          DBEngineVersionDescription: S.optional(S.String),
+          DefaultCharacterSet: S.optional(__S(1, __c0, 1)),
+          SupportedCharacterSets: S.optional(__S(2, __c0, 2)),
+          ValidUpgradeTarget: S.optional(__S(4, __c0, 4)),
+          SupportedTimezones: S.optional(__S(6, __c0, 6)),
+          ExportableLogTypes: S.optional(__S(1008, __c63, 0)),
+          SupportsLogExportsToCloudwatchLogs: S.optional(S.Boolean),
+          SupportsReadReplica: S.optional(S.Boolean),
+          SupportsGlobalDatabases: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "DBEngineVersion" });
+    case 8:
+      return S.Array(
+        /*@__PURE__*/ __S(7, __c0, 7)
+          .pipe(/*@__PURE__*/ T.XmlName("DBEngineVersion"))
+          .annotate({ identifier: "DBEngineVersion" }),
+      );
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          Marker: S.optional(S.String),
+          DBEngineVersions: S.optional(__S(8, __c0, 8)),
+        }).pipe(ns),
+      ).annotate({ identifier: "DBEngineVersionMessage" });
   }
 }
 function __c1(j: number): any {
@@ -4375,25 +4565,24 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          DBParameterGroupName: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          DBInstanceIdentifier: S.optional(S.String),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeDBParameterGroupsMessage" });
+      ).annotate({ identifier: "DescribeDBInstancesMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(912, __c57, 0)
-          .pipe(/*@__PURE__*/ T.XmlName("DBParameterGroup"))
-          .annotate({ identifier: "DBParameterGroup" }),
+        /*@__PURE__*/ __S(1197, __c74, 13)
+          .pipe(/*@__PURE__*/ T.XmlName("DBInstance"))
+          .annotate({ identifier: "DBInstance" }),
       );
     case 2:
       return S.suspend(() =>
-        S.Struct({
-          Marker: S.optional(S.String),
-          DBParameterGroups: S.optional(__S(17, __c1, 1)),
-        }).pipe(ns),
-      ).annotate({ identifier: "DBParameterGroupsMessage" });
+        S.Struct({ Marker: S.optional(S.String), DBInstances: S.optional(__S(17, __c1, 1)) }).pipe(
+          ns,
+        ),
+      ).annotate({ identifier: "DBInstanceMessage" });
   }
 }
 function __c2(j: number): any {
@@ -4402,19 +4591,24 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           DBParameterGroupName: S.optional(S.String),
-          Source: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeDBParametersMessage" });
+      ).annotate({ identifier: "DescribeDBParameterGroupsMessage" });
     case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(944, __c59, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("DBParameterGroup"))
+          .annotate({ identifier: "DBParameterGroup" }),
+      );
+    case 2:
       return S.suspend(() =>
         S.Struct({
-          Parameters: S.optional(__S(1473, __c92, 1)),
           Marker: S.optional(S.String),
+          DBParameterGroups: S.optional(__S(33, __c2, 1)),
         }).pipe(ns),
-      ).annotate({ identifier: "DBParameterGroupDetails" });
+      ).annotate({ identifier: "DBParameterGroupsMessage" });
   }
 }
 function __c3(j: number): any {
@@ -4422,25 +4616,20 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          DBSubnetGroupName: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          DBParameterGroupName: S.optional(S.String),
+          Source: S.optional(S.String),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeDBSubnetGroupsMessage" });
+      ).annotate({ identifier: "DescribeDBParametersMessage" });
     case 1:
-      return S.Array(
-        /*@__PURE__*/ __S(1138, __c71, 2)
-          .pipe(/*@__PURE__*/ T.XmlName("DBSubnetGroup"))
-          .annotate({ identifier: "DBSubnetGroup" }),
-      );
-    case 2:
       return S.suspend(() =>
         S.Struct({
+          Parameters: S.optional(__S(1505, __c94, 1)),
           Marker: S.optional(S.String),
-          DBSubnetGroups: S.optional(__S(49, __c3, 1)),
         }).pipe(ns),
-      ).annotate({ identifier: "DBSubnetGroupMessage" });
+      ).annotate({ identifier: "DBParameterGroupDetails" });
   }
 }
 function __c4(j: number): any {
@@ -4448,16 +4637,25 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          DBParameterGroupFamily: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          DBSubnetGroupName: S.optional(S.String),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeEngineDefaultClusterParametersMessage" });
+      ).annotate({ identifier: "DescribeDBSubnetGroupsMessage" });
     case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(1170, __c73, 2)
+          .pipe(/*@__PURE__*/ T.XmlName("DBSubnetGroup"))
+          .annotate({ identifier: "DBSubnetGroup" }),
+      );
+    case 2:
       return S.suspend(() =>
-        S.Struct({ EngineDefaults: S.optional(__S(80, __c5, 0)) }).pipe(ns),
-      ).annotate({ identifier: "DescribeEngineDefaultClusterParametersResult" });
+        S.Struct({
+          Marker: S.optional(S.String),
+          DBSubnetGroups: S.optional(__S(65, __c4, 1)),
+        }).pipe(ns),
+      ).annotate({ identifier: "DBSubnetGroupMessage" });
   }
 }
 function __c5(j: number): any {
@@ -4466,10 +4664,15 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           DBParameterGroupFamily: S.optional(S.String),
+          Filters: S.optional(__S(1458, __c91, 2)),
+          MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          Parameters: S.optional(__S(1473, __c92, 1)),
-        }),
-      ).annotate({ identifier: "EngineDefaults" });
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "DescribeEngineDefaultClusterParametersMessage" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ EngineDefaults: S.optional(__S(96, __c6, 0)) }).pipe(ns),
+      ).annotate({ identifier: "DescribeEngineDefaultClusterParametersResult" });
   }
 }
 function __c6(j: number): any {
@@ -4478,15 +4681,10 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           DBParameterGroupFamily: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
-          MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeEngineDefaultParametersMessage" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ EngineDefaults: S.optional(__S(80, __c5, 0)) }).pipe(ns),
-      ).annotate({ identifier: "DescribeEngineDefaultParametersResult" });
+          Parameters: S.optional(__S(1505, __c94, 1)),
+        }),
+      ).annotate({ identifier: "EngineDefaults" });
   }
 }
 function __c7(j: number): any {
@@ -4494,30 +4692,47 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          DBParameterGroupFamily: S.optional(S.String),
+          Filters: S.optional(__S(1458, __c91, 2)),
+          MaxRecords: S.optional(S.Number),
+          Marker: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "DescribeEngineDefaultParametersMessage" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ EngineDefaults: S.optional(__S(96, __c6, 0)) }).pipe(ns),
+      ).annotate({ identifier: "DescribeEngineDefaultParametersResult" });
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           SourceType: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeEventCategoriesMessage" });
     case 1:
       return S.suspend(() =>
         S.Struct({
           SourceType: S.optional(S.String),
-          EventCategories: S.optional(__S(720, __c45, 0)),
+          EventCategories: S.optional(__S(752, __c47, 0)),
         }),
       ).annotate({ identifier: "EventCategoriesMap" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(113, __c7, 1)
+        /*@__PURE__*/ __S(129, __c8, 1)
           .pipe(/*@__PURE__*/ T.XmlName("EventCategoriesMap"))
           .annotate({ identifier: "EventCategoriesMap" }),
       );
     case 3:
       return S.suspend(() =>
-        S.Struct({ EventCategoriesMapList: S.optional(__S(114, __c7, 2)) }).pipe(ns),
+        S.Struct({ EventCategoriesMapList: S.optional(__S(130, __c8, 2)) }).pipe(ns),
       ).annotate({ identifier: "EventCategoriesMessage" });
   }
 }
-function __c8(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4527,8 +4742,8 @@ function __c8(j: number): any {
           StartTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           EndTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           Duration: S.optional(S.Number),
-          EventCategories: S.optional(__S(720, __c45, 0)),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          EventCategories: S.optional(__S(752, __c47, 0)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -4539,37 +4754,37 @@ function __c8(j: number): any {
           SourceIdentifier: S.optional(S.String),
           SourceType: S.optional(S.String),
           Message: S.optional(S.String),
-          EventCategories: S.optional(__S(720, __c45, 0)),
+          EventCategories: S.optional(__S(752, __c47, 0)),
           Date: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           SourceArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "Event" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(129, __c8, 1)
+        /*@__PURE__*/ __S(145, __c9, 1)
           .pipe(/*@__PURE__*/ T.XmlName("Event"))
           .annotate({ identifier: "Event" }),
       );
     case 3:
       return S.suspend(() =>
-        S.Struct({ Marker: S.optional(S.String), Events: S.optional(__S(130, __c8, 2)) }).pipe(ns),
+        S.Struct({ Marker: S.optional(S.String), Events: S.optional(__S(146, __c9, 2)) }).pipe(ns),
       ).annotate({ identifier: "EventsMessage" });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           SubscriptionName: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeEventSubscriptionsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(737, __c46, 1)
+        /*@__PURE__*/ __S(769, __c48, 1)
           .pipe(/*@__PURE__*/ T.XmlName("EventSubscription"))
           .annotate({ identifier: "EventSubscription" }),
       );
@@ -4577,12 +4792,12 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          EventSubscriptionsList: S.optional(__S(145, __c9, 1)),
+          EventSubscriptionsList: S.optional(__S(161, __c10, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "EventSubscriptionsMessage" });
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4594,7 +4809,7 @@ function __c10(j: number): any {
       ).annotate({ identifier: "DescribeGlobalClustersMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1252, __c78, 4)
+        /*@__PURE__*/ __S(1284, __c80, 4)
           .pipe(/*@__PURE__*/ T.XmlName("GlobalClusterMember"))
           .annotate({ identifier: "GlobalCluster" }),
       );
@@ -4602,12 +4817,12 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          GlobalClusters: S.optional(__S(161, __c10, 1)),
+          GlobalClusters: S.optional(__S(177, __c11, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "GlobalClustersMessage" });
   }
 }
-function __c11(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4617,14 +4832,14 @@ function __c11(j: number): any {
           DBInstanceClass: S.optional(S.String),
           LicenseModel: S.optional(S.String),
           Vpc: S.optional(S.Boolean),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeOrderableDBInstanceOptionsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1120, __c70, 0)
+        /*@__PURE__*/ __S(1152, __c72, 0)
           .pipe(/*@__PURE__*/ T.XmlName("AvailabilityZone"))
           .annotate({ identifier: "AvailabilityZone" }),
       );
@@ -4635,7 +4850,7 @@ function __c11(j: number): any {
           EngineVersion: S.optional(S.String),
           DBInstanceClass: S.optional(S.String),
           LicenseModel: S.optional(S.String),
-          AvailabilityZones: S.optional(__S(177, __c11, 1)),
+          AvailabilityZones: S.optional(__S(193, __c12, 1)),
           MultiAZCapable: S.optional(S.Boolean),
           ReadReplicaCapable: S.optional(S.Boolean),
           Vpc: S.optional(S.Boolean),
@@ -4652,51 +4867,91 @@ function __c11(j: number): any {
           MinIopsPerGib: S.optional(S.Number),
           MaxIopsPerGib: S.optional(S.Number),
           SupportsGlobalDatabases: S.optional(S.Boolean),
-          SupportedNetworkTypes: S.optional(__S(1040, __c65, 0)),
+          SupportedNetworkTypes: S.optional(__S(1072, __c67, 0)),
         }),
       ).annotate({ identifier: "OrderableDBInstanceOption" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(178, __c11, 2)
+        /*@__PURE__*/ __S(194, __c12, 2)
           .pipe(/*@__PURE__*/ T.XmlName("OrderableDBInstanceOption"))
           .annotate({ identifier: "OrderableDBInstanceOption" }),
       );
     case 4:
       return S.suspend(() =>
         S.Struct({
-          OrderableDBInstanceOptions: S.optional(__S(179, __c11, 3)),
+          OrderableDBInstanceOptions: S.optional(__S(195, __c12, 3)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "OrderableDBInstanceOptionsMessage" });
   }
 }
-function __c12(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ResourceIdentifier: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           Marker: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribePendingMaintenanceActionsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(802, __c50, 2)
+        /*@__PURE__*/ __S(834, __c52, 2)
           .pipe(/*@__PURE__*/ T.XmlName("ResourcePendingMaintenanceActions"))
           .annotate({ identifier: "ResourcePendingMaintenanceActions" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          PendingMaintenanceActions: S.optional(__S(193, __c12, 1)),
+          PendingMaintenanceActions: S.optional(__S(209, __c13, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "PendingMaintenanceActionsMessage" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ServerlessV2PlatformVersion: S.optional(S.String),
+          Engine: S.optional(S.String),
+          Filters: S.optional(__S(1458, __c91, 2)),
+          DefaultOnly: S.optional(S.Boolean),
+          IncludeAll: S.optional(S.Boolean),
+          MaxRecords: S.optional(S.Number),
+          Marker: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "DescribeServerlessV2PlatformVersionsMessage" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ MinCapacity: S.optional(S.Number), MaxCapacity: S.optional(S.Number) }),
+      ).annotate({ identifier: "ServerlessV2FeaturesSupport" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ServerlessV2PlatformVersion: S.optional(S.String),
+          ServerlessV2PlatformVersionDescription: S.optional(S.String),
+          Engine: S.optional(S.String),
+          ServerlessV2FeaturesSupport: S.optional(__S(225, __c14, 1)),
+          Status: S.optional(S.String),
+          IsDefault: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "ServerlessV2PlatformVersionInfo" });
+    case 3:
+      return S.Array(__S(226, __c14, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          Marker: S.optional(S.String),
+          ServerlessV2PlatformVersions: S.optional(__S(227, __c14, 3)),
+        }).pipe(ns),
+      ).annotate({ identifier: "ServerlessV2PlatformVersionsMessage" });
+  }
+}
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4714,7 +4969,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "Range" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(209, __c13, 1)
+        /*@__PURE__*/ __S(241, __c15, 1)
           .pipe(/*@__PURE__*/ T.XmlName("Range"))
           .annotate({ identifier: "Range" }),
       );
@@ -4724,7 +4979,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "DoubleRange" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(211, __c13, 3)
+        /*@__PURE__*/ __S(243, __c15, 3)
           .pipe(/*@__PURE__*/ T.XmlName("DoubleRange"))
           .annotate({ identifier: "DoubleRange" }),
       );
@@ -4732,28 +4987,28 @@ function __c13(j: number): any {
       return S.suspend(() =>
         S.Struct({
           StorageType: S.optional(S.String),
-          StorageSize: S.optional(__S(210, __c13, 2)),
-          ProvisionedIops: S.optional(__S(210, __c13, 2)),
-          IopsToStorageRatio: S.optional(__S(212, __c13, 4)),
+          StorageSize: S.optional(__S(242, __c15, 2)),
+          ProvisionedIops: S.optional(__S(242, __c15, 2)),
+          IopsToStorageRatio: S.optional(__S(244, __c15, 4)),
         }),
       ).annotate({ identifier: "ValidStorageOptions" });
     case 6:
       return S.Array(
-        /*@__PURE__*/ __S(213, __c13, 5)
+        /*@__PURE__*/ __S(245, __c15, 5)
           .pipe(/*@__PURE__*/ T.XmlName("ValidStorageOptions"))
           .annotate({ identifier: "ValidStorageOptions" }),
       );
     case 7:
-      return S.suspend(() => S.Struct({ Storage: S.optional(__S(214, __c13, 6)) })).annotate({
+      return S.suspend(() => S.Struct({ Storage: S.optional(__S(246, __c15, 6)) })).annotate({
         identifier: "ValidDBInstanceModificationsMessage",
       });
     case 8:
       return S.suspend(() =>
-        S.Struct({ ValidDBInstanceModificationsMessage: S.optional(__S(215, __c13, 7)) }).pipe(ns),
+        S.Struct({ ValidDBInstanceModificationsMessage: S.optional(__S(247, __c15, 7)) }).pipe(ns),
       ).annotate({ identifier: "DescribeValidDBInstanceModificationsResult" });
   }
 }
-function __c14(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4764,11 +5019,11 @@ function __c14(j: number): any {
       ).annotate({ identifier: "FailoverDBClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "FailoverDBClusterResult" });
   }
 }
-function __c15(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4781,26 +5036,26 @@ function __c15(j: number): any {
       ).annotate({ identifier: "FailoverGlobalClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ GlobalCluster: S.optional(__S(1252, __c78, 4)) }).pipe(ns),
+        S.Struct({ GlobalCluster: S.optional(__S(1284, __c80, 4)) }).pipe(ns),
       ).annotate({ identifier: "FailoverGlobalClusterResult" });
   }
 }
-function __c16(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ResourceName: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListTagsForResourceMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ TagList: S.optional(__S(769, __c48, 1)) }).pipe(ns),
+        S.Struct({ TagList: S.optional(__S(801, __c50, 1)) }).pipe(ns),
       ).annotate({ identifier: "TagListMessage" });
   }
 }
-function __c17(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4810,50 +5065,50 @@ function __c17(j: number): any {
           ApplyImmediately: S.optional(S.Boolean),
           BackupRetentionPeriod: S.optional(S.Number),
           DBClusterParameterGroupName: S.optional(S.String),
-          VpcSecurityGroupIds: S.optional(__S(960, __c60, 0)),
+          VpcSecurityGroupIds: S.optional(__S(992, __c62, 0)),
           Port: S.optional(S.Number),
           MasterUserPassword: S.optional(SensitiveString),
           OptionGroupName: S.optional(S.String),
           PreferredBackupWindow: S.optional(S.String),
           PreferredMaintenanceWindow: S.optional(S.String),
           EnableIAMDatabaseAuthentication: S.optional(S.Boolean),
-          CloudwatchLogsExportConfiguration: S.optional(__S(288, __c18, 0)),
+          CloudwatchLogsExportConfiguration: S.optional(__S(320, __c20, 0)),
           EngineVersion: S.optional(S.String),
           AllowMajorVersionUpgrade: S.optional(S.Boolean),
           DBInstanceParameterGroupName: S.optional(S.String),
           DeletionProtection: S.optional(S.Boolean),
           CopyTagsToSnapshot: S.optional(S.Boolean),
-          ServerlessV2ScalingConfiguration: S.optional(__S(944, __c59, 0)),
+          ServerlessV2ScalingConfiguration: S.optional(__S(976, __c61, 0)),
           StorageType: S.optional(S.String),
           NetworkType: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyDBClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "ModifyDBClusterResult" });
   }
 }
-function __c18(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          EnableLogTypes: S.optional(__S(992, __c62, 0)),
-          DisableLogTypes: S.optional(__S(992, __c62, 0)),
+          EnableLogTypes: S.optional(__S(1008, __c63, 0)),
+          DisableLogTypes: S.optional(__S(1008, __c63, 0)),
         }),
       ).annotate({ identifier: "CloudwatchLogsExportConfiguration" });
   }
 }
-function __c19(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBClusterEndpointIdentifier: S.optional(S.String),
           EndpointType: S.optional(S.String),
-          StaticMembers: S.optional(__S(1040, __c65, 0)),
-          ExcludedMembers: S.optional(__S(1040, __c65, 0)),
+          StaticMembers: S.optional(__S(1072, __c67, 0)),
+          ExcludedMembers: S.optional(__S(1072, __c67, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyDBClusterEndpointMessage" });
     case 1:
@@ -4866,30 +5121,11 @@ function __c19(j: number): any {
           Status: S.optional(S.String),
           EndpointType: S.optional(S.String),
           CustomEndpointType: S.optional(S.String),
-          StaticMembers: S.optional(__S(1040, __c65, 0)),
-          ExcludedMembers: S.optional(__S(1040, __c65, 0)),
+          StaticMembers: S.optional(__S(1072, __c67, 0)),
+          ExcludedMembers: S.optional(__S(1072, __c67, 0)),
           DBClusterEndpointArn: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ModifyDBClusterEndpointOutput" });
-  }
-}
-function __c20(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DBClusterParameterGroupName: S.optional(S.String),
-          Parameters: S.optional(__S(1473, __c92, 1)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "ModifyDBClusterParameterGroupMessage" });
-  }
-}
-function __c21(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ DBClusterParameterGroupName: S.optional(S.String) }).pipe(ns),
-      ).annotate({ identifier: "DBClusterParameterGroupNameMessage" });
   }
 }
 function __c22(j: number): any {
@@ -4897,19 +5133,38 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          DBClusterParameterGroupName: S.optional(S.String),
+          Parameters: S.optional(__S(1505, __c94, 1)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ModifyDBClusterParameterGroupMessage" });
+  }
+}
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ DBClusterParameterGroupName: S.optional(S.String) }).pipe(ns),
+      ).annotate({ identifier: "DBClusterParameterGroupNameMessage" });
+  }
+}
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           DBClusterSnapshotIdentifier: S.optional(S.String),
           AttributeName: S.optional(S.String),
-          ValuesToAdd: S.optional(__S(1520, __c95, 0)),
-          ValuesToRemove: S.optional(__S(1520, __c95, 0)),
+          ValuesToAdd: S.optional(__S(1552, __c97, 0)),
+          ValuesToRemove: S.optional(__S(1552, __c97, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyDBClusterSnapshotAttributeMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBClusterSnapshotAttributesResult: S.optional(__S(1523, __c95, 3)) }).pipe(ns),
+        S.Struct({ DBClusterSnapshotAttributesResult: S.optional(__S(1555, __c97, 3)) }).pipe(ns),
       ).annotate({ identifier: "ModifyDBClusterSnapshotAttributeResult" });
   }
 }
-function __c23(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4918,8 +5173,8 @@ function __c23(j: number): any {
           AllocatedStorage: S.optional(S.Number),
           DBInstanceClass: S.optional(S.String),
           DBSubnetGroupName: S.optional(S.String),
-          DBSecurityGroups: S.optional(__S(1104, __c69, 0)),
-          VpcSecurityGroupIds: S.optional(__S(960, __c60, 0)),
+          DBSecurityGroups: S.optional(__S(1136, __c71, 0)),
+          VpcSecurityGroupIds: S.optional(__S(992, __c62, 0)),
           ApplyImmediately: S.optional(S.Boolean),
           MasterUserPassword: S.optional(SensitiveString),
           DBParameterGroupName: S.optional(S.String),
@@ -4949,33 +5204,14 @@ function __c23(j: number): any {
           EnableIAMDatabaseAuthentication: S.optional(S.Boolean),
           EnablePerformanceInsights: S.optional(S.Boolean),
           PerformanceInsightsKMSKeyId: S.optional(S.String),
-          CloudwatchLogsExportConfiguration: S.optional(__S(288, __c18, 0)),
+          CloudwatchLogsExportConfiguration: S.optional(__S(320, __c20, 0)),
           DeletionProtection: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyDBInstanceMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBInstance: S.optional(__S(1165, __c72, 13)) }).pipe(ns),
+        S.Struct({ DBInstance: S.optional(__S(1197, __c74, 13)) }).pipe(ns),
       ).annotate({ identifier: "ModifyDBInstanceResult" });
-  }
-}
-function __c24(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DBParameterGroupName: S.optional(S.String),
-          Parameters: S.optional(__S(1473, __c92, 1)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "ModifyDBParameterGroupMessage" });
-  }
-}
-function __c25(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ DBParameterGroupName: S.optional(S.String) }).pipe(ns),
-      ).annotate({ identifier: "DBParameterGroupNameMessage" });
   }
 }
 function __c26(j: number): any {
@@ -4983,18 +5219,37 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          DBParameterGroupName: S.optional(S.String),
+          Parameters: S.optional(__S(1505, __c94, 1)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ModifyDBParameterGroupMessage" });
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ DBParameterGroupName: S.optional(S.String) }).pipe(ns),
+      ).annotate({ identifier: "DBParameterGroupNameMessage" });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           DBSubnetGroupName: S.optional(S.String),
           DBSubnetGroupDescription: S.optional(S.String),
-          SubnetIds: S.optional(__S(1200, __c75, 0)),
+          SubnetIds: S.optional(__S(1232, __c77, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyDBSubnetGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBSubnetGroup: S.optional(__S(1138, __c71, 2)) }).pipe(ns),
+        S.Struct({ DBSubnetGroup: S.optional(__S(1170, __c73, 2)) }).pipe(ns),
       ).annotate({ identifier: "ModifyDBSubnetGroupResult" });
   }
 }
-function __c27(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5002,17 +5257,17 @@ function __c27(j: number): any {
           SubscriptionName: S.optional(S.String),
           SnsTopicArn: S.optional(S.String),
           SourceType: S.optional(S.String),
-          EventCategories: S.optional(__S(720, __c45, 0)),
+          EventCategories: S.optional(__S(752, __c47, 0)),
           Enabled: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyEventSubscriptionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventSubscription: S.optional(__S(737, __c46, 1)) }).pipe(ns),
+        S.Struct({ EventSubscription: S.optional(__S(769, __c48, 1)) }).pipe(ns),
       ).annotate({ identifier: "ModifyEventSubscriptionResult" });
   }
 }
-function __c28(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5026,11 +5281,11 @@ function __c28(j: number): any {
       ).annotate({ identifier: "ModifyGlobalClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ GlobalCluster: S.optional(__S(1252, __c78, 4)) }).pipe(ns),
+        S.Struct({ GlobalCluster: S.optional(__S(1284, __c80, 4)) }).pipe(ns),
       ).annotate({ identifier: "ModifyGlobalClusterResult" });
   }
 }
-function __c29(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5040,11 +5295,11 @@ function __c29(j: number): any {
       ).annotate({ identifier: "PromoteReadReplicaDBClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "PromoteReadReplicaDBClusterResult" });
   }
 }
-function __c30(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5055,11 +5310,11 @@ function __c30(j: number): any {
       ).annotate({ identifier: "RebootDBInstanceMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBInstance: S.optional(__S(1165, __c72, 13)) }).pipe(ns),
+        S.Struct({ DBInstance: S.optional(__S(1197, __c74, 13)) }).pipe(ns),
       ).annotate({ identifier: "RebootDBInstanceResult" });
   }
 }
-function __c31(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5070,11 +5325,11 @@ function __c31(j: number): any {
       ).annotate({ identifier: "RemoveFromGlobalClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ GlobalCluster: S.optional(__S(1252, __c78, 4)) }).pipe(ns),
+        S.Struct({ GlobalCluster: S.optional(__S(1284, __c80, 4)) }).pipe(ns),
       ).annotate({ identifier: "RemoveFromGlobalClusterResult" });
   }
 }
-function __c32(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5090,7 +5345,7 @@ function __c32(j: number): any {
       });
   }
 }
-function __c33(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5101,11 +5356,11 @@ function __c33(j: number): any {
       ).annotate({ identifier: "RemoveSourceIdentifierFromSubscriptionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventSubscription: S.optional(__S(737, __c46, 1)) }).pipe(ns),
+        S.Struct({ EventSubscription: S.optional(__S(769, __c48, 1)) }).pipe(ns),
       ).annotate({ identifier: "RemoveSourceIdentifierFromSubscriptionResult" });
   }
 }
-function __c34(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -5113,7 +5368,7 @@ function __c34(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ResourceName: S.optional(S.String),
-          TagKeys: S.optional(__S(544, __c34, 0)),
+          TagKeys: S.optional(__S(576, __c36, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "RemoveTagsFromResourceMessage" });
     case 2:
@@ -5122,36 +5377,36 @@ function __c34(j: number): any {
       });
   }
 }
-function __c35(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBClusterParameterGroupName: S.optional(S.String),
           ResetAllParameters: S.optional(S.Boolean),
-          Parameters: S.optional(__S(1473, __c92, 1)),
+          Parameters: S.optional(__S(1505, __c94, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ResetDBClusterParameterGroupMessage" });
   }
 }
-function __c36(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBParameterGroupName: S.optional(S.String),
           ResetAllParameters: S.optional(S.Boolean),
-          Parameters: S.optional(__S(1473, __c92, 1)),
+          Parameters: S.optional(__S(1505, __c94, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ResetDBParameterGroupMessage" });
   }
 }
-function __c37(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          AvailabilityZones: S.optional(__S(864, __c54, 0)),
+          AvailabilityZones: S.optional(__S(896, __c56, 0)),
           DBClusterIdentifier: S.optional(S.String),
           SnapshotIdentifier: S.optional(S.String),
           Engine: S.optional(S.String),
@@ -5160,26 +5415,26 @@ function __c37(j: number): any {
           DBSubnetGroupName: S.optional(S.String),
           DatabaseName: S.optional(S.String),
           OptionGroupName: S.optional(S.String),
-          VpcSecurityGroupIds: S.optional(__S(960, __c60, 0)),
-          Tags: S.optional(__S(769, __c48, 1)),
+          VpcSecurityGroupIds: S.optional(__S(992, __c62, 0)),
+          Tags: S.optional(__S(801, __c50, 1)),
           KmsKeyId: S.optional(S.String),
           EnableIAMDatabaseAuthentication: S.optional(S.Boolean),
-          EnableCloudwatchLogsExports: S.optional(__S(992, __c62, 0)),
+          EnableCloudwatchLogsExports: S.optional(__S(1008, __c63, 0)),
           DBClusterParameterGroupName: S.optional(S.String),
           DeletionProtection: S.optional(S.Boolean),
           CopyTagsToSnapshot: S.optional(S.Boolean),
-          ServerlessV2ScalingConfiguration: S.optional(__S(944, __c59, 0)),
+          ServerlessV2ScalingConfiguration: S.optional(__S(976, __c61, 0)),
           StorageType: S.optional(S.String),
           NetworkType: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "RestoreDBClusterFromSnapshotMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "RestoreDBClusterFromSnapshotResult" });
   }
 }
-function __c38(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5192,25 +5447,25 @@ function __c38(j: number): any {
           Port: S.optional(S.Number),
           DBSubnetGroupName: S.optional(S.String),
           OptionGroupName: S.optional(S.String),
-          VpcSecurityGroupIds: S.optional(__S(960, __c60, 0)),
-          Tags: S.optional(__S(769, __c48, 1)),
+          VpcSecurityGroupIds: S.optional(__S(992, __c62, 0)),
+          Tags: S.optional(__S(801, __c50, 1)),
           KmsKeyId: S.optional(S.String),
           EnableIAMDatabaseAuthentication: S.optional(S.Boolean),
-          EnableCloudwatchLogsExports: S.optional(__S(992, __c62, 0)),
+          EnableCloudwatchLogsExports: S.optional(__S(1008, __c63, 0)),
           DBClusterParameterGroupName: S.optional(S.String),
           DeletionProtection: S.optional(S.Boolean),
-          ServerlessV2ScalingConfiguration: S.optional(__S(944, __c59, 0)),
+          ServerlessV2ScalingConfiguration: S.optional(__S(976, __c61, 0)),
           StorageType: S.optional(S.String),
           NetworkType: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "RestoreDBClusterToPointInTimeMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "RestoreDBClusterToPointInTimeResult" });
   }
 }
-function __c39(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5220,11 +5475,11 @@ function __c39(j: number): any {
       ).annotate({ identifier: "StartDBClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "StartDBClusterResult" });
   }
 }
-function __c40(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5234,11 +5489,11 @@ function __c40(j: number): any {
       ).annotate({ identifier: "StopDBClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "StopDBClusterResult" });
   }
 }
-function __c41(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5249,11 +5504,11 @@ function __c41(j: number): any {
       ).annotate({ identifier: "SwitchoverGlobalClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ GlobalCluster: S.optional(__S(1252, __c78, 4)) }).pipe(ns),
+        S.Struct({ GlobalCluster: S.optional(__S(1284, __c80, 4)) }).pipe(ns),
       ).annotate({ identifier: "SwitchoverGlobalClusterResult" });
   }
 }
-function __c42(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5269,7 +5524,7 @@ function __c42(j: number): any {
       });
   }
 }
-function __c43(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5281,7 +5536,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "Endpoint" });
   }
 }
-function __c44(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5292,17 +5547,17 @@ function __c44(j: number): any {
       ).annotate({ identifier: "AddSourceIdentifierToSubscriptionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventSubscription: S.optional(__S(737, __c46, 1)) }).pipe(ns),
+        S.Struct({ EventSubscription: S.optional(__S(769, __c48, 1)) }).pipe(ns),
       ).annotate({ identifier: "AddSourceIdentifierToSubscriptionResult" });
   }
 }
-function __c45(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("EventCategory")));
   }
 }
-function __c46(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("SourceId")));
@@ -5315,19 +5570,19 @@ function __c46(j: number): any {
           Status: S.optional(S.String),
           SubscriptionCreationTime: S.optional(S.String),
           SourceType: S.optional(S.String),
-          SourceIdsList: S.optional(__S(736, __c46, 0)),
-          EventCategoriesList: S.optional(__S(720, __c45, 0)),
+          SourceIdsList: S.optional(__S(768, __c48, 0)),
+          EventCategoriesList: S.optional(__S(752, __c47, 0)),
           Enabled: S.optional(S.Boolean),
           EventSubscriptionArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "EventSubscription" });
   }
 }
-function __c47(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceName: S.optional(S.String), Tags: S.optional(__S(769, __c48, 1)) }).pipe(
+        S.Struct({ ResourceName: S.optional(S.String), Tags: S.optional(__S(801, __c50, 1)) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "AddTagsToResourceMessage" });
@@ -5337,7 +5592,7 @@ function __c47(j: number): any {
       });
   }
 }
-function __c48(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5345,13 +5600,13 @@ function __c48(j: number): any {
       ).annotate({ identifier: "Tag" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(768, __c48, 0)
+        /*@__PURE__*/ __S(800, __c50, 0)
           .pipe(/*@__PURE__*/ T.XmlName("Tag"))
           .annotate({ identifier: "Tag" }),
       );
   }
 }
-function __c49(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5363,11 +5618,11 @@ function __c49(j: number): any {
       ).annotate({ identifier: "ApplyPendingMaintenanceActionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResourcePendingMaintenanceActions: S.optional(__S(802, __c50, 2)) }).pipe(ns),
+        S.Struct({ ResourcePendingMaintenanceActions: S.optional(__S(834, __c52, 2)) }).pipe(ns),
       ).annotate({ identifier: "ApplyPendingMaintenanceActionResult" });
   }
 }
-function __c50(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5382,7 +5637,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "PendingMaintenanceAction" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(800, __c50, 0)
+        /*@__PURE__*/ __S(832, __c52, 0)
           .pipe(/*@__PURE__*/ T.XmlName("PendingMaintenanceAction"))
           .annotate({ identifier: "PendingMaintenanceAction" }),
       );
@@ -5390,12 +5645,12 @@ function __c50(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ResourceIdentifier: S.optional(S.String),
-          PendingMaintenanceActionDetails: S.optional(__S(801, __c50, 1)),
+          PendingMaintenanceActionDetails: S.optional(__S(833, __c52, 1)),
         }),
       ).annotate({ identifier: "ResourcePendingMaintenanceActions" });
   }
 }
-function __c51(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5403,16 +5658,16 @@ function __c51(j: number): any {
           SourceDBClusterParameterGroupIdentifier: S.optional(S.String),
           TargetDBClusterParameterGroupIdentifier: S.optional(S.String),
           TargetDBClusterParameterGroupDescription: S.optional(S.String),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CopyDBClusterParameterGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBClusterParameterGroup: S.optional(__S(832, __c52, 0)) }).pipe(ns),
+        S.Struct({ DBClusterParameterGroup: S.optional(__S(864, __c54, 0)) }).pipe(ns),
       ).annotate({ identifier: "CopyDBClusterParameterGroupResult" });
   }
 }
-function __c52(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5425,7 +5680,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "DBClusterParameterGroup" });
   }
 }
-function __c53(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5435,27 +5690,27 @@ function __c53(j: number): any {
           KmsKeyId: S.optional(S.String),
           PreSignedUrl: S.optional(S.String),
           CopyTags: S.optional(S.Boolean),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CopyDBClusterSnapshotMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBClusterSnapshot: S.optional(__S(880, __c55, 0)) }).pipe(ns),
+        S.Struct({ DBClusterSnapshot: S.optional(__S(912, __c57, 0)) }).pipe(ns),
       ).annotate({ identifier: "CopyDBClusterSnapshotResult" });
   }
 }
-function __c54(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("AvailabilityZone")));
   }
 }
-function __c55(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          AvailabilityZones: S.optional(__S(864, __c54, 0)),
+          AvailabilityZones: S.optional(__S(896, __c56, 0)),
           DBClusterSnapshotIdentifier: S.optional(S.String),
           DBClusterIdentifier: S.optional(S.String),
           SnapshotCreateTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
@@ -5480,7 +5735,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "DBClusterSnapshot" });
   }
 }
-function __c56(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5488,16 +5743,16 @@ function __c56(j: number): any {
           SourceDBParameterGroupIdentifier: S.optional(S.String),
           TargetDBParameterGroupIdentifier: S.optional(S.String),
           TargetDBParameterGroupDescription: S.optional(S.String),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CopyDBParameterGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBParameterGroup: S.optional(__S(912, __c57, 0)) }).pipe(ns),
+        S.Struct({ DBParameterGroup: S.optional(__S(944, __c59, 0)) }).pipe(ns),
       ).annotate({ identifier: "CopyDBParameterGroupResult" });
   }
 }
-function __c57(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5510,19 +5765,19 @@ function __c57(j: number): any {
       ).annotate({ identifier: "DBParameterGroup" });
   }
 }
-function __c58(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          AvailabilityZones: S.optional(__S(864, __c54, 0)),
+          AvailabilityZones: S.optional(__S(896, __c56, 0)),
           BackupRetentionPeriod: S.optional(S.Number),
           CharacterSetName: S.optional(S.String),
           CopyTagsToSnapshot: S.optional(S.Boolean),
           DatabaseName: S.optional(S.String),
           DBClusterIdentifier: S.optional(S.String),
           DBClusterParameterGroupName: S.optional(S.String),
-          VpcSecurityGroupIds: S.optional(__S(960, __c60, 0)),
+          VpcSecurityGroupIds: S.optional(__S(992, __c62, 0)),
           DBSubnetGroupName: S.optional(S.String),
           Engine: S.optional(S.String),
           EngineVersion: S.optional(S.String),
@@ -5533,14 +5788,14 @@ function __c58(j: number): any {
           PreferredBackupWindow: S.optional(S.String),
           PreferredMaintenanceWindow: S.optional(S.String),
           ReplicationSourceIdentifier: S.optional(S.String),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
           StorageEncrypted: S.optional(S.Boolean),
           KmsKeyId: S.optional(S.String),
           PreSignedUrl: S.optional(S.String),
           EnableIAMDatabaseAuthentication: S.optional(S.Boolean),
-          EnableCloudwatchLogsExports: S.optional(__S(992, __c62, 0)),
+          EnableCloudwatchLogsExports: S.optional(__S(1008, __c63, 0)),
           DeletionProtection: S.optional(S.Boolean),
-          ServerlessV2ScalingConfiguration: S.optional(__S(944, __c59, 0)),
+          ServerlessV2ScalingConfiguration: S.optional(__S(976, __c61, 0)),
           GlobalClusterIdentifier: S.optional(S.String),
           StorageType: S.optional(S.String),
           NetworkType: S.optional(S.String),
@@ -5548,11 +5803,11 @@ function __c58(j: number): any {
       ).annotate({ identifier: "CreateDBClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "CreateDBClusterResult" });
   }
 }
-function __c59(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5560,13 +5815,19 @@ function __c59(j: number): any {
       ).annotate({ identifier: "ServerlessV2ScalingConfiguration" });
   }
 }
-function __c60(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("VpcSecurityGroupId")));
   }
 }
-function __c61(j: number): any {
+function __c63(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5574,26 +5835,20 @@ function __c61(j: number): any {
       ).annotate({ identifier: "VpcSecurityGroupMembership" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(976, __c61, 0)
+        /*@__PURE__*/ __S(1024, __c64, 0)
           .pipe(/*@__PURE__*/ T.XmlName("VpcSecurityGroupMembership"))
           .annotate({ identifier: "VpcSecurityGroupMembership" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          LogTypesToEnable: S.optional(__S(992, __c62, 0)),
-          LogTypesToDisable: S.optional(__S(992, __c62, 0)),
+          LogTypesToEnable: S.optional(__S(1008, __c63, 0)),
+          LogTypesToDisable: S.optional(__S(1008, __c63, 0)),
         }),
       ).annotate({ identifier: "PendingCloudwatchLogsExports" });
   }
 }
-function __c62(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c63(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5601,7 +5856,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "DBClusterOptionGroupStatus" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1008, __c63, 0)
+        /*@__PURE__*/ __S(1040, __c65, 0)
           .pipe(/*@__PURE__*/ T.XmlName("DBClusterOptionGroup"))
           .annotate({ identifier: "DBClusterOptionGroupStatus" }),
       );
@@ -5618,7 +5873,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "DBClusterMember" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(1011, __c63, 3)
+        /*@__PURE__*/ __S(1043, __c65, 3)
           .pipe(/*@__PURE__*/ T.XmlName("DBClusterMember"))
           .annotate({ identifier: "DBClusterMember" }),
       );
@@ -5632,14 +5887,14 @@ function __c63(j: number): any {
       ).annotate({ identifier: "DBClusterRole" });
     case 6:
       return S.Array(
-        /*@__PURE__*/ __S(1013, __c63, 5)
+        /*@__PURE__*/ __S(1045, __c65, 5)
           .pipe(/*@__PURE__*/ T.XmlName("DBClusterRole"))
           .annotate({ identifier: "DBClusterRole" }),
       );
     case 7:
       return S.suspend(() =>
         S.Struct({
-          PendingCloudwatchLogsExports: S.optional(__S(978, __c61, 2)),
+          PendingCloudwatchLogsExports: S.optional(__S(1026, __c64, 2)),
           DBClusterIdentifier: S.optional(S.String),
           IAMDatabaseAuthenticationEnabled: S.optional(S.Boolean),
           EngineVersion: S.optional(S.String),
@@ -5658,7 +5913,7 @@ function __c63(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AllocatedStorage: S.optional(S.Number),
-          AvailabilityZones: S.optional(__S(864, __c54, 0)),
+          AvailabilityZones: S.optional(__S(896, __c56, 0)),
           BackupRetentionPeriod: S.optional(S.Number),
           CharacterSetName: S.optional(S.String),
           DatabaseName: S.optional(S.String),
@@ -5676,29 +5931,30 @@ function __c63(j: number): any {
           LatestRestorableTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           Port: S.optional(S.Number),
           MasterUsername: S.optional(S.String),
-          DBClusterOptionGroupMemberships: S.optional(__S(1009, __c63, 1)),
+          DBClusterOptionGroupMemberships: S.optional(__S(1041, __c65, 1)),
           PreferredBackupWindow: S.optional(S.String),
           PreferredMaintenanceWindow: S.optional(S.String),
           ReplicationSourceIdentifier: S.optional(S.String),
-          ReadReplicaIdentifiers: S.optional(__S(1010, __c63, 2)),
-          DBClusterMembers: S.optional(__S(1012, __c63, 4)),
-          VpcSecurityGroups: S.optional(__S(977, __c61, 1)),
+          ReadReplicaIdentifiers: S.optional(__S(1042, __c65, 2)),
+          DBClusterMembers: S.optional(__S(1044, __c65, 4)),
+          VpcSecurityGroups: S.optional(__S(1025, __c64, 1)),
           HostedZoneId: S.optional(S.String),
           StorageEncrypted: S.optional(S.Boolean),
           KmsKeyId: S.optional(S.String),
           DbClusterResourceId: S.optional(S.String),
           DBClusterArn: S.optional(S.String),
-          AssociatedRoles: S.optional(__S(1014, __c63, 6)),
+          AssociatedRoles: S.optional(__S(1046, __c65, 6)),
           IAMDatabaseAuthenticationEnabled: S.optional(S.Boolean),
           CloneGroupId: S.optional(S.String),
           ClusterCreateTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           CopyTagsToSnapshot: S.optional(S.Boolean),
-          EnabledCloudwatchLogsExports: S.optional(__S(992, __c62, 0)),
-          PendingModifiedValues: S.optional(__S(1015, __c63, 7)),
+          EnabledCloudwatchLogsExports: S.optional(__S(1008, __c63, 0)),
+          PendingModifiedValues: S.optional(__S(1047, __c65, 7)),
           DeletionProtection: S.optional(S.Boolean),
           CrossAccountClone: S.optional(S.Boolean),
           AutomaticRestartTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          ServerlessV2ScalingConfiguration: S.optional(__S(1016, __c63, 8)),
+          ServerlessV2ScalingConfiguration: S.optional(__S(1048, __c65, 8)),
+          ServerlessV2PlatformVersion: S.optional(S.String),
           GlobalClusterIdentifier: S.optional(S.String),
           IOOptimizedNextAllowedModificationTime: S.optional(
             T.DateFromString.pipe(T.TimestampFormat("date-time")),
@@ -5709,7 +5965,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "DBCluster" });
   }
 }
-function __c64(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5717,9 +5973,9 @@ function __c64(j: number): any {
           DBClusterIdentifier: S.optional(S.String),
           DBClusterEndpointIdentifier: S.optional(S.String),
           EndpointType: S.optional(S.String),
-          StaticMembers: S.optional(__S(1040, __c65, 0)),
-          ExcludedMembers: S.optional(__S(1040, __c65, 0)),
-          Tags: S.optional(__S(769, __c48, 1)),
+          StaticMembers: S.optional(__S(1072, __c67, 0)),
+          ExcludedMembers: S.optional(__S(1072, __c67, 0)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateDBClusterEndpointMessage" });
     case 1:
@@ -5732,20 +5988,20 @@ function __c64(j: number): any {
           Status: S.optional(S.String),
           EndpointType: S.optional(S.String),
           CustomEndpointType: S.optional(S.String),
-          StaticMembers: S.optional(__S(1040, __c65, 0)),
-          ExcludedMembers: S.optional(__S(1040, __c65, 0)),
+          StaticMembers: S.optional(__S(1072, __c67, 0)),
+          ExcludedMembers: S.optional(__S(1072, __c67, 0)),
           DBClusterEndpointArn: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "CreateDBClusterEndpointOutput" });
   }
 }
-function __c65(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c66(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5753,32 +6009,32 @@ function __c66(j: number): any {
           DBClusterParameterGroupName: S.optional(S.String),
           DBParameterGroupFamily: S.optional(S.String),
           Description: S.optional(S.String),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateDBClusterParameterGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBClusterParameterGroup: S.optional(__S(832, __c52, 0)) }).pipe(ns),
+        S.Struct({ DBClusterParameterGroup: S.optional(__S(864, __c54, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateDBClusterParameterGroupResult" });
   }
 }
-function __c67(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBClusterSnapshotIdentifier: S.optional(S.String),
           DBClusterIdentifier: S.optional(S.String),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateDBClusterSnapshotMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBClusterSnapshot: S.optional(__S(880, __c55, 0)) }).pipe(ns),
+        S.Struct({ DBClusterSnapshot: S.optional(__S(912, __c57, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateDBClusterSnapshotResult" });
   }
 }
-function __c68(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5790,8 +6046,8 @@ function __c68(j: number): any {
           Engine: S.optional(S.String),
           MasterUsername: S.optional(S.String),
           MasterUserPassword: S.optional(SensitiveString),
-          DBSecurityGroups: S.optional(__S(1104, __c69, 0)),
-          VpcSecurityGroupIds: S.optional(__S(960, __c60, 0)),
+          DBSecurityGroups: S.optional(__S(1136, __c71, 0)),
+          VpcSecurityGroupIds: S.optional(__S(992, __c62, 0)),
           AvailabilityZone: S.optional(S.String),
           DBSubnetGroupName: S.optional(S.String),
           PreferredMaintenanceWindow: S.optional(S.String),
@@ -5807,7 +6063,7 @@ function __c68(j: number): any {
           OptionGroupName: S.optional(S.String),
           CharacterSetName: S.optional(S.String),
           PubliclyAccessible: S.optional(S.Boolean),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
           DBClusterIdentifier: S.optional(S.String),
           StorageType: S.optional(S.String),
           TdeCredentialArn: S.optional(S.String),
@@ -5824,23 +6080,23 @@ function __c68(j: number): any {
           EnableIAMDatabaseAuthentication: S.optional(S.Boolean),
           EnablePerformanceInsights: S.optional(S.Boolean),
           PerformanceInsightsKMSKeyId: S.optional(S.String),
-          EnableCloudwatchLogsExports: S.optional(__S(992, __c62, 0)),
+          EnableCloudwatchLogsExports: S.optional(__S(1008, __c63, 0)),
           DeletionProtection: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateDBInstanceMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBInstance: S.optional(__S(1165, __c72, 13)) }).pipe(ns),
+        S.Struct({ DBInstance: S.optional(__S(1197, __c74, 13)) }).pipe(ns),
       ).annotate({ identifier: "CreateDBInstanceResult" });
   }
 }
-function __c69(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("DBSecurityGroupName")));
   }
 }
-function __c70(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Name: S.optional(S.String) })).annotate({
@@ -5848,19 +6104,19 @@ function __c70(j: number): any {
       });
   }
 }
-function __c71(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           SubnetIdentifier: S.optional(S.String),
-          SubnetAvailabilityZone: S.optional(__S(1120, __c70, 0)),
+          SubnetAvailabilityZone: S.optional(__S(1152, __c72, 0)),
           SubnetStatus: S.optional(S.String),
         }),
       ).annotate({ identifier: "Subnet" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1136, __c71, 0)
+        /*@__PURE__*/ __S(1168, __c73, 0)
           .pipe(/*@__PURE__*/ T.XmlName("Subnet"))
           .annotate({ identifier: "Subnet" }),
       );
@@ -5871,14 +6127,14 @@ function __c71(j: number): any {
           DBSubnetGroupDescription: S.optional(S.String),
           VpcId: S.optional(S.String),
           SubnetGroupStatus: S.optional(S.String),
-          Subnets: S.optional(__S(1137, __c71, 1)),
+          Subnets: S.optional(__S(1169, __c73, 1)),
           DBSubnetGroupArn: S.optional(S.String),
-          SupportedNetworkTypes: S.optional(__S(1040, __c65, 0)),
+          SupportedNetworkTypes: S.optional(__S(1072, __c67, 0)),
         }),
       ).annotate({ identifier: "DBSubnetGroup" });
   }
 }
-function __c72(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5886,7 +6142,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "DBSecurityGroupMembership" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1152, __c72, 0)
+        /*@__PURE__*/ __S(1184, __c74, 0)
           .pipe(/*@__PURE__*/ T.XmlName("DBSecurityGroup"))
           .annotate({ identifier: "DBSecurityGroupMembership" }),
       );
@@ -5899,7 +6155,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "DBParameterGroupStatus" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(1154, __c72, 2)
+        /*@__PURE__*/ __S(1186, __c74, 2)
           .pipe(/*@__PURE__*/ T.XmlName("DBParameterGroup"))
           .annotate({ identifier: "DBParameterGroupStatus" }),
       );
@@ -5919,7 +6175,7 @@ function __c72(j: number): any {
           StorageType: S.optional(S.String),
           CACertificateIdentifier: S.optional(S.String),
           DBSubnetGroupName: S.optional(S.String),
-          PendingCloudwatchLogsExports: S.optional(__S(978, __c61, 2)),
+          PendingCloudwatchLogsExports: S.optional(__S(1026, __c64, 2)),
         }),
       ).annotate({ identifier: "PendingModifiedValues" });
     case 5:
@@ -5936,7 +6192,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "OptionGroupMembership" });
     case 8:
       return S.Array(
-        /*@__PURE__*/ __S(1159, __c72, 7)
+        /*@__PURE__*/ __S(1191, __c74, 7)
           .pipe(/*@__PURE__*/ T.XmlName("OptionGroupMembership"))
           .annotate({ identifier: "OptionGroupMembership" }),
       );
@@ -5951,7 +6207,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "DBInstanceStatusInfo" });
     case 10:
       return S.Array(
-        /*@__PURE__*/ __S(1161, __c72, 9)
+        /*@__PURE__*/ __S(1193, __c74, 9)
           .pipe(/*@__PURE__*/ T.XmlName("DBInstanceStatusInfo"))
           .annotate({ identifier: "DBInstanceStatusInfo" }),
       );
@@ -5966,7 +6222,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "DomainMembership" });
     case 12:
       return S.Array(
-        /*@__PURE__*/ __S(1163, __c72, 11)
+        /*@__PURE__*/ __S(1195, __c74, 11)
           .pipe(/*@__PURE__*/ T.XmlName("DomainMembership"))
           .annotate({ identifier: "DomainMembership" }),
       );
@@ -5984,27 +6240,27 @@ function __c72(j: number): any {
           InstanceCreateTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           PreferredBackupWindow: S.optional(S.String),
           BackupRetentionPeriod: S.optional(S.Number),
-          DBSecurityGroups: S.optional(__S(1153, __c72, 1)),
-          VpcSecurityGroups: S.optional(__S(977, __c61, 1)),
-          DBParameterGroups: S.optional(__S(1155, __c72, 3)),
+          DBSecurityGroups: S.optional(__S(1185, __c74, 1)),
+          VpcSecurityGroups: S.optional(__S(1025, __c64, 1)),
+          DBParameterGroups: S.optional(__S(1187, __c74, 3)),
           AvailabilityZone: S.optional(S.String),
-          DBSubnetGroup: S.optional(__S(1138, __c71, 2)),
+          DBSubnetGroup: S.optional(__S(1170, __c73, 2)),
           PreferredMaintenanceWindow: S.optional(S.String),
-          PendingModifiedValues: S.optional(__S(1156, __c72, 4)),
+          PendingModifiedValues: S.optional(__S(1188, __c74, 4)),
           LatestRestorableTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           MultiAZ: S.optional(S.Boolean),
           EngineVersion: S.optional(S.String),
           AutoMinorVersionUpgrade: S.optional(S.Boolean),
           ReadReplicaSourceDBInstanceIdentifier: S.optional(S.String),
-          ReadReplicaDBInstanceIdentifiers: S.optional(__S(1157, __c72, 5)),
-          ReadReplicaDBClusterIdentifiers: S.optional(__S(1158, __c72, 6)),
+          ReadReplicaDBInstanceIdentifiers: S.optional(__S(1189, __c74, 5)),
+          ReadReplicaDBClusterIdentifiers: S.optional(__S(1190, __c74, 6)),
           LicenseModel: S.optional(S.String),
           Iops: S.optional(S.Number),
-          OptionGroupMemberships: S.optional(__S(1160, __c72, 8)),
+          OptionGroupMemberships: S.optional(__S(1192, __c74, 8)),
           CharacterSetName: S.optional(S.String),
           SecondaryAvailabilityZone: S.optional(S.String),
           PubliclyAccessible: S.optional(S.Boolean),
-          StatusInfos: S.optional(__S(1162, __c72, 10)),
+          StatusInfos: S.optional(__S(1194, __c74, 10)),
           StorageType: S.optional(S.String),
           TdeCredentialArn: S.optional(S.String),
           DbInstancePort: S.optional(S.Number),
@@ -6013,7 +6269,7 @@ function __c72(j: number): any {
           KmsKeyId: S.optional(S.String),
           DbiResourceId: S.optional(S.String),
           CACertificateIdentifier: S.optional(S.String),
-          DomainMemberships: S.optional(__S(1164, __c72, 12)),
+          DomainMemberships: S.optional(__S(1196, __c74, 12)),
           CopyTagsToSnapshot: S.optional(S.Boolean),
           MonitoringInterval: S.optional(S.Number),
           EnhancedMonitoringResourceArn: S.optional(S.String),
@@ -6024,14 +6280,14 @@ function __c72(j: number): any {
           IAMDatabaseAuthenticationEnabled: S.optional(S.Boolean),
           PerformanceInsightsEnabled: S.optional(S.Boolean),
           PerformanceInsightsKMSKeyId: S.optional(S.String),
-          EnabledCloudwatchLogsExports: S.optional(__S(992, __c62, 0)),
+          EnabledCloudwatchLogsExports: S.optional(__S(1008, __c63, 0)),
           DeletionProtection: S.optional(S.Boolean),
           NetworkType: S.optional(S.String),
         }),
       ).annotate({ identifier: "DBInstance" });
   }
 }
-function __c73(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6039,36 +6295,13 @@ function __c73(j: number): any {
           DBParameterGroupName: S.optional(S.String),
           DBParameterGroupFamily: S.optional(S.String),
           Description: S.optional(S.String),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateDBParameterGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBParameterGroup: S.optional(__S(912, __c57, 0)) }).pipe(ns),
+        S.Struct({ DBParameterGroup: S.optional(__S(944, __c59, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateDBParameterGroupResult" });
-  }
-}
-function __c74(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DBSubnetGroupName: S.optional(S.String),
-          DBSubnetGroupDescription: S.optional(S.String),
-          SubnetIds: S.optional(__S(1200, __c75, 0)),
-          Tags: S.optional(__S(769, __c48, 1)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateDBSubnetGroupMessage" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ DBSubnetGroup: S.optional(__S(1138, __c71, 2)) }).pipe(ns),
-      ).annotate({ identifier: "CreateDBSubnetGroupResult" });
-  }
-}
-function __c75(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("SubnetIdentifier")));
   }
 }
 function __c76(j: number): any {
@@ -6076,22 +6309,45 @@ function __c76(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          DBSubnetGroupName: S.optional(S.String),
+          DBSubnetGroupDescription: S.optional(S.String),
+          SubnetIds: S.optional(__S(1232, __c77, 0)),
+          Tags: S.optional(__S(801, __c50, 1)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateDBSubnetGroupMessage" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ DBSubnetGroup: S.optional(__S(1170, __c73, 2)) }).pipe(ns),
+      ).annotate({ identifier: "CreateDBSubnetGroupResult" });
+  }
+}
+function __c77(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("SubnetIdentifier")));
+  }
+}
+function __c78(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           SubscriptionName: S.optional(S.String),
           SnsTopicArn: S.optional(S.String),
           SourceType: S.optional(S.String),
-          EventCategories: S.optional(__S(720, __c45, 0)),
-          SourceIds: S.optional(__S(736, __c46, 0)),
+          EventCategories: S.optional(__S(752, __c47, 0)),
+          SourceIds: S.optional(__S(768, __c48, 0)),
           Enabled: S.optional(S.Boolean),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateEventSubscriptionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventSubscription: S.optional(__S(737, __c46, 1)) }).pipe(ns),
+        S.Struct({ EventSubscription: S.optional(__S(769, __c48, 1)) }).pipe(ns),
       ).annotate({ identifier: "CreateEventSubscriptionResult" });
   }
 }
-function __c77(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6102,17 +6358,17 @@ function __c77(j: number): any {
           EngineVersion: S.optional(S.String),
           DeletionProtection: S.optional(S.Boolean),
           DatabaseName: S.optional(S.String),
-          Tags: S.optional(__S(769, __c48, 1)),
+          Tags: S.optional(__S(801, __c50, 1)),
           StorageEncrypted: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateGlobalClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ GlobalCluster: S.optional(__S(1252, __c78, 4)) }).pipe(ns),
+        S.Struct({ GlobalCluster: S.optional(__S(1284, __c80, 4)) }).pipe(ns),
       ).annotate({ identifier: "CreateGlobalClusterResult" });
   }
 }
-function __c78(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -6120,13 +6376,13 @@ function __c78(j: number): any {
       return S.suspend(() =>
         S.Struct({
           DBClusterArn: S.optional(S.String),
-          Readers: S.optional(__S(1248, __c78, 0)),
+          Readers: S.optional(__S(1280, __c80, 0)),
           IsWriter: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "GlobalClusterMember" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(1249, __c78, 1)
+        /*@__PURE__*/ __S(1281, __c80, 1)
           .pipe(/*@__PURE__*/ T.XmlName("GlobalClusterMember"))
           .annotate({ identifier: "GlobalClusterMember" }),
       );
@@ -6151,14 +6407,14 @@ function __c78(j: number): any {
           DatabaseName: S.optional(S.String),
           StorageEncrypted: S.optional(S.Boolean),
           DeletionProtection: S.optional(S.Boolean),
-          GlobalClusterMembers: S.optional(__S(1250, __c78, 2)),
-          FailoverState: S.optional(__S(1251, __c78, 3)),
-          TagList: S.optional(__S(769, __c48, 1)),
+          GlobalClusterMembers: S.optional(__S(1282, __c80, 2)),
+          FailoverState: S.optional(__S(1283, __c80, 3)),
+          TagList: S.optional(__S(801, __c50, 1)),
         }),
       ).annotate({ identifier: "GlobalCluster" });
   }
 }
-function __c79(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6170,11 +6426,11 @@ function __c79(j: number): any {
       ).annotate({ identifier: "DeleteDBClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBCluster: S.optional(__S(1017, __c63, 9)) }).pipe(ns),
+        S.Struct({ DBCluster: S.optional(__S(1049, __c65, 9)) }).pipe(ns),
       ).annotate({ identifier: "DeleteDBClusterResult" });
   }
 }
-function __c80(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6192,14 +6448,14 @@ function __c80(j: number): any {
           Status: S.optional(S.String),
           EndpointType: S.optional(S.String),
           CustomEndpointType: S.optional(S.String),
-          StaticMembers: S.optional(__S(1040, __c65, 0)),
-          ExcludedMembers: S.optional(__S(1040, __c65, 0)),
+          StaticMembers: S.optional(__S(1072, __c67, 0)),
+          ExcludedMembers: S.optional(__S(1072, __c67, 0)),
           DBClusterEndpointArn: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DeleteDBClusterEndpointOutput" });
   }
 }
-function __c81(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6213,7 +6469,7 @@ function __c81(j: number): any {
       });
   }
 }
-function __c82(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6223,11 +6479,11 @@ function __c82(j: number): any {
       ).annotate({ identifier: "DeleteDBClusterSnapshotMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBClusterSnapshot: S.optional(__S(880, __c55, 0)) }).pipe(ns),
+        S.Struct({ DBClusterSnapshot: S.optional(__S(912, __c57, 0)) }).pipe(ns),
       ).annotate({ identifier: "DeleteDBClusterSnapshotResult" });
   }
 }
-function __c83(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6239,11 +6495,11 @@ function __c83(j: number): any {
       ).annotate({ identifier: "DeleteDBInstanceMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBInstance: S.optional(__S(1165, __c72, 13)) }).pipe(ns),
+        S.Struct({ DBInstance: S.optional(__S(1197, __c74, 13)) }).pipe(ns),
       ).annotate({ identifier: "DeleteDBInstanceResult" });
   }
 }
-function __c84(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6257,7 +6513,7 @@ function __c84(j: number): any {
       });
   }
 }
-function __c85(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6271,7 +6527,7 @@ function __c85(j: number): any {
       });
   }
 }
-function __c86(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6281,11 +6537,11 @@ function __c86(j: number): any {
       ).annotate({ identifier: "DeleteEventSubscriptionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventSubscription: S.optional(__S(737, __c46, 1)) }).pipe(ns),
+        S.Struct({ EventSubscription: S.optional(__S(769, __c48, 1)) }).pipe(ns),
       ).annotate({ identifier: "DeleteEventSubscriptionResult" });
   }
 }
-function __c87(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6295,18 +6551,18 @@ function __c87(j: number): any {
       ).annotate({ identifier: "DeleteGlobalClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ GlobalCluster: S.optional(__S(1252, __c78, 4)) }).pipe(ns),
+        S.Struct({ GlobalCluster: S.optional(__S(1284, __c80, 4)) }).pipe(ns),
       ).annotate({ identifier: "DeleteGlobalClusterResult" });
   }
 }
-function __c88(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBClusterIdentifier: S.optional(S.String),
           DBClusterEndpointIdentifier: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -6321,14 +6577,14 @@ function __c88(j: number): any {
           Status: S.optional(S.String),
           EndpointType: S.optional(S.String),
           CustomEndpointType: S.optional(S.String),
-          StaticMembers: S.optional(__S(1040, __c65, 0)),
-          ExcludedMembers: S.optional(__S(1040, __c65, 0)),
+          StaticMembers: S.optional(__S(1072, __c67, 0)),
+          ExcludedMembers: S.optional(__S(1072, __c67, 0)),
           DBClusterEndpointArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "DBClusterEndpoint" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(1409, __c88, 1)
+        /*@__PURE__*/ __S(1441, __c90, 1)
           .pipe(/*@__PURE__*/ T.XmlName("DBClusterEndpointList"))
           .annotate({ identifier: "DBClusterEndpoint" }),
       );
@@ -6336,41 +6592,41 @@ function __c88(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          DBClusterEndpoints: S.optional(__S(1410, __c88, 2)),
+          DBClusterEndpoints: S.optional(__S(1442, __c90, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "DBClusterEndpointMessage" });
   }
 }
-function __c89(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Value")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(1424, __c89, 0)) }),
+        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(1456, __c91, 0)) }),
       ).annotate({ identifier: "Filter" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(1425, __c89, 1)
+        /*@__PURE__*/ __S(1457, __c91, 1)
           .pipe(/*@__PURE__*/ T.XmlName("Filter"))
           .annotate({ identifier: "Filter" }),
       );
   }
 }
-function __c90(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBClusterParameterGroupName: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeDBClusterParameterGroupsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(832, __c52, 0)
+        /*@__PURE__*/ __S(864, __c54, 0)
           .pipe(/*@__PURE__*/ T.XmlName("DBClusterParameterGroup"))
           .annotate({ identifier: "DBClusterParameterGroup" }),
       );
@@ -6378,19 +6634,19 @@ function __c90(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          DBClusterParameterGroups: S.optional(__S(1441, __c90, 1)),
+          DBClusterParameterGroups: S.optional(__S(1473, __c92, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "DBClusterParameterGroupsMessage" });
   }
 }
-function __c91(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBClusterParameterGroupName: S.optional(S.String),
           Source: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -6398,13 +6654,13 @@ function __c91(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Parameters: S.optional(__S(1473, __c92, 1)),
+          Parameters: S.optional(__S(1505, __c94, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DBClusterParameterGroupDetails" });
   }
 }
-function __c92(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6423,26 +6679,26 @@ function __c92(j: number): any {
       ).annotate({ identifier: "Parameter" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1472, __c92, 0)
+        /*@__PURE__*/ __S(1504, __c94, 0)
           .pipe(/*@__PURE__*/ T.XmlName("Parameter"))
           .annotate({ identifier: "Parameter" }),
       );
   }
 }
-function __c93(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DBClusterIdentifier: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeDBClustersMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1017, __c63, 9)
+        /*@__PURE__*/ __S(1049, __c65, 9)
           .pipe(/*@__PURE__*/ T.XmlName("DBCluster"))
           .annotate({ identifier: "DBCluster" }),
       );
@@ -6450,12 +6706,12 @@ function __c93(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          DBClusters: S.optional(__S(1489, __c93, 1)),
+          DBClusters: S.optional(__S(1521, __c95, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "DBClusterMessage" });
   }
 }
-function __c94(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6465,11 +6721,11 @@ function __c94(j: number): any {
       ).annotate({ identifier: "DescribeDBClusterSnapshotAttributesMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DBClusterSnapshotAttributesResult: S.optional(__S(1523, __c95, 3)) }).pipe(ns),
+        S.Struct({ DBClusterSnapshotAttributesResult: S.optional(__S(1555, __c97, 3)) }).pipe(ns),
       ).annotate({ identifier: "DescribeDBClusterSnapshotAttributesResult" });
   }
 }
-function __c95(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("AttributeValue")));
@@ -6477,12 +6733,12 @@ function __c95(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AttributeName: S.optional(S.String),
-          AttributeValues: S.optional(__S(1520, __c95, 0)),
+          AttributeValues: S.optional(__S(1552, __c97, 0)),
         }),
       ).annotate({ identifier: "DBClusterSnapshotAttribute" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(1521, __c95, 1)
+        /*@__PURE__*/ __S(1553, __c97, 1)
           .pipe(/*@__PURE__*/ T.XmlName("DBClusterSnapshotAttribute"))
           .annotate({ identifier: "DBClusterSnapshotAttribute" }),
       );
@@ -6490,12 +6746,12 @@ function __c95(j: number): any {
       return S.suspend(() =>
         S.Struct({
           DBClusterSnapshotIdentifier: S.optional(S.String),
-          DBClusterSnapshotAttributes: S.optional(__S(1522, __c95, 2)),
+          DBClusterSnapshotAttributes: S.optional(__S(1554, __c97, 2)),
         }),
       ).annotate({ identifier: "DBClusterSnapshotAttributesResult" });
   }
 }
-function __c96(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6503,7 +6759,7 @@ function __c96(j: number): any {
           DBClusterIdentifier: S.optional(S.String),
           DBClusterSnapshotIdentifier: S.optional(S.String),
           SnapshotType: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
+          Filters: S.optional(__S(1458, __c91, 2)),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
           IncludeShared: S.optional(S.Boolean),
@@ -6512,7 +6768,7 @@ function __c96(j: number): any {
       ).annotate({ identifier: "DescribeDBClusterSnapshotsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(880, __c55, 0)
+        /*@__PURE__*/ __S(912, __c57, 0)
           .pipe(/*@__PURE__*/ T.XmlName("DBClusterSnapshot"))
           .annotate({ identifier: "DBClusterSnapshot" }),
       );
@@ -6520,98 +6776,9 @@ function __c96(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          DBClusterSnapshots: S.optional(__S(1537, __c96, 1)),
+          DBClusterSnapshots: S.optional(__S(1569, __c98, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "DBClusterSnapshotMessage" });
-  }
-}
-function __c97(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Engine: S.optional(S.String),
-          EngineVersion: S.optional(S.String),
-          DBParameterGroupFamily: S.optional(S.String),
-          Filters: S.optional(__S(1426, __c89, 2)),
-          MaxRecords: S.optional(S.Number),
-          Marker: S.optional(S.String),
-          DefaultOnly: S.optional(S.Boolean),
-          ListSupportedCharacterSets: S.optional(S.Boolean),
-          ListSupportedTimezones: S.optional(S.Boolean),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeDBEngineVersionsMessage" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          CharacterSetName: S.optional(S.String),
-          CharacterSetDescription: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CharacterSet" });
-    case 2:
-      return S.Array(
-        /*@__PURE__*/ __S(1553, __c97, 1)
-          .pipe(/*@__PURE__*/ T.XmlName("CharacterSet"))
-          .annotate({ identifier: "CharacterSet" }),
-      );
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          Engine: S.optional(S.String),
-          EngineVersion: S.optional(S.String),
-          Description: S.optional(S.String),
-          AutoUpgrade: S.optional(S.Boolean),
-          IsMajorVersionUpgrade: S.optional(S.Boolean),
-          SupportsGlobalDatabases: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "UpgradeTarget" });
-    case 4:
-      return S.Array(
-        /*@__PURE__*/ __S(1555, __c97, 3)
-          .pipe(/*@__PURE__*/ T.XmlName("UpgradeTarget"))
-          .annotate({ identifier: "UpgradeTarget" }),
-      );
-    case 5:
-      return S.suspend(() => S.Struct({ TimezoneName: S.optional(S.String) })).annotate({
-        identifier: "Timezone",
-      });
-    case 6:
-      return S.Array(
-        /*@__PURE__*/ __S(1557, __c97, 5)
-          .pipe(/*@__PURE__*/ T.XmlName("Timezone"))
-          .annotate({ identifier: "Timezone" }),
-      );
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          Engine: S.optional(S.String),
-          EngineVersion: S.optional(S.String),
-          DBParameterGroupFamily: S.optional(S.String),
-          DBEngineDescription: S.optional(S.String),
-          DBEngineVersionDescription: S.optional(S.String),
-          DefaultCharacterSet: S.optional(__S(1553, __c97, 1)),
-          SupportedCharacterSets: S.optional(__S(1554, __c97, 2)),
-          ValidUpgradeTarget: S.optional(__S(1556, __c97, 4)),
-          SupportedTimezones: S.optional(__S(1558, __c97, 6)),
-          ExportableLogTypes: S.optional(__S(992, __c62, 0)),
-          SupportsLogExportsToCloudwatchLogs: S.optional(S.Boolean),
-          SupportsReadReplica: S.optional(S.Boolean),
-          SupportsGlobalDatabases: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "DBEngineVersion" });
-    case 8:
-      return S.Array(
-        /*@__PURE__*/ __S(1559, __c97, 7)
-          .pipe(/*@__PURE__*/ T.XmlName("DBEngineVersion"))
-          .annotate({ identifier: "DBEngineVersion" }),
-      );
-    case 9:
-      return S.suspend(() =>
-        S.Struct({
-          Marker: S.optional(S.String),
-          DBEngineVersions: S.optional(__S(1560, __c97, 8)),
-        }).pipe(ns),
-      ).annotate({ identifier: "DBEngineVersionMessage" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

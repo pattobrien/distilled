@@ -36,27 +36,31 @@ import type {
   NotFound as CoreNotFound,
   UnprocessableEntity as CoreUnprocessableEntity,
 } from "@distilled.cloud/core/errors";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
+import { applyErrorMatchers } from "@distilled.cloud/core/trait";
 
 /**
  * HTTP 419 -- `AuthenticationTimeoutException`: the token expired. The spec
  * lets a catalog send this instead of 401; refresh the token and retry.
  */
 export class AuthenticationTimeout
-  extends /*@__PURE__*/ Schema.TaggedError<AuthenticationTimeout>()("AuthenticationTimeout", {
-    message: Schema.String,
-  }).pipe(Category.withAuthError) {}
+  extends /*@__PURE__*/ applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<AuthenticationTimeout>()("AuthenticationTimeout", {
+      message: Schema.String,
+    }).pipe(Category.withAuthError),
+    [{ status: 419 }],
+  ) {}
 
 /**
  * Unknown Iceberg error -- a failed response nothing else matched. `code` is
  * the envelope's `error.code` (the HTTP status the server reported).
  */
 export class UnknownIcebergError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownIcebergError>()("UnknownIcebergError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownIcebergError>()(
+    "UnknownIcebergError",
+    UnknownErrorFields,
+  ) {}
 
 /** Schema parse error wrapper. */
 export class IcebergParseError
@@ -88,3 +92,12 @@ export type DefaultErrors =
   | CoreConflict
   | CoreUnprocessableEntity
   | ClientErrors;
+
+/**
+ * The errors declared on the Iceberg service: any operation can return them,
+ * and every generated operation lists them as its `serviceErrors`. Each of
+ * core's status classes, and {@link AuthenticationTimeout} for 419, matched by
+ * its status like an operation's own errors.
+ */
+export const IcebergServiceErrors = [...API_ERRORS, AuthenticationTimeout] as const;
+export type IcebergServiceError = InstanceType<(typeof IcebergServiceErrors)[number]>;

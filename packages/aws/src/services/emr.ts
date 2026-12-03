@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials as Creds } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -95,6 +97,15 @@ const TELEMETRY = {
   propagate: TxXray.propagate,
 } as const;
 
+export class AccessDeniedException
+  extends /*@__PURE__*/ S.TaggedError<AccessDeniedException>()(
+    "AccessDeniedException",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(
+      /*@__PURE__*/ T.AwsQueryError({ code: "AccessDeniedException", httpResponseCode: 403 }),
+      /*@__PURE__*/ T.HttpError(403),
+    ),
+  ).pipe(C.withAuthError) {}
 export class ClusterNotFound
   extends /*@__PURE__*/ S.TaggedError<ClusterNotFound>()(
     "ClusterNotFound",
@@ -107,6 +118,15 @@ export class ClusterNotFound
       message: { matches: "^Cluster id .* is not valid" },
     }),
   ).pipe(C.withNotFoundError) {}
+export class ConflictException
+  extends /*@__PURE__*/ S.TaggedError<ConflictException>()(
+    "ConflictException",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(
+      /*@__PURE__*/ T.AwsQueryError({ code: "ConflictException", httpResponseCode: 409 }),
+      /*@__PURE__*/ T.HttpError(409),
+    ),
+  ).pipe(C.withConflictError) {}
 export class EmrInstanceProfileNotReady
   extends /*@__PURE__*/ S.TaggedError<EmrInstanceProfileNotReady>()(
     "EmrInstanceProfileNotReady",
@@ -124,7 +144,7 @@ export class InternalServerError
       /*@__PURE__*/ T.AwsQueryError({ code: "InternalFailure", httpResponseCode: 500 }),
       /*@__PURE__*/ T.HttpError(500),
     ),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InternalServerException
   extends /*@__PURE__*/ S.TaggedError<InternalServerException>()("InternalServerException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -203,6 +223,24 @@ export class StudioServiceRoleNotAssumable
       message: { includes: "does not have permissions to assume role" },
     }),
   ).pipe(C.withRetryableError) {}
+export class ThrottlingException
+  extends /*@__PURE__*/ S.TaggedError<ThrottlingException>()(
+    "ThrottlingException",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(
+      /*@__PURE__*/ T.AwsQueryError({ code: "ThrottlingException", httpResponseCode: 429 }),
+      /*@__PURE__*/ T.HttpError(429),
+    ),
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
+export class ValidationException
+  extends /*@__PURE__*/ S.TaggedError<ValidationException>()(
+    "ValidationException",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(
+      /*@__PURE__*/ T.AwsQueryError({ code: "ValidationException", httpResponseCode: 400 }),
+      /*@__PURE__*/ T.HttpError(400),
+    ),
+  ).pipe(C.withBadRequestError) {}
 export type XmlStringMaxLen256 = string;
 export type InstanceFleetType = "MASTER" | "CORE" | "TASK" | (string & {});
 export type WholeNumber = number;
@@ -210,36 +248,36 @@ export type InstanceType = string;
 export type NonNegativeDouble = number;
 export type ThroughputVal = number;
 export interface VolumeSpecification {
-  VolumeType?: string;
-  Iops?: number;
-  SizeInGB?: number;
-  Throughput?: number;
+  VolumeType?: string | undefined;
+  Iops?: number | undefined;
+  SizeInGB?: number | undefined;
+  Throughput?: number | undefined;
 }
 export interface EbsBlockDeviceConfig {
-  VolumeSpecification?: VolumeSpecification;
-  VolumesPerInstance?: number;
+  VolumeSpecification?: VolumeSpecification | undefined;
+  VolumesPerInstance?: number | undefined;
 }
 export type EbsBlockDeviceConfigList = EbsBlockDeviceConfig[];
 export interface EbsConfiguration {
-  EbsBlockDeviceConfigs?: EbsBlockDeviceConfig[];
-  EbsOptimized?: boolean;
+  EbsBlockDeviceConfigs?: EbsBlockDeviceConfig[] | undefined;
+  EbsOptimized?: boolean | undefined;
 }
 export type StringMap = { [key: string]: string | undefined };
 export interface Configuration {
-  Classification?: string;
-  Configurations?: Configuration[];
-  Properties?: { [key: string]: string | undefined };
+  Classification?: string | undefined;
+  Configurations?: Configuration[] | undefined;
+  Properties?: { [key: string]: string | undefined } | undefined;
 }
 export type ConfigurationList = Configuration[];
 export interface InstanceTypeConfig {
-  InstanceType?: string;
-  WeightedCapacity?: number;
-  BidPrice?: string;
-  BidPriceAsPercentageOfOnDemandPrice?: number;
-  EbsConfiguration?: EbsConfiguration;
-  Configurations?: Configuration[];
-  CustomAmiId?: string;
-  Priority?: number;
+  InstanceType?: string | undefined;
+  WeightedCapacity?: number | undefined;
+  BidPrice?: string | undefined;
+  BidPriceAsPercentageOfOnDemandPrice?: number | undefined;
+  EbsConfiguration?: EbsConfiguration | undefined;
+  Configurations?: Configuration[] | undefined;
+  CustomAmiId?: string | undefined;
+  Priority?: number | undefined;
 }
 export type InstanceTypeConfigList = InstanceTypeConfig[];
 export type SpotProvisioningTimeoutAction =
@@ -254,10 +292,10 @@ export type SpotProvisioningAllocationStrategy =
   | "capacity-optimized-prioritized"
   | (string & {});
 export interface SpotProvisioningSpecification {
-  TimeoutDurationMinutes?: number;
-  TimeoutAction?: SpotProvisioningTimeoutAction;
-  BlockDurationMinutes?: number;
-  AllocationStrategy?: SpotProvisioningAllocationStrategy;
+  TimeoutDurationMinutes?: number | undefined;
+  TimeoutAction?: SpotProvisioningTimeoutAction | undefined;
+  BlockDurationMinutes?: number | undefined;
+  AllocationStrategy?: SpotProvisioningAllocationStrategy | undefined;
 }
 export type OnDemandProvisioningAllocationStrategy = "lowest-price" | "prioritized" | (string & {});
 export type OnDemandCapacityReservationUsageStrategy =
@@ -265,57 +303,57 @@ export type OnDemandCapacityReservationUsageStrategy =
   | (string & {});
 export type OnDemandCapacityReservationPreference = "open" | "none" | (string & {});
 export interface OnDemandCapacityReservationOptions {
-  UsageStrategy?: OnDemandCapacityReservationUsageStrategy;
-  CapacityReservationPreference?: OnDemandCapacityReservationPreference;
-  CapacityReservationResourceGroupArn?: string;
+  UsageStrategy?: OnDemandCapacityReservationUsageStrategy | undefined;
+  CapacityReservationPreference?: OnDemandCapacityReservationPreference | undefined;
+  CapacityReservationResourceGroupArn?: string | undefined;
 }
 export interface OnDemandProvisioningSpecification {
-  AllocationStrategy?: OnDemandProvisioningAllocationStrategy;
-  CapacityReservationOptions?: OnDemandCapacityReservationOptions;
+  AllocationStrategy?: OnDemandProvisioningAllocationStrategy | undefined;
+  CapacityReservationOptions?: OnDemandCapacityReservationOptions | undefined;
 }
 export interface InstanceFleetProvisioningSpecifications {
-  SpotSpecification?: SpotProvisioningSpecification;
-  OnDemandSpecification?: OnDemandProvisioningSpecification;
+  SpotSpecification?: SpotProvisioningSpecification | undefined;
+  OnDemandSpecification?: OnDemandProvisioningSpecification | undefined;
 }
 export interface SpotResizingSpecification {
-  TimeoutDurationMinutes?: number;
-  AllocationStrategy?: SpotProvisioningAllocationStrategy;
+  TimeoutDurationMinutes?: number | undefined;
+  AllocationStrategy?: SpotProvisioningAllocationStrategy | undefined;
 }
 export interface OnDemandResizingSpecification {
-  TimeoutDurationMinutes?: number;
-  AllocationStrategy?: OnDemandProvisioningAllocationStrategy;
-  CapacityReservationOptions?: OnDemandCapacityReservationOptions;
+  TimeoutDurationMinutes?: number | undefined;
+  AllocationStrategy?: OnDemandProvisioningAllocationStrategy | undefined;
+  CapacityReservationOptions?: OnDemandCapacityReservationOptions | undefined;
 }
 export interface InstanceFleetResizingSpecifications {
-  SpotResizeSpecification?: SpotResizingSpecification;
-  OnDemandResizeSpecification?: OnDemandResizingSpecification;
+  SpotResizeSpecification?: SpotResizingSpecification | undefined;
+  OnDemandResizeSpecification?: OnDemandResizingSpecification | undefined;
 }
 export interface InstanceFleetConfig {
-  Name?: string;
-  InstanceFleetType?: InstanceFleetType;
-  TargetOnDemandCapacity?: number;
-  TargetSpotCapacity?: number;
-  InstanceTypeConfigs?: InstanceTypeConfig[];
-  LaunchSpecifications?: InstanceFleetProvisioningSpecifications;
-  ResizeSpecifications?: InstanceFleetResizingSpecifications;
-  Context?: string;
+  Name?: string | undefined;
+  InstanceFleetType?: InstanceFleetType | undefined;
+  TargetOnDemandCapacity?: number | undefined;
+  TargetSpotCapacity?: number | undefined;
+  InstanceTypeConfigs?: InstanceTypeConfig[] | undefined;
+  LaunchSpecifications?: InstanceFleetProvisioningSpecifications | undefined;
+  ResizeSpecifications?: InstanceFleetResizingSpecifications | undefined;
+  Context?: string | undefined;
 }
 export interface AddInstanceFleetInput {
-  ClusterId?: string;
-  InstanceFleet?: InstanceFleetConfig;
+  ClusterId?: string | undefined;
+  InstanceFleet?: InstanceFleetConfig | undefined;
 }
 export type InstanceFleetId = string;
 export type ArnType = string;
 export interface AddInstanceFleetOutput {
-  ClusterId?: string;
-  InstanceFleetId?: string;
-  ClusterArn?: string;
+  ClusterId?: string | undefined;
+  InstanceFleetId?: string | undefined;
+  ClusterArn?: string | undefined;
 }
 export type MarketType = "ON_DEMAND" | "SPOT" | (string & {});
 export type InstanceRoleType = "MASTER" | "CORE" | "TASK" | (string & {});
 export interface ScalingConstraints {
-  MinCapacity?: number;
-  MaxCapacity?: number;
+  MinCapacity?: number | undefined;
+  MaxCapacity?: number | undefined;
 }
 export type AdjustmentType =
   | "CHANGE_IN_CAPACITY"
@@ -323,13 +361,13 @@ export type AdjustmentType =
   | "EXACT_CAPACITY"
   | (string & {});
 export interface SimpleScalingPolicyConfiguration {
-  AdjustmentType?: AdjustmentType;
-  ScalingAdjustment?: number;
-  CoolDown?: number;
+  AdjustmentType?: AdjustmentType | undefined;
+  ScalingAdjustment?: number | undefined;
+  CoolDown?: number | undefined;
 }
 export interface ScalingAction {
-  Market?: MarketType;
-  SimpleScalingPolicyConfiguration?: SimpleScalingPolicyConfiguration;
+  Market?: MarketType | undefined;
+  SimpleScalingPolicyConfiguration?: SimpleScalingPolicyConfiguration | undefined;
 }
 export type ComparisonOperator =
   | "GREATER_THAN_OR_EQUAL"
@@ -368,57 +406,57 @@ export type Unit =
   | "COUNT_PER_SECOND"
   | (string & {});
 export interface MetricDimension {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type MetricDimensionList = MetricDimension[];
 export interface CloudWatchAlarmDefinition {
-  ComparisonOperator?: ComparisonOperator;
-  EvaluationPeriods?: number;
-  MetricName?: string;
-  Namespace?: string;
-  Period?: number;
-  Statistic?: Statistic;
-  Threshold?: number;
-  Unit?: Unit;
-  Dimensions?: MetricDimension[];
+  ComparisonOperator?: ComparisonOperator | undefined;
+  EvaluationPeriods?: number | undefined;
+  MetricName?: string | undefined;
+  Namespace?: string | undefined;
+  Period?: number | undefined;
+  Statistic?: Statistic | undefined;
+  Threshold?: number | undefined;
+  Unit?: Unit | undefined;
+  Dimensions?: MetricDimension[] | undefined;
 }
 export interface ScalingTrigger {
-  CloudWatchAlarmDefinition?: CloudWatchAlarmDefinition;
+  CloudWatchAlarmDefinition?: CloudWatchAlarmDefinition | undefined;
 }
 export interface ScalingRule {
-  Name?: string;
-  Description?: string;
-  Action?: ScalingAction;
-  Trigger?: ScalingTrigger;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  Action?: ScalingAction | undefined;
+  Trigger?: ScalingTrigger | undefined;
 }
 export type ScalingRuleList = ScalingRule[];
 export interface AutoScalingPolicy {
-  Constraints?: ScalingConstraints;
-  Rules?: ScalingRule[];
+  Constraints?: ScalingConstraints | undefined;
+  Rules?: ScalingRule[] | undefined;
 }
 export interface InstanceGroupConfig {
-  Name?: string;
-  Market?: MarketType;
-  InstanceRole?: InstanceRoleType;
-  BidPrice?: string;
-  InstanceType?: string;
-  InstanceCount?: number;
-  Configurations?: Configuration[];
-  EbsConfiguration?: EbsConfiguration;
-  AutoScalingPolicy?: AutoScalingPolicy;
-  CustomAmiId?: string;
+  Name?: string | undefined;
+  Market?: MarketType | undefined;
+  InstanceRole?: InstanceRoleType | undefined;
+  BidPrice?: string | undefined;
+  InstanceType?: string | undefined;
+  InstanceCount?: number | undefined;
+  Configurations?: Configuration[] | undefined;
+  EbsConfiguration?: EbsConfiguration | undefined;
+  AutoScalingPolicy?: AutoScalingPolicy | undefined;
+  CustomAmiId?: string | undefined;
 }
 export type InstanceGroupConfigList = InstanceGroupConfig[];
 export interface AddInstanceGroupsInput {
-  InstanceGroups?: InstanceGroupConfig[];
-  JobFlowId?: string;
+  InstanceGroups?: InstanceGroupConfig[] | undefined;
+  JobFlowId?: string | undefined;
 }
 export type InstanceGroupIdsList = string[];
 export interface AddInstanceGroupsOutput {
-  JobFlowId?: string;
-  InstanceGroupIds?: string[];
-  ClusterArn?: string;
+  JobFlowId?: string | undefined;
+  InstanceGroupIds?: string[] | undefined;
+  ClusterArn?: string | undefined;
 }
 export type ActionOnFailure =
   | "TERMINATE_JOB_FLOW"
@@ -428,88 +466,88 @@ export type ActionOnFailure =
   | (string & {});
 export type XmlString = string;
 export interface KeyValue {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type KeyValueList = KeyValue[];
 export type XmlStringList = string[];
 export interface HadoopJarStepConfig {
-  Properties?: KeyValue[];
-  Jar?: string;
-  MainClass?: string;
-  Args?: string[];
+  Properties?: KeyValue[] | undefined;
+  Jar?: string | undefined;
+  MainClass?: string | undefined;
+  Args?: string[] | undefined;
 }
 export interface S3MonitoringConfiguration {
-  LogUri?: string;
-  EncryptionKeyArn?: string;
+  LogUri?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
 }
 export interface StepMonitoringConfiguration {
-  S3MonitoringConfiguration?: S3MonitoringConfiguration;
+  S3MonitoringConfiguration?: S3MonitoringConfiguration | undefined;
 }
 export interface StepConfig {
-  Name?: string;
-  ActionOnFailure?: ActionOnFailure;
-  HadoopJarStep?: HadoopJarStepConfig;
-  StepMonitoringConfiguration?: StepMonitoringConfiguration;
+  Name?: string | undefined;
+  ActionOnFailure?: ActionOnFailure | undefined;
+  HadoopJarStep?: HadoopJarStepConfig | undefined;
+  StepMonitoringConfiguration?: StepMonitoringConfiguration | undefined;
 }
 export type StepConfigList = StepConfig[];
 export interface AddJobFlowStepsInput {
-  JobFlowId?: string;
-  Steps?: StepConfig[];
-  ExecutionRoleArn?: string;
+  JobFlowId?: string | undefined;
+  Steps?: StepConfig[] | undefined;
+  ExecutionRoleArn?: string | undefined;
 }
 export type StepIdsList = string[];
 export interface AddJobFlowStepsOutput {
-  StepIds?: string[];
+  StepIds?: string[] | undefined;
 }
 export type ResourceId = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export type ClusterId = string;
 export interface AddTagsInput {
-  ResourceId?: string;
-  Tags?: Tag[];
-  ClusterId?: string;
+  ResourceId?: string | undefined;
+  Tags?: Tag[] | undefined;
+  ClusterId?: string | undefined;
 }
 export interface AddTagsOutput {}
 export type StepCancellationOption = "SEND_INTERRUPT" | "TERMINATE_PROCESS" | (string & {});
 export interface CancelStepsInput {
-  ClusterId?: string;
-  StepIds?: string[];
-  StepCancellationOption?: StepCancellationOption;
+  ClusterId?: string | undefined;
+  StepIds?: string[] | undefined;
+  StepCancellationOption?: StepCancellationOption | undefined;
 }
 export type StepId = string;
 export type CancelStepsRequestStatus = "SUBMITTED" | "FAILED" | (string & {});
 export interface CancelStepsInfo {
-  StepId?: string;
-  Status?: CancelStepsRequestStatus;
-  Reason?: string;
+  StepId?: string | undefined;
+  Status?: CancelStepsRequestStatus | undefined;
+  Reason?: string | undefined;
 }
 export type CancelStepsInfoList = CancelStepsInfo[];
 export interface CancelStepsOutput {
-  CancelStepsInfoList?: CancelStepsInfo[];
+  CancelStepsInfoList?: CancelStepsInfo[] | undefined;
 }
 export interface EMRContainersConfig {
-  JobRunId?: string;
+  JobRunId?: string | undefined;
 }
 export type ProfilerType = "SHS" | "TEZUI" | "YTS" | (string & {});
 export interface CreatePersistentAppUIInput {
-  TargetResourceArn?: string;
-  EMRContainersConfig?: EMRContainersConfig;
-  Tags?: Tag[];
-  XReferer?: string;
-  ProfilerType?: ProfilerType;
+  TargetResourceArn?: string | undefined;
+  EMRContainersConfig?: EMRContainersConfig | undefined;
+  Tags?: Tag[] | undefined;
+  XReferer?: string | undefined;
+  ProfilerType?: ProfilerType | undefined;
 }
 export interface CreatePersistentAppUIOutput {
-  PersistentAppUIId?: string;
-  RuntimeRoleEnabledCluster?: boolean;
+  PersistentAppUIId?: string | undefined;
+  RuntimeRoleEnabledCluster?: boolean | undefined;
 }
 export interface CreateSecurityConfigurationInput {
-  Name?: string;
-  SecurityConfiguration?: string;
+  Name?: string | undefined;
+  SecurityConfiguration?: string | undefined;
 }
 export interface CreateSecurityConfigurationOutput {
   Name: string;
@@ -519,54 +557,54 @@ export type AuthMode = "SSO" | "IAM" | (string & {});
 export type SubnetIdList = string[];
 export type IdcUserAssignment = "REQUIRED" | "OPTIONAL" | (string & {});
 export interface CreateStudioInput {
-  Name?: string;
-  Description?: string;
-  AuthMode?: AuthMode;
-  VpcId?: string;
-  SubnetIds?: string[];
-  ServiceRole?: string;
-  UserRole?: string;
-  WorkspaceSecurityGroupId?: string;
-  EngineSecurityGroupId?: string;
-  DefaultS3Location?: string;
-  IdpAuthUrl?: string;
-  IdpRelayStateParameterName?: string;
-  Tags?: Tag[];
-  TrustedIdentityPropagationEnabled?: boolean;
-  IdcUserAssignment?: IdcUserAssignment;
-  IdcInstanceArn?: string;
-  EncryptionKeyArn?: string;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  AuthMode?: AuthMode | undefined;
+  VpcId?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  ServiceRole?: string | undefined;
+  UserRole?: string | undefined;
+  WorkspaceSecurityGroupId?: string | undefined;
+  EngineSecurityGroupId?: string | undefined;
+  DefaultS3Location?: string | undefined;
+  IdpAuthUrl?: string | undefined;
+  IdpRelayStateParameterName?: string | undefined;
+  Tags?: Tag[] | undefined;
+  TrustedIdentityPropagationEnabled?: boolean | undefined;
+  IdcUserAssignment?: IdcUserAssignment | undefined;
+  IdcInstanceArn?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
 }
 export interface CreateStudioOutput {
-  StudioId?: string;
-  Url?: string;
+  StudioId?: string | undefined;
+  Url?: string | undefined;
 }
 export type IdentityType = "USER" | "GROUP" | (string & {});
 export interface CreateStudioSessionMappingInput {
-  StudioId?: string;
-  IdentityId?: string;
-  IdentityName?: string;
-  IdentityType?: IdentityType;
-  SessionPolicyArn?: string;
+  StudioId?: string | undefined;
+  IdentityId?: string | undefined;
+  IdentityName?: string | undefined;
+  IdentityType?: IdentityType | undefined;
+  SessionPolicyArn?: string | undefined;
 }
 export interface CreateStudioSessionMappingResponse {}
 export interface DeleteSecurityConfigurationInput {
-  Name?: string;
+  Name?: string | undefined;
 }
 export interface DeleteSecurityConfigurationOutput {}
 export interface DeleteStudioInput {
-  StudioId?: string;
+  StudioId?: string | undefined;
 }
 export interface DeleteStudioResponse {}
 export interface DeleteStudioSessionMappingInput {
-  StudioId?: string;
-  IdentityId?: string;
-  IdentityName?: string;
-  IdentityType?: IdentityType;
+  StudioId?: string | undefined;
+  IdentityId?: string | undefined;
+  IdentityName?: string | undefined;
+  IdentityType?: IdentityType | undefined;
 }
 export interface DeleteStudioSessionMappingResponse {}
 export interface DescribeClusterInput {
-  ClusterId?: string;
+  ClusterId?: string | undefined;
 }
 export type ClusterState =
   | "STARTING"
@@ -588,48 +626,48 @@ export type ClusterStateChangeReasonCode =
   | "ALL_STEPS_COMPLETED"
   | (string & {});
 export interface ClusterStateChangeReason {
-  Code?: ClusterStateChangeReasonCode;
-  Message?: string;
+  Code?: ClusterStateChangeReasonCode | undefined;
+  Message?: string | undefined;
 }
 export interface ClusterTimeline {
-  CreationDateTime?: Date;
-  ReadyDateTime?: Date;
-  EndDateTime?: Date;
+  CreationDateTime?: Date | undefined;
+  ReadyDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
 }
 export type ErrorData = { [key: string]: string | undefined }[];
 export interface ErrorDetail {
-  ErrorCode?: string;
-  ErrorData?: { [key: string]: string | undefined }[];
-  ErrorMessage?: string;
+  ErrorCode?: string | undefined;
+  ErrorData?: { [key: string]: string | undefined }[] | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type ErrorDetailList = ErrorDetail[];
 export interface ClusterStatus {
-  State?: ClusterState;
-  StateChangeReason?: ClusterStateChangeReason;
-  Timeline?: ClusterTimeline;
-  ErrorDetails?: ErrorDetail[];
+  State?: ClusterState | undefined;
+  StateChangeReason?: ClusterStateChangeReason | undefined;
+  Timeline?: ClusterTimeline | undefined;
+  ErrorDetails?: ErrorDetail[] | undefined;
 }
 export type XmlStringMaxLen256List = string[];
 export type StringList = string[];
 export interface Ec2InstanceAttributes {
-  Ec2KeyName?: string;
-  Ec2SubnetId?: string;
-  RequestedEc2SubnetIds?: string[];
-  Ec2AvailabilityZone?: string;
-  RequestedEc2AvailabilityZones?: string[];
-  IamInstanceProfile?: string;
-  EmrManagedMasterSecurityGroup?: string;
-  EmrManagedSlaveSecurityGroup?: string;
-  ServiceAccessSecurityGroup?: string;
-  AdditionalMasterSecurityGroups?: string[];
-  AdditionalSlaveSecurityGroups?: string[];
+  Ec2KeyName?: string | undefined;
+  Ec2SubnetId?: string | undefined;
+  RequestedEc2SubnetIds?: string[] | undefined;
+  Ec2AvailabilityZone?: string | undefined;
+  RequestedEc2AvailabilityZones?: string[] | undefined;
+  IamInstanceProfile?: string | undefined;
+  EmrManagedMasterSecurityGroup?: string | undefined;
+  EmrManagedSlaveSecurityGroup?: string | undefined;
+  ServiceAccessSecurityGroup?: string | undefined;
+  AdditionalMasterSecurityGroups?: string[] | undefined;
+  AdditionalSlaveSecurityGroups?: string[] | undefined;
 }
 export type InstanceCollectionType = "INSTANCE_FLEET" | "INSTANCE_GROUP" | (string & {});
 export interface Application {
-  Name?: string;
-  Version?: string;
-  Args?: string[];
-  AdditionalInfo?: { [key: string]: string | undefined };
+  Name?: string | undefined;
+  Version?: string | undefined;
+  Args?: string[] | undefined;
+  AdditionalInfo?: { [key: string]: string | undefined } | undefined;
 }
 export type ApplicationList = Application[];
 export type ScaleDownBehavior =
@@ -638,26 +676,26 @@ export type ScaleDownBehavior =
   | (string & {});
 export type RepoUpgradeOnBoot = "SECURITY" | "NONE" | (string & {});
 export interface KerberosAttributes {
-  Realm?: string;
-  KdcAdminPassword?: string | redacted.Redacted<string>;
-  CrossRealmTrustPrincipalPassword?: string | redacted.Redacted<string>;
-  ADDomainJoinUser?: string;
-  ADDomainJoinPassword?: string | redacted.Redacted<string>;
+  Realm?: string | undefined;
+  KdcAdminPassword?: string | redacted.Redacted<string> | undefined;
+  CrossRealmTrustPrincipalPassword?: string | redacted.Redacted<string> | undefined;
+  ADDomainJoinUser?: string | undefined;
+  ADDomainJoinPassword?: string | redacted.Redacted<string> | undefined;
 }
 export type OptionalArnType = string;
 export type PlacementGroupStrategy = "SPREAD" | "PARTITION" | "CLUSTER" | "NONE" | (string & {});
 export interface PlacementGroupConfig {
-  InstanceRole?: InstanceRoleType;
-  PlacementStrategy?: PlacementGroupStrategy;
+  InstanceRole?: InstanceRoleType | undefined;
+  PlacementStrategy?: PlacementGroupStrategy | undefined;
 }
 export type PlacementGroupConfigList = PlacementGroupConfig[];
 export type LogTypesMap = { [key: string]: string[] | undefined };
 export interface CloudWatchLogConfiguration {
-  Enabled?: boolean;
-  LogGroupName?: string;
-  LogStreamNamePrefix?: string;
-  EncryptionKeyArn?: string;
-  LogTypes?: { [key: string]: string[] | undefined };
+  Enabled?: boolean | undefined;
+  LogGroupName?: string | undefined;
+  LogStreamNamePrefix?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
+  LogTypes?: { [key: string]: string[] | undefined } | undefined;
 }
 export type LogType = "system-logs" | "application-logs" | "persistent-ui-logs" | (string & {});
 export type LogUploadPolicyValue =
@@ -665,64 +703,66 @@ export type LogUploadPolicyValue =
   | "on-customer-s3only"
   | "disabled"
   | (string & {});
-export type LogTypeMap = { [key in LogType]?: LogUploadPolicyValue };
+export type LogTypeMap = { [key in LogType]?: LogUploadPolicyValue | undefined };
 export interface S3LoggingConfiguration {
-  LogTypeUploadPolicy?: { [key: string]: LogUploadPolicyValue | undefined };
+  LogTypeUploadPolicy?: { [key: string]: LogUploadPolicyValue | undefined } | undefined;
 }
 export interface MonitoringConfiguration {
-  CloudWatchLogConfiguration?: CloudWatchLogConfiguration;
-  S3LoggingConfiguration?: S3LoggingConfiguration;
+  CloudWatchLogConfiguration?: CloudWatchLogConfiguration | undefined;
+  S3LoggingConfiguration?: S3LoggingConfiguration | undefined;
 }
 export interface Cluster {
-  Id?: string;
-  Name?: string;
-  Status?: ClusterStatus;
-  Ec2InstanceAttributes?: Ec2InstanceAttributes;
-  InstanceCollectionType?: InstanceCollectionType;
-  LogUri?: string;
-  LogEncryptionKmsKeyId?: string;
-  RequestedAmiVersion?: string;
-  RunningAmiVersion?: string;
-  ReleaseLabel?: string;
-  AutoTerminate?: boolean;
-  TerminationProtected?: boolean;
-  UnhealthyNodeReplacement?: boolean;
-  VisibleToAllUsers?: boolean;
-  Applications?: Application[];
-  Tags?: Tag[];
-  ServiceRole?: string;
-  NormalizedInstanceHours?: number;
-  MasterPublicDnsName?: string;
-  Configurations?: Configuration[];
-  SecurityConfiguration?: string;
-  AutoScalingRole?: string;
-  ScaleDownBehavior?: ScaleDownBehavior;
-  CustomAmiId?: string;
-  EbsRootVolumeSize?: number;
-  RepoUpgradeOnBoot?: RepoUpgradeOnBoot;
-  KerberosAttributes?: KerberosAttributes;
-  ClusterArn?: string;
-  OutpostArn?: string;
-  StepConcurrencyLevel?: number;
-  PlacementGroups?: PlacementGroupConfig[];
-  OSReleaseLabel?: string;
-  EbsRootVolumeIops?: number;
-  EbsRootVolumeThroughput?: number;
-  ExtendedSupport?: boolean;
-  MonitoringConfiguration?: MonitoringConfiguration;
-  SessionEnabled?: boolean;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Status?: ClusterStatus | undefined;
+  Ec2InstanceAttributes?: Ec2InstanceAttributes | undefined;
+  InstanceCollectionType?: InstanceCollectionType | undefined;
+  LogUri?: string | undefined;
+  LogEncryptionKmsKeyId?: string | undefined;
+  RequestedAmiVersion?: string | undefined;
+  RunningAmiVersion?: string | undefined;
+  ReleaseLabel?: string | undefined;
+  AutoTerminate?: boolean | undefined;
+  TerminationProtected?: boolean | undefined;
+  UnhealthyNodeReplacement?: boolean | undefined;
+  VisibleToAllUsers?: boolean | undefined;
+  Applications?: Application[] | undefined;
+  Tags?: Tag[] | undefined;
+  ServiceRole?: string | undefined;
+  NormalizedInstanceHours?: number | undefined;
+  MasterPublicDnsName?: string | undefined;
+  Configurations?: Configuration[] | undefined;
+  SecurityConfiguration?: string | undefined;
+  AutoScalingRole?: string | undefined;
+  ScaleDownBehavior?: ScaleDownBehavior | undefined;
+  CustomAmiId?: string | undefined;
+  EbsRootVolumeSize?: number | undefined;
+  RepoUpgradeOnBoot?: RepoUpgradeOnBoot | undefined;
+  KerberosAttributes?: KerberosAttributes | undefined;
+  ClusterArn?: string | undefined;
+  OutpostArn?: string | undefined;
+  StepConcurrencyLevel?: number | undefined;
+  PlacementGroups?: PlacementGroupConfig[] | undefined;
+  OSReleaseLabel?: string | undefined;
+  EbsRootVolumeIops?: number | undefined;
+  EbsRootVolumeThroughput?: number | undefined;
+  ExtendedSupport?: boolean | undefined;
+  MonitoringConfiguration?: MonitoringConfiguration | undefined;
+  SessionEnabled?: boolean | undefined;
 }
 export interface DescribeClusterOutput {
-  Cluster?: Cluster & {
-    KerberosAttributes: KerberosAttributes & {
-      Realm: XmlStringMaxLen256;
-      KdcAdminPassword: XmlStringMaxLen256;
-    };
-    PlacementGroups: (PlacementGroupConfig & { InstanceRole: InstanceRoleType })[];
-    MonitoringConfiguration: MonitoringConfiguration & {
-      CloudWatchLogConfiguration: CloudWatchLogConfiguration & { Enabled: boolean };
-    };
-  };
+  Cluster?:
+    | (Cluster & {
+        KerberosAttributes: KerberosAttributes & {
+          Realm: XmlStringMaxLen256;
+          KdcAdminPassword: XmlStringMaxLen256;
+        };
+        PlacementGroups: (PlacementGroupConfig & { InstanceRole: InstanceRoleType })[];
+        MonitoringConfiguration: MonitoringConfiguration & {
+          CloudWatchLogConfiguration: CloudWatchLogConfiguration & { Enabled: boolean };
+        };
+      })
+    | undefined;
 }
 export type JobFlowExecutionState =
   | "STARTING"
@@ -736,18 +776,18 @@ export type JobFlowExecutionState =
   | (string & {});
 export type JobFlowExecutionStateList = JobFlowExecutionState[];
 export interface DescribeJobFlowsInput {
-  CreatedAfter?: Date;
-  CreatedBefore?: Date;
-  JobFlowIds?: string[];
-  JobFlowStates?: JobFlowExecutionState[];
+  CreatedAfter?: Date | undefined;
+  CreatedBefore?: Date | undefined;
+  JobFlowIds?: string[] | undefined;
+  JobFlowStates?: JobFlowExecutionState[] | undefined;
 }
 export interface JobFlowExecutionStatusDetail {
-  State?: JobFlowExecutionState;
-  CreationDateTime?: Date;
-  StartDateTime?: Date;
-  ReadyDateTime?: Date;
-  EndDateTime?: Date;
-  LastStateChangeReason?: string;
+  State?: JobFlowExecutionState | undefined;
+  CreationDateTime?: Date | undefined;
+  StartDateTime?: Date | undefined;
+  ReadyDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
+  LastStateChangeReason?: string | undefined;
 }
 export type InstanceGroupState =
   | "PROVISIONING"
@@ -763,42 +803,42 @@ export type InstanceGroupState =
   | "ENDED"
   | (string & {});
 export interface InstanceGroupDetail {
-  InstanceGroupId?: string;
-  Name?: string;
-  Market?: MarketType;
-  InstanceRole?: InstanceRoleType;
-  BidPrice?: string;
-  InstanceType?: string;
-  InstanceRequestCount?: number;
-  InstanceRunningCount?: number;
-  State?: InstanceGroupState;
-  LastStateChangeReason?: string;
-  CreationDateTime?: Date;
-  StartDateTime?: Date;
-  ReadyDateTime?: Date;
-  EndDateTime?: Date;
-  CustomAmiId?: string;
+  InstanceGroupId?: string | undefined;
+  Name?: string | undefined;
+  Market?: MarketType | undefined;
+  InstanceRole?: InstanceRoleType | undefined;
+  BidPrice?: string | undefined;
+  InstanceType?: string | undefined;
+  InstanceRequestCount?: number | undefined;
+  InstanceRunningCount?: number | undefined;
+  State?: InstanceGroupState | undefined;
+  LastStateChangeReason?: string | undefined;
+  CreationDateTime?: Date | undefined;
+  StartDateTime?: Date | undefined;
+  ReadyDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
+  CustomAmiId?: string | undefined;
 }
 export type InstanceGroupDetailList = InstanceGroupDetail[];
 export interface PlacementType {
-  AvailabilityZone?: string;
-  AvailabilityZones?: string[];
+  AvailabilityZone?: string | undefined;
+  AvailabilityZones?: string[] | undefined;
 }
 export interface JobFlowInstancesDetail {
-  MasterInstanceType?: string;
-  MasterPublicDnsName?: string;
-  MasterInstanceId?: string;
-  SlaveInstanceType?: string;
-  InstanceCount?: number;
-  InstanceGroups?: InstanceGroupDetail[];
-  NormalizedInstanceHours?: number;
-  Ec2KeyName?: string;
-  Ec2SubnetId?: string;
-  Placement?: PlacementType;
-  KeepJobFlowAliveWhenNoSteps?: boolean;
-  TerminationProtected?: boolean;
-  UnhealthyNodeReplacement?: boolean;
-  HadoopVersion?: string;
+  MasterInstanceType?: string | undefined;
+  MasterPublicDnsName?: string | undefined;
+  MasterInstanceId?: string | undefined;
+  SlaveInstanceType?: string | undefined;
+  InstanceCount?: number | undefined;
+  InstanceGroups?: InstanceGroupDetail[] | undefined;
+  NormalizedInstanceHours?: number | undefined;
+  Ec2KeyName?: string | undefined;
+  Ec2SubnetId?: string | undefined;
+  Placement?: PlacementType | undefined;
+  KeepJobFlowAliveWhenNoSteps?: boolean | undefined;
+  TerminationProtected?: boolean | undefined;
+  UnhealthyNodeReplacement?: boolean | undefined;
+  HadoopVersion?: string | undefined;
 }
 export type StepExecutionState =
   | "PENDING"
@@ -810,98 +850,100 @@ export type StepExecutionState =
   | "INTERRUPTED"
   | (string & {});
 export interface StepExecutionStatusDetail {
-  State?: StepExecutionState;
-  CreationDateTime?: Date;
-  StartDateTime?: Date;
-  EndDateTime?: Date;
-  LastStateChangeReason?: string;
+  State?: StepExecutionState | undefined;
+  CreationDateTime?: Date | undefined;
+  StartDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
+  LastStateChangeReason?: string | undefined;
 }
 export interface StepDetail {
-  StepConfig?: StepConfig;
-  ExecutionStatusDetail?: StepExecutionStatusDetail;
+  StepConfig?: StepConfig | undefined;
+  ExecutionStatusDetail?: StepExecutionStatusDetail | undefined;
 }
 export type StepDetailList = StepDetail[];
 export interface ScriptBootstrapActionConfig {
-  Path?: string;
-  Args?: string[];
+  Path?: string | undefined;
+  Args?: string[] | undefined;
 }
 export interface BootstrapActionConfig {
-  Name?: string;
-  ScriptBootstrapAction?: ScriptBootstrapActionConfig;
+  Name?: string | undefined;
+  ScriptBootstrapAction?: ScriptBootstrapActionConfig | undefined;
 }
 export interface BootstrapActionDetail {
-  BootstrapActionConfig?: BootstrapActionConfig;
+  BootstrapActionConfig?: BootstrapActionConfig | undefined;
 }
 export type BootstrapActionDetailList = BootstrapActionDetail[];
 export type SupportedProductsList = string[];
 export interface JobFlowDetail {
-  JobFlowId?: string;
-  Name?: string;
-  LogUri?: string;
-  LogEncryptionKmsKeyId?: string;
-  AmiVersion?: string;
-  ExecutionStatusDetail?: JobFlowExecutionStatusDetail;
-  Instances?: JobFlowInstancesDetail;
-  Steps?: StepDetail[];
-  BootstrapActions?: BootstrapActionDetail[];
-  SupportedProducts?: string[];
-  VisibleToAllUsers?: boolean;
-  JobFlowRole?: string;
-  ServiceRole?: string;
-  AutoScalingRole?: string;
-  ScaleDownBehavior?: ScaleDownBehavior;
+  JobFlowId?: string | undefined;
+  Name?: string | undefined;
+  LogUri?: string | undefined;
+  LogEncryptionKmsKeyId?: string | undefined;
+  AmiVersion?: string | undefined;
+  ExecutionStatusDetail?: JobFlowExecutionStatusDetail | undefined;
+  Instances?: JobFlowInstancesDetail | undefined;
+  Steps?: StepDetail[] | undefined;
+  BootstrapActions?: BootstrapActionDetail[] | undefined;
+  SupportedProducts?: string[] | undefined;
+  VisibleToAllUsers?: boolean | undefined;
+  JobFlowRole?: string | undefined;
+  ServiceRole?: string | undefined;
+  AutoScalingRole?: string | undefined;
+  ScaleDownBehavior?: ScaleDownBehavior | undefined;
 }
 export type JobFlowDetailList = JobFlowDetail[];
 export interface DescribeJobFlowsOutput {
-  JobFlows?: (JobFlowDetail & {
-    JobFlowId: XmlStringMaxLen256;
-    Name: XmlStringMaxLen256;
-    ExecutionStatusDetail: JobFlowExecutionStatusDetail & {
-      State: JobFlowExecutionState;
-      CreationDateTime: Date;
-    };
-    Instances: JobFlowInstancesDetail & {
-      MasterInstanceType: InstanceType;
-      SlaveInstanceType: InstanceType;
-      InstanceCount: number;
-      InstanceGroups: (InstanceGroupDetail & {
-        Market: MarketType;
-        InstanceRole: InstanceRoleType;
-        InstanceType: InstanceType;
-        InstanceRequestCount: number;
-        InstanceRunningCount: number;
-        State: InstanceGroupState;
-        CreationDateTime: Date;
-      })[];
-    };
-    Steps: (StepDetail & {
-      StepConfig: StepConfig & {
+  JobFlows?:
+    | (JobFlowDetail & {
+        JobFlowId: XmlStringMaxLen256;
         Name: XmlStringMaxLen256;
-        HadoopJarStep: HadoopJarStepConfig & { Jar: XmlString };
-      };
-      ExecutionStatusDetail: StepExecutionStatusDetail & {
-        State: StepExecutionState;
-        CreationDateTime: Date;
-      };
-    })[];
-    BootstrapActions: (BootstrapActionDetail & {
-      BootstrapActionConfig: BootstrapActionConfig & {
-        Name: XmlStringMaxLen256;
-        ScriptBootstrapAction: ScriptBootstrapActionConfig & { Path: XmlString };
-      };
-    })[];
-  })[];
+        ExecutionStatusDetail: JobFlowExecutionStatusDetail & {
+          State: JobFlowExecutionState;
+          CreationDateTime: Date;
+        };
+        Instances: JobFlowInstancesDetail & {
+          MasterInstanceType: InstanceType;
+          SlaveInstanceType: InstanceType;
+          InstanceCount: number;
+          InstanceGroups: (InstanceGroupDetail & {
+            Market: MarketType;
+            InstanceRole: InstanceRoleType;
+            InstanceType: InstanceType;
+            InstanceRequestCount: number;
+            InstanceRunningCount: number;
+            State: InstanceGroupState;
+            CreationDateTime: Date;
+          })[];
+        };
+        Steps: (StepDetail & {
+          StepConfig: StepConfig & {
+            Name: XmlStringMaxLen256;
+            HadoopJarStep: HadoopJarStepConfig & { Jar: XmlString };
+          };
+          ExecutionStatusDetail: StepExecutionStatusDetail & {
+            State: StepExecutionState;
+            CreationDateTime: Date;
+          };
+        })[];
+        BootstrapActions: (BootstrapActionDetail & {
+          BootstrapActionConfig: BootstrapActionConfig & {
+            Name: XmlStringMaxLen256;
+            ScriptBootstrapAction: ScriptBootstrapActionConfig & { Path: XmlString };
+          };
+        })[];
+      })[]
+    | undefined;
 }
 export interface DescribeNotebookExecutionInput {
-  NotebookExecutionId?: string;
+  NotebookExecutionId?: string | undefined;
 }
 export type ExecutionEngineType = "EMR" | (string & {});
 export type IAMRoleArn = string;
 export interface ExecutionEngineConfig {
-  Id?: string;
-  Type?: ExecutionEngineType;
-  MasterInstanceSecurityGroupId?: string;
-  ExecutionRoleArn?: string;
+  Id?: string | undefined;
+  Type?: ExecutionEngineType | undefined;
+  MasterInstanceSecurityGroupId?: string | undefined;
+  ExecutionRoleArn?: string | undefined;
 }
 export type NotebookExecutionStatus =
   | "START_PENDING"
@@ -917,95 +959,95 @@ export type NotebookExecutionStatus =
   | (string & {});
 export type UriString = string;
 export interface NotebookS3LocationForOutput {
-  Bucket?: string;
-  Key?: string;
+  Bucket?: string | undefined;
+  Key?: string | undefined;
 }
 export interface OutputNotebookS3LocationForOutput {
-  Bucket?: string;
-  Key?: string;
+  Bucket?: string | undefined;
+  Key?: string | undefined;
 }
 export type OutputNotebookFormat = "HTML" | (string & {});
 export type EnvironmentVariablesMap = { [key: string]: string | undefined };
 export interface NotebookExecution {
-  NotebookExecutionId?: string;
-  EditorId?: string;
-  ExecutionEngine?: ExecutionEngineConfig;
-  NotebookExecutionName?: string;
-  NotebookParams?: string;
-  Status?: NotebookExecutionStatus;
-  StartTime?: Date;
-  EndTime?: Date;
-  Arn?: string;
-  OutputNotebookURI?: string;
-  LastStateChangeReason?: string;
-  NotebookInstanceSecurityGroupId?: string;
-  Tags?: Tag[];
-  NotebookS3Location?: NotebookS3LocationForOutput;
-  OutputNotebookS3Location?: OutputNotebookS3LocationForOutput;
-  OutputNotebookFormat?: OutputNotebookFormat;
-  EnvironmentVariables?: { [key: string]: string | undefined };
+  NotebookExecutionId?: string | undefined;
+  EditorId?: string | undefined;
+  ExecutionEngine?: ExecutionEngineConfig | undefined;
+  NotebookExecutionName?: string | undefined;
+  NotebookParams?: string | undefined;
+  Status?: NotebookExecutionStatus | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Arn?: string | undefined;
+  OutputNotebookURI?: string | undefined;
+  LastStateChangeReason?: string | undefined;
+  NotebookInstanceSecurityGroupId?: string | undefined;
+  Tags?: Tag[] | undefined;
+  NotebookS3Location?: NotebookS3LocationForOutput | undefined;
+  OutputNotebookS3Location?: OutputNotebookS3LocationForOutput | undefined;
+  OutputNotebookFormat?: OutputNotebookFormat | undefined;
+  EnvironmentVariables?: { [key: string]: string | undefined } | undefined;
 }
 export interface DescribeNotebookExecutionOutput {
-  NotebookExecution?: NotebookExecution & {
-    ExecutionEngine: ExecutionEngineConfig & { Id: XmlStringMaxLen256 };
-  };
+  NotebookExecution?:
+    | (NotebookExecution & { ExecutionEngine: ExecutionEngineConfig & { Id: XmlStringMaxLen256 } })
+    | undefined;
 }
 export interface DescribePersistentAppUIInput {
-  PersistentAppUIId?: string;
+  PersistentAppUIId?: string | undefined;
 }
 export type PersistentAppUIType = "SHS" | "TEZ" | "YTS" | (string & {});
 export type PersistentAppUITypeList = PersistentAppUIType[];
 export interface PersistentAppUI {
-  PersistentAppUIId?: string;
-  PersistentAppUITypeList?: PersistentAppUIType[];
-  PersistentAppUIStatus?: string;
-  AuthorId?: string;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
-  LastStateChangeReason?: string;
-  Tags?: Tag[];
+  PersistentAppUIId?: string | undefined;
+  PersistentAppUITypeList?: PersistentAppUIType[] | undefined;
+  PersistentAppUIStatus?: string | undefined;
+  AuthorId?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  LastStateChangeReason?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface DescribePersistentAppUIOutput {
-  PersistentAppUI?: PersistentAppUI;
+  PersistentAppUI?: PersistentAppUI | undefined;
 }
 export type MaxResultsNumber = number;
 export interface DescribeReleaseLabelInput {
-  ReleaseLabel?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  ReleaseLabel?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface SimplifiedApplication {
-  Name?: string;
-  Version?: string;
+  Name?: string | undefined;
+  Version?: string | undefined;
 }
 export type SimplifiedApplicationList = SimplifiedApplication[];
 export interface OSRelease {
-  Label?: string;
+  Label?: string | undefined;
 }
 export type OSReleaseList = OSRelease[];
 export interface DescribeReleaseLabelOutput {
-  ReleaseLabel?: string;
-  Applications?: SimplifiedApplication[];
-  NextToken?: string;
-  AvailableOSReleases?: OSRelease[];
+  ReleaseLabel?: string | undefined;
+  Applications?: SimplifiedApplication[] | undefined;
+  NextToken?: string | undefined;
+  AvailableOSReleases?: OSRelease[] | undefined;
 }
 export interface DescribeSecurityConfigurationInput {
-  Name?: string;
+  Name?: string | undefined;
 }
 export interface DescribeSecurityConfigurationOutput {
-  Name?: string;
-  SecurityConfiguration?: string;
-  CreationDateTime?: Date;
+  Name?: string | undefined;
+  SecurityConfiguration?: string | undefined;
+  CreationDateTime?: Date | undefined;
 }
 export interface DescribeStepInput {
-  ClusterId?: string;
-  StepId?: string;
+  ClusterId?: string | undefined;
+  StepId?: string | undefined;
 }
 export interface HadoopStepConfig {
-  Jar?: string;
-  Properties?: { [key: string]: string | undefined };
-  MainClass?: string;
-  Args?: string[];
+  Jar?: string | undefined;
+  Properties?: { [key: string]: string | undefined } | undefined;
+  MainClass?: string | undefined;
+  Args?: string[] | undefined;
 }
 export type StepState =
   | "PENDING"
@@ -1018,93 +1060,98 @@ export type StepState =
   | (string & {});
 export type StepStateChangeReasonCode = "NONE" | (string & {});
 export interface StepStateChangeReason {
-  Code?: StepStateChangeReasonCode;
-  Message?: string;
+  Code?: StepStateChangeReasonCode | undefined;
+  Message?: string | undefined;
 }
 export interface FailureDetails {
-  Reason?: string;
-  Message?: string;
-  LogFile?: string;
+  Reason?: string | undefined;
+  Message?: string | undefined;
+  LogFile?: string | undefined;
 }
 export interface StepTimeline {
-  CreationDateTime?: Date;
-  StartDateTime?: Date;
-  EndDateTime?: Date;
+  CreationDateTime?: Date | undefined;
+  StartDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
 }
 export interface StepStatus {
-  State?: StepState;
-  StateChangeReason?: StepStateChangeReason;
-  FailureDetails?: FailureDetails;
-  Timeline?: StepTimeline;
+  State?: StepState | undefined;
+  StateChangeReason?: StepStateChangeReason | undefined;
+  FailureDetails?: FailureDetails | undefined;
+  Timeline?: StepTimeline | undefined;
+}
+export interface StepAdditionalInfo {
+  ResourceManagerApplicationIds?: string[] | undefined;
+  ResourceManager?: string | undefined;
 }
 export interface Step {
-  Id?: string;
-  Name?: string;
-  Config?: HadoopStepConfig;
-  ActionOnFailure?: ActionOnFailure;
-  Status?: StepStatus;
-  ExecutionRoleArn?: string;
-  LogUri?: string;
-  EncryptionKeyArn?: string;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Config?: HadoopStepConfig | undefined;
+  ActionOnFailure?: ActionOnFailure | undefined;
+  Status?: StepStatus | undefined;
+  ExecutionRoleArn?: string | undefined;
+  LogUri?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
+  AdditionalInfo?: StepAdditionalInfo | undefined;
 }
 export interface DescribeStepOutput {
-  Step?: Step;
+  Step?: Step | undefined;
 }
 export interface DescribeStudioInput {
-  StudioId?: string;
+  StudioId?: string | undefined;
 }
 export interface Studio {
-  StudioId?: string;
-  StudioArn?: string;
-  Name?: string;
-  Description?: string;
-  AuthMode?: AuthMode;
-  VpcId?: string;
-  SubnetIds?: string[];
-  ServiceRole?: string;
-  UserRole?: string;
-  WorkspaceSecurityGroupId?: string;
-  EngineSecurityGroupId?: string;
-  Url?: string;
-  CreationTime?: Date;
-  DefaultS3Location?: string;
-  IdpAuthUrl?: string;
-  IdpRelayStateParameterName?: string;
-  Tags?: Tag[];
-  IdcInstanceArn?: string;
-  TrustedIdentityPropagationEnabled?: boolean;
-  IdcUserAssignment?: IdcUserAssignment;
-  EncryptionKeyArn?: string;
+  StudioId?: string | undefined;
+  StudioArn?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  AuthMode?: AuthMode | undefined;
+  VpcId?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  ServiceRole?: string | undefined;
+  UserRole?: string | undefined;
+  WorkspaceSecurityGroupId?: string | undefined;
+  EngineSecurityGroupId?: string | undefined;
+  Url?: string | undefined;
+  CreationTime?: Date | undefined;
+  DefaultS3Location?: string | undefined;
+  IdpAuthUrl?: string | undefined;
+  IdpRelayStateParameterName?: string | undefined;
+  Tags?: Tag[] | undefined;
+  IdcInstanceArn?: string | undefined;
+  TrustedIdentityPropagationEnabled?: boolean | undefined;
+  IdcUserAssignment?: IdcUserAssignment | undefined;
+  EncryptionKeyArn?: string | undefined;
 }
 export interface DescribeStudioOutput {
-  Studio?: Studio;
+  Studio?: Studio | undefined;
 }
 export interface GetAutoTerminationPolicyInput {
-  ClusterId?: string;
+  ClusterId?: string | undefined;
 }
 export interface AutoTerminationPolicy {
-  IdleTimeout?: number;
+  IdleTimeout?: number | undefined;
 }
 export interface GetAutoTerminationPolicyOutput {
-  AutoTerminationPolicy?: AutoTerminationPolicy;
+  AutoTerminationPolicy?: AutoTerminationPolicy | undefined;
 }
 export interface GetBlockPublicAccessConfigurationInput {}
 export type Port = number;
 export interface PortRange {
-  MinRange?: number;
-  MaxRange?: number;
+  MinRange?: number | undefined;
+  MaxRange?: number | undefined;
 }
 export type PortRanges = PortRange[];
 export interface BlockPublicAccessConfiguration {
-  BlockPublicSecurityGroupRules?: boolean;
-  PermittedPublicSecurityGroupRuleRanges?: PortRange[];
-  Classification?: string;
-  Configurations?: Configuration[];
-  Properties?: { [key: string]: string | undefined };
+  BlockPublicSecurityGroupRules?: boolean | undefined;
+  PermittedPublicSecurityGroupRuleRanges?: PortRange[] | undefined;
+  Classification?: string | undefined;
+  Configurations?: Configuration[] | undefined;
+  Properties?: { [key: string]: string | undefined } | undefined;
 }
 export interface BlockPublicAccessConfigurationMetadata {
-  CreationDateTime?: Date;
-  CreatedByArn?: string;
+  CreationDateTime?: Date | undefined;
+  CreatedByArn?: string | undefined;
 }
 export interface GetBlockPublicAccessConfigurationOutput {
   BlockPublicAccessConfiguration: BlockPublicAccessConfiguration & {
@@ -1117,44 +1164,46 @@ export interface GetBlockPublicAccessConfigurationOutput {
   };
 }
 export interface GetClusterSessionCredentialsInput {
-  ClusterId?: string;
-  ExecutionRoleArn?: string;
+  ClusterId?: string | undefined;
+  ExecutionRoleArn?: string | undefined;
 }
 export interface UsernamePassword {
-  Username?: string;
-  Password?: string | redacted.Redacted<string>;
+  Username?: string | undefined;
+  Password?: string | redacted.Redacted<string> | undefined;
 }
 export type Credentials = { UsernamePassword: UsernamePassword };
 export interface GetClusterSessionCredentialsOutput {
-  Credentials?: Credentials;
-  ExpiresAt?: Date;
+  Credentials?: Credentials | undefined;
+  ExpiresAt?: Date | undefined;
 }
 export interface GetManagedScalingPolicyInput {
-  ClusterId?: string;
+  ClusterId?: string | undefined;
 }
 export type ComputeLimitsUnitType = "InstanceFleetUnits" | "Instances" | "VCPU" | (string & {});
 export interface ComputeLimits {
-  UnitType?: ComputeLimitsUnitType;
-  MinimumCapacityUnits?: number;
-  MaximumCapacityUnits?: number;
-  MaximumOnDemandCapacityUnits?: number;
-  MaximumCoreCapacityUnits?: number;
+  UnitType?: ComputeLimitsUnitType | undefined;
+  MinimumCapacityUnits?: number | undefined;
+  MaximumCapacityUnits?: number | undefined;
+  MaximumOnDemandCapacityUnits?: number | undefined;
+  MaximumCoreCapacityUnits?: number | undefined;
 }
 export type UtilizationPerformanceIndexInteger = number;
 export type ScalingStrategy = "DEFAULT" | "ADVANCED" | (string & {});
 export interface ManagedScalingPolicy {
-  ComputeLimits?: ComputeLimits;
-  UtilizationPerformanceIndex?: number;
-  ScalingStrategy?: ScalingStrategy;
+  ComputeLimits?: ComputeLimits | undefined;
+  UtilizationPerformanceIndex?: number | undefined;
+  ScalingStrategy?: ScalingStrategy | undefined;
 }
 export interface GetManagedScalingPolicyOutput {
-  ManagedScalingPolicy?: ManagedScalingPolicy & {
-    ComputeLimits: ComputeLimits & {
-      UnitType: ComputeLimitsUnitType;
-      MinimumCapacityUnits: number;
-      MaximumCapacityUnits: number;
-    };
-  };
+  ManagedScalingPolicy?:
+    | (ManagedScalingPolicy & {
+        ComputeLimits: ComputeLimits & {
+          UnitType: ComputeLimitsUnitType;
+          MinimumCapacityUnits: number;
+          MaximumCapacityUnits: number;
+        };
+      })
+    | undefined;
 }
 export type OnClusterAppUIType =
   | "SparkHistoryServer"
@@ -1165,31 +1214,31 @@ export type OnClusterAppUIType =
   | "ResourceManager"
   | (string & {});
 export interface GetOnClusterAppUIPresignedURLInput {
-  ClusterId?: string;
-  OnClusterAppUIType?: OnClusterAppUIType;
-  ApplicationId?: string;
-  DryRun?: boolean;
-  ExecutionRoleArn?: string;
+  ClusterId?: string | undefined;
+  OnClusterAppUIType?: OnClusterAppUIType | undefined;
+  ApplicationId?: string | undefined;
+  DryRun?: boolean | undefined;
+  ExecutionRoleArn?: string | undefined;
 }
 export interface GetOnClusterAppUIPresignedURLOutput {
-  PresignedURLReady?: boolean;
-  PresignedURL?: string;
+  PresignedURLReady?: boolean | undefined;
+  PresignedURL?: string | undefined;
 }
 export interface GetPersistentAppUIPresignedURLInput {
-  PersistentAppUIId?: string;
-  PersistentAppUIType?: PersistentAppUIType;
-  ApplicationId?: string;
-  AuthProxyCall?: boolean;
-  ExecutionRoleArn?: string;
+  PersistentAppUIId?: string | undefined;
+  PersistentAppUIType?: PersistentAppUIType | undefined;
+  ApplicationId?: string | undefined;
+  AuthProxyCall?: boolean | undefined;
+  ExecutionRoleArn?: string | undefined;
 }
 export interface GetPersistentAppUIPresignedURLOutput {
-  PresignedURLReady?: boolean;
-  PresignedURL?: string;
+  PresignedURLReady?: boolean | undefined;
+  PresignedURL?: string | undefined;
 }
 export type SessionId = string;
 export interface GetSessionInput {
-  ClusterId?: string;
-  SessionId?: string;
+  ClusterId?: string | undefined;
+  SessionId?: string | undefined;
 }
 export type SessionState =
   | "SUBMITTED"
@@ -1202,118 +1251,158 @@ export type SessionState =
   | "FAILED"
   | (string & {});
 export interface SessionCloudWatchLoggingConfiguration {
-  Enabled?: boolean;
-  LogGroup?: string;
-  LogStreamNamePrefix?: string;
-  EncryptionKeyArn?: string;
-  LogTypes?: { [key: string]: string[] | undefined };
+  Enabled?: boolean | undefined;
+  LogGroup?: string | undefined;
+  LogStreamNamePrefix?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
+  LogTypes?: { [key: string]: string[] | undefined } | undefined;
 }
 export interface SessionManagedLoggingConfiguration {
-  Enabled?: boolean;
-  EncryptionKeyArn?: string;
+  Enabled?: boolean | undefined;
+  EncryptionKeyArn?: string | undefined;
 }
 export interface SessionS3LoggingConfiguration {
-  Enabled?: boolean;
-  LogUri?: string;
-  EncryptionKeyArn?: string;
-  LogTypes?: { [key: string]: string[] | undefined };
+  Enabled?: boolean | undefined;
+  LogUri?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
+  LogTypes?: { [key: string]: string[] | undefined } | undefined;
 }
 export interface SessionMonitoringConfiguration {
-  CloudWatchLoggingConfiguration?: SessionCloudWatchLoggingConfiguration;
-  ManagedLoggingConfiguration?: SessionManagedLoggingConfiguration;
-  S3LoggingConfiguration?: SessionS3LoggingConfiguration;
+  CloudWatchLoggingConfiguration?: SessionCloudWatchLoggingConfiguration | undefined;
+  ManagedLoggingConfiguration?: SessionManagedLoggingConfiguration | undefined;
+  S3LoggingConfiguration?: SessionS3LoggingConfiguration | undefined;
 }
 export interface Session {
-  Id?: string;
-  ClusterId?: string;
-  Name?: string;
-  Arn?: string;
-  State?: SessionState;
-  StateChangeReason?: string;
-  ReleaseLabel?: string;
-  ExecutionRoleArn?: string;
-  AccountId?: string;
-  CreatedAt?: Date;
-  UpdatedAt?: Date;
-  StartedAt?: Date;
-  EndedAt?: Date;
-  IdleSince?: Date;
-  EngineConfigurations?: Configuration[];
-  MonitoringConfiguration?: SessionMonitoringConfiguration;
-  SessionIdleTimeoutInMinutes?: number;
-  ServerUrl?: string;
-  Tags?: Tag[];
+  Id?: string | undefined;
+  ClusterId?: string | undefined;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  State?: SessionState | undefined;
+  StateChangeReason?: string | undefined;
+  ReleaseLabel?: string | undefined;
+  ExecutionRoleArn?: string | undefined;
+  AccountId?: string | undefined;
+  CreatedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
+  StartedAt?: Date | undefined;
+  EndedAt?: Date | undefined;
+  IdleSince?: Date | undefined;
+  EngineConfigurations?: Configuration[] | undefined;
+  MonitoringConfiguration?: SessionMonitoringConfiguration | undefined;
+  SessionIdleTimeoutInMinutes?: number | undefined;
+  ServerUrl?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface GetSessionOutput {
   Session: Session & { Id: SessionId; ClusterId: ClusterId; Arn: ArnType; State: SessionState };
 }
 export interface GetSessionEndpointInput {
-  ClusterId?: string;
-  SessionId?: string;
+  ClusterId?: string | undefined;
+  SessionId?: string | undefined;
 }
 export type SensitiveString = string | redacted.Redacted<string>;
 export interface GetSessionEndpointOutput {
   Endpoint: string;
-  AuthToken?: string | redacted.Redacted<string>;
-  AuthTokenExpirationTime?: Date;
-  Credentials?: Credentials;
+  AuthToken?: string | redacted.Redacted<string> | undefined;
+  AuthTokenExpirationTime?: Date | undefined;
+  Credentials?: Credentials | undefined;
 }
 export interface GetStudioSessionMappingInput {
-  StudioId?: string;
-  IdentityId?: string;
-  IdentityName?: string;
-  IdentityType?: IdentityType;
+  StudioId?: string | undefined;
+  IdentityId?: string | undefined;
+  IdentityName?: string | undefined;
+  IdentityType?: IdentityType | undefined;
 }
 export interface SessionMappingDetail {
-  StudioId?: string;
-  IdentityId?: string;
-  IdentityName?: string;
-  IdentityType?: IdentityType;
-  SessionPolicyArn?: string;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
+  StudioId?: string | undefined;
+  IdentityId?: string | undefined;
+  IdentityName?: string | undefined;
+  IdentityType?: IdentityType | undefined;
+  SessionPolicyArn?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export interface GetStudioSessionMappingOutput {
-  SessionMapping?: SessionMappingDetail;
+  SessionMapping?: SessionMappingDetail | undefined;
+}
+export type SystemTablesPlatform = "EMR_EC2" | "EMR_SERVERLESS" | "EMR_EKS" | (string & {});
+export interface GetSystemTablesConfigurationInput {
+  Platform?: SystemTablesPlatform | undefined;
+}
+export type SystemTablesMode = "ALL" | "NONE" | (string & {});
+export interface SystemTablesSelection {
+  Mode?: SystemTablesMode | undefined;
+}
+export type KmsKeyArn = string;
+export interface SystemTablesEncryptionConfiguration {
+  KmsKeyArn?: string | undefined;
+}
+export type SystemTableType =
+  | "JOB_RUNS"
+  | "JOB_LIFECYCLE"
+  | "SESSIONS"
+  | "SESSION_LIFECYCLE"
+  | (string & {});
+export type SystemTableStatus = "DISABLED" | "PROVISIONING" | "ACTIVE" | "FAILED" | (string & {});
+export type SystemTableStatusReason = string;
+export interface SystemTable {
+  TableType?: SystemTableType | undefined;
+  Status?: SystemTableStatus | undefined;
+  StatusReason?: string | undefined;
+}
+export type SystemTableList = SystemTable[];
+export interface SystemTablesConfigurationSummary {
+  Platform?: SystemTablesPlatform | undefined;
+  SystemTables?: SystemTablesSelection | undefined;
+  EncryptionConfiguration?: SystemTablesEncryptionConfiguration | undefined;
+  Tables?: SystemTable[] | undefined;
+}
+export type SystemTablesConfigurationSummaryList = SystemTablesConfigurationSummary[];
+export interface GetSystemTablesConfigurationOutput {
+  Configurations: (SystemTablesConfigurationSummary & {
+    Platform: SystemTablesPlatform;
+    SystemTables: SystemTablesSelection & { Mode: SystemTablesMode };
+    Tables: (SystemTable & { TableType: SystemTableType; Status: SystemTableStatus })[];
+  })[];
 }
 export type Marker = string;
 export interface ListBootstrapActionsInput {
-  ClusterId?: string;
-  Marker?: string;
+  ClusterId?: string | undefined;
+  Marker?: string | undefined;
 }
 export interface Command {
-  Name?: string;
-  ScriptPath?: string;
-  Args?: string[];
+  Name?: string | undefined;
+  ScriptPath?: string | undefined;
+  Args?: string[] | undefined;
 }
 export type CommandList = Command[];
 export interface ListBootstrapActionsOutput {
-  BootstrapActions?: Command[];
-  Marker?: string;
+  BootstrapActions?: Command[] | undefined;
+  Marker?: string | undefined;
 }
 export type ClusterStateList = ClusterState[];
 export interface ListClustersInput {
-  CreatedAfter?: Date;
-  CreatedBefore?: Date;
-  ClusterStates?: ClusterState[];
-  Marker?: string;
+  CreatedAfter?: Date | undefined;
+  CreatedBefore?: Date | undefined;
+  ClusterStates?: ClusterState[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ClusterSummary {
-  Id?: string;
-  Name?: string;
-  Status?: ClusterStatus;
-  NormalizedInstanceHours?: number;
-  ClusterArn?: string;
-  OutpostArn?: string;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Status?: ClusterStatus | undefined;
+  NormalizedInstanceHours?: number | undefined;
+  ClusterArn?: string | undefined;
+  OutpostArn?: string | undefined;
 }
 export type ClusterSummaryList = ClusterSummary[];
 export interface ListClustersOutput {
-  Clusters?: ClusterSummary[];
-  Marker?: string;
+  Clusters?: ClusterSummary[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ListInstanceFleetsInput {
-  ClusterId?: string;
-  Marker?: string;
+  ClusterId?: string | undefined;
+  Marker?: string | undefined;
 }
 export type InstanceFleetState =
   | "PROVISIONING"
@@ -1332,73 +1421,75 @@ export type InstanceFleetStateChangeReasonCode =
   | "CLUSTER_TERMINATED"
   | (string & {});
 export interface InstanceFleetStateChangeReason {
-  Code?: InstanceFleetStateChangeReasonCode;
-  Message?: string;
+  Code?: InstanceFleetStateChangeReasonCode | undefined;
+  Message?: string | undefined;
 }
 export interface InstanceFleetTimeline {
-  CreationDateTime?: Date;
-  ReadyDateTime?: Date;
-  EndDateTime?: Date;
+  CreationDateTime?: Date | undefined;
+  ReadyDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
 }
 export interface InstanceFleetStatus {
-  State?: InstanceFleetState;
-  StateChangeReason?: InstanceFleetStateChangeReason;
-  Timeline?: InstanceFleetTimeline;
+  State?: InstanceFleetState | undefined;
+  StateChangeReason?: InstanceFleetStateChangeReason | undefined;
+  Timeline?: InstanceFleetTimeline | undefined;
 }
 export interface EbsBlockDevice {
-  VolumeSpecification?: VolumeSpecification;
-  Device?: string;
+  VolumeSpecification?: VolumeSpecification | undefined;
+  Device?: string | undefined;
 }
 export type EbsBlockDeviceList = EbsBlockDevice[];
 export interface InstanceTypeSpecification {
-  InstanceType?: string;
-  WeightedCapacity?: number;
-  BidPrice?: string;
-  BidPriceAsPercentageOfOnDemandPrice?: number;
-  Configurations?: Configuration[];
-  EbsBlockDevices?: EbsBlockDevice[];
-  EbsOptimized?: boolean;
-  CustomAmiId?: string;
-  Priority?: number;
+  InstanceType?: string | undefined;
+  WeightedCapacity?: number | undefined;
+  BidPrice?: string | undefined;
+  BidPriceAsPercentageOfOnDemandPrice?: number | undefined;
+  Configurations?: Configuration[] | undefined;
+  EbsBlockDevices?: EbsBlockDevice[] | undefined;
+  EbsOptimized?: boolean | undefined;
+  CustomAmiId?: string | undefined;
+  Priority?: number | undefined;
 }
 export type InstanceTypeSpecificationList = InstanceTypeSpecification[];
 export interface InstanceFleet {
-  Id?: string;
-  Name?: string;
-  Status?: InstanceFleetStatus;
-  InstanceFleetType?: InstanceFleetType;
-  TargetOnDemandCapacity?: number;
-  TargetSpotCapacity?: number;
-  ProvisionedOnDemandCapacity?: number;
-  ProvisionedSpotCapacity?: number;
-  InstanceTypeSpecifications?: InstanceTypeSpecification[];
-  LaunchSpecifications?: InstanceFleetProvisioningSpecifications;
-  ResizeSpecifications?: InstanceFleetResizingSpecifications;
-  Context?: string;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Status?: InstanceFleetStatus | undefined;
+  InstanceFleetType?: InstanceFleetType | undefined;
+  TargetOnDemandCapacity?: number | undefined;
+  TargetSpotCapacity?: number | undefined;
+  ProvisionedOnDemandCapacity?: number | undefined;
+  ProvisionedSpotCapacity?: number | undefined;
+  InstanceTypeSpecifications?: InstanceTypeSpecification[] | undefined;
+  LaunchSpecifications?: InstanceFleetProvisioningSpecifications | undefined;
+  ResizeSpecifications?: InstanceFleetResizingSpecifications | undefined;
+  Context?: string | undefined;
 }
 export type InstanceFleetList = InstanceFleet[];
 export interface ListInstanceFleetsOutput {
-  InstanceFleets?: (InstanceFleet & {
-    InstanceTypeSpecifications: (InstanceTypeSpecification & {
-      EbsBlockDevices: (EbsBlockDevice & {
-        VolumeSpecification: VolumeSpecification & { VolumeType: string; SizeInGB: number };
-      })[];
-    })[];
-    LaunchSpecifications: InstanceFleetProvisioningSpecifications & {
-      SpotSpecification: SpotProvisioningSpecification & {
-        TimeoutDurationMinutes: WholeNumber;
-        TimeoutAction: SpotProvisioningTimeoutAction;
-      };
-      OnDemandSpecification: OnDemandProvisioningSpecification & {
-        AllocationStrategy: OnDemandProvisioningAllocationStrategy;
-      };
-    };
-  })[];
-  Marker?: string;
+  InstanceFleets?:
+    | (InstanceFleet & {
+        InstanceTypeSpecifications: (InstanceTypeSpecification & {
+          EbsBlockDevices: (EbsBlockDevice & {
+            VolumeSpecification: VolumeSpecification & { VolumeType: string; SizeInGB: number };
+          })[];
+        })[];
+        LaunchSpecifications: InstanceFleetProvisioningSpecifications & {
+          SpotSpecification: SpotProvisioningSpecification & {
+            TimeoutDurationMinutes: WholeNumber;
+            TimeoutAction: SpotProvisioningTimeoutAction;
+          };
+          OnDemandSpecification: OnDemandProvisioningSpecification & {
+            AllocationStrategy: OnDemandProvisioningAllocationStrategy;
+          };
+        };
+      })[]
+    | undefined;
+  Marker?: string | undefined;
 }
 export interface ListInstanceGroupsInput {
-  ClusterId?: string;
-  Marker?: string;
+  ClusterId?: string | undefined;
+  Marker?: string | undefined;
 }
 export type InstanceGroupId = string;
 export type InstanceGroupType = "MASTER" | "CORE" | "TASK" | (string & {});
@@ -1409,29 +1500,29 @@ export type InstanceGroupStateChangeReasonCode =
   | "CLUSTER_TERMINATED"
   | (string & {});
 export interface InstanceGroupStateChangeReason {
-  Code?: InstanceGroupStateChangeReasonCode;
-  Message?: string;
+  Code?: InstanceGroupStateChangeReasonCode | undefined;
+  Message?: string | undefined;
 }
 export interface InstanceGroupTimeline {
-  CreationDateTime?: Date;
-  ReadyDateTime?: Date;
-  EndDateTime?: Date;
+  CreationDateTime?: Date | undefined;
+  ReadyDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
 }
 export interface InstanceGroupStatus {
-  State?: InstanceGroupState;
-  StateChangeReason?: InstanceGroupStateChangeReason;
-  Timeline?: InstanceGroupTimeline;
+  State?: InstanceGroupState | undefined;
+  StateChangeReason?: InstanceGroupStateChangeReason | undefined;
+  Timeline?: InstanceGroupTimeline | undefined;
 }
 export type InstanceId = string;
 export type EC2InstanceIdsList = string[];
 export interface InstanceResizePolicy {
-  InstancesToTerminate?: string[];
-  InstancesToProtect?: string[];
-  InstanceTerminationTimeout?: number;
+  InstancesToTerminate?: string[] | undefined;
+  InstancesToProtect?: string[] | undefined;
+  InstanceTerminationTimeout?: number | undefined;
 }
 export interface ShrinkPolicy {
-  DecommissionTimeout?: number;
-  InstanceResizePolicy?: InstanceResizePolicy;
+  DecommissionTimeout?: number | undefined;
+  InstanceResizePolicy?: InstanceResizePolicy | undefined;
 }
 export type AutoScalingPolicyState =
   | "PENDING"
@@ -1447,65 +1538,67 @@ export type AutoScalingPolicyStateChangeReasonCode =
   | "CLEANUP_FAILURE"
   | (string & {});
 export interface AutoScalingPolicyStateChangeReason {
-  Code?: AutoScalingPolicyStateChangeReasonCode;
-  Message?: string;
+  Code?: AutoScalingPolicyStateChangeReasonCode | undefined;
+  Message?: string | undefined;
 }
 export interface AutoScalingPolicyStatus {
-  State?: AutoScalingPolicyState;
-  StateChangeReason?: AutoScalingPolicyStateChangeReason;
+  State?: AutoScalingPolicyState | undefined;
+  StateChangeReason?: AutoScalingPolicyStateChangeReason | undefined;
 }
 export interface AutoScalingPolicyDescription {
-  Status?: AutoScalingPolicyStatus;
-  Constraints?: ScalingConstraints;
-  Rules?: ScalingRule[];
+  Status?: AutoScalingPolicyStatus | undefined;
+  Constraints?: ScalingConstraints | undefined;
+  Rules?: ScalingRule[] | undefined;
 }
 export interface InstanceGroup {
-  Id?: string;
-  Name?: string;
-  Market?: MarketType;
-  InstanceGroupType?: InstanceGroupType;
-  BidPrice?: string;
-  InstanceType?: string;
-  RequestedInstanceCount?: number;
-  RunningInstanceCount?: number;
-  Status?: InstanceGroupStatus;
-  Configurations?: Configuration[];
-  ConfigurationsVersion?: number;
-  LastSuccessfullyAppliedConfigurations?: Configuration[];
-  LastSuccessfullyAppliedConfigurationsVersion?: number;
-  EbsBlockDevices?: EbsBlockDevice[];
-  EbsOptimized?: boolean;
-  ShrinkPolicy?: ShrinkPolicy;
-  AutoScalingPolicy?: AutoScalingPolicyDescription;
-  CustomAmiId?: string;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Market?: MarketType | undefined;
+  InstanceGroupType?: InstanceGroupType | undefined;
+  BidPrice?: string | undefined;
+  InstanceType?: string | undefined;
+  RequestedInstanceCount?: number | undefined;
+  RunningInstanceCount?: number | undefined;
+  Status?: InstanceGroupStatus | undefined;
+  Configurations?: Configuration[] | undefined;
+  ConfigurationsVersion?: number | undefined;
+  LastSuccessfullyAppliedConfigurations?: Configuration[] | undefined;
+  LastSuccessfullyAppliedConfigurationsVersion?: number | undefined;
+  EbsBlockDevices?: EbsBlockDevice[] | undefined;
+  EbsOptimized?: boolean | undefined;
+  ShrinkPolicy?: ShrinkPolicy | undefined;
+  AutoScalingPolicy?: AutoScalingPolicyDescription | undefined;
+  CustomAmiId?: string | undefined;
 }
 export type InstanceGroupList = InstanceGroup[];
 export interface ListInstanceGroupsOutput {
-  InstanceGroups?: (InstanceGroup & {
-    EbsBlockDevices: (EbsBlockDevice & {
-      VolumeSpecification: VolumeSpecification & { VolumeType: string; SizeInGB: number };
-    })[];
-    AutoScalingPolicy: AutoScalingPolicyDescription & {
-      Constraints: ScalingConstraints & { MinCapacity: number; MaxCapacity: number };
-      Rules: (ScalingRule & {
-        Name: string;
-        Action: ScalingAction & {
-          SimpleScalingPolicyConfiguration: SimpleScalingPolicyConfiguration & {
-            ScalingAdjustment: number;
-          };
+  InstanceGroups?:
+    | (InstanceGroup & {
+        EbsBlockDevices: (EbsBlockDevice & {
+          VolumeSpecification: VolumeSpecification & { VolumeType: string; SizeInGB: number };
+        })[];
+        AutoScalingPolicy: AutoScalingPolicyDescription & {
+          Constraints: ScalingConstraints & { MinCapacity: number; MaxCapacity: number };
+          Rules: (ScalingRule & {
+            Name: string;
+            Action: ScalingAction & {
+              SimpleScalingPolicyConfiguration: SimpleScalingPolicyConfiguration & {
+                ScalingAdjustment: number;
+              };
+            };
+            Trigger: ScalingTrigger & {
+              CloudWatchAlarmDefinition: CloudWatchAlarmDefinition & {
+                ComparisonOperator: ComparisonOperator;
+                MetricName: string;
+                Period: number;
+                Threshold: NonNegativeDouble;
+              };
+            };
+          })[];
         };
-        Trigger: ScalingTrigger & {
-          CloudWatchAlarmDefinition: CloudWatchAlarmDefinition & {
-            ComparisonOperator: ComparisonOperator;
-            MetricName: string;
-            Period: number;
-            Threshold: NonNegativeDouble;
-          };
-        };
-      })[];
-    };
-  })[];
-  Marker?: string;
+      })[]
+    | undefined;
+  Marker?: string | undefined;
 }
 export type InstanceGroupTypeList = InstanceGroupType[];
 export type InstanceState =
@@ -1517,13 +1610,13 @@ export type InstanceState =
   | (string & {});
 export type InstanceStateList = InstanceState[];
 export interface ListInstancesInput {
-  ClusterId?: string;
-  InstanceGroupId?: string;
-  InstanceGroupTypes?: InstanceGroupType[];
-  InstanceFleetId?: string;
-  InstanceFleetType?: InstanceFleetType;
-  InstanceStates?: InstanceState[];
-  Marker?: string;
+  ClusterId?: string | undefined;
+  InstanceGroupId?: string | undefined;
+  InstanceGroupTypes?: InstanceGroupType[] | undefined;
+  InstanceFleetId?: string | undefined;
+  InstanceFleetType?: InstanceFleetType | undefined;
+  InstanceStates?: InstanceState[] | undefined;
+  Marker?: string | undefined;
 }
 export type InstanceStateChangeReasonCode =
   | "INTERNAL_ERROR"
@@ -1533,429 +1626,445 @@ export type InstanceStateChangeReasonCode =
   | "CLUSTER_TERMINATED"
   | (string & {});
 export interface InstanceStateChangeReason {
-  Code?: InstanceStateChangeReasonCode;
-  Message?: string;
+  Code?: InstanceStateChangeReasonCode | undefined;
+  Message?: string | undefined;
 }
 export interface InstanceTimeline {
-  CreationDateTime?: Date;
-  ReadyDateTime?: Date;
-  EndDateTime?: Date;
+  CreationDateTime?: Date | undefined;
+  ReadyDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
 }
 export interface InstanceStatus {
-  State?: InstanceState;
-  StateChangeReason?: InstanceStateChangeReason;
-  Timeline?: InstanceTimeline;
+  State?: InstanceState | undefined;
+  StateChangeReason?: InstanceStateChangeReason | undefined;
+  Timeline?: InstanceTimeline | undefined;
 }
 export interface EbsVolume {
-  Device?: string;
-  VolumeId?: string;
+  Device?: string | undefined;
+  VolumeId?: string | undefined;
 }
 export type EbsVolumeList = EbsVolume[];
 export interface Instance {
-  Id?: string;
-  Ec2InstanceId?: string;
-  PublicDnsName?: string;
-  PublicIpAddress?: string;
-  PrivateDnsName?: string;
-  PrivateIpAddress?: string;
-  Status?: InstanceStatus;
-  InstanceGroupId?: string;
-  InstanceFleetId?: string;
-  Market?: MarketType;
-  InstanceType?: string;
-  EbsVolumes?: EbsVolume[];
+  Id?: string | undefined;
+  Ec2InstanceId?: string | undefined;
+  PublicDnsName?: string | undefined;
+  PublicIpAddress?: string | undefined;
+  PrivateDnsName?: string | undefined;
+  PrivateIpAddress?: string | undefined;
+  Status?: InstanceStatus | undefined;
+  InstanceGroupId?: string | undefined;
+  InstanceFleetId?: string | undefined;
+  Market?: MarketType | undefined;
+  InstanceType?: string | undefined;
+  EbsVolumes?: EbsVolume[] | undefined;
 }
 export type InstanceList = Instance[];
 export interface ListInstancesOutput {
-  Instances?: Instance[];
-  Marker?: string;
+  Instances?: Instance[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ListNotebookExecutionsInput {
-  EditorId?: string;
-  Status?: NotebookExecutionStatus;
-  From?: Date;
-  To?: Date;
-  Marker?: string;
-  ExecutionEngineId?: string;
+  EditorId?: string | undefined;
+  Status?: NotebookExecutionStatus | undefined;
+  From?: Date | undefined;
+  To?: Date | undefined;
+  Marker?: string | undefined;
+  ExecutionEngineId?: string | undefined;
 }
 export interface NotebookExecutionSummary {
-  NotebookExecutionId?: string;
-  EditorId?: string;
-  NotebookExecutionName?: string;
-  Status?: NotebookExecutionStatus;
-  StartTime?: Date;
-  EndTime?: Date;
-  NotebookS3Location?: NotebookS3LocationForOutput;
-  ExecutionEngineId?: string;
+  NotebookExecutionId?: string | undefined;
+  EditorId?: string | undefined;
+  NotebookExecutionName?: string | undefined;
+  Status?: NotebookExecutionStatus | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  NotebookS3Location?: NotebookS3LocationForOutput | undefined;
+  ExecutionEngineId?: string | undefined;
 }
 export type NotebookExecutionSummaryList = NotebookExecutionSummary[];
 export interface ListNotebookExecutionsOutput {
-  NotebookExecutions?: NotebookExecutionSummary[];
-  Marker?: string;
+  NotebookExecutions?: NotebookExecutionSummary[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ReleaseLabelFilter {
-  Prefix?: string;
-  Application?: string;
+  Prefix?: string | undefined;
+  Application?: string | undefined;
 }
 export interface ListReleaseLabelsInput {
-  Filters?: ReleaseLabelFilter;
-  NextToken?: string;
-  MaxResults?: number;
+  Filters?: ReleaseLabelFilter | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListReleaseLabelsOutput {
-  ReleaseLabels?: string[];
-  NextToken?: string;
+  ReleaseLabels?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListSecurityConfigurationsInput {
-  Marker?: string;
+  Marker?: string | undefined;
 }
 export interface SecurityConfigurationSummary {
-  Name?: string;
-  CreationDateTime?: Date;
+  Name?: string | undefined;
+  CreationDateTime?: Date | undefined;
 }
 export type SecurityConfigurationList = SecurityConfigurationSummary[];
 export interface ListSecurityConfigurationsOutput {
-  SecurityConfigurations?: SecurityConfigurationSummary[];
-  Marker?: string;
+  SecurityConfigurations?: SecurityConfigurationSummary[] | undefined;
+  Marker?: string | undefined;
 }
 export type SessionStateList = SessionState[];
 export interface ListSessionsInput {
-  ClusterId?: string;
-  SessionStates?: SessionState[];
-  NextToken?: string;
-  MaxResults?: number;
+  ClusterId?: string | undefined;
+  SessionStates?: SessionState[] | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type SessionList = Session[];
 export interface ListSessionsOutput {
-  Sessions?: (Session & {
-    Id: SessionId;
-    ClusterId: ClusterId;
-    Arn: ArnType;
-    State: SessionState;
-  })[];
-  NextToken?: string;
+  Sessions?:
+    | (Session & { Id: SessionId; ClusterId: ClusterId; Arn: ArnType; State: SessionState })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export type StepStateList = StepState[];
 export interface ListStepsInput {
-  ClusterId?: string;
-  StepStates?: StepState[];
-  StepIds?: string[];
-  Marker?: string;
+  ClusterId?: string | undefined;
+  StepStates?: StepState[] | undefined;
+  StepIds?: string[] | undefined;
+  Marker?: string | undefined;
 }
 export interface StepSummary {
-  Id?: string;
-  Name?: string;
-  Config?: HadoopStepConfig;
-  ActionOnFailure?: ActionOnFailure;
-  Status?: StepStatus;
-  LogUri?: string;
-  EncryptionKeyArn?: string;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Config?: HadoopStepConfig | undefined;
+  ActionOnFailure?: ActionOnFailure | undefined;
+  Status?: StepStatus | undefined;
+  LogUri?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
+  AdditionalInfo?: StepAdditionalInfo | undefined;
 }
 export type StepSummaryList = StepSummary[];
 export interface ListStepsOutput {
-  Steps?: StepSummary[];
-  Marker?: string;
+  Steps?: StepSummary[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ListStudiosInput {
-  Marker?: string;
+  Marker?: string | undefined;
 }
 export interface StudioSummary {
-  StudioId?: string;
-  Name?: string;
-  VpcId?: string;
-  Description?: string;
-  Url?: string;
-  AuthMode?: AuthMode;
-  CreationTime?: Date;
+  StudioId?: string | undefined;
+  Name?: string | undefined;
+  VpcId?: string | undefined;
+  Description?: string | undefined;
+  Url?: string | undefined;
+  AuthMode?: AuthMode | undefined;
+  CreationTime?: Date | undefined;
 }
 export type StudioSummaryList = StudioSummary[];
 export interface ListStudiosOutput {
-  Studios?: StudioSummary[];
-  Marker?: string;
+  Studios?: StudioSummary[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ListStudioSessionMappingsInput {
-  StudioId?: string;
-  IdentityType?: IdentityType;
-  Marker?: string;
+  StudioId?: string | undefined;
+  IdentityType?: IdentityType | undefined;
+  Marker?: string | undefined;
 }
 export interface SessionMappingSummary {
-  StudioId?: string;
-  IdentityId?: string;
-  IdentityName?: string;
-  IdentityType?: IdentityType;
-  SessionPolicyArn?: string;
-  CreationTime?: Date;
+  StudioId?: string | undefined;
+  IdentityId?: string | undefined;
+  IdentityName?: string | undefined;
+  IdentityType?: IdentityType | undefined;
+  SessionPolicyArn?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export type SessionMappingSummaryList = SessionMappingSummary[];
 export interface ListStudioSessionMappingsOutput {
-  SessionMappings?: SessionMappingSummary[];
-  Marker?: string;
+  SessionMappings?: SessionMappingSummary[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ListSupportedInstanceTypesInput {
-  ReleaseLabel?: string;
-  Marker?: string;
+  ReleaseLabel?: string | undefined;
+  Marker?: string | undefined;
 }
 export interface SupportedInstanceType {
-  Type?: string;
-  MemoryGB?: number;
-  StorageGB?: number;
-  VCPU?: number;
-  Is64BitsOnly?: boolean;
-  InstanceFamilyId?: string;
-  EbsOptimizedAvailable?: boolean;
-  EbsOptimizedByDefault?: boolean;
-  NumberOfDisks?: number;
-  EbsStorageOnly?: boolean;
-  Architecture?: string;
+  Type?: string | undefined;
+  MemoryGB?: number | undefined;
+  StorageGB?: number | undefined;
+  VCPU?: number | undefined;
+  Is64BitsOnly?: boolean | undefined;
+  InstanceFamilyId?: string | undefined;
+  EbsOptimizedAvailable?: boolean | undefined;
+  EbsOptimizedByDefault?: boolean | undefined;
+  NumberOfDisks?: number | undefined;
+  EbsStorageOnly?: boolean | undefined;
+  Architecture?: string | undefined;
 }
 export type SupportedInstanceTypesList = SupportedInstanceType[];
 export interface ListSupportedInstanceTypesOutput {
-  SupportedInstanceTypes?: SupportedInstanceType[];
-  Marker?: string;
+  SupportedInstanceTypes?: SupportedInstanceType[] | undefined;
+  Marker?: string | undefined;
 }
 export interface ModifyClusterInput {
-  ClusterId?: string;
-  StepConcurrencyLevel?: number;
-  ExtendedSupport?: boolean;
+  ClusterId?: string | undefined;
+  StepConcurrencyLevel?: number | undefined;
+  ExtendedSupport?: boolean | undefined;
 }
 export interface ModifyClusterOutput {
-  StepConcurrencyLevel?: number;
-  ExtendedSupport?: boolean;
+  StepConcurrencyLevel?: number | undefined;
+  ExtendedSupport?: boolean | undefined;
 }
 export interface InstanceFleetModifyConfig {
-  InstanceFleetId?: string;
-  TargetOnDemandCapacity?: number;
-  TargetSpotCapacity?: number;
-  ResizeSpecifications?: InstanceFleetResizingSpecifications;
-  InstanceTypeConfigs?: InstanceTypeConfig[];
-  Context?: string;
+  InstanceFleetId?: string | undefined;
+  TargetOnDemandCapacity?: number | undefined;
+  TargetSpotCapacity?: number | undefined;
+  ResizeSpecifications?: InstanceFleetResizingSpecifications | undefined;
+  InstanceTypeConfigs?: InstanceTypeConfig[] | undefined;
+  Context?: string | undefined;
 }
 export interface ModifyInstanceFleetInput {
-  ClusterId?: string;
-  InstanceFleet?: InstanceFleetModifyConfig;
+  ClusterId?: string | undefined;
+  InstanceFleet?: InstanceFleetModifyConfig | undefined;
 }
 export interface ModifyInstanceFleetResponse {}
 export type EC2InstanceIdsToTerminateList = string[];
 export type ReconfigurationType = "OVERWRITE" | "MERGE" | (string & {});
 export interface InstanceGroupModifyConfig {
-  InstanceGroupId?: string;
-  InstanceCount?: number;
-  EC2InstanceIdsToTerminate?: string[];
-  ShrinkPolicy?: ShrinkPolicy;
-  ReconfigurationType?: ReconfigurationType;
-  Configurations?: Configuration[];
+  InstanceGroupId?: string | undefined;
+  InstanceCount?: number | undefined;
+  EC2InstanceIdsToTerminate?: string[] | undefined;
+  ShrinkPolicy?: ShrinkPolicy | undefined;
+  ReconfigurationType?: ReconfigurationType | undefined;
+  Configurations?: Configuration[] | undefined;
 }
 export type InstanceGroupModifyConfigList = InstanceGroupModifyConfig[];
 export interface ModifyInstanceGroupsInput {
-  ClusterId?: string;
-  InstanceGroups?: InstanceGroupModifyConfig[];
+  ClusterId?: string | undefined;
+  InstanceGroups?: InstanceGroupModifyConfig[] | undefined;
 }
 export interface ModifyInstanceGroupsResponse {}
 export interface PutAutoScalingPolicyInput {
-  ClusterId?: string;
-  InstanceGroupId?: string;
-  AutoScalingPolicy?: AutoScalingPolicy;
+  ClusterId?: string | undefined;
+  InstanceGroupId?: string | undefined;
+  AutoScalingPolicy?: AutoScalingPolicy | undefined;
 }
 export interface PutAutoScalingPolicyOutput {
-  ClusterId?: string;
-  InstanceGroupId?: string;
-  AutoScalingPolicy?: AutoScalingPolicyDescription & {
-    Constraints: ScalingConstraints & { MinCapacity: number; MaxCapacity: number };
-    Rules: (ScalingRule & {
-      Name: string;
-      Action: ScalingAction & {
-        SimpleScalingPolicyConfiguration: SimpleScalingPolicyConfiguration & {
-          ScalingAdjustment: number;
-        };
-      };
-      Trigger: ScalingTrigger & {
-        CloudWatchAlarmDefinition: CloudWatchAlarmDefinition & {
-          ComparisonOperator: ComparisonOperator;
-          MetricName: string;
-          Period: number;
-          Threshold: NonNegativeDouble;
-        };
-      };
-    })[];
-  };
-  ClusterArn?: string;
+  ClusterId?: string | undefined;
+  InstanceGroupId?: string | undefined;
+  AutoScalingPolicy?:
+    | (AutoScalingPolicyDescription & {
+        Constraints: ScalingConstraints & { MinCapacity: number; MaxCapacity: number };
+        Rules: (ScalingRule & {
+          Name: string;
+          Action: ScalingAction & {
+            SimpleScalingPolicyConfiguration: SimpleScalingPolicyConfiguration & {
+              ScalingAdjustment: number;
+            };
+          };
+          Trigger: ScalingTrigger & {
+            CloudWatchAlarmDefinition: CloudWatchAlarmDefinition & {
+              ComparisonOperator: ComparisonOperator;
+              MetricName: string;
+              Period: number;
+              Threshold: NonNegativeDouble;
+            };
+          };
+        })[];
+      })
+    | undefined;
+  ClusterArn?: string | undefined;
 }
 export interface PutAutoTerminationPolicyInput {
-  ClusterId?: string;
-  AutoTerminationPolicy?: AutoTerminationPolicy;
+  ClusterId?: string | undefined;
+  AutoTerminationPolicy?: AutoTerminationPolicy | undefined;
 }
 export interface PutAutoTerminationPolicyOutput {}
 export interface PutBlockPublicAccessConfigurationInput {
-  BlockPublicAccessConfiguration?: BlockPublicAccessConfiguration;
+  BlockPublicAccessConfiguration?: BlockPublicAccessConfiguration | undefined;
 }
 export interface PutBlockPublicAccessConfigurationOutput {}
 export interface PutManagedScalingPolicyInput {
-  ClusterId?: string;
-  ManagedScalingPolicy?: ManagedScalingPolicy;
+  ClusterId?: string | undefined;
+  ManagedScalingPolicy?: ManagedScalingPolicy | undefined;
 }
 export interface PutManagedScalingPolicyOutput {}
+export interface SystemTablesConfiguration {
+  Platform?: SystemTablesPlatform | undefined;
+  SystemTables?: SystemTablesSelection | undefined;
+  EncryptionConfiguration?: SystemTablesEncryptionConfiguration | undefined;
+}
+export type SystemTablesConfigurationList = SystemTablesConfiguration[];
+export interface PutSystemTablesConfigurationInput {
+  Platforms?: SystemTablesConfiguration[] | undefined;
+}
+export interface PutSystemTablesConfigurationOutput {
+  Configurations: (SystemTablesConfigurationSummary & {
+    Platform: SystemTablesPlatform;
+    SystemTables: SystemTablesSelection & { Mode: SystemTablesMode };
+    Tables: (SystemTable & { TableType: SystemTableType; Status: SystemTableStatus })[];
+  })[];
+}
 export interface RemoveAutoScalingPolicyInput {
-  ClusterId?: string;
-  InstanceGroupId?: string;
+  ClusterId?: string | undefined;
+  InstanceGroupId?: string | undefined;
 }
 export interface RemoveAutoScalingPolicyOutput {}
 export interface RemoveAutoTerminationPolicyInput {
-  ClusterId?: string;
+  ClusterId?: string | undefined;
 }
 export interface RemoveAutoTerminationPolicyOutput {}
 export interface RemoveManagedScalingPolicyInput {
-  ClusterId?: string;
+  ClusterId?: string | undefined;
 }
 export interface RemoveManagedScalingPolicyOutput {}
 export interface RemoveTagsInput {
-  ResourceId?: string;
-  TagKeys?: string[];
-  ClusterId?: string;
+  ResourceId?: string | undefined;
+  TagKeys?: string[] | undefined;
+  ClusterId?: string | undefined;
 }
 export interface RemoveTagsOutput {}
 export type InstanceFleetConfigList = InstanceFleetConfig[];
 export type SecurityGroupsList = string[];
 export interface JobFlowInstancesConfig {
-  MasterInstanceType?: string;
-  SlaveInstanceType?: string;
-  InstanceCount?: number;
-  InstanceGroups?: InstanceGroupConfig[];
-  InstanceFleets?: InstanceFleetConfig[];
-  Ec2KeyName?: string;
-  Placement?: PlacementType;
-  KeepJobFlowAliveWhenNoSteps?: boolean;
-  TerminationProtected?: boolean;
-  UnhealthyNodeReplacement?: boolean;
-  HadoopVersion?: string;
-  Ec2SubnetId?: string;
-  Ec2SubnetIds?: string[];
-  EmrManagedMasterSecurityGroup?: string;
-  EmrManagedSlaveSecurityGroup?: string;
-  ServiceAccessSecurityGroup?: string;
-  AdditionalMasterSecurityGroups?: string[];
-  AdditionalSlaveSecurityGroups?: string[];
+  MasterInstanceType?: string | undefined;
+  SlaveInstanceType?: string | undefined;
+  InstanceCount?: number | undefined;
+  InstanceGroups?: InstanceGroupConfig[] | undefined;
+  InstanceFleets?: InstanceFleetConfig[] | undefined;
+  Ec2KeyName?: string | undefined;
+  Placement?: PlacementType | undefined;
+  KeepJobFlowAliveWhenNoSteps?: boolean | undefined;
+  TerminationProtected?: boolean | undefined;
+  UnhealthyNodeReplacement?: boolean | undefined;
+  HadoopVersion?: string | undefined;
+  Ec2SubnetId?: string | undefined;
+  Ec2SubnetIds?: string[] | undefined;
+  EmrManagedMasterSecurityGroup?: string | undefined;
+  EmrManagedSlaveSecurityGroup?: string | undefined;
+  ServiceAccessSecurityGroup?: string | undefined;
+  AdditionalMasterSecurityGroups?: string[] | undefined;
+  AdditionalSlaveSecurityGroups?: string[] | undefined;
 }
 export type BootstrapActionConfigList = BootstrapActionConfig[];
 export interface SupportedProductConfig {
-  Name?: string;
-  Args?: string[];
+  Name?: string | undefined;
+  Args?: string[] | undefined;
 }
 export type NewSupportedProductsList = SupportedProductConfig[];
 export interface RunJobFlowInput {
-  Name?: string;
-  LogUri?: string;
-  LogEncryptionKmsKeyId?: string;
-  AdditionalInfo?: string;
-  AmiVersion?: string;
-  ReleaseLabel?: string;
-  Instances?: JobFlowInstancesConfig;
-  Steps?: StepConfig[];
-  StepExecutionRoleArn?: string;
-  BootstrapActions?: BootstrapActionConfig[];
-  SupportedProducts?: string[];
-  NewSupportedProducts?: SupportedProductConfig[];
-  Applications?: Application[];
-  Configurations?: Configuration[];
-  VisibleToAllUsers?: boolean;
-  JobFlowRole?: string;
-  ServiceRole?: string;
-  Tags?: Tag[];
-  SecurityConfiguration?: string;
-  AutoScalingRole?: string;
-  ScaleDownBehavior?: ScaleDownBehavior;
-  CustomAmiId?: string;
-  EbsRootVolumeSize?: number;
-  RepoUpgradeOnBoot?: RepoUpgradeOnBoot;
-  KerberosAttributes?: KerberosAttributes;
-  StepConcurrencyLevel?: number;
-  ManagedScalingPolicy?: ManagedScalingPolicy;
-  PlacementGroupConfigs?: PlacementGroupConfig[];
-  AutoTerminationPolicy?: AutoTerminationPolicy;
-  OSReleaseLabel?: string;
-  EbsRootVolumeIops?: number;
-  EbsRootVolumeThroughput?: number;
-  ExtendedSupport?: boolean;
-  MonitoringConfiguration?: MonitoringConfiguration;
-  SessionEnabled?: boolean;
+  Name?: string | undefined;
+  LogUri?: string | undefined;
+  LogEncryptionKmsKeyId?: string | undefined;
+  AdditionalInfo?: string | undefined;
+  AmiVersion?: string | undefined;
+  ReleaseLabel?: string | undefined;
+  Instances?: JobFlowInstancesConfig | undefined;
+  Steps?: StepConfig[] | undefined;
+  StepExecutionRoleArn?: string | undefined;
+  BootstrapActions?: BootstrapActionConfig[] | undefined;
+  SupportedProducts?: string[] | undefined;
+  NewSupportedProducts?: SupportedProductConfig[] | undefined;
+  Applications?: Application[] | undefined;
+  Configurations?: Configuration[] | undefined;
+  VisibleToAllUsers?: boolean | undefined;
+  JobFlowRole?: string | undefined;
+  ServiceRole?: string | undefined;
+  Tags?: Tag[] | undefined;
+  SecurityConfiguration?: string | undefined;
+  AutoScalingRole?: string | undefined;
+  ScaleDownBehavior?: ScaleDownBehavior | undefined;
+  CustomAmiId?: string | undefined;
+  EbsRootVolumeSize?: number | undefined;
+  RepoUpgradeOnBoot?: RepoUpgradeOnBoot | undefined;
+  KerberosAttributes?: KerberosAttributes | undefined;
+  StepConcurrencyLevel?: number | undefined;
+  ManagedScalingPolicy?: ManagedScalingPolicy | undefined;
+  PlacementGroupConfigs?: PlacementGroupConfig[] | undefined;
+  AutoTerminationPolicy?: AutoTerminationPolicy | undefined;
+  OSReleaseLabel?: string | undefined;
+  EbsRootVolumeIops?: number | undefined;
+  EbsRootVolumeThroughput?: number | undefined;
+  ExtendedSupport?: boolean | undefined;
+  MonitoringConfiguration?: MonitoringConfiguration | undefined;
+  SessionEnabled?: boolean | undefined;
 }
 export interface RunJobFlowOutput {
-  JobFlowId?: string;
-  ClusterArn?: string;
+  JobFlowId?: string | undefined;
+  ClusterArn?: string | undefined;
 }
 export interface SetKeepJobFlowAliveWhenNoStepsInput {
-  JobFlowIds?: string[];
-  KeepJobFlowAliveWhenNoSteps?: boolean;
+  JobFlowIds?: string[] | undefined;
+  KeepJobFlowAliveWhenNoSteps?: boolean | undefined;
 }
 export interface SetKeepJobFlowAliveWhenNoStepsResponse {}
 export interface SetTerminationProtectionInput {
-  JobFlowIds?: string[];
-  TerminationProtected?: boolean;
+  JobFlowIds?: string[] | undefined;
+  TerminationProtected?: boolean | undefined;
 }
 export interface SetTerminationProtectionResponse {}
 export interface SetUnhealthyNodeReplacementInput {
-  JobFlowIds?: string[];
-  UnhealthyNodeReplacement?: boolean;
+  JobFlowIds?: string[] | undefined;
+  UnhealthyNodeReplacement?: boolean | undefined;
 }
 export interface SetUnhealthyNodeReplacementResponse {}
 export interface SetVisibleToAllUsersInput {
-  JobFlowIds?: string[];
-  VisibleToAllUsers?: boolean;
+  JobFlowIds?: string[] | undefined;
+  VisibleToAllUsers?: boolean | undefined;
 }
 export interface SetVisibleToAllUsersResponse {}
 export interface NotebookS3LocationFromInput {
-  Bucket?: string;
-  Key?: string;
+  Bucket?: string | undefined;
+  Key?: string | undefined;
 }
 export interface OutputNotebookS3LocationFromInput {
-  Bucket?: string;
-  Key?: string;
+  Bucket?: string | undefined;
+  Key?: string | undefined;
 }
 export interface StartNotebookExecutionInput {
-  EditorId?: string;
-  RelativePath?: string;
-  NotebookExecutionName?: string;
-  NotebookParams?: string;
-  ExecutionEngine?: ExecutionEngineConfig;
-  ServiceRole?: string;
-  NotebookInstanceSecurityGroupId?: string;
-  Tags?: Tag[];
-  NotebookS3Location?: NotebookS3LocationFromInput;
-  OutputNotebookS3Location?: OutputNotebookS3LocationFromInput;
-  OutputNotebookFormat?: OutputNotebookFormat;
-  EnvironmentVariables?: { [key: string]: string | undefined };
+  EditorId?: string | undefined;
+  RelativePath?: string | undefined;
+  NotebookExecutionName?: string | undefined;
+  NotebookParams?: string | undefined;
+  ExecutionEngine?: ExecutionEngineConfig | undefined;
+  ServiceRole?: string | undefined;
+  NotebookInstanceSecurityGroupId?: string | undefined;
+  Tags?: Tag[] | undefined;
+  NotebookS3Location?: NotebookS3LocationFromInput | undefined;
+  OutputNotebookS3Location?: OutputNotebookS3LocationFromInput | undefined;
+  OutputNotebookFormat?: OutputNotebookFormat | undefined;
+  EnvironmentVariables?: { [key: string]: string | undefined } | undefined;
 }
 export interface StartNotebookExecutionOutput {
-  NotebookExecutionId?: string;
+  NotebookExecutionId?: string | undefined;
 }
 export type ClientRequestToken = string;
 export interface StartSessionInput {
-  Name?: string;
-  ClusterId?: string;
-  ExecutionRoleArn?: string;
-  EngineConfigurations?: Configuration[];
-  MonitoringConfiguration?: SessionMonitoringConfiguration;
-  SessionIdleTimeoutInMinutes?: number;
-  ClientRequestToken?: string;
-  Tags?: Tag[];
+  Name?: string | undefined;
+  ClusterId?: string | undefined;
+  ExecutionRoleArn?: string | undefined;
+  EngineConfigurations?: Configuration[] | undefined;
+  MonitoringConfiguration?: SessionMonitoringConfiguration | undefined;
+  SessionIdleTimeoutInMinutes?: number | undefined;
+  ClientRequestToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface StartSessionOutput {
   Id: string;
-  ClusterId?: string;
-  Arn?: string;
-  AccountId?: string;
-  State?: SessionState;
+  ClusterId?: string | undefined;
+  Arn?: string | undefined;
+  AccountId?: string | undefined;
+  State?: SessionState | undefined;
 }
 export interface StopNotebookExecutionInput {
-  NotebookExecutionId?: string;
+  NotebookExecutionId?: string | undefined;
 }
 export interface StopNotebookExecutionResponse {}
 export interface TerminateJobFlowsInput {
-  JobFlowIds?: string[];
+  JobFlowIds?: string[] | undefined;
 }
 export interface TerminateJobFlowsResponse {}
 export interface TerminateSessionInput {
-  ClusterId?: string;
-  SessionId?: string;
+  ClusterId?: string | undefined;
+  SessionId?: string | undefined;
 }
 export interface TerminateSessionOutput {
   ClusterId: string;
@@ -1963,20 +2072,20 @@ export interface TerminateSessionOutput {
   State: SessionState;
 }
 export interface UpdateStudioInput {
-  StudioId?: string;
-  Name?: string;
-  Description?: string;
-  SubnetIds?: string[];
-  DefaultS3Location?: string;
-  EncryptionKeyArn?: string;
+  StudioId?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  DefaultS3Location?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
 }
 export interface UpdateStudioResponse {}
 export interface UpdateStudioSessionMappingInput {
-  StudioId?: string;
-  IdentityId?: string;
-  IdentityName?: string;
-  IdentityType?: IdentityType;
-  SessionPolicyArn?: string;
+  StudioId?: string | undefined;
+  IdentityId?: string | undefined;
+  IdentityName?: string | undefined;
+  IdentityType?: IdentityType | undefined;
+  SessionPolicyArn?: string | undefined;
 }
 export interface UpdateStudioSessionMappingResponse {}
 export type ErrorMessage = string;
@@ -1992,7 +2101,7 @@ export type AddInstanceFleetError =
  * 4.8.0 and later, excluding 5.0.x.
  */
 export const addInstanceFleet: API.OperationMethod<
-  AddInstanceFleetInput,
+  AddInstanceFleetInput & RegionInput,
   AddInstanceFleetOutput,
   AddInstanceFleetError,
   Creds | HttpClient.HttpClient
@@ -2000,6 +2109,7 @@ export const addInstanceFleet: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<AddInstanceFleetInput>,
   output: __S(1, __c0, 1) as any as S.Schema<AddInstanceFleetOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddInstanceFleet",
@@ -2012,7 +2122,7 @@ export type AddInstanceGroupsError = InternalServerError | CommonErrors;
  * Adds one or more instance groups to a running cluster.
  */
 export const addInstanceGroups: API.OperationMethod<
-  AddInstanceGroupsInput,
+  AddInstanceGroupsInput & RegionInput,
   AddInstanceGroupsOutput,
   AddInstanceGroupsError,
   Creds | HttpClient.HttpClient
@@ -2020,6 +2130,7 @@ export const addInstanceGroups: API.OperationMethod<
   input: __S(144, __c9, 0) as any as S.Schema<AddInstanceGroupsInput>,
   output: __S(145, __c9, 1) as any as S.Schema<AddInstanceGroupsOutput>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddInstanceGroups",
@@ -2053,7 +2164,7 @@ export type AddJobFlowStepsError = InternalServerError | CommonErrors;
  * of 10240 characters.
  */
 export const addJobFlowSteps: API.OperationMethod<
-  AddJobFlowStepsInput,
+  AddJobFlowStepsInput & RegionInput,
   AddJobFlowStepsOutput,
   AddJobFlowStepsError,
   Creds | HttpClient.HttpClient
@@ -2061,6 +2172,7 @@ export const addJobFlowSteps: API.OperationMethod<
   input: __S(240, __c15, 0) as any as S.Schema<AddJobFlowStepsInput>,
   output: __S(241, __c15, 1) as any as S.Schema<AddJobFlowStepsOutput>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddJobFlowSteps",
@@ -2077,7 +2189,7 @@ export type AddTagsError = InternalServerException | InvalidRequestException | C
  * Clusters.
  */
 export const addTags: API.OperationMethod<
-  AddTagsInput,
+  AddTagsInput & RegionInput,
   AddTagsOutput,
   AddTagsError,
   Creds | HttpClient.HttpClient
@@ -2085,6 +2197,7 @@ export const addTags: API.OperationMethod<
   input: __S(288, __c18, 0) as any as S.Schema<AddTagsInput>,
   output: __S(304, __c19, 0) as any as S.Schema<AddTagsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddTags",
@@ -2101,7 +2214,7 @@ export type CancelStepsError = InternalServerError | InvalidRequestException | C
  * `PENDING` or `RUNNING` state. In earlier versions of Amazon EMR, you can only cancel steps that are in a `PENDING` state.
  */
 export const cancelSteps: API.OperationMethod<
-  CancelStepsInput,
+  CancelStepsInput & RegionInput,
   CancelStepsOutput,
   CancelStepsError,
   Creds | HttpClient.HttpClient
@@ -2109,6 +2222,7 @@ export const cancelSteps: API.OperationMethod<
   input: __S(320, __c20, 0) as any as S.Schema<CancelStepsInput>,
   output: __S(323, __c20, 3) as any as S.Schema<CancelStepsOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelSteps",
@@ -2124,7 +2238,7 @@ export type CreatePersistentAppUIError =
  * Creates a persistent application user interface.
  */
 export const createPersistentAppUI: API.OperationMethod<
-  CreatePersistentAppUIInput,
+  CreatePersistentAppUIInput & RegionInput,
   CreatePersistentAppUIOutput,
   CreatePersistentAppUIError,
   Creds | HttpClient.HttpClient
@@ -2132,6 +2246,7 @@ export const createPersistentAppUI: API.OperationMethod<
   input: __S(337, __c21, 1) as any as S.Schema<CreatePersistentAppUIInput>,
   output: __S(338, __c21, 2) as any as S.Schema<CreatePersistentAppUIOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePersistentAppUI",
@@ -2149,7 +2264,7 @@ export type CreateSecurityConfigurationError =
  * when a cluster is created.
  */
 export const createSecurityConfiguration: API.OperationMethod<
-  CreateSecurityConfigurationInput,
+  CreateSecurityConfigurationInput & RegionInput,
   CreateSecurityConfigurationOutput,
   CreateSecurityConfigurationError,
   Creds | HttpClient.HttpClient
@@ -2157,6 +2272,7 @@ export const createSecurityConfiguration: API.OperationMethod<
   input: __S(352, __c22, 0) as any as S.Schema<CreateSecurityConfigurationInput>,
   output: __S(353, __c22, 1) as any as S.Schema<CreateSecurityConfigurationOutput>,
   errors: [InternalServerException, InvalidRequestException, SecurityConfigurationAlreadyExists],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSecurityConfiguration",
@@ -2174,7 +2290,7 @@ export type CreateStudioError =
  * Creates a new Amazon EMR Studio.
  */
 export const createStudio: API.OperationMethod<
-  CreateStudioInput,
+  CreateStudioInput & RegionInput,
   CreateStudioOutput,
   CreateStudioError,
   Creds | HttpClient.HttpClient
@@ -2187,6 +2303,7 @@ export const createStudio: API.OperationMethod<
     StudioServiceRoleNotAssumable,
     StudioServiceRoleMissingS3Access,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateStudio",
@@ -2206,7 +2323,7 @@ export type CreateStudioSessionMappingError =
  * Studio when you use IAM authentication, see Assign a user or group to your EMR Studio.
  */
 export const createStudioSessionMapping: API.OperationMethod<
-  CreateStudioSessionMappingInput,
+  CreateStudioSessionMappingInput & RegionInput,
   CreateStudioSessionMappingResponse,
   CreateStudioSessionMappingError,
   Creds | HttpClient.HttpClient
@@ -2214,6 +2331,7 @@ export const createStudioSessionMapping: API.OperationMethod<
   input: __S(384, __c24, 0) as any as S.Schema<CreateStudioSessionMappingInput>,
   output: __S(304, __c19, 0) as any as S.Schema<CreateStudioSessionMappingResponse>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateStudioSessionMapping",
@@ -2230,7 +2348,7 @@ export type DeleteSecurityConfigurationError =
  * Deletes a security configuration.
  */
 export const deleteSecurityConfiguration: API.OperationMethod<
-  DeleteSecurityConfigurationInput,
+  DeleteSecurityConfigurationInput & RegionInput,
   DeleteSecurityConfigurationOutput,
   DeleteSecurityConfigurationError,
   Creds | HttpClient.HttpClient
@@ -2238,6 +2356,7 @@ export const deleteSecurityConfiguration: API.OperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<DeleteSecurityConfigurationInput>,
   output: __S(304, __c19, 0) as any as S.Schema<DeleteSecurityConfigurationOutput>,
   errors: [InternalServerException, InvalidRequestException, SecurityConfigurationNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSecurityConfiguration",
@@ -2254,7 +2373,7 @@ export type DeleteStudioError =
  * Removes an Amazon EMR Studio from the Studio metadata store.
  */
 export const deleteStudio: API.OperationMethod<
-  DeleteStudioInput,
+  DeleteStudioInput & RegionInput,
   DeleteStudioResponse,
   DeleteStudioError,
   Creds | HttpClient.HttpClient
@@ -2262,6 +2381,7 @@ export const deleteStudio: API.OperationMethod<
   input: __S(416, __c26, 0) as any as S.Schema<DeleteStudioInput>,
   output: __S(304, __c19, 0) as any as S.Schema<DeleteStudioResponse>,
   errors: [InternalServerException, InvalidRequestException, StudioNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStudio",
@@ -2277,7 +2397,7 @@ export type DeleteStudioSessionMappingError =
  * Removes a user or group from an Amazon EMR Studio.
  */
 export const deleteStudioSessionMapping: API.OperationMethod<
-  DeleteStudioSessionMappingInput,
+  DeleteStudioSessionMappingInput & RegionInput,
   DeleteStudioSessionMappingResponse,
   DeleteStudioSessionMappingError,
   Creds | HttpClient.HttpClient
@@ -2285,6 +2405,7 @@ export const deleteStudioSessionMapping: API.OperationMethod<
   input: __S(432, __c27, 0) as any as S.Schema<DeleteStudioSessionMappingInput>,
   output: __S(304, __c19, 0) as any as S.Schema<DeleteStudioSessionMappingResponse>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStudioSessionMapping",
@@ -2302,7 +2423,7 @@ export type DescribeClusterError =
  * VPC settings, and so on.
  */
 export const describeCluster: API.OperationMethod<
-  DescribeClusterInput,
+  DescribeClusterInput & RegionInput,
   DescribeClusterOutput,
   DescribeClusterError,
   Creds | HttpClient.HttpClient
@@ -2310,6 +2431,7 @@ export const describeCluster: API.OperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<DescribeClusterInput>,
   output: __S(451, __c28, 3) as any as S.Schema<DescribeClusterOutput>,
   errors: [InternalServerException, InvalidRequestException, ClusterNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCluster",
@@ -2341,7 +2463,7 @@ export type DescribeJobFlowsError = InternalServerError | CommonErrors;
  * Amazon EMR can return a maximum of 512 job flow descriptions.
  */
 export const describeJobFlows: API.OperationMethod<
-  DescribeJobFlowsInput,
+  DescribeJobFlowsInput & RegionInput,
   DescribeJobFlowsOutput,
   DescribeJobFlowsError,
   Creds | HttpClient.HttpClient
@@ -2349,6 +2471,7 @@ export const describeJobFlows: API.OperationMethod<
   input: __S(544, __c34, 0) as any as S.Schema<DescribeJobFlowsInput>,
   output: __S(556, __c34, 12) as any as S.Schema<DescribeJobFlowsOutput>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeJobFlows",
@@ -2364,7 +2487,7 @@ export type DescribeNotebookExecutionError =
  * Provides details of a notebook execution.
  */
 export const describeNotebookExecution: API.OperationMethod<
-  DescribeNotebookExecutionInput,
+  DescribeNotebookExecutionInput & RegionInput,
   DescribeNotebookExecutionOutput,
   DescribeNotebookExecutionError,
   Creds | HttpClient.HttpClient
@@ -2372,6 +2495,7 @@ export const describeNotebookExecution: API.OperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<DescribeNotebookExecutionInput>,
   output: __S(594, __c37, 2) as any as S.Schema<DescribeNotebookExecutionOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeNotebookExecution",
@@ -2387,7 +2511,7 @@ export type DescribePersistentAppUIError =
  * Describes a persistent application user interface.
  */
 export const describePersistentAppUI: API.OperationMethod<
-  DescribePersistentAppUIInput,
+  DescribePersistentAppUIInput & RegionInput,
   DescribePersistentAppUIOutput,
   DescribePersistentAppUIError,
   Creds | HttpClient.HttpClient
@@ -2395,6 +2519,7 @@ export const describePersistentAppUI: API.OperationMethod<
   input: __S(640, __c40, 0) as any as S.Schema<DescribePersistentAppUIInput>,
   output: __S(642, __c40, 2) as any as S.Schema<DescribePersistentAppUIOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePersistentAppUI",
@@ -2412,7 +2537,7 @@ export type DescribeReleaseLabelError =
  * specified version of Spark.
  */
 export const describeReleaseLabel: API.OperationMethod<
-  DescribeReleaseLabelInput,
+  DescribeReleaseLabelInput & RegionInput,
   DescribeReleaseLabelOutput,
   DescribeReleaseLabelError,
   Creds | HttpClient.HttpClient
@@ -2420,6 +2545,7 @@ export const describeReleaseLabel: API.OperationMethod<
   input: __S(656, __c41, 0) as any as S.Schema<DescribeReleaseLabelInput>,
   output: __S(661, __c41, 5) as any as S.Schema<DescribeReleaseLabelOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReleaseLabel",
@@ -2437,7 +2563,7 @@ export type DescribeSecurityConfigurationError =
  * JSON.
  */
 export const describeSecurityConfiguration: API.OperationMethod<
-  DescribeSecurityConfigurationInput,
+  DescribeSecurityConfigurationInput & RegionInput,
   DescribeSecurityConfigurationOutput,
   DescribeSecurityConfigurationError,
   Creds | HttpClient.HttpClient
@@ -2445,6 +2571,7 @@ export const describeSecurityConfiguration: API.OperationMethod<
   input: __S(672, __c42, 0) as any as S.Schema<DescribeSecurityConfigurationInput>,
   output: __S(673, __c42, 1) as any as S.Schema<DescribeSecurityConfigurationOutput>,
   errors: [InternalServerException, InvalidRequestException, SecurityConfigurationNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSecurityConfiguration",
@@ -2457,7 +2584,7 @@ export type DescribeStepError = InternalServerException | InvalidRequestExceptio
  * Provides more detail about the cluster step.
  */
 export const describeStep: API.OperationMethod<
-  DescribeStepInput,
+  DescribeStepInput & RegionInput,
   DescribeStepOutput,
   DescribeStepError,
   Creds | HttpClient.HttpClient
@@ -2465,6 +2592,7 @@ export const describeStep: API.OperationMethod<
   input: __S(688, __c43, 0) as any as S.Schema<DescribeStepInput>,
   output: __S(690, __c43, 2) as any as S.Schema<DescribeStepOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeStep",
@@ -2482,7 +2610,7 @@ export type DescribeStudioError =
  * Studio access URL, and so on.
  */
 export const describeStudio: API.OperationMethod<
-  DescribeStudioInput,
+  DescribeStudioInput & RegionInput,
   DescribeStudioOutput,
   DescribeStudioError,
   Creds | HttpClient.HttpClient
@@ -2490,6 +2618,7 @@ export const describeStudio: API.OperationMethod<
   input: __S(720, __c45, 0) as any as S.Schema<DescribeStudioInput>,
   output: __S(722, __c45, 2) as any as S.Schema<DescribeStudioOutput>,
   errors: [InternalServerException, InvalidRequestException, StudioNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeStudio",
@@ -2502,7 +2631,7 @@ export type GetAutoTerminationPolicyError = CommonErrors;
  * Returns the auto-termination policy for an Amazon EMR cluster.
  */
 export const getAutoTerminationPolicy: API.OperationMethod<
-  GetAutoTerminationPolicyInput,
+  GetAutoTerminationPolicyInput & RegionInput,
   GetAutoTerminationPolicyOutput,
   GetAutoTerminationPolicyError,
   Creds | HttpClient.HttpClient
@@ -2510,6 +2639,7 @@ export const getAutoTerminationPolicy: API.OperationMethod<
   input: __S(736, __c46, 0) as any as S.Schema<GetAutoTerminationPolicyInput>,
   output: __S(737, __c46, 1) as any as S.Schema<GetAutoTerminationPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAutoTerminationPolicy",
@@ -2527,7 +2657,7 @@ export type GetBlockPublicAccessConfigurationError =
  * Management Guide.
  */
 export const getBlockPublicAccessConfiguration: API.OperationMethod<
-  GetBlockPublicAccessConfigurationInput,
+  GetBlockPublicAccessConfigurationInput & RegionInput,
   GetBlockPublicAccessConfigurationOutput,
   GetBlockPublicAccessConfigurationError,
   Creds | HttpClient.HttpClient
@@ -2535,6 +2665,7 @@ export const getBlockPublicAccessConfiguration: API.OperationMethod<
   input: __S(768, __c48, 0) as any as S.Schema<GetBlockPublicAccessConfigurationInput>,
   output: __S(770, __c48, 2) as any as S.Schema<GetBlockPublicAccessConfigurationOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBlockPublicAccessConfiguration",
@@ -2553,7 +2684,7 @@ export type GetClusterSessionCredentialsError =
  * username and password authentication.
  */
 export const getClusterSessionCredentials: API.OperationMethod<
-  GetClusterSessionCredentialsInput,
+  GetClusterSessionCredentialsInput & RegionInput,
   GetClusterSessionCredentialsOutput,
   GetClusterSessionCredentialsError,
   Creds | HttpClient.HttpClient
@@ -2561,6 +2692,7 @@ export const getClusterSessionCredentials: API.OperationMethod<
   input: __S(800, __c50, 0) as any as S.Schema<GetClusterSessionCredentialsInput>,
   output: __S(801, __c50, 1) as any as S.Schema<GetClusterSessionCredentialsOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetClusterSessionCredentials",
@@ -2573,7 +2705,7 @@ export type GetManagedScalingPolicyError = CommonErrors;
  * Fetches the attached managed scaling policy for an Amazon EMR cluster.
  */
 export const getManagedScalingPolicy: API.OperationMethod<
-  GetManagedScalingPolicyInput,
+  GetManagedScalingPolicyInput & RegionInput,
   GetManagedScalingPolicyOutput,
   GetManagedScalingPolicyError,
   Creds | HttpClient.HttpClient
@@ -2581,6 +2713,7 @@ export const getManagedScalingPolicy: API.OperationMethod<
   input: __S(832, __c52, 0) as any as S.Schema<GetManagedScalingPolicyInput>,
   output: __S(833, __c52, 1) as any as S.Schema<GetManagedScalingPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetManagedScalingPolicy",
@@ -2596,7 +2729,7 @@ export type GetOnClusterAppUIPresignedURLError =
  * The presigned URL properties for the cluster's application user interface.
  */
 export const getOnClusterAppUIPresignedURL: API.OperationMethod<
-  GetOnClusterAppUIPresignedURLInput,
+  GetOnClusterAppUIPresignedURLInput & RegionInput,
   GetOnClusterAppUIPresignedURLOutput,
   GetOnClusterAppUIPresignedURLError,
   Creds | HttpClient.HttpClient
@@ -2604,6 +2737,7 @@ export const getOnClusterAppUIPresignedURL: API.OperationMethod<
   input: __S(864, __c54, 0) as any as S.Schema<GetOnClusterAppUIPresignedURLInput>,
   output: __S(880, __c55, 0) as any as S.Schema<GetOnClusterAppUIPresignedURLOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOnClusterAppUIPresignedURL",
@@ -2619,7 +2753,7 @@ export type GetPersistentAppUIPresignedURLError =
  * The presigned URL properties for the cluster's application user interface.
  */
 export const getPersistentAppUIPresignedURL: API.OperationMethod<
-  GetPersistentAppUIPresignedURLInput,
+  GetPersistentAppUIPresignedURLInput & RegionInput,
   GetPersistentAppUIPresignedURLOutput,
   GetPersistentAppUIPresignedURLError,
   Creds | HttpClient.HttpClient
@@ -2627,6 +2761,7 @@ export const getPersistentAppUIPresignedURL: API.OperationMethod<
   input: __S(896, __c56, 0) as any as S.Schema<GetPersistentAppUIPresignedURLInput>,
   output: __S(880, __c55, 0) as any as S.Schema<GetPersistentAppUIPresignedURLOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPersistentAppUIPresignedURL",
@@ -2639,7 +2774,7 @@ export type GetSessionError = InternalServerException | InvalidRequestException 
  * Returns detailed information about a session.
  */
 export const getSession: API.OperationMethod<
-  GetSessionInput,
+  GetSessionInput & RegionInput,
   GetSessionOutput,
   GetSessionError,
   Creds | HttpClient.HttpClient
@@ -2647,6 +2782,7 @@ export const getSession: API.OperationMethod<
   input: __S(912, __c57, 0) as any as S.Schema<GetSessionInput>,
   output: __S(913, __c57, 1) as any as S.Schema<GetSessionOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSession",
@@ -2662,7 +2798,7 @@ export type GetSessionEndpointError =
  * Returns the Spark Connect endpoint URL and a time-limited authentication token for the specified session. Use the endpoint and token to connect a PySpark client to the session. Call this operation again when the token expires to obtain a new one.
  */
 export const getSessionEndpoint: API.OperationMethod<
-  GetSessionEndpointInput,
+  GetSessionEndpointInput & RegionInput,
   GetSessionEndpointOutput,
   GetSessionEndpointError,
   Creds | HttpClient.HttpClient
@@ -2670,6 +2806,7 @@ export const getSessionEndpoint: API.OperationMethod<
   input: __S(960, __c60, 0) as any as S.Schema<GetSessionEndpointInput>,
   output: __S(961, __c60, 1) as any as S.Schema<GetSessionEndpointOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSessionEndpoint",
@@ -2686,7 +2823,7 @@ export type GetStudioSessionMappingError =
  * or group).
  */
 export const getStudioSessionMapping: API.OperationMethod<
-  GetStudioSessionMappingInput,
+  GetStudioSessionMappingInput & RegionInput,
   GetStudioSessionMappingOutput,
   GetStudioSessionMappingError,
   Creds | HttpClient.HttpClient
@@ -2694,11 +2831,43 @@ export const getStudioSessionMapping: API.OperationMethod<
   input: __S(976, __c61, 0) as any as S.Schema<GetStudioSessionMappingInput>,
   output: __S(978, __c61, 2) as any as S.Schema<GetStudioSessionMappingOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStudioSessionMapping",
   telemetry: TELEMETRY,
   span: "GetStudioSessionMapping",
+}));
+
+export type GetSystemTablesConfigurationError =
+  | AccessDeniedException
+  | InternalServerException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the system tables configuration of your account in the current Region. For each Amazon EMR platform, the response shows which system tables are enabled, how they are encrypted, and the status of each table. You can request a single platform.
+ */
+export const getSystemTablesConfiguration: API.OperationMethod<
+  GetSystemTablesConfigurationInput & RegionInput,
+  GetSystemTablesConfigurationOutput,
+  GetSystemTablesConfigurationError,
+  Creds | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(992, __c62, 0) as any as S.Schema<GetSystemTablesConfigurationInput>,
+  output: __S(1014, __c63, 6) as any as S.Schema<GetSystemTablesConfigurationOutput>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetSystemTablesConfiguration",
+  telemetry: TELEMETRY,
+  span: "GetSystemTablesConfiguration",
 }));
 
 export type ListBootstrapActionsError =
@@ -2709,15 +2878,16 @@ export type ListBootstrapActionsError =
  * Provides information about the bootstrap actions associated with a cluster.
  */
 export const listBootstrapActions: API.PaginatedOperationMethod<
-  ListBootstrapActionsInput,
+  ListBootstrapActionsInput & RegionInput,
   ListBootstrapActionsOutput,
   ListBootstrapActionsError,
   Creds | HttpClient.HttpClient,
   Command
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<ListBootstrapActionsInput>,
-  output: __S(995, __c62, 3) as any as S.Schema<ListBootstrapActionsOutput>,
+  input: __S(1024, __c64, 0) as any as S.Schema<ListBootstrapActionsInput>,
+  output: __S(1027, __c64, 3) as any as S.Schema<ListBootstrapActionsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBootstrapActions",
@@ -2735,15 +2905,16 @@ export type ListClustersError = InternalServerException | InvalidRequestExceptio
  * across multiple ListClusters calls.
  */
 export const listClusters: API.PaginatedOperationMethod<
-  ListClustersInput,
+  ListClustersInput & RegionInput,
   ListClustersOutput,
   ListClustersError,
   Creds | HttpClient.HttpClient,
   ClusterSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1008, __c63, 0) as any as S.Schema<ListClustersInput>,
-  output: __S(1011, __c63, 3) as any as S.Schema<ListClustersOutput>,
+  input: __S(1040, __c65, 0) as any as S.Schema<ListClustersInput>,
+  output: __S(1043, __c65, 3) as any as S.Schema<ListClustersOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClusters",
@@ -2763,15 +2934,16 @@ export type ListInstanceFleetsError =
  * 4.8.0 and later, excluding 5.0.x versions.
  */
 export const listInstanceFleets: API.PaginatedOperationMethod<
-  ListInstanceFleetsInput,
+  ListInstanceFleetsInput & RegionInput,
   ListInstanceFleetsOutput,
   ListInstanceFleetsError,
   Creds | HttpClient.HttpClient,
   InstanceFleet
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<ListInstanceFleetsInput>,
-  output: __S(1029, __c64, 5) as any as S.Schema<ListInstanceFleetsOutput>,
+  input: __S(1056, __c66, 0) as any as S.Schema<ListInstanceFleetsInput>,
+  output: __S(1061, __c66, 5) as any as S.Schema<ListInstanceFleetsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInstanceFleets",
@@ -2788,15 +2960,16 @@ export type ListInstanceGroupsError =
  * Provides all available details about the instance groups in a cluster.
  */
 export const listInstanceGroups: API.PaginatedOperationMethod<
-  ListInstanceGroupsInput,
+  ListInstanceGroupsInput & RegionInput,
   ListInstanceGroupsOutput,
   ListInstanceGroupsError,
   Creds | HttpClient.HttpClient,
   InstanceGroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1072, __c67, 0) as any as S.Schema<ListInstanceGroupsInput>,
-  output: __S(1075, __c67, 3) as any as S.Schema<ListInstanceGroupsOutput>,
+  input: __S(1104, __c69, 0) as any as S.Schema<ListInstanceGroupsInput>,
+  output: __S(1107, __c69, 3) as any as S.Schema<ListInstanceGroupsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInstanceGroups",
@@ -2813,15 +2986,16 @@ export type ListInstancesError = InternalServerException | InvalidRequestExcepti
  * PROVISIONING, BOOTSTRAPPING, RUNNING.
  */
 export const listInstances: API.PaginatedOperationMethod<
-  ListInstancesInput,
+  ListInstancesInput & RegionInput,
   ListInstancesOutput,
   ListInstancesError,
   Creds | HttpClient.HttpClient,
   Instance
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1120, __c70, 0) as any as S.Schema<ListInstancesInput>,
-  output: __S(1125, __c70, 5) as any as S.Schema<ListInstancesOutput>,
+  input: __S(1152, __c72, 0) as any as S.Schema<ListInstancesInput>,
+  output: __S(1157, __c72, 5) as any as S.Schema<ListInstancesOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInstances",
@@ -2841,15 +3015,16 @@ export type ListNotebookExecutionsError =
  * multiple `ListNotebookExecutions` calls.
  */
 export const listNotebookExecutions: API.PaginatedOperationMethod<
-  ListNotebookExecutionsInput,
+  ListNotebookExecutionsInput & RegionInput,
   ListNotebookExecutionsOutput,
   ListNotebookExecutionsError,
   Creds | HttpClient.HttpClient,
   NotebookExecutionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1136, __c71, 0) as any as S.Schema<ListNotebookExecutionsInput>,
-  output: __S(1139, __c71, 3) as any as S.Schema<ListNotebookExecutionsOutput>,
+  input: __S(1168, __c73, 0) as any as S.Schema<ListNotebookExecutionsInput>,
+  output: __S(1171, __c73, 3) as any as S.Schema<ListNotebookExecutionsOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListNotebookExecutions",
@@ -2867,15 +3042,16 @@ export type ListReleaseLabelsError =
  * called.
  */
 export const listReleaseLabels: API.PaginatedOperationMethod<
-  ListReleaseLabelsInput,
+  ListReleaseLabelsInput & RegionInput,
   ListReleaseLabelsOutput,
   ListReleaseLabelsError,
   Creds | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1153, __c72, 1) as any as S.Schema<ListReleaseLabelsInput>,
-  output: __S(1154, __c72, 2) as any as S.Schema<ListReleaseLabelsOutput>,
+  input: __S(1185, __c74, 1) as any as S.Schema<ListReleaseLabelsInput>,
+  output: __S(1186, __c74, 2) as any as S.Schema<ListReleaseLabelsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReleaseLabels",
@@ -2899,15 +3075,16 @@ export type ListSecurityConfigurationsError =
  * ListSecurityConfigurations calls.
  */
 export const listSecurityConfigurations: API.PaginatedOperationMethod<
-  ListSecurityConfigurationsInput,
+  ListSecurityConfigurationsInput & RegionInput,
   ListSecurityConfigurationsOutput,
   ListSecurityConfigurationsError,
   Creds | HttpClient.HttpClient,
   SecurityConfigurationSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1168, __c73, 0) as any as S.Schema<ListSecurityConfigurationsInput>,
-  output: __S(1171, __c73, 3) as any as S.Schema<ListSecurityConfigurationsOutput>,
+  input: __S(1200, __c75, 0) as any as S.Schema<ListSecurityConfigurationsInput>,
+  output: __S(1203, __c75, 3) as any as S.Schema<ListSecurityConfigurationsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSecurityConfigurations",
@@ -2925,15 +3102,16 @@ export type ListSessionsError = InternalServerException | InvalidRequestExceptio
  * Lists the sessions on a cluster. You can filter the results by session state. Newer sessions are returned first.
  */
 export const listSessions: API.PaginatedOperationMethod<
-  ListSessionsInput,
+  ListSessionsInput & RegionInput,
   ListSessionsOutput,
   ListSessionsError,
   Creds | HttpClient.HttpClient,
   Session
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1184, __c74, 0) as any as S.Schema<ListSessionsInput>,
-  output: __S(1186, __c74, 2) as any as S.Schema<ListSessionsOutput>,
+  input: __S(1216, __c76, 0) as any as S.Schema<ListSessionsInput>,
+  output: __S(1218, __c76, 2) as any as S.Schema<ListSessionsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSessions",
@@ -2952,15 +3130,16 @@ export type ListStepsError = InternalServerException | InvalidRequestException |
  * that indicates the next set of steps to retrieve.
  */
 export const listSteps: API.PaginatedOperationMethod<
-  ListStepsInput,
+  ListStepsInput & RegionInput,
   ListStepsOutput,
   ListStepsError,
   Creds | HttpClient.HttpClient,
   StepSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1200, __c75, 0) as any as S.Schema<ListStepsInput>,
-  output: __S(1203, __c75, 3) as any as S.Schema<ListStepsOutput>,
+  input: __S(1232, __c77, 0) as any as S.Schema<ListStepsInput>,
+  output: __S(1235, __c77, 3) as any as S.Schema<ListStepsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSteps",
@@ -2975,15 +3154,16 @@ export type ListStudiosError = InternalServerException | InvalidRequestException
  * creation time for each Studio.
  */
 export const listStudios: API.PaginatedOperationMethod<
-  ListStudiosInput,
+  ListStudiosInput & RegionInput,
   ListStudiosOutput,
   ListStudiosError,
   Creds | HttpClient.HttpClient,
   StudioSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1216, __c76, 0) as any as S.Schema<ListStudiosInput>,
-  output: __S(1219, __c76, 3) as any as S.Schema<ListStudiosOutput>,
+  input: __S(1248, __c78, 0) as any as S.Schema<ListStudiosInput>,
+  output: __S(1251, __c78, 3) as any as S.Schema<ListStudiosOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListStudios",
@@ -3001,15 +3181,16 @@ export type ListStudioSessionMappingsError =
  * specified by `StudioId`.
  */
 export const listStudioSessionMappings: API.PaginatedOperationMethod<
-  ListStudioSessionMappingsInput,
+  ListStudioSessionMappingsInput & RegionInput,
   ListStudioSessionMappingsOutput,
   ListStudioSessionMappingsError,
   Creds | HttpClient.HttpClient,
   SessionMappingSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1232, __c77, 0) as any as S.Schema<ListStudioSessionMappingsInput>,
-  output: __S(1235, __c77, 3) as any as S.Schema<ListStudioSessionMappingsOutput>,
+  input: __S(1264, __c79, 0) as any as S.Schema<ListStudioSessionMappingsInput>,
+  output: __S(1267, __c79, 3) as any as S.Schema<ListStudioSessionMappingsOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListStudioSessionMappings",
@@ -3027,15 +3208,16 @@ export type ListSupportedInstanceTypesError =
  * list by Amazon Web Services Region and Amazon EMR release.
  */
 export const listSupportedInstanceTypes: API.PaginatedOperationMethod<
-  ListSupportedInstanceTypesInput,
+  ListSupportedInstanceTypesInput & RegionInput,
   ListSupportedInstanceTypesOutput,
   ListSupportedInstanceTypesError,
   Creds | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1248, __c78, 0) as any as S.Schema<ListSupportedInstanceTypesInput>,
-  output: __S(1251, __c78, 3) as any as S.Schema<ListSupportedInstanceTypesOutput>,
+  input: __S(1280, __c80, 0) as any as S.Schema<ListSupportedInstanceTypesInput>,
+  output: __S(1283, __c80, 3) as any as S.Schema<ListSupportedInstanceTypesOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSupportedInstanceTypes",
@@ -3050,14 +3232,15 @@ export type ModifyClusterError = InternalServerError | InvalidRequestException |
  * using ClusterID.
  */
 export const modifyCluster: API.OperationMethod<
-  ModifyClusterInput,
+  ModifyClusterInput & RegionInput,
   ModifyClusterOutput,
   ModifyClusterError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1264, __c79, 0) as any as S.Schema<ModifyClusterInput>,
-  output: __S(1265, __c79, 1) as any as S.Schema<ModifyClusterOutput>,
+  input: __S(1296, __c81, 0) as any as S.Schema<ModifyClusterInput>,
+  output: __S(1297, __c81, 1) as any as S.Schema<ModifyClusterOutput>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyCluster",
@@ -3078,14 +3261,15 @@ export type ModifyInstanceFleetError =
  * 4.8.0 and later, excluding 5.0.x versions.
  */
 export const modifyInstanceFleet: API.OperationMethod<
-  ModifyInstanceFleetInput,
+  ModifyInstanceFleetInput & RegionInput,
   ModifyInstanceFleetResponse,
   ModifyInstanceFleetError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1281, __c80, 1) as any as S.Schema<ModifyInstanceFleetInput>,
+  input: __S(1313, __c82, 1) as any as S.Schema<ModifyInstanceFleetInput>,
   output: __S(304, __c19, 0) as any as S.Schema<ModifyInstanceFleetResponse>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyInstanceFleet",
@@ -3100,14 +3284,15 @@ export type ModifyInstanceGroupsError = InternalServerError | CommonErrors;
  * and the instance group ID. The call will either succeed or fail atomically.
  */
 export const modifyInstanceGroups: API.OperationMethod<
-  ModifyInstanceGroupsInput,
+  ModifyInstanceGroupsInput & RegionInput,
   ModifyInstanceGroupsResponse,
   ModifyInstanceGroupsError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1298, __c81, 2) as any as S.Schema<ModifyInstanceGroupsInput>,
+  input: __S(1330, __c83, 2) as any as S.Schema<ModifyInstanceGroupsInput>,
   output: __S(304, __c19, 0) as any as S.Schema<ModifyInstanceGroupsResponse>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyInstanceGroups",
@@ -3123,14 +3308,15 @@ export type PutAutoScalingPolicyError = CommonErrors;
  * to the value of a CloudWatch metric.
  */
 export const putAutoScalingPolicy: API.OperationMethod<
-  PutAutoScalingPolicyInput,
+  PutAutoScalingPolicyInput & RegionInput,
   PutAutoScalingPolicyOutput,
   PutAutoScalingPolicyError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c82, 0) as any as S.Schema<PutAutoScalingPolicyInput>,
-  output: __S(1313, __c82, 1) as any as S.Schema<PutAutoScalingPolicyOutput>,
+  input: __S(1344, __c84, 0) as any as S.Schema<PutAutoScalingPolicyInput>,
+  output: __S(1345, __c84, 1) as any as S.Schema<PutAutoScalingPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAutoScalingPolicy",
@@ -3150,14 +3336,15 @@ export type PutAutoTerminationPolicyError = CommonErrors;
  * cluster termination.
  */
 export const putAutoTerminationPolicy: API.OperationMethod<
-  PutAutoTerminationPolicyInput,
+  PutAutoTerminationPolicyInput & RegionInput,
   PutAutoTerminationPolicyOutput,
   PutAutoTerminationPolicyError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1328, __c83, 0) as any as S.Schema<PutAutoTerminationPolicyInput>,
+  input: __S(1360, __c85, 0) as any as S.Schema<PutAutoTerminationPolicyInput>,
   output: __S(304, __c19, 0) as any as S.Schema<PutAutoTerminationPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAutoTerminationPolicy",
@@ -3176,14 +3363,15 @@ export type PutBlockPublicAccessConfigurationError =
  * Management Guide.
  */
 export const putBlockPublicAccessConfiguration: API.OperationMethod<
-  PutBlockPublicAccessConfigurationInput,
+  PutBlockPublicAccessConfigurationInput & RegionInput,
   PutBlockPublicAccessConfigurationOutput,
   PutBlockPublicAccessConfigurationError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c84, 0) as any as S.Schema<PutBlockPublicAccessConfigurationInput>,
+  input: __S(1376, __c86, 0) as any as S.Schema<PutBlockPublicAccessConfigurationInput>,
   output: __S(304, __c19, 0) as any as S.Schema<PutBlockPublicAccessConfigurationOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBlockPublicAccessConfiguration",
@@ -3199,14 +3387,15 @@ export type PutManagedScalingPolicyError = CommonErrors;
  * core and task nodes. The master node cannot be scaled after initial configuration.
  */
 export const putManagedScalingPolicy: API.OperationMethod<
-  PutManagedScalingPolicyInput,
+  PutManagedScalingPolicyInput & RegionInput,
   PutManagedScalingPolicyOutput,
   PutManagedScalingPolicyError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1360, __c85, 0) as any as S.Schema<PutManagedScalingPolicyInput>,
+  input: __S(1392, __c87, 0) as any as S.Schema<PutManagedScalingPolicyInput>,
   output: __S(304, __c19, 0) as any as S.Schema<PutManagedScalingPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutManagedScalingPolicy",
@@ -3214,19 +3403,53 @@ export const putManagedScalingPolicy: API.OperationMethod<
   span: "PutManagedScalingPolicy",
 }));
 
+export type PutSystemTablesConfigurationError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Enables or disables system tables for one or more Amazon EMR platforms in your account in the current Region. System tables store Amazon EMR operational data as Apache Iceberg tables in Amazon S3 Tables in your account. For each platform in the request, the operation replaces that platform's system tables configuration; platforms that you don't specify are unchanged. The operation isn't atomic across platforms: if it returns an error, some of the platforms in the request might already be updated. Call `GetSystemTablesConfiguration` to see the current configuration of each platform before you retry. Tables are set up asynchronously: a table that you enable reports `PROVISIONING` until it is ready. Use `GetSystemTablesConfiguration` to check its status. If the storage for your system tables is still transitioning after a recent deletion, the operation returns a `ConflictException`. Wait a few minutes and retry.
+ */
+export const putSystemTablesConfiguration: API.OperationMethod<
+  PutSystemTablesConfigurationInput & RegionInput,
+  PutSystemTablesConfigurationOutput,
+  PutSystemTablesConfigurationError,
+  Creds | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1410, __c88, 2) as any as S.Schema<PutSystemTablesConfigurationInput>,
+  output: __S(1014, __c63, 6) as any as S.Schema<PutSystemTablesConfigurationOutput>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "PutSystemTablesConfiguration",
+  telemetry: TELEMETRY,
+  span: "PutSystemTablesConfiguration",
+}));
+
 export type RemoveAutoScalingPolicyError = CommonErrors;
 /**
  * Removes an automatic scaling policy from a specified instance group within an Amazon EMR cluster.
  */
 export const removeAutoScalingPolicy: API.OperationMethod<
-  RemoveAutoScalingPolicyInput,
+  RemoveAutoScalingPolicyInput & RegionInput,
   RemoveAutoScalingPolicyOutput,
   RemoveAutoScalingPolicyError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c86, 0) as any as S.Schema<RemoveAutoScalingPolicyInput>,
+  input: __S(1424, __c89, 0) as any as S.Schema<RemoveAutoScalingPolicyInput>,
   output: __S(304, __c19, 0) as any as S.Schema<RemoveAutoScalingPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveAutoScalingPolicy",
@@ -3239,14 +3462,15 @@ export type RemoveAutoTerminationPolicyError = CommonErrors;
  * Removes an auto-termination policy from an Amazon EMR cluster.
  */
 export const removeAutoTerminationPolicy: API.OperationMethod<
-  RemoveAutoTerminationPolicyInput,
+  RemoveAutoTerminationPolicyInput & RegionInput,
   RemoveAutoTerminationPolicyOutput,
   RemoveAutoTerminationPolicyError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1392, __c87, 0) as any as S.Schema<RemoveAutoTerminationPolicyInput>,
+  input: __S(1440, __c90, 0) as any as S.Schema<RemoveAutoTerminationPolicyInput>,
   output: __S(304, __c19, 0) as any as S.Schema<RemoveAutoTerminationPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveAutoTerminationPolicy",
@@ -3259,14 +3483,15 @@ export type RemoveManagedScalingPolicyError = CommonErrors;
  * Removes a managed scaling policy from a specified Amazon EMR cluster.
  */
 export const removeManagedScalingPolicy: API.OperationMethod<
-  RemoveManagedScalingPolicyInput,
+  RemoveManagedScalingPolicyInput & RegionInput,
   RemoveManagedScalingPolicyOutput,
   RemoveManagedScalingPolicyError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c88, 0) as any as S.Schema<RemoveManagedScalingPolicyInput>,
+  input: __S(1456, __c91, 0) as any as S.Schema<RemoveManagedScalingPolicyInput>,
   output: __S(304, __c19, 0) as any as S.Schema<RemoveManagedScalingPolicyOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveManagedScalingPolicy",
@@ -3284,14 +3509,15 @@ export type RemoveTagsError = InternalServerException | InvalidRequestException 
  * The following example removes the stack tag with value Prod from a cluster:
  */
 export const removeTags: API.OperationMethod<
-  RemoveTagsInput,
+  RemoveTagsInput & RegionInput,
   RemoveTagsOutput,
   RemoveTagsError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1424, __c89, 0) as any as S.Schema<RemoveTagsInput>,
+  input: __S(1472, __c92, 0) as any as S.Schema<RemoveTagsInput>,
   output: __S(304, __c19, 0) as any as S.Schema<RemoveTagsOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveTags",
@@ -3328,14 +3554,15 @@ export type RunJobFlowError = InternalServerError | EmrInstanceProfileNotReady |
  * InstanceFleets parameters or InstanceGroups parameters, but not both.
  */
 export const runJobFlow: API.OperationMethod<
-  RunJobFlowInput,
+  RunJobFlowInput & RegionInput,
   RunJobFlowOutput,
   RunJobFlowError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1445, __c90, 5) as any as S.Schema<RunJobFlowInput>,
-  output: __S(1446, __c90, 6) as any as S.Schema<RunJobFlowOutput>,
+  input: __S(1493, __c93, 5) as any as S.Schema<RunJobFlowInput>,
+  output: __S(1494, __c93, 6) as any as S.Schema<RunJobFlowOutput>,
   errors: [InternalServerError, EmrInstanceProfileNotReady],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RunJobFlow",
@@ -3352,14 +3579,15 @@ export type SetKeepJobFlowAliveWhenNoStepsError = InternalServerError | CommonEr
  * For more information, see Managing Cluster Termination in the *Amazon EMR Management Guide*.
  */
 export const setKeepJobFlowAliveWhenNoSteps: API.OperationMethod<
-  SetKeepJobFlowAliveWhenNoStepsInput,
+  SetKeepJobFlowAliveWhenNoStepsInput & RegionInput,
   SetKeepJobFlowAliveWhenNoStepsResponse,
   SetKeepJobFlowAliveWhenNoStepsError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1456, __c91, 0) as any as S.Schema<SetKeepJobFlowAliveWhenNoStepsInput>,
+  input: __S(1504, __c94, 0) as any as S.Schema<SetKeepJobFlowAliveWhenNoStepsInput>,
   output: __S(304, __c19, 0) as any as S.Schema<SetKeepJobFlowAliveWhenNoStepsResponse>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetKeepJobFlowAliveWhenNoSteps",
@@ -3390,14 +3618,15 @@ export type SetTerminationProtectionError = InternalServerError | JobFlowNotFoun
  * Termination in the *Amazon EMR Management Guide*.
  */
 export const setTerminationProtection: API.OperationMethod<
-  SetTerminationProtectionInput,
+  SetTerminationProtectionInput & RegionInput,
   SetTerminationProtectionResponse,
   SetTerminationProtectionError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c92, 0) as any as S.Schema<SetTerminationProtectionInput>,
+  input: __S(1520, __c95, 0) as any as S.Schema<SetTerminationProtectionInput>,
   output: __S(304, __c19, 0) as any as S.Schema<SetTerminationProtectionResponse>,
   errors: [InternalServerError, JobFlowNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetTerminationProtection",
@@ -3423,14 +3652,15 @@ export type SetUnhealthyNodeReplacementError = InternalServerError | CommonError
  * node replacement in the *Amazon EMR Management Guide*.
  */
 export const setUnhealthyNodeReplacement: API.OperationMethod<
-  SetUnhealthyNodeReplacementInput,
+  SetUnhealthyNodeReplacementInput & RegionInput,
   SetUnhealthyNodeReplacementResponse,
   SetUnhealthyNodeReplacementError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1488, __c93, 0) as any as S.Schema<SetUnhealthyNodeReplacementInput>,
+  input: __S(1536, __c96, 0) as any as S.Schema<SetUnhealthyNodeReplacementInput>,
   output: __S(304, __c19, 0) as any as S.Schema<SetUnhealthyNodeReplacementResponse>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetUnhealthyNodeReplacement",
@@ -3456,14 +3686,15 @@ export type SetVisibleToAllUsersError = InternalServerError | CommonErrors;
  * *Amazon EMR Management Guide*.
  */
 export const setVisibleToAllUsers: API.OperationMethod<
-  SetVisibleToAllUsersInput,
+  SetVisibleToAllUsersInput & RegionInput,
   SetVisibleToAllUsersResponse,
   SetVisibleToAllUsersError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c94, 0) as any as S.Schema<SetVisibleToAllUsersInput>,
+  input: __S(1552, __c97, 0) as any as S.Schema<SetVisibleToAllUsersInput>,
   output: __S(304, __c19, 0) as any as S.Schema<SetVisibleToAllUsersResponse>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetVisibleToAllUsers",
@@ -3479,14 +3710,15 @@ export type StartNotebookExecutionError =
  * Starts a notebook execution.
  */
 export const startNotebookExecution: API.OperationMethod<
-  StartNotebookExecutionInput,
+  StartNotebookExecutionInput & RegionInput,
   StartNotebookExecutionOutput,
   StartNotebookExecutionError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1520, __c95, 0) as any as S.Schema<StartNotebookExecutionInput>,
-  output: __S(1521, __c95, 1) as any as S.Schema<StartNotebookExecutionOutput>,
+  input: __S(1568, __c98, 0) as any as S.Schema<StartNotebookExecutionInput>,
+  output: __S(1569, __c98, 1) as any as S.Schema<StartNotebookExecutionOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartNotebookExecution",
@@ -3499,14 +3731,15 @@ export type StartSessionError = InternalServerException | InvalidRequestExceptio
  * Creates and starts a new Spark Connect session on the specified cluster. The cluster must be in the `RUNNING` or `WAITING` state and have sessions enabled. This operation is supported in Amazon EMR Spark 8.0.0 and later.
  */
 export const startSession: API.OperationMethod<
-  StartSessionInput,
+  StartSessionInput & RegionInput,
   StartSessionOutput,
   StartSessionError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c96, 0) as any as S.Schema<StartSessionInput>,
-  output: __S(1537, __c96, 1) as any as S.Schema<StartSessionOutput>,
+  input: __S(1584, __c99, 0) as any as S.Schema<StartSessionInput>,
+  output: __S(1585, __c99, 1) as any as S.Schema<StartSessionOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartSession",
@@ -3522,14 +3755,15 @@ export type StopNotebookExecutionError =
  * Stops a notebook execution.
  */
 export const stopNotebookExecution: API.OperationMethod<
-  StopNotebookExecutionInput,
+  StopNotebookExecutionInput & RegionInput,
   StopNotebookExecutionResponse,
   StopNotebookExecutionError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1552, __c97, 0) as any as S.Schema<StopNotebookExecutionInput>,
+  input: __S(1600, __c100, 0) as any as S.Schema<StopNotebookExecutionInput>,
   output: __S(304, __c19, 0) as any as S.Schema<StopNotebookExecutionResponse>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopNotebookExecution",
@@ -3549,14 +3783,15 @@ export type TerminateJobFlowsError = InternalServerError | JobFlowNotFound | Com
  * Amazon EC2 instances.
  */
 export const terminateJobFlows: API.OperationMethod<
-  TerminateJobFlowsInput,
+  TerminateJobFlowsInput & RegionInput,
   TerminateJobFlowsResponse,
   TerminateJobFlowsError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1568, __c98, 0) as any as S.Schema<TerminateJobFlowsInput>,
+  input: __S(1616, __c101, 0) as any as S.Schema<TerminateJobFlowsInput>,
   output: __S(304, __c19, 0) as any as S.Schema<TerminateJobFlowsResponse>,
   errors: [InternalServerError, JobFlowNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TerminateJobFlows",
@@ -3572,14 +3807,15 @@ export type TerminateSessionError =
  * Terminates an active session. After you call this operation, the session enters the `TERMINATING` state and then transitions to `TERMINATED`.
  */
 export const terminateSession: API.OperationMethod<
-  TerminateSessionInput,
+  TerminateSessionInput & RegionInput,
   TerminateSessionOutput,
   TerminateSessionError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1584, __c99, 0) as any as S.Schema<TerminateSessionInput>,
-  output: __S(1585, __c99, 1) as any as S.Schema<TerminateSessionOutput>,
+  input: __S(1632, __c102, 0) as any as S.Schema<TerminateSessionInput>,
+  output: __S(1633, __c102, 1) as any as S.Schema<TerminateSessionOutput>,
   errors: [InternalServerException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TerminateSession",
@@ -3597,14 +3833,15 @@ export type UpdateStudioError =
  * description, and subnets.
  */
 export const updateStudio: API.OperationMethod<
-  UpdateStudioInput,
+  UpdateStudioInput & RegionInput,
   UpdateStudioResponse,
   UpdateStudioError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c100, 0) as any as S.Schema<UpdateStudioInput>,
+  input: __S(1648, __c103, 0) as any as S.Schema<UpdateStudioInput>,
   output: __S(304, __c19, 0) as any as S.Schema<UpdateStudioResponse>,
   errors: [InternalServerException, InvalidRequestException, StudioNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateStudio",
@@ -3620,14 +3857,15 @@ export type UpdateStudioSessionMappingError =
  * Updates the session policy attached to the user or group for the specified Amazon EMR Studio.
  */
 export const updateStudioSessionMapping: API.OperationMethod<
-  UpdateStudioSessionMappingInput,
+  UpdateStudioSessionMappingInput & RegionInput,
   UpdateStudioSessionMappingResponse,
   UpdateStudioSessionMappingError,
   Creds | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1616, __c101, 0) as any as S.Schema<UpdateStudioSessionMappingInput>,
+  input: __S(1664, __c104, 0) as any as S.Schema<UpdateStudioSessionMappingInput>,
   output: __S(304, __c19, 0) as any as S.Schema<UpdateStudioSessionMappingResponse>,
   errors: [InternalServerError, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateStudioSessionMapping",
@@ -4620,6 +4858,7 @@ function __c43(j: number): any {
           ExecutionRoleArn: S.optional(S.String),
           LogUri: S.optional(S.String),
           EncryptionKeyArn: S.optional(S.String),
+          AdditionalInfo: S.optional(__S(708, __c44, 4)),
         }),
       ).annotate({ identifier: "Step" });
     case 2:
@@ -4664,6 +4903,13 @@ function __c44(j: number): any {
           Timeline: S.optional(__S(706, __c44, 2)),
         }),
       ).annotate({ identifier: "StepStatus" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceManagerApplicationIds: S.optional(__S(176, __c11, 0)),
+          ResourceManager: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "StepAdditionalInfo" });
   }
 }
 function __c45(j: number): any {
@@ -5003,6 +5249,53 @@ function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
+        S.Struct({ Platform: S.optional(S.String) }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "GetSystemTablesConfigurationInput" });
+  }
+}
+function __c63(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Mode: S.optional(S.String) })).annotate({
+        identifier: "SystemTablesSelection",
+      });
+    case 1:
+      return S.suspend(() => S.Struct({ KmsKeyArn: S.optional(S.String) })).annotate({
+        identifier: "SystemTablesEncryptionConfiguration",
+      });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          TableType: S.optional(S.String),
+          Status: S.optional(S.String),
+          StatusReason: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SystemTable" });
+    case 3:
+      return S.Array(__S(1010, __c63, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          Platform: S.optional(S.String),
+          SystemTables: S.optional(__S(1008, __c63, 0)),
+          EncryptionConfiguration: S.optional(__S(1009, __c63, 1)),
+          Tables: S.optional(__S(1011, __c63, 3)),
+        }),
+      ).annotate({ identifier: "SystemTablesConfigurationSummary" });
+    case 5:
+      return S.Array(__S(1012, __c63, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({ Configurations: S.optional(__S(1013, __c63, 5)) }).pipe(ns),
+      ).annotate({ identifier: "GetSystemTablesConfigurationOutput" });
+  }
+}
+function __c64(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
         S.Struct({ ClusterId: S.optional(S.String), Marker: S.optional(S.String) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
@@ -5016,17 +5309,17 @@ function __c62(j: number): any {
         }),
       ).annotate({ identifier: "Command" });
     case 2:
-      return S.Array(__S(993, __c62, 1));
+      return S.Array(__S(1025, __c64, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          BootstrapActions: S.optional(__S(994, __c62, 2)),
+          BootstrapActions: S.optional(__S(1026, __c64, 2)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListBootstrapActionsOutput" });
   }
 }
-function __c63(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5049,16 +5342,16 @@ function __c63(j: number): any {
         }),
       ).annotate({ identifier: "ClusterSummary" });
     case 2:
-      return S.Array(__S(1009, __c63, 1));
+      return S.Array(__S(1041, __c65, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Clusters: S.optional(__S(1010, __c63, 2)), Marker: S.optional(S.String) }).pipe(
+        S.Struct({ Clusters: S.optional(__S(1042, __c65, 2)), Marker: S.optional(S.String) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "ListClustersOutput" });
   }
 }
-function __c64(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5074,43 +5367,43 @@ function __c64(j: number): any {
           BidPrice: S.optional(S.String),
           BidPriceAsPercentageOfOnDemandPrice: S.optional(S.Number),
           Configurations: S.optional(__S(33, __c2, 1)),
-          EbsBlockDevices: S.optional(__S(1041, __c65, 1)),
+          EbsBlockDevices: S.optional(__S(1073, __c67, 1)),
           EbsOptimized: S.optional(S.Boolean),
           CustomAmiId: S.optional(S.String),
           Priority: S.optional(S.Number),
         }),
       ).annotate({ identifier: "InstanceTypeSpecification" });
     case 2:
-      return S.Array(__S(1025, __c64, 1));
+      return S.Array(__S(1057, __c66, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Id: S.optional(S.String),
           Name: S.optional(S.String),
-          Status: S.optional(__S(1056, __c66, 0)),
+          Status: S.optional(__S(1088, __c68, 0)),
           InstanceFleetType: S.optional(S.String),
           TargetOnDemandCapacity: S.optional(S.Number),
           TargetSpotCapacity: S.optional(S.Number),
           ProvisionedOnDemandCapacity: S.optional(S.Number),
           ProvisionedSpotCapacity: S.optional(S.Number),
-          InstanceTypeSpecifications: S.optional(__S(1026, __c64, 2)),
+          InstanceTypeSpecifications: S.optional(__S(1058, __c66, 2)),
           LaunchSpecifications: S.optional(__S(98, __c6, 2)),
           ResizeSpecifications: S.optional(__S(83, __c5, 3)),
           Context: S.optional(S.String),
         }),
       ).annotate({ identifier: "InstanceFleet" });
     case 4:
-      return S.Array(__S(1027, __c64, 3));
+      return S.Array(__S(1059, __c66, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          InstanceFleets: S.optional(__S(1028, __c64, 4)),
+          InstanceFleets: S.optional(__S(1060, __c66, 4)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListInstanceFleetsOutput" });
   }
 }
-function __c65(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5120,10 +5413,10 @@ function __c65(j: number): any {
         }),
       ).annotate({ identifier: "EbsBlockDevice" });
     case 1:
-      return S.Array(__S(1040, __c65, 0));
+      return S.Array(__S(1072, __c67, 0));
   }
 }
-function __c66(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5135,7 +5428,7 @@ function __c66(j: number): any {
       ).annotate({ identifier: "InstanceFleetStatus" });
   }
 }
-function __c67(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5154,30 +5447,30 @@ function __c67(j: number): any {
           InstanceType: S.optional(S.String),
           RequestedInstanceCount: S.optional(S.Number),
           RunningInstanceCount: S.optional(S.Number),
-          Status: S.optional(__S(1056, __c66, 0)),
+          Status: S.optional(__S(1088, __c68, 0)),
           Configurations: S.optional(__S(33, __c2, 1)),
           ConfigurationsVersion: S.optional(S.Number),
           LastSuccessfullyAppliedConfigurations: S.optional(__S(33, __c2, 1)),
           LastSuccessfullyAppliedConfigurationsVersion: S.optional(S.Number),
-          EbsBlockDevices: S.optional(__S(1041, __c65, 1)),
+          EbsBlockDevices: S.optional(__S(1073, __c67, 1)),
           EbsOptimized: S.optional(S.Boolean),
-          ShrinkPolicy: S.optional(__S(1089, __c68, 1)),
-          AutoScalingPolicy: S.optional(__S(1105, __c69, 1)),
+          ShrinkPolicy: S.optional(__S(1121, __c70, 1)),
+          AutoScalingPolicy: S.optional(__S(1137, __c71, 1)),
           CustomAmiId: S.optional(S.String),
         }),
       ).annotate({ identifier: "InstanceGroup" });
     case 2:
-      return S.Array(__S(1073, __c67, 1));
+      return S.Array(__S(1105, __c69, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          InstanceGroups: S.optional(__S(1074, __c67, 2)),
+          InstanceGroups: S.optional(__S(1106, __c69, 2)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListInstanceGroupsOutput" });
   }
 }
-function __c68(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5191,12 +5484,12 @@ function __c68(j: number): any {
       return S.suspend(() =>
         S.Struct({
           DecommissionTimeout: S.optional(S.Number),
-          InstanceResizePolicy: S.optional(__S(1088, __c68, 0)),
+          InstanceResizePolicy: S.optional(__S(1120, __c70, 0)),
         }),
       ).annotate({ identifier: "ShrinkPolicy" });
   }
 }
-function __c69(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5208,14 +5501,14 @@ function __c69(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Status: S.optional(__S(1104, __c69, 0)),
+          Status: S.optional(__S(1136, __c71, 0)),
           Constraints: S.optional(__S(192, __c12, 0)),
           Rules: S.optional(__S(198, __c12, 6)),
         }),
       ).annotate({ identifier: "AutoScalingPolicyDescription" });
   }
 }
-function __c70(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5234,7 +5527,7 @@ function __c70(j: number): any {
         S.Struct({ Device: S.optional(S.String), VolumeId: S.optional(S.String) }),
       ).annotate({ identifier: "EbsVolume" });
     case 2:
-      return S.Array(__S(1121, __c70, 1));
+      return S.Array(__S(1153, __c72, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -5244,25 +5537,25 @@ function __c70(j: number): any {
           PublicIpAddress: S.optional(S.String),
           PrivateDnsName: S.optional(S.String),
           PrivateIpAddress: S.optional(S.String),
-          Status: S.optional(__S(1056, __c66, 0)),
+          Status: S.optional(__S(1088, __c68, 0)),
           InstanceGroupId: S.optional(S.String),
           InstanceFleetId: S.optional(S.String),
           Market: S.optional(S.String),
           InstanceType: S.optional(S.String),
-          EbsVolumes: S.optional(__S(1122, __c70, 2)),
+          EbsVolumes: S.optional(__S(1154, __c72, 2)),
         }),
       ).annotate({ identifier: "Instance" });
     case 4:
-      return S.Array(__S(1123, __c70, 3));
+      return S.Array(__S(1155, __c72, 3));
     case 5:
       return S.suspend(() =>
-        S.Struct({ Instances: S.optional(__S(1124, __c70, 4)), Marker: S.optional(S.String) }).pipe(
+        S.Struct({ Instances: S.optional(__S(1156, __c72, 4)), Marker: S.optional(S.String) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "ListInstancesOutput" });
   }
 }
-function __c71(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5289,17 +5582,17 @@ function __c71(j: number): any {
         }),
       ).annotate({ identifier: "NotebookExecutionSummary" });
     case 2:
-      return S.Array(__S(1137, __c71, 1));
+      return S.Array(__S(1169, __c73, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          NotebookExecutions: S.optional(__S(1138, __c71, 2)),
+          NotebookExecutions: S.optional(__S(1170, __c73, 2)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListNotebookExecutionsOutput" });
   }
 }
-function __c72(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5308,7 +5601,7 @@ function __c72(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Filters: S.optional(__S(1152, __c72, 0)),
+          Filters: S.optional(__S(1184, __c74, 0)),
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -5322,7 +5615,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "ListReleaseLabelsOutput" });
   }
 }
-function __c73(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5338,17 +5631,17 @@ function __c73(j: number): any {
         }),
       ).annotate({ identifier: "SecurityConfigurationSummary" });
     case 2:
-      return S.Array(__S(1169, __c73, 1));
+      return S.Array(__S(1201, __c75, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          SecurityConfigurations: S.optional(__S(1170, __c73, 2)),
+          SecurityConfigurations: S.optional(__S(1202, __c75, 2)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListSecurityConfigurationsOutput" });
   }
 }
-function __c74(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5364,13 +5657,13 @@ function __c74(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Sessions: S.optional(__S(1185, __c74, 1)),
+          Sessions: S.optional(__S(1217, __c76, 1)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListSessionsOutput" });
   }
 }
-function __c75(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5391,17 +5684,18 @@ function __c75(j: number): any {
           Status: S.optional(__S(707, __c44, 3)),
           LogUri: S.optional(S.String),
           EncryptionKeyArn: S.optional(S.String),
+          AdditionalInfo: S.optional(__S(708, __c44, 4)),
         }),
       ).annotate({ identifier: "StepSummary" });
     case 2:
-      return S.Array(__S(1201, __c75, 1));
+      return S.Array(__S(1233, __c77, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Steps: S.optional(__S(1202, __c75, 2)), Marker: S.optional(S.String) }).pipe(ns),
+        S.Struct({ Steps: S.optional(__S(1234, __c77, 2)), Marker: S.optional(S.String) }).pipe(ns),
       ).annotate({ identifier: "ListStepsOutput" });
   }
 }
-function __c76(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5422,16 +5716,16 @@ function __c76(j: number): any {
         }),
       ).annotate({ identifier: "StudioSummary" });
     case 2:
-      return S.Array(__S(1217, __c76, 1));
+      return S.Array(__S(1249, __c78, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Studios: S.optional(__S(1218, __c76, 2)), Marker: S.optional(S.String) }).pipe(
+        S.Struct({ Studios: S.optional(__S(1250, __c78, 2)), Marker: S.optional(S.String) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "ListStudiosOutput" });
   }
 }
-function __c77(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5453,17 +5747,17 @@ function __c77(j: number): any {
         }),
       ).annotate({ identifier: "SessionMappingSummary" });
     case 2:
-      return S.Array(__S(1233, __c77, 1));
+      return S.Array(__S(1265, __c79, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          SessionMappings: S.optional(__S(1234, __c77, 2)),
+          SessionMappings: S.optional(__S(1266, __c79, 2)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListStudioSessionMappingsOutput" });
   }
 }
-function __c78(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5488,17 +5782,17 @@ function __c78(j: number): any {
         }),
       ).annotate({ identifier: "SupportedInstanceType" });
     case 2:
-      return S.Array(__S(1249, __c78, 1));
+      return S.Array(__S(1281, __c80, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          SupportedInstanceTypes: S.optional(__S(1250, __c78, 2)),
+          SupportedInstanceTypes: S.optional(__S(1282, __c80, 2)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListSupportedInstanceTypesOutput" });
   }
 }
-function __c79(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5517,7 +5811,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "ModifyClusterOutput" });
   }
 }
-function __c80(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5534,12 +5828,12 @@ function __c80(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ClusterId: S.optional(S.String),
-          InstanceFleet: S.optional(__S(1280, __c80, 0)),
+          InstanceFleet: S.optional(__S(1312, __c82, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyInstanceFleetInput" });
   }
 }
-function __c81(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5547,23 +5841,23 @@ function __c81(j: number): any {
           InstanceGroupId: S.optional(S.String),
           InstanceCount: S.optional(S.Number),
           EC2InstanceIdsToTerminate: S.optional(__S(176, __c11, 0)),
-          ShrinkPolicy: S.optional(__S(1089, __c68, 1)),
+          ShrinkPolicy: S.optional(__S(1121, __c70, 1)),
           ReconfigurationType: S.optional(S.String),
           Configurations: S.optional(__S(33, __c2, 1)),
         }),
       ).annotate({ identifier: "InstanceGroupModifyConfig" });
     case 1:
-      return S.Array(__S(1296, __c81, 0));
+      return S.Array(__S(1328, __c83, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           ClusterId: S.optional(S.String),
-          InstanceGroups: S.optional(__S(1297, __c81, 1)),
+          InstanceGroups: S.optional(__S(1329, __c83, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyInstanceGroupsInput" });
   }
 }
-function __c82(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5578,13 +5872,13 @@ function __c82(j: number): any {
         S.Struct({
           ClusterId: S.optional(S.String),
           InstanceGroupId: S.optional(S.String),
-          AutoScalingPolicy: S.optional(__S(1105, __c69, 1)),
+          AutoScalingPolicy: S.optional(__S(1137, __c71, 1)),
           ClusterArn: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "PutAutoScalingPolicyOutput" });
   }
 }
-function __c83(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5595,7 +5889,7 @@ function __c83(j: number): any {
       ).annotate({ identifier: "PutAutoTerminationPolicyInput" });
   }
 }
-function __c84(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5605,7 +5899,7 @@ function __c84(j: number): any {
       ).annotate({ identifier: "PutBlockPublicAccessConfigurationInput" });
   }
 }
-function __c85(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5616,7 +5910,27 @@ function __c85(j: number): any {
       ).annotate({ identifier: "PutManagedScalingPolicyInput" });
   }
 }
-function __c86(j: number): any {
+function __c88(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Platform: S.optional(S.String),
+          SystemTables: S.optional(__S(1008, __c63, 0)),
+          EncryptionConfiguration: S.optional(__S(1009, __c63, 1)),
+        }),
+      ).annotate({ identifier: "SystemTablesConfiguration" });
+    case 1:
+      return S.Array(__S(1408, __c88, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ Platforms: S.optional(__S(1409, __c88, 1)) }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "PutSystemTablesConfigurationInput" });
+  }
+}
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5626,7 +5940,7 @@ function __c86(j: number): any {
       ).annotate({ identifier: "RemoveAutoScalingPolicyInput" });
   }
 }
-function __c87(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5636,7 +5950,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "RemoveAutoTerminationPolicyInput" });
   }
 }
-function __c88(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5646,7 +5960,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "RemoveManagedScalingPolicyInput" });
   }
 }
-function __c89(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5658,7 +5972,7 @@ function __c89(j: number): any {
       ).annotate({ identifier: "RemoveTagsInput" });
   }
 }
-function __c90(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(128, __c8, 0));
@@ -5669,7 +5983,7 @@ function __c90(j: number): any {
           SlaveInstanceType: S.optional(S.String),
           InstanceCount: S.optional(S.Number),
           InstanceGroups: S.optional(__S(225, __c14, 1)),
-          InstanceFleets: S.optional(__S(1440, __c90, 0)),
+          InstanceFleets: S.optional(__S(1488, __c93, 0)),
           Ec2KeyName: S.optional(S.String),
           Placement: S.optional(__S(576, __c36, 0)),
           KeepJobFlowAliveWhenNoSteps: S.optional(S.Boolean),
@@ -5692,7 +6006,7 @@ function __c90(j: number): any {
         S.Struct({ Name: S.optional(S.String), Args: S.optional(__S(176, __c11, 0)) }),
       ).annotate({ identifier: "SupportedProductConfig" });
     case 4:
-      return S.Array(__S(1443, __c90, 3));
+      return S.Array(__S(1491, __c93, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -5702,12 +6016,12 @@ function __c90(j: number): any {
           AdditionalInfo: S.optional(S.String),
           AmiVersion: S.optional(S.String),
           ReleaseLabel: S.optional(S.String),
-          Instances: S.optional(__S(1441, __c90, 1)),
+          Instances: S.optional(__S(1489, __c93, 1)),
           Steps: S.optional(__S(272, __c17, 0)),
           StepExecutionRoleArn: S.optional(S.String),
-          BootstrapActions: S.optional(__S(1442, __c90, 2)),
+          BootstrapActions: S.optional(__S(1490, __c93, 2)),
           SupportedProducts: S.optional(__S(176, __c11, 0)),
-          NewSupportedProducts: S.optional(__S(1444, __c90, 4)),
+          NewSupportedProducts: S.optional(__S(1492, __c93, 4)),
           Applications: S.optional(__S(529, __c33, 1)),
           Configurations: S.optional(__S(33, __c2, 1)),
           VisibleToAllUsers: S.optional(S.Boolean),
@@ -5739,7 +6053,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "RunJobFlowOutput" });
   }
 }
-function __c91(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5750,7 +6064,7 @@ function __c91(j: number): any {
       ).annotate({ identifier: "SetKeepJobFlowAliveWhenNoStepsInput" });
   }
 }
-function __c92(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5761,7 +6075,7 @@ function __c92(j: number): any {
       ).annotate({ identifier: "SetTerminationProtectionInput" });
   }
 }
-function __c93(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5772,7 +6086,7 @@ function __c93(j: number): any {
       ).annotate({ identifier: "SetUnhealthyNodeReplacementInput" });
   }
 }
-function __c94(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5783,7 +6097,7 @@ function __c94(j: number): any {
       ).annotate({ identifier: "SetVisibleToAllUsersInput" });
   }
 }
-function __c95(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5808,7 +6122,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "StartNotebookExecutionOutput" });
   }
 }
-function __c96(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5835,7 +6149,7 @@ function __c96(j: number): any {
       ).annotate({ identifier: "StartSessionOutput" });
   }
 }
-function __c97(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5845,7 +6159,7 @@ function __c97(j: number): any {
       ).annotate({ identifier: "StopNotebookExecutionInput" });
   }
 }
-function __c98(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5855,7 +6169,7 @@ function __c98(j: number): any {
       ).annotate({ identifier: "TerminateJobFlowsInput" });
   }
 }
-function __c99(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5873,7 +6187,7 @@ function __c99(j: number): any {
       ).annotate({ identifier: "TerminateSessionOutput" });
   }
 }
-function __c100(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5888,7 +6202,7 @@ function __c100(j: number): any {
       ).annotate({ identifier: "UpdateStudioInput" });
   }
 }
-function __c101(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

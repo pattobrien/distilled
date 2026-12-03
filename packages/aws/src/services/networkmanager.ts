@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -190,13 +192,19 @@ export class CoreNetworkPolicyException
     {
       message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()),
       Errors: /*@__PURE__*/ S.optional(
-        /*@__PURE__*/ S.suspend(() => __S(465, __c29, 1)).annotate({
+        /*@__PURE__*/ S.suspend(() => __S(977, __c61, 1)).annotate({
           identifier: "CoreNetworkPolicyErrorList",
         }),
       ),
     },
     /*@__PURE__*/ T.HttpError(400),
   ).pipe(C.withBadRequestError) {}
+export class DryRunOperation
+  extends /*@__PURE__*/ S.TaggedError<DryRunOperation>()(
+    "DryRunOperation",
+    { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.HttpError(412),
+  ) {}
 export class InternalServerException
   extends /*@__PURE__*/ S.TaggedError<InternalServerException>()(
     "InternalServerException",
@@ -207,7 +215,7 @@ export class InternalServerException
       ),
     },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -216,7 +224,7 @@ export class ResourceNotFoundException
       ResourceId: S.String,
       ResourceType: S.String,
       Context: /*@__PURE__*/ S.optional(
-        /*@__PURE__*/ S.suspend(() => __S(1040, __c65, 0)).annotate({
+        /*@__PURE__*/ S.suspend(() => __S(1888, __c118, 0)).annotate({
           identifier: "ExceptionContextMap",
         }),
       ),
@@ -245,7 +253,7 @@ export class ThrottlingException
       ),
     },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ValidationException
   extends /*@__PURE__*/ S.TaggedError<ValidationException>()(
     "ValidationException",
@@ -257,7 +265,7 @@ export class ValidationException
         }),
       ),
       Fields: /*@__PURE__*/ S.optional(
-        /*@__PURE__*/ S.suspend(() => __S(1585, __c99, 1)).annotate({
+        /*@__PURE__*/ S.suspend(() => __S(2433, __c152, 1)).annotate({
           identifier: "ValidationExceptionFieldList",
         }),
       ),
@@ -294,22 +302,30 @@ export type ExternalRegionCodeList = string[];
 export type ResourceArn = string;
 export type ConstrainedString = string;
 export type NetworkFunctionGroupName = string;
+export type NatGatewaySupportState =
+  | "ENABLED"
+  | "ENABLING"
+  | "DISABLED"
+  | "DISABLING"
+  | "PENDING_ATTACHMENT_ACCEPTANCE"
+  | (string & {});
+export type BoxedBoolean = boolean;
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface ProposedSegmentChange {
-  Tags?: Tag[];
-  AttachmentPolicyRuleNumber?: number;
-  SegmentName?: string;
+  Tags?: Tag[] | undefined;
+  AttachmentPolicyRuleNumber?: number | undefined;
+  SegmentName?: string | undefined;
 }
 export interface ProposedNetworkFunctionGroupChange {
-  Tags?: Tag[];
-  AttachmentPolicyRuleNumber?: number;
-  NetworkFunctionGroupName?: string;
+  Tags?: Tag[] | undefined;
+  AttachmentPolicyRuleNumber?: number | undefined;
+  NetworkFunctionGroupName?: string | undefined;
 }
 export type AttachmentErrorCode =
   | "VPC_NOT_FOUND"
@@ -318,44 +334,52 @@ export type AttachmentErrorCode =
   | "SUBNET_NO_FREE_ADDRESSES"
   | "SUBNET_UNSUPPORTED_AVAILABILITY_ZONE"
   | "SUBNET_NO_IPV6_CIDRS"
+  | "SECURITY_GROUP_REFERENCING_UNSUPPORTED_AVAILABILITY_ZONE"
   | "VPN_CONNECTION_NOT_FOUND"
   | "MAXIMUM_NO_ENCAP_LIMIT_EXCEEDED"
   | "DIRECT_CONNECT_GATEWAY_NOT_FOUND"
   | "DIRECT_CONNECT_GATEWAY_EXISTING_ATTACHMENTS"
   | "DIRECT_CONNECT_GATEWAY_NO_PRIVATE_VIF"
   | "VPN_EXISTING_ASSOCIATIONS"
+  | "VPN_STATIC_ROUTES_NAT_UNSUPPORTED"
   | "VPC_UNSUPPORTED_FEATURES"
+  | "DIRECT_CONNECT_GATEWAY_TOPOLOGY_RESTRICTIONS"
+  | "CREATION_FAILED"
+  | "UPDATE_FAILED"
+  | "DELETION_FAILED"
   | (string & {});
 export type ServerSideString = string;
 export interface AttachmentError {
-  Code?: AttachmentErrorCode;
-  Message?: string;
-  ResourceArn?: string;
-  RequestId?: string;
+  Code?: AttachmentErrorCode | undefined;
+  Message?: string | undefined;
+  ResourceArn?: string | undefined;
+  RequestId?: string | undefined;
 }
 export type AttachmentErrorList = AttachmentError[];
 export interface Attachment {
-  CoreNetworkId?: string;
-  CoreNetworkArn?: string;
-  AttachmentId?: string;
-  OwnerAccountId?: string;
-  AttachmentType?: AttachmentType;
-  State?: AttachmentState;
-  EdgeLocation?: string;
-  EdgeLocations?: string[];
-  ResourceArn?: string;
-  AttachmentPolicyRuleNumber?: number;
-  SegmentName?: string;
-  NetworkFunctionGroupName?: string;
-  Tags?: Tag[];
-  ProposedSegmentChange?: ProposedSegmentChange;
-  ProposedNetworkFunctionGroupChange?: ProposedNetworkFunctionGroupChange;
-  CreatedAt?: Date;
-  UpdatedAt?: Date;
-  LastModificationErrors?: AttachmentError[];
+  CoreNetworkId?: string | undefined;
+  CoreNetworkArn?: string | undefined;
+  AttachmentId?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  AttachmentType?: AttachmentType | undefined;
+  State?: AttachmentState | undefined;
+  EdgeLocation?: string | undefined;
+  EdgeLocations?: string[] | undefined;
+  ResourceArn?: string | undefined;
+  AttachmentPolicyRuleNumber?: number | undefined;
+  SegmentName?: string | undefined;
+  NetworkFunctionGroupName?: string | undefined;
+  NatGatewaySupport?: NatGatewaySupportState | undefined;
+  NatSystemRouteSupport?: boolean | undefined;
+  Tags?: Tag[] | undefined;
+  ProposedSegmentChange?: ProposedSegmentChange | undefined;
+  ProposedNetworkFunctionGroupChange?: ProposedNetworkFunctionGroupChange | undefined;
+  CreatedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
+  LastModificationErrors?: AttachmentError[] | undefined;
 }
 export interface AcceptAttachmentResponse {
-  Attachment?: Attachment;
+  Attachment?: Attachment | undefined;
 }
 export type GlobalNetworkId = string;
 export type ConnectPeerId = string;
@@ -365,7 +389,7 @@ export interface AssociateConnectPeerRequest {
   GlobalNetworkId: string;
   ConnectPeerId: string;
   DeviceId: string;
-  LinkId?: string;
+  LinkId?: string | undefined;
 }
 export type ConnectPeerAssociationState =
   | "PENDING"
@@ -374,21 +398,42 @@ export type ConnectPeerAssociationState =
   | "DELETED"
   | (string & {});
 export interface ConnectPeerAssociation {
-  ConnectPeerId?: string;
-  GlobalNetworkId?: string;
-  DeviceId?: string;
-  LinkId?: string;
-  State?: ConnectPeerAssociationState;
+  ConnectPeerId?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  DeviceId?: string | undefined;
+  LinkId?: string | undefined;
+  State?: ConnectPeerAssociationState | undefined;
 }
 export interface AssociateConnectPeerResponse {
-  ConnectPeerAssociation?: ConnectPeerAssociation;
+  ConnectPeerAssociation?: ConnectPeerAssociation | undefined;
+}
+export type ContextStoreId = string;
+export type TransitGatewayArn = string;
+export interface AssociateContextStoreRequest {
+  ContextStoreId: string;
+  TransitGatewayArn?: string | undefined;
+}
+export type ContextStoreAssociationState =
+  | "ASSOCIATING"
+  | "ASSOCIATED"
+  | "DISASSOCIATING"
+  | "FAILED"
+  | (string & {});
+export interface ContextStoreAssociation {
+  ContextStoreId?: string | undefined;
+  TransitGatewayArn?: string | undefined;
+  CreatedAt?: Date | undefined;
+  State?: ContextStoreAssociationState | undefined;
+}
+export interface AssociateContextStoreResponse {
+  ContextStoreAssociation?: ContextStoreAssociation | undefined;
 }
 export type CustomerGatewayArn = string;
 export interface AssociateCustomerGatewayRequest {
   CustomerGatewayArn: string;
   GlobalNetworkId: string;
   DeviceId: string;
-  LinkId?: string;
+  LinkId?: string | undefined;
 }
 export type CustomerGatewayAssociationState =
   | "PENDING"
@@ -397,14 +442,14 @@ export type CustomerGatewayAssociationState =
   | "DELETED"
   | (string & {});
 export interface CustomerGatewayAssociation {
-  CustomerGatewayArn?: string;
-  GlobalNetworkId?: string;
-  DeviceId?: string;
-  LinkId?: string;
-  State?: CustomerGatewayAssociationState;
+  CustomerGatewayArn?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  DeviceId?: string | undefined;
+  LinkId?: string | undefined;
+  State?: CustomerGatewayAssociationState | undefined;
 }
 export interface AssociateCustomerGatewayResponse {
-  CustomerGatewayAssociation?: CustomerGatewayAssociation;
+  CustomerGatewayAssociation?: CustomerGatewayAssociation | undefined;
 }
 export interface AssociateLinkRequest {
   GlobalNetworkId: string;
@@ -413,20 +458,20 @@ export interface AssociateLinkRequest {
 }
 export type LinkAssociationState = "PENDING" | "AVAILABLE" | "DELETING" | "DELETED" | (string & {});
 export interface LinkAssociation {
-  GlobalNetworkId?: string;
-  DeviceId?: string;
-  LinkId?: string;
-  LinkAssociationState?: LinkAssociationState;
+  GlobalNetworkId?: string | undefined;
+  DeviceId?: string | undefined;
+  LinkId?: string | undefined;
+  LinkAssociationState?: LinkAssociationState | undefined;
 }
 export interface AssociateLinkResponse {
-  LinkAssociation?: LinkAssociation;
+  LinkAssociation?: LinkAssociation | undefined;
 }
 export type TransitGatewayConnectPeerArn = string;
 export interface AssociateTransitGatewayConnectPeerRequest {
   GlobalNetworkId: string;
   TransitGatewayConnectPeerArn: string;
   DeviceId: string;
-  LinkId?: string;
+  LinkId?: string | undefined;
 }
 export type TransitGatewayConnectPeerAssociationState =
   | "PENDING"
@@ -435,95 +480,105 @@ export type TransitGatewayConnectPeerAssociationState =
   | "DELETED"
   | (string & {});
 export interface TransitGatewayConnectPeerAssociation {
-  TransitGatewayConnectPeerArn?: string;
-  GlobalNetworkId?: string;
-  DeviceId?: string;
-  LinkId?: string;
-  State?: TransitGatewayConnectPeerAssociationState;
+  TransitGatewayConnectPeerArn?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  DeviceId?: string | undefined;
+  LinkId?: string | undefined;
+  State?: TransitGatewayConnectPeerAssociationState | undefined;
 }
 export interface AssociateTransitGatewayConnectPeerResponse {
-  TransitGatewayConnectPeerAssociation?: TransitGatewayConnectPeerAssociation;
+  TransitGatewayConnectPeerAssociation?: TransitGatewayConnectPeerAssociation | undefined;
 }
+export type NatGatewaySupportValue = "ENABLE" | "DISABLE" | (string & {});
+export type NatRuleNumber = number;
+export type IPAddress = string;
+export interface NatRuleRequest {
+  RuleNumber: number;
+  MatchSourceCidr: string;
+  NatCidr: string;
+}
+export type NatRuleRequestList = NatRuleRequest[];
 export type TunnelProtocol = "GRE" | "NO_ENCAP" | (string & {});
 export interface ConnectAttachmentOptions {
-  Protocol?: TunnelProtocol;
+  Protocol?: TunnelProtocol | undefined;
 }
 export type ClientToken = string;
 export interface CreateConnectAttachmentRequest {
   CoreNetworkId: string;
   EdgeLocation: string;
   TransportAttachmentId: string;
-  RoutingPolicyLabel?: string;
+  RoutingPolicyLabel?: string | undefined;
+  NatGatewaySupport?: NatGatewaySupportValue | undefined;
+  NatGatewayRules?: NatRuleRequest[] | undefined;
   Options: ConnectAttachmentOptions;
-  Tags?: Tag[];
-  ClientToken?: string;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
 }
 export interface ConnectAttachment {
-  Attachment?: Attachment;
-  TransportAttachmentId?: string;
-  Options?: ConnectAttachmentOptions;
+  Attachment?: Attachment | undefined;
+  TransportAttachmentId?: string | undefined;
+  Options?: ConnectAttachmentOptions | undefined;
 }
 export interface CreateConnectAttachmentResponse {
-  ConnectAttachment?: ConnectAttachment;
+  ConnectAttachment?: ConnectAttachment | undefined;
 }
 export interface CreateConnectionRequest {
   GlobalNetworkId: string;
   DeviceId: string;
   ConnectedDeviceId: string;
-  LinkId?: string;
-  ConnectedLinkId?: string;
-  Description?: string;
-  Tags?: Tag[];
+  LinkId?: string | undefined;
+  ConnectedLinkId?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type ConnectionId = string;
 export type ConnectionArn = string;
 export type ConnectionState = "PENDING" | "AVAILABLE" | "DELETING" | "UPDATING" | (string & {});
 export interface Connection {
-  ConnectionId?: string;
-  ConnectionArn?: string;
-  GlobalNetworkId?: string;
-  DeviceId?: string;
-  ConnectedDeviceId?: string;
-  LinkId?: string;
-  ConnectedLinkId?: string;
-  Description?: string;
-  CreatedAt?: Date;
-  State?: ConnectionState;
-  Tags?: Tag[];
+  ConnectionId?: string | undefined;
+  ConnectionArn?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  DeviceId?: string | undefined;
+  ConnectedDeviceId?: string | undefined;
+  LinkId?: string | undefined;
+  ConnectedLinkId?: string | undefined;
+  Description?: string | undefined;
+  CreatedAt?: Date | undefined;
+  State?: ConnectionState | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateConnectionResponse {
-  Connection?: Connection;
+  Connection?: Connection | undefined;
 }
-export type IPAddress = string;
 export interface BgpOptions {
-  PeerAsn?: number;
+  PeerAsn?: number | undefined;
 }
 export type ConstrainedStringList = string[];
 export type SubnetArn = string;
 export interface CreateConnectPeerRequest {
   ConnectAttachmentId: string;
-  CoreNetworkAddress?: string;
+  CoreNetworkAddress?: string | undefined;
   PeerAddress: string;
-  BgpOptions?: BgpOptions;
-  InsideCidrBlocks?: string[];
-  Tags?: Tag[];
-  ClientToken?: string;
-  SubnetArn?: string;
+  BgpOptions?: BgpOptions | undefined;
+  InsideCidrBlocks?: string[] | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
+  SubnetArn?: string | undefined;
 }
 export type ConnectPeerState = "CREATING" | "FAILED" | "AVAILABLE" | "DELETING" | (string & {});
 export interface ConnectPeerBgpConfiguration {
-  CoreNetworkAsn?: number;
-  PeerAsn?: number;
-  CoreNetworkAddress?: string;
-  PeerAddress?: string;
+  CoreNetworkAsn?: number | undefined;
+  PeerAsn?: number | undefined;
+  CoreNetworkAddress?: string | undefined;
+  PeerAddress?: string | undefined;
 }
 export type ConnectPeerBgpConfigurationList = ConnectPeerBgpConfiguration[];
 export interface ConnectPeerConfiguration {
-  CoreNetworkAddress?: string;
-  PeerAddress?: string;
-  InsideCidrBlocks?: string[];
-  Protocol?: TunnelProtocol;
-  BgpConfigurations?: ConnectPeerBgpConfiguration[];
+  CoreNetworkAddress?: string | undefined;
+  PeerAddress?: string | undefined;
+  InsideCidrBlocks?: string[] | undefined;
+  Protocol?: TunnelProtocol | undefined;
+  BgpConfigurations?: ConnectPeerBgpConfiguration[] | undefined;
 }
 export type ConnectPeerErrorCode =
   | "EDGE_LOCATION_NO_FREE_IPS"
@@ -532,236 +587,374 @@ export type ConnectPeerErrorCode =
   | "IP_OUTSIDE_SUBNET_CIDR_RANGE"
   | "INVALID_INSIDE_CIDR_BLOCK"
   | "NO_ASSOCIATED_CIDR_BLOCK"
+  | "CREATION_FAILED"
+  | "DELETION_FAILED"
   | (string & {});
 export interface ConnectPeerError {
-  Code?: ConnectPeerErrorCode;
-  Message?: string;
-  ResourceArn?: string;
-  RequestId?: string;
+  Code?: ConnectPeerErrorCode | undefined;
+  Message?: string | undefined;
+  ResourceArn?: string | undefined;
+  RequestId?: string | undefined;
 }
 export type ConnectPeerErrorList = ConnectPeerError[];
 export interface ConnectPeer {
-  CoreNetworkId?: string;
-  ConnectAttachmentId?: string;
-  ConnectPeerId?: string;
-  EdgeLocation?: string;
-  State?: ConnectPeerState;
-  CreatedAt?: Date;
-  Configuration?: ConnectPeerConfiguration;
-  Tags?: Tag[];
-  SubnetArn?: string;
-  LastModificationErrors?: ConnectPeerError[];
+  CoreNetworkId?: string | undefined;
+  ConnectAttachmentId?: string | undefined;
+  ConnectPeerId?: string | undefined;
+  EdgeLocation?: string | undefined;
+  State?: ConnectPeerState | undefined;
+  CreatedAt?: Date | undefined;
+  Configuration?: ConnectPeerConfiguration | undefined;
+  Tags?: Tag[] | undefined;
+  SubnetArn?: string | undefined;
+  LastModificationErrors?: ConnectPeerError[] | undefined;
 }
 export interface CreateConnectPeerResponse {
-  ConnectPeer?: ConnectPeer;
+  ConnectPeer?: ConnectPeer | undefined;
+}
+export interface CreateContextStoreRequest {
+  GlobalNetworkId: string;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
+}
+export type ContextStoreArn = string;
+export type ContextStoreState =
+  | "PENDING"
+  | "AVAILABLE"
+  | "UPDATING"
+  | "DELETING"
+  | "DELETED"
+  | (string & {});
+export interface ContextStore {
+  GlobalNetworkId?: string | undefined;
+  ContextStoreId?: string | undefined;
+  ContextStoreArn?: string | undefined;
+  Description?: string | undefined;
+  CreatedAt?: Date | undefined;
+  State?: ContextStoreState | undefined;
+  Tags?: Tag[] | undefined;
+}
+export interface CreateContextStoreResponse {
+  ContextStore?: ContextStore | undefined;
 }
 export type CoreNetworkPolicyDocument = string;
 export interface CreateCoreNetworkRequest {
   GlobalNetworkId: string;
-  Description?: string;
-  Tags?: Tag[];
-  PolicyDocument?: string;
-  ClientToken?: string;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
+  PolicyDocument?: string | undefined;
+  ClientToken?: string | undefined;
 }
 export type CoreNetworkState = "CREATING" | "UPDATING" | "AVAILABLE" | "DELETING" | (string & {});
 export interface CoreNetworkSegment {
-  Name?: string;
-  EdgeLocations?: string[];
-  SharedSegments?: string[];
+  Name?: string | undefined;
+  EdgeLocations?: string[] | undefined;
+  SharedSegments?: string[] | undefined;
 }
 export type CoreNetworkSegmentList = CoreNetworkSegment[];
 export interface ServiceInsertionSegments {
-  SendVia?: string[];
-  SendTo?: string[];
+  SendVia?: string[] | undefined;
+  SendTo?: string[] | undefined;
 }
 export interface CoreNetworkNetworkFunctionGroup {
-  Name?: string;
-  EdgeLocations?: string[];
-  Segments?: ServiceInsertionSegments;
+  Name?: string | undefined;
+  EdgeLocations?: string[] | undefined;
+  Segments?: ServiceInsertionSegments | undefined;
 }
 export type CoreNetworkNetworkFunctionGroupList = CoreNetworkNetworkFunctionGroup[];
 export interface CoreNetworkEdge {
-  EdgeLocation?: string;
-  Asn?: number;
-  InsideCidrBlocks?: string[];
+  EdgeLocation?: string | undefined;
+  Asn?: number | undefined;
+  InsideCidrBlocks?: string[] | undefined;
 }
 export type CoreNetworkEdgeList = CoreNetworkEdge[];
 export interface CoreNetwork {
-  GlobalNetworkId?: string;
-  CoreNetworkId?: string;
-  CoreNetworkArn?: string;
-  Description?: string;
-  CreatedAt?: Date;
-  State?: CoreNetworkState;
-  Segments?: CoreNetworkSegment[];
-  NetworkFunctionGroups?: CoreNetworkNetworkFunctionGroup[];
-  Edges?: CoreNetworkEdge[];
-  Tags?: Tag[];
+  GlobalNetworkId?: string | undefined;
+  CoreNetworkId?: string | undefined;
+  CoreNetworkArn?: string | undefined;
+  Description?: string | undefined;
+  CreatedAt?: Date | undefined;
+  State?: CoreNetworkState | undefined;
+  Segments?: CoreNetworkSegment[] | undefined;
+  NetworkFunctionGroups?: CoreNetworkNetworkFunctionGroup[] | undefined;
+  Edges?: CoreNetworkEdge[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateCoreNetworkResponse {
-  CoreNetwork?: CoreNetwork;
+  CoreNetwork?: CoreNetwork | undefined;
 }
 export type PrefixListArn = string;
 export interface CreateCoreNetworkPrefixListAssociationRequest {
   CoreNetworkId: string;
   PrefixListArn: string;
   PrefixListAlias: string;
-  ClientToken?: string;
+  ClientToken?: string | undefined;
 }
 export interface CreateCoreNetworkPrefixListAssociationResponse {
-  CoreNetworkId?: string;
-  PrefixListArn?: string;
-  PrefixListAlias?: string;
+  CoreNetworkId?: string | undefined;
+  PrefixListArn?: string | undefined;
+  PrefixListAlias?: string | undefined;
 }
 export interface AWSLocation {
-  Zone?: string;
-  SubnetArn?: string;
+  Zone?: string | undefined;
+  SubnetArn?: string | undefined;
 }
 export interface Location {
-  Address?: string;
-  Latitude?: string;
-  Longitude?: string;
+  Address?: string | undefined;
+  Latitude?: string | undefined;
+  Longitude?: string | undefined;
 }
 export type SiteId = string;
 export interface CreateDeviceRequest {
   GlobalNetworkId: string;
-  AWSLocation?: AWSLocation;
-  Description?: string;
-  Type?: string;
-  Vendor?: string;
-  Model?: string;
-  SerialNumber?: string;
-  Location?: Location;
-  SiteId?: string;
-  Tags?: Tag[];
+  AWSLocation?: AWSLocation | undefined;
+  Description?: string | undefined;
+  Type?: string | undefined;
+  Vendor?: string | undefined;
+  Model?: string | undefined;
+  SerialNumber?: string | undefined;
+  Location?: Location | undefined;
+  SiteId?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type DeviceArn = string;
 export type DeviceState = "PENDING" | "AVAILABLE" | "DELETING" | "UPDATING" | (string & {});
 export interface Device {
-  DeviceId?: string;
-  DeviceArn?: string;
-  GlobalNetworkId?: string;
-  AWSLocation?: AWSLocation;
-  Description?: string;
-  Type?: string;
-  Vendor?: string;
-  Model?: string;
-  SerialNumber?: string;
-  Location?: Location;
-  SiteId?: string;
-  CreatedAt?: Date;
-  State?: DeviceState;
-  Tags?: Tag[];
+  DeviceId?: string | undefined;
+  DeviceArn?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  AWSLocation?: AWSLocation | undefined;
+  Description?: string | undefined;
+  Type?: string | undefined;
+  Vendor?: string | undefined;
+  Model?: string | undefined;
+  SerialNumber?: string | undefined;
+  Location?: Location | undefined;
+  SiteId?: string | undefined;
+  CreatedAt?: Date | undefined;
+  State?: DeviceState | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateDeviceResponse {
-  Device?: Device;
+  Device?: Device | undefined;
 }
 export type DirectConnectGatewayArn = string;
 export interface CreateDirectConnectGatewayAttachmentRequest {
   CoreNetworkId: string;
   DirectConnectGatewayArn: string;
-  RoutingPolicyLabel?: string;
+  RoutingPolicyLabel?: string | undefined;
   EdgeLocations: string[];
-  Tags?: Tag[];
-  ClientToken?: string;
+  NatGatewaySupport?: NatGatewaySupportValue | undefined;
+  NatSystemRouteSupport?: boolean | undefined;
+  NatGatewayRules?: NatRuleRequest[] | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
 }
 export interface DirectConnectGatewayAttachment {
-  Attachment?: Attachment;
-  DirectConnectGatewayArn?: string;
+  Attachment?: Attachment | undefined;
+  DirectConnectGatewayArn?: string | undefined;
 }
 export interface CreateDirectConnectGatewayAttachmentResponse {
-  DirectConnectGatewayAttachment?: DirectConnectGatewayAttachment;
+  DirectConnectGatewayAttachment?: DirectConnectGatewayAttachment | undefined;
 }
 export interface CreateGlobalNetworkRequest {
-  Description?: string;
-  Tags?: Tag[];
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type GlobalNetworkArn = string;
 export type GlobalNetworkState = "PENDING" | "AVAILABLE" | "DELETING" | "UPDATING" | (string & {});
 export interface GlobalNetwork {
-  GlobalNetworkId?: string;
-  GlobalNetworkArn?: string;
-  Description?: string;
-  CreatedAt?: Date;
-  State?: GlobalNetworkState;
-  Tags?: Tag[];
+  GlobalNetworkId?: string | undefined;
+  GlobalNetworkArn?: string | undefined;
+  Description?: string | undefined;
+  CreatedAt?: Date | undefined;
+  State?: GlobalNetworkState | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateGlobalNetworkResponse {
-  GlobalNetwork?: GlobalNetwork;
+  GlobalNetwork?: GlobalNetwork | undefined;
 }
 export interface Bandwidth {
-  UploadSpeed?: number;
-  DownloadSpeed?: number;
+  UploadSpeed?: number | undefined;
+  DownloadSpeed?: number | undefined;
 }
 export interface CreateLinkRequest {
   GlobalNetworkId: string;
-  Description?: string;
-  Type?: string;
+  Description?: string | undefined;
+  Type?: string | undefined;
   Bandwidth: Bandwidth;
-  Provider?: string;
+  Provider?: string | undefined;
   SiteId: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type LinkArn = string;
 export type LinkState = "PENDING" | "AVAILABLE" | "DELETING" | "UPDATING" | (string & {});
 export interface Link {
-  LinkId?: string;
-  LinkArn?: string;
-  GlobalNetworkId?: string;
-  SiteId?: string;
-  Description?: string;
-  Type?: string;
-  Bandwidth?: Bandwidth;
-  Provider?: string;
-  CreatedAt?: Date;
-  State?: LinkState;
-  Tags?: Tag[];
+  LinkId?: string | undefined;
+  LinkArn?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  SiteId?: string | undefined;
+  Description?: string | undefined;
+  Type?: string | undefined;
+  Bandwidth?: Bandwidth | undefined;
+  Provider?: string | undefined;
+  CreatedAt?: Date | undefined;
+  State?: LinkState | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateLinkResponse {
-  Link?: Link;
+  Link?: Link | undefined;
 }
 export interface CreateSiteRequest {
   GlobalNetworkId: string;
-  Description?: string;
-  Location?: Location;
-  Tags?: Tag[];
+  Description?: string | undefined;
+  Location?: Location | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type SiteArn = string;
 export type SiteState = "PENDING" | "AVAILABLE" | "DELETING" | "UPDATING" | (string & {});
 export interface Site {
-  SiteId?: string;
-  SiteArn?: string;
-  GlobalNetworkId?: string;
-  Description?: string;
-  Location?: Location;
-  CreatedAt?: Date;
-  State?: SiteState;
-  Tags?: Tag[];
+  SiteId?: string | undefined;
+  SiteArn?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  Description?: string | undefined;
+  Location?: Location | undefined;
+  CreatedAt?: Date | undefined;
+  State?: SiteState | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateSiteResponse {
-  Site?: Site;
+  Site?: Site | undefined;
 }
 export type VpnConnectionArn = string;
 export interface CreateSiteToSiteVpnAttachmentRequest {
   CoreNetworkId: string;
   VpnConnectionArn: string;
-  RoutingPolicyLabel?: string;
-  Tags?: Tag[];
-  ClientToken?: string;
+  RoutingPolicyLabel?: string | undefined;
+  NatGatewaySupport?: NatGatewaySupportValue | undefined;
+  NatSystemRouteSupport?: boolean | undefined;
+  NatGatewayRules?: NatRuleRequest[] | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
 }
 export interface SiteToSiteVpnAttachment {
-  Attachment?: Attachment;
-  VpnConnectionArn?: string;
+  Attachment?: Attachment | undefined;
+  VpnConnectionArn?: string | undefined;
 }
 export interface CreateSiteToSiteVpnAttachmentResponse {
-  SiteToSiteVpnAttachment?: SiteToSiteVpnAttachment;
+  SiteToSiteVpnAttachment?: SiteToSiteVpnAttachment | undefined;
 }
-export type TransitGatewayArn = string;
+export type SseRegionNameList = string[];
+export type SseVendor = string;
+export type SseLicenseModel = "BRING_YOUR_OWN_LICENSE" | "AWS_MARKETPLACE" | (string & {});
+export interface CreateSseConnectRequest {
+  Description?: string | undefined;
+  SseRegions: string[];
+  SseVendor: string;
+  SseLicenseModel?: SseLicenseModel | undefined;
+  DryRun?: boolean | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
+}
+export type SseConnectId = string;
+export type SseConnectArn = string;
+export type SseConnectPeerHealthStatus = "HEALTHY" | "UNHEALTHY" | (string & {});
+export interface SseConnectSseRegion {
+  RegionName?: string | undefined;
+  PeerHealthStatus?: SseConnectPeerHealthStatus | undefined;
+}
+export type SseRegionList = SseConnectSseRegion[];
+export interface SseConnectAttachmentRegion {
+  RegionName?: string | undefined;
+}
+export type SseConnectAttachmentRegionList = SseConnectAttachmentRegion[];
+export type SseConnectState =
+  | "CREATING"
+  | "AVAILABLE"
+  | "UPDATING"
+  | "FAILED"
+  | "DELETING"
+  | "DELETED"
+  | (string & {});
+export type SseConnectPartnerLinkStatus = "PENDING" | "LINKED" | "NOT_LINKED" | (string & {});
+export interface SseConnect {
+  SseConnectId?: string | undefined;
+  SseConnectArn?: string | undefined;
+  Description?: string | undefined;
+  SseRegions?: SseConnectSseRegion[] | undefined;
+  AttachmentRegions?: SseConnectAttachmentRegion[] | undefined;
+  SseVendor?: string | undefined;
+  State?: SseConnectState | undefined;
+  PartnerLinkStatus?: SseConnectPartnerLinkStatus | undefined;
+  CreatedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
+  Tags?: Tag[] | undefined;
+}
+export interface CreateSseConnectResponse {
+  SseConnect?: SseConnect | undefined;
+}
+export interface CreateSseConnectAttachmentRequest {
+  CoreNetworkId: string;
+  SseConnectArn: string;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
+}
+export interface SseConnectAttachment {
+  Attachment?: Attachment | undefined;
+  SseConnectArn?: string | undefined;
+}
+export interface CreateSseConnectAttachmentResponse {
+  SseConnectAttachment?: SseConnectAttachment | undefined;
+}
+export interface CreateSseConnectTransitGatewayAttachmentRequest {
+  SseConnectId: string;
+  TransitGatewayArn: string;
+  DryRun?: boolean | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
+}
+export type SseConnectTransitGatewayAttachmentId = string;
+export type SseConnectTransitGatewayAttachmentArn = string;
+export type TransitGatewayAttachmentId = string;
+export type SseConnectTransitGatewayAttachmentState =
+  | "CREATING"
+  | "PENDING_ATTACHMENT_ACCEPTANCE"
+  | "AVAILABLE"
+  | "UPDATING"
+  | "FAILED"
+  | "REJECTED"
+  | "DELETING"
+  | "DELETED"
+  | (string & {});
+export type SseConnectTransitGatewayAttachmentStateReasonCode =
+  | "TRANSIT_GATEWAY_OWNER_REJECTED"
+  | (string & {});
+export interface SseConnectTransitGatewayAttachmentStateReason {
+  Code?: SseConnectTransitGatewayAttachmentStateReasonCode | undefined;
+  Message?: string | undefined;
+}
+export interface SseConnectTransitGatewayAttachment {
+  SseConnectTransitGatewayAttachmentId?: string | undefined;
+  SseConnectTransitGatewayAttachmentArn?: string | undefined;
+  SseConnectId?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  TransitGatewayArn?: string | undefined;
+  TransitGatewayAttachmentId?: string | undefined;
+  State?: SseConnectTransitGatewayAttachmentState | undefined;
+  StateReason?: SseConnectTransitGatewayAttachmentStateReason | undefined;
+  CreatedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
+  Tags?: Tag[] | undefined;
+}
+export interface CreateSseConnectTransitGatewayAttachmentResponse {
+  SseConnectTransitGatewayAttachment?: SseConnectTransitGatewayAttachment | undefined;
+}
 export interface CreateTransitGatewayPeeringRequest {
   CoreNetworkId: string;
   TransitGatewayArn: string;
-  Tags?: Tag[];
-  ClientToken?: string;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
 }
 export type PeeringId = string;
 export type PeeringType = "TRANSIT_GATEWAY" | (string & {});
@@ -773,105 +966,116 @@ export type PeeringErrorCode =
   | "INTERNAL_ERROR"
   | "EDGE_LOCATION_PEER_DUPLICATE"
   | "INVALID_TRANSIT_GATEWAY_STATE"
+  | "TRANSIT_GATEWAY_ENCRYPTION_NOT_SUPPORTED"
+  | "CREATION_FAILED"
+  | "DELETION_FAILED"
   | (string & {});
 export interface PermissionsErrorContext {
-  MissingPermission?: string;
+  MissingPermission?: string | undefined;
 }
 export interface PeeringError {
-  Code?: PeeringErrorCode;
-  Message?: string;
-  ResourceArn?: string;
-  RequestId?: string;
-  MissingPermissionsContext?: PermissionsErrorContext;
+  Code?: PeeringErrorCode | undefined;
+  Message?: string | undefined;
+  ResourceArn?: string | undefined;
+  RequestId?: string | undefined;
+  MissingPermissionsContext?: PermissionsErrorContext | undefined;
 }
 export type PeeringErrorList = PeeringError[];
 export interface Peering {
-  CoreNetworkId?: string;
-  CoreNetworkArn?: string;
-  PeeringId?: string;
-  OwnerAccountId?: string;
-  PeeringType?: PeeringType;
-  State?: PeeringState;
-  EdgeLocation?: string;
-  ResourceArn?: string;
-  Tags?: Tag[];
-  CreatedAt?: Date;
-  LastModificationErrors?: PeeringError[];
+  CoreNetworkId?: string | undefined;
+  CoreNetworkArn?: string | undefined;
+  PeeringId?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  PeeringType?: PeeringType | undefined;
+  State?: PeeringState | undefined;
+  EdgeLocation?: string | undefined;
+  ResourceArn?: string | undefined;
+  Tags?: Tag[] | undefined;
+  CreatedAt?: Date | undefined;
+  LastModificationErrors?: PeeringError[] | undefined;
 }
 export type TransitGatewayPeeringAttachmentId = string;
 export interface TransitGatewayPeering {
-  Peering?: Peering;
-  TransitGatewayArn?: string;
-  TransitGatewayPeeringAttachmentId?: string;
+  Peering?: Peering | undefined;
+  TransitGatewayArn?: string | undefined;
+  TransitGatewayPeeringAttachmentId?: string | undefined;
 }
 export interface CreateTransitGatewayPeeringResponse {
-  TransitGatewayPeering?: TransitGatewayPeering;
+  TransitGatewayPeering?: TransitGatewayPeering | undefined;
 }
 export type TransitGatewayRouteTableArn = string;
 export interface CreateTransitGatewayRouteTableAttachmentRequest {
   PeeringId: string;
   TransitGatewayRouteTableArn: string;
-  RoutingPolicyLabel?: string;
-  Tags?: Tag[];
-  ClientToken?: string;
+  RoutingPolicyLabel?: string | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
 }
 export interface TransitGatewayRouteTableAttachment {
-  Attachment?: Attachment;
-  PeeringId?: string;
-  TransitGatewayRouteTableArn?: string;
+  Attachment?: Attachment | undefined;
+  PeeringId?: string | undefined;
+  TransitGatewayRouteTableArn?: string | undefined;
 }
 export interface CreateTransitGatewayRouteTableAttachmentResponse {
-  TransitGatewayRouteTableAttachment?: TransitGatewayRouteTableAttachment;
+  TransitGatewayRouteTableAttachment?: TransitGatewayRouteTableAttachment | undefined;
 }
 export type VpcArn = string;
 export type SubnetArnList = string[];
 export interface VpcOptions {
-  Ipv6Support?: boolean;
-  ApplianceModeSupport?: boolean;
-  DnsSupport?: boolean;
-  SecurityGroupReferencingSupport?: boolean;
+  Ipv6Support?: boolean | undefined;
+  ApplianceModeSupport?: boolean | undefined;
+  DnsSupport?: boolean | undefined;
+  SecurityGroupReferencingSupport?: boolean | undefined;
 }
 export interface CreateVpcAttachmentRequest {
   CoreNetworkId: string;
   VpcArn: string;
   SubnetArns: string[];
-  Options?: VpcOptions;
-  RoutingPolicyLabel?: string;
-  Tags?: Tag[];
-  ClientToken?: string;
+  Options?: VpcOptions | undefined;
+  RoutingPolicyLabel?: string | undefined;
+  NatGatewaySupport?: NatGatewaySupportValue | undefined;
+  NatGatewayRules?: NatRuleRequest[] | undefined;
+  Tags?: Tag[] | undefined;
+  ClientToken?: string | undefined;
 }
 export interface VpcAttachment {
-  Attachment?: Attachment;
-  SubnetArns?: string[];
-  Options?: VpcOptions;
+  Attachment?: Attachment | undefined;
+  SubnetArns?: string[] | undefined;
+  Options?: VpcOptions | undefined;
 }
 export interface CreateVpcAttachmentResponse {
-  VpcAttachment?: VpcAttachment;
+  VpcAttachment?: VpcAttachment | undefined;
 }
 export interface DeleteAttachmentRequest {
   AttachmentId: string;
 }
 export interface DeleteAttachmentResponse {
-  Attachment?: Attachment;
+  Attachment?: Attachment | undefined;
 }
 export interface DeleteConnectionRequest {
   GlobalNetworkId: string;
   ConnectionId: string;
 }
 export interface DeleteConnectionResponse {
-  Connection?: Connection;
+  Connection?: Connection | undefined;
 }
 export interface DeleteConnectPeerRequest {
   ConnectPeerId: string;
 }
 export interface DeleteConnectPeerResponse {
-  ConnectPeer?: ConnectPeer;
+  ConnectPeer?: ConnectPeer | undefined;
+}
+export interface DeleteContextStoreRequest {
+  ContextStoreId: string;
+}
+export interface DeleteContextStoreResponse {
+  ContextStore?: ContextStore | undefined;
 }
 export interface DeleteCoreNetworkRequest {
   CoreNetworkId: string;
 }
 export interface DeleteCoreNetworkResponse {
-  CoreNetwork?: CoreNetwork;
+  CoreNetwork?: CoreNetwork | undefined;
 }
 export interface DeleteCoreNetworkPolicyVersionRequest {
   CoreNetworkId: string;
@@ -889,56 +1093,56 @@ export type ChangeSetState =
 export interface CoreNetworkPolicyError {
   ErrorCode: string;
   Message: string;
-  Path?: string;
+  Path?: string | undefined;
 }
 export type CoreNetworkPolicyErrorList = CoreNetworkPolicyError[];
 export type SynthesizedJsonCoreNetworkPolicyDocument = string;
 export interface CoreNetworkPolicy {
-  CoreNetworkId?: string;
-  PolicyVersionId?: number;
-  Alias?: CoreNetworkPolicyAlias;
-  Description?: string;
-  CreatedAt?: Date;
-  ChangeSetState?: ChangeSetState;
-  PolicyErrors?: CoreNetworkPolicyError[];
-  PolicyDocument?: string;
+  CoreNetworkId?: string | undefined;
+  PolicyVersionId?: number | undefined;
+  Alias?: CoreNetworkPolicyAlias | undefined;
+  Description?: string | undefined;
+  CreatedAt?: Date | undefined;
+  ChangeSetState?: ChangeSetState | undefined;
+  PolicyErrors?: CoreNetworkPolicyError[] | undefined;
+  PolicyDocument?: string | undefined;
 }
 export interface DeleteCoreNetworkPolicyVersionResponse {
-  CoreNetworkPolicy?: CoreNetworkPolicy;
+  CoreNetworkPolicy?: CoreNetworkPolicy | undefined;
 }
 export interface DeleteCoreNetworkPrefixListAssociationRequest {
   CoreNetworkId: string;
   PrefixListArn: string;
 }
 export interface DeleteCoreNetworkPrefixListAssociationResponse {
-  CoreNetworkId?: string;
-  PrefixListArn?: string;
+  CoreNetworkId?: string | undefined;
+  PrefixListArn?: string | undefined;
 }
 export interface DeleteDeviceRequest {
   GlobalNetworkId: string;
   DeviceId: string;
 }
 export interface DeleteDeviceResponse {
-  Device?: Device;
+  Device?: Device | undefined;
 }
 export interface DeleteGlobalNetworkRequest {
   GlobalNetworkId: string;
 }
 export interface DeleteGlobalNetworkResponse {
-  GlobalNetwork?: GlobalNetwork;
+  GlobalNetwork?: GlobalNetwork | undefined;
 }
 export interface DeleteLinkRequest {
   GlobalNetworkId: string;
   LinkId: string;
 }
 export interface DeleteLinkResponse {
-  Link?: Link;
+  Link?: Link | undefined;
 }
 export interface DeletePeeringRequest {
   PeeringId: string;
 }
 export interface DeletePeeringResponse {
-  Peering?: Peering;
+  Peering?: Peering | undefined;
 }
 export interface DeleteResourcePolicyRequest {
   ResourceArn: string;
@@ -949,7 +1153,21 @@ export interface DeleteSiteRequest {
   SiteId: string;
 }
 export interface DeleteSiteResponse {
-  Site?: Site;
+  Site?: Site | undefined;
+}
+export interface DeleteSseConnectRequest {
+  SseConnectId: string;
+  DryRun?: boolean | undefined;
+}
+export interface DeleteSseConnectResponse {
+  SseConnect?: SseConnect | undefined;
+}
+export interface DeleteSseConnectTransitGatewayAttachmentRequest {
+  SseConnectTransitGatewayAttachmentId: string;
+  DryRun?: boolean | undefined;
+}
+export interface DeleteSseConnectTransitGatewayAttachmentResponse {
+  SseConnectTransitGatewayAttachment?: SseConnectTransitGatewayAttachment | undefined;
 }
 export interface DeregisterTransitGatewayRequest {
   GlobalNetworkId: string;
@@ -963,43 +1181,50 @@ export type TransitGatewayRegistrationState =
   | "FAILED"
   | (string & {});
 export interface TransitGatewayRegistrationStateReason {
-  Code?: TransitGatewayRegistrationState;
-  Message?: string;
+  Code?: TransitGatewayRegistrationState | undefined;
+  Message?: string | undefined;
 }
 export interface TransitGatewayRegistration {
-  GlobalNetworkId?: string;
-  TransitGatewayArn?: string;
-  State?: TransitGatewayRegistrationStateReason;
+  GlobalNetworkId?: string | undefined;
+  TransitGatewayArn?: string | undefined;
+  State?: TransitGatewayRegistrationStateReason | undefined;
 }
 export interface DeregisterTransitGatewayResponse {
-  TransitGatewayRegistration?: TransitGatewayRegistration;
+  TransitGatewayRegistration?: TransitGatewayRegistration | undefined;
 }
 export type GlobalNetworkIdList = string[];
 export type MaxResults = number;
 export type NextToken = string;
 export interface DescribeGlobalNetworksRequest {
-  GlobalNetworkIds?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  GlobalNetworkIds?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type GlobalNetworkList = GlobalNetwork[];
 export interface DescribeGlobalNetworksResponse {
-  GlobalNetworks?: GlobalNetwork[];
-  NextToken?: string;
+  GlobalNetworks?: GlobalNetwork[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DisassociateConnectPeerRequest {
   GlobalNetworkId: string;
   ConnectPeerId: string;
 }
 export interface DisassociateConnectPeerResponse {
-  ConnectPeerAssociation?: ConnectPeerAssociation;
+  ConnectPeerAssociation?: ConnectPeerAssociation | undefined;
+}
+export interface DisassociateContextStoreRequest {
+  ContextStoreId: string;
+  TransitGatewayArn: string;
+}
+export interface DisassociateContextStoreResponse {
+  ContextStoreAssociation?: ContextStoreAssociation | undefined;
 }
 export interface DisassociateCustomerGatewayRequest {
   GlobalNetworkId: string;
   CustomerGatewayArn: string;
 }
 export interface DisassociateCustomerGatewayResponse {
-  CustomerGatewayAssociation?: CustomerGatewayAssociation;
+  CustomerGatewayAssociation?: CustomerGatewayAssociation | undefined;
 }
 export interface DisassociateLinkRequest {
   GlobalNetworkId: string;
@@ -1007,14 +1232,14 @@ export interface DisassociateLinkRequest {
   LinkId: string;
 }
 export interface DisassociateLinkResponse {
-  LinkAssociation?: LinkAssociation;
+  LinkAssociation?: LinkAssociation | undefined;
 }
 export interface DisassociateTransitGatewayConnectPeerRequest {
   GlobalNetworkId: string;
   TransitGatewayConnectPeerArn: string;
 }
 export interface DisassociateTransitGatewayConnectPeerResponse {
-  TransitGatewayConnectPeerAssociation?: TransitGatewayConnectPeerAssociation;
+  TransitGatewayConnectPeerAssociation?: TransitGatewayConnectPeerAssociation | undefined;
 }
 export interface ExecuteCoreNetworkChangeSetRequest {
   CoreNetworkId: string;
@@ -1025,50 +1250,69 @@ export interface GetConnectAttachmentRequest {
   AttachmentId: string;
 }
 export interface GetConnectAttachmentResponse {
-  ConnectAttachment?: ConnectAttachment;
+  ConnectAttachment?: ConnectAttachment | undefined;
 }
 export type ConnectionIdList = string[];
 export interface GetConnectionsRequest {
   GlobalNetworkId: string;
-  ConnectionIds?: string[];
-  DeviceId?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ConnectionIds?: string[] | undefined;
+  DeviceId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ConnectionList = Connection[];
 export interface GetConnectionsResponse {
-  Connections?: Connection[];
-  NextToken?: string;
+  Connections?: Connection[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetConnectPeerRequest {
   ConnectPeerId: string;
 }
 export interface GetConnectPeerResponse {
-  ConnectPeer?: ConnectPeer;
+  ConnectPeer?: ConnectPeer | undefined;
 }
 export type ConnectPeerIdList = string[];
 export interface GetConnectPeerAssociationsRequest {
   GlobalNetworkId: string;
-  ConnectPeerIds?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  ConnectPeerIds?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ConnectPeerAssociationList = ConnectPeerAssociation[];
 export interface GetConnectPeerAssociationsResponse {
-  ConnectPeerAssociations?: ConnectPeerAssociation[];
-  NextToken?: string;
+  ConnectPeerAssociations?: ConnectPeerAssociation[] | undefined;
+  NextToken?: string | undefined;
+}
+export interface GetContextStoreRequest {
+  ContextStoreId: string;
+}
+export interface GetContextStoreResponse {
+  ContextStore?: ContextStore | undefined;
+}
+export interface GetContextStoreAssociationRequest {
+  ContextStoreId: string;
+  TransitGatewayArn: string;
+}
+export interface GetContextStoreAssociationResponse {
+  ContextStoreAssociation?: ContextStoreAssociation | undefined;
+}
+export interface GetContextVersionRequest {
+  ContextStoreId: string;
+}
+export interface GetContextVersionResponse {
+  VersionId?: string | undefined;
 }
 export interface GetCoreNetworkRequest {
   CoreNetworkId: string;
 }
 export interface GetCoreNetworkResponse {
-  CoreNetwork?: CoreNetwork;
+  CoreNetwork?: CoreNetwork | undefined;
 }
 export interface GetCoreNetworkChangeEventsRequest {
   CoreNetworkId: string;
   PolicyVersionId: number;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ChangeType =
   | "CORE_NETWORK_SEGMENT"
@@ -1090,248 +1334,254 @@ export type ChangeAction = "ADD" | "MODIFY" | "REMOVE" | (string & {});
 export type ChangeStatus = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE" | "FAILED" | (string & {});
 export type RoutingPolicyDirection = "inbound" | "outbound" | (string & {});
 export interface RoutingPolicyAssociationDetail {
-  RoutingPolicyNames?: string[];
-  SharedSegments?: string[];
+  RoutingPolicyNames?: string[] | undefined;
+  SharedSegments?: string[] | undefined;
 }
 export type RoutingPolicyAssociationDetailsList = RoutingPolicyAssociationDetail[];
 export interface CoreNetworkChangeEventValues {
-  EdgeLocation?: string;
-  PeerEdgeLocation?: string;
-  RoutingPolicyDirection?: RoutingPolicyDirection;
-  SegmentName?: string;
-  NetworkFunctionGroupName?: string;
-  AttachmentId?: string;
-  Cidr?: string;
-  RoutingPolicyAssociationDetails?: RoutingPolicyAssociationDetail[];
+  EdgeLocation?: string | undefined;
+  PeerEdgeLocation?: string | undefined;
+  RoutingPolicyDirection?: RoutingPolicyDirection | undefined;
+  SegmentName?: string | undefined;
+  NetworkFunctionGroupName?: string | undefined;
+  AttachmentId?: string | undefined;
+  Cidr?: string | undefined;
+  RoutingPolicyAssociationDetails?: RoutingPolicyAssociationDetail[] | undefined;
 }
 export interface CoreNetworkChangeEvent {
-  Type?: ChangeType;
-  Action?: ChangeAction;
-  IdentifierPath?: string;
-  EventTime?: Date;
-  Status?: ChangeStatus;
-  Values?: CoreNetworkChangeEventValues;
+  Type?: ChangeType | undefined;
+  Action?: ChangeAction | undefined;
+  IdentifierPath?: string | undefined;
+  EventTime?: Date | undefined;
+  Status?: ChangeStatus | undefined;
+  Values?: CoreNetworkChangeEventValues | undefined;
 }
 export type CoreNetworkChangeEventList = CoreNetworkChangeEvent[];
 export interface GetCoreNetworkChangeEventsResponse {
-  CoreNetworkChangeEvents?: CoreNetworkChangeEvent[];
-  NextToken?: string;
+  CoreNetworkChangeEvents?: CoreNetworkChangeEvent[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetCoreNetworkChangeSetRequest {
   CoreNetworkId: string;
   PolicyVersionId: number;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SegmentActionServiceInsertion = "send-via" | "send-to" | (string & {});
 export type SendViaMode = "dual-hop" | "single-hop" | (string & {});
 export type WhenSentToSegmentsList = string[];
 export interface WhenSentTo {
-  WhenSentToSegmentsList?: string[];
+  WhenSentToSegmentsList?: string[] | undefined;
 }
 export interface NetworkFunctionGroup {
-  Name?: string;
+  Name?: string | undefined;
 }
 export type NetworkFunctionGroupList = NetworkFunctionGroup[];
 export type EdgeSet = string[];
 export type EdgeSetList = string[][];
 export interface EdgeOverride {
-  EdgeSets?: string[][];
-  UseEdge?: string;
+  EdgeSets?: string[][] | undefined;
+  UseEdge?: string | undefined;
 }
 export type WithEdgeOverridesList = EdgeOverride[];
 export interface Via {
-  NetworkFunctionGroups?: NetworkFunctionGroup[];
-  WithEdgeOverrides?: EdgeOverride[];
+  NetworkFunctionGroups?: NetworkFunctionGroup[] | undefined;
+  WithEdgeOverrides?: EdgeOverride[] | undefined;
 }
 export interface ServiceInsertionAction {
-  Action?: SegmentActionServiceInsertion;
-  Mode?: SendViaMode;
-  WhenSentTo?: WhenSentTo;
-  Via?: Via;
+  Action?: SegmentActionServiceInsertion | undefined;
+  Mode?: SendViaMode | undefined;
+  WhenSentTo?: WhenSentTo | undefined;
+  Via?: Via | undefined;
 }
 export type ServiceInsertionActionList = ServiceInsertionAction[];
+export type MultipathResilienceMode = "best-effort" | "disabled" | (string & {});
+export interface MultipathResilienceChangeValues {
+  Mode?: MultipathResilienceMode | undefined;
+  EdgeSets?: string[][] | undefined;
+}
 export interface CoreNetworkChangeValues {
-  SegmentName?: string;
-  NetworkFunctionGroupName?: string;
-  EdgeLocations?: string[];
-  Asn?: number;
-  Cidr?: string;
-  DestinationIdentifier?: string;
-  InsideCidrBlocks?: string[];
-  SharedSegments?: string[];
-  ServiceInsertionActions?: ServiceInsertionAction[];
-  VpnEcmpSupport?: boolean;
-  DnsSupport?: boolean;
-  SecurityGroupReferencingSupport?: boolean;
-  RoutingPolicyDirection?: RoutingPolicyDirection;
-  RoutingPolicy?: string;
-  PeerEdgeLocations?: string[];
-  AttachmentId?: string;
-  RoutingPolicyAssociationDetails?: RoutingPolicyAssociationDetail[];
+  SegmentName?: string | undefined;
+  NetworkFunctionGroupName?: string | undefined;
+  EdgeLocations?: string[] | undefined;
+  Asn?: number | undefined;
+  Cidr?: string | undefined;
+  DestinationIdentifier?: string | undefined;
+  InsideCidrBlocks?: string[] | undefined;
+  SharedSegments?: string[] | undefined;
+  ServiceInsertionActions?: ServiceInsertionAction[] | undefined;
+  VpnEcmpSupport?: boolean | undefined;
+  DnsSupport?: boolean | undefined;
+  SecurityGroupReferencingSupport?: boolean | undefined;
+  RoutingPolicyDirection?: RoutingPolicyDirection | undefined;
+  RoutingPolicy?: string | undefined;
+  PeerEdgeLocations?: string[] | undefined;
+  AttachmentId?: string | undefined;
+  RoutingPolicyAssociationDetails?: RoutingPolicyAssociationDetail[] | undefined;
+  MultipathResilience?: MultipathResilienceChangeValues | undefined;
 }
 export interface CoreNetworkChange {
-  Type?: ChangeType;
-  Action?: ChangeAction;
-  Identifier?: string;
-  PreviousValues?: CoreNetworkChangeValues;
-  NewValues?: CoreNetworkChangeValues;
-  IdentifierPath?: string;
+  Type?: ChangeType | undefined;
+  Action?: ChangeAction | undefined;
+  Identifier?: string | undefined;
+  PreviousValues?: CoreNetworkChangeValues | undefined;
+  NewValues?: CoreNetworkChangeValues | undefined;
+  IdentifierPath?: string | undefined;
 }
 export type CoreNetworkChangeList = CoreNetworkChange[];
 export interface GetCoreNetworkChangeSetResponse {
-  CoreNetworkChanges?: CoreNetworkChange[];
-  NextToken?: string;
+  CoreNetworkChanges?: CoreNetworkChange[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetCoreNetworkPolicyRequest {
   CoreNetworkId: string;
-  PolicyVersionId?: number;
-  Alias?: CoreNetworkPolicyAlias;
+  PolicyVersionId?: number | undefined;
+  Alias?: CoreNetworkPolicyAlias | undefined;
 }
 export interface GetCoreNetworkPolicyResponse {
-  CoreNetworkPolicy?: CoreNetworkPolicy;
+  CoreNetworkPolicy?: CoreNetworkPolicy | undefined;
 }
 export type CustomerGatewayArnList = string[];
 export interface GetCustomerGatewayAssociationsRequest {
   GlobalNetworkId: string;
-  CustomerGatewayArns?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  CustomerGatewayArns?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type CustomerGatewayAssociationList = CustomerGatewayAssociation[];
 export interface GetCustomerGatewayAssociationsResponse {
-  CustomerGatewayAssociations?: CustomerGatewayAssociation[];
-  NextToken?: string;
+  CustomerGatewayAssociations?: CustomerGatewayAssociation[] | undefined;
+  NextToken?: string | undefined;
 }
 export type DeviceIdList = string[];
 export interface GetDevicesRequest {
   GlobalNetworkId: string;
-  DeviceIds?: string[];
-  SiteId?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  DeviceIds?: string[] | undefined;
+  SiteId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type DeviceList = Device[];
 export interface GetDevicesResponse {
-  Devices?: Device[];
-  NextToken?: string;
+  Devices?: Device[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetDirectConnectGatewayAttachmentRequest {
   AttachmentId: string;
 }
 export interface GetDirectConnectGatewayAttachmentResponse {
-  DirectConnectGatewayAttachment?: DirectConnectGatewayAttachment;
+  DirectConnectGatewayAttachment?: DirectConnectGatewayAttachment | undefined;
 }
 export interface GetLinkAssociationsRequest {
   GlobalNetworkId: string;
-  DeviceId?: string;
-  LinkId?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  DeviceId?: string | undefined;
+  LinkId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type LinkAssociationList = LinkAssociation[];
 export interface GetLinkAssociationsResponse {
-  LinkAssociations?: LinkAssociation[];
-  NextToken?: string;
+  LinkAssociations?: LinkAssociation[] | undefined;
+  NextToken?: string | undefined;
 }
 export type LinkIdList = string[];
 export interface GetLinksRequest {
   GlobalNetworkId: string;
-  LinkIds?: string[];
-  SiteId?: string;
-  Type?: string;
-  Provider?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  LinkIds?: string[] | undefined;
+  SiteId?: string | undefined;
+  Type?: string | undefined;
+  Provider?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type LinkList = Link[];
 export interface GetLinksResponse {
-  Links?: Link[];
-  NextToken?: string;
+  Links?: Link[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetNetworkResourceCountsRequest {
   GlobalNetworkId: string;
-  ResourceType?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ResourceType?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface NetworkResourceCount {
-  ResourceType?: string;
-  Count?: number;
+  ResourceType?: string | undefined;
+  Count?: number | undefined;
 }
 export type NetworkResourceCountList = NetworkResourceCount[];
 export interface GetNetworkResourceCountsResponse {
-  NetworkResourceCounts?: NetworkResourceCount[];
-  NextToken?: string;
+  NetworkResourceCounts?: NetworkResourceCount[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetNetworkResourceRelationshipsRequest {
   GlobalNetworkId: string;
-  CoreNetworkId?: string;
-  RegisteredGatewayArn?: string;
-  AwsRegion?: string;
-  AccountId?: string;
-  ResourceType?: string;
-  ResourceArn?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  CoreNetworkId?: string | undefined;
+  RegisteredGatewayArn?: string | undefined;
+  AwsRegion?: string | undefined;
+  AccountId?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface Relationship {
-  From?: string;
-  To?: string;
+  From?: string | undefined;
+  To?: string | undefined;
 }
 export type RelationshipList = Relationship[];
 export interface GetNetworkResourceRelationshipsResponse {
-  Relationships?: Relationship[];
-  NextToken?: string;
+  Relationships?: Relationship[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetNetworkResourcesRequest {
   GlobalNetworkId: string;
-  CoreNetworkId?: string;
-  RegisteredGatewayArn?: string;
-  AwsRegion?: string;
-  AccountId?: string;
-  ResourceType?: string;
-  ResourceArn?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  CoreNetworkId?: string | undefined;
+  RegisteredGatewayArn?: string | undefined;
+  AwsRegion?: string | undefined;
+  AccountId?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type NetworkResourceMetadataMap = { [key: string]: string | undefined };
 export interface NetworkResource {
-  RegisteredGatewayArn?: string;
-  CoreNetworkId?: string;
-  AwsRegion?: string;
-  AccountId?: string;
-  ResourceType?: string;
-  ResourceId?: string;
-  ResourceArn?: string;
-  Definition?: string;
-  DefinitionTimestamp?: Date;
-  Tags?: Tag[];
-  Metadata?: { [key: string]: string | undefined };
+  RegisteredGatewayArn?: string | undefined;
+  CoreNetworkId?: string | undefined;
+  AwsRegion?: string | undefined;
+  AccountId?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
+  ResourceArn?: string | undefined;
+  Definition?: string | undefined;
+  DefinitionTimestamp?: Date | undefined;
+  Tags?: Tag[] | undefined;
+  Metadata?: { [key: string]: string | undefined } | undefined;
 }
 export type NetworkResourceList = NetworkResource[];
 export interface GetNetworkResourcesResponse {
-  NetworkResources?: NetworkResource[];
-  NextToken?: string;
+  NetworkResources?: NetworkResource[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface CoreNetworkSegmentEdgeIdentifier {
-  CoreNetworkId?: string;
-  SegmentName?: string;
-  EdgeLocation?: string;
+  CoreNetworkId?: string | undefined;
+  SegmentName?: string | undefined;
+  EdgeLocation?: string | undefined;
 }
 export interface CoreNetworkNetworkFunctionGroupIdentifier {
-  CoreNetworkId?: string;
-  NetworkFunctionGroupName?: string;
-  EdgeLocation?: string;
+  CoreNetworkId?: string | undefined;
+  NetworkFunctionGroupName?: string | undefined;
+  EdgeLocation?: string | undefined;
 }
 export interface RouteTableIdentifier {
-  TransitGatewayRouteTableArn?: string;
-  CoreNetworkSegmentEdge?: CoreNetworkSegmentEdgeIdentifier;
-  CoreNetworkNetworkFunctionGroup?: CoreNetworkNetworkFunctionGroupIdentifier;
+  TransitGatewayRouteTableArn?: string | undefined;
+  CoreNetworkSegmentEdge?: CoreNetworkSegmentEdgeIdentifier | undefined;
+  CoreNetworkNetworkFunctionGroup?: CoreNetworkNetworkFunctionGroupIdentifier | undefined;
 }
 export type RouteState = "ACTIVE" | "BLACKHOLE" | (string & {});
 export type RouteStateList = RouteState[];
-export type RouteType = "PROPAGATED" | "STATIC" | (string & {});
+export type RouteType = "PROPAGATED" | "STATIC" | "SYSTEM" | (string & {});
 export type RouteTypeList = RouteType[];
 export type FilterName = string;
 export type FilterValue = string;
@@ -1340,86 +1590,89 @@ export type FilterMap = { [key: string]: string[] | undefined };
 export interface GetNetworkRoutesRequest {
   GlobalNetworkId: string;
   RouteTableIdentifier: RouteTableIdentifier;
-  ExactCidrMatches?: string[];
-  LongestPrefixMatches?: string[];
-  SubnetOfMatches?: string[];
-  SupernetOfMatches?: string[];
-  PrefixListIds?: string[];
-  States?: RouteState[];
-  Types?: RouteType[];
-  DestinationFilters?: { [key: string]: string[] | undefined };
+  ExactCidrMatches?: string[] | undefined;
+  LongestPrefixMatches?: string[] | undefined;
+  SubnetOfMatches?: string[] | undefined;
+  SupernetOfMatches?: string[] | undefined;
+  PrefixListIds?: string[] | undefined;
+  States?: RouteState[] | undefined;
+  Types?: RouteType[] | undefined;
+  DestinationFilters?: { [key: string]: string[] | undefined } | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type RouteTableType =
   | "TRANSIT_GATEWAY_ROUTE_TABLE"
   | "CORE_NETWORK_SEGMENT"
   | "NETWORK_FUNCTION_GROUP"
   | (string & {});
-export type TransitGatewayAttachmentId = string;
 export interface NetworkRouteDestination {
-  CoreNetworkAttachmentId?: string;
-  TransitGatewayAttachmentId?: string;
-  SegmentName?: string;
-  NetworkFunctionGroupName?: string;
-  EdgeLocation?: string;
-  ResourceType?: string;
-  ResourceId?: string;
+  CoreNetworkAttachmentId?: string | undefined;
+  TransitGatewayAttachmentId?: string | undefined;
+  SegmentName?: string | undefined;
+  NetworkFunctionGroupName?: string | undefined;
+  EdgeLocation?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
 }
 export type NetworkRouteDestinationList = NetworkRouteDestination[];
 export interface NetworkRoute {
-  DestinationCidrBlock?: string;
-  Destinations?: NetworkRouteDestination[];
-  PrefixListId?: string;
-  State?: RouteState;
-  Type?: RouteType;
+  DestinationCidrBlock?: string | undefined;
+  Destinations?: NetworkRouteDestination[] | undefined;
+  PrefixListId?: string | undefined;
+  State?: RouteState | undefined;
+  Type?: RouteType | undefined;
 }
 export type NetworkRouteList = NetworkRoute[];
 export interface GetNetworkRoutesResponse {
-  RouteTableArn?: string;
-  CoreNetworkSegmentEdge?: CoreNetworkSegmentEdgeIdentifier;
-  RouteTableType?: RouteTableType;
-  RouteTableTimestamp?: Date;
-  NetworkRoutes?: NetworkRoute[];
+  RouteTableArn?: string | undefined;
+  CoreNetworkSegmentEdge?: CoreNetworkSegmentEdgeIdentifier | undefined;
+  CoreNetworkNetworkFunctionGroup?: CoreNetworkNetworkFunctionGroupIdentifier | undefined;
+  RouteTableType?: RouteTableType | undefined;
+  RouteTableTimestamp?: Date | undefined;
+  NetworkRoutes?: NetworkRoute[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetNetworkTelemetryRequest {
   GlobalNetworkId: string;
-  CoreNetworkId?: string;
-  RegisteredGatewayArn?: string;
-  AwsRegion?: string;
-  AccountId?: string;
-  ResourceType?: string;
-  ResourceArn?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  CoreNetworkId?: string | undefined;
+  RegisteredGatewayArn?: string | undefined;
+  AwsRegion?: string | undefined;
+  AccountId?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ConnectionType = "BGP" | "IPSEC" | (string & {});
 export type ConnectionStatus = "UP" | "DOWN" | (string & {});
 export interface ConnectionHealth {
-  Type?: ConnectionType;
-  Status?: ConnectionStatus;
-  Timestamp?: Date;
+  Type?: ConnectionType | undefined;
+  Status?: ConnectionStatus | undefined;
+  Timestamp?: Date | undefined;
 }
 export interface NetworkTelemetry {
-  RegisteredGatewayArn?: string;
-  CoreNetworkId?: string;
-  AwsRegion?: string;
-  AccountId?: string;
-  ResourceType?: string;
-  ResourceId?: string;
-  ResourceArn?: string;
-  Address?: string;
-  Health?: ConnectionHealth;
+  RegisteredGatewayArn?: string | undefined;
+  CoreNetworkId?: string | undefined;
+  AwsRegion?: string | undefined;
+  AccountId?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
+  ResourceArn?: string | undefined;
+  Address?: string | undefined;
+  Health?: ConnectionHealth | undefined;
 }
 export type NetworkTelemetryList = NetworkTelemetry[];
 export interface GetNetworkTelemetryResponse {
-  NetworkTelemetry?: NetworkTelemetry[];
-  NextToken?: string;
+  NetworkTelemetry?: NetworkTelemetry[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetResourcePolicyRequest {
   ResourceArn: string;
 }
 export type SynthesizedJsonResourcePolicyDocument = string;
 export interface GetResourcePolicyResponse {
-  PolicyDocument?: string;
+  PolicyDocument?: string | undefined;
 }
 export interface GetRouteAnalysisRequest {
   GlobalNetworkId: string;
@@ -1428,9 +1681,9 @@ export interface GetRouteAnalysisRequest {
 export type RouteAnalysisStatus = "RUNNING" | "COMPLETED" | "FAILED" | (string & {});
 export type TransitGatewayAttachmentArn = string;
 export interface RouteAnalysisEndpointOptions {
-  TransitGatewayAttachmentArn?: string;
-  TransitGatewayArn?: string;
-  IpAddress?: string;
+  TransitGatewayAttachmentArn?: string | undefined;
+  TransitGatewayArn?: string | undefined;
+  IpAddress?: string | undefined;
 }
 export type RouteAnalysisCompletionResultCode = "CONNECTED" | "NOT_CONNECTED" | (string & {});
 export type RouteAnalysisCompletionReasonCode =
@@ -1450,302 +1703,486 @@ export type ReasonContextKey = string;
 export type ReasonContextValue = string;
 export type ReasonContextMap = { [key: string]: string | undefined };
 export interface RouteAnalysisCompletion {
-  ResultCode?: RouteAnalysisCompletionResultCode;
-  ReasonCode?: RouteAnalysisCompletionReasonCode;
-  ReasonContext?: { [key: string]: string | undefined };
+  ResultCode?: RouteAnalysisCompletionResultCode | undefined;
+  ReasonCode?: RouteAnalysisCompletionReasonCode | undefined;
+  ReasonContext?: { [key: string]: string | undefined } | undefined;
 }
 export interface NetworkResourceSummary {
-  RegisteredGatewayArn?: string;
-  ResourceArn?: string;
-  ResourceType?: string;
-  Definition?: string;
-  NameTag?: string;
-  IsMiddlebox?: boolean;
+  RegisteredGatewayArn?: string | undefined;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  Definition?: string | undefined;
+  NameTag?: string | undefined;
+  IsMiddlebox?: boolean | undefined;
 }
 export interface PathComponent {
-  Sequence?: number;
-  Resource?: NetworkResourceSummary;
-  DestinationCidrBlock?: string;
+  Sequence?: number | undefined;
+  Resource?: NetworkResourceSummary | undefined;
+  DestinationCidrBlock?: string | undefined;
 }
 export type PathComponentList = PathComponent[];
 export interface RouteAnalysisPath {
-  CompletionStatus?: RouteAnalysisCompletion;
-  Path?: PathComponent[];
+  CompletionStatus?: RouteAnalysisCompletion | undefined;
+  Path?: PathComponent[] | undefined;
 }
 export interface RouteAnalysis {
-  GlobalNetworkId?: string;
-  OwnerAccountId?: string;
-  RouteAnalysisId?: string;
-  StartTimestamp?: Date;
-  Status?: RouteAnalysisStatus;
-  Source?: RouteAnalysisEndpointOptions;
-  Destination?: RouteAnalysisEndpointOptions;
-  IncludeReturnPath?: boolean;
-  UseMiddleboxes?: boolean;
-  ForwardPath?: RouteAnalysisPath;
-  ReturnPath?: RouteAnalysisPath;
+  GlobalNetworkId?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  RouteAnalysisId?: string | undefined;
+  StartTimestamp?: Date | undefined;
+  Status?: RouteAnalysisStatus | undefined;
+  Source?: RouteAnalysisEndpointOptions | undefined;
+  Destination?: RouteAnalysisEndpointOptions | undefined;
+  IncludeReturnPath?: boolean | undefined;
+  UseMiddleboxes?: boolean | undefined;
+  ForwardPath?: RouteAnalysisPath | undefined;
+  ReturnPath?: RouteAnalysisPath | undefined;
 }
 export interface GetRouteAnalysisResponse {
-  RouteAnalysis?: RouteAnalysis;
+  RouteAnalysis?: RouteAnalysis | undefined;
 }
 export type SiteIdList = string[];
 export interface GetSitesRequest {
   GlobalNetworkId: string;
-  SiteIds?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  SiteIds?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SiteList = Site[];
 export interface GetSitesResponse {
-  Sites?: Site[];
-  NextToken?: string;
+  Sites?: Site[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetSiteToSiteVpnAttachmentRequest {
   AttachmentId: string;
 }
 export interface GetSiteToSiteVpnAttachmentResponse {
-  SiteToSiteVpnAttachment?: SiteToSiteVpnAttachment;
+  SiteToSiteVpnAttachment?: SiteToSiteVpnAttachment | undefined;
+}
+export interface GetSseConnectRequest {
+  SseConnectId: string;
+}
+export interface GetSseConnectResponse {
+  SseConnect?: SseConnect | undefined;
+}
+export interface GetSseConnectAttachmentRequest {
+  AttachmentId: string;
+}
+export interface GetSseConnectAttachmentResponse {
+  SseConnectAttachment?: SseConnectAttachment | undefined;
+}
+export type SseConnectRouteFilterValues = string[];
+export type SseConnectRouteDestinationFilterMap = { [key: string]: string[] | undefined };
+export type SseConnectRouteCidrMatchList = string[];
+export interface GetSseConnectRoutesRequest {
+  SseConnectId: string;
+  RegionName: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  DestinationFilters?: { [key: string]: string[] | undefined } | undefined;
+  ExactCidrMatches?: string[] | undefined;
+}
+export type SseRouteType = "SNAT" | "DEFAULT" | (string & {});
+export interface SseRouteSseDestination {
+  SseRegion?: string | undefined;
+  SseVendor?: string | undefined;
+  SseRouteType?: SseRouteType | undefined;
+}
+export interface SseRouteTransitGatewayDestination {
+  SseConnectTransitGatewayAttachmentId?: string | undefined;
+}
+export interface SseRouteCoreNetworkDestination {
+  SseConnectCoreNetworkAttachmentId?: string | undefined;
+}
+export interface SseConnectRouteDestination {
+  SseDestination?: SseRouteSseDestination | undefined;
+  TransitGatewayDestination?: SseRouteTransitGatewayDestination | undefined;
+  CoreNetworkDestination?: SseRouteCoreNetworkDestination | undefined;
+}
+export type SseConnectRouteDestinationList = SseConnectRouteDestination[];
+export type SseConnectRouteSource = "SSE" | "ATTACHED_NETWORK" | (string & {});
+export interface SseConnectRoute {
+  DestinationCidrBlock?: string | undefined;
+  Destinations?: SseConnectRouteDestination[] | undefined;
+  Source?: SseConnectRouteSource | undefined;
+}
+export type SseConnectRouteList = SseConnectRoute[];
+export interface GetSseConnectRoutesResponse {
+  Routes: SseConnectRoute[];
+  NextToken?: string | undefined;
+}
+export interface GetSseConnectTransitGatewayAttachmentRequest {
+  SseConnectTransitGatewayAttachmentId: string;
+}
+export interface GetSseConnectTransitGatewayAttachmentResponse {
+  SseConnectTransitGatewayAttachment?: SseConnectTransitGatewayAttachment | undefined;
 }
 export type TransitGatewayConnectPeerArnList = string[];
 export interface GetTransitGatewayConnectPeerAssociationsRequest {
   GlobalNetworkId: string;
-  TransitGatewayConnectPeerArns?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  TransitGatewayConnectPeerArns?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type TransitGatewayConnectPeerAssociationList = TransitGatewayConnectPeerAssociation[];
 export interface GetTransitGatewayConnectPeerAssociationsResponse {
-  TransitGatewayConnectPeerAssociations?: TransitGatewayConnectPeerAssociation[];
-  NextToken?: string;
+  TransitGatewayConnectPeerAssociations?: TransitGatewayConnectPeerAssociation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetTransitGatewayPeeringRequest {
   PeeringId: string;
 }
 export interface GetTransitGatewayPeeringResponse {
-  TransitGatewayPeering?: TransitGatewayPeering;
+  TransitGatewayPeering?: TransitGatewayPeering | undefined;
 }
 export type TransitGatewayArnList = string[];
 export interface GetTransitGatewayRegistrationsRequest {
   GlobalNetworkId: string;
-  TransitGatewayArns?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  TransitGatewayArns?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type TransitGatewayRegistrationList = TransitGatewayRegistration[];
 export interface GetTransitGatewayRegistrationsResponse {
-  TransitGatewayRegistrations?: TransitGatewayRegistration[];
-  NextToken?: string;
+  TransitGatewayRegistrations?: TransitGatewayRegistration[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetTransitGatewayRouteTableAttachmentRequest {
   AttachmentId: string;
 }
 export interface GetTransitGatewayRouteTableAttachmentResponse {
-  TransitGatewayRouteTableAttachment?: TransitGatewayRouteTableAttachment;
+  TransitGatewayRouteTableAttachment?: TransitGatewayRouteTableAttachment | undefined;
 }
 export interface GetVpcAttachmentRequest {
   AttachmentId: string;
 }
 export interface GetVpcAttachmentResponse {
-  VpcAttachment?: VpcAttachment;
+  VpcAttachment?: VpcAttachment | undefined;
+}
+export interface ListAttachmentNatConfigurationsRequest {
+  CoreNetworkId?: string | undefined;
+  AttachmentId?: string | undefined;
+  Filters?: { [key: string]: string[] | undefined } | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type NatRuleState =
+  | "CREATING"
+  | "MODIFYING"
+  | "DELETING"
+  | "ACTIVATED"
+  | "ACTIVATING"
+  | "DEACTIVATED"
+  | "DEACTIVATING"
+  | "FAILED"
+  | "PENDING_ATTACHMENT_ACCEPTANCE"
+  | (string & {});
+export interface NatRule {
+  RuleNumber?: number | undefined;
+  MatchSourceCidr?: string | undefined;
+  NatCidr?: string | undefined;
+  State?: NatRuleState | undefined;
+}
+export type NatRuleList = NatRule[];
+export interface AttachmentNatConfiguration {
+  AttachmentId?: string | undefined;
+  NatGatewaySupport?: NatGatewaySupportState | undefined;
+  NatSystemRouteSupport?: boolean | undefined;
+  NatGatewayRules?: NatRule[] | undefined;
+}
+export type AttachmentNatConfigurationList = AttachmentNatConfiguration[];
+export interface ListAttachmentNatConfigurationsResponse {
+  AttachmentNatConfigurations: AttachmentNatConfiguration[];
+  NextToken?: string | undefined;
 }
 export interface ListAttachmentRoutingPolicyAssociationsRequest {
   CoreNetworkId: string;
-  AttachmentId?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  AttachmentId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AttachmentRoutingPolicyAssociationSummary {
-  AttachmentId?: string;
-  PendingRoutingPolicies?: string[];
-  AssociatedRoutingPolicies?: string[];
-  RoutingPolicyLabel?: string;
+  AttachmentId?: string | undefined;
+  PendingRoutingPolicies?: string[] | undefined;
+  AssociatedRoutingPolicies?: string[] | undefined;
+  RoutingPolicyLabel?: string | undefined;
 }
 export type AttachmentRoutingPolicyAssociationsList = AttachmentRoutingPolicyAssociationSummary[];
 export interface ListAttachmentRoutingPolicyAssociationsResponse {
-  AttachmentRoutingPolicyAssociations?: AttachmentRoutingPolicyAssociationSummary[];
-  NextToken?: string;
+  AttachmentRoutingPolicyAssociations?: AttachmentRoutingPolicyAssociationSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAttachmentsRequest {
-  CoreNetworkId?: string;
-  AttachmentType?: AttachmentType;
-  EdgeLocation?: string;
-  State?: AttachmentState;
-  MaxResults?: number;
-  NextToken?: string;
+  CoreNetworkId?: string | undefined;
+  AttachmentType?: AttachmentType | undefined;
+  EdgeLocation?: string | undefined;
+  State?: AttachmentState | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type AttachmentList = Attachment[];
 export interface ListAttachmentsResponse {
-  Attachments?: Attachment[];
-  NextToken?: string;
+  Attachments?: Attachment[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListConnectPeersRequest {
-  CoreNetworkId?: string;
-  ConnectAttachmentId?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  CoreNetworkId?: string | undefined;
+  ConnectAttachmentId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ConnectPeerSummary {
-  CoreNetworkId?: string;
-  ConnectAttachmentId?: string;
-  ConnectPeerId?: string;
-  EdgeLocation?: string;
-  ConnectPeerState?: ConnectPeerState;
-  CreatedAt?: Date;
-  Tags?: Tag[];
-  SubnetArn?: string;
+  CoreNetworkId?: string | undefined;
+  ConnectAttachmentId?: string | undefined;
+  ConnectPeerId?: string | undefined;
+  EdgeLocation?: string | undefined;
+  ConnectPeerState?: ConnectPeerState | undefined;
+  CreatedAt?: Date | undefined;
+  Tags?: Tag[] | undefined;
+  SubnetArn?: string | undefined;
 }
 export type ConnectPeerSummaryList = ConnectPeerSummary[];
 export interface ListConnectPeersResponse {
-  ConnectPeers?: ConnectPeerSummary[];
-  NextToken?: string;
+  ConnectPeers?: ConnectPeerSummary[] | undefined;
+  NextToken?: string | undefined;
+}
+export interface ListContextChangesRequest {
+  ContextStoreId: string;
+  FromVersionId: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type ContextChangeType = "ADDED" | "REMOVED" | (string & {});
+export interface ContextEntry {
+  ContextId?: string | undefined;
+  ContextType?: string | undefined;
+  SegmentType?: string | undefined;
+  PublicId?: string | undefined;
+  Region?: string | undefined;
+  AvailabilityZone?: string | undefined;
+  AttachmentType?: string | undefined;
+}
+export interface ContextChange {
+  ChangeType?: ContextChangeType | undefined;
+  Context?: ContextEntry | undefined;
+}
+export type ContextChangeList = ContextChange[];
+export interface ListContextChangesResponse {
+  ContextChanges?: ContextChange[] | undefined;
+  FromVersionId?: string | undefined;
+  ToVersionId?: string | undefined;
+  NextToken?: string | undefined;
+}
+export interface ListContextsRequest {
+  ContextStoreId: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type ContextList = ContextEntry[];
+export interface ListContextsResponse {
+  Contexts?: ContextEntry[] | undefined;
+  NextToken?: string | undefined;
+  VersionId?: string | undefined;
+}
+export interface ListContextStoreAssociationsRequest {
+  ContextStoreId: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type ContextStoreAssociationList = ContextStoreAssociation[];
+export interface ListContextStoreAssociationsResponse {
+  ContextStoreAssociations?: ContextStoreAssociation[] | undefined;
+  NextToken?: string | undefined;
+}
+export interface ListContextStoresRequest {
+  GlobalNetworkId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type ContextStoreList = ContextStore[];
+export interface ListContextStoresResponse {
+  ContextStores?: ContextStore[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCoreNetworkPolicyVersionsRequest {
   CoreNetworkId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface CoreNetworkPolicyVersion {
-  CoreNetworkId?: string;
-  PolicyVersionId?: number;
-  Alias?: CoreNetworkPolicyAlias;
-  Description?: string;
-  CreatedAt?: Date;
-  ChangeSetState?: ChangeSetState;
+  CoreNetworkId?: string | undefined;
+  PolicyVersionId?: number | undefined;
+  Alias?: CoreNetworkPolicyAlias | undefined;
+  Description?: string | undefined;
+  CreatedAt?: Date | undefined;
+  ChangeSetState?: ChangeSetState | undefined;
 }
 export type CoreNetworkPolicyVersionList = CoreNetworkPolicyVersion[];
 export interface ListCoreNetworkPolicyVersionsResponse {
-  CoreNetworkPolicyVersions?: CoreNetworkPolicyVersion[];
-  NextToken?: string;
+  CoreNetworkPolicyVersions?: CoreNetworkPolicyVersion[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCoreNetworkPrefixListAssociationsRequest {
   CoreNetworkId: string;
-  PrefixListArn?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  PrefixListArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface PrefixListAssociation {
-  CoreNetworkId?: string;
-  PrefixListArn?: string;
-  PrefixListAlias?: string;
+  CoreNetworkId?: string | undefined;
+  PrefixListArn?: string | undefined;
+  PrefixListAlias?: string | undefined;
 }
 export type PrefixListAssociationList = PrefixListAssociation[];
 export interface ListCoreNetworkPrefixListAssociationsResponse {
-  PrefixListAssociations?: PrefixListAssociation[];
-  NextToken?: string;
+  PrefixListAssociations?: PrefixListAssociation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCoreNetworkRoutingInformationRequest {
   CoreNetworkId: string;
   SegmentName: string;
   EdgeLocation: string;
-  NextHopFilters?: { [key: string]: string[] | undefined };
-  LocalPreferenceMatches?: string[];
-  ExactAsPathMatches?: string[];
-  MedMatches?: string[];
-  CommunityMatches?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  NextHopFilters?: { [key: string]: string[] | undefined } | undefined;
+  ExactPrefixMatches?: string[] | undefined;
+  LongestPrefixMatches?: string[] | undefined;
+  SubnetOfMatches?: string[] | undefined;
+  SupernetOfMatches?: string[] | undefined;
+  LocalPreferenceMatches?: string[] | undefined;
+  ExactAsPathMatches?: string[] | undefined;
+  MedMatches?: string[] | undefined;
+  CommunityMatches?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RoutingInformationNextHop {
-  IpAddress?: string;
-  CoreNetworkAttachmentId?: string;
-  ResourceId?: string;
-  ResourceType?: string;
-  SegmentName?: string;
-  EdgeLocation?: string;
+  IpAddress?: string | undefined;
+  CoreNetworkAttachmentId?: string | undefined;
+  ResourceId?: string | undefined;
+  ResourceType?: string | undefined;
+  SegmentName?: string | undefined;
+  EdgeLocation?: string | undefined;
 }
 export interface CoreNetworkRoutingInformation {
-  Prefix?: string;
-  NextHop?: RoutingInformationNextHop;
-  LocalPreference?: string;
-  Med?: string;
-  AsPath?: string[];
-  Communities?: string[];
+  Prefix?: string | undefined;
+  NextHop?: RoutingInformationNextHop | undefined;
+  LocalPreference?: string | undefined;
+  Med?: string | undefined;
+  AsPath?: string[] | undefined;
+  Communities?: string[] | undefined;
 }
 export type CoreNetworkRoutingInformationList = CoreNetworkRoutingInformation[];
 export interface ListCoreNetworkRoutingInformationResponse {
-  CoreNetworkRoutingInformation?: CoreNetworkRoutingInformation[];
-  NextToken?: string;
+  CoreNetworkRoutingInformation?: CoreNetworkRoutingInformation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCoreNetworksRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface CoreNetworkSummary {
-  CoreNetworkId?: string;
-  CoreNetworkArn?: string;
-  GlobalNetworkId?: string;
-  OwnerAccountId?: string;
-  State?: CoreNetworkState;
-  Description?: string;
-  Tags?: Tag[];
+  CoreNetworkId?: string | undefined;
+  CoreNetworkArn?: string | undefined;
+  GlobalNetworkId?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  State?: CoreNetworkState | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type CoreNetworkSummaryList = CoreNetworkSummary[];
 export interface ListCoreNetworksResponse {
-  CoreNetworks?: CoreNetworkSummary[];
-  NextToken?: string;
+  CoreNetworks?: CoreNetworkSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListOrganizationServiceAccessStatusRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type OrganizationId = string;
 export type OrganizationAwsServiceAccessStatus = string;
 export type SLRDeploymentStatus = string;
 export type AccountId = string;
 export interface AccountStatus {
-  AccountId?: string;
-  SLRDeploymentStatus?: string;
+  AccountId?: string | undefined;
+  SLRDeploymentStatus?: string | undefined;
 }
 export type AccountStatusList = AccountStatus[];
 export interface OrganizationStatus {
-  OrganizationId?: string;
-  OrganizationAwsServiceAccessStatus?: string;
-  SLRDeploymentStatus?: string;
-  AccountStatusList?: AccountStatus[];
+  OrganizationId?: string | undefined;
+  OrganizationAwsServiceAccessStatus?: string | undefined;
+  SLRDeploymentStatus?: string | undefined;
+  AccountStatusList?: AccountStatus[] | undefined;
 }
 export interface ListOrganizationServiceAccessStatusResponse {
-  OrganizationStatus?: OrganizationStatus;
-  NextToken?: string;
+  OrganizationStatus?: OrganizationStatus | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPeeringsRequest {
-  CoreNetworkId?: string;
-  PeeringType?: PeeringType;
-  EdgeLocation?: string;
-  State?: PeeringState;
-  MaxResults?: number;
-  NextToken?: string;
+  CoreNetworkId?: string | undefined;
+  PeeringType?: PeeringType | undefined;
+  EdgeLocation?: string | undefined;
+  State?: PeeringState | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type PeeringList = Peering[];
 export interface ListPeeringsResponse {
-  Peerings?: Peering[];
-  NextToken?: string;
+  Peerings?: Peering[] | undefined;
+  NextToken?: string | undefined;
+}
+export interface ListSseConnectsRequest {
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type SseConnectList = SseConnect[];
+export interface ListSseConnectsResponse {
+  SseConnects: SseConnect[];
+  NextToken?: string | undefined;
+}
+export interface ListSseConnectTransitGatewayAttachmentsRequest {
+  SseConnectId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type SseConnectTransitGatewayAttachmentList = SseConnectTransitGatewayAttachment[];
+export interface ListSseConnectTransitGatewayAttachmentsResponse {
+  SseConnectTransitGatewayAttachments: SseConnectTransitGatewayAttachment[];
+  NextToken?: string | undefined;
+}
+export interface ListSSERegionsRequest {
+  SseVendor: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export interface ListSSERegionsResponse {
+  Regions: string[];
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  TagList?: Tag[];
+  TagList?: Tag[] | undefined;
 }
 export interface PutAttachmentRoutingPolicyLabelRequest {
   CoreNetworkId: string;
   AttachmentId: string;
   RoutingPolicyLabel: string;
-  ClientToken?: string;
+  ClientToken?: string | undefined;
 }
 export interface PutAttachmentRoutingPolicyLabelResponse {
-  CoreNetworkId?: string;
-  AttachmentId?: string;
-  RoutingPolicyLabel?: string;
+  CoreNetworkId?: string | undefined;
+  AttachmentId?: string | undefined;
+  RoutingPolicyLabel?: string | undefined;
 }
 export interface PutCoreNetworkPolicyRequest {
   CoreNetworkId: string;
   PolicyDocument: string;
-  Description?: string;
-  LatestVersionId?: number;
-  ClientToken?: string;
+  Description?: string | undefined;
+  LatestVersionId?: number | undefined;
+  ClientToken?: string | undefined;
 }
 export interface PutCoreNetworkPolicyResponse {
-  CoreNetworkPolicy?: CoreNetworkPolicy;
+  CoreNetworkPolicy?: CoreNetworkPolicy | undefined;
 }
 export interface PutResourcePolicyRequest {
   PolicyDocument: string;
@@ -1757,50 +2194,50 @@ export interface RegisterTransitGatewayRequest {
   TransitGatewayArn: string;
 }
 export interface RegisterTransitGatewayResponse {
-  TransitGatewayRegistration?: TransitGatewayRegistration;
+  TransitGatewayRegistration?: TransitGatewayRegistration | undefined;
 }
 export interface RejectAttachmentRequest {
   AttachmentId: string;
 }
 export interface RejectAttachmentResponse {
-  Attachment?: Attachment;
+  Attachment?: Attachment | undefined;
 }
 export interface RemoveAttachmentRoutingPolicyLabelRequest {
   CoreNetworkId: string;
   AttachmentId: string;
 }
 export interface RemoveAttachmentRoutingPolicyLabelResponse {
-  CoreNetworkId?: string;
-  AttachmentId?: string;
-  RoutingPolicyLabel?: string;
+  CoreNetworkId?: string | undefined;
+  AttachmentId?: string | undefined;
+  RoutingPolicyLabel?: string | undefined;
 }
 export interface RestoreCoreNetworkPolicyVersionRequest {
   CoreNetworkId: string;
   PolicyVersionId: number;
 }
 export interface RestoreCoreNetworkPolicyVersionResponse {
-  CoreNetworkPolicy?: CoreNetworkPolicy;
+  CoreNetworkPolicy?: CoreNetworkPolicy | undefined;
 }
 export type Action = string;
 export interface StartOrganizationServiceAccessUpdateRequest {
   Action: string;
 }
 export interface StartOrganizationServiceAccessUpdateResponse {
-  OrganizationStatus?: OrganizationStatus;
+  OrganizationStatus?: OrganizationStatus | undefined;
 }
 export interface RouteAnalysisEndpointOptionsSpecification {
-  TransitGatewayAttachmentArn?: string;
-  IpAddress?: string;
+  TransitGatewayAttachmentArn?: string | undefined;
+  IpAddress?: string | undefined;
 }
 export interface StartRouteAnalysisRequest {
   GlobalNetworkId: string;
   Source: RouteAnalysisEndpointOptionsSpecification;
   Destination: RouteAnalysisEndpointOptionsSpecification;
-  IncludeReturnPath?: boolean;
-  UseMiddleboxes?: boolean;
+  IncludeReturnPath?: boolean | undefined;
+  UseMiddleboxes?: boolean | undefined;
 }
 export interface StartRouteAnalysisResponse {
-  RouteAnalysis?: RouteAnalysis;
+  RouteAnalysis?: RouteAnalysis | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
@@ -1813,62 +2250,82 @@ export interface UntagResourceRequest {
   TagKeys: string[];
 }
 export interface UntagResourceResponse {}
+export interface UpdateAttachmentNatConfigurationRequest {
+  AttachmentId: string;
+  NatGatewaySupport?: NatGatewaySupportValue | undefined;
+  NatSystemRouteSupport?: boolean | undefined;
+  NatGatewayRules?: NatRuleRequest[] | undefined;
+  ClientToken?: string | undefined;
+}
+export interface UpdateAttachmentNatConfigurationResponse {
+  AttachmentId?: string | undefined;
+  NatGatewaySupport?: NatGatewaySupportState | undefined;
+  NatSystemRouteSupport?: boolean | undefined;
+  NatGatewayRules?: NatRule[] | undefined;
+}
 export interface UpdateConnectionRequest {
   GlobalNetworkId: string;
   ConnectionId: string;
-  LinkId?: string;
-  ConnectedLinkId?: string;
-  Description?: string;
+  LinkId?: string | undefined;
+  ConnectedLinkId?: string | undefined;
+  Description?: string | undefined;
 }
 export interface UpdateConnectionResponse {
-  Connection?: Connection;
+  Connection?: Connection | undefined;
+}
+export interface UpdateContextStoreRequest {
+  ContextStoreId: string;
+  Description?: string | undefined;
+}
+export interface UpdateContextStoreResponse {
+  ContextStore?: ContextStore | undefined;
 }
 export interface UpdateCoreNetworkRequest {
   CoreNetworkId: string;
-  Description?: string;
+  Description?: string | undefined;
 }
 export interface UpdateCoreNetworkResponse {
-  CoreNetwork?: CoreNetwork;
+  CoreNetwork?: CoreNetwork | undefined;
 }
 export interface UpdateDeviceRequest {
   GlobalNetworkId: string;
   DeviceId: string;
-  AWSLocation?: AWSLocation;
-  Description?: string;
-  Type?: string;
-  Vendor?: string;
-  Model?: string;
-  SerialNumber?: string;
-  Location?: Location;
-  SiteId?: string;
+  AWSLocation?: AWSLocation | undefined;
+  Description?: string | undefined;
+  Type?: string | undefined;
+  Vendor?: string | undefined;
+  Model?: string | undefined;
+  SerialNumber?: string | undefined;
+  Location?: Location | undefined;
+  SiteId?: string | undefined;
 }
 export interface UpdateDeviceResponse {
-  Device?: Device;
+  Device?: Device | undefined;
 }
 export interface UpdateDirectConnectGatewayAttachmentRequest {
   AttachmentId: string;
-  EdgeLocations?: string[];
+  EdgeLocations?: string[] | undefined;
 }
 export interface UpdateDirectConnectGatewayAttachmentResponse {
-  DirectConnectGatewayAttachment?: DirectConnectGatewayAttachment;
+  DirectConnectGatewayAttachment?: DirectConnectGatewayAttachment | undefined;
 }
 export interface UpdateGlobalNetworkRequest {
   GlobalNetworkId: string;
-  Description?: string;
+  Description?: string | undefined;
 }
 export interface UpdateGlobalNetworkResponse {
-  GlobalNetwork?: GlobalNetwork;
+  GlobalNetwork?: GlobalNetwork | undefined;
 }
 export interface UpdateLinkRequest {
   GlobalNetworkId: string;
   LinkId: string;
-  Description?: string;
-  Type?: string;
-  Bandwidth?: Bandwidth;
-  Provider?: string;
+  Description?: string | undefined;
+  Type?: string | undefined;
+  Bandwidth?: Bandwidth | undefined;
+  Provider?: string | undefined;
 }
 export interface UpdateLinkResponse {
-  Link?: Link;
+  Link?: Link | undefined;
 }
 export interface UpdateNetworkResourceMetadataRequest {
   GlobalNetworkId: string;
@@ -1876,26 +2333,35 @@ export interface UpdateNetworkResourceMetadataRequest {
   Metadata: { [key: string]: string | undefined };
 }
 export interface UpdateNetworkResourceMetadataResponse {
-  ResourceArn?: string;
-  Metadata?: { [key: string]: string | undefined };
+  ResourceArn?: string | undefined;
+  Metadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateSiteRequest {
   GlobalNetworkId: string;
   SiteId: string;
-  Description?: string;
-  Location?: Location;
+  Description?: string | undefined;
+  Location?: Location | undefined;
 }
 export interface UpdateSiteResponse {
-  Site?: Site;
+  Site?: Site | undefined;
+}
+export interface UpdateSseConnectRequest {
+  SseConnectId: string;
+  SseRegions?: string[] | undefined;
+  Description?: string | undefined;
+  DryRun?: boolean | undefined;
+}
+export interface UpdateSseConnectResponse {
+  SseConnect?: SseConnect | undefined;
 }
 export interface UpdateVpcAttachmentRequest {
   AttachmentId: string;
-  AddSubnetArns?: string[];
-  RemoveSubnetArns?: string[];
-  Options?: VpcOptions;
+  AddSubnetArns?: string[] | undefined;
+  RemoveSubnetArns?: string[] | undefined;
+  Options?: VpcOptions | undefined;
 }
 export interface UpdateVpcAttachmentResponse {
-  VpcAttachment?: VpcAttachment;
+  VpcAttachment?: VpcAttachment | undefined;
 }
 export type RetryAfterSeconds = number;
 export type ExceptionContextKey = string;
@@ -1927,13 +2393,13 @@ export type AcceptAttachmentError =
  * created and connected to a core network.
  */
 export const acceptAttachment: API.OperationMethod<
-  AcceptAttachmentRequest,
+  AcceptAttachmentRequest & RegionInput,
   AcceptAttachmentResponse,
   AcceptAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c110, 0) as any as S.Schema<AcceptAttachmentRequest>,
-  output: __S(1840, __c115, 0) as any as S.Schema<AcceptAttachmentResponse>,
+  input: __S(2608, __c163, 0) as any as S.Schema<AcceptAttachmentRequest>,
+  output: __S(2688, __c168, 0) as any as S.Schema<AcceptAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1942,6 +2408,7 @@ export const acceptAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AcceptAttachment",
@@ -1966,13 +2433,13 @@ export type AssociateConnectPeerError =
  * attachment on a core network.
  */
 export const associateConnectPeer: API.OperationMethod<
-  AssociateConnectPeerRequest,
+  AssociateConnectPeerRequest & RegionInput,
   AssociateConnectPeerResponse,
   AssociateConnectPeerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c128, 0) as any as S.Schema<AssociateConnectPeerRequest>,
-  output: __S(2064, __c129, 0) as any as S.Schema<AssociateConnectPeerResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<AssociateConnectPeerRequest>,
+  output: __S(16, __c1, 0) as any as S.Schema<AssociateConnectPeerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1982,11 +2449,49 @@ export const associateConnectPeer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateConnectPeer",
   telemetry: TELEMETRY,
   span: "AssociateConnectPeer",
+}));
+
+export type AssociateContextStoreError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Associates a transit gateway with a context store. The transit gateway must be registered with the global network of the context store, and can't be associated with more than one context store. The context store must be in the `AVAILABLE` state.
+ *
+ * The association is in the `ASSOCIATING` state when it's created, and changes to `ASSOCIATED` when it's complete.
+ */
+export const associateContextStore: API.OperationMethod<
+  AssociateContextStoreRequest & RegionInput,
+  AssociateContextStoreResponse,
+  AssociateContextStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(240, __c15, 0) as any as S.Schema<AssociateContextStoreRequest>,
+  output: __S(256, __c16, 0) as any as S.Schema<AssociateContextStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "AssociateContextStore",
+  telemetry: TELEMETRY,
+  span: "AssociateContextStore",
 }));
 
 export type AssociateCustomerGatewayError =
@@ -2012,13 +2517,13 @@ export type AssociateCustomerGatewayError =
  * You cannot associate a customer gateway with more than one device and link.
  */
 export const associateCustomerGateway: API.OperationMethod<
-  AssociateCustomerGatewayRequest,
+  AssociateCustomerGatewayRequest & RegionInput,
   AssociateCustomerGatewayResponse,
   AssociateCustomerGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<AssociateCustomerGatewayRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<AssociateCustomerGatewayResponse>,
+  input: __S(448, __c28, 0) as any as S.Schema<AssociateCustomerGatewayRequest>,
+  output: __S(464, __c29, 0) as any as S.Schema<AssociateCustomerGatewayResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2028,6 +2533,7 @@ export const associateCustomerGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateCustomerGateway",
@@ -2048,13 +2554,13 @@ export type AssociateLinkError =
  * Associates a link to a device. A device can be associated to multiple links and a link can be associated to multiple devices. The device and link must be in the same global network and the same site.
  */
 export const associateLink: API.OperationMethod<
-  AssociateLinkRequest,
+  AssociateLinkRequest & RegionInput,
   AssociateLinkResponse,
   AssociateLinkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<AssociateLinkRequest>,
-  output: __S(112, __c7, 0) as any as S.Schema<AssociateLinkResponse>,
+  input: __S(656, __c41, 0) as any as S.Schema<AssociateLinkRequest>,
+  output: __S(672, __c42, 0) as any as S.Schema<AssociateLinkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2064,6 +2570,7 @@ export const associateLink: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateLink",
@@ -2090,13 +2597,13 @@ export type AssociateTransitGatewayConnectPeerError =
  * You cannot associate a transit gateway Connect peer with more than one device and link.
  */
 export const associateTransitGatewayConnectPeer: API.OperationMethod<
-  AssociateTransitGatewayConnectPeerRequest,
+  AssociateTransitGatewayConnectPeerRequest & RegionInput,
   AssociateTransitGatewayConnectPeerResponse,
   AssociateTransitGatewayConnectPeerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<AssociateTransitGatewayConnectPeerRequest>,
-  output: __S(160, __c10, 0) as any as S.Schema<AssociateTransitGatewayConnectPeerResponse>,
+  input: __S(720, __c45, 0) as any as S.Schema<AssociateTransitGatewayConnectPeerRequest>,
+  output: __S(736, __c46, 0) as any as S.Schema<AssociateTransitGatewayConnectPeerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2106,6 +2613,7 @@ export const associateTransitGatewayConnectPeer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateTransitGatewayConnectPeer",
@@ -2129,13 +2637,13 @@ export type CreateConnectAttachmentError =
  * attachment uses an existing VPC attachment as the underlying transport mechanism.
  */
 export const createConnectAttachment: API.OperationMethod<
-  CreateConnectAttachmentRequest,
+  CreateConnectAttachmentRequest & RegionInput,
   CreateConnectAttachmentResponse,
   CreateConnectAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<CreateConnectAttachmentRequest>,
-  output: __S(210, __c13, 2) as any as S.Schema<CreateConnectAttachmentResponse>,
+  input: __S(768, __c48, 0) as any as S.Schema<CreateConnectAttachmentRequest>,
+  output: __S(802, __c50, 2) as any as S.Schema<CreateConnectAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2144,6 +2652,7 @@ export const createConnectAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnectAttachment",
@@ -2163,13 +2672,13 @@ export type CreateConnectionError =
  * Creates a connection between two devices. The devices can be a physical or virtual appliance that connects to a third-party appliance in a VPC, or a physical appliance that connects to another physical appliance in an on-premises network.
  */
 export const createConnection: API.OperationMethod<
-  CreateConnectionRequest,
+  CreateConnectionRequest & RegionInput,
   CreateConnectionResponse,
   CreateConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<CreateConnectionRequest>,
-  output: __S(256, __c16, 0) as any as S.Schema<CreateConnectionResponse>,
+  input: __S(816, __c51, 0) as any as S.Schema<CreateConnectionRequest>,
+  output: __S(832, __c52, 0) as any as S.Schema<CreateConnectionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2178,6 +2687,7 @@ export const createConnection: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnection",
@@ -2198,13 +2708,13 @@ export type CreateConnectPeerError =
  * The peer address and transit gateway address must be the same IP address family (IPv4 or IPv6).
  */
 export const createConnectPeer: API.OperationMethod<
-  CreateConnectPeerRequest,
+  CreateConnectPeerRequest & RegionInput,
   CreateConnectPeerResponse,
   CreateConnectPeerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(273, __c17, 1) as any as S.Schema<CreateConnectPeerRequest>,
-  output: __S(292, __c18, 4) as any as S.Schema<CreateConnectPeerResponse>,
+  input: __S(865, __c54, 1) as any as S.Schema<CreateConnectPeerRequest>,
+  output: __S(884, __c55, 4) as any as S.Schema<CreateConnectPeerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2213,11 +2723,51 @@ export const createConnectPeer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnectPeer",
   telemetry: TELEMETRY,
   span: "CreateConnectPeer",
+}));
+
+export type CreateContextStoreError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Creates a context store in a global network. A context store maintains context entries, such as security groups, subnets, and attachments, for the resources connected to the transit gateways that you associate with it.
+ *
+ * The context store is in the `PENDING` state when it's created, and changes to `AVAILABLE` when it's ready to use.
+ */
+export const createContextStore: API.OperationMethod<
+  CreateContextStoreRequest & RegionInput,
+  CreateContextStoreResponse,
+  CreateContextStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(896, __c56, 0) as any as S.Schema<CreateContextStoreRequest>,
+  output: __S(912, __c57, 0) as any as S.Schema<CreateContextStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateContextStore",
+  telemetry: TELEMETRY,
+  span: "CreateContextStore",
 }));
 
 export type CreateCoreNetworkError =
@@ -2233,13 +2783,13 @@ export type CreateCoreNetworkError =
  * Creates a core network as part of your global network, and optionally, with a core network policy.
  */
 export const createCoreNetwork: API.OperationMethod<
-  CreateCoreNetworkRequest,
+  CreateCoreNetworkRequest & RegionInput,
   CreateCoreNetworkResponse,
   CreateCoreNetworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<CreateCoreNetworkRequest>,
-  output: __S(328, __c20, 8) as any as S.Schema<CreateCoreNetworkResponse>,
+  input: __S(944, __c59, 0) as any as S.Schema<CreateCoreNetworkRequest>,
+  output: __S(968, __c60, 8) as any as S.Schema<CreateCoreNetworkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2249,6 +2799,7 @@ export const createCoreNetwork: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCoreNetwork",
@@ -2269,13 +2820,13 @@ export type CreateCoreNetworkPrefixListAssociationError =
  * Creates an association between a core network and a prefix list for routing control.
  */
 export const createCoreNetworkPrefixListAssociation: API.OperationMethod<
-  CreateCoreNetworkPrefixListAssociationRequest,
+  CreateCoreNetworkPrefixListAssociationRequest & RegionInput,
   CreateCoreNetworkPrefixListAssociationResponse,
   CreateCoreNetworkPrefixListAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<CreateCoreNetworkPrefixListAssociationRequest>,
-  output: __S(352, __c22, 0) as any as S.Schema<CreateCoreNetworkPrefixListAssociationResponse>,
+  input: __S(992, __c62, 0) as any as S.Schema<CreateCoreNetworkPrefixListAssociationRequest>,
+  output: __S(1008, __c63, 0) as any as S.Schema<CreateCoreNetworkPrefixListAssociationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2285,6 +2836,7 @@ export const createCoreNetworkPrefixListAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCoreNetworkPrefixListAssociation",
@@ -2306,13 +2858,13 @@ export type CreateDeviceError =
  * location, the location of the site is used for visualization in the Network Manager console.
  */
 export const createDevice: API.OperationMethod<
-  CreateDeviceRequest,
+  CreateDeviceRequest & RegionInput,
   CreateDeviceResponse,
   CreateDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<CreateDeviceRequest>,
-  output: __S(416, __c26, 0) as any as S.Schema<CreateDeviceResponse>,
+  input: __S(1024, __c64, 0) as any as S.Schema<CreateDeviceRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<CreateDeviceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2322,6 +2874,7 @@ export const createDevice: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDevice",
@@ -2341,13 +2894,13 @@ export type CreateDirectConnectGatewayAttachmentError =
  * Creates an Amazon Web Services Direct Connect gateway attachment
  */
 export const createDirectConnectGatewayAttachment: API.OperationMethod<
-  CreateDirectConnectGatewayAttachmentRequest,
+  CreateDirectConnectGatewayAttachmentRequest & RegionInput,
   CreateDirectConnectGatewayAttachmentResponse,
   CreateDirectConnectGatewayAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<CreateDirectConnectGatewayAttachmentRequest>,
-  output: __S(449, __c28, 1) as any as S.Schema<CreateDirectConnectGatewayAttachmentResponse>,
+  input: __S(1088, __c68, 0) as any as S.Schema<CreateDirectConnectGatewayAttachmentRequest>,
+  output: __S(1105, __c69, 1) as any as S.Schema<CreateDirectConnectGatewayAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2356,6 +2909,7 @@ export const createDirectConnectGatewayAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDirectConnectGatewayAttachment",
@@ -2375,13 +2929,13 @@ export type CreateGlobalNetworkError =
  * Creates a new, empty global network.
  */
 export const createGlobalNetwork: API.OperationMethod<
-  CreateGlobalNetworkRequest,
+  CreateGlobalNetworkRequest & RegionInput,
   CreateGlobalNetworkResponse,
   CreateGlobalNetworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<CreateGlobalNetworkRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<CreateGlobalNetworkResponse>,
+  input: __S(1120, __c70, 0) as any as S.Schema<CreateGlobalNetworkRequest>,
+  output: __S(1136, __c71, 0) as any as S.Schema<CreateGlobalNetworkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2390,6 +2944,7 @@ export const createGlobalNetwork: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGlobalNetwork",
@@ -2410,13 +2965,13 @@ export type CreateLinkError =
  * Creates a new link for a specified site.
  */
 export const createLink: API.OperationMethod<
-  CreateLinkRequest,
+  CreateLinkRequest & RegionInput,
   CreateLinkResponse,
   CreateLinkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<CreateLinkRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<CreateLinkResponse>,
+  input: __S(1168, __c73, 0) as any as S.Schema<CreateLinkRequest>,
+  output: __S(1184, __c74, 0) as any as S.Schema<CreateLinkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2426,6 +2981,7 @@ export const createLink: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLink",
@@ -2446,13 +3002,13 @@ export type CreateSiteError =
  * Creates a new site in a global network.
  */
 export const createSite: API.OperationMethod<
-  CreateSiteRequest,
+  CreateSiteRequest & RegionInput,
   CreateSiteResponse,
   CreateSiteError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<CreateSiteRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<CreateSiteResponse>,
+  input: __S(1216, __c76, 0) as any as S.Schema<CreateSiteRequest>,
+  output: __S(1232, __c77, 0) as any as S.Schema<CreateSiteResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2462,6 +3018,7 @@ export const createSite: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSite",
@@ -2481,13 +3038,13 @@ export type CreateSiteToSiteVpnAttachmentError =
  * Creates an Amazon Web Services site-to-site VPN attachment on an edge location of a core network.
  */
 export const createSiteToSiteVpnAttachment: API.OperationMethod<
-  CreateSiteToSiteVpnAttachmentRequest,
+  CreateSiteToSiteVpnAttachmentRequest & RegionInput,
   CreateSiteToSiteVpnAttachmentResponse,
   CreateSiteToSiteVpnAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<CreateSiteToSiteVpnAttachmentRequest>,
-  output: __S(641, __c40, 1) as any as S.Schema<CreateSiteToSiteVpnAttachmentResponse>,
+  input: __S(1264, __c79, 0) as any as S.Schema<CreateSiteToSiteVpnAttachmentRequest>,
+  output: __S(1281, __c80, 1) as any as S.Schema<CreateSiteToSiteVpnAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2496,11 +3053,129 @@ export const createSiteToSiteVpnAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSiteToSiteVpnAttachment",
   telemetry: TELEMETRY,
   span: "CreateSiteToSiteVpnAttachment",
+}));
+
+export type CreateSseConnectError =
+  | AccessDeniedException
+  | ConflictException
+  | DryRunOperation
+  | InternalServerException
+  | ServiceQuotaExceededException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Creates an Amazon VPC SSE connect (SSE connect). An SSE connect sends traffic from your Amazon Web Services Transit Gateway or Amazon Web Services Cloud WAN network through a third-party Security Service Edge (SSE) provider for inspection, policy enforcement, and internet egress.
+ *
+ * You can create one SSE connect for each SSE provider in your account. The SSE provider must be available in each Amazon Web Services Region that you specify. To find these Regions, use ListSSERegions.
+ */
+export const createSseConnect: API.OperationMethod<
+  CreateSseConnectRequest & RegionInput,
+  CreateSseConnectResponse,
+  CreateSseConnectError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1296, __c81, 0) as any as S.Schema<CreateSseConnectRequest>,
+  output: __S(1328, __c83, 0) as any as S.Schema<CreateSseConnectResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    DryRunOperation,
+    InternalServerException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateSseConnect",
+  telemetry: TELEMETRY,
+  span: "CreateSseConnect",
+}));
+
+export type CreateSseConnectAttachmentError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Creates an attachment between an SSE connect and a Cloud WAN core network. A core network uses a single attachment to an SSE connect for all Regions, so you don't specify an edge location. The SSE connect must be in the `AVAILABLE` state.
+ *
+ * The attachment propagates default routes (`0.0.0.0/0` and `::/0`) toward your core network. To send traffic to the SSE provider, place the attachment in a network function group and use a `send-to` segment action in your core network policy.
+ */
+export const createSseConnectAttachment: API.OperationMethod<
+  CreateSseConnectAttachmentRequest & RegionInput,
+  CreateSseConnectAttachmentResponse,
+  CreateSseConnectAttachmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1344, __c84, 0) as any as S.Schema<CreateSseConnectAttachmentRequest>,
+  output: __S(1361, __c85, 1) as any as S.Schema<CreateSseConnectAttachmentResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateSseConnectAttachment",
+  telemetry: TELEMETRY,
+  span: "CreateSseConnectAttachment",
+}));
+
+export type CreateSseConnectTransitGatewayAttachmentError =
+  | AccessDeniedException
+  | ConflictException
+  | DryRunOperation
+  | InternalServerException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Creates an attachment between an SSE connect and a transit gateway. The attachment is in the Region of the transit gateway, which doesn't need to be one of the Regions of the SSE connect. The SSE connect must be in the `AVAILABLE` state.
+ *
+ * If another account owns the transit gateway, the attachment is in the `PENDING_ATTACHMENT_ACCEPTANCE` state until the transit gateway owner accepts it. You can't change the transit gateway of an attachment.
+ */
+export const createSseConnectTransitGatewayAttachment: API.OperationMethod<
+  CreateSseConnectTransitGatewayAttachmentRequest & RegionInput,
+  CreateSseConnectTransitGatewayAttachmentResponse,
+  CreateSseConnectTransitGatewayAttachmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1376, __c86, 0) as any as S.Schema<CreateSseConnectTransitGatewayAttachmentRequest>,
+  output: __S(1408, __c88, 0) as any as S.Schema<CreateSseConnectTransitGatewayAttachmentResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    DryRunOperation,
+    InternalServerException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateSseConnectTransitGatewayAttachment",
+  telemetry: TELEMETRY,
+  span: "CreateSseConnectTransitGatewayAttachment",
 }));
 
 export type CreateTransitGatewayPeeringError =
@@ -2515,13 +3190,13 @@ export type CreateTransitGatewayPeeringError =
  * Creates a transit gateway peering connection.
  */
 export const createTransitGatewayPeering: API.OperationMethod<
-  CreateTransitGatewayPeeringRequest,
+  CreateTransitGatewayPeeringRequest & RegionInput,
   CreateTransitGatewayPeeringResponse,
   CreateTransitGatewayPeeringError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<CreateTransitGatewayPeeringRequest>,
-  output: __S(689, __c43, 1) as any as S.Schema<CreateTransitGatewayPeeringResponse>,
+  input: __S(1440, __c90, 0) as any as S.Schema<CreateTransitGatewayPeeringRequest>,
+  output: __S(1473, __c92, 1) as any as S.Schema<CreateTransitGatewayPeeringResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2530,6 +3205,7 @@ export const createTransitGatewayPeering: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTransitGatewayPeering",
@@ -2549,13 +3225,13 @@ export type CreateTransitGatewayRouteTableAttachmentError =
  * Creates a transit gateway route table attachment.
  */
 export const createTransitGatewayRouteTableAttachment: API.OperationMethod<
-  CreateTransitGatewayRouteTableAttachmentRequest,
+  CreateTransitGatewayRouteTableAttachmentRequest & RegionInput,
   CreateTransitGatewayRouteTableAttachmentResponse,
   CreateTransitGatewayRouteTableAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<CreateTransitGatewayRouteTableAttachmentRequest>,
-  output: __S(721, __c45, 1) as any as S.Schema<CreateTransitGatewayRouteTableAttachmentResponse>,
+  input: __S(1488, __c93, 0) as any as S.Schema<CreateTransitGatewayRouteTableAttachmentRequest>,
+  output: __S(1505, __c94, 1) as any as S.Schema<CreateTransitGatewayRouteTableAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2564,6 +3240,7 @@ export const createTransitGatewayRouteTableAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTransitGatewayRouteTableAttachment",
@@ -2583,13 +3260,13 @@ export type CreateVpcAttachmentError =
  * Creates a VPC attachment on an edge location of a core network.
  */
 export const createVpcAttachment: API.OperationMethod<
-  CreateVpcAttachmentRequest,
+  CreateVpcAttachmentRequest & RegionInput,
   CreateVpcAttachmentResponse,
   CreateVpcAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c46, 0) as any as S.Schema<CreateVpcAttachmentRequest>,
-  output: __S(754, __c47, 2) as any as S.Schema<CreateVpcAttachmentResponse>,
+  input: __S(1520, __c95, 0) as any as S.Schema<CreateVpcAttachmentRequest>,
+  output: __S(1538, __c96, 2) as any as S.Schema<CreateVpcAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2598,6 +3275,7 @@ export const createVpcAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVpcAttachment",
@@ -2617,13 +3295,13 @@ export type DeleteAttachmentError =
  * Deletes an attachment. Supports all attachment types.
  */
 export const deleteAttachment: API.OperationMethod<
-  DeleteAttachmentRequest,
+  DeleteAttachmentRequest & RegionInput,
   DeleteAttachmentResponse,
   DeleteAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c48, 0) as any as S.Schema<DeleteAttachmentRequest>,
-  output: __S(1840, __c115, 0) as any as S.Schema<DeleteAttachmentResponse>,
+  input: __S(1552, __c97, 0) as any as S.Schema<DeleteAttachmentRequest>,
+  output: __S(2688, __c168, 0) as any as S.Schema<DeleteAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2632,6 +3310,7 @@ export const deleteAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAttachment",
@@ -2651,13 +3330,13 @@ export type DeleteConnectionError =
  * Deletes the specified connection in your global network.
  */
 export const deleteConnection: API.OperationMethod<
-  DeleteConnectionRequest,
+  DeleteConnectionRequest & RegionInput,
   DeleteConnectionResponse,
   DeleteConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<DeleteConnectionRequest>,
-  output: __S(256, __c16, 0) as any as S.Schema<DeleteConnectionResponse>,
+  input: __S(1568, __c98, 0) as any as S.Schema<DeleteConnectionRequest>,
+  output: __S(832, __c52, 0) as any as S.Schema<DeleteConnectionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2666,6 +3345,7 @@ export const deleteConnection: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnection",
@@ -2685,13 +3365,13 @@ export type DeleteConnectPeerError =
  * Deletes a Connect peer.
  */
 export const deleteConnectPeer: API.OperationMethod<
-  DeleteConnectPeerRequest,
+  DeleteConnectPeerRequest & RegionInput,
   DeleteConnectPeerResponse,
   DeleteConnectPeerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c50, 0) as any as S.Schema<DeleteConnectPeerRequest>,
-  output: __S(292, __c18, 4) as any as S.Schema<DeleteConnectPeerResponse>,
+  input: __S(1584, __c99, 0) as any as S.Schema<DeleteConnectPeerRequest>,
+  output: __S(884, __c55, 4) as any as S.Schema<DeleteConnectPeerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2700,11 +3380,47 @@ export const deleteConnectPeer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnectPeer",
   telemetry: TELEMETRY,
   span: "DeleteConnectPeer",
+}));
+
+export type DeleteContextStoreError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Deletes a context store. The context store must be in the `AVAILABLE` state. You must disassociate all transit gateways from the context store before you can delete it.
+ */
+export const deleteContextStore: API.OperationMethod<
+  DeleteContextStoreRequest & RegionInput,
+  DeleteContextStoreResponse,
+  DeleteContextStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1600, __c100, 0) as any as S.Schema<DeleteContextStoreRequest>,
+  output: __S(912, __c57, 0) as any as S.Schema<DeleteContextStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteContextStore",
+  telemetry: TELEMETRY,
+  span: "DeleteContextStore",
 }));
 
 export type DeleteCoreNetworkError =
@@ -2719,13 +3435,13 @@ export type DeleteCoreNetworkError =
  * Deletes a core network along with all core network policies. This can only be done if there are no attachments on a core network.
  */
 export const deleteCoreNetwork: API.OperationMethod<
-  DeleteCoreNetworkRequest,
+  DeleteCoreNetworkRequest & RegionInput,
   DeleteCoreNetworkResponse,
   DeleteCoreNetworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<DeleteCoreNetworkRequest>,
-  output: __S(328, __c20, 8) as any as S.Schema<DeleteCoreNetworkResponse>,
+  input: __S(1616, __c101, 0) as any as S.Schema<DeleteCoreNetworkRequest>,
+  output: __S(968, __c60, 8) as any as S.Schema<DeleteCoreNetworkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2734,6 +3450,7 @@ export const deleteCoreNetwork: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCoreNetwork",
@@ -2753,13 +3470,13 @@ export type DeleteCoreNetworkPolicyVersionError =
  * Deletes a policy version from a core network. You can't delete the current LIVE policy.
  */
 export const deleteCoreNetworkPolicyVersion: API.OperationMethod<
-  DeleteCoreNetworkPolicyVersionRequest,
+  DeleteCoreNetworkPolicyVersionRequest & RegionInput,
   DeleteCoreNetworkPolicyVersionResponse,
   DeleteCoreNetworkPolicyVersionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c52, 0) as any as S.Schema<DeleteCoreNetworkPolicyVersionRequest>,
-  output: __S(849, __c53, 1) as any as S.Schema<DeleteCoreNetworkPolicyVersionResponse>,
+  input: __S(1632, __c102, 0) as any as S.Schema<DeleteCoreNetworkPolicyVersionRequest>,
+  output: __S(1649, __c103, 1) as any as S.Schema<DeleteCoreNetworkPolicyVersionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2768,6 +3485,7 @@ export const deleteCoreNetworkPolicyVersion: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCoreNetworkPolicyVersion",
@@ -2788,13 +3506,13 @@ export type DeleteCoreNetworkPrefixListAssociationError =
  * Deletes an association between a core network and a prefix list.
  */
 export const deleteCoreNetworkPrefixListAssociation: API.OperationMethod<
-  DeleteCoreNetworkPrefixListAssociationRequest,
+  DeleteCoreNetworkPrefixListAssociationRequest & RegionInput,
   DeleteCoreNetworkPrefixListAssociationResponse,
   DeleteCoreNetworkPrefixListAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c54, 0) as any as S.Schema<DeleteCoreNetworkPrefixListAssociationRequest>,
-  output: __S(865, __c54, 1) as any as S.Schema<DeleteCoreNetworkPrefixListAssociationResponse>,
+  input: __S(1664, __c104, 0) as any as S.Schema<DeleteCoreNetworkPrefixListAssociationRequest>,
+  output: __S(1665, __c104, 1) as any as S.Schema<DeleteCoreNetworkPrefixListAssociationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2804,6 +3522,7 @@ export const deleteCoreNetworkPrefixListAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCoreNetworkPrefixListAssociation",
@@ -2824,13 +3543,13 @@ export type DeleteDeviceError =
  * customer gateways.
  */
 export const deleteDevice: API.OperationMethod<
-  DeleteDeviceRequest,
+  DeleteDeviceRequest & RegionInput,
   DeleteDeviceResponse,
   DeleteDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<DeleteDeviceRequest>,
-  output: __S(416, __c26, 0) as any as S.Schema<DeleteDeviceResponse>,
+  input: __S(1680, __c105, 0) as any as S.Schema<DeleteDeviceRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<DeleteDeviceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2839,6 +3558,7 @@ export const deleteDevice: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDevice",
@@ -2859,13 +3579,13 @@ export type DeleteGlobalNetworkError =
  * (devices, links, and sites), deregister all transit gateways, and delete any core networks.
  */
 export const deleteGlobalNetwork: API.OperationMethod<
-  DeleteGlobalNetworkRequest,
+  DeleteGlobalNetworkRequest & RegionInput,
   DeleteGlobalNetworkResponse,
   DeleteGlobalNetworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<DeleteGlobalNetworkRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<DeleteGlobalNetworkResponse>,
+  input: __S(1696, __c106, 0) as any as S.Schema<DeleteGlobalNetworkRequest>,
+  output: __S(1136, __c71, 0) as any as S.Schema<DeleteGlobalNetworkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2874,6 +3594,7 @@ export const deleteGlobalNetwork: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGlobalNetwork",
@@ -2894,13 +3615,13 @@ export type DeleteLinkError =
  * customer gateways.
  */
 export const deleteLink: API.OperationMethod<
-  DeleteLinkRequest,
+  DeleteLinkRequest & RegionInput,
   DeleteLinkResponse,
   DeleteLinkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(912, __c57, 0) as any as S.Schema<DeleteLinkRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<DeleteLinkResponse>,
+  input: __S(1712, __c107, 0) as any as S.Schema<DeleteLinkRequest>,
+  output: __S(1184, __c74, 0) as any as S.Schema<DeleteLinkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2909,6 +3630,7 @@ export const deleteLink: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLink",
@@ -2928,13 +3650,13 @@ export type DeletePeeringError =
  * Deletes an existing peering connection.
  */
 export const deletePeering: API.OperationMethod<
-  DeletePeeringRequest,
+  DeletePeeringRequest & RegionInput,
   DeletePeeringResponse,
   DeletePeeringError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<DeletePeeringRequest>,
-  output: __S(929, __c58, 1) as any as S.Schema<DeletePeeringResponse>,
+  input: __S(1728, __c108, 0) as any as S.Schema<DeletePeeringRequest>,
+  output: __S(1729, __c108, 1) as any as S.Schema<DeletePeeringResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2943,6 +3665,7 @@ export const deletePeering: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePeering",
@@ -2961,13 +3684,13 @@ export type DeleteResourcePolicyError =
  * Deletes a resource policy for the specified resource. This revokes the access of the principals specified in the resource policy.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyRequest,
+  DeleteResourcePolicyRequest & RegionInput,
   DeleteResourcePolicyResponse,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<DeleteResourcePolicyResponse>,
+  input: __S(1744, __c109, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
+  output: __S(1760, __c110, 0) as any as S.Schema<DeleteResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2975,6 +3698,7 @@ export const deleteResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
@@ -2994,13 +3718,13 @@ export type DeleteSiteError =
  * Deletes an existing site. The site cannot be associated with any device or link.
  */
 export const deleteSite: API.OperationMethod<
-  DeleteSiteRequest,
+  DeleteSiteRequest & RegionInput,
   DeleteSiteResponse,
   DeleteSiteError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(976, __c61, 0) as any as S.Schema<DeleteSiteRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteSiteResponse>,
+  input: __S(1776, __c111, 0) as any as S.Schema<DeleteSiteRequest>,
+  output: __S(1232, __c77, 0) as any as S.Schema<DeleteSiteResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3009,11 +3733,86 @@ export const deleteSite: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSite",
   telemetry: TELEMETRY,
   span: "DeleteSite",
+}));
+
+export type DeleteSseConnectError =
+  | AccessDeniedException
+  | ConflictException
+  | DryRunOperation
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Deletes an SSE connect. You must delete all attachments of the SSE connect before you delete it. Deleting an SSE connect doesn't cancel your subscription with the SSE provider.
+ */
+export const deleteSseConnect: API.OperationMethod<
+  DeleteSseConnectRequest & RegionInput,
+  DeleteSseConnectResponse,
+  DeleteSseConnectError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1792, __c112, 0) as any as S.Schema<DeleteSseConnectRequest>,
+  output: __S(1328, __c83, 0) as any as S.Schema<DeleteSseConnectResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    DryRunOperation,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteSseConnect",
+  telemetry: TELEMETRY,
+  span: "DeleteSseConnect",
+}));
+
+export type DeleteSseConnectTransitGatewayAttachmentError =
+  | AccessDeniedException
+  | ConflictException
+  | DryRunOperation
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Deletes an SSE connect transit gateway attachment. Before you delete the attachment, update the transit gateway route tables that direct traffic to it.
+ */
+export const deleteSseConnectTransitGatewayAttachment: API.OperationMethod<
+  DeleteSseConnectTransitGatewayAttachmentRequest & RegionInput,
+  DeleteSseConnectTransitGatewayAttachmentResponse,
+  DeleteSseConnectTransitGatewayAttachmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1808, __c113, 0) as any as S.Schema<DeleteSseConnectTransitGatewayAttachmentRequest>,
+  output: __S(1408, __c88, 0) as any as S.Schema<DeleteSseConnectTransitGatewayAttachmentResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    DryRunOperation,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteSseConnectTransitGatewayAttachment",
+  telemetry: TELEMETRY,
+  span: "DeleteSseConnectTransitGatewayAttachment",
 }));
 
 export type DeregisterTransitGatewayError =
@@ -3029,13 +3828,13 @@ export type DeregisterTransitGatewayError =
  * your transit gateway, or modify any of its attachments. This action removes any customer gateway associations.
  */
 export const deregisterTransitGateway: API.OperationMethod<
-  DeregisterTransitGatewayRequest,
+  DeregisterTransitGatewayRequest & RegionInput,
   DeregisterTransitGatewayResponse,
   DeregisterTransitGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<DeregisterTransitGatewayRequest>,
-  output: __S(1024, __c64, 0) as any as S.Schema<DeregisterTransitGatewayResponse>,
+  input: __S(1824, __c114, 0) as any as S.Schema<DeregisterTransitGatewayRequest>,
+  output: __S(1840, __c115, 0) as any as S.Schema<DeregisterTransitGatewayResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3044,6 +3843,7 @@ export const deregisterTransitGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterTransitGateway",
@@ -3065,14 +3865,14 @@ export type DescribeGlobalNetworksError =
  * network, use GetTransitGatewayRegistrations.
  */
 export const describeGlobalNetworks: API.PaginatedOperationMethod<
-  DescribeGlobalNetworksRequest,
+  DescribeGlobalNetworksRequest & RegionInput,
   DescribeGlobalNetworksResponse,
   DescribeGlobalNetworksError,
   Credentials | HttpClient.HttpClient,
   GlobalNetwork
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1056, __c66, 0) as any as S.Schema<DescribeGlobalNetworksRequest>,
-  output: __S(1058, __c66, 2) as any as S.Schema<DescribeGlobalNetworksResponse>,
+  input: __S(1872, __c117, 0) as any as S.Schema<DescribeGlobalNetworksRequest>,
+  output: __S(1874, __c117, 2) as any as S.Schema<DescribeGlobalNetworksResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3080,6 +3880,7 @@ export const describeGlobalNetworks: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeGlobalNetworks",
@@ -3105,13 +3906,13 @@ export type DisassociateConnectPeerError =
  * Disassociates a core network Connect peer from a device and a link.
  */
 export const disassociateConnectPeer: API.OperationMethod<
-  DisassociateConnectPeerRequest,
+  DisassociateConnectPeerRequest & RegionInput,
   DisassociateConnectPeerResponse,
   DisassociateConnectPeerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1072, __c67, 0) as any as S.Schema<DisassociateConnectPeerRequest>,
-  output: __S(2064, __c129, 0) as any as S.Schema<DisassociateConnectPeerResponse>,
+  input: __S(1904, __c119, 0) as any as S.Schema<DisassociateConnectPeerRequest>,
+  output: __S(16, __c1, 0) as any as S.Schema<DisassociateConnectPeerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3120,11 +3921,47 @@ export const disassociateConnectPeer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateConnectPeer",
   telemetry: TELEMETRY,
   span: "DisassociateConnectPeer",
+}));
+
+export type DisassociateContextStoreError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Disassociates a transit gateway from a context store. The association must be in the `ASSOCIATED` or `FAILED` state. The association stays in the `DISASSOCIATING` state until the disassociation completes.
+ */
+export const disassociateContextStore: API.OperationMethod<
+  DisassociateContextStoreRequest & RegionInput,
+  DisassociateContextStoreResponse,
+  DisassociateContextStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1920, __c120, 0) as any as S.Schema<DisassociateContextStoreRequest>,
+  output: __S(256, __c16, 0) as any as S.Schema<DisassociateContextStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DisassociateContextStore",
+  telemetry: TELEMETRY,
+  span: "DisassociateContextStore",
 }));
 
 export type DisassociateCustomerGatewayError =
@@ -3139,13 +3976,13 @@ export type DisassociateCustomerGatewayError =
  * Disassociates a customer gateway from a device and a link.
  */
 export const disassociateCustomerGateway: API.OperationMethod<
-  DisassociateCustomerGatewayRequest,
+  DisassociateCustomerGatewayRequest & RegionInput,
   DisassociateCustomerGatewayResponse,
   DisassociateCustomerGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c68, 0) as any as S.Schema<DisassociateCustomerGatewayRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DisassociateCustomerGatewayResponse>,
+  input: __S(1936, __c121, 0) as any as S.Schema<DisassociateCustomerGatewayRequest>,
+  output: __S(464, __c29, 0) as any as S.Schema<DisassociateCustomerGatewayResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3154,6 +3991,7 @@ export const disassociateCustomerGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateCustomerGateway",
@@ -3174,13 +4012,13 @@ export type DisassociateLinkError =
  * gateways that are associated with the link.
  */
 export const disassociateLink: API.OperationMethod<
-  DisassociateLinkRequest,
+  DisassociateLinkRequest & RegionInput,
   DisassociateLinkResponse,
   DisassociateLinkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1104, __c69, 0) as any as S.Schema<DisassociateLinkRequest>,
-  output: __S(112, __c7, 0) as any as S.Schema<DisassociateLinkResponse>,
+  input: __S(1952, __c122, 0) as any as S.Schema<DisassociateLinkRequest>,
+  output: __S(672, __c42, 0) as any as S.Schema<DisassociateLinkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3189,6 +4027,7 @@ export const disassociateLink: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateLink",
@@ -3208,13 +4047,13 @@ export type DisassociateTransitGatewayConnectPeerError =
  * Disassociates a transit gateway Connect peer from a device and link.
  */
 export const disassociateTransitGatewayConnectPeer: API.OperationMethod<
-  DisassociateTransitGatewayConnectPeerRequest,
+  DisassociateTransitGatewayConnectPeerRequest & RegionInput,
   DisassociateTransitGatewayConnectPeerResponse,
   DisassociateTransitGatewayConnectPeerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c70, 0) as any as S.Schema<DisassociateTransitGatewayConnectPeerRequest>,
-  output: __S(160, __c10, 0) as any as S.Schema<DisassociateTransitGatewayConnectPeerResponse>,
+  input: __S(1968, __c123, 0) as any as S.Schema<DisassociateTransitGatewayConnectPeerRequest>,
+  output: __S(736, __c46, 0) as any as S.Schema<DisassociateTransitGatewayConnectPeerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3223,6 +4062,7 @@ export const disassociateTransitGatewayConnectPeer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateTransitGatewayConnectPeer",
@@ -3242,13 +4082,13 @@ export type ExecuteCoreNetworkChangeSetError =
  * Executes a change set on your core network. Deploys changes globally based on the policy submitted..
  */
 export const executeCoreNetworkChangeSet: API.OperationMethod<
-  ExecuteCoreNetworkChangeSetRequest,
+  ExecuteCoreNetworkChangeSetRequest & RegionInput,
   ExecuteCoreNetworkChangeSetResponse,
   ExecuteCoreNetworkChangeSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1136, __c71, 0) as any as S.Schema<ExecuteCoreNetworkChangeSetRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<ExecuteCoreNetworkChangeSetResponse>,
+  input: __S(1984, __c124, 0) as any as S.Schema<ExecuteCoreNetworkChangeSetRequest>,
+  output: __S(1760, __c110, 0) as any as S.Schema<ExecuteCoreNetworkChangeSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3257,6 +4097,7 @@ export const executeCoreNetworkChangeSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ExecuteCoreNetworkChangeSet",
@@ -3275,13 +4116,13 @@ export type GetConnectAttachmentError =
  * Returns information about a core network Connect attachment.
  */
 export const getConnectAttachment: API.OperationMethod<
-  GetConnectAttachmentRequest,
+  GetConnectAttachmentRequest & RegionInput,
   GetConnectAttachmentResponse,
   GetConnectAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c72, 0) as any as S.Schema<GetConnectAttachmentRequest>,
-  output: __S(210, __c13, 2) as any as S.Schema<GetConnectAttachmentResponse>,
+  input: __S(2000, __c125, 0) as any as S.Schema<GetConnectAttachmentRequest>,
+  output: __S(802, __c50, 2) as any as S.Schema<GetConnectAttachmentResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3289,6 +4130,7 @@ export const getConnectAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnectAttachment",
@@ -3307,14 +4149,14 @@ export type GetConnectionsError =
  * Gets information about one or more of your connections in a global network.
  */
 export const getConnections: API.PaginatedOperationMethod<
-  GetConnectionsRequest,
+  GetConnectionsRequest & RegionInput,
   GetConnectionsResponse,
   GetConnectionsError,
   Credentials | HttpClient.HttpClient,
   Connection
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1168, __c73, 0) as any as S.Schema<GetConnectionsRequest>,
-  output: __S(1170, __c73, 2) as any as S.Schema<GetConnectionsResponse>,
+  input: __S(2016, __c126, 0) as any as S.Schema<GetConnectionsRequest>,
+  output: __S(2018, __c126, 2) as any as S.Schema<GetConnectionsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3322,6 +4164,7 @@ export const getConnections: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnections",
@@ -3346,13 +4189,13 @@ export type GetConnectPeerError =
  * Returns information about a core network Connect peer.
  */
 export const getConnectPeer: API.OperationMethod<
-  GetConnectPeerRequest,
+  GetConnectPeerRequest & RegionInput,
   GetConnectPeerResponse,
   GetConnectPeerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c74, 0) as any as S.Schema<GetConnectPeerRequest>,
-  output: __S(292, __c18, 4) as any as S.Schema<GetConnectPeerResponse>,
+  input: __S(2032, __c127, 0) as any as S.Schema<GetConnectPeerRequest>,
+  output: __S(884, __c55, 4) as any as S.Schema<GetConnectPeerResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3360,6 +4203,7 @@ export const getConnectPeer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnectPeer",
@@ -3379,14 +4223,14 @@ export type GetConnectPeerAssociationsError =
  * Returns information about a core network Connect peer associations.
  */
 export const getConnectPeerAssociations: API.PaginatedOperationMethod<
-  GetConnectPeerAssociationsRequest,
+  GetConnectPeerAssociationsRequest & RegionInput,
   GetConnectPeerAssociationsResponse,
   GetConnectPeerAssociationsError,
   Credentials | HttpClient.HttpClient,
   ConnectPeerAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1200, __c75, 0) as any as S.Schema<GetConnectPeerAssociationsRequest>,
-  output: __S(1202, __c75, 2) as any as S.Schema<GetConnectPeerAssociationsResponse>,
+  input: __S(2048, __c128, 0) as any as S.Schema<GetConnectPeerAssociationsRequest>,
+  output: __S(2050, __c128, 2) as any as S.Schema<GetConnectPeerAssociationsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3395,6 +4239,7 @@ export const getConnectPeerAssociations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnectPeerAssociations",
@@ -3408,6 +4253,105 @@ export const getConnectPeerAssociations: API.PaginatedOperationMethod<
   span: "GetConnectPeerAssociations",
 })) as any;
 
+export type GetContextStoreError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns information about a context store.
+ */
+export const getContextStore: API.OperationMethod<
+  GetContextStoreRequest & RegionInput,
+  GetContextStoreResponse,
+  GetContextStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2064, __c129, 0) as any as S.Schema<GetContextStoreRequest>,
+  output: __S(912, __c57, 0) as any as S.Schema<GetContextStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetContextStore",
+  telemetry: TELEMETRY,
+  span: "GetContextStore",
+}));
+
+export type GetContextStoreAssociationError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns information about the association between a context store and a transit gateway.
+ */
+export const getContextStoreAssociation: API.OperationMethod<
+  GetContextStoreAssociationRequest & RegionInput,
+  GetContextStoreAssociationResponse,
+  GetContextStoreAssociationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2080, __c130, 0) as any as S.Schema<GetContextStoreAssociationRequest>,
+  output: __S(256, __c16, 0) as any as S.Schema<GetContextStoreAssociationResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetContextStoreAssociation",
+  telemetry: TELEMETRY,
+  span: "GetContextStoreAssociation",
+}));
+
+export type GetContextVersionError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the current version of the context entries of a context store. The context store must be in the `AVAILABLE` state.
+ */
+export const getContextVersion: API.OperationMethod<
+  GetContextVersionRequest & RegionInput,
+  GetContextVersionResponse,
+  GetContextVersionError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2096, __c131, 0) as any as S.Schema<GetContextVersionRequest>,
+  output: __S(2097, __c131, 1) as any as S.Schema<GetContextVersionResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetContextVersion",
+  telemetry: TELEMETRY,
+  span: "GetContextVersion",
+}));
+
 export type GetCoreNetworkError =
   | AccessDeniedException
   | InternalServerException
@@ -3419,13 +4363,13 @@ export type GetCoreNetworkError =
  * Returns information about the LIVE policy for a core network.
  */
 export const getCoreNetwork: API.OperationMethod<
-  GetCoreNetworkRequest,
+  GetCoreNetworkRequest & RegionInput,
   GetCoreNetworkResponse,
   GetCoreNetworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c76, 0) as any as S.Schema<GetCoreNetworkRequest>,
-  output: __S(328, __c20, 8) as any as S.Schema<GetCoreNetworkResponse>,
+  input: __S(2112, __c132, 0) as any as S.Schema<GetCoreNetworkRequest>,
+  output: __S(968, __c60, 8) as any as S.Schema<GetCoreNetworkResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3433,6 +4377,7 @@ export const getCoreNetwork: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCoreNetwork",
@@ -3451,14 +4396,14 @@ export type GetCoreNetworkChangeEventsError =
  * Returns information about a core network change event.
  */
 export const getCoreNetworkChangeEvents: API.PaginatedOperationMethod<
-  GetCoreNetworkChangeEventsRequest,
+  GetCoreNetworkChangeEventsRequest & RegionInput,
   GetCoreNetworkChangeEventsResponse,
   GetCoreNetworkChangeEventsError,
   Credentials | HttpClient.HttpClient,
   CoreNetworkChangeEvent
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1232, __c77, 0) as any as S.Schema<GetCoreNetworkChangeEventsRequest>,
-  output: __S(1236, __c77, 4) as any as S.Schema<GetCoreNetworkChangeEventsResponse>,
+  input: __S(2128, __c133, 0) as any as S.Schema<GetCoreNetworkChangeEventsRequest>,
+  output: __S(2132, __c133, 4) as any as S.Schema<GetCoreNetworkChangeEventsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3466,6 +4411,7 @@ export const getCoreNetworkChangeEvents: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCoreNetworkChangeEvents",
@@ -3490,14 +4436,14 @@ export type GetCoreNetworkChangeSetError =
  * Returns a change set between the LIVE core network policy and a submitted policy.
  */
 export const getCoreNetworkChangeSet: API.PaginatedOperationMethod<
-  GetCoreNetworkChangeSetRequest,
+  GetCoreNetworkChangeSetRequest & RegionInput,
   GetCoreNetworkChangeSetResponse,
   GetCoreNetworkChangeSetError,
   Credentials | HttpClient.HttpClient,
   CoreNetworkChange
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1264, __c79, 0) as any as S.Schema<GetCoreNetworkChangeSetRequest>,
-  output: __S(1277, __c79, 13) as any as S.Schema<GetCoreNetworkChangeSetResponse>,
+  input: __S(2160, __c135, 0) as any as S.Schema<GetCoreNetworkChangeSetRequest>,
+  output: __S(2174, __c135, 14) as any as S.Schema<GetCoreNetworkChangeSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3505,6 +4451,7 @@ export const getCoreNetworkChangeSet: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCoreNetworkChangeSet",
@@ -3529,13 +4476,13 @@ export type GetCoreNetworkPolicyError =
  * Returns details about a core network policy. You can get details about your current live policy or any previous policy version.
  */
 export const getCoreNetworkPolicy: API.OperationMethod<
-  GetCoreNetworkPolicyRequest,
+  GetCoreNetworkPolicyRequest & RegionInput,
   GetCoreNetworkPolicyResponse,
   GetCoreNetworkPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c80, 0) as any as S.Schema<GetCoreNetworkPolicyRequest>,
-  output: __S(849, __c53, 1) as any as S.Schema<GetCoreNetworkPolicyResponse>,
+  input: __S(2176, __c136, 0) as any as S.Schema<GetCoreNetworkPolicyRequest>,
+  output: __S(1649, __c103, 1) as any as S.Schema<GetCoreNetworkPolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3543,6 +4490,7 @@ export const getCoreNetworkPolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCoreNetworkPolicy",
@@ -3563,14 +4511,14 @@ export type GetCustomerGatewayAssociationsError =
  * devices and links in your global network.
  */
 export const getCustomerGatewayAssociations: API.PaginatedOperationMethod<
-  GetCustomerGatewayAssociationsRequest,
+  GetCustomerGatewayAssociationsRequest & RegionInput,
   GetCustomerGatewayAssociationsResponse,
   GetCustomerGatewayAssociationsError,
   Credentials | HttpClient.HttpClient,
   CustomerGatewayAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1296, __c81, 0) as any as S.Schema<GetCustomerGatewayAssociationsRequest>,
-  output: __S(1298, __c81, 2) as any as S.Schema<GetCustomerGatewayAssociationsResponse>,
+  input: __S(2192, __c137, 0) as any as S.Schema<GetCustomerGatewayAssociationsRequest>,
+  output: __S(2194, __c137, 2) as any as S.Schema<GetCustomerGatewayAssociationsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3579,6 +4527,7 @@ export const getCustomerGatewayAssociations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCustomerGatewayAssociations",
@@ -3603,14 +4552,14 @@ export type GetDevicesError =
  * Gets information about one or more of your devices in a global network.
  */
 export const getDevices: API.PaginatedOperationMethod<
-  GetDevicesRequest,
+  GetDevicesRequest & RegionInput,
   GetDevicesResponse,
   GetDevicesError,
   Credentials | HttpClient.HttpClient,
   Device
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1312, __c82, 0) as any as S.Schema<GetDevicesRequest>,
-  output: __S(1314, __c82, 2) as any as S.Schema<GetDevicesResponse>,
+  input: __S(2208, __c138, 0) as any as S.Schema<GetDevicesRequest>,
+  output: __S(2210, __c138, 2) as any as S.Schema<GetDevicesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3618,6 +4567,7 @@ export const getDevices: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDevices",
@@ -3642,13 +4592,13 @@ export type GetDirectConnectGatewayAttachmentError =
  * Returns information about a specific Amazon Web Services Direct Connect gateway attachment.
  */
 export const getDirectConnectGatewayAttachment: API.OperationMethod<
-  GetDirectConnectGatewayAttachmentRequest,
+  GetDirectConnectGatewayAttachmentRequest & RegionInput,
   GetDirectConnectGatewayAttachmentResponse,
   GetDirectConnectGatewayAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1328, __c83, 0) as any as S.Schema<GetDirectConnectGatewayAttachmentRequest>,
-  output: __S(449, __c28, 1) as any as S.Schema<GetDirectConnectGatewayAttachmentResponse>,
+  input: __S(2224, __c139, 0) as any as S.Schema<GetDirectConnectGatewayAttachmentRequest>,
+  output: __S(1105, __c69, 1) as any as S.Schema<GetDirectConnectGatewayAttachmentResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3656,6 +4606,7 @@ export const getDirectConnectGatewayAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDirectConnectGatewayAttachment",
@@ -3675,14 +4626,14 @@ export type GetLinkAssociationsError =
  * must be specified.
  */
 export const getLinkAssociations: API.PaginatedOperationMethod<
-  GetLinkAssociationsRequest,
+  GetLinkAssociationsRequest & RegionInput,
   GetLinkAssociationsResponse,
   GetLinkAssociationsError,
   Credentials | HttpClient.HttpClient,
   LinkAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1344, __c84, 0) as any as S.Schema<GetLinkAssociationsRequest>,
-  output: __S(1346, __c84, 2) as any as S.Schema<GetLinkAssociationsResponse>,
+  input: __S(2240, __c140, 0) as any as S.Schema<GetLinkAssociationsRequest>,
+  output: __S(2242, __c140, 2) as any as S.Schema<GetLinkAssociationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3690,6 +4641,7 @@ export const getLinkAssociations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLinkAssociations",
@@ -3716,14 +4668,14 @@ export type GetLinksError =
  * If you specify the site ID, you cannot specify the type or provider in the same request. You can specify the type and provider in the same request.
  */
 export const getLinks: API.PaginatedOperationMethod<
-  GetLinksRequest,
+  GetLinksRequest & RegionInput,
   GetLinksResponse,
   GetLinksError,
   Credentials | HttpClient.HttpClient,
   Link
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1360, __c85, 0) as any as S.Schema<GetLinksRequest>,
-  output: __S(1362, __c85, 2) as any as S.Schema<GetLinksResponse>,
+  input: __S(2256, __c141, 0) as any as S.Schema<GetLinksRequest>,
+  output: __S(2258, __c141, 2) as any as S.Schema<GetLinksResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3731,6 +4683,7 @@ export const getLinks: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLinks",
@@ -3754,20 +4707,21 @@ export type GetNetworkResourceCountsError =
  * Gets the count of network resources, by resource type, for the specified global network.
  */
 export const getNetworkResourceCounts: API.PaginatedOperationMethod<
-  GetNetworkResourceCountsRequest,
+  GetNetworkResourceCountsRequest & RegionInput,
   GetNetworkResourceCountsResponse,
   GetNetworkResourceCountsError,
   Credentials | HttpClient.HttpClient,
   NetworkResourceCount
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1376, __c86, 0) as any as S.Schema<GetNetworkResourceCountsRequest>,
-  output: __S(1379, __c86, 3) as any as S.Schema<GetNetworkResourceCountsResponse>,
+  input: __S(2272, __c142, 0) as any as S.Schema<GetNetworkResourceCountsRequest>,
+  output: __S(2275, __c142, 3) as any as S.Schema<GetNetworkResourceCountsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNetworkResourceCounts",
@@ -3792,14 +4746,14 @@ export type GetNetworkResourceRelationshipsError =
  * Gets the network resource relationships for the specified global network.
  */
 export const getNetworkResourceRelationships: API.PaginatedOperationMethod<
-  GetNetworkResourceRelationshipsRequest,
+  GetNetworkResourceRelationshipsRequest & RegionInput,
   GetNetworkResourceRelationshipsResponse,
   GetNetworkResourceRelationshipsError,
   Credentials | HttpClient.HttpClient,
   Relationship
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1392, __c87, 0) as any as S.Schema<GetNetworkResourceRelationshipsRequest>,
-  output: __S(1395, __c87, 3) as any as S.Schema<GetNetworkResourceRelationshipsResponse>,
+  input: __S(2288, __c143, 0) as any as S.Schema<GetNetworkResourceRelationshipsRequest>,
+  output: __S(2291, __c143, 3) as any as S.Schema<GetNetworkResourceRelationshipsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3807,6 +4761,7 @@ export const getNetworkResourceRelationships: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNetworkResourceRelationships",
@@ -3833,14 +4788,14 @@ export type GetNetworkResourcesError =
  * The results include information from the corresponding Describe call for the resource, minus any sensitive information such as pre-shared keys.
  */
 export const getNetworkResources: API.PaginatedOperationMethod<
-  GetNetworkResourcesRequest,
+  GetNetworkResourcesRequest & RegionInput,
   GetNetworkResourcesResponse,
   GetNetworkResourcesError,
   Credentials | HttpClient.HttpClient,
   NetworkResource
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1408, __c88, 0) as any as S.Schema<GetNetworkResourcesRequest>,
-  output: __S(1411, __c88, 3) as any as S.Schema<GetNetworkResourcesResponse>,
+  input: __S(2304, __c144, 0) as any as S.Schema<GetNetworkResourcesRequest>,
+  output: __S(2307, __c144, 3) as any as S.Schema<GetNetworkResourcesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3848,6 +4803,7 @@ export const getNetworkResources: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNetworkResources",
@@ -3871,14 +4827,15 @@ export type GetNetworkRoutesError =
 /**
  * Gets the network routes of the specified global network.
  */
-export const getNetworkRoutes: API.OperationMethod<
-  GetNetworkRoutesRequest,
+export const getNetworkRoutes: API.PaginatedOperationMethod<
+  GetNetworkRoutesRequest & RegionInput,
   GetNetworkRoutesResponse,
   GetNetworkRoutesError,
-  Credentials | HttpClient.HttpClient
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1428, __c89, 4) as any as S.Schema<GetNetworkRoutesRequest>,
-  output: __S(1433, __c89, 9) as any as S.Schema<GetNetworkRoutesResponse>,
+  Credentials | HttpClient.HttpClient,
+  NetworkRoute
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2324, __c145, 4) as any as S.Schema<GetNetworkRoutesRequest>,
+  output: __S(2329, __c145, 9) as any as S.Schema<GetNetworkRoutesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3886,12 +4843,19 @@ export const getNetworkRoutes: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNetworkRoutes",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "NetworkRoutes",
+    pageSize: "MaxResults",
+  } as const,
   telemetry: TELEMETRY,
   span: "GetNetworkRoutes",
-}));
+})) as any;
 
 export type GetNetworkTelemetryError =
   | AccessDeniedException
@@ -3904,14 +4868,14 @@ export type GetNetworkTelemetryError =
  * Gets the network telemetry of the specified global network.
  */
 export const getNetworkTelemetry: API.PaginatedOperationMethod<
-  GetNetworkTelemetryRequest,
+  GetNetworkTelemetryRequest & RegionInput,
   GetNetworkTelemetryResponse,
   GetNetworkTelemetryError,
   Credentials | HttpClient.HttpClient,
   NetworkTelemetry
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1456, __c91, 0) as any as S.Schema<GetNetworkTelemetryRequest>,
-  output: __S(1460, __c91, 4) as any as S.Schema<GetNetworkTelemetryResponse>,
+  input: __S(2352, __c147, 0) as any as S.Schema<GetNetworkTelemetryRequest>,
+  output: __S(2356, __c147, 4) as any as S.Schema<GetNetworkTelemetryResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3919,6 +4883,7 @@ export const getNetworkTelemetry: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNetworkTelemetry",
@@ -3942,19 +4907,20 @@ export type GetResourcePolicyError =
  * Returns information about a resource policy.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyRequest,
+  GetResourcePolicyRequest & RegionInput,
   GetResourcePolicyResponse,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c92, 0) as any as S.Schema<GetResourcePolicyRequest>,
-  output: __S(1473, __c92, 1) as any as S.Schema<GetResourcePolicyResponse>,
+  input: __S(2368, __c148, 0) as any as S.Schema<GetResourcePolicyRequest>,
+  output: __S(2369, __c148, 1) as any as S.Schema<GetResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -3973,13 +4939,13 @@ export type GetRouteAnalysisError =
  * Gets information about the specified route analysis.
  */
 export const getRouteAnalysis: API.OperationMethod<
-  GetRouteAnalysisRequest,
+  GetRouteAnalysisRequest & RegionInput,
   GetRouteAnalysisResponse,
   GetRouteAnalysisError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1488, __c93, 0) as any as S.Schema<GetRouteAnalysisRequest>,
-  output: __S(1511, __c94, 7) as any as S.Schema<GetRouteAnalysisResponse>,
+  input: __S(2384, __c149, 0) as any as S.Schema<GetRouteAnalysisRequest>,
+  output: __S(2407, __c150, 7) as any as S.Schema<GetRouteAnalysisResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3987,6 +4953,7 @@ export const getRouteAnalysis: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRouteAnalysis",
@@ -4005,14 +4972,14 @@ export type GetSitesError =
  * Gets information about one or more of your sites in a global network.
  */
 export const getSites: API.PaginatedOperationMethod<
-  GetSitesRequest,
+  GetSitesRequest & RegionInput,
   GetSitesResponse,
   GetSitesError,
   Credentials | HttpClient.HttpClient,
   Site
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1520, __c95, 0) as any as S.Schema<GetSitesRequest>,
-  output: __S(1522, __c95, 2) as any as S.Schema<GetSitesResponse>,
+  input: __S(2416, __c151, 0) as any as S.Schema<GetSitesRequest>,
+  output: __S(2418, __c151, 2) as any as S.Schema<GetSitesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4020,6 +4987,7 @@ export const getSites: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSites",
@@ -4044,13 +5012,13 @@ export type GetSiteToSiteVpnAttachmentError =
  * Returns information about a site-to-site VPN attachment.
  */
 export const getSiteToSiteVpnAttachment: API.OperationMethod<
-  GetSiteToSiteVpnAttachmentRequest,
+  GetSiteToSiteVpnAttachmentRequest & RegionInput,
   GetSiteToSiteVpnAttachmentResponse,
   GetSiteToSiteVpnAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c96, 0) as any as S.Schema<GetSiteToSiteVpnAttachmentRequest>,
-  output: __S(641, __c40, 1) as any as S.Schema<GetSiteToSiteVpnAttachmentResponse>,
+  input: __S(2448, __c153, 0) as any as S.Schema<GetSiteToSiteVpnAttachmentRequest>,
+  output: __S(1281, __c80, 1) as any as S.Schema<GetSiteToSiteVpnAttachmentResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4058,11 +5026,151 @@ export const getSiteToSiteVpnAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSiteToSiteVpnAttachment",
   telemetry: TELEMETRY,
   span: "GetSiteToSiteVpnAttachment",
+}));
+
+export type GetSseConnectError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns information about an SSE connect, including its state, link status, Regions, and peer health.
+ */
+export const getSseConnect: API.OperationMethod<
+  GetSseConnectRequest & RegionInput,
+  GetSseConnectResponse,
+  GetSseConnectError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2464, __c154, 0) as any as S.Schema<GetSseConnectRequest>,
+  output: __S(1328, __c83, 0) as any as S.Schema<GetSseConnectResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetSseConnect",
+  telemetry: TELEMETRY,
+  span: "GetSseConnect",
+}));
+
+export type GetSseConnectAttachmentError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns information about an attachment between an SSE connect and a Cloud WAN core network.
+ */
+export const getSseConnectAttachment: API.OperationMethod<
+  GetSseConnectAttachmentRequest & RegionInput,
+  GetSseConnectAttachmentResponse,
+  GetSseConnectAttachmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2480, __c155, 0) as any as S.Schema<GetSseConnectAttachmentRequest>,
+  output: __S(1361, __c85, 1) as any as S.Schema<GetSseConnectAttachmentResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetSseConnectAttachment",
+  telemetry: TELEMETRY,
+  span: "GetSseConnectAttachment",
+}));
+
+export type GetSseConnectRoutesError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Lists the routes of an SSE connect in a Region. You can filter the routes by destination CIDR block or by route destination. Results are paginated. Use the `NextToken` parameter to retrieve additional results.
+ */
+export const getSseConnectRoutes: API.PaginatedOperationMethod<
+  GetSseConnectRoutesRequest & RegionInput,
+  GetSseConnectRoutesResponse,
+  GetSseConnectRoutesError,
+  Credentials | HttpClient.HttpClient,
+  SseConnectRoute
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2496, __c156, 0) as any as S.Schema<GetSseConnectRoutesRequest>,
+  output: __S(2504, __c156, 8) as any as S.Schema<GetSseConnectRoutesResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetSseConnectRoutes",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Routes",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "GetSseConnectRoutes",
+})) as any;
+
+export type GetSseConnectTransitGatewayAttachmentError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns information about an SSE connect transit gateway attachment, including the ID of the underlying transit gateway attachment.
+ */
+export const getSseConnectTransitGatewayAttachment: API.OperationMethod<
+  GetSseConnectTransitGatewayAttachmentRequest & RegionInput,
+  GetSseConnectTransitGatewayAttachmentResponse,
+  GetSseConnectTransitGatewayAttachmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2512, __c157, 0) as any as S.Schema<GetSseConnectTransitGatewayAttachmentRequest>,
+  output: __S(1408, __c88, 0) as any as S.Schema<GetSseConnectTransitGatewayAttachmentResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetSseConnectTransitGatewayAttachment",
+  telemetry: TELEMETRY,
+  span: "GetSseConnectTransitGatewayAttachment",
 }));
 
 export type GetTransitGatewayConnectPeerAssociationsError =
@@ -4077,14 +5185,14 @@ export type GetTransitGatewayConnectPeerAssociationsError =
  * Gets information about one or more of your transit gateway Connect peer associations in a global network.
  */
 export const getTransitGatewayConnectPeerAssociations: API.PaginatedOperationMethod<
-  GetTransitGatewayConnectPeerAssociationsRequest,
+  GetTransitGatewayConnectPeerAssociationsRequest & RegionInput,
   GetTransitGatewayConnectPeerAssociationsResponse,
   GetTransitGatewayConnectPeerAssociationsError,
   Credentials | HttpClient.HttpClient,
   TransitGatewayConnectPeerAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1552, __c97, 0) as any as S.Schema<GetTransitGatewayConnectPeerAssociationsRequest>,
-  output: __S(1554, __c97, 2) as any as S.Schema<GetTransitGatewayConnectPeerAssociationsResponse>,
+  input: __S(2528, __c158, 0) as any as S.Schema<GetTransitGatewayConnectPeerAssociationsRequest>,
+  output: __S(2530, __c158, 2) as any as S.Schema<GetTransitGatewayConnectPeerAssociationsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4093,6 +5201,7 @@ export const getTransitGatewayConnectPeerAssociations: API.PaginatedOperationMet
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTransitGatewayConnectPeerAssociations",
@@ -4117,13 +5226,13 @@ export type GetTransitGatewayPeeringError =
  * Returns information about a transit gateway peer.
  */
 export const getTransitGatewayPeering: API.OperationMethod<
-  GetTransitGatewayPeeringRequest,
+  GetTransitGatewayPeeringRequest & RegionInput,
   GetTransitGatewayPeeringResponse,
   GetTransitGatewayPeeringError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1568, __c98, 0) as any as S.Schema<GetTransitGatewayPeeringRequest>,
-  output: __S(689, __c43, 1) as any as S.Schema<GetTransitGatewayPeeringResponse>,
+  input: __S(2544, __c159, 0) as any as S.Schema<GetTransitGatewayPeeringRequest>,
+  output: __S(1473, __c92, 1) as any as S.Schema<GetTransitGatewayPeeringResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4131,6 +5240,7 @@ export const getTransitGatewayPeering: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTransitGatewayPeering",
@@ -4150,14 +5260,14 @@ export type GetTransitGatewayRegistrationsError =
  * global network.
  */
 export const getTransitGatewayRegistrations: API.PaginatedOperationMethod<
-  GetTransitGatewayRegistrationsRequest,
+  GetTransitGatewayRegistrationsRequest & RegionInput,
   GetTransitGatewayRegistrationsResponse,
   GetTransitGatewayRegistrationsError,
   Credentials | HttpClient.HttpClient,
   TransitGatewayRegistration
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1600, __c100, 0) as any as S.Schema<GetTransitGatewayRegistrationsRequest>,
-  output: __S(1602, __c100, 2) as any as S.Schema<GetTransitGatewayRegistrationsResponse>,
+  input: __S(2560, __c160, 0) as any as S.Schema<GetTransitGatewayRegistrationsRequest>,
+  output: __S(2562, __c160, 2) as any as S.Schema<GetTransitGatewayRegistrationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4165,6 +5275,7 @@ export const getTransitGatewayRegistrations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTransitGatewayRegistrations",
@@ -4189,13 +5300,13 @@ export type GetTransitGatewayRouteTableAttachmentError =
  * Returns information about a transit gateway route table attachment.
  */
 export const getTransitGatewayRouteTableAttachment: API.OperationMethod<
-  GetTransitGatewayRouteTableAttachmentRequest,
+  GetTransitGatewayRouteTableAttachmentRequest & RegionInput,
   GetTransitGatewayRouteTableAttachmentResponse,
   GetTransitGatewayRouteTableAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1616, __c101, 0) as any as S.Schema<GetTransitGatewayRouteTableAttachmentRequest>,
-  output: __S(721, __c45, 1) as any as S.Schema<GetTransitGatewayRouteTableAttachmentResponse>,
+  input: __S(2576, __c161, 0) as any as S.Schema<GetTransitGatewayRouteTableAttachmentRequest>,
+  output: __S(1505, __c94, 1) as any as S.Schema<GetTransitGatewayRouteTableAttachmentResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4203,6 +5314,7 @@ export const getTransitGatewayRouteTableAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTransitGatewayRouteTableAttachment",
@@ -4221,13 +5333,13 @@ export type GetVpcAttachmentError =
  * Returns information about a VPC attachment.
  */
 export const getVpcAttachment: API.OperationMethod<
-  GetVpcAttachmentRequest,
+  GetVpcAttachmentRequest & RegionInput,
   GetVpcAttachmentResponse,
   GetVpcAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c102, 0) as any as S.Schema<GetVpcAttachmentRequest>,
-  output: __S(754, __c47, 2) as any as S.Schema<GetVpcAttachmentResponse>,
+  input: __S(2592, __c162, 0) as any as S.Schema<GetVpcAttachmentRequest>,
+  output: __S(1538, __c96, 2) as any as S.Schema<GetVpcAttachmentResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4235,12 +5347,53 @@ export const getVpcAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVpcAttachment",
   telemetry: TELEMETRY,
   span: "GetVpcAttachment",
 }));
+
+export type ListAttachmentNatConfigurationsError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the NAT configurations of core network attachments. You must specify either a core network ID or an attachment ID. Only the core network owner can list NAT configurations.
+ */
+export const listAttachmentNatConfigurations: API.PaginatedOperationMethod<
+  ListAttachmentNatConfigurationsRequest & RegionInput,
+  ListAttachmentNatConfigurationsResponse,
+  ListAttachmentNatConfigurationsError,
+  Credentials | HttpClient.HttpClient,
+  AttachmentNatConfiguration
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2704, __c169, 0) as any as S.Schema<ListAttachmentNatConfigurationsRequest>,
+  output: __S(2706, __c169, 2) as any as S.Schema<ListAttachmentNatConfigurationsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListAttachmentNatConfigurations",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "AttachmentNatConfigurations",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListAttachmentNatConfigurations",
+})) as any;
 
 export type ListAttachmentRoutingPolicyAssociationsError =
   | AccessDeniedException
@@ -4253,14 +5406,14 @@ export type ListAttachmentRoutingPolicyAssociationsError =
  * Lists the routing policy associations for attachments in a core network.
  */
 export const listAttachmentRoutingPolicyAssociations: API.PaginatedOperationMethod<
-  ListAttachmentRoutingPolicyAssociationsRequest,
+  ListAttachmentRoutingPolicyAssociationsRequest & RegionInput,
   ListAttachmentRoutingPolicyAssociationsResponse,
   ListAttachmentRoutingPolicyAssociationsError,
   Credentials | HttpClient.HttpClient,
   AttachmentRoutingPolicyAssociationSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1648, __c103, 0) as any as S.Schema<ListAttachmentRoutingPolicyAssociationsRequest>,
-  output: __S(1651, __c103, 3) as any as S.Schema<ListAttachmentRoutingPolicyAssociationsResponse>,
+  input: __S(2736, __c171, 0) as any as S.Schema<ListAttachmentRoutingPolicyAssociationsRequest>,
+  output: __S(2739, __c171, 3) as any as S.Schema<ListAttachmentRoutingPolicyAssociationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4268,6 +5421,7 @@ export const listAttachmentRoutingPolicyAssociations: API.PaginatedOperationMeth
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAttachmentRoutingPolicyAssociations",
@@ -4291,20 +5445,21 @@ export type ListAttachmentsError =
  * Returns a list of core network attachments.
  */
 export const listAttachments: API.PaginatedOperationMethod<
-  ListAttachmentsRequest,
+  ListAttachmentsRequest & RegionInput,
   ListAttachmentsResponse,
   ListAttachmentsError,
   Credentials | HttpClient.HttpClient,
   Attachment
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1664, __c104, 0) as any as S.Schema<ListAttachmentsRequest>,
-  output: __S(1666, __c104, 2) as any as S.Schema<ListAttachmentsResponse>,
+  input: __S(2752, __c172, 0) as any as S.Schema<ListAttachmentsRequest>,
+  output: __S(2754, __c172, 2) as any as S.Schema<ListAttachmentsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAttachments",
@@ -4328,20 +5483,21 @@ export type ListConnectPeersError =
  * Returns a list of core network Connect peers.
  */
 export const listConnectPeers: API.PaginatedOperationMethod<
-  ListConnectPeersRequest,
+  ListConnectPeersRequest & RegionInput,
   ListConnectPeersResponse,
   ListConnectPeersError,
   Credentials | HttpClient.HttpClient,
   ConnectPeerSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1680, __c105, 0) as any as S.Schema<ListConnectPeersRequest>,
-  output: __S(1683, __c105, 3) as any as S.Schema<ListConnectPeersResponse>,
+  input: __S(2768, __c173, 0) as any as S.Schema<ListConnectPeersRequest>,
+  output: __S(2771, __c173, 3) as any as S.Schema<ListConnectPeersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConnectPeers",
@@ -4355,6 +5511,166 @@ export const listConnectPeers: API.PaginatedOperationMethod<
   span: "ListConnectPeers",
 })) as any;
 
+export type ListContextChangesError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the context entries that were added to or removed from a context store after the specified version. The context store must be in the `AVAILABLE` state.
+ */
+export const listContextChanges: API.PaginatedOperationMethod<
+  ListContextChangesRequest & RegionInput,
+  ListContextChangesResponse,
+  ListContextChangesError,
+  Credentials | HttpClient.HttpClient,
+  ContextChange
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2784, __c174, 0) as any as S.Schema<ListContextChangesRequest>,
+  output: __S(2787, __c174, 3) as any as S.Schema<ListContextChangesResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListContextChanges",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "ContextChanges",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListContextChanges",
+})) as any;
+
+export type ListContextsError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the context entries of a context store, and the version of the context entries. To get the context entries that were added or removed after this version, specify the returned `VersionId` in a `ListContextChanges` request. The context store must be in the `AVAILABLE` state.
+ */
+export const listContexts: API.PaginatedOperationMethod<
+  ListContextsRequest & RegionInput,
+  ListContextsResponse,
+  ListContextsError,
+  Credentials | HttpClient.HttpClient,
+  ContextEntry
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2816, __c176, 0) as any as S.Schema<ListContextsRequest>,
+  output: __S(2818, __c176, 2) as any as S.Schema<ListContextsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListContexts",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Contexts",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListContexts",
+})) as any;
+
+export type ListContextStoreAssociationsError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the transit gateway associations of a context store.
+ */
+export const listContextStoreAssociations: API.PaginatedOperationMethod<
+  ListContextStoreAssociationsRequest & RegionInput,
+  ListContextStoreAssociationsResponse,
+  ListContextStoreAssociationsError,
+  Credentials | HttpClient.HttpClient,
+  ContextStoreAssociation
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2832, __c177, 0) as any as S.Schema<ListContextStoreAssociationsRequest>,
+  output: __S(2834, __c177, 2) as any as S.Schema<ListContextStoreAssociationsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListContextStoreAssociations",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "ContextStoreAssociations",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListContextStoreAssociations",
+})) as any;
+
+export type ListContextStoresError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the context stores in your account. You can optionally return only the context stores in a specific global network.
+ */
+export const listContextStores: API.PaginatedOperationMethod<
+  ListContextStoresRequest & RegionInput,
+  ListContextStoresResponse,
+  ListContextStoresError,
+  Credentials | HttpClient.HttpClient,
+  ContextStore
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2848, __c178, 0) as any as S.Schema<ListContextStoresRequest>,
+  output: __S(2850, __c178, 2) as any as S.Schema<ListContextStoresResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListContextStores",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "ContextStores",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListContextStores",
+})) as any;
+
 export type ListCoreNetworkPolicyVersionsError =
   | AccessDeniedException
   | InternalServerException
@@ -4366,14 +5682,14 @@ export type ListCoreNetworkPolicyVersionsError =
  * Returns a list of core network policy versions.
  */
 export const listCoreNetworkPolicyVersions: API.PaginatedOperationMethod<
-  ListCoreNetworkPolicyVersionsRequest,
+  ListCoreNetworkPolicyVersionsRequest & RegionInput,
   ListCoreNetworkPolicyVersionsResponse,
   ListCoreNetworkPolicyVersionsError,
   Credentials | HttpClient.HttpClient,
   CoreNetworkPolicyVersion
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1696, __c106, 0) as any as S.Schema<ListCoreNetworkPolicyVersionsRequest>,
-  output: __S(1699, __c106, 3) as any as S.Schema<ListCoreNetworkPolicyVersionsResponse>,
+  input: __S(2864, __c179, 0) as any as S.Schema<ListCoreNetworkPolicyVersionsRequest>,
+  output: __S(2867, __c179, 3) as any as S.Schema<ListCoreNetworkPolicyVersionsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4381,6 +5697,7 @@ export const listCoreNetworkPolicyVersions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCoreNetworkPolicyVersions",
@@ -4405,14 +5722,14 @@ export type ListCoreNetworkPrefixListAssociationsError =
  * Lists the prefix list associations for a core network.
  */
 export const listCoreNetworkPrefixListAssociations: API.PaginatedOperationMethod<
-  ListCoreNetworkPrefixListAssociationsRequest,
+  ListCoreNetworkPrefixListAssociationsRequest & RegionInput,
   ListCoreNetworkPrefixListAssociationsResponse,
   ListCoreNetworkPrefixListAssociationsError,
   Credentials | HttpClient.HttpClient,
   PrefixListAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1712, __c107, 0) as any as S.Schema<ListCoreNetworkPrefixListAssociationsRequest>,
-  output: __S(1714, __c107, 2) as any as S.Schema<ListCoreNetworkPrefixListAssociationsResponse>,
+  input: __S(2880, __c180, 0) as any as S.Schema<ListCoreNetworkPrefixListAssociationsRequest>,
+  output: __S(2882, __c180, 2) as any as S.Schema<ListCoreNetworkPrefixListAssociationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4420,6 +5737,7 @@ export const listCoreNetworkPrefixListAssociations: API.PaginatedOperationMethod
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCoreNetworkPrefixListAssociations",
@@ -4444,14 +5762,14 @@ export type ListCoreNetworkRoutingInformationError =
  * Lists routing information for a core network, including routes and their attributes.
  */
 export const listCoreNetworkRoutingInformation: API.PaginatedOperationMethod<
-  ListCoreNetworkRoutingInformationRequest,
+  ListCoreNetworkRoutingInformationRequest & RegionInput,
   ListCoreNetworkRoutingInformationResponse,
   ListCoreNetworkRoutingInformationError,
   Credentials | HttpClient.HttpClient,
   CoreNetworkRoutingInformation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1728, __c108, 0) as any as S.Schema<ListCoreNetworkRoutingInformationRequest>,
-  output: __S(1732, __c108, 4) as any as S.Schema<ListCoreNetworkRoutingInformationResponse>,
+  input: __S(48, __c3, 0) as any as S.Schema<ListCoreNetworkRoutingInformationRequest>,
+  output: __S(52, __c3, 4) as any as S.Schema<ListCoreNetworkRoutingInformationResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4459,6 +5777,7 @@ export const listCoreNetworkRoutingInformation: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCoreNetworkRoutingInformation",
@@ -4482,20 +5801,21 @@ export type ListCoreNetworksError =
  * Returns a list of owned and shared core networks.
  */
 export const listCoreNetworks: API.PaginatedOperationMethod<
-  ListCoreNetworksRequest,
+  ListCoreNetworksRequest & RegionInput,
   ListCoreNetworksResponse,
   ListCoreNetworksError,
   Credentials | HttpClient.HttpClient,
   CoreNetworkSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1744, __c109, 0) as any as S.Schema<ListCoreNetworksRequest>,
-  output: __S(1747, __c109, 3) as any as S.Schema<ListCoreNetworksResponse>,
+  input: __S(64, __c4, 0) as any as S.Schema<ListCoreNetworksRequest>,
+  output: __S(67, __c4, 3) as any as S.Schema<ListCoreNetworksResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCoreNetworks",
@@ -4514,14 +5834,15 @@ export type ListOrganizationServiceAccessStatusError = CommonErrors;
  * Gets the status of the Service Linked Role (SLR) deployment for the accounts in a given Amazon Web Services Organization.
  */
 export const listOrganizationServiceAccessStatus: API.OperationMethod<
-  ListOrganizationServiceAccessStatusRequest,
+  ListOrganizationServiceAccessStatusRequest & RegionInput,
   ListOrganizationServiceAccessStatusResponse,
   ListOrganizationServiceAccessStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c116, 0) as any as S.Schema<ListOrganizationServiceAccessStatusRequest>,
-  output: __S(1857, __c116, 1) as any as S.Schema<ListOrganizationServiceAccessStatusResponse>,
+  input: __S(80, __c5, 0) as any as S.Schema<ListOrganizationServiceAccessStatusRequest>,
+  output: __S(81, __c5, 1) as any as S.Schema<ListOrganizationServiceAccessStatusResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOrganizationServiceAccessStatus",
@@ -4539,20 +5860,21 @@ export type ListPeeringsError =
  * Lists the peerings for a core network.
  */
 export const listPeerings: API.PaginatedOperationMethod<
-  ListPeeringsRequest,
+  ListPeeringsRequest & RegionInput,
   ListPeeringsResponse,
   ListPeeringsError,
   Credentials | HttpClient.HttpClient,
   Peering
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1888, __c118, 0) as any as S.Schema<ListPeeringsRequest>,
-  output: __S(1890, __c118, 2) as any as S.Schema<ListPeeringsResponse>,
+  input: __S(112, __c7, 0) as any as S.Schema<ListPeeringsRequest>,
+  output: __S(114, __c7, 2) as any as S.Schema<ListPeeringsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPeerings",
@@ -4566,6 +5888,122 @@ export const listPeerings: API.PaginatedOperationMethod<
   span: "ListPeerings",
 })) as any;
 
+export type ListSseConnectsError =
+  | AccessDeniedException
+  | InternalServerException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Lists the SSE connects in your account. Results are paginated. Use the `NextToken` parameter to retrieve additional results.
+ */
+export const listSseConnects: API.PaginatedOperationMethod<
+  ListSseConnectsRequest & RegionInput,
+  ListSseConnectsResponse,
+  ListSseConnectsError,
+  Credentials | HttpClient.HttpClient,
+  SseConnect
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(128, __c8, 0) as any as S.Schema<ListSseConnectsRequest>,
+  output: __S(130, __c8, 2) as any as S.Schema<ListSseConnectsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListSseConnects",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "SseConnects",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListSseConnects",
+})) as any;
+
+export type ListSseConnectTransitGatewayAttachmentsError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Lists the SSE connect transit gateway attachments in your account. You can return only the attachments of a specific SSE connect. Results are paginated. Use the `NextToken` parameter to retrieve additional results.
+ */
+export const listSseConnectTransitGatewayAttachments: API.PaginatedOperationMethod<
+  ListSseConnectTransitGatewayAttachmentsRequest & RegionInput,
+  ListSseConnectTransitGatewayAttachmentsResponse,
+  ListSseConnectTransitGatewayAttachmentsError,
+  Credentials | HttpClient.HttpClient,
+  SseConnectTransitGatewayAttachment
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(144, __c9, 0) as any as S.Schema<ListSseConnectTransitGatewayAttachmentsRequest>,
+  output: __S(146, __c9, 2) as any as S.Schema<ListSseConnectTransitGatewayAttachmentsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListSseConnectTransitGatewayAttachments",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "SseConnectTransitGatewayAttachments",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListSseConnectTransitGatewayAttachments",
+})) as any;
+
+export type ListSSERegionsError =
+  | AccessDeniedException
+  | InternalServerException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Lists the Regions where an SSE provider is available. You can specify these Regions when you create or update an SSE connect. Results are paginated. Use the `NextToken` parameter to retrieve additional results.
+ */
+export const listSSERegions: API.PaginatedOperationMethod<
+  ListSSERegionsRequest & RegionInput,
+  ListSSERegionsResponse,
+  ListSSERegionsError,
+  Credentials | HttpClient.HttpClient,
+  ExternalRegionCode
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(160, __c10, 0) as any as S.Schema<ListSSERegionsRequest>,
+  output: __S(161, __c10, 1) as any as S.Schema<ListSSERegionsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListSSERegions",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Regions",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListSSERegions",
+})) as any;
+
 export type ListTagsForResourceError =
   | AccessDeniedException
   | InternalServerException
@@ -4577,13 +6015,13 @@ export type ListTagsForResourceError =
  * Lists the tags for a specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1904, __c119, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(1905, __c119, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(176, __c11, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(177, __c11, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -4591,6 +6029,7 @@ export const listTagsForResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -4611,13 +6050,13 @@ export type PutAttachmentRoutingPolicyLabelError =
  * Applies a routing policy label to an attachment for traffic routing decisions.
  */
 export const putAttachmentRoutingPolicyLabel: API.OperationMethod<
-  PutAttachmentRoutingPolicyLabelRequest,
+  PutAttachmentRoutingPolicyLabelRequest & RegionInput,
   PutAttachmentRoutingPolicyLabelResponse,
   PutAttachmentRoutingPolicyLabelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c120, 0) as any as S.Schema<PutAttachmentRoutingPolicyLabelRequest>,
-  output: __S(1936, __c121, 0) as any as S.Schema<PutAttachmentRoutingPolicyLabelResponse>,
+  input: __S(192, __c12, 0) as any as S.Schema<PutAttachmentRoutingPolicyLabelRequest>,
+  output: __S(208, __c13, 0) as any as S.Schema<PutAttachmentRoutingPolicyLabelResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4627,6 +6066,7 @@ export const putAttachmentRoutingPolicyLabel: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAttachmentRoutingPolicyLabel",
@@ -4647,13 +6087,13 @@ export type PutCoreNetworkPolicyError =
  * Creates a new, immutable version of a core network policy. A subsequent change set is created showing the differences between the LIVE policy and the submitted policy.
  */
 export const putCoreNetworkPolicy: API.OperationMethod<
-  PutCoreNetworkPolicyRequest,
+  PutCoreNetworkPolicyRequest & RegionInput,
   PutCoreNetworkPolicyResponse,
   PutCoreNetworkPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1952, __c122, 0) as any as S.Schema<PutCoreNetworkPolicyRequest>,
-  output: __S(849, __c53, 1) as any as S.Schema<PutCoreNetworkPolicyResponse>,
+  input: __S(224, __c14, 0) as any as S.Schema<PutCoreNetworkPolicyRequest>,
+  output: __S(1649, __c103, 1) as any as S.Schema<PutCoreNetworkPolicyResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4663,6 +6103,7 @@ export const putCoreNetworkPolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutCoreNetworkPolicy",
@@ -4682,13 +6123,13 @@ export type PutResourcePolicyError =
  * Creates or updates a resource policy.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyRequest,
+  PutResourcePolicyRequest & RegionInput,
   PutResourcePolicyResponse,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1968, __c123, 0) as any as S.Schema<PutResourcePolicyRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<PutResourcePolicyResponse>,
+  input: __S(288, __c18, 0) as any as S.Schema<PutResourcePolicyRequest>,
+  output: __S(1760, __c110, 0) as any as S.Schema<PutResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4697,6 +6138,7 @@ export const putResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
@@ -4720,13 +6162,13 @@ export type RegisterTransitGatewayError =
  * network. You cannot register a transit gateway in more than one global network.
  */
 export const registerTransitGateway: API.OperationMethod<
-  RegisterTransitGatewayRequest,
+  RegisterTransitGatewayRequest & RegionInput,
   RegisterTransitGatewayResponse,
   RegisterTransitGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1984, __c124, 0) as any as S.Schema<RegisterTransitGatewayRequest>,
-  output: __S(1024, __c64, 0) as any as S.Schema<RegisterTransitGatewayResponse>,
+  input: __S(304, __c19, 0) as any as S.Schema<RegisterTransitGatewayRequest>,
+  output: __S(1840, __c115, 0) as any as S.Schema<RegisterTransitGatewayResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4735,6 +6177,7 @@ export const registerTransitGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterTransitGateway",
@@ -4754,13 +6197,13 @@ export type RejectAttachmentError =
  * Rejects a core network attachment request.
  */
 export const rejectAttachment: API.OperationMethod<
-  RejectAttachmentRequest,
+  RejectAttachmentRequest & RegionInput,
   RejectAttachmentResponse,
   RejectAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2000, __c125, 0) as any as S.Schema<RejectAttachmentRequest>,
-  output: __S(1840, __c115, 0) as any as S.Schema<RejectAttachmentResponse>,
+  input: __S(320, __c20, 0) as any as S.Schema<RejectAttachmentRequest>,
+  output: __S(2688, __c168, 0) as any as S.Schema<RejectAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4769,6 +6212,7 @@ export const rejectAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RejectAttachment",
@@ -4789,13 +6233,13 @@ export type RemoveAttachmentRoutingPolicyLabelError =
  * Removes a routing policy label from an attachment.
  */
 export const removeAttachmentRoutingPolicyLabel: API.OperationMethod<
-  RemoveAttachmentRoutingPolicyLabelRequest,
+  RemoveAttachmentRoutingPolicyLabelRequest & RegionInput,
   RemoveAttachmentRoutingPolicyLabelResponse,
   RemoveAttachmentRoutingPolicyLabelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c126, 0) as any as S.Schema<RemoveAttachmentRoutingPolicyLabelRequest>,
-  output: __S(1936, __c121, 0) as any as S.Schema<RemoveAttachmentRoutingPolicyLabelResponse>,
+  input: __S(336, __c21, 0) as any as S.Schema<RemoveAttachmentRoutingPolicyLabelRequest>,
+  output: __S(208, __c13, 0) as any as S.Schema<RemoveAttachmentRoutingPolicyLabelResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4805,6 +6249,7 @@ export const removeAttachmentRoutingPolicyLabel: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveAttachmentRoutingPolicyLabel",
@@ -4824,13 +6269,13 @@ export type RestoreCoreNetworkPolicyVersionError =
  * Restores a previous policy version as a new, immutable version of a core network policy. A subsequent change set is created showing the differences between the LIVE policy and restored policy.
  */
 export const restoreCoreNetworkPolicyVersion: API.OperationMethod<
-  RestoreCoreNetworkPolicyVersionRequest,
+  RestoreCoreNetworkPolicyVersionRequest & RegionInput,
   RestoreCoreNetworkPolicyVersionResponse,
   RestoreCoreNetworkPolicyVersionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2032, __c127, 0) as any as S.Schema<RestoreCoreNetworkPolicyVersionRequest>,
-  output: __S(849, __c53, 1) as any as S.Schema<RestoreCoreNetworkPolicyVersionResponse>,
+  input: __S(352, __c22, 0) as any as S.Schema<RestoreCoreNetworkPolicyVersionRequest>,
+  output: __S(1649, __c103, 1) as any as S.Schema<RestoreCoreNetworkPolicyVersionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4839,6 +6284,7 @@ export const restoreCoreNetworkPolicyVersion: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreCoreNetworkPolicyVersion",
@@ -4858,13 +6304,13 @@ export type StartOrganizationServiceAccessUpdateError =
  * Enables the Network Manager service for an Amazon Web Services Organization. This can only be called by a management account within the organization.
  */
 export const startOrganizationServiceAccessUpdate: API.OperationMethod<
-  StartOrganizationServiceAccessUpdateRequest,
+  StartOrganizationServiceAccessUpdateRequest & RegionInput,
   StartOrganizationServiceAccessUpdateResponse,
   StartOrganizationServiceAccessUpdateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2096, __c131, 0) as any as S.Schema<StartOrganizationServiceAccessUpdateRequest>,
-  output: __S(2097, __c131, 1) as any as S.Schema<StartOrganizationServiceAccessUpdateResponse>,
+  input: __S(368, __c23, 0) as any as S.Schema<StartOrganizationServiceAccessUpdateRequest>,
+  output: __S(369, __c23, 1) as any as S.Schema<StartOrganizationServiceAccessUpdateResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4873,6 +6319,7 @@ export const startOrganizationServiceAccessUpdate: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartOrganizationServiceAccessUpdate",
@@ -4893,13 +6340,13 @@ export type StartRouteAnalysisError =
  * see Route Analyzer.
  */
 export const startRouteAnalysis: API.OperationMethod<
-  StartRouteAnalysisRequest,
+  StartRouteAnalysisRequest & RegionInput,
   StartRouteAnalysisResponse,
   StartRouteAnalysisError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2113, __c132, 1) as any as S.Schema<StartRouteAnalysisRequest>,
-  output: __S(1511, __c94, 7) as any as S.Schema<StartRouteAnalysisResponse>,
+  input: __S(385, __c24, 1) as any as S.Schema<StartRouteAnalysisRequest>,
+  output: __S(2407, __c150, 7) as any as S.Schema<StartRouteAnalysisResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4908,6 +6355,7 @@ export const startRouteAnalysis: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartRouteAnalysis",
@@ -4928,13 +6376,13 @@ export type TagResourceError =
  * Tags a specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2128, __c133, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(400, __c25, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(1760, __c110, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4944,6 +6392,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -4963,13 +6412,13 @@ export type UntagResourceError =
  * Removes tags from a specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2144, __c134, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(416, __c26, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(1760, __c110, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4978,11 +6427,51 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
   telemetry: TELEMETRY,
   span: "UntagResource",
+}));
+
+export type UpdateAttachmentNatConfigurationError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Updates the NAT configuration of a core network attachment. You can enable or disable NAT gateway support, specify whether the core network installs system routes for the NAT CIDR blocks, and replace the NAT rules of the attachment. Specify at least one of `NatGatewaySupport`, `NatSystemRouteSupport`, or `NatGatewayRules`.
+ *
+ * Only the core network owner can update the NAT configuration of an attachment. The attachment must be in the `AVAILABLE`, `PENDING_ATTACHMENT_ACCEPTANCE`, or `PENDING_TAG_ACCEPTANCE` state. Changes are applied asynchronously, and the attachment is in the `UPDATING` state while they are applied. If the attachment is pending acceptance, the NAT configuration is stored and is applied after the attachment is accepted.
+ */
+export const updateAttachmentNatConfiguration: API.OperationMethod<
+  UpdateAttachmentNatConfigurationRequest & RegionInput,
+  UpdateAttachmentNatConfigurationResponse,
+  UpdateAttachmentNatConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(432, __c27, 0) as any as S.Schema<UpdateAttachmentNatConfigurationRequest>,
+  output: __S(2722, __c170, 2) as any as S.Schema<UpdateAttachmentNatConfigurationResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateAttachmentNatConfiguration",
+  telemetry: TELEMETRY,
+  span: "UpdateAttachmentNatConfiguration",
 }));
 
 export type UpdateConnectionError =
@@ -4998,13 +6487,13 @@ export type UpdateConnectionError =
  * specify an empty string.
  */
 export const updateConnection: API.OperationMethod<
-  UpdateConnectionRequest,
+  UpdateConnectionRequest & RegionInput,
   UpdateConnectionResponse,
   UpdateConnectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2160, __c135, 0) as any as S.Schema<UpdateConnectionRequest>,
-  output: __S(256, __c16, 0) as any as S.Schema<UpdateConnectionResponse>,
+  input: __S(496, __c31, 0) as any as S.Schema<UpdateConnectionRequest>,
+  output: __S(832, __c52, 0) as any as S.Schema<UpdateConnectionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5013,11 +6502,47 @@ export const updateConnection: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConnection",
   telemetry: TELEMETRY,
   span: "UpdateConnection",
+}));
+
+export type UpdateContextStoreError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Updates the description of a context store. The context store must be in the `AVAILABLE` state.
+ */
+export const updateContextStore: API.OperationMethod<
+  UpdateContextStoreRequest & RegionInput,
+  UpdateContextStoreResponse,
+  UpdateContextStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(512, __c32, 0) as any as S.Schema<UpdateContextStoreRequest>,
+  output: __S(912, __c57, 0) as any as S.Schema<UpdateContextStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateContextStore",
+  telemetry: TELEMETRY,
+  span: "UpdateContextStore",
 }));
 
 export type UpdateCoreNetworkError =
@@ -5032,13 +6557,13 @@ export type UpdateCoreNetworkError =
  * Updates the description of a core network.
  */
 export const updateCoreNetwork: API.OperationMethod<
-  UpdateCoreNetworkRequest,
+  UpdateCoreNetworkRequest & RegionInput,
   UpdateCoreNetworkResponse,
   UpdateCoreNetworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c136, 0) as any as S.Schema<UpdateCoreNetworkRequest>,
-  output: __S(328, __c20, 8) as any as S.Schema<UpdateCoreNetworkResponse>,
+  input: __S(528, __c33, 0) as any as S.Schema<UpdateCoreNetworkRequest>,
+  output: __S(968, __c60, 8) as any as S.Schema<UpdateCoreNetworkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5047,6 +6572,7 @@ export const updateCoreNetwork: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCoreNetwork",
@@ -5067,13 +6593,13 @@ export type UpdateDeviceError =
  * parameters, specify an empty string.
  */
 export const updateDevice: API.OperationMethod<
-  UpdateDeviceRequest,
+  UpdateDeviceRequest & RegionInput,
   UpdateDeviceResponse,
   UpdateDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2192, __c137, 0) as any as S.Schema<UpdateDeviceRequest>,
-  output: __S(416, __c26, 0) as any as S.Schema<UpdateDeviceResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<UpdateDeviceRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<UpdateDeviceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5082,6 +6608,7 @@ export const updateDevice: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDevice",
@@ -5101,13 +6628,13 @@ export type UpdateDirectConnectGatewayAttachmentError =
  * Updates the edge locations associated with an Amazon Web Services Direct Connect gateway attachment.
  */
 export const updateDirectConnectGatewayAttachment: API.OperationMethod<
-  UpdateDirectConnectGatewayAttachmentRequest,
+  UpdateDirectConnectGatewayAttachmentRequest & RegionInput,
   UpdateDirectConnectGatewayAttachmentResponse,
   UpdateDirectConnectGatewayAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c138, 0) as any as S.Schema<UpdateDirectConnectGatewayAttachmentRequest>,
-  output: __S(449, __c28, 1) as any as S.Schema<UpdateDirectConnectGatewayAttachmentResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<UpdateDirectConnectGatewayAttachmentRequest>,
+  output: __S(1105, __c69, 1) as any as S.Schema<UpdateDirectConnectGatewayAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5116,6 +6643,7 @@ export const updateDirectConnectGatewayAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDirectConnectGatewayAttachment",
@@ -5136,13 +6664,13 @@ export type UpdateGlobalNetworkError =
  * specify an empty string.
  */
 export const updateGlobalNetwork: API.OperationMethod<
-  UpdateGlobalNetworkRequest,
+  UpdateGlobalNetworkRequest & RegionInput,
   UpdateGlobalNetworkResponse,
   UpdateGlobalNetworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2224, __c139, 0) as any as S.Schema<UpdateGlobalNetworkRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<UpdateGlobalNetworkResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<UpdateGlobalNetworkRequest>,
+  output: __S(1136, __c71, 0) as any as S.Schema<UpdateGlobalNetworkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5151,6 +6679,7 @@ export const updateGlobalNetwork: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGlobalNetwork",
@@ -5172,13 +6701,13 @@ export type UpdateLinkError =
  * parameters, specify an empty string.
  */
 export const updateLink: API.OperationMethod<
-  UpdateLinkRequest,
+  UpdateLinkRequest & RegionInput,
   UpdateLinkResponse,
   UpdateLinkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c140, 0) as any as S.Schema<UpdateLinkRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<UpdateLinkResponse>,
+  input: __S(592, __c37, 0) as any as S.Schema<UpdateLinkRequest>,
+  output: __S(1184, __c74, 0) as any as S.Schema<UpdateLinkResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5188,6 +6717,7 @@ export const updateLink: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateLink",
@@ -5207,13 +6737,13 @@ export type UpdateNetworkResourceMetadataError =
  * Updates the resource metadata for the specified global network.
  */
 export const updateNetworkResourceMetadata: API.OperationMethod<
-  UpdateNetworkResourceMetadataRequest,
+  UpdateNetworkResourceMetadataRequest & RegionInput,
   UpdateNetworkResourceMetadataResponse,
   UpdateNetworkResourceMetadataError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c3, 0) as any as S.Schema<UpdateNetworkResourceMetadataRequest>,
-  output: __S(49, __c3, 1) as any as S.Schema<UpdateNetworkResourceMetadataResponse>,
+  input: __S(608, __c38, 0) as any as S.Schema<UpdateNetworkResourceMetadataRequest>,
+  output: __S(609, __c38, 1) as any as S.Schema<UpdateNetworkResourceMetadataResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5222,6 +6752,7 @@ export const updateNetworkResourceMetadata: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateNetworkResourceMetadata",
@@ -5242,13 +6773,13 @@ export type UpdateSiteError =
  * parameters, specify an empty string.
  */
 export const updateSite: API.OperationMethod<
-  UpdateSiteRequest,
+  UpdateSiteRequest & RegionInput,
   UpdateSiteResponse,
   UpdateSiteError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<UpdateSiteRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<UpdateSiteResponse>,
+  input: __S(624, __c39, 0) as any as S.Schema<UpdateSiteRequest>,
+  output: __S(1232, __c77, 0) as any as S.Schema<UpdateSiteResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5257,11 +6788,51 @@ export const updateSite: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSite",
   telemetry: TELEMETRY,
   span: "UpdateSite",
+}));
+
+export type UpdateSseConnectError =
+  | AccessDeniedException
+  | ConflictException
+  | DryRunOperation
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Updates the description or the Regions of an SSE connect. Specify at least one of `Description` or `SseRegions`. You can't change the SSE provider. The SSE connect must be in the `AVAILABLE` state.
+ *
+ * You can't remove a Region while a core network is attached to the SSE connect in that Region. Update the core network attachment first.
+ */
+export const updateSseConnect: API.OperationMethod<
+  UpdateSseConnectRequest & RegionInput,
+  UpdateSseConnectResponse,
+  UpdateSseConnectError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(640, __c40, 0) as any as S.Schema<UpdateSseConnectRequest>,
+  output: __S(1328, __c83, 0) as any as S.Schema<UpdateSseConnectResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    DryRunOperation,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateSseConnect",
+  telemetry: TELEMETRY,
+  span: "UpdateSseConnect",
 }));
 
 export type UpdateVpcAttachmentError =
@@ -5276,13 +6847,13 @@ export type UpdateVpcAttachmentError =
  * Updates a VPC attachment.
  */
 export const updateVpcAttachment: API.OperationMethod<
-  UpdateVpcAttachmentRequest,
+  UpdateVpcAttachmentRequest & RegionInput,
   UpdateVpcAttachmentResponse,
   UpdateVpcAttachmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c5, 0) as any as S.Schema<UpdateVpcAttachmentRequest>,
-  output: __S(754, __c47, 2) as any as S.Schema<UpdateVpcAttachmentResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<UpdateVpcAttachmentRequest>,
+  output: __S(1538, __c96, 2) as any as S.Schema<UpdateVpcAttachmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5291,6 +6862,7 @@ export const updateVpcAttachment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVpcAttachment",
@@ -5300,6 +6872,623 @@ export const updateVpcAttachment: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          ConnectPeerId: S.String,
+          DeviceId: S.String,
+          LinkId: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/global-networks/{GlobalNetworkId}/connect-peer-associations",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "AssociateConnectPeerRequest" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ConnectPeerAssociation: S.optional(__S(32, __c2, 0)) }),
+      ).annotate({ identifier: "AssociateConnectPeerResponse" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ConnectPeerId: S.optional(S.String),
+          GlobalNetworkId: S.optional(S.String),
+          DeviceId: S.optional(S.String),
+          LinkId: S.optional(S.String),
+          State: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ConnectPeerAssociation" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
+          SegmentName: S.String,
+          EdgeLocation: S.String,
+          NextHopFilters: S.optional(__S(2336, __c146, 0)),
+          ExactPrefixMatches: S.optional(__S(2640, __c165, 0)),
+          LongestPrefixMatches: S.optional(__S(2640, __c165, 0)),
+          SubnetOfMatches: S.optional(__S(2640, __c165, 0)),
+          SupernetOfMatches: S.optional(__S(2640, __c165, 0)),
+          LocalPreferenceMatches: S.optional(__S(2640, __c165, 0)),
+          ExactAsPathMatches: S.optional(__S(2640, __c165, 0)),
+          MedMatches: S.optional(__S(2640, __c165, 0)),
+          CommunityMatches: S.optional(__S(2640, __c165, 0)),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/core-networks/{CoreNetworkId}/core-network-routing-information",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListCoreNetworkRoutingInformationRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          IpAddress: S.optional(S.String),
+          CoreNetworkAttachmentId: S.optional(S.String),
+          ResourceId: S.optional(S.String),
+          ResourceType: S.optional(S.String),
+          SegmentName: S.optional(S.String),
+          EdgeLocation: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "RoutingInformationNextHop" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Prefix: S.optional(S.String),
+          NextHop: S.optional(__S(49, __c3, 1)),
+          LocalPreference: S.optional(S.String),
+          Med: S.optional(S.String),
+          AsPath: S.optional(__S(2640, __c165, 0)),
+          Communities: S.optional(__S(2640, __c165, 0)),
+        }),
+      ).annotate({ identifier: "CoreNetworkRoutingInformation" });
+    case 3:
+      return S.Array(__S(50, __c3, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkRoutingInformation: S.optional(__S(51, __c3, 3)),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListCoreNetworkRoutingInformationResponse" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(T.Http({ method: "GET", uri: "/core-networks" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListCoreNetworksRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.optional(S.String),
+          CoreNetworkArn: S.optional(S.String),
+          GlobalNetworkId: S.optional(S.String),
+          OwnerAccountId: S.optional(S.String),
+          State: S.optional(S.String),
+          Description: S.optional(S.String),
+          Tags: S.optional(__S(2625, __c164, 1)),
+        }),
+      ).annotate({ identifier: "CoreNetworkSummary" });
+    case 2:
+      return S.Array(__S(65, __c4, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ CoreNetworks: S.optional(__S(66, __c4, 2)), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListCoreNetworksResponse" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/organizations/service-access" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListOrganizationServiceAccessStatusRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          OrganizationStatus: S.optional(__S(98, __c6, 2)),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListOrganizationServiceAccessStatusResponse" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ AccountId: S.optional(S.String), SLRDeploymentStatus: S.optional(S.String) }),
+      ).annotate({ identifier: "AccountStatus" });
+    case 1:
+      return S.Array(__S(96, __c6, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          OrganizationId: S.optional(S.String),
+          OrganizationAwsServiceAccessStatus: S.optional(S.String),
+          SLRDeploymentStatus: S.optional(S.String),
+          AccountStatusList: S.optional(__S(97, __c6, 1)).pipe(T.XmlName("OrganizationStatus")),
+        }),
+      ).annotate({ identifier: "OrganizationStatus" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.optional(S.String).pipe(T.HttpQuery("coreNetworkId")),
+          PeeringType: S.optional(S.String).pipe(T.HttpQuery("peeringType")),
+          EdgeLocation: S.optional(S.String).pipe(T.HttpQuery("edgeLocation")),
+          State: S.optional(S.String).pipe(T.HttpQuery("state")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(T.all(T.Http({ method: "GET", uri: "/peerings" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListPeeringsRequest" });
+    case 1:
+      return S.Array(__S(1459, __c91, 3));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ Peerings: S.optional(__S(113, __c7, 1)), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListPeeringsResponse" });
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(T.Http({ method: "GET", uri: "/sse-connects" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListSseConnectsRequest" });
+    case 1:
+      return S.Array(__S(1316, __c82, 4));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ SseConnects: __S(129, __c8, 1), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListSseConnectsResponse" });
+  }
+}
+function __c9(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectId: S.optional(S.String).pipe(T.HttpQuery("sseConnectId")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/sse-connect-tgw-attachments" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListSseConnectTransitGatewayAttachmentsRequest" });
+    case 1:
+      return S.Array(__S(1424, __c89, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectTransitGatewayAttachments: __S(145, __c9, 1),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListSseConnectTransitGatewayAttachmentsResponse" });
+  }
+}
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseVendor: S.String.pipe(T.HttpQuery("sseVendor")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(T.Http({ method: "GET", uri: "/sse-regions" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListSSERegionsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ Regions: __S(2640, __c165, 0), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListSSERegionsResponse" });
+  }
+}
+function __c11(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/tags/{ResourceArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListTagsForResourceRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ TagList: S.optional(__S(2625, __c164, 1)) })).annotate({
+        identifier: "ListTagsForResourceResponse",
+      });
+  }
+}
+function __c12(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.String,
+          AttachmentId: S.String,
+          RoutingPolicyLabel: S.String,
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/routing-policy-label" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "PutAttachmentRoutingPolicyLabelRequest" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.optional(S.String),
+          AttachmentId: S.optional(S.String),
+          RoutingPolicyLabel: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PutAttachmentRoutingPolicyLabelResponse" });
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
+          PolicyDocument: S.String,
+          Description: S.optional(S.String),
+          LatestVersionId: S.optional(S.Number),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/core-networks/{CoreNetworkId}/core-network-policy" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "PutCoreNetworkPolicyRequest" });
+  }
+}
+function __c15(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")),
+          TransitGatewayArn: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/context-stores/{ContextStoreId}/associations" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "AssociateContextStoreRequest" });
+  }
+}
+function __c16(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ContextStoreAssociation: S.optional(__S(272, __c17, 0)) }),
+      ).annotate({ identifier: "AssociateContextStoreResponse" });
+  }
+}
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.optional(S.String),
+          TransitGatewayArn: S.optional(S.String),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          State: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ContextStoreAssociation" });
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          PolicyDocument: S.String,
+          ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/resource-policy/{ResourceArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "PutResourcePolicyRequest" });
+  }
+}
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          TransitGatewayArn: S.String,
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/global-networks/{GlobalNetworkId}/transit-gateway-registrations",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "RegisterTransitGatewayRequest" });
+  }
+}
+function __c20(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")) }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/attachments/{AttachmentId}/reject" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "RejectAttachmentRequest" });
+  }
+}
+function __c21(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
+          AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "DELETE",
+              uri: "/routing-policy-label/core-network/{CoreNetworkId}/attachment/{AttachmentId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "RemoveAttachmentRoutingPolicyLabelRequest" });
+  }
+}
+function __c22(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
+          PolicyVersionId: S.Number.pipe(T.HttpLabel("PolicyVersionId")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/core-networks/{CoreNetworkId}/core-network-policy-versions/{PolicyVersionId}/restore",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "RestoreCoreNetworkPolicyVersionRequest" });
+  }
+}
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Action: S.String }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/organizations/service-access" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "StartOrganizationServiceAccessUpdateRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ OrganizationStatus: S.optional(__S(98, __c6, 2)) }),
+      ).annotate({ identifier: "StartOrganizationServiceAccessUpdateResponse" });
+  }
+}
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          TransitGatewayAttachmentArn: S.optional(S.String),
+          IpAddress: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "RouteAnalysisEndpointOptionsSpecification" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          Source: __S(384, __c24, 0),
+          Destination: __S(384, __c24, 0),
+          IncludeReturnPath: S.optional(S.Boolean),
+          UseMiddleboxes: S.optional(S.Boolean),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/route-analyses" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "StartRouteAnalysisRequest" });
+  }
+}
+function __c25(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
+          Tags: __S(2625, __c164, 1),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/tags/{ResourceArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "TagResourceRequest" });
+  }
+}
+function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
+          TagKeys: __S(2640, __c165, 0).pipe(T.HttpQuery("tagKeys")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "DELETE", uri: "/tags/{ResourceArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UntagResourceRequest" });
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")),
+          NatGatewaySupport: S.optional(S.String),
+          NatSystemRouteSupport: S.optional(S.Boolean),
+          NatGatewayRules: S.optional(__S(785, __c49, 1)),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/attachments/{AttachmentId}/nat-configuration" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateAttachmentNatConfigurationRequest" });
+  }
+}
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5324,15 +7513,15 @@ function __c0(j: number): any {
       ).annotate({ identifier: "AssociateCustomerGatewayRequest" });
   }
 }
-function __c1(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ CustomerGatewayAssociation: S.optional(__S(32, __c2, 0)) }),
+        S.Struct({ CustomerGatewayAssociation: S.optional(__S(480, __c30, 0)) }),
       ).annotate({ identifier: "AssociateCustomerGatewayResponse" });
   }
 }
-function __c2(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5346,14 +7535,175 @@ function __c2(j: number): any {
       ).annotate({ identifier: "CustomerGatewayAssociation" });
   }
 }
-function __c3(j: number): any {
+function __c31(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          ConnectionId: S.String.pipe(T.HttpLabel("ConnectionId")),
+          LinkId: S.optional(S.String),
+          ConnectedLinkId: S.optional(S.String),
+          Description: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "PATCH",
+              uri: "/global-networks/{GlobalNetworkId}/connections/{ConnectionId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateConnectionRequest" });
+  }
+}
+function __c32(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")),
+          Description: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/context-stores/{ContextStoreId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateContextStoreRequest" });
+  }
+}
+function __c33(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
+          Description: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/core-networks/{CoreNetworkId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateCoreNetworkRequest" });
+  }
+}
+function __c34(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          DeviceId: S.String.pipe(T.HttpLabel("DeviceId")),
+          AWSLocation: S.optional(__S(1072, __c67, 0)),
+          Description: S.optional(S.String),
+          Type: S.optional(S.String),
+          Vendor: S.optional(S.String),
+          Model: S.optional(S.String),
+          SerialNumber: S.optional(S.String),
+          Location: S.optional(__S(1040, __c65, 0)),
+          SiteId: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "PATCH",
+              uri: "/global-networks/{GlobalNetworkId}/devices/{DeviceId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateDeviceRequest" });
+  }
+}
+function __c35(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")),
+          EdgeLocations: S.optional(__S(2640, __c165, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/direct-connect-gateway-attachments/{AttachmentId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateDirectConnectGatewayAttachmentRequest" });
+  }
+}
+function __c36(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          Description: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/global-networks/{GlobalNetworkId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateGlobalNetworkRequest" });
+  }
+}
+function __c37(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          LinkId: S.String.pipe(T.HttpLabel("LinkId")),
+          Description: S.optional(S.String),
+          Type: S.optional(S.String),
+          Bandwidth: S.optional(__S(1200, __c75, 0)),
+          Provider: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/global-networks/{GlobalNetworkId}/links/{LinkId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateLinkRequest" });
+  }
+}
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
           ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
-          Metadata: __S(1040, __c65, 0),
+          Metadata: __S(1888, __c118, 0),
         }).pipe(
           T.all(
             T.Http({
@@ -5370,11 +7720,11 @@ function __c3(j: number): any {
       ).annotate({ identifier: "UpdateNetworkResourceMetadataRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResourceArn: S.optional(S.String), Metadata: S.optional(__S(1040, __c65, 0)) }),
+        S.Struct({ ResourceArn: S.optional(S.String), Metadata: S.optional(__S(1888, __c118, 0)) }),
       ).annotate({ identifier: "UpdateNetworkResourceMetadataResponse" });
   }
 }
-function __c4(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5382,7 +7732,7 @@ function __c4(j: number): any {
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
           SiteId: S.String.pipe(T.HttpLabel("SiteId")),
           Description: S.optional(S.String),
-          Location: S.optional(__S(384, __c24, 0)),
+          Location: S.optional(__S(1040, __c65, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/global-networks/{GlobalNetworkId}/sites/{SiteId}" }),
@@ -5396,18 +7746,18 @@ function __c4(j: number): any {
       ).annotate({ identifier: "UpdateSiteRequest" });
   }
 }
-function __c5(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")),
-          AddSubnetArns: S.optional(__S(1792, __c112, 0)),
-          RemoveSubnetArns: S.optional(__S(1792, __c112, 0)),
-          Options: S.optional(__S(752, __c47, 0)),
+          SseConnectId: S.String.pipe(T.HttpLabel("SseConnectId")),
+          SseRegions: S.optional(__S(2640, __c165, 0)),
+          Description: S.optional(S.String),
+          DryRun: S.optional(S.Boolean),
         }).pipe(
           T.all(
-            T.Http({ method: "PATCH", uri: "/vpc-attachments/{AttachmentId}" }),
+            T.Http({ method: "PATCH", uri: "/sse-connects/{SseConnectId}" }),
             svc,
             auth,
             proto,
@@ -5415,10 +7765,10 @@ function __c5(j: number): any {
             rules,
           ),
         ),
-      ).annotate({ identifier: "UpdateVpcAttachmentRequest" });
+      ).annotate({ identifier: "UpdateSseConnectRequest" });
   }
 }
-function __c6(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5439,15 +7789,15 @@ function __c6(j: number): any {
       ).annotate({ identifier: "AssociateLinkRequest" });
   }
 }
-function __c7(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ LinkAssociation: S.optional(__S(128, __c8, 0)) })).annotate(
-        { identifier: "AssociateLinkResponse" },
-      );
+      return S.suspend(() =>
+        S.Struct({ LinkAssociation: S.optional(__S(688, __c43, 0)) }),
+      ).annotate({ identifier: "AssociateLinkResponse" });
   }
 }
-function __c8(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5460,7 +7810,29 @@ function __c8(j: number): any {
       ).annotate({ identifier: "LinkAssociation" });
   }
 }
-function __c9(j: number): any {
+function __c44(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")),
+          AddSubnetArns: S.optional(__S(2640, __c165, 0)),
+          RemoveSubnetArns: S.optional(__S(2640, __c165, 0)),
+          Options: S.optional(__S(1536, __c96, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/vpc-attachments/{AttachmentId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateVpcAttachmentRequest" });
+  }
+}
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5485,15 +7857,15 @@ function __c9(j: number): any {
       ).annotate({ identifier: "AssociateTransitGatewayConnectPeerRequest" });
   }
 }
-function __c10(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ TransitGatewayConnectPeerAssociation: S.optional(__S(176, __c11, 0)) }),
+        S.Struct({ TransitGatewayConnectPeerAssociation: S.optional(__S(752, __c47, 0)) }),
       ).annotate({ identifier: "AssociateTransitGatewayConnectPeerResponse" });
   }
 }
-function __c11(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5507,7 +7879,7 @@ function __c11(j: number): any {
       ).annotate({ identifier: "TransitGatewayConnectPeerAssociation" });
   }
 }
-function __c12(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5516,8 +7888,10 @@ function __c12(j: number): any {
           EdgeLocation: S.String,
           TransportAttachmentId: S.String,
           RoutingPolicyLabel: S.optional(S.String),
-          Options: __S(208, __c13, 0),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          NatGatewaySupport: S.optional(S.String),
+          NatGatewayRules: S.optional(__S(785, __c49, 1)),
+          Options: __S(800, __c50, 0),
+          Tags: S.optional(__S(2625, __c164, 1)),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -5532,7 +7906,17 @@ function __c12(j: number): any {
       ).annotate({ identifier: "CreateConnectAttachmentRequest" });
   }
 }
-function __c13(j: number): any {
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ RuleNumber: S.Number, MatchSourceCidr: S.String, NatCidr: S.String }),
+      ).annotate({ identifier: "NatRuleRequest" });
+    case 1:
+      return S.Array(__S(784, __c49, 0));
+  }
+}
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Protocol: S.optional(S.String) })).annotate({
@@ -5541,18 +7925,18 @@ function __c13(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Attachment: S.optional(__S(1826, __c114, 2)),
+          Attachment: S.optional(__S(2674, __c167, 2)),
           TransportAttachmentId: S.optional(S.String),
-          Options: S.optional(__S(208, __c13, 0)),
+          Options: S.optional(__S(800, __c50, 0)),
         }),
       ).annotate({ identifier: "ConnectAttachment" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ ConnectAttachment: S.optional(__S(209, __c13, 1)) }),
+        S.Struct({ ConnectAttachment: S.optional(__S(801, __c50, 1)) }),
       ).annotate({ identifier: "CreateConnectAttachmentResponse" });
   }
 }
-function __c14(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5563,7 +7947,7 @@ function __c14(j: number): any {
           LinkId: S.optional(S.String),
           ConnectedLinkId: S.optional(S.String),
           Description: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/connections" }),
@@ -5577,7 +7961,15 @@ function __c14(j: number): any {
       ).annotate({ identifier: "CreateConnectionRequest" });
   }
 }
-function __c15(j: number): any {
+function __c52(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Connection: S.optional(__S(848, __c53, 0)) })).annotate({
+        identifier: "CreateConnectionResponse",
+      });
+  }
+}
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5592,20 +7984,12 @@ function __c15(j: number): any {
           Description: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           State: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }),
       ).annotate({ identifier: "Connection" });
   }
 }
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ Connection: S.optional(__S(240, __c15, 0)) })).annotate({
-        identifier: "CreateConnectionResponse",
-      });
-  }
-}
-function __c17(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ PeerAsn: S.optional(S.Number) })).annotate({
@@ -5617,9 +8001,9 @@ function __c17(j: number): any {
           ConnectAttachmentId: S.String,
           CoreNetworkAddress: S.optional(S.String),
           PeerAddress: S.String,
-          BgpOptions: S.optional(__S(272, __c17, 0)),
-          InsideCidrBlocks: S.optional(__S(1792, __c112, 0)),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          BgpOptions: S.optional(__S(864, __c54, 0)),
+          InsideCidrBlocks: S.optional(__S(2640, __c165, 0)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           SubnetArn: S.optional(S.String),
         }).pipe(
@@ -5628,7 +8012,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "CreateConnectPeerRequest" });
   }
 }
-function __c18(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5640,15 +8024,15 @@ function __c18(j: number): any {
         }),
       ).annotate({ identifier: "ConnectPeerBgpConfiguration" });
     case 1:
-      return S.Array(__S(288, __c18, 0));
+      return S.Array(__S(880, __c55, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           CoreNetworkAddress: S.optional(S.String),
           PeerAddress: S.optional(S.String),
-          InsideCidrBlocks: S.optional(__S(1792, __c112, 0)),
+          InsideCidrBlocks: S.optional(__S(2640, __c165, 0)),
           Protocol: S.optional(S.String),
-          BgpConfigurations: S.optional(__S(289, __c18, 1)),
+          BgpConfigurations: S.optional(__S(881, __c55, 1)),
         }),
       ).annotate({ identifier: "ConnectPeerConfiguration" });
     case 3:
@@ -5660,26 +8044,72 @@ function __c18(j: number): any {
           EdgeLocation: S.optional(S.String),
           State: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Configuration: S.optional(__S(290, __c18, 2)),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Configuration: S.optional(__S(882, __c55, 2)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           SubnetArn: S.optional(S.String),
-          LastModificationErrors: S.optional(__S(1809, __c113, 1)),
+          LastModificationErrors: S.optional(__S(2657, __c166, 1)),
         }),
       ).annotate({ identifier: "ConnectPeer" });
     case 4:
-      return S.suspend(() => S.Struct({ ConnectPeer: S.optional(__S(291, __c18, 3)) })).annotate({
+      return S.suspend(() => S.Struct({ ConnectPeer: S.optional(__S(883, __c55, 3)) })).annotate({
         identifier: "CreateConnectPeerResponse",
       });
   }
 }
-function __c19(j: number): any {
+function __c56(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
+          Description: S.optional(S.String),
+          Tags: S.optional(__S(2625, __c164, 1)),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/context-stores" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateContextStoreRequest" });
+  }
+}
+function __c57(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ ContextStore: S.optional(__S(928, __c58, 0)) })).annotate({
+        identifier: "CreateContextStoreResponse",
+      });
+  }
+}
+function __c58(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.optional(S.String),
+          ContextStoreId: S.optional(S.String),
+          ContextStoreArn: S.optional(S.String),
+          Description: S.optional(S.String),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          State: S.optional(S.String),
+          Tags: S.optional(__S(2625, __c164, 1)),
+        }),
+      ).annotate({ identifier: "ContextStore" });
+  }
+}
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String,
           Description: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           PolicyDocument: S.optional(S.String),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -5688,45 +8118,45 @@ function __c19(j: number): any {
       ).annotate({ identifier: "CreateCoreNetworkRequest" });
   }
 }
-function __c20(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
-          EdgeLocations: S.optional(__S(1792, __c112, 0)),
-          SharedSegments: S.optional(__S(1792, __c112, 0)),
+          EdgeLocations: S.optional(__S(2640, __c165, 0)),
+          SharedSegments: S.optional(__S(2640, __c165, 0)),
         }),
       ).annotate({ identifier: "CoreNetworkSegment" });
     case 1:
-      return S.Array(__S(320, __c20, 0));
+      return S.Array(__S(960, __c60, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          SendVia: S.optional(__S(1792, __c112, 0)),
-          SendTo: S.optional(__S(1792, __c112, 0)),
+          SendVia: S.optional(__S(2640, __c165, 0)),
+          SendTo: S.optional(__S(2640, __c165, 0)),
         }),
       ).annotate({ identifier: "ServiceInsertionSegments" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
-          EdgeLocations: S.optional(__S(1792, __c112, 0)),
-          Segments: S.optional(__S(322, __c20, 2)),
+          EdgeLocations: S.optional(__S(2640, __c165, 0)),
+          Segments: S.optional(__S(962, __c60, 2)),
         }),
       ).annotate({ identifier: "CoreNetworkNetworkFunctionGroup" });
     case 4:
-      return S.Array(__S(323, __c20, 3));
+      return S.Array(__S(963, __c60, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           EdgeLocation: S.optional(S.String),
           Asn: S.optional(S.Number),
-          InsideCidrBlocks: S.optional(__S(1792, __c112, 0)),
+          InsideCidrBlocks: S.optional(__S(2640, __c165, 0)),
         }),
       ).annotate({ identifier: "CoreNetworkEdge" });
     case 6:
-      return S.Array(__S(325, __c20, 5));
+      return S.Array(__S(965, __c60, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -5736,19 +8166,29 @@ function __c20(j: number): any {
           Description: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           State: S.optional(S.String),
-          Segments: S.optional(__S(321, __c20, 1)),
-          NetworkFunctionGroups: S.optional(__S(324, __c20, 4)),
-          Edges: S.optional(__S(326, __c20, 6)),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Segments: S.optional(__S(961, __c60, 1)),
+          NetworkFunctionGroups: S.optional(__S(964, __c60, 4)),
+          Edges: S.optional(__S(966, __c60, 6)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }),
       ).annotate({ identifier: "CoreNetwork" });
     case 8:
-      return S.suspend(() => S.Struct({ CoreNetwork: S.optional(__S(327, __c20, 7)) })).annotate({
+      return S.suspend(() => S.Struct({ CoreNetwork: S.optional(__S(967, __c60, 7)) })).annotate({
         identifier: "CreateCoreNetworkResponse",
       });
   }
 }
-function __c21(j: number): any {
+function __c61(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ErrorCode: S.String, Message: S.String, Path: S.optional(S.String) }),
+      ).annotate({ identifier: "CoreNetworkPolicyError" });
+    case 1:
+      return S.Array(__S(976, __c61, 0));
+  }
+}
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5763,7 +8203,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "CreateCoreNetworkPrefixListAssociationRequest" });
   }
 }
-function __c22(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5775,21 +8215,21 @@ function __c22(j: number): any {
       ).annotate({ identifier: "CreateCoreNetworkPrefixListAssociationResponse" });
   }
 }
-function __c23(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          AWSLocation: S.optional(__S(400, __c25, 0)),
+          AWSLocation: S.optional(__S(1072, __c67, 0)),
           Description: S.optional(S.String),
           Type: S.optional(S.String),
           Vendor: S.optional(S.String),
           Model: S.optional(S.String),
           SerialNumber: S.optional(S.String),
-          Location: S.optional(__S(384, __c24, 0)),
+          Location: S.optional(__S(1040, __c65, 0)),
           SiteId: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/devices" }),
@@ -5803,7 +8243,7 @@ function __c23(j: number): any {
       ).annotate({ identifier: "CreateDeviceRequest" });
   }
 }
-function __c24(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5815,7 +8255,15 @@ function __c24(j: number): any {
       ).annotate({ identifier: "Location" });
   }
 }
-function __c25(j: number): any {
+function __c66(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Device: S.optional(__S(1073, __c67, 1)) })).annotate({
+        identifier: "CreateDeviceResponse",
+      });
+  }
+}
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5827,30 +8275,22 @@ function __c25(j: number): any {
           DeviceId: S.optional(S.String),
           DeviceArn: S.optional(S.String),
           GlobalNetworkId: S.optional(S.String),
-          AWSLocation: S.optional(__S(400, __c25, 0)),
+          AWSLocation: S.optional(__S(1072, __c67, 0)),
           Description: S.optional(S.String),
           Type: S.optional(S.String),
           Vendor: S.optional(S.String),
           Model: S.optional(S.String),
           SerialNumber: S.optional(S.String),
-          Location: S.optional(__S(384, __c24, 0)),
+          Location: S.optional(__S(1040, __c65, 0)),
           SiteId: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           State: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }),
       ).annotate({ identifier: "Device" });
   }
 }
-function __c26(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ Device: S.optional(__S(401, __c25, 1)) })).annotate({
-        identifier: "CreateDeviceResponse",
-      });
-  }
-}
-function __c27(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5858,8 +8298,11 @@ function __c27(j: number): any {
           CoreNetworkId: S.String,
           DirectConnectGatewayArn: S.String,
           RoutingPolicyLabel: S.optional(S.String),
-          EdgeLocations: __S(1792, __c112, 0),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          EdgeLocations: __S(2640, __c165, 0),
+          NatGatewaySupport: S.optional(S.String),
+          NatSystemRouteSupport: S.optional(S.Boolean),
+          NatGatewayRules: S.optional(__S(785, __c49, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -5874,45 +8317,43 @@ function __c27(j: number): any {
       ).annotate({ identifier: "CreateDirectConnectGatewayAttachmentRequest" });
   }
 }
-function __c28(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Attachment: S.optional(__S(1826, __c114, 2)),
+          Attachment: S.optional(__S(2674, __c167, 2)),
           DirectConnectGatewayArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "DirectConnectGatewayAttachment" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DirectConnectGatewayAttachment: S.optional(__S(448, __c28, 0)) }),
+        S.Struct({ DirectConnectGatewayAttachment: S.optional(__S(1104, __c69, 0)) }),
       ).annotate({ identifier: "CreateDirectConnectGatewayAttachmentResponse" });
   }
 }
-function __c29(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ ErrorCode: S.String, Message: S.String, Path: S.optional(S.String) }),
-      ).annotate({ identifier: "CoreNetworkPolicyError" });
-    case 1:
-      return S.Array(__S(464, __c29, 0));
-  }
-}
-function __c30(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Description: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/global-networks" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "CreateGlobalNetworkRequest" });
   }
 }
-function __c31(j: number): any {
+function __c71(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ GlobalNetwork: S.optional(__S(1152, __c72, 0)) })).annotate(
+        { identifier: "CreateGlobalNetworkResponse" },
+      );
+  }
+}
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5922,20 +8363,12 @@ function __c31(j: number): any {
           Description: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           State: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }),
       ).annotate({ identifier: "GlobalNetwork" });
   }
 }
-function __c32(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ GlobalNetwork: S.optional(__S(496, __c31, 0)) })).annotate({
-        identifier: "CreateGlobalNetworkResponse",
-      });
-  }
-}
-function __c33(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5943,10 +8376,10 @@ function __c33(j: number): any {
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
           Description: S.optional(S.String),
           Type: S.optional(S.String),
-          Bandwidth: __S(544, __c34, 0),
+          Bandwidth: __S(1200, __c75, 0),
           Provider: S.optional(S.String),
           SiteId: S.String,
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/links" }),
@@ -5960,7 +8393,15 @@ function __c33(j: number): any {
       ).annotate({ identifier: "CreateLinkRequest" });
   }
 }
-function __c34(j: number): any {
+function __c74(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Link: S.optional(__S(1201, __c75, 1)) })).annotate({
+        identifier: "CreateLinkResponse",
+      });
+  }
+}
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5975,32 +8416,24 @@ function __c34(j: number): any {
           SiteId: S.optional(S.String),
           Description: S.optional(S.String),
           Type: S.optional(S.String),
-          Bandwidth: S.optional(__S(544, __c34, 0)),
+          Bandwidth: S.optional(__S(1200, __c75, 0)),
           Provider: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           State: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }),
       ).annotate({ identifier: "Link" });
   }
 }
-function __c35(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ Link: S.optional(__S(545, __c34, 1)) })).annotate({
-        identifier: "CreateLinkResponse",
-      });
-  }
-}
-function __c36(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
           Description: S.optional(S.String),
-          Location: S.optional(__S(384, __c24, 0)),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Location: S.optional(__S(1040, __c65, 0)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/sites" }),
@@ -6014,15 +8447,15 @@ function __c36(j: number): any {
       ).annotate({ identifier: "CreateSiteRequest" });
   }
 }
-function __c37(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ Site: S.optional(__S(608, __c38, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ Site: S.optional(__S(1248, __c78, 0)) })).annotate({
         identifier: "CreateSiteResponse",
       });
   }
 }
-function __c38(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6031,15 +8464,15 @@ function __c38(j: number): any {
           SiteArn: S.optional(S.String),
           GlobalNetworkId: S.optional(S.String),
           Description: S.optional(S.String),
-          Location: S.optional(__S(384, __c24, 0)),
+          Location: S.optional(__S(1040, __c65, 0)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           State: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
         }),
       ).annotate({ identifier: "Site" });
   }
 }
-function __c39(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6047,7 +8480,10 @@ function __c39(j: number): any {
           CoreNetworkId: S.String,
           VpnConnectionArn: S.String,
           RoutingPolicyLabel: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          NatGatewaySupport: S.optional(S.String),
+          NatSystemRouteSupport: S.optional(S.Boolean),
+          NatGatewayRules: S.optional(__S(785, __c49, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -6062,29 +8498,183 @@ function __c39(j: number): any {
       ).annotate({ identifier: "CreateSiteToSiteVpnAttachmentRequest" });
   }
 }
-function __c40(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Attachment: S.optional(__S(1826, __c114, 2)),
+          Attachment: S.optional(__S(2674, __c167, 2)),
           VpnConnectionArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "SiteToSiteVpnAttachment" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ SiteToSiteVpnAttachment: S.optional(__S(640, __c40, 0)) }),
+        S.Struct({ SiteToSiteVpnAttachment: S.optional(__S(1280, __c80, 0)) }),
       ).annotate({ identifier: "CreateSiteToSiteVpnAttachmentResponse" });
   }
 }
-function __c41(j: number): any {
+function __c81(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Description: S.optional(S.String),
+          SseRegions: __S(2640, __c165, 0),
+          SseVendor: S.String,
+          SseLicenseModel: S.optional(S.String),
+          DryRun: S.optional(S.Boolean),
+          Tags: S.optional(__S(2625, __c164, 1)),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(T.Http({ method: "POST", uri: "/sse-connects" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "CreateSseConnectRequest" });
+  }
+}
+function __c82(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ RegionName: S.optional(S.String), PeerHealthStatus: S.optional(S.String) }),
+      ).annotate({ identifier: "SseConnectSseRegion" });
+    case 1:
+      return S.Array(__S(1312, __c82, 0));
+    case 2:
+      return S.suspend(() => S.Struct({ RegionName: S.optional(S.String) })).annotate({
+        identifier: "SseConnectAttachmentRegion",
+      });
+    case 3:
+      return S.Array(__S(1314, __c82, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectId: S.optional(S.String),
+          SseConnectArn: S.optional(S.String),
+          Description: S.optional(S.String),
+          SseRegions: S.optional(__S(1313, __c82, 1)),
+          AttachmentRegions: S.optional(__S(1315, __c82, 3)),
+          SseVendor: S.optional(S.String),
+          State: S.optional(S.String),
+          PartnerLinkStatus: S.optional(S.String),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          UpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          Tags: S.optional(__S(2625, __c164, 1)),
+        }),
+      ).annotate({ identifier: "SseConnect" });
+  }
+}
+function __c83(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ SseConnect: S.optional(__S(1316, __c82, 4)) })).annotate({
+        identifier: "CreateSseConnectResponse",
+      });
+  }
+}
+function __c84(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.String,
+          SseConnectArn: S.String,
+          Tags: S.optional(__S(2625, __c164, 1)),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/sse-connect-attachments" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateSseConnectAttachmentRequest" });
+  }
+}
+function __c85(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Attachment: S.optional(__S(2674, __c167, 2)),
+          SseConnectArn: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SseConnectAttachment" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ SseConnectAttachment: S.optional(__S(1360, __c85, 0)) }),
+      ).annotate({ identifier: "CreateSseConnectAttachmentResponse" });
+  }
+}
+function __c86(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectId: S.String,
+          TransitGatewayArn: S.String,
+          DryRun: S.optional(S.Boolean),
+          Tags: S.optional(__S(2625, __c164, 1)),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/sse-connect-tgw-attachments" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateSseConnectTransitGatewayAttachmentRequest" });
+  }
+}
+function __c87(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Code: S.optional(S.String), Message: S.optional(S.String) }),
+      ).annotate({ identifier: "SseConnectTransitGatewayAttachmentStateReason" });
+  }
+}
+function __c88(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ SseConnectTransitGatewayAttachment: S.optional(__S(1424, __c89, 0)) }),
+      ).annotate({ identifier: "CreateSseConnectTransitGatewayAttachmentResponse" });
+  }
+}
+function __c89(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectTransitGatewayAttachmentId: S.optional(S.String),
+          SseConnectTransitGatewayAttachmentArn: S.optional(S.String),
+          SseConnectId: S.optional(S.String),
+          OwnerAccountId: S.optional(S.String),
+          TransitGatewayArn: S.optional(S.String),
+          TransitGatewayAttachmentId: S.optional(S.String),
+          State: S.optional(S.String),
+          StateReason: S.optional(__S(1392, __c87, 0)),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          UpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          Tags: S.optional(__S(2625, __c164, 1)),
+        }),
+      ).annotate({ identifier: "SseConnectTransitGatewayAttachment" });
+  }
+}
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           CoreNetworkId: S.String,
           TransitGatewayArn: S.String,
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -6099,7 +8689,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "CreateTransitGatewayPeeringRequest" });
   }
 }
-function __c42(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ MissingPermission: S.optional(S.String) })).annotate({
@@ -6112,11 +8702,11 @@ function __c42(j: number): any {
           Message: S.optional(S.String),
           ResourceArn: S.optional(S.String),
           RequestId: S.optional(S.String),
-          MissingPermissionsContext: S.optional(__S(672, __c42, 0)),
+          MissingPermissionsContext: S.optional(__S(1456, __c91, 0)),
         }),
       ).annotate({ identifier: "PeeringError" });
     case 2:
-      return S.Array(__S(673, __c42, 1));
+      return S.Array(__S(1457, __c91, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -6128,30 +8718,30 @@ function __c42(j: number): any {
           State: S.optional(S.String),
           EdgeLocation: S.optional(S.String),
           ResourceArn: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          LastModificationErrors: S.optional(__S(674, __c42, 2)),
+          LastModificationErrors: S.optional(__S(1458, __c91, 2)),
         }),
       ).annotate({ identifier: "Peering" });
   }
 }
-function __c43(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Peering: S.optional(__S(675, __c42, 3)),
+          Peering: S.optional(__S(1459, __c91, 3)),
           TransitGatewayArn: S.optional(S.String),
           TransitGatewayPeeringAttachmentId: S.optional(S.String),
         }),
       ).annotate({ identifier: "TransitGatewayPeering" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ TransitGatewayPeering: S.optional(__S(688, __c43, 0)) }),
+        S.Struct({ TransitGatewayPeering: S.optional(__S(1472, __c92, 0)) }),
       ).annotate({ identifier: "CreateTransitGatewayPeeringResponse" });
   }
 }
-function __c44(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6159,7 +8749,7 @@ function __c44(j: number): any {
           PeeringId: S.String,
           TransitGatewayRouteTableArn: S.String,
           RoutingPolicyLabel: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -6174,33 +8764,35 @@ function __c44(j: number): any {
       ).annotate({ identifier: "CreateTransitGatewayRouteTableAttachmentRequest" });
   }
 }
-function __c45(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Attachment: S.optional(__S(1826, __c114, 2)),
+          Attachment: S.optional(__S(2674, __c167, 2)),
           PeeringId: S.optional(S.String),
           TransitGatewayRouteTableArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "TransitGatewayRouteTableAttachment" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ TransitGatewayRouteTableAttachment: S.optional(__S(720, __c45, 0)) }),
+        S.Struct({ TransitGatewayRouteTableAttachment: S.optional(__S(1504, __c94, 0)) }),
       ).annotate({ identifier: "CreateTransitGatewayRouteTableAttachmentResponse" });
   }
 }
-function __c46(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           CoreNetworkId: S.String,
           VpcArn: S.String,
-          SubnetArns: __S(1792, __c112, 0),
-          Options: S.optional(__S(752, __c47, 0)),
+          SubnetArns: __S(2640, __c165, 0),
+          Options: S.optional(__S(1536, __c96, 0)),
           RoutingPolicyLabel: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          NatGatewaySupport: S.optional(S.String),
+          NatGatewayRules: S.optional(__S(785, __c49, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/vpc-attachments" }), svc, auth, proto, ver, rules),
@@ -6208,7 +8800,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "CreateVpcAttachmentRequest" });
   }
 }
-function __c47(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6222,18 +8814,18 @@ function __c47(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Attachment: S.optional(__S(1826, __c114, 2)),
-          SubnetArns: S.optional(__S(1792, __c112, 0)),
-          Options: S.optional(__S(752, __c47, 0)),
+          Attachment: S.optional(__S(2674, __c167, 2)),
+          SubnetArns: S.optional(__S(2640, __c165, 0)),
+          Options: S.optional(__S(1536, __c96, 0)),
         }),
       ).annotate({ identifier: "VpcAttachment" });
     case 2:
-      return S.suspend(() => S.Struct({ VpcAttachment: S.optional(__S(753, __c47, 1)) })).annotate({
-        identifier: "CreateVpcAttachmentResponse",
-      });
+      return S.suspend(() => S.Struct({ VpcAttachment: S.optional(__S(1537, __c96, 1)) })).annotate(
+        { identifier: "CreateVpcAttachmentResponse" },
+      );
   }
 }
-function __c48(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6250,7 +8842,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "DeleteAttachmentRequest" });
   }
 }
-function __c49(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6273,7 +8865,7 @@ function __c49(j: number): any {
       ).annotate({ identifier: "DeleteConnectionRequest" });
   }
 }
-function __c50(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6290,7 +8882,24 @@ function __c50(j: number): any {
       ).annotate({ identifier: "DeleteConnectPeerRequest" });
   }
 }
-function __c51(j: number): any {
+function __c100(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")) }).pipe(
+          T.all(
+            T.Http({ method: "DELETE", uri: "/context-stores/{ContextStoreId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteContextStoreRequest" });
+  }
+}
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6307,7 +8916,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "DeleteCoreNetworkRequest" });
   }
 }
-function __c52(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6330,7 +8939,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "DeleteCoreNetworkPolicyVersionRequest" });
   }
 }
-function __c53(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6341,17 +8950,17 @@ function __c53(j: number): any {
           Description: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ChangeSetState: S.optional(S.String),
-          PolicyErrors: S.optional(__S(465, __c29, 1)),
+          PolicyErrors: S.optional(__S(977, __c61, 1)),
           PolicyDocument: S.optional(S.String),
         }),
       ).annotate({ identifier: "CoreNetworkPolicy" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ CoreNetworkPolicy: S.optional(__S(848, __c53, 0)) }),
+        S.Struct({ CoreNetworkPolicy: S.optional(__S(1648, __c103, 0)) }),
       ).annotate({ identifier: "DeleteCoreNetworkPolicyVersionResponse" });
   }
 }
-function __c54(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6378,7 +8987,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "DeleteCoreNetworkPrefixListAssociationResponse" });
   }
 }
-function __c55(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6401,7 +9010,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "DeleteDeviceRequest" });
   }
 }
-function __c56(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6418,7 +9027,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "DeleteGlobalNetworkRequest" });
   }
 }
-function __c57(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6438,7 +9047,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "DeleteLinkRequest" });
   }
 }
-function __c58(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6454,12 +9063,12 @@ function __c58(j: number): any {
         ),
       ).annotate({ identifier: "DeletePeeringRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ Peering: S.optional(__S(675, __c42, 3)) })).annotate({
+      return S.suspend(() => S.Struct({ Peering: S.optional(__S(1459, __c91, 3)) })).annotate({
         identifier: "DeletePeeringResponse",
       });
   }
 }
-function __c59(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6476,13 +9085,13 @@ function __c59(j: number): any {
       ).annotate({ identifier: "DeleteResourcePolicyRequest" });
   }
 }
-function __c60(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteResourcePolicyResponse" });
   }
 }
-function __c61(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6502,7 +9111,52 @@ function __c61(j: number): any {
       ).annotate({ identifier: "DeleteSiteRequest" });
   }
 }
-function __c62(j: number): any {
+function __c112(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectId: S.String.pipe(T.HttpLabel("SseConnectId")),
+          DryRun: S.optional(S.Boolean).pipe(T.HttpQuery("dryRun")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "DELETE", uri: "/sse-connects/{SseConnectId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteSseConnectRequest" });
+  }
+}
+function __c113(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectTransitGatewayAttachmentId: S.String.pipe(
+            T.HttpLabel("SseConnectTransitGatewayAttachmentId"),
+          ),
+          DryRun: S.optional(S.Boolean).pipe(T.HttpQuery("dryRun")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "DELETE",
+              uri: "/sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteSseConnectTransitGatewayAttachmentRequest" });
+  }
+}
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6525,42 +9179,32 @@ function __c62(j: number): any {
       ).annotate({ identifier: "DeregisterTransitGatewayRequest" });
   }
 }
-function __c63(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Code: S.optional(S.String), Message: S.optional(S.String) }),
-      ).annotate({ identifier: "TransitGatewayRegistrationStateReason" });
-    case 1:
+        S.Struct({ TransitGatewayRegistration: S.optional(__S(1856, __c116, 0)) }),
+      ).annotate({ identifier: "DeregisterTransitGatewayResponse" });
+  }
+}
+function __c116(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.optional(S.String),
           TransitGatewayArn: S.optional(S.String),
-          State: S.optional(__S(1008, __c63, 0)),
+          State: S.optional(__S(1392, __c87, 0)),
         }),
       ).annotate({ identifier: "TransitGatewayRegistration" });
   }
 }
-function __c64(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ TransitGatewayRegistration: S.optional(__S(1009, __c63, 1)) }),
-      ).annotate({ identifier: "DeregisterTransitGatewayResponse" });
-  }
-}
-function __c65(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
-  }
-}
-function __c66(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          GlobalNetworkIds: S.optional(__S(1792, __c112, 0)).pipe(T.HttpQuery("globalNetworkIds")),
+          GlobalNetworkIds: S.optional(__S(2640, __c165, 0)).pipe(T.HttpQuery("globalNetworkIds")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
         }).pipe(
@@ -6568,17 +9212,23 @@ function __c66(j: number): any {
         ),
       ).annotate({ identifier: "DescribeGlobalNetworksRequest" });
     case 1:
-      return S.Array(__S(496, __c31, 0));
+      return S.Array(__S(1152, __c72, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          GlobalNetworks: S.optional(__S(1057, __c66, 1)),
+          GlobalNetworks: S.optional(__S(1873, __c117, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeGlobalNetworksResponse" });
   }
 }
-function __c67(j: number): any {
+function __c118(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+  }
+}
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6601,7 +9251,30 @@ function __c67(j: number): any {
       ).annotate({ identifier: "DisassociateConnectPeerRequest" });
   }
 }
-function __c68(j: number): any {
+function __c120(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")),
+          TransitGatewayArn: S.String.pipe(T.HttpLabel("TransitGatewayArn")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "DELETE",
+              uri: "/context-stores/{ContextStoreId}/associations/{TransitGatewayArn}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DisassociateContextStoreRequest" });
+  }
+}
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6624,7 +9297,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "DisassociateCustomerGatewayRequest" });
   }
 }
-function __c69(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6648,7 +9321,7 @@ function __c69(j: number): any {
       ).annotate({ identifier: "DisassociateLinkRequest" });
   }
 }
-function __c70(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6671,7 +9344,7 @@ function __c70(j: number): any {
       ).annotate({ identifier: "DisassociateTransitGatewayConnectPeerRequest" });
   }
 }
-function __c71(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6694,7 +9367,7 @@ function __c71(j: number): any {
       ).annotate({ identifier: "ExecuteCoreNetworkChangeSetRequest" });
   }
 }
-function __c72(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6711,13 +9384,13 @@ function __c72(j: number): any {
       ).annotate({ identifier: "GetConnectAttachmentRequest" });
   }
 }
-function __c73(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          ConnectionIds: S.optional(__S(1792, __c112, 0)).pipe(T.HttpQuery("connectionIds")),
+          ConnectionIds: S.optional(__S(2640, __c165, 0)).pipe(T.HttpQuery("connectionIds")),
           DeviceId: S.optional(S.String).pipe(T.HttpQuery("deviceId")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
@@ -6733,14 +9406,17 @@ function __c73(j: number): any {
         ),
       ).annotate({ identifier: "GetConnectionsRequest" });
     case 1:
-      return S.Array(__S(240, __c15, 0));
+      return S.Array(__S(848, __c53, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Connections: S.optional(__S(1169, __c73, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({
+          Connections: S.optional(__S(2017, __c126, 1)),
+          NextToken: S.optional(S.String),
+        }),
       ).annotate({ identifier: "GetConnectionsResponse" });
   }
 }
-function __c74(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6757,13 +9433,13 @@ function __c74(j: number): any {
       ).annotate({ identifier: "GetConnectPeerRequest" });
   }
 }
-function __c75(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          ConnectPeerIds: S.optional(__S(1792, __c112, 0)).pipe(T.HttpQuery("connectPeerIds")),
+          ConnectPeerIds: S.optional(__S(2640, __c165, 0)).pipe(T.HttpQuery("connectPeerIds")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
         }).pipe(
@@ -6781,17 +9457,78 @@ function __c75(j: number): any {
         ),
       ).annotate({ identifier: "GetConnectPeerAssociationsRequest" });
     case 1:
-      return S.Array(__S(2080, __c130, 0));
+      return S.Array(__S(32, __c2, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ConnectPeerAssociations: S.optional(__S(1201, __c75, 1)),
+          ConnectPeerAssociations: S.optional(__S(2049, __c128, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetConnectPeerAssociationsResponse" });
   }
 }
-function __c76(j: number): any {
+function __c129(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/context-stores/{ContextStoreId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetContextStoreRequest" });
+  }
+}
+function __c130(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")),
+          TransitGatewayArn: S.String.pipe(T.HttpLabel("TransitGatewayArn")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "GET",
+              uri: "/context-stores/{ContextStoreId}/associations/{TransitGatewayArn}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetContextStoreAssociationRequest" });
+  }
+}
+function __c131(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/context-stores/{ContextStoreId}/context-version" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetContextVersionRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ VersionId: S.optional(S.String) })).annotate({
+        identifier: "GetContextVersionResponse",
+      });
+  }
+}
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6808,7 +9545,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "GetCoreNetworkRequest" });
   }
 }
-function __c77(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6841,7 +9578,7 @@ function __c77(j: number): any {
           NetworkFunctionGroupName: S.optional(S.String),
           AttachmentId: S.optional(S.String),
           Cidr: S.optional(S.String),
-          RoutingPolicyAssociationDetails: S.optional(__S(1249, __c78, 1)),
+          RoutingPolicyAssociationDetails: S.optional(__S(2145, __c134, 1)),
         }),
       ).annotate({ identifier: "CoreNetworkChangeEventValues" });
     case 2:
@@ -6852,34 +9589,34 @@ function __c77(j: number): any {
           IdentifierPath: S.optional(S.String),
           EventTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Status: S.optional(S.String),
-          Values: S.optional(__S(1233, __c77, 1)),
+          Values: S.optional(__S(2129, __c133, 1)),
         }),
       ).annotate({ identifier: "CoreNetworkChangeEvent" });
     case 3:
-      return S.Array(__S(1234, __c77, 2));
+      return S.Array(__S(2130, __c133, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          CoreNetworkChangeEvents: S.optional(__S(1235, __c77, 3)),
+          CoreNetworkChangeEvents: S.optional(__S(2131, __c133, 3)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetCoreNetworkChangeEventsResponse" });
   }
 }
-function __c78(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          RoutingPolicyNames: S.optional(__S(1792, __c112, 0)),
-          SharedSegments: S.optional(__S(1792, __c112, 0)),
+          RoutingPolicyNames: S.optional(__S(2640, __c165, 0)),
+          SharedSegments: S.optional(__S(2640, __c165, 0)),
         }),
       ).annotate({ identifier: "RoutingPolicyAssociationDetail" });
     case 1:
-      return S.Array(__S(1248, __c78, 0));
+      return S.Array(__S(2144, __c134, 0));
   }
 }
-function __c79(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6904,27 +9641,27 @@ function __c79(j: number): any {
       ).annotate({ identifier: "GetCoreNetworkChangeSetRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ WhenSentToSegmentsList: S.optional(__S(1792, __c112, 0)) }),
+        S.Struct({ WhenSentToSegmentsList: S.optional(__S(2640, __c165, 0)) }),
       ).annotate({ identifier: "WhenSentTo" });
     case 2:
       return S.suspend(() => S.Struct({ Name: S.optional(S.String) })).annotate({
         identifier: "NetworkFunctionGroup",
       });
     case 3:
-      return S.Array(__S(1266, __c79, 2));
+      return S.Array(__S(2162, __c135, 2));
     case 4:
-      return S.Array(__S(1792, __c112, 0));
+      return S.Array(__S(2640, __c165, 0));
     case 5:
       return S.suspend(() =>
-        S.Struct({ EdgeSets: S.optional(__S(1268, __c79, 4)), UseEdge: S.optional(S.String) }),
+        S.Struct({ EdgeSets: S.optional(__S(2164, __c135, 4)), UseEdge: S.optional(S.String) }),
       ).annotate({ identifier: "EdgeOverride" });
     case 6:
-      return S.Array(__S(1269, __c79, 5));
+      return S.Array(__S(2165, __c135, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          NetworkFunctionGroups: S.optional(__S(1267, __c79, 3)),
-          WithEdgeOverrides: S.optional(__S(1270, __c79, 6)),
+          NetworkFunctionGroups: S.optional(__S(2163, __c135, 3)),
+          WithEdgeOverrides: S.optional(__S(2166, __c135, 6)),
         }),
       ).annotate({ identifier: "Via" });
     case 8:
@@ -6932,57 +9669,62 @@ function __c79(j: number): any {
         S.Struct({
           Action: S.optional(S.String),
           Mode: S.optional(S.String),
-          WhenSentTo: S.optional(__S(1265, __c79, 1)),
-          Via: S.optional(__S(1271, __c79, 7)),
+          WhenSentTo: S.optional(__S(2161, __c135, 1)),
+          Via: S.optional(__S(2167, __c135, 7)),
         }),
       ).annotate({ identifier: "ServiceInsertionAction" });
     case 9:
-      return S.Array(__S(1272, __c79, 8));
+      return S.Array(__S(2168, __c135, 8));
     case 10:
+      return S.suspend(() =>
+        S.Struct({ Mode: S.optional(S.String), EdgeSets: S.optional(__S(2164, __c135, 4)) }),
+      ).annotate({ identifier: "MultipathResilienceChangeValues" });
+    case 11:
       return S.suspend(() =>
         S.Struct({
           SegmentName: S.optional(S.String),
           NetworkFunctionGroupName: S.optional(S.String),
-          EdgeLocations: S.optional(__S(1792, __c112, 0)),
+          EdgeLocations: S.optional(__S(2640, __c165, 0)),
           Asn: S.optional(S.Number),
           Cidr: S.optional(S.String),
           DestinationIdentifier: S.optional(S.String),
-          InsideCidrBlocks: S.optional(__S(1792, __c112, 0)),
-          SharedSegments: S.optional(__S(1792, __c112, 0)),
-          ServiceInsertionActions: S.optional(__S(1273, __c79, 9)),
+          InsideCidrBlocks: S.optional(__S(2640, __c165, 0)),
+          SharedSegments: S.optional(__S(2640, __c165, 0)),
+          ServiceInsertionActions: S.optional(__S(2169, __c135, 9)),
           VpnEcmpSupport: S.optional(S.Boolean),
           DnsSupport: S.optional(S.Boolean),
           SecurityGroupReferencingSupport: S.optional(S.Boolean),
           RoutingPolicyDirection: S.optional(S.String),
           RoutingPolicy: S.optional(S.String),
-          PeerEdgeLocations: S.optional(__S(1792, __c112, 0)),
+          PeerEdgeLocations: S.optional(__S(2640, __c165, 0)),
           AttachmentId: S.optional(S.String),
-          RoutingPolicyAssociationDetails: S.optional(__S(1249, __c78, 1)),
+          RoutingPolicyAssociationDetails: S.optional(__S(2145, __c134, 1)),
+          MultipathResilience: S.optional(__S(2170, __c135, 10)),
         }),
       ).annotate({ identifier: "CoreNetworkChangeValues" });
-    case 11:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           Type: S.optional(S.String),
           Action: S.optional(S.String),
           Identifier: S.optional(S.String),
-          PreviousValues: S.optional(__S(1274, __c79, 10)),
-          NewValues: S.optional(__S(1274, __c79, 10)),
+          PreviousValues: S.optional(__S(2171, __c135, 11)),
+          NewValues: S.optional(__S(2171, __c135, 11)),
           IdentifierPath: S.optional(S.String),
         }),
       ).annotate({ identifier: "CoreNetworkChange" });
-    case 12:
-      return S.Array(__S(1275, __c79, 11));
     case 13:
+      return S.Array(__S(2172, __c135, 12));
+    case 14:
       return S.suspend(() =>
         S.Struct({
-          CoreNetworkChanges: S.optional(__S(1276, __c79, 12)),
+          CoreNetworkChanges: S.optional(__S(2173, __c135, 13)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetCoreNetworkChangeSetResponse" });
   }
 }
-function __c80(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7003,13 +9745,13 @@ function __c80(j: number): any {
       ).annotate({ identifier: "GetCoreNetworkPolicyRequest" });
   }
 }
-function __c81(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          CustomerGatewayArns: S.optional(__S(1792, __c112, 0)).pipe(
+          CustomerGatewayArns: S.optional(__S(2640, __c165, 0)).pipe(
             T.HttpQuery("customerGatewayArns"),
           ),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
@@ -7029,23 +9771,23 @@ function __c81(j: number): any {
         ),
       ).annotate({ identifier: "GetCustomerGatewayAssociationsRequest" });
     case 1:
-      return S.Array(__S(32, __c2, 0));
+      return S.Array(__S(480, __c30, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          CustomerGatewayAssociations: S.optional(__S(1297, __c81, 1)),
+          CustomerGatewayAssociations: S.optional(__S(2193, __c137, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetCustomerGatewayAssociationsResponse" });
   }
 }
-function __c82(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          DeviceIds: S.optional(__S(1792, __c112, 0)).pipe(T.HttpQuery("deviceIds")),
+          DeviceIds: S.optional(__S(2640, __c165, 0)).pipe(T.HttpQuery("deviceIds")),
           SiteId: S.optional(S.String).pipe(T.HttpQuery("siteId")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
@@ -7061,14 +9803,14 @@ function __c82(j: number): any {
         ),
       ).annotate({ identifier: "GetDevicesRequest" });
     case 1:
-      return S.Array(__S(401, __c25, 1));
+      return S.Array(__S(1073, __c67, 1));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Devices: S.optional(__S(1313, __c82, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({ Devices: S.optional(__S(2209, __c138, 1)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "GetDevicesResponse" });
   }
 }
-function __c83(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7085,7 +9827,7 @@ function __c83(j: number): any {
       ).annotate({ identifier: "GetDirectConnectGatewayAttachmentRequest" });
   }
 }
-function __c84(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7107,23 +9849,23 @@ function __c84(j: number): any {
         ),
       ).annotate({ identifier: "GetLinkAssociationsRequest" });
     case 1:
-      return S.Array(__S(128, __c8, 0));
+      return S.Array(__S(688, __c43, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          LinkAssociations: S.optional(__S(1345, __c84, 1)),
+          LinkAssociations: S.optional(__S(2241, __c140, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetLinkAssociationsResponse" });
   }
 }
-function __c85(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          LinkIds: S.optional(__S(1792, __c112, 0)).pipe(T.HttpQuery("linkIds")),
+          LinkIds: S.optional(__S(2640, __c165, 0)).pipe(T.HttpQuery("linkIds")),
           SiteId: S.optional(S.String).pipe(T.HttpQuery("siteId")),
           Type: S.optional(S.String).pipe(T.HttpQuery("type")),
           Provider: S.optional(S.String).pipe(T.HttpQuery("provider")),
@@ -7141,14 +9883,14 @@ function __c85(j: number): any {
         ),
       ).annotate({ identifier: "GetLinksRequest" });
     case 1:
-      return S.Array(__S(545, __c34, 1));
+      return S.Array(__S(1201, __c75, 1));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Links: S.optional(__S(1361, __c85, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({ Links: S.optional(__S(2257, __c141, 1)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "GetLinksResponse" });
   }
 }
-function __c86(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7176,17 +9918,17 @@ function __c86(j: number): any {
         S.Struct({ ResourceType: S.optional(S.String), Count: S.optional(S.Number) }),
       ).annotate({ identifier: "NetworkResourceCount" });
     case 2:
-      return S.Array(__S(1377, __c86, 1));
+      return S.Array(__S(2273, __c142, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          NetworkResourceCounts: S.optional(__S(1378, __c86, 2)),
+          NetworkResourceCounts: S.optional(__S(2274, __c142, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetNetworkResourceCountsResponse" });
   }
 }
-function __c87(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7219,17 +9961,17 @@ function __c87(j: number): any {
         S.Struct({ From: S.optional(S.String), To: S.optional(S.String) }),
       ).annotate({ identifier: "Relationship" });
     case 2:
-      return S.Array(__S(1393, __c87, 1));
+      return S.Array(__S(2289, __c143, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Relationships: S.optional(__S(1394, __c87, 2)),
+          Relationships: S.optional(__S(2290, __c143, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetNetworkResourceRelationshipsResponse" });
   }
 }
-function __c88(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7266,22 +10008,22 @@ function __c88(j: number): any {
           ResourceArn: S.optional(S.String),
           Definition: S.optional(S.String),
           DefinitionTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(1777, __c111, 1)),
-          Metadata: S.optional(__S(1040, __c65, 0)),
+          Tags: S.optional(__S(2625, __c164, 1)),
+          Metadata: S.optional(__S(1888, __c118, 0)),
         }),
       ).annotate({ identifier: "NetworkResource" });
     case 2:
-      return S.Array(__S(1409, __c88, 1));
+      return S.Array(__S(2305, __c144, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          NetworkResources: S.optional(__S(1410, __c88, 2)),
+          NetworkResources: S.optional(__S(2306, __c144, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetNetworkResourcesResponse" });
   }
 }
-function __c89(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7303,8 +10045,8 @@ function __c89(j: number): any {
       return S.suspend(() =>
         S.Struct({
           TransitGatewayRouteTableArn: S.optional(S.String),
-          CoreNetworkSegmentEdge: S.optional(__S(1424, __c89, 0)),
-          CoreNetworkNetworkFunctionGroup: S.optional(__S(1425, __c89, 1)),
+          CoreNetworkSegmentEdge: S.optional(__S(2320, __c145, 0)),
+          CoreNetworkNetworkFunctionGroup: S.optional(__S(2321, __c145, 1)),
         }),
       ).annotate({ identifier: "RouteTableIdentifier" });
     case 3:
@@ -7313,15 +10055,17 @@ function __c89(j: number): any {
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          RouteTableIdentifier: __S(1426, __c89, 2),
-          ExactCidrMatches: S.optional(__S(1792, __c112, 0)),
-          LongestPrefixMatches: S.optional(__S(1792, __c112, 0)),
-          SubnetOfMatches: S.optional(__S(1792, __c112, 0)),
-          SupernetOfMatches: S.optional(__S(1792, __c112, 0)),
-          PrefixListIds: S.optional(__S(1792, __c112, 0)),
-          States: S.optional(__S(1427, __c89, 3)),
-          Types: S.optional(__S(1427, __c89, 3)),
-          DestinationFilters: S.optional(__S(1440, __c90, 0)),
+          RouteTableIdentifier: __S(2322, __c145, 2),
+          ExactCidrMatches: S.optional(__S(2640, __c165, 0)),
+          LongestPrefixMatches: S.optional(__S(2640, __c165, 0)),
+          SubnetOfMatches: S.optional(__S(2640, __c165, 0)),
+          SupernetOfMatches: S.optional(__S(2640, __c165, 0)),
+          PrefixListIds: S.optional(__S(2640, __c165, 0)),
+          States: S.optional(__S(2323, __c145, 3)),
+          Types: S.optional(__S(2323, __c145, 3)),
+          DestinationFilters: S.optional(__S(2336, __c146, 0)),
+          MaxResults: S.optional(S.Number),
+          NextToken: S.optional(S.String),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/network-routes" }),
@@ -7346,38 +10090,40 @@ function __c89(j: number): any {
         }),
       ).annotate({ identifier: "NetworkRouteDestination" });
     case 6:
-      return S.Array(__S(1429, __c89, 5));
+      return S.Array(__S(2325, __c145, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           DestinationCidrBlock: S.optional(S.String),
-          Destinations: S.optional(__S(1430, __c89, 6)),
+          Destinations: S.optional(__S(2326, __c145, 6)),
           PrefixListId: S.optional(S.String),
           State: S.optional(S.String),
           Type: S.optional(S.String),
         }),
       ).annotate({ identifier: "NetworkRoute" });
     case 8:
-      return S.Array(__S(1431, __c89, 7));
+      return S.Array(__S(2327, __c145, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
           RouteTableArn: S.optional(S.String),
-          CoreNetworkSegmentEdge: S.optional(__S(1424, __c89, 0)),
+          CoreNetworkSegmentEdge: S.optional(__S(2320, __c145, 0)),
+          CoreNetworkNetworkFunctionGroup: S.optional(__S(2321, __c145, 1)),
           RouteTableType: S.optional(S.String),
           RouteTableTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          NetworkRoutes: S.optional(__S(1432, __c89, 8)),
+          NetworkRoutes: S.optional(__S(2328, __c145, 8)),
+          NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetNetworkRoutesResponse" });
   }
 }
-function __c90(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
-      return S.Record(S.String, /*@__PURE__*/ __S(1792, __c112, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(2640, __c165, 0).pipe(S.optional));
   }
 }
-function __c91(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7421,21 +10167,21 @@ function __c91(j: number): any {
           ResourceId: S.optional(S.String),
           ResourceArn: S.optional(S.String),
           Address: S.optional(S.String),
-          Health: S.optional(__S(1457, __c91, 1)),
+          Health: S.optional(__S(2353, __c147, 1)),
         }),
       ).annotate({ identifier: "NetworkTelemetry" });
     case 3:
-      return S.Array(__S(1458, __c91, 2));
+      return S.Array(__S(2354, __c147, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          NetworkTelemetry: S.optional(__S(1459, __c91, 3)),
+          NetworkTelemetry: S.optional(__S(2355, __c147, 3)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetNetworkTelemetryResponse" });
   }
 }
-function __c92(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7456,7 +10202,7 @@ function __c92(j: number): any {
       });
   }
 }
-function __c93(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7479,7 +10225,7 @@ function __c93(j: number): any {
       ).annotate({ identifier: "GetRouteAnalysisRequest" });
   }
 }
-function __c94(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7494,7 +10240,7 @@ function __c94(j: number): any {
         S.Struct({
           ResultCode: S.optional(S.String),
           ReasonCode: S.optional(S.String),
-          ReasonContext: S.optional(__S(1040, __c65, 0)),
+          ReasonContext: S.optional(__S(1888, __c118, 0)),
         }),
       ).annotate({ identifier: "RouteAnalysisCompletion" });
     case 2:
@@ -7512,17 +10258,17 @@ function __c94(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Sequence: S.optional(S.Number),
-          Resource: S.optional(__S(1506, __c94, 2)),
+          Resource: S.optional(__S(2402, __c150, 2)),
           DestinationCidrBlock: S.optional(S.String),
         }),
       ).annotate({ identifier: "PathComponent" });
     case 4:
-      return S.Array(__S(1507, __c94, 3));
+      return S.Array(__S(2403, __c150, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          CompletionStatus: S.optional(__S(1505, __c94, 1)),
-          Path: S.optional(__S(1508, __c94, 4)),
+          CompletionStatus: S.optional(__S(2401, __c150, 1)),
+          Path: S.optional(__S(2404, __c150, 4)),
         }),
       ).annotate({ identifier: "RouteAnalysisPath" });
     case 6:
@@ -7533,27 +10279,27 @@ function __c94(j: number): any {
           RouteAnalysisId: S.optional(S.String),
           StartTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Status: S.optional(S.String),
-          Source: S.optional(__S(1504, __c94, 0)),
-          Destination: S.optional(__S(1504, __c94, 0)),
+          Source: S.optional(__S(2400, __c150, 0)),
+          Destination: S.optional(__S(2400, __c150, 0)),
           IncludeReturnPath: S.optional(S.Boolean),
           UseMiddleboxes: S.optional(S.Boolean),
-          ForwardPath: S.optional(__S(1509, __c94, 5)),
-          ReturnPath: S.optional(__S(1509, __c94, 5)),
+          ForwardPath: S.optional(__S(2405, __c150, 5)),
+          ReturnPath: S.optional(__S(2405, __c150, 5)),
         }),
       ).annotate({ identifier: "RouteAnalysis" });
     case 7:
-      return S.suspend(() => S.Struct({ RouteAnalysis: S.optional(__S(1510, __c94, 6)) })).annotate(
-        { identifier: "GetRouteAnalysisResponse" },
-      );
+      return S.suspend(() =>
+        S.Struct({ RouteAnalysis: S.optional(__S(2406, __c150, 6)) }),
+      ).annotate({ identifier: "GetRouteAnalysisResponse" });
   }
 }
-function __c95(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          SiteIds: S.optional(__S(1792, __c112, 0)).pipe(T.HttpQuery("siteIds")),
+          SiteIds: S.optional(__S(2640, __c165, 0)).pipe(T.HttpQuery("siteIds")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
         }).pipe(
@@ -7568,14 +10314,24 @@ function __c95(j: number): any {
         ),
       ).annotate({ identifier: "GetSitesRequest" });
     case 1:
-      return S.Array(__S(608, __c38, 0));
+      return S.Array(__S(1248, __c78, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Sites: S.optional(__S(1521, __c95, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({ Sites: S.optional(__S(2417, __c151, 1)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "GetSitesResponse" });
   }
 }
-function __c96(j: number): any {
+function __c152(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Name: S.String, Message: S.String })).annotate({
+        identifier: "ValidationExceptionField",
+      });
+    case 1:
+      return S.Array(__S(2432, __c152, 0));
+  }
+}
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7592,13 +10348,135 @@ function __c96(j: number): any {
       ).annotate({ identifier: "GetSiteToSiteVpnAttachmentRequest" });
   }
 }
-function __c97(j: number): any {
+function __c154(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ SseConnectId: S.String.pipe(T.HttpLabel("SseConnectId")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/sse-connects/{SseConnectId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetSseConnectRequest" });
+  }
+}
+function __c155(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/sse-connect-attachments/{AttachmentId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetSseConnectAttachmentRequest" });
+  }
+}
+function __c156(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectId: S.String.pipe(T.HttpLabel("SseConnectId")),
+          RegionName: S.String,
+          MaxResults: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+          DestinationFilters: S.optional(__S(2336, __c146, 0)),
+          ExactCidrMatches: S.optional(__S(2640, __c165, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/sse-connects/{SseConnectId}/routes" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetSseConnectRoutesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          SseRegion: S.optional(S.String),
+          SseVendor: S.optional(S.String),
+          SseRouteType: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SseRouteSseDestination" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ SseConnectTransitGatewayAttachmentId: S.optional(S.String) }),
+      ).annotate({ identifier: "SseRouteTransitGatewayDestination" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ SseConnectCoreNetworkAttachmentId: S.optional(S.String) }),
+      ).annotate({ identifier: "SseRouteCoreNetworkDestination" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          SseDestination: S.optional(__S(2497, __c156, 1)),
+          TransitGatewayDestination: S.optional(__S(2498, __c156, 2)),
+          CoreNetworkDestination: S.optional(__S(2499, __c156, 3)),
+        }),
+      ).annotate({ identifier: "SseConnectRouteDestination" });
+    case 5:
+      return S.Array(__S(2500, __c156, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          DestinationCidrBlock: S.optional(S.String),
+          Destinations: S.optional(__S(2501, __c156, 5)),
+          Source: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SseConnectRoute" });
+    case 7:
+      return S.Array(__S(2502, __c156, 6));
+    case 8:
+      return S.suspend(() =>
+        S.Struct({ Routes: __S(2503, __c156, 7), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "GetSseConnectRoutesResponse" });
+  }
+}
+function __c157(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SseConnectTransitGatewayAttachmentId: S.String.pipe(
+            T.HttpLabel("SseConnectTransitGatewayAttachmentId"),
+          ),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "GET",
+              uri: "/sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetSseConnectTransitGatewayAttachmentRequest" });
+  }
+}
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          TransitGatewayConnectPeerArns: S.optional(__S(1792, __c112, 0)).pipe(
+          TransitGatewayConnectPeerArns: S.optional(__S(2640, __c165, 0)).pipe(
             T.HttpQuery("transitGatewayConnectPeerArns"),
           ),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
@@ -7618,17 +10496,17 @@ function __c97(j: number): any {
         ),
       ).annotate({ identifier: "GetTransitGatewayConnectPeerAssociationsRequest" });
     case 1:
-      return S.Array(__S(176, __c11, 0));
+      return S.Array(__S(752, __c47, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          TransitGatewayConnectPeerAssociations: S.optional(__S(1553, __c97, 1)),
+          TransitGatewayConnectPeerAssociations: S.optional(__S(2529, __c158, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetTransitGatewayConnectPeerAssociationsResponse" });
   }
 }
-function __c98(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7645,23 +10523,13 @@ function __c98(j: number): any {
       ).annotate({ identifier: "GetTransitGatewayPeeringRequest" });
   }
 }
-function __c99(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ Name: S.String, Message: S.String })).annotate({
-        identifier: "ValidationExceptionField",
-      });
-    case 1:
-      return S.Array(__S(1584, __c99, 0));
-  }
-}
-function __c100(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          TransitGatewayArns: S.optional(__S(1792, __c112, 0)).pipe(
+          TransitGatewayArns: S.optional(__S(2640, __c165, 0)).pipe(
             T.HttpQuery("transitGatewayArns"),
           ),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
@@ -7681,17 +10549,17 @@ function __c100(j: number): any {
         ),
       ).annotate({ identifier: "GetTransitGatewayRegistrationsRequest" });
     case 1:
-      return S.Array(__S(1009, __c63, 1));
+      return S.Array(__S(1856, __c116, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          TransitGatewayRegistrations: S.optional(__S(1601, __c100, 1)),
+          TransitGatewayRegistrations: S.optional(__S(2561, __c160, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetTransitGatewayRegistrationsResponse" });
   }
 }
-function __c101(j: number): any {
+function __c161(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7711,7 +10579,7 @@ function __c101(j: number): any {
       ).annotate({ identifier: "GetTransitGatewayRouteTableAttachmentRequest" });
   }
 }
-function __c102(j: number): any {
+function __c162(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7728,7 +10596,164 @@ function __c102(j: number): any {
       ).annotate({ identifier: "GetVpcAttachmentRequest" });
   }
 }
-function __c103(j: number): any {
+function __c163(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")) }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/attachments/{AttachmentId}/accept" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "AcceptAttachmentRequest" });
+  }
+}
+function __c164(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Key: S.optional(S.String), Value: S.optional(S.String) }),
+      ).annotate({ identifier: "Tag" });
+    case 1:
+      return S.Array(__S(2624, __c164, 0));
+  }
+}
+function __c165(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c166(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Code: S.optional(S.String),
+          Message: S.optional(S.String),
+          ResourceArn: S.optional(S.String),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AttachmentError" });
+    case 1:
+      return S.Array(__S(2656, __c166, 0));
+  }
+}
+function __c167(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Tags: S.optional(__S(2625, __c164, 1)),
+          AttachmentPolicyRuleNumber: S.optional(S.Number),
+          SegmentName: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ProposedSegmentChange" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Tags: S.optional(__S(2625, __c164, 1)),
+          AttachmentPolicyRuleNumber: S.optional(S.Number),
+          NetworkFunctionGroupName: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ProposedNetworkFunctionGroupChange" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.optional(S.String),
+          CoreNetworkArn: S.optional(S.String),
+          AttachmentId: S.optional(S.String),
+          OwnerAccountId: S.optional(S.String),
+          AttachmentType: S.optional(S.String),
+          State: S.optional(S.String),
+          EdgeLocation: S.optional(S.String),
+          EdgeLocations: S.optional(__S(2640, __c165, 0)),
+          ResourceArn: S.optional(S.String),
+          AttachmentPolicyRuleNumber: S.optional(S.Number),
+          SegmentName: S.optional(S.String),
+          NetworkFunctionGroupName: S.optional(S.String),
+          NatGatewaySupport: S.optional(S.String),
+          NatSystemRouteSupport: S.optional(S.Boolean),
+          Tags: S.optional(__S(2625, __c164, 1)),
+          ProposedSegmentChange: S.optional(__S(2672, __c167, 0)),
+          ProposedNetworkFunctionGroupChange: S.optional(__S(2673, __c167, 1)),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          UpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          LastModificationErrors: S.optional(__S(2657, __c166, 1)),
+        }),
+      ).annotate({ identifier: "Attachment" });
+  }
+}
+function __c168(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Attachment: S.optional(__S(2674, __c167, 2)) })).annotate({
+        identifier: "AcceptAttachmentResponse",
+      });
+  }
+}
+function __c169(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CoreNetworkId: S.optional(S.String),
+          AttachmentId: S.optional(S.String),
+          Filters: S.optional(__S(2336, __c146, 0)),
+          MaxResults: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/nat-configurations" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListAttachmentNatConfigurationsRequest" });
+    case 1:
+      return S.Array(__S(2722, __c170, 2));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          AttachmentNatConfigurations: __S(2705, __c169, 1),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListAttachmentNatConfigurationsResponse" });
+  }
+}
+function __c170(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          RuleNumber: S.optional(S.Number),
+          MatchSourceCidr: S.optional(S.String),
+          NatCidr: S.optional(S.String),
+          State: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "NatRule" });
+    case 1:
+      return S.Array(__S(2720, __c170, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          AttachmentId: S.optional(S.String),
+          NatGatewaySupport: S.optional(S.String),
+          NatSystemRouteSupport: S.optional(S.Boolean),
+          NatGatewayRules: S.optional(__S(2721, __c170, 1)),
+        }),
+      ).annotate({ identifier: "AttachmentNatConfiguration" });
+  }
+}
+function __c171(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7752,23 +10777,23 @@ function __c103(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AttachmentId: S.optional(S.String),
-          PendingRoutingPolicies: S.optional(__S(1792, __c112, 0)),
-          AssociatedRoutingPolicies: S.optional(__S(1792, __c112, 0)),
+          PendingRoutingPolicies: S.optional(__S(2640, __c165, 0)),
+          AssociatedRoutingPolicies: S.optional(__S(2640, __c165, 0)),
           RoutingPolicyLabel: S.optional(S.String),
         }),
       ).annotate({ identifier: "AttachmentRoutingPolicyAssociationSummary" });
     case 2:
-      return S.Array(__S(1649, __c103, 1));
+      return S.Array(__S(2737, __c171, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          AttachmentRoutingPolicyAssociations: S.optional(__S(1650, __c103, 2)),
+          AttachmentRoutingPolicyAssociations: S.optional(__S(2738, __c171, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAttachmentRoutingPolicyAssociationsResponse" });
   }
 }
-function __c104(j: number): any {
+function __c172(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7784,17 +10809,17 @@ function __c104(j: number): any {
         ),
       ).annotate({ identifier: "ListAttachmentsRequest" });
     case 1:
-      return S.Array(__S(1826, __c114, 2));
+      return S.Array(__S(2674, __c167, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Attachments: S.optional(__S(1665, __c104, 1)),
+          Attachments: S.optional(__S(2753, __c172, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAttachmentsResponse" });
   }
 }
-function __c105(j: number): any {
+function __c173(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7816,22 +10841,159 @@ function __c105(j: number): any {
           EdgeLocation: S.optional(S.String),
           ConnectPeerState: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(1777, __c111, 1)),
+          Tags: S.optional(__S(2625, __c164, 1)),
           SubnetArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConnectPeerSummary" });
     case 2:
-      return S.Array(__S(1681, __c105, 1));
+      return S.Array(__S(2769, __c173, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ConnectPeers: S.optional(__S(1682, __c105, 2)),
+          ConnectPeers: S.optional(__S(2770, __c173, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListConnectPeersResponse" });
   }
 }
-function __c106(j: number): any {
+function __c174(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")),
+          FromVersionId: S.String.pipe(T.HttpQuery("fromVersionId")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/context-stores/{ContextStoreId}/context-changes" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListContextChangesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ ChangeType: S.optional(S.String), Context: S.optional(__S(2800, __c175, 0)) }),
+      ).annotate({ identifier: "ContextChange" });
+    case 2:
+      return S.Array(__S(2785, __c174, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          ContextChanges: S.optional(__S(2786, __c174, 2)),
+          FromVersionId: S.optional(S.String),
+          ToVersionId: S.optional(S.String),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListContextChangesResponse" });
+  }
+}
+function __c175(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextId: S.optional(S.String),
+          ContextType: S.optional(S.String),
+          SegmentType: S.optional(S.String),
+          PublicId: S.optional(S.String),
+          Region: S.optional(S.String),
+          AvailabilityZone: S.optional(S.String),
+          AttachmentType: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ContextEntry" });
+  }
+}
+function __c176(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/context-stores/{ContextStoreId}/contexts" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListContextsRequest" });
+    case 1:
+      return S.Array(__S(2800, __c175, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Contexts: S.optional(__S(2817, __c176, 1)),
+          NextToken: S.optional(S.String),
+          VersionId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListContextsResponse" });
+  }
+}
+function __c177(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreId: S.String.pipe(T.HttpLabel("ContextStoreId")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/context-stores/{ContextStoreId}/associations" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListContextStoreAssociationsRequest" });
+    case 1:
+      return S.Array(__S(272, __c17, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStoreAssociations: S.optional(__S(2833, __c177, 1)),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListContextStoreAssociationsResponse" });
+  }
+}
+function __c178(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GlobalNetworkId: S.optional(S.String).pipe(T.HttpQuery("globalNetworkId")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(T.Http({ method: "GET", uri: "/context-stores" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListContextStoresRequest" });
+    case 1:
+      return S.Array(__S(928, __c58, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ContextStores: S.optional(__S(2849, __c178, 1)),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListContextStoresResponse" });
+  }
+}
+function __c179(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7865,17 +11027,17 @@ function __c106(j: number): any {
         }),
       ).annotate({ identifier: "CoreNetworkPolicyVersion" });
     case 2:
-      return S.Array(__S(1697, __c106, 1));
+      return S.Array(__S(2865, __c179, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          CoreNetworkPolicyVersions: S.optional(__S(1698, __c106, 2)),
+          CoreNetworkPolicyVersions: S.optional(__S(2866, __c179, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListCoreNetworkPolicyVersionsResponse" });
   }
 }
-function __c107(j: number): any {
+function __c180(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7896,739 +11058,14 @@ function __c107(j: number): any {
         ),
       ).annotate({ identifier: "ListCoreNetworkPrefixListAssociationsRequest" });
     case 1:
-      return S.Array(__S(352, __c22, 0));
+      return S.Array(__S(1008, __c63, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          PrefixListAssociations: S.optional(__S(1713, __c107, 1)),
+          PrefixListAssociations: S.optional(__S(2881, __c180, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListCoreNetworkPrefixListAssociationsResponse" });
-  }
-}
-function __c108(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
-          SegmentName: S.String,
-          EdgeLocation: S.String,
-          NextHopFilters: S.optional(__S(1440, __c90, 0)),
-          LocalPreferenceMatches: S.optional(__S(1792, __c112, 0)),
-          ExactAsPathMatches: S.optional(__S(1792, __c112, 0)),
-          MedMatches: S.optional(__S(1792, __c112, 0)),
-          CommunityMatches: S.optional(__S(1792, __c112, 0)),
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "POST",
-              uri: "/core-networks/{CoreNetworkId}/core-network-routing-information",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListCoreNetworkRoutingInformationRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          IpAddress: S.optional(S.String),
-          CoreNetworkAttachmentId: S.optional(S.String),
-          ResourceId: S.optional(S.String),
-          ResourceType: S.optional(S.String),
-          SegmentName: S.optional(S.String),
-          EdgeLocation: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "RoutingInformationNextHop" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          Prefix: S.optional(S.String),
-          NextHop: S.optional(__S(1729, __c108, 1)),
-          LocalPreference: S.optional(S.String),
-          Med: S.optional(S.String),
-          AsPath: S.optional(__S(1792, __c112, 0)),
-          Communities: S.optional(__S(1792, __c112, 0)),
-        }),
-      ).annotate({ identifier: "CoreNetworkRoutingInformation" });
-    case 3:
-      return S.Array(__S(1730, __c108, 2));
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkRoutingInformation: S.optional(__S(1731, __c108, 3)),
-          NextToken: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ListCoreNetworkRoutingInformationResponse" });
-  }
-}
-function __c109(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
-        }).pipe(
-          T.all(T.Http({ method: "GET", uri: "/core-networks" }), svc, auth, proto, ver, rules),
-        ),
-      ).annotate({ identifier: "ListCoreNetworksRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.optional(S.String),
-          CoreNetworkArn: S.optional(S.String),
-          GlobalNetworkId: S.optional(S.String),
-          OwnerAccountId: S.optional(S.String),
-          State: S.optional(S.String),
-          Description: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
-        }),
-      ).annotate({ identifier: "CoreNetworkSummary" });
-    case 2:
-      return S.Array(__S(1745, __c109, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworks: S.optional(__S(1746, __c109, 2)),
-          NextToken: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ListCoreNetworksResponse" });
-  }
-}
-function __c110(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")) }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/attachments/{AttachmentId}/accept" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "AcceptAttachmentRequest" });
-  }
-}
-function __c111(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Key: S.optional(S.String), Value: S.optional(S.String) }),
-      ).annotate({ identifier: "Tag" });
-    case 1:
-      return S.Array(__S(1776, __c111, 0));
-  }
-}
-function __c112(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c113(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Code: S.optional(S.String),
-          Message: S.optional(S.String),
-          ResourceArn: S.optional(S.String),
-          RequestId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AttachmentError" });
-    case 1:
-      return S.Array(__S(1808, __c113, 0));
-  }
-}
-function __c114(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Tags: S.optional(__S(1777, __c111, 1)),
-          AttachmentPolicyRuleNumber: S.optional(S.Number),
-          SegmentName: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ProposedSegmentChange" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          Tags: S.optional(__S(1777, __c111, 1)),
-          AttachmentPolicyRuleNumber: S.optional(S.Number),
-          NetworkFunctionGroupName: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ProposedNetworkFunctionGroupChange" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.optional(S.String),
-          CoreNetworkArn: S.optional(S.String),
-          AttachmentId: S.optional(S.String),
-          OwnerAccountId: S.optional(S.String),
-          AttachmentType: S.optional(S.String),
-          State: S.optional(S.String),
-          EdgeLocation: S.optional(S.String),
-          EdgeLocations: S.optional(__S(1792, __c112, 0)),
-          ResourceArn: S.optional(S.String),
-          AttachmentPolicyRuleNumber: S.optional(S.Number),
-          SegmentName: S.optional(S.String),
-          NetworkFunctionGroupName: S.optional(S.String),
-          Tags: S.optional(__S(1777, __c111, 1)),
-          ProposedSegmentChange: S.optional(__S(1824, __c114, 0)),
-          ProposedNetworkFunctionGroupChange: S.optional(__S(1825, __c114, 1)),
-          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          UpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          LastModificationErrors: S.optional(__S(1809, __c113, 1)),
-        }),
-      ).annotate({ identifier: "Attachment" });
-  }
-}
-function __c115(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ Attachment: S.optional(__S(1826, __c114, 2)) })).annotate({
-        identifier: "AcceptAttachmentResponse",
-      });
-  }
-}
-function __c116(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "GET", uri: "/organizations/service-access" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListOrganizationServiceAccessStatusRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          OrganizationStatus: S.optional(__S(1874, __c117, 2)),
-          NextToken: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ListOrganizationServiceAccessStatusResponse" });
-  }
-}
-function __c117(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ AccountId: S.optional(S.String), SLRDeploymentStatus: S.optional(S.String) }),
-      ).annotate({ identifier: "AccountStatus" });
-    case 1:
-      return S.Array(__S(1872, __c117, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          OrganizationId: S.optional(S.String),
-          OrganizationAwsServiceAccessStatus: S.optional(S.String),
-          SLRDeploymentStatus: S.optional(S.String),
-          AccountStatusList: S.optional(__S(1873, __c117, 1)).pipe(T.XmlName("OrganizationStatus")),
-        }),
-      ).annotate({ identifier: "OrganizationStatus" });
-  }
-}
-function __c118(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.optional(S.String).pipe(T.HttpQuery("coreNetworkId")),
-          PeeringType: S.optional(S.String).pipe(T.HttpQuery("peeringType")),
-          EdgeLocation: S.optional(S.String).pipe(T.HttpQuery("edgeLocation")),
-          State: S.optional(S.String).pipe(T.HttpQuery("state")),
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
-        }).pipe(T.all(T.Http({ method: "GET", uri: "/peerings" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "ListPeeringsRequest" });
-    case 1:
-      return S.Array(__S(675, __c42, 3));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({ Peerings: S.optional(__S(1889, __c118, 1)), NextToken: S.optional(S.String) }),
-      ).annotate({ identifier: "ListPeeringsResponse" });
-  }
-}
-function __c119(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")) }).pipe(
-          T.all(
-            T.Http({ method: "GET", uri: "/tags/{ResourceArn}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListTagsForResourceRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({ TagList: S.optional(__S(1777, __c111, 1)) })).annotate({
-        identifier: "ListTagsForResourceResponse",
-      });
-  }
-}
-function __c120(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.String,
-          AttachmentId: S.String,
-          RoutingPolicyLabel: S.String,
-          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/routing-policy-label" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "PutAttachmentRoutingPolicyLabelRequest" });
-  }
-}
-function __c121(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.optional(S.String),
-          AttachmentId: S.optional(S.String),
-          RoutingPolicyLabel: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "PutAttachmentRoutingPolicyLabelResponse" });
-  }
-}
-function __c122(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
-          PolicyDocument: S.String,
-          Description: S.optional(S.String),
-          LatestVersionId: S.optional(S.Number),
-          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/core-networks/{CoreNetworkId}/core-network-policy" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "PutCoreNetworkPolicyRequest" });
-  }
-}
-function __c123(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          PolicyDocument: S.String,
-          ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/resource-policy/{ResourceArn}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "PutResourcePolicyRequest" });
-  }
-}
-function __c124(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          TransitGatewayArn: S.String,
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "POST",
-              uri: "/global-networks/{GlobalNetworkId}/transit-gateway-registrations",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "RegisterTransitGatewayRequest" });
-  }
-}
-function __c125(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")) }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/attachments/{AttachmentId}/reject" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "RejectAttachmentRequest" });
-  }
-}
-function __c126(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
-          AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "DELETE",
-              uri: "/routing-policy-label/core-network/{CoreNetworkId}/attachment/{AttachmentId}",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "RemoveAttachmentRoutingPolicyLabelRequest" });
-  }
-}
-function __c127(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
-          PolicyVersionId: S.Number.pipe(T.HttpLabel("PolicyVersionId")),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "POST",
-              uri: "/core-networks/{CoreNetworkId}/core-network-policy-versions/{PolicyVersionId}/restore",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "RestoreCoreNetworkPolicyVersionRequest" });
-  }
-}
-function __c128(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          ConnectPeerId: S.String,
-          DeviceId: S.String,
-          LinkId: S.optional(S.String),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "POST",
-              uri: "/global-networks/{GlobalNetworkId}/connect-peer-associations",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "AssociateConnectPeerRequest" });
-  }
-}
-function __c129(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ ConnectPeerAssociation: S.optional(__S(2080, __c130, 0)) }),
-      ).annotate({ identifier: "AssociateConnectPeerResponse" });
-  }
-}
-function __c130(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ConnectPeerId: S.optional(S.String),
-          GlobalNetworkId: S.optional(S.String),
-          DeviceId: S.optional(S.String),
-          LinkId: S.optional(S.String),
-          State: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ConnectPeerAssociation" });
-  }
-}
-function __c131(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Action: S.String }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/organizations/service-access" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "StartOrganizationServiceAccessUpdateRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ OrganizationStatus: S.optional(__S(1874, __c117, 2)) }),
-      ).annotate({ identifier: "StartOrganizationServiceAccessUpdateResponse" });
-  }
-}
-function __c132(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          TransitGatewayAttachmentArn: S.optional(S.String),
-          IpAddress: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "RouteAnalysisEndpointOptionsSpecification" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          Source: __S(2112, __c132, 0),
-          Destination: __S(2112, __c132, 0),
-          IncludeReturnPath: S.optional(S.Boolean),
-          UseMiddleboxes: S.optional(S.Boolean),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/global-networks/{GlobalNetworkId}/route-analyses" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "StartRouteAnalysisRequest" });
-  }
-}
-function __c133(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
-          Tags: __S(1777, __c111, 1),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/tags/{ResourceArn}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "TagResourceRequest" });
-  }
-}
-function __c134(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
-          TagKeys: __S(1792, __c112, 0).pipe(T.HttpQuery("tagKeys")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "DELETE", uri: "/tags/{ResourceArn}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UntagResourceRequest" });
-  }
-}
-function __c135(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          ConnectionId: S.String.pipe(T.HttpLabel("ConnectionId")),
-          LinkId: S.optional(S.String),
-          ConnectedLinkId: S.optional(S.String),
-          Description: S.optional(S.String),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "PATCH",
-              uri: "/global-networks/{GlobalNetworkId}/connections/{ConnectionId}",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateConnectionRequest" });
-  }
-}
-function __c136(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CoreNetworkId: S.String.pipe(T.HttpLabel("CoreNetworkId")),
-          Description: S.optional(S.String),
-        }).pipe(
-          T.all(
-            T.Http({ method: "PATCH", uri: "/core-networks/{CoreNetworkId}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateCoreNetworkRequest" });
-  }
-}
-function __c137(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          DeviceId: S.String.pipe(T.HttpLabel("DeviceId")),
-          AWSLocation: S.optional(__S(400, __c25, 0)),
-          Description: S.optional(S.String),
-          Type: S.optional(S.String),
-          Vendor: S.optional(S.String),
-          Model: S.optional(S.String),
-          SerialNumber: S.optional(S.String),
-          Location: S.optional(__S(384, __c24, 0)),
-          SiteId: S.optional(S.String),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "PATCH",
-              uri: "/global-networks/{GlobalNetworkId}/devices/{DeviceId}",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateDeviceRequest" });
-  }
-}
-function __c138(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          AttachmentId: S.String.pipe(T.HttpLabel("AttachmentId")),
-          EdgeLocations: S.optional(__S(1792, __c112, 0)),
-        }).pipe(
-          T.all(
-            T.Http({ method: "PATCH", uri: "/direct-connect-gateway-attachments/{AttachmentId}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateDirectConnectGatewayAttachmentRequest" });
-  }
-}
-function __c139(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          Description: S.optional(S.String),
-        }).pipe(
-          T.all(
-            T.Http({ method: "PATCH", uri: "/global-networks/{GlobalNetworkId}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateGlobalNetworkRequest" });
-  }
-}
-function __c140(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GlobalNetworkId: S.String.pipe(T.HttpLabel("GlobalNetworkId")),
-          LinkId: S.String.pipe(T.HttpLabel("LinkId")),
-          Description: S.optional(S.String),
-          Type: S.optional(S.String),
-          Bandwidth: S.optional(__S(544, __c34, 0)),
-          Provider: S.optional(S.String),
-        }).pipe(
-          T.all(
-            T.Http({ method: "PATCH", uri: "/global-networks/{GlobalNetworkId}/links/{LinkId}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateLinkRequest" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

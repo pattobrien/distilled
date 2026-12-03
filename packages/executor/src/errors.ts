@@ -19,21 +19,20 @@ export {
 export type { DefaultErrors } from "@distilled.cloud/core/errors";
 
 import * as Category from "@distilled.cloud/core/category";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
-export class UnknownExecutorError extends Schema.TaggedError<UnknownExecutorError>()(
-  "UnknownExecutorError",
-  {
-    code: Schema.optional(Schema.String),
-    message: Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  },
-).pipe(Category.withServerError) {}
+export class UnknownExecutorError
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownExecutorError>()(
+    "UnknownExecutorError",
+    UnknownErrorFields,
+  ) {}
 
-export class ExecutorParseError extends Schema.TaggedError<ExecutorParseError>()(
-  "ExecutorParseError",
-  {
+export class ExecutorParseError
+  extends /*@__PURE__*/ Schema.TaggedError<ExecutorParseError>()("ExecutorParseError", {
     body: Schema.Unknown,
     cause: Schema.Unknown,
-  },
-).pipe(Category.withParseError) {}
+  }).pipe(Category.withParseError) {}
+
+export const ExecutorServiceErrors = API_ERRORS;
+export type ExecutorServiceError = InstanceType<(typeof ExecutorServiceErrors)[number]>;

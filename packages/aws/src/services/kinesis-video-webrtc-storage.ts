@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -178,7 +180,7 @@ export type JoinStorageSessionError =
  * - **Concurrent calls** - Concurrent calls are allowed. An offer is sent once per each call.
  */
 export const joinStorageSession: API.OperationMethod<
-  JoinStorageSessionInput,
+  JoinStorageSessionInput & RegionInput,
   JoinStorageSessionResponse,
   JoinStorageSessionError,
   Credentials | HttpClient.HttpClient
@@ -191,6 +193,7 @@ export const joinStorageSession: API.OperationMethod<
     InvalidArgumentException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "JoinStorageSession",
@@ -224,7 +227,7 @@ export type JoinStorageSessionAsViewerError =
  * `clientId` that's found in the join session request, the new request takes precedence.
  */
 export const joinStorageSessionAsViewer: API.OperationMethod<
-  JoinStorageSessionAsViewerInput,
+  JoinStorageSessionAsViewerInput & RegionInput,
   JoinStorageSessionAsViewerResponse,
   JoinStorageSessionAsViewerError,
   Credentials | HttpClient.HttpClient
@@ -237,6 +240,7 @@ export const joinStorageSessionAsViewer: API.OperationMethod<
     InvalidArgumentException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "JoinStorageSessionAsViewer",

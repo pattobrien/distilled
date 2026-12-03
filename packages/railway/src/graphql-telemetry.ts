@@ -31,7 +31,6 @@ export const TELEMETRY: GraphQLTelemetry = {
       sourceEnvironmentId: [{ name: "railway.source_environment_id" }],
       targetEnvironmentId: [{ name: "railway.target_environment_id" }],
     },
-    "query.changelogBlockImage": { id: [{ name: "railway.string_id" }] },
     "query.cloudAgent": {
       environmentId: [{ name: "railway.environment_id" }],
       id: [{ name: "railway.cloud_agent_id" }],
@@ -45,6 +44,10 @@ export const TELEMETRY: GraphQLTelemetry = {
       sessionId: [{ name: "railway.session_id" }],
       taskId: [{ name: "railway.task_id" }],
     },
+    "query.cloudAgentTaskModels": {
+      environmentId: [{ name: "railway.environment_id" }],
+      projectId: [{ name: "railway.project_id" }],
+    },
     "query.cloudAgentTasks": {
       cloudAgentId: [{ name: "railway.cloud_agent_id" }],
       environmentId: [{ name: "railway.environment_id" }],
@@ -54,6 +57,10 @@ export const TELEMETRY: GraphQLTelemetry = {
     "query.customDomain": {
       id: [{ name: "railway.custom_domain_id" }],
       projectId: [{ name: "railway.project_id" }],
+    },
+    "query.databasePasswordRotationProgress": {
+      environmentId: [{ name: "railway.environment_id" }],
+      serviceId: [{ name: "railway.service_id" }],
     },
     "query.deployment": { id: [{ name: "railway.deployment_id" }] },
     "query.deploymentEvents": { id: [{ name: "railway.query_deployment_events_connection_id" }] },
@@ -103,7 +110,10 @@ export const TELEMETRY: GraphQLTelemetry = {
     },
     "query.environmentHistory": { environmentId: [{ name: "railway.environment_id" }] },
     "query.environmentLogs": { environmentId: [{ name: "railway.environment_id" }] },
-    "query.environmentPatch": { id: [{ name: "railway.environment_patch_id" }] },
+    "query.environmentPatch": {
+      environmentId: [{ name: "railway.environment_id" }],
+      id: [{ name: "railway.environment_patch_id" }],
+    },
     "query.environmentPatches": { environmentId: [{ name: "railway.environment_id" }] },
     "query.environmentPendingWork": { environmentId: [{ name: "railway.environment_id" }] },
     "query.environments": { projectId: [{ name: "railway.project_id" }] },
@@ -132,8 +142,6 @@ export const TELEMETRY: GraphQLTelemetry = {
       environmentId: [{ name: "railway.environment_id" }],
       serviceId: [{ name: "railway.service_id" }],
     },
-    "query.integrationAuth": { providerId: [{ name: "railway.provider_id" }] },
-    "query.integrations": { projectId: [{ name: "railway.project_id" }] },
     "query.metrics": {
       environmentId: [{ name: "railway.environment_id" }],
       projectId: [{ name: "railway.project_id" }],
@@ -165,10 +173,9 @@ export const TELEMETRY: GraphQLTelemetry = {
       environmentId: [{ name: "railway.environment_id" }],
       rootServiceId: [{ name: "railway.root_service_id" }],
     },
-    "query.plugin": { id: [{ name: "railway.plugin_id" }] },
-    "query.pluginLogs": {
+    "query.postgresHaClusterUptime": {
       environmentId: [{ name: "railway.environment_id" }],
-      pluginId: [{ name: "railway.plugin_id" }],
+      serviceId: [{ name: "railway.service_id" }],
     },
     "query.privateNetworkEndpoint": {
       environmentId: [{ name: "railway.environment_id" }],
@@ -288,6 +295,7 @@ export const TELEMETRY: GraphQLTelemetry = {
     },
     "query.workflowStatus": { workflowId: [{ name: "railway.workflow_id" }] },
     "query.workspace": { workspaceId: [{ name: "railway.workspace_id" }] },
+    "query.workspaceApiTokens": { workspaceId: [{ name: "railway.workspace_id" }] },
     "query.workspaceIdentityProviders": { workspaceId: [{ name: "railway.workspace_id" }] },
     "query.workspacePolicy": { workspaceId: [{ name: "railway.workspace_id" }] },
     "query.workspacePolicySelectableDeploySources": {
@@ -295,6 +303,7 @@ export const TELEMETRY: GraphQLTelemetry = {
     },
     "query.workspaceTemplates": { workspaceId: [{ name: "railway.workspace_id" }] },
     "query.workspaceUsageTotals": { workspaceId: [{ name: "railway.workspace_id" }] },
+    "query.xAgentClaimInfo": { buildId: [{ name: "railway.build_id" }] },
     "mutation.accessGroupDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.accessGroupUpdate": { id: [{ name: "railway.access_group_id" }] },
     "mutation.apiTokenDelete": { id: [{ name: "railway.boolean_id" }] },
@@ -319,21 +328,35 @@ export const TELEMETRY: GraphQLTelemetry = {
       environmentId: [{ name: "railway.environment_id" }],
       rootServiceId: [{ name: "railway.root_service_id" }],
     },
+    "mutation.cloudAgentArchive": { id: [{ name: "railway.boolean_id" }] },
     "mutation.cloudAgentCheckpointCreate": { id: [{ name: "railway.cloud_agent_checkpoint_id" }] },
     "mutation.cloudAgentCheckpointDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.cloudAgentDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.cloudAgentDeploy": { id: [{ name: "railway.cloud_agent_deploy_result_id" }] },
-    "mutation.cloudAgentFork": { id: [{ name: "railway.cloud_agent_id" }] },
+    "mutation.cloudAgentFork": {
+      id: [{ name: "railway.cloud_agent_id" }],
+      sessionId: [{ name: "railway.session_id" }],
+    },
     "mutation.cloudAgentHarnessToken": {
       environmentId: [{ name: "railway.environment_id" }],
       id: [{ name: "railway.string_id" }],
     },
+    "mutation.cloudAgentMarkSeen": {
+      cloudAgentId: [{ name: "railway.cloud_agent_id" }],
+      sessionId: [{ name: "railway.session_id" }],
+    },
+    "mutation.cloudAgentSessionRename": {
+      cloudAgentId: [{ name: "railway.cloud_agent_id" }],
+      sessionId: [{ name: "railway.session_id" }],
+    },
     "mutation.cloudAgentSleep": { id: [{ name: "railway.cloud_agent_id" }] },
     "mutation.cloudAgentTaskCancel": { taskId: [{ name: "railway.task_id" }] },
+    "mutation.cloudAgentTaskPublish": { taskId: [{ name: "railway.task_id" }] },
     "mutation.cloudAgentTaskRecover": {
       cloudAgentId: [{ name: "railway.cloud_agent_id" }],
       sessionId: [{ name: "railway.session_id" }],
     },
+    "mutation.cloudAgentUnarchive": { id: [{ name: "railway.boolean_id" }] },
     "mutation.cloudAgentWake": { id: [{ name: "railway.cloud_agent_id" }] },
     "mutation.customDomainDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.customDomainIssueCertificate": { id: [{ name: "railway.boolean_id" }] },
@@ -369,6 +392,7 @@ export const TELEMETRY: GraphQLTelemetry = {
     "mutation.environmentPatchCommitStaged": {
       environmentId: [{ name: "railway.environment_id" }],
     },
+    "mutation.environmentPatchDismissFailure": { patchId: [{ name: "railway.patch_id" }] },
     "mutation.environmentPatchRestage": { patchId: [{ name: "railway.patch_id" }] },
     "mutation.environmentPreviewChangeSet": { environmentId: [{ name: "railway.environment_id" }] },
     "mutation.environmentRename": { id: [{ name: "railway.environment_id" }] },
@@ -377,29 +401,19 @@ export const TELEMETRY: GraphQLTelemetry = {
       environmentId: [{ name: "railway.environment_id" }],
       serviceId: [{ name: "railway.service_id" }],
     },
-    "mutation.integrationDelete": { id: [{ name: "railway.boolean_id" }] },
-    "mutation.integrationUpdate": { id: [{ name: "railway.integration_id" }] },
     "mutation.notificationRuleDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.notificationRuleUpdate": { id: [{ name: "railway.notification_rule_id" }] },
+    "mutation.observabilityDashboardMonitorCreate": {
+      dashboardItemId: [{ name: "railway.dashboard_item_id" }],
+    },
+    "mutation.observabilityDashboardMonitorRemove": { id: [{ name: "railway.boolean_id" }] },
+    "mutation.observabilityDashboardMonitorUpdate": { id: [{ name: "railway.boolean_id" }] },
     "mutation.observabilityDashboardReset": { id: [{ name: "railway.boolean_id" }] },
     "mutation.observabilityDashboardUpdate": { id: [{ name: "railway.boolean_id" }] },
     "mutation.passkeyDelete": { id: [{ name: "railway.boolean_id" }] },
-    "mutation.pluginDelete": {
-      environmentId: [{ name: "railway.environment_id" }],
-      id: [{ name: "railway.boolean_id" }],
-    },
-    "mutation.pluginReset": { id: [{ name: "railway.boolean_id" }] },
-    "mutation.pluginResetCredentials": { id: [{ name: "railway.string_id" }] },
-    "mutation.pluginRestart": { id: [{ name: "railway.plugin_id" }] },
-    "mutation.pluginStart": { id: [{ name: "railway.boolean_id" }] },
-    "mutation.pluginUpdate": { id: [{ name: "railway.plugin_id" }] },
-    "mutation.privateNetworkEndpointDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.privateNetworkEndpointRename": {
       id: [{ name: "railway.boolean_id" }],
       privateNetworkId: [{ name: "railway.private_network_id" }],
-    },
-    "mutation.privateNetworksForEnvironmentDelete": {
-      environmentId: [{ name: "railway.environment_id" }],
     },
     "mutation.projectClaim": {
       id: [{ name: "railway.project_id" }],
@@ -410,7 +424,7 @@ export const TELEMETRY: GraphQLTelemetry = {
     "mutation.projectInvitationCreate": { id: [{ name: "railway.project_invitation_id" }] },
     "mutation.projectInvitationDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.projectInvitationResend": { id: [{ name: "railway.project_invitation_id" }] },
-    "mutation.projectInviteUser": { id: [{ name: "railway.boolean_id" }] },
+    "mutation.projectInviteCodeCreate": { projectId: [{ name: "railway.project_id" }] },
     "mutation.projectLeave": { id: [{ name: "railway.boolean_id" }] },
     "mutation.projectScheduleDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.projectScheduleDeleteCancel": { id: [{ name: "railway.boolean_id" }] },
@@ -537,6 +551,10 @@ export const TELEMETRY: GraphQLTelemetry = {
     },
     "mutation.volumeUpdate": { volumeId: [{ name: "railway.volume_id" }] },
     "mutation.webhookTest": { notificationRuleId: [{ name: "railway.notification_rule_id" }] },
+    "mutation.workspaceApiTokenDelete": {
+      id: [{ name: "railway.boolean_id" }],
+      workspaceId: [{ name: "railway.workspace_id" }],
+    },
     "mutation.workspaceDelete": { id: [{ name: "railway.boolean_id" }] },
     "mutation.workspaceInviteCodeCreate": { workspaceId: [{ name: "railway.workspace_id" }] },
     "mutation.workspaceLeave": { id: [{ name: "railway.boolean_id" }] },
@@ -556,6 +574,10 @@ export const TELEMETRY: GraphQLTelemetry = {
     "mutation.workspaceUpsertSlackChannel": { id: [{ name: "railway.boolean_id" }] },
     "mutation.workspaceUserInvite": { workspaceId: [{ name: "railway.workspace_id" }] },
     "mutation.workspaceUserRemove": { workspaceId: [{ name: "railway.workspace_id" }] },
+    "mutation.xAgentProjectClaim": {
+      buildId: [{ name: "railway.build_id" }],
+      workspaceId: [{ name: "railway.workspace_id" }],
+    },
   },
   propagate: "w3c",
 };

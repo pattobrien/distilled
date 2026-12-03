@@ -95,6 +95,7 @@ const spec: SdkSpec = {
     // Per-op error lists carry exactly the statuses the spec declares
     // (400/403/404/409/410/422); everything else rides GithubOpError.
     commonErrorClasses: [],
+    serviceErrors: "GithubServiceErrors",
     protocol: "GithubProtocol",
     retry: "Retry.Retry",
   },
@@ -184,7 +185,7 @@ const mediaTypeOverloads = (model: any) => {
     const method = (accept: string, output: string) =>
       `API.OperationMethod<\n  ${ctx.inputName} & { readonly accept${accept} },\n  ${output},\n  ${ctx.opName}Error,\n  GithubOpContext\n>`;
     return {
-      typeAnnotation: `${method('?: "application/vnd.github+json"', media.json)} &\n  ${method(
+      typeAnnotation: `${method('?: "application/vnd.github+json" | undefined', media.json)} &\n  ${method(
         `: ${media.text.map((type) => JSON.stringify(type)).join(" | ")}`,
         "string",
       )}`,

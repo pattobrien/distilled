@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownOvhError } from "../errors.ts";
+import { OvhServiceErrors } from "../errors.ts";
 import { OvhProtocol, type OvhOpError, type OvhOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -58,13 +58,13 @@ export interface ConfirmVpsTerminationRequest {
   /** Service name */
   serviceName: string;
   /** Commentary about your termination request */
-  commentary?: string;
+  commentary?: string | undefined;
   /** All future uses you can provide for a service termination */
-  futureUse?: ServiceTerminationFutureUseEnum | (string & {});
+  futureUse?: ServiceTerminationFutureUseEnum | (string & {}) | undefined;
   /** All reasons you can provide for a service termination */
-  reason?: ServiceTerminationReasonEnum | (string & {});
+  reason?: ServiceTerminationReasonEnum | (string & {}) | undefined;
   /** The termination token sent by email to the admin contact */
-  token: string;
+  token: string | Redacted.Redacted<string>;
 }
 export type ConfirmVpsTerminationResponse = string;
 export interface CreateVpsAutomatedBackupRescheduleRequest {
@@ -111,11 +111,11 @@ export type VpsTaskTypeEnum =
   | "upgradeVm";
 /** Operation on a VPS Virtual Machine */
 export interface VpsTask {
-  date?: string;
-  id?: number;
-  progress?: number;
-  state?: VpsTaskStateEnum;
-  type?: VpsTaskTypeEnum;
+  date?: string | undefined;
+  id?: number | undefined;
+  progress?: number | undefined;
+  state?: VpsTaskStateEnum | undefined;
+  type?: VpsTaskTypeEnum | undefined;
 }
 export interface CreateVpsBackupftpAccessRequest {
   /** Service name */
@@ -123,7 +123,7 @@ export interface CreateVpsBackupftpAccessRequest {
   /** Whether to allow the CIFS (SMB) protocol for this ACL */
   cifs: boolean;
   /** Whether to allow the FTP protocol for this ACL */
-  ftp?: boolean;
+  ftp?: boolean | undefined;
   /** IP CIDR notation (e.g., 192.0.2.0/24) */
   ipBlock: string;
   /** Whether to allow the NFS protocol for this ACL */
@@ -183,37 +183,37 @@ export type DedicatedTaskStatusEnum =
   | "todo";
 /** complexType.SafeKeyValueCanBeNull_string */
 export interface ComplexTypeSafeKeyValueCanBeNullString {
-  key?: string | null;
-  value?: string;
+  key?: string | null | undefined;
+  value?: string | undefined;
 }
 /** Task result tags output */
 export type DedicatedServerTaskTagsList = Array<ComplexTypeSafeKeyValueCanBeNullString>;
 /** Server tasks */
 export interface DedicatedServerTask {
   /** Details of this task */
-  comment?: string | null;
+  comment?: string | null | undefined;
   /** Completion date */
-  doneDate?: string | null;
+  doneDate?: string | null | undefined;
   /** Function name */
-  function?: DedicatedTaskFunctionEnum;
+  function?: DedicatedTaskFunctionEnum | undefined;
   /** last update */
-  lastUpdate?: string | null;
+  lastUpdate?: string | null | undefined;
   /** Whether this task need to be scheduled or not */
-  needSchedule?: boolean;
+  needSchedule?: boolean | undefined;
   /** Extra information about this task */
-  note?: string | null;
+  note?: string | null | undefined;
   /** ID of the planned intervention for this task */
-  plannedInterventionId?: number | null;
+  plannedInterventionId?: number | null | undefined;
   /** Task Creation date */
-  startDate?: string;
+  startDate?: string | undefined;
   /** Task status */
-  status?: DedicatedTaskStatusEnum;
+  status?: DedicatedTaskStatusEnum | undefined;
   /** Task result tags output */
-  tags?: DedicatedServerTaskTagsList | null;
+  tags?: DedicatedServerTaskTagsList | null | undefined;
   /** the id of the task */
-  taskId?: number;
+  taskId?: number | undefined;
   /** Reference of the thread on the support tool */
-  ticketReference?: string | null;
+  ticketReference?: string | null | undefined;
 }
 export interface CreateVpsBackupftpPasswordRequest {
   /** Service name */
@@ -223,11 +223,11 @@ export interface CreateVpsChangeContactRequest {
   /** Service name */
   serviceName: string;
   /** The contact to set as admin contact */
-  contactAdmin?: string;
+  contactAdmin?: string | undefined;
   /** The contact to set as billing contact */
-  contactBilling?: string;
+  contactBilling?: string | undefined;
   /** The contact to set as tech contact */
-  contactTech?: string;
+  contactTech?: string | undefined;
 }
 export type CreateVpsChangeContactResponseBodyList = Array<number>;
 export type CreateVpsChangeContactResponse = CreateVpsChangeContactResponseBodyList;
@@ -243,13 +243,13 @@ export interface CreateVpsOpenConsoleAccessRequest {
   /** Service name */
   serviceName: string;
   /** All supported VNC protocols by VPS */
-  protocol?: VpsVncProtocolEnum | (string & {});
+  protocol?: VpsVncProtocolEnum | (string & {}) | undefined;
 }
 /** A VNC connection informations */
 export interface VpsVnc {
-  host?: string;
-  password?: string | Redacted.Redacted<string>;
-  port?: number;
+  host?: string | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
+  port?: number | undefined;
 }
 /** Id of the vps.Software type fetched in /template/{id}/software */
 export type CreateVpsReinstallRequestSoftwareIdList = Array<number>;
@@ -259,15 +259,15 @@ export interface CreateVpsReinstallRequest {
   /** Service name */
   serviceName: string;
   /** If asked, the installation password will NOT be sent (only if sshKey defined) */
-  doNotSendPassword?: boolean;
+  doNotSendPassword?: boolean | undefined;
   /** Distribution language. default : en */
-  language?: string;
+  language?: string | undefined;
   /** Public SSH key to pre-install on your VPS */
-  publicSshKey?: string;
+  publicSshKey?: string | undefined;
   /** Id of the vps.Software type fetched in /template/{id}/software */
-  softwareId?: CreateVpsReinstallRequestSoftwareIdList;
+  softwareId?: CreateVpsReinstallRequestSoftwareIdList | undefined;
   /** SSH key names to pre-install on your VPS (name from /me/sshKey) */
-  sshKey?: CreateVpsReinstallRequestSshKeyList;
+  sshKey?: CreateVpsReinstallRequestSshKeyList | undefined;
   /** Id of the vps.Template fetched in /templates list */
   templateId: number;
 }
@@ -277,14 +277,14 @@ export interface CreateVpsSecondaryDnsDomainRequest {
   /** The domain to add */
   domain: string;
   /** IPv4 address (e.g., 192.0.2.0) */
-  ip?: string;
+  ip?: string | undefined;
 }
 export interface CreateVpsSecondaryDnsDomainResponse {}
 export interface CreateVpsSnapshotRequest {
   /** Service name */
   serviceName: string;
   /** A textual description for your snapshot */
-  description?: string;
+  description?: string | undefined;
 }
 export interface CreateVpsSnapshotRevertRequest {
   /** Service name */
@@ -333,13 +333,13 @@ export type IamResourceMetadataTagsMap = { [key: string]: string | undefined };
 /** IAM resource metadata embedded in services models */
 export interface IamResourceMetadata {
   /** Resource display name */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Unique identifier of the resource */
-  id?: string;
+  id?: string | undefined;
   /** Resource tags. Tags that were internally computed are prefixed with ovh: */
-  tags?: IamResourceMetadataTagsMap | null;
+  tags?: IamResourceMetadataTagsMap | null | undefined;
   /** Unique resource name used in policies */
-  urn?: string;
+  urn?: string | undefined;
 }
 /** All values keymap can be in */
 export type VpsVpsKeymapEnum = "fr" | "us";
@@ -368,16 +368,16 @@ export type VpsVpsVersionEnum =
   | "2019v1";
 /** A structure describing characteristics of a VPS model */
 export interface VpsModel {
-  availableOptions?: VpsModelAvailableOptionsList;
-  datacenter?: VpsModelDatacenterList;
-  disk?: number;
-  maximumAdditionnalIp?: number;
-  memory?: number;
-  name?: string;
-  offer?: string;
-  vcore?: number;
+  availableOptions?: VpsModelAvailableOptionsList | undefined;
+  datacenter?: VpsModelDatacenterList | undefined;
+  disk?: number | undefined;
+  maximumAdditionnalIp?: number | undefined;
+  memory?: number | undefined;
+  name?: string | undefined;
+  offer?: string | undefined;
+  vcore?: number | undefined;
   /** All versions that VPS can have */
-  version?: VpsVpsVersionEnum;
+  version?: VpsVpsVersionEnum | undefined;
 }
 /** Ip blocks for OVH monitoring servers */
 export type VpsVPSWithIAMMonitoringIpBlocksList = Array<string>;
@@ -407,26 +407,26 @@ export type VpsVpsStateEnum =
 export type VpsZoneTypeEnum = "localzone" | "region";
 /** VPS Virtual Machine */
 export interface VpsVPSWithIAM {
-  cluster?: string;
+  cluster?: string | undefined;
   /** Set the name displayed in ManagerV6 for your VPS (max 50 chars) */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
+  iam?: IamResourceMetadata | null | undefined;
   /** Set KVM keyboard layout on VPS Cloud. Reboot your VPS after change */
-  keymap?: VpsVpsKeymapEnum | null;
-  memoryLimit?: number;
-  model?: VpsModel;
+  keymap?: VpsVpsKeymapEnum | null | undefined;
+  memoryLimit?: number | undefined;
+  model?: VpsModel | undefined;
   /** Ip blocks for OVH monitoring servers */
-  monitoringIpBlocks?: VpsVPSWithIAMMonitoringIpBlocksList;
-  name?: string;
+  monitoringIpBlocks?: VpsVPSWithIAMMonitoringIpBlocksList | undefined;
+  name?: string | undefined;
   /** All values a VPS netboot mode can be in */
-  netbootMode?: VpsVpsNetbootEnum;
-  offerType?: VpsVpsOfferEnum;
-  slaMonitoring?: boolean | null;
-  state?: VpsVpsStateEnum;
-  vcore?: number;
-  zone?: string;
-  zoneType?: VpsZoneTypeEnum;
+  netbootMode?: VpsVpsNetbootEnum | undefined;
+  offerType?: VpsVpsOfferEnum | undefined;
+  slaMonitoring?: boolean | null | undefined;
+  state?: VpsVpsStateEnum | undefined;
+  vcore?: number | undefined;
+  zone?: string | undefined;
+  zoneType?: VpsZoneTypeEnum | undefined;
 }
 export interface GetVpsAutomatedBackupRequest {
   /** Service name */
@@ -437,9 +437,9 @@ export type VpsBackupStateEnum = "disabled" | "enabled";
 /** Backup your VPS */
 export interface VpsAutomatedBackup {
   /** Scheduled time of your daily backup */
-  schedule?: string | null;
+  schedule?: string | null | undefined;
   /** Backup state */
-  state?: VpsBackupStateEnum;
+  state?: VpsBackupStateEnum | undefined;
 }
 export interface GetVpsBackupftpRequest {
   /** Service name */
@@ -447,21 +447,21 @@ export interface GetVpsBackupftpRequest {
 }
 /** complexType.UnitAndValue_long */
 export interface ComplexTypeUnitAndValueLong {
-  unit?: string;
-  value?: number;
+  unit?: string | undefined;
+  value?: number | undefined;
 }
 /** Backup Ftp assigned to this VPS */
 export interface VpsBackupFtp {
   /** The backup FTP server name */
-  ftpBackupName?: string;
+  ftpBackupName?: string | undefined;
   /** The disk space available on your backup FTP */
-  quota?: ComplexTypeUnitAndValueLong | null;
+  quota?: ComplexTypeUnitAndValueLong | null | undefined;
   /** If not-null, gives the date since when your account was set in read-only mode because the quota was exceeded */
-  readOnlyDate?: string | null;
+  readOnlyDate?: string | null | undefined;
   /** The backup FTP type */
-  type?: string;
+  type?: string | undefined;
   /** The disk space currently used on your backup FTP */
-  usage?: ComplexTypeUnitAndValueLong | null;
+  usage?: ComplexTypeUnitAndValueLong | null | undefined;
 }
 export interface GetVpsBackupftpAccessRequest {
   /** Service name */
@@ -472,17 +472,17 @@ export interface GetVpsBackupftpAccessRequest {
 /** Backup Ftp ACL for this server and Backup Ftp */
 export interface DedicatedServerBackupFtpAcl {
   /** Whether to allow the CIFS (SMB) protocol for this ACL */
-  cifs?: boolean;
+  cifs?: boolean | undefined;
   /** Whether to allow the FTP protocol for this ACL */
-  ftp?: boolean;
+  ftp?: boolean | undefined;
   /** The IP Block specific to this ACL */
-  ipBlock?: string;
+  ipBlock?: string | undefined;
   /** Whether the rule has been applied on the Backup Ftp */
-  isApplied?: boolean;
+  isApplied?: boolean | undefined;
   /** Date of the last object modification */
-  lastUpdate?: string;
+  lastUpdate?: string | undefined;
   /** Whether to allow the NFS protocol for this ACL */
-  nfs?: boolean;
+  nfs?: boolean | undefined;
 }
 export interface GetVpsConsoleUrlRequest {
   /** Service name */
@@ -758,11 +758,11 @@ export type CoreTypesCountryEnum =
 /** Information about a datacenter of a VPS Virtual Machine */
 export interface VpsDatacenter {
   /** Datacenter ISO country code */
-  country?: CoreTypesCountryEnum;
+  country?: CoreTypesCountryEnum | undefined;
   /** Datacenter display name */
-  longName?: string;
+  longName?: string | undefined;
   /** Datacenter name */
-  name?: string;
+  name?: string | undefined;
 }
 export interface GetVpsDiskRequest {
   /** Service name */
@@ -776,17 +776,17 @@ export type VpsDiskStateEnum = "connected" | "disconnected" | "pending";
 export type VpsDiskTypeEnum = "additional" | "primary";
 /** Information about a disk of a VPS Virtual Machine */
 export interface VpsDisk {
-  bandwidthLimit?: number;
-  id?: number;
+  bandwidthLimit?: number | undefined;
+  id?: number | undefined;
   /** The low disk free space threshold in MiB */
-  lowFreeSpaceThreshold?: number | null;
+  lowFreeSpaceThreshold?: number | null | undefined;
   /** The monitoring state of this disk */
-  monitoring?: boolean | null;
+  monitoring?: boolean | null | undefined;
   /** Service name */
-  serviceName?: string | null;
-  size?: number;
-  state?: VpsDiskStateEnum;
-  type?: VpsDiskTypeEnum;
+  serviceName?: string | null | undefined;
+  size?: number | undefined;
+  state?: VpsDiskStateEnum | undefined;
+  type?: VpsDiskTypeEnum | undefined;
 }
 /** Available types for the Disk monitoring and use */
 export type VpsDiskStatisticTypeEnum = "max" | "used";
@@ -800,8 +800,8 @@ export interface GetVpsDiskUseRequest {
 }
 /** complexType.UnitAndValue_double */
 export interface ComplexTypeUnitAndValueDouble {
-  unit?: string;
-  value?: number;
+  unit?: string | undefined;
+  value?: number | undefined;
 }
 export interface GetVpsDistributionRequest {
   /** Service name */
@@ -812,12 +812,12 @@ export type VpsTemplateAvailableLanguageList = Array<string>;
 export type VpsTemplateBitFormatEnum = 32 | 64;
 /** Installation template for a VPS Virtual Machine */
 export interface VpsTemplate {
-  availableLanguage?: VpsTemplateAvailableLanguageList;
-  bitFormat?: VpsTemplateBitFormatEnum;
-  distribution?: string;
-  id?: number;
-  locale?: string;
-  name?: string;
+  availableLanguage?: VpsTemplateAvailableLanguageList | undefined;
+  bitFormat?: VpsTemplateBitFormatEnum | undefined;
+  distribution?: string | undefined;
+  id?: number | undefined;
+  locale?: string | undefined;
+  name?: string | undefined;
 }
 export interface GetVpsDistributionSoftwareRequest {
   /** Service name */
@@ -831,10 +831,10 @@ export type VpsSoftwareStatusEnum = "deprecated" | "stable" | "testing";
 export type VpsSoftwareTypeEnum = "database" | "environment" | "webserver";
 /** Available softwares on a Template */
 export interface VpsSoftware {
-  id?: number;
-  name?: string;
-  status?: VpsSoftwareStatusEnum;
-  type?: VpsSoftwareTypeEnum;
+  id?: number | undefined;
+  name?: string | undefined;
+  status?: VpsSoftwareStatusEnum | undefined;
+  type?: VpsSoftwareTypeEnum | undefined;
 }
 export interface GetVpsImageAvailableRequest {
   /** Service name */
@@ -844,8 +844,8 @@ export interface GetVpsImageAvailableRequest {
 }
 /** Installation image for a VPS */
 export interface VpsImage {
-  id?: string;
-  name?: string;
+  id?: string | undefined;
+  name?: string | undefined;
 }
 export interface GetVpsImageCurrentRequest {
   /** Service name */
@@ -884,14 +884,14 @@ export type VpsIpTypeEnum = "additional" | "primary";
 export type CoreTypesIpVersionEnum = "v4" | "v6";
 /** Information about an IP address for a VPS Virtual Machine */
 export interface VpsIp {
-  gateway?: string | null;
-  geolocation?: VpsIpGeolocationEnum;
+  gateway?: string | null | undefined;
+  geolocation?: VpsIpGeolocationEnum | undefined;
   /** The effective ip address of the Ip object */
-  ipAddress?: string;
-  macAddress?: string | null;
-  reverse?: string | null;
-  type?: VpsIpTypeEnum;
-  version?: CoreTypesIpVersionEnum;
+  ipAddress?: string | undefined;
+  macAddress?: string | null | undefined;
+  reverse?: string | null | undefined;
+  type?: VpsIpTypeEnum | undefined;
+  version?: CoreTypesIpVersionEnum | undefined;
 }
 /** All options a VPS can have */
 export type GetVpsOptionRequestOption =
@@ -914,9 +914,9 @@ export type VpsVpsOptionStateEnum = "released" | "subscribed";
 /** Information about the options of a VPS Virtual Machine */
 export interface VpsOption {
   /** The option name */
-  option?: VpsVpsOptionEnum;
+  option?: VpsVpsOptionEnum | undefined;
   /** The state of the option */
-  state?: VpsVpsOptionStateEnum;
+  state?: VpsVpsOptionStateEnum | undefined;
 }
 export interface GetVpsSecondaryDnsDomainRequest {
   /** Service name */
@@ -926,13 +926,13 @@ export interface GetVpsSecondaryDnsDomainRequest {
 }
 /** Secondary dns infos */
 export interface SecondaryDnsSecondaryDNS {
-  creationDate?: string;
+  creationDate?: string | undefined;
   /** secondary dns server */
-  dns?: string;
+  dns?: string | undefined;
   /** domain on slave server */
-  domain?: string;
+  domain?: string | undefined;
   /** IPv4 address (e.g., 192.0.2.0) */
-  ipMaster?: string;
+  ipMaster?: string | undefined;
 }
 export interface GetVpsSecondaryDnsDomainDnsServerRequest {
   /** Service name */
@@ -943,10 +943,10 @@ export interface GetVpsSecondaryDnsDomainDnsServerRequest {
 /** A structure describing informations about available nameserver for secondary dns */
 export interface SecondaryDnsSecondaryDNSNameServer {
   /** the name server */
-  hostname?: string;
+  hostname?: string | undefined;
   /** IPv4 address (e.g., 192.0.2.0) */
-  ip?: string;
-  ipv6?: string | null;
+  ip?: string | undefined;
+  ipv6?: string | null | undefined;
 }
 export interface GetVpsSecondaryDnsNameServerAvailableRequest {
   /** Service name */
@@ -961,15 +961,15 @@ export type ServicesServicePossibleRenewPeriodList = Array<number>;
 /** Map a possible renew for a specific service */
 export interface ServiceRenewType {
   /** The service is automatically renewed */
-  automatic?: boolean;
+  automatic?: boolean | undefined;
   /** The service will be deleted at expiration */
-  deleteAtExpiration?: boolean;
+  deleteAtExpiration?: boolean | undefined;
   /** The service forced to be renewed */
-  forced?: boolean;
+  forced?: boolean | undefined;
   /** The service needs to be manually renewed and paid */
-  manualPayment?: boolean | null;
+  manualPayment?: boolean | null | undefined;
   /** period of renew in month */
-  period?: number | null;
+  period?: number | null | undefined;
 }
 /** Detailed renewal type of a service */
 export type ServiceRenewalTypeEnum =
@@ -991,21 +991,21 @@ export type ServiceStateEnum =
 /** Details about a Service */
 export interface ServicesService {
   /** Indicates that the service can be set up to be deleted at expiration */
-  canDeleteAtExpiration?: boolean;
-  contactAdmin?: string;
-  contactBilling?: string;
-  contactTech?: string;
-  creation?: string;
-  domain?: string;
-  engagedUpTo?: string | null;
-  expiration?: string;
+  canDeleteAtExpiration?: boolean | undefined;
+  contactAdmin?: string | undefined;
+  contactBilling?: string | undefined;
+  contactTech?: string | undefined;
+  creation?: string | undefined;
+  domain?: string | undefined;
+  engagedUpTo?: string | null | undefined;
+  expiration?: string | undefined;
   /** All the possible renew period of your service in month */
-  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null;
+  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null | undefined;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
-  renewalType?: ServiceRenewalTypeEnum;
-  serviceId?: number;
-  status?: ServiceStateEnum;
+  renew?: ServiceRenewType | null | undefined;
+  renewalType?: ServiceRenewalTypeEnum | undefined;
+  serviceId?: number | undefined;
+  status?: ServiceStateEnum | undefined;
 }
 export interface GetVpsSnapshotRequest {
   /** Service name */
@@ -1013,10 +1013,10 @@ export interface GetVpsSnapshotRequest {
 }
 /** Information about the snapshot of a VPS Virtual Machine */
 export interface VpsSnapshot {
-  creationDate?: string;
-  description?: string;
-  id?: string;
-  region?: string | null;
+  creationDate?: string | undefined;
+  description?: string | undefined;
+  id?: string | undefined;
+  region?: string | null | undefined;
 }
 export interface GetVpsSnapshotDownloadRequest {
   /** Service name */
@@ -1025,9 +1025,9 @@ export interface GetVpsSnapshotDownloadRequest {
 /** URL to download the VPS snapshot */
 export interface VpsDownloadSnapshotURL {
   /** Snapshot size (bytes) */
-  size?: number;
+  size?: number | undefined;
   /** URL to download the snapshot */
-  url?: string;
+  url?: string | undefined;
 }
 export interface GetVpsStatusRequest {
   /** Service name */
@@ -1037,25 +1037,25 @@ export interface GetVpsStatusRequest {
 export type VpsIpServiceStatusStateEnum = "down" | "up";
 /** Port and state of a service on an IP */
 export interface VpsIpServiceStatusService {
-  port?: number;
+  port?: number | undefined;
   /** Possible states of a service (ping, port) */
-  state?: VpsIpServiceStatusStateEnum;
+  state?: VpsIpServiceStatusStateEnum | undefined;
 }
 /** Service states for an Ip */
 export interface VpsIpServiceStatus {
   /** Port and state of a service on an IP */
-  dns?: VpsIpServiceStatusService;
+  dns?: VpsIpServiceStatusService | undefined;
   /** Port and state of a service on an IP */
-  http?: VpsIpServiceStatusService;
+  http?: VpsIpServiceStatusService | undefined;
   /** Port and state of a service on an IP */
-  https?: VpsIpServiceStatusService;
+  https?: VpsIpServiceStatusService | undefined;
   /** Possible states of a service (ping, port) */
-  ping?: VpsIpServiceStatusStateEnum;
+  ping?: VpsIpServiceStatusStateEnum | undefined;
   /** Port and state of a service on an IP */
-  smtp?: VpsIpServiceStatusService;
+  smtp?: VpsIpServiceStatusService | undefined;
   /** Port and state of a service on an IP */
-  ssh?: VpsIpServiceStatusService;
-  tools?: VpsIpServiceStatusStateEnum | null;
+  ssh?: VpsIpServiceStatusService | undefined;
+  tools?: VpsIpServiceStatusStateEnum | null | undefined;
 }
 export interface GetVpsTaskRequest {
   /** Service name */
@@ -1084,7 +1084,7 @@ export interface GetVpsVeeamRequest {
 /** Informations about a VPS Veeam backups */
 export interface VpsVeeam {
   /** Backup state */
-  backup?: boolean;
+  backup?: boolean | undefined;
 }
 export interface GetVpsVeeamRestoredBackupRequest {
   /** Service name */
@@ -1093,20 +1093,20 @@ export interface GetVpsVeeamRestoredBackupRequest {
 /** A structure describing a Veeam backup's access informations */
 export interface VpsVeeamInfos {
   /** NFS URL of the backup */
-  nfs?: string;
+  nfs?: string | undefined;
   /** SMB URL of the backup */
-  smb?: string;
+  smb?: string | undefined;
 }
 /** A structure describing a Veeam restored backup's state */
 export type VpsVeeamStateEnum = "mounted" | "restoring" | "unmounted" | "unmounting";
 /** Currently restored backup */
 export interface VpsVeeamRestoredBackup {
   /** Backup access informations */
-  accessInfos?: VpsVeeamInfos;
+  accessInfos?: VpsVeeamInfos | undefined;
   /** The restore point id */
-  restorePointId?: number;
+  restorePointId?: number | undefined;
   /** The restored backup state */
-  state?: VpsVeeamStateEnum;
+  state?: VpsVeeamStateEnum | undefined;
 }
 export interface GetVpsVeeamRestorePointRequest {
   /** Service name */
@@ -1117,9 +1117,9 @@ export interface GetVpsVeeamRestorePointRequest {
 /** Informations about a VPS Veeam restore points */
 export interface VpsVeeamRestorePoint {
   /** The restore point's creation time */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The restore point's id */
-  id?: number;
+  id?: number | undefined;
 }
 export interface GetVpsVersionRequest {
   /** Service name */
@@ -1127,7 +1127,7 @@ export interface GetVpsVersionRequest {
 }
 /** VPS billing version */
 export interface VpsVpsBillingVersion {
-  version?: number;
+  version?: number | undefined;
 }
 /** Resource tag filter */
 export interface IamResourceTagFilterInput {}
@@ -1137,7 +1137,7 @@ export type ListVpsRequestIamTagsMap = {
 };
 export interface ListVpsRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListVpsRequestIamTagsMap;
+  iamTags?: ListVpsRequestIamTagsMap | undefined;
 }
 export type ListVpsResponseBodyList = Array<string>;
 export type ListVpsResponse = ListVpsResponseBodyList;
@@ -1148,17 +1148,17 @@ export interface ListVpsAutomatedBackupAttachedBackupRequest {
 /** A structure describing a backup's access informations */
 export interface VpsAutomatedBackupAttachedInfos {
   /** Additional Disk details */
-  additionalDisk?: string | null;
+  additionalDisk?: string | null | undefined;
   /** NFS URL of the backup */
-  nfs?: string | null;
+  nfs?: string | null | undefined;
   /** SMB URL of the backup */
-  smb?: string | null;
+  smb?: string | null | undefined;
 }
 /** A backup attached to your VPS */
 export interface VpsAutomatedBackupAttached {
   /** A structure describing a backup's access informations */
-  access?: VpsAutomatedBackupAttachedInfos;
-  restorePoint?: string;
+  access?: VpsAutomatedBackupAttachedInfos | undefined;
+  restorePoint?: string | undefined;
 }
 export type ListVpsAutomatedBackupAttachedBackupResponseBodyList =
   Array<VpsAutomatedBackupAttached>;
@@ -1452,7 +1452,7 @@ export type NichandleCountryEnum =
   | "ZW";
 export interface ListVpsDatacenterRequest {
   /** Country targeted */
-  country?: NichandleCountryEnum | (string & {});
+  country?: NichandleCountryEnum | (string & {}) | undefined;
 }
 export type ListVpsDatacenterResponseBodyList = Array<string>;
 export type ListVpsDatacenterResponse = ListVpsDatacenterResponseBodyList;
@@ -1475,14 +1475,14 @@ export interface ListVpsDiskMonitoringRequest {
 }
 /** A timestamp associated to a value */
 export interface VpsVpsTimestampValue {
-  timestamp?: number;
-  value?: number | null;
+  timestamp?: number | undefined;
+  value?: number | null | undefined;
 }
 export type ComplexTypeUnitAndValuesVpsVpsTimestampValueValuesList = Array<VpsVpsTimestampValue>;
 /** complexType.UnitAndValues_vps.VpsTimestampValue */
 export interface ComplexTypeUnitAndValuesVpsVpsTimestampValue {
-  unit?: string;
-  values?: ComplexTypeUnitAndValuesVpsVpsTimestampValueValuesList;
+  unit?: string | undefined;
+  values?: ComplexTypeUnitAndValuesVpsVpsTimestampValueValuesList | undefined;
 }
 export interface ListVpsDisksRequest {
   /** Service name */
@@ -1531,37 +1531,37 @@ export type VpsMigrationDatacenterEnum =
 /** Mapping between a VPS 2016 option code and a VPS 2020 option code */
 export interface VpsMigrationOptionOptionMapping2016 {
   /** VPS option current plan code */
-  currentPlan?: string;
+  currentPlan?: string | undefined;
   /** New VPS option plan code after migration */
-  newPlan?: string;
+  newPlan?: string | undefined;
   /** VPS option product */
-  product?: string;
+  product?: string | undefined;
 }
 /** Mapping of VPS options of option from VPS 2016 to VPS 2020 */
 export type VpsMigrationOptionMapping2016OptionsList = Array<VpsMigrationOptionOptionMapping2016>;
 /** Mapping between a VPS 2016 option code and a VPS 2020 option code */
 export interface VpsMigrationOptionMapping2016 {
   /** VPS option current plan code */
-  currentPlan?: string;
+  currentPlan?: string | undefined;
   /** New VPS option plan code after migration */
-  newPlan?: string;
+  newPlan?: string | undefined;
   /** Mapping of VPS options of option from VPS 2016 to VPS 2020 */
-  options?: VpsMigrationOptionMapping2016OptionsList;
+  options?: VpsMigrationOptionMapping2016OptionsList | undefined;
   /** VPS option product */
-  product?: string;
+  product?: string | undefined;
 }
 /** Mapping of VPS options from VPS 2016 to VPS 2020 */
 export type VpsMigrationVPS2018to2020PlanOptionsList = Array<VpsMigrationOptionMapping2016>;
 /** A structure describing a migration plan from VPS 2016/2018 to VPS 2020 */
 export interface VpsMigrationVPS2018to2020Plan {
   /** VPS current plan code */
-  currentPlan?: string;
+  currentPlan?: string | undefined;
   /** New VPS plan code after migration */
-  newPlan?: string;
+  newPlan?: string | undefined;
   /** Mapping of VPS options from VPS 2016 to VPS 2020 */
-  options?: VpsMigrationVPS2018to2020PlanOptionsList;
+  options?: VpsMigrationVPS2018to2020PlanOptionsList | undefined;
   /** VPS product */
-  product?: string;
+  product?: string | undefined;
 }
 /** List of available plans to migrate */
 export type VpsMigrationVPS2018to2020PlansList = Array<VpsMigrationVPS2018to2020Plan>;
@@ -1575,13 +1575,13 @@ export type VpsMigrationStatusEnum =
 /** A structure describing a migration from VPS 2016/2018 to VPS 2020 */
 export interface VpsMigrationVPS2018to2020 {
   /** All datacenter of vps migration */
-  datacenter?: VpsMigrationDatacenterEnum;
+  datacenter?: VpsMigrationDatacenterEnum | undefined;
   /** Migration start date */
-  date?: string | null;
+  date?: string | null | undefined;
   /** List of available plans to migrate */
-  plans?: VpsMigrationVPS2018to2020PlansList;
+  plans?: VpsMigrationVPS2018to2020PlansList | undefined;
   /** All status a migration task can be in */
-  status?: VpsMigrationStatusEnum;
+  status?: VpsMigrationStatusEnum | undefined;
 }
 export interface ListVpsModelsRequest {
   /** Service name */
@@ -1615,7 +1615,7 @@ export type NichandleOvhSubsidiaryEnum =
   | "TN";
 export interface ListVpsOrderRuleDatacenterRequest {
   /** VPS OS selection in order api */
-  os?: string;
+  os?: string | undefined;
   /** Subsidiary to sort datacenters */
   ovhSubsidiary: NichandleOvhSubsidiaryEnum | (string & {});
   /** VPS plan code from order api */
@@ -1625,13 +1625,13 @@ export interface ListVpsOrderRuleDatacenterRequest {
 export type VpsOrderRuleDatacenterStatusEnum = "available" | "out-of-stock";
 /** Datacenter rules */
 export interface VpsOrderRuleDatacenter {
-  datacenter?: string;
-  status?: VpsOrderRuleDatacenterStatusEnum;
+  datacenter?: string | undefined;
+  status?: VpsOrderRuleDatacenterStatusEnum | undefined;
 }
 export type VpsOrderRuleDatacentersDatacentersList = Array<VpsOrderRuleDatacenter>;
 /** Datacenters rules */
 export interface VpsOrderRuleDatacenters {
-  datacenters?: VpsOrderRuleDatacentersDatacentersList;
+  datacenters?: VpsOrderRuleDatacentersDatacentersList | undefined;
 }
 export interface ListVpsOrderRuleOsChoicesRequest {
   /** VPS datacenter */
@@ -1643,13 +1643,13 @@ export interface ListVpsOrderRuleOsChoicesRequest {
 export type VpsOrderRuleOSChoiceStatusEnum = "available" | "checked-by-default" | "unavailable";
 /** OS choice rules */
 export interface VpsOrderRuleOSChoice {
-  name?: string;
-  status?: VpsOrderRuleOSChoiceStatusEnum;
+  name?: string | undefined;
+  status?: VpsOrderRuleOSChoiceStatusEnum | undefined;
 }
 export type VpsOrderRuleOSChoicesChoicesList = Array<VpsOrderRuleOSChoice>;
 /** OS choices rules */
 export interface VpsOrderRuleOSChoices {
-  choices?: VpsOrderRuleOSChoicesChoicesList;
+  choices?: VpsOrderRuleOSChoicesChoicesList | undefined;
 }
 export interface ListVpsSecondaryDnsDomainsRequest {
   /** Service name */
@@ -1661,9 +1661,9 @@ export interface ListVpsTasksRequest {
   /** Service name */
   serviceName: string;
   /** Filter the value of state property (=) */
-  state?: VpsTaskStateEnum | (string & {});
+  state?: VpsTaskStateEnum | (string & {}) | undefined;
   /** Filter the value of type property (=) */
-  type?: VpsTaskTypeEnum | (string & {});
+  type?: VpsTaskTypeEnum | (string & {}) | undefined;
 }
 export type ListVpsTasksResponseBodyList = Array<number>;
 export type ListVpsTasksResponse = ListVpsTasksResponseBodyList;
@@ -1685,7 +1685,7 @@ export interface ListVpsVeeamRestorePointsRequest {
   /** Service name */
   serviceName: string;
   /** Filter the value of creationTime property (like) */
-  creationTime?: string;
+  creationTime?: string | undefined;
 }
 export type ListVpsVeeamRestorePointsResponseBodyList = Array<number>;
 export type ListVpsVeeamRestorePointsResponse = ListVpsVeeamRestorePointsResponseBodyList;
@@ -1693,12 +1693,12 @@ export interface PutVpsRequest {
   /** Service name */
   serviceName: string;
   /** Set the name displayed in ManagerV6 for your VPS (max 50 chars) */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Set KVM keyboard layout on VPS Cloud. Reboot your VPS after change */
-  keymap?: VpsVpsKeymapEnum | (string & {}) | null;
+  keymap?: VpsVpsKeymapEnum | (string & {}) | null | undefined;
   /** All values a VPS netboot mode can be in */
-  netbootMode?: VpsVpsNetbootEnum | (string & {});
-  slaMonitoring?: boolean | null;
+  netbootMode?: VpsVpsNetbootEnum | (string & {}) | undefined;
+  slaMonitoring?: boolean | null | undefined;
 }
 export interface PutVpsResponse {}
 export interface PutVpsBackupftpAccessRequest {
@@ -1707,11 +1707,11 @@ export interface PutVpsBackupftpAccessRequest {
   /** Ip block */
   ipBlock: string;
   /** Whether to allow the CIFS (SMB) protocol for this ACL */
-  cifs?: boolean;
+  cifs?: boolean | undefined;
   /** Whether to allow the FTP protocol for this ACL */
-  ftp?: boolean;
+  ftp?: boolean | undefined;
   /** Whether to allow the NFS protocol for this ACL */
-  nfs?: boolean;
+  nfs?: boolean | undefined;
 }
 export interface PutVpsBackupftpAccessResponse {}
 export interface PutVpsDiskRequest {
@@ -1720,9 +1720,9 @@ export interface PutVpsDiskRequest {
   /** Id */
   id: number;
   /** The low disk free space threshold in MiB */
-  lowFreeSpaceThreshold?: number | null;
+  lowFreeSpaceThreshold?: number | null | undefined;
   /** The monitoring state of this disk */
-  monitoring?: boolean | null;
+  monitoring?: boolean | null | undefined;
 }
 export interface PutVpsDiskResponse {}
 export interface PutVpsIpsRequest {
@@ -1730,7 +1730,7 @@ export interface PutVpsIpsRequest {
   serviceName: string;
   /** Ip address */
   ipAddress: string;
-  reverse?: string | null;
+  reverse?: string | null | undefined;
 }
 export interface PutVpsIpsResponse {}
 export interface PutVpsSecondaryDnsDomainRequest {
@@ -1739,20 +1739,20 @@ export interface PutVpsSecondaryDnsDomainRequest {
   /** Domain */
   domain: string;
   /** IPv4 address (e.g., 192.0.2.0) */
-  ipMaster?: string;
+  ipMaster?: string | undefined;
 }
 export interface PutVpsSecondaryDnsDomainResponse {}
 export interface PutVpsServiceInfosRequest {
   /** Service name */
   serviceName: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutVpsServiceInfosResponse {}
 export interface PutVpsSnapshotRequest {
   /** Service name */
   serviceName: string;
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutVpsSnapshotResponse {}
 export interface RebootVpsRequest {
@@ -1763,15 +1763,15 @@ export interface RebuildVpsRequest {
   /** Service name */
   serviceName: string;
   /** If asked, the installation password will NOT be sent (only if sshKey defined) */
-  doNotSendPassword?: boolean;
+  doNotSendPassword?: boolean | undefined;
   /** Id of the vps.Image fetched in /images list */
   imageId: string;
   /** If asked, RTM will be installed on your VPS */
-  installRTM?: boolean;
+  installRTM?: boolean | undefined;
   /** Public SSH key to pre-install on your VPS */
-  publicSshKey?: string;
+  publicSshKey?: string | undefined;
   /** SSH key name to pre-install on your VPS (name from /me/sshKey) */
-  sshKey?: string;
+  sshKey?: string | undefined;
 }
 /** Available restore types */
 export type VpsRestoreTypeEnum = "file" | "full";
@@ -1779,7 +1779,7 @@ export interface RestoreVpsAutomatedBackupRequest {
   /** Service name */
   serviceName: string;
   /** Only with restore full on VPS Cloud 2014 */
-  changePassword?: boolean;
+  changePassword?: boolean | undefined;
   /** Restore Point fetched in /automatedBackup/restorePoints */
   restorePoint: string;
   /** Available restore types */
@@ -1793,9 +1793,9 @@ export interface RestoreVpsVeeamRestorePointRequest {
   /** Id */
   id: number;
   /** (Full only) Change the restored VPS root password when done */
-  changePassword?: boolean;
+  changePassword?: boolean | undefined;
   /** A structure describing a Veeam backup's export options */
-  export?: VpsVeeamExportTypeEnum | (string & {});
+  export?: VpsVeeamExportTypeEnum | (string & {}) | undefined;
   /** Replace your current VPS by the restorePoint */
   full: boolean;
 }
@@ -1826,7 +1826,8 @@ export const abortVpsSnapshot: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<AbortVpsSnapshotRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<AbortVpsSnapshotResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1843,7 +1844,8 @@ export const confirmVpsTermination: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(16, __c2, 0) as any as S.Schema<ConfirmVpsTerminationRequest>,
   output: __S(24, __c3, 0) as any as S.Schema<ConfirmVpsTerminationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1860,7 +1862,8 @@ export const createVpsAutomatedBackupReschedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c16, 0) as any as S.Schema<CreateVpsAutomatedBackupRescheduleRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1877,7 +1880,8 @@ export const createVpsBackupftpAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c32, 0) as any as S.Schema<CreateVpsBackupftpAccessRequest>,
   output: __S(266, __c33, 2) as any as S.Schema<DedicatedServerTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1894,7 +1898,8 @@ export const createVpsBackupftpPassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c46, 0) as any as S.Schema<CreateVpsBackupftpPasswordRequest>,
   output: __S(266, __c33, 2) as any as S.Schema<DedicatedServerTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1911,7 +1916,8 @@ export const createVpsChangeContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(472, __c59, 0) as any as S.Schema<CreateVpsChangeContactRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<CreateVpsChangeContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1928,7 +1934,8 @@ export const createVpsMigration2018: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(584, __c73, 0) as any as S.Schema<CreateVpsMigration2018Request>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1945,7 +1952,8 @@ export const createVpsOpenConsoleAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(672, __c84, 0) as any as S.Schema<CreateVpsOpenConsoleAccessRequest>,
   output: __S(673, __c84, 1) as any as S.Schema<VpsVnc>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1962,7 +1970,8 @@ export const createVpsReinstall: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(760, __c95, 0) as any as S.Schema<CreateVpsReinstallRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1979,7 +1988,8 @@ export const createVpsSecondaryDnsDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(808, __c101, 0) as any as S.Schema<CreateVpsSecondaryDnsDomainRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<CreateVpsSecondaryDnsDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1996,7 +2006,8 @@ export const createVpsSnapshot: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c4, 0) as any as S.Schema<CreateVpsSnapshotRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2013,7 +2024,8 @@ export const createVpsSnapshotRevert: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c5, 0) as any as S.Schema<CreateVpsSnapshotRevertRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2030,7 +2042,8 @@ export const deleteVpsBackupftpAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c6, 0) as any as S.Schema<DeleteVpsBackupftpAccessRequest>,
   output: __S(266, __c33, 2) as any as S.Schema<DedicatedServerTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2047,7 +2060,8 @@ export const deleteVpsIps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c7, 0) as any as S.Schema<DeleteVpsIpsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteVpsIpsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2064,7 +2078,8 @@ export const deleteVpsSecondaryDnsDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<DeleteVpsSecondaryDnsDomainRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteVpsSecondaryDnsDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2081,7 +2096,8 @@ export const deleteVpsSnapshot: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(72, __c9, 0) as any as S.Schema<DeleteVpsSnapshotRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2098,7 +2114,8 @@ export const deleteVpsVeeamRestoredBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c10, 0) as any as S.Schema<DeleteVpsVeeamRestoredBackupRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2115,7 +2132,8 @@ export const detachVpsAutomatedBackupBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(88, __c11, 0) as any as S.Schema<DetachVpsAutomatedBackupBackupRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2128,7 +2146,8 @@ export const getVps: API.OperationMethod<GetVpsRequest, VpsVPSWithIAM, GetVpsErr
   /*@__PURE__*/ API.make(() => ({
     input: __S(96, __c12, 0) as any as S.Schema<GetVpsRequest>,
     output: __S(99, __c12, 3) as any as S.Schema<VpsVPSWithIAM>,
-    errors: [UnknownOvhError],
+    errors: [],
+    serviceErrors: OvhServiceErrors,
     protocol: OvhProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -2145,7 +2164,8 @@ export const getVpsAutomatedBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(120, __c15, 0) as any as S.Schema<GetVpsAutomatedBackupRequest>,
   output: __S(121, __c15, 1) as any as S.Schema<VpsAutomatedBackup>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2162,7 +2182,8 @@ export const getVpsBackupftp: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(144, __c18, 0) as any as S.Schema<GetVpsBackupftpRequest>,
   output: __S(145, __c18, 1) as any as S.Schema<VpsBackupFtp>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2179,7 +2200,8 @@ export const getVpsBackupftpAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c20, 0) as any as S.Schema<GetVpsBackupftpAccessRequest>,
   output: __S(161, __c20, 1) as any as S.Schema<DedicatedServerBackupFtpAcl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2196,7 +2218,8 @@ export const getVpsConsoleUrl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c21, 0) as any as S.Schema<GetVpsConsoleUrlRequest>,
   output: __S(24, __c3, 0) as any as S.Schema<GetVpsConsoleUrlResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2213,7 +2236,8 @@ export const getVpsDatacenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c22, 0) as any as S.Schema<GetVpsDatacenterRequest>,
   output: __S(177, __c22, 1) as any as S.Schema<VpsDatacenter>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2230,7 +2254,8 @@ export const getVpsDisk: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c23, 0) as any as S.Schema<GetVpsDiskRequest>,
   output: __S(185, __c23, 1) as any as S.Schema<VpsDisk>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2247,7 +2272,8 @@ export const getVpsDiskUse: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c24, 0) as any as S.Schema<GetVpsDiskUseRequest>,
   output: __S(152, __c19, 0) as any as S.Schema<ComplexTypeUnitAndValueDouble>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2264,7 +2290,8 @@ export const getVpsDistribution: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(200, __c25, 0) as any as S.Schema<GetVpsDistributionRequest>,
   output: __S(208, __c26, 0) as any as S.Schema<VpsTemplate>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2281,7 +2308,8 @@ export const getVpsDistributionSoftware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(216, __c27, 0) as any as S.Schema<GetVpsDistributionSoftwareRequest>,
   output: __S(224, __c28, 0) as any as S.Schema<VpsSoftware>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2298,7 +2326,8 @@ export const getVpsImageAvailable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(232, __c29, 0) as any as S.Schema<GetVpsImageAvailableRequest>,
   output: __S(240, __c30, 0) as any as S.Schema<VpsImage>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2315,7 +2344,8 @@ export const getVpsImageCurrent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c31, 0) as any as S.Schema<GetVpsImageCurrentRequest>,
   output: __S(240, __c30, 0) as any as S.Schema<VpsImage>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2328,7 +2358,8 @@ export const getVpsIps: API.OperationMethod<GetVpsIpsRequest, VpsIp, GetVpsIpsEr
   /*@__PURE__*/ API.make(() => ({
     input: __S(272, __c34, 0) as any as S.Schema<GetVpsIpsRequest>,
     output: __S(273, __c34, 1) as any as S.Schema<VpsIp>,
-    errors: [UnknownOvhError],
+    errors: [],
+    serviceErrors: OvhServiceErrors,
     protocol: OvhProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -2345,7 +2376,8 @@ export const getVpsOption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(280, __c35, 0) as any as S.Schema<GetVpsOptionRequest>,
   output: __S(281, __c35, 1) as any as S.Schema<VpsOption>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2362,7 +2394,8 @@ export const getVpsSecondaryDnsDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c36, 0) as any as S.Schema<GetVpsSecondaryDnsDomainRequest>,
   output: __S(289, __c36, 1) as any as S.Schema<SecondaryDnsSecondaryDNS>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2379,7 +2412,8 @@ export const getVpsSecondaryDnsDomainDnsServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(296, __c37, 0) as any as S.Schema<GetVpsSecondaryDnsDomainDnsServerRequest>,
   output: __S(304, __c38, 0) as any as S.Schema<SecondaryDnsSecondaryDNSNameServer>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2396,7 +2430,8 @@ export const getVpsSecondaryDnsNameServerAvailable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(312, __c39, 0) as any as S.Schema<GetVpsSecondaryDnsNameServerAvailableRequest>,
   output: __S(304, __c38, 0) as any as S.Schema<SecondaryDnsSecondaryDNSNameServer>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2413,7 +2448,8 @@ export const getVpsServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(320, __c40, 0) as any as S.Schema<GetVpsServiceInfosRequest>,
   output: __S(321, __c40, 1) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2430,7 +2466,8 @@ export const getVpsSnapshot: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(336, __c42, 0) as any as S.Schema<GetVpsSnapshotRequest>,
   output: __S(337, __c42, 1) as any as S.Schema<VpsSnapshot>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2447,7 +2484,8 @@ export const getVpsSnapshotDownload: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(344, __c43, 0) as any as S.Schema<GetVpsSnapshotDownloadRequest>,
   output: __S(345, __c43, 1) as any as S.Schema<VpsDownloadSnapshotURL>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2464,7 +2502,8 @@ export const getVpsStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c44, 0) as any as S.Schema<GetVpsStatusRequest>,
   output: __S(354, __c44, 2) as any as S.Schema<VpsIpServiceStatus>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2481,7 +2520,8 @@ export const getVpsTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(360, __c45, 0) as any as S.Schema<GetVpsTaskRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2498,7 +2538,8 @@ export const getVpsTemplate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(376, __c47, 0) as any as S.Schema<GetVpsTemplateRequest>,
   output: __S(208, __c26, 0) as any as S.Schema<VpsTemplate>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2515,7 +2556,8 @@ export const getVpsTemplateSoftware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(384, __c48, 0) as any as S.Schema<GetVpsTemplateSoftwareRequest>,
   output: __S(224, __c28, 0) as any as S.Schema<VpsSoftware>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2532,7 +2574,8 @@ export const getVpsVeeam: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(392, __c49, 0) as any as S.Schema<GetVpsVeeamRequest>,
   output: __S(393, __c49, 1) as any as S.Schema<VpsVeeam>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2549,7 +2592,8 @@ export const getVpsVeeamRestoredBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(400, __c50, 0) as any as S.Schema<GetVpsVeeamRestoredBackupRequest>,
   output: __S(402, __c50, 2) as any as S.Schema<VpsVeeamRestoredBackup>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2566,7 +2610,8 @@ export const getVpsVeeamRestorePoint: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(408, __c51, 0) as any as S.Schema<GetVpsVeeamRestorePointRequest>,
   output: __S(409, __c51, 1) as any as S.Schema<VpsVeeamRestorePoint>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2583,7 +2628,8 @@ export const getVpsVersion: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(416, __c52, 0) as any as S.Schema<GetVpsVersionRequest>,
   output: __S(417, __c52, 1) as any as S.Schema<VpsVpsBillingVersion>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2600,7 +2646,8 @@ export const listVps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(426, __c53, 2) as any as S.Schema<ListVpsRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2617,7 +2664,8 @@ export const listVpsAutomatedBackupAttachedBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(440, __c55, 0) as any as S.Schema<ListVpsAutomatedBackupAttachedBackupRequest>,
   output: __S(444, __c55, 4) as any as S.Schema<ListVpsAutomatedBackupAttachedBackupResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2634,7 +2682,8 @@ export const listVpsAutomatedBackupRestorePoints: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c56, 0) as any as S.Schema<ListVpsAutomatedBackupRestorePointsRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsAutomatedBackupRestorePointsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2651,7 +2700,8 @@ export const listVpsAvailableUpgrade: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(456, __c57, 0) as any as S.Schema<ListVpsAvailableUpgradeRequest>,
   output: __S(465, __c58, 1) as any as S.Schema<ListVpsAvailableUpgradeResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2668,7 +2718,8 @@ export const listVpsBackupftpAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(496, __c62, 0) as any as S.Schema<ListVpsBackupftpAccessRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsBackupftpAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2685,7 +2736,8 @@ export const listVpsBackupftpAuthorizableBlocks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(504, __c63, 0) as any as S.Schema<ListVpsBackupftpAuthorizableBlocksRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsBackupftpAuthorizableBlocksResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2702,7 +2754,8 @@ export const listVpsDatacenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(512, __c64, 0) as any as S.Schema<ListVpsDatacenterRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsDatacenterResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2719,7 +2772,8 @@ export const listVpsDiskMonitoring: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(520, __c65, 0) as any as S.Schema<ListVpsDiskMonitoringRequest>,
   output: __S(523, __c65, 3) as any as S.Schema<ComplexTypeUnitAndValuesVpsVpsTimestampValue>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2736,7 +2790,8 @@ export const listVpsDisks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(528, __c66, 0) as any as S.Schema<ListVpsDisksRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<ListVpsDisksResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2753,7 +2808,8 @@ export const listVpsDistributionSoftware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(536, __c67, 0) as any as S.Schema<ListVpsDistributionSoftwareRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<ListVpsDistributionSoftwareResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2770,7 +2826,8 @@ export const listVpsImageAvailable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(544, __c68, 0) as any as S.Schema<ListVpsImageAvailableRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsImageAvailableResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2787,7 +2844,8 @@ export const listVpsIpCountryAvailable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(552, __c69, 0) as any as S.Schema<ListVpsIpCountryAvailableRequest>,
   output: __S(560, __c70, 0) as any as S.Schema<ListVpsIpCountryAvailableResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2804,7 +2862,8 @@ export const listVpsIps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(568, __c71, 0) as any as S.Schema<ListVpsIpsRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsIpsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2821,7 +2880,8 @@ export const listVpsMigration2018: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(576, __c72, 0) as any as S.Schema<ListVpsMigration2018Request>,
   output: __S(583, __c72, 7) as any as S.Schema<VpsMigrationVPS2018to2020>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2838,7 +2898,8 @@ export const listVpsModels: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(592, __c74, 0) as any as S.Schema<ListVpsModelsRequest>,
   output: __S(465, __c58, 1) as any as S.Schema<ListVpsModelsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2855,7 +2916,8 @@ export const listVpsOption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(600, __c75, 0) as any as S.Schema<ListVpsOptionRequest>,
   output: __S(560, __c70, 0) as any as S.Schema<ListVpsOptionResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2872,7 +2934,8 @@ export const listVpsOrderRuleDatacenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(608, __c76, 0) as any as S.Schema<ListVpsOrderRuleDatacenterRequest>,
   output: __S(611, __c76, 3) as any as S.Schema<VpsOrderRuleDatacenters>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2889,7 +2952,8 @@ export const listVpsOrderRuleOsChoices: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(616, __c77, 0) as any as S.Schema<ListVpsOrderRuleOsChoicesRequest>,
   output: __S(619, __c77, 3) as any as S.Schema<VpsOrderRuleOSChoices>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2906,7 +2970,8 @@ export const listVpsSecondaryDnsDomains: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(624, __c78, 0) as any as S.Schema<ListVpsSecondaryDnsDomainsRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<ListVpsSecondaryDnsDomainsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2923,7 +2988,8 @@ export const listVpsTasks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(632, __c79, 0) as any as S.Schema<ListVpsTasksRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<ListVpsTasksResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2940,7 +3006,8 @@ export const listVpsTemplates: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(640, __c80, 0) as any as S.Schema<ListVpsTemplatesRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<ListVpsTemplatesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2957,7 +3024,8 @@ export const listVpsTemplateSoftware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(648, __c81, 0) as any as S.Schema<ListVpsTemplateSoftwareRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<ListVpsTemplateSoftwareResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2974,7 +3042,8 @@ export const listVpsVeeamRestorePoints: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(656, __c82, 0) as any as S.Schema<ListVpsVeeamRestorePointsRequest>,
   output: __S(480, __c60, 0) as any as S.Schema<ListVpsVeeamRestorePointsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2987,7 +3056,8 @@ export const putVps: API.OperationMethod<PutVpsRequest, PutVpsResponse, PutVpsEr
   /*@__PURE__*/ API.make(() => ({
     input: __S(664, __c83, 0) as any as S.Schema<PutVpsRequest>,
     output: __S(8, __c1, 0) as any as S.Schema<PutVpsResponse>,
-    errors: [UnknownOvhError],
+    errors: [],
+    serviceErrors: OvhServiceErrors,
     protocol: OvhProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -3004,7 +3074,8 @@ export const putVpsBackupftpAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(680, __c85, 0) as any as S.Schema<PutVpsBackupftpAccessRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutVpsBackupftpAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3021,7 +3092,8 @@ export const putVpsDisk: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(688, __c86, 0) as any as S.Schema<PutVpsDiskRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutVpsDiskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3038,7 +3110,8 @@ export const putVpsIps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(696, __c87, 0) as any as S.Schema<PutVpsIpsRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutVpsIpsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3055,7 +3128,8 @@ export const putVpsSecondaryDnsDomain: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(704, __c88, 0) as any as S.Schema<PutVpsSecondaryDnsDomainRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutVpsSecondaryDnsDomainResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3072,7 +3146,8 @@ export const putVpsServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(712, __c89, 0) as any as S.Schema<PutVpsServiceInfosRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutVpsServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3089,7 +3164,8 @@ export const putVpsSnapshot: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(720, __c90, 0) as any as S.Schema<PutVpsSnapshotRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<PutVpsSnapshotResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3106,7 +3182,8 @@ export const rebootVps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(728, __c91, 0) as any as S.Schema<RebootVpsRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3123,7 +3200,8 @@ export const rebuildVps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(736, __c92, 0) as any as S.Schema<RebuildVpsRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3140,7 +3218,8 @@ export const restoreVpsAutomatedBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(744, __c93, 0) as any as S.Schema<RestoreVpsAutomatedBackupRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3157,7 +3236,8 @@ export const restoreVpsVeeamRestorePoint: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(752, __c94, 0) as any as S.Schema<RestoreVpsVeeamRestorePointRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3174,7 +3254,8 @@ export const setVpsPassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(776, __c97, 0) as any as S.Schema<SetVpsPasswordRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3187,7 +3268,8 @@ export const startVps: API.OperationMethod<StartVpsRequest, VpsTask, StartVpsErr
   /*@__PURE__*/ API.make(() => ({
     input: __S(784, __c98, 0) as any as S.Schema<StartVpsRequest>,
     output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-    errors: [UnknownOvhError],
+    errors: [],
+    serviceErrors: OvhServiceErrors,
     protocol: OvhProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -3200,7 +3282,8 @@ export const stopVps: API.OperationMethod<StopVpsRequest, VpsTask, StopVpsError,
   /*@__PURE__*/ API.make(() => ({
     input: __S(792, __c99, 0) as any as S.Schema<StopVpsRequest>,
     output: __S(136, __c17, 0) as any as S.Schema<VpsTask>,
-    errors: [UnknownOvhError],
+    errors: [],
+    serviceErrors: OvhServiceErrors,
     protocol: OvhProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -3217,7 +3300,8 @@ export const terminateVps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(800, __c100, 0) as any as S.Schema<TerminateVpsRequest>,
   output: __S(24, __c3, 0) as any as S.Schema<TerminateVpsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3250,7 +3334,7 @@ function __c2(j: number): any {
           commentary: S.optional(S.String),
           futureUse: S.optional(S.String),
           reason: S.optional(S.String),
-          token: S.String,
+          token: S.String.pipe(T.SensitiveValue({})),
         }).pipe(
           T.Http({ method: "POST", uri: "/vps/{serviceName}/confirmTermination", code: 200 }),
         ),

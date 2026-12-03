@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -46,13 +46,13 @@ export interface CheckClusterNameAvailabilityRequest {
 /** Represents cluster name availability. */
 export interface NameAvailability {
   /** Error message. */
-  message?: string;
+  message?: string | undefined;
   /** Indicates whether the cluster name is available. */
-  nameAvailable?: boolean;
+  nameAvailable?: boolean | undefined;
   /** Name of the cluster. */
-  name?: string;
+  name?: string | undefined;
   /** Type of the cluster. */
-  type?: string;
+  type?: string | undefined;
 }
 export interface ClustersPromoteReadReplicaRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -63,61 +63,61 @@ export interface ClustersPromoteReadReplicaRequest {
   clusterName: string;
 }
 export interface ClustersPromoteReadReplicaResponse {
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource tags. */
 export type CreateClusterRequestTagsMap = { [key: string]: string | undefined };
 /** Schedule settings for regular cluster updates. */
 export interface MaintenanceWindow {
   /** Indicates whether custom maintenance window is enabled or not. */
-  customWindow?: string;
+  customWindow?: string | undefined;
   /** Start hour within preferred day of the week for maintenance window. */
-  startHour?: number;
+  startHour?: number | undefined;
   /** Start minute within the start hour for maintenance window. */
-  startMinute?: number;
+  startMinute?: number | undefined;
   /** Preferred day of the week for maintenance window. */
-  dayOfWeek?: number;
+  dayOfWeek?: number | undefined;
 }
 /** Properties of the cluster. */
 export interface ClusterPropertiesInput {
   /** The password of the administrator login. Required for creation. */
-  administratorLoginPassword?: string | Redacted.Redacted<string>;
+  administratorLoginPassword?: string | Redacted.Redacted<string> | undefined;
   /** The major PostgreSQL version on all cluster servers. */
-  postgresqlVersion?: string;
+  postgresqlVersion?: string | undefined;
   /** The Citus extension version on all cluster servers. */
-  citusVersion?: string;
+  citusVersion?: string | undefined;
   /** Maintenance window of a cluster. */
-  maintenanceWindow?: MaintenanceWindow;
+  maintenanceWindow?: MaintenanceWindow | undefined;
   /** Preferred primary availability zone (AZ) for all cluster servers. */
-  preferredPrimaryZone?: string;
+  preferredPrimaryZone?: string | undefined;
   /** If distributed tables are placed on coordinator or not. Should be set to 'true' on single node clusters. Requires shard rebalancing after value is changed. */
-  enableShardsOnCoordinator?: boolean;
+  enableShardsOnCoordinator?: boolean | undefined;
   /** If high availability (HA) is enabled or not for the cluster. */
-  enableHa?: boolean;
+  enableHa?: boolean | undefined;
   /** The edition of a coordinator server (default: GeneralPurpose). Required for creation. */
-  coordinatorServerEdition?: string;
+  coordinatorServerEdition?: string | undefined;
   /** The storage of a server in MB. Required for creation. See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  coordinatorStorageQuotaInMb?: number;
+  coordinatorStorageQuotaInMb?: number | undefined;
   /** The vCores count of a server (max: 96). Required for creation. See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  coordinatorVCores?: number;
+  coordinatorVCores?: number | undefined;
   /** If public access is enabled on coordinator. */
-  coordinatorEnablePublicIpAccess?: boolean;
+  coordinatorEnablePublicIpAccess?: boolean | undefined;
   /** The edition of a node server (default: MemoryOptimized). */
-  nodeServerEdition?: string;
+  nodeServerEdition?: string | undefined;
   /** Worker node count of the cluster. When node count is 0, it represents a single node configuration with the ability to create distributed tables on that node. 2 or more worker nodes represent multi-node configuration. Node count value cannot be 1. Required for creation. */
-  nodeCount?: number;
+  nodeCount?: number | undefined;
   /** The storage in MB on each worker node. See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  nodeStorageQuotaInMb?: number;
+  nodeStorageQuotaInMb?: number | undefined;
   /** The compute in vCores on each worker node (max: 104). See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  nodeVCores?: number;
+  nodeVCores?: number | undefined;
   /** If public access is enabled on worker nodes. */
-  nodeEnablePublicIpAccess?: boolean;
+  nodeEnablePublicIpAccess?: boolean | undefined;
   /** The resource id of source cluster for read replica clusters. */
-  sourceResourceId?: string;
+  sourceResourceId?: string | undefined;
   /** The Azure region of source cluster for read replica clusters. */
-  sourceLocation?: string;
+  sourceLocation?: string | undefined;
   /** Date and time in UTC (ISO8601 format) for cluster restore. */
-  pointInTimeUTC?: string;
+  pointInTimeUTC?: string | undefined;
 }
 export interface CreateClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -127,11 +127,11 @@ export interface CreateClusterRequest {
   /** The name of the cluster. */
   clusterName: string;
   /** Resource tags. */
-  tags?: CreateClusterRequestTagsMap;
+  tags?: CreateClusterRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of the cluster. */
-  properties?: ClusterPropertiesInput;
+  properties?: ClusterPropertiesInput | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -140,26 +140,26 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type CreateClusterResponseTagsMap = { [key: string]: string | undefined };
 /** The name object for a server. */
 export interface ServerNameItem {
   /** The name of a server. */
-  name?: string;
+  name?: string | undefined;
   /** The fully qualified domain name of a server. */
-  fullyQualifiedDomainName?: string;
+  fullyQualifiedDomainName?: string | undefined;
 }
 /** The list of server names in the cluster */
 export type ClusterPropertiesServerNamesList = Array<ServerNameItem>;
@@ -168,7 +168,7 @@ export type ClusterPropertiesReadReplicasList = Array<string>;
 /** Property to represent resource id of the private endpoint. */
 export interface PrivateEndpointProperty {
   /** Resource id of the private endpoint. */
-  id?: string;
+  id?: string | undefined;
 }
 /** Group ids of the private endpoint connection. */
 export type PrivateEndpointConnectionSimplePropertiesGroupIdsList = Array<string>;
@@ -177,33 +177,35 @@ export type PrivateEndpointServiceConnectionStatus = "Pending" | "Approved" | "R
 /** A collection of information about the state of the connection between service consumer and provider. */
 export interface PrivateEndpointConnectionSimplePropertiesPrivateLinkServiceConnectionState {
   /** Indicates whether the connection has been Approved/Rejected/Removed by the owner of the service. */
-  status?: PrivateEndpointServiceConnectionStatus;
+  status?: PrivateEndpointServiceConnectionStatus | undefined;
   /** The reason for approval/rejection of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** A message indicating if changes on the service provider require any updates on the consumer. */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** The properties in private endpoint connection */
 export interface PrivateEndpointConnectionSimpleProperties {
   /** Private endpoint which the connection belongs to. */
-  privateEndpoint?: PrivateEndpointProperty;
+  privateEndpoint?: PrivateEndpointProperty | undefined;
   /** Group ids of the private endpoint connection. */
-  groupIds?: PrivateEndpointConnectionSimplePropertiesGroupIdsList;
+  groupIds?: PrivateEndpointConnectionSimplePropertiesGroupIdsList | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
-  privateLinkServiceConnectionState?: PrivateEndpointConnectionSimplePropertiesPrivateLinkServiceConnectionState;
+  privateLinkServiceConnectionState?:
+    | PrivateEndpointConnectionSimplePropertiesPrivateLinkServiceConnectionState
+    | undefined;
 }
 /** A private endpoint connection. */
 export interface SimplePrivateEndpointConnection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of the private endpoint connection. */
-  properties?: PrivateEndpointConnectionSimpleProperties;
+  properties?: PrivateEndpointConnectionSimpleProperties | undefined;
 }
 /** The private endpoint connections for a cluster. */
 export type ClusterPropertiesPrivateEndpointConnectionsList =
@@ -211,74 +213,74 @@ export type ClusterPropertiesPrivateEndpointConnectionsList =
 /** Properties of the cluster. */
 export interface ClusterProperties {
   /** The administrator's login name of the servers in the cluster. */
-  administratorLogin?: string;
+  administratorLogin?: string | undefined;
   /** The password of the administrator login. Required for creation. */
-  administratorLoginPassword?: string | Redacted.Redacted<string>;
+  administratorLoginPassword?: string | Redacted.Redacted<string> | undefined;
   /** Provisioning state of the cluster */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** A state of a cluster/server that is visible to user. */
-  state?: string;
+  state?: string | undefined;
   /** The major PostgreSQL version on all cluster servers. */
-  postgresqlVersion?: string;
+  postgresqlVersion?: string | undefined;
   /** The Citus extension version on all cluster servers. */
-  citusVersion?: string;
+  citusVersion?: string | undefined;
   /** Maintenance window of a cluster. */
-  maintenanceWindow?: MaintenanceWindow;
+  maintenanceWindow?: MaintenanceWindow | undefined;
   /** Preferred primary availability zone (AZ) for all cluster servers. */
-  preferredPrimaryZone?: string;
+  preferredPrimaryZone?: string | undefined;
   /** If distributed tables are placed on coordinator or not. Should be set to 'true' on single node clusters. Requires shard rebalancing after value is changed. */
-  enableShardsOnCoordinator?: boolean;
+  enableShardsOnCoordinator?: boolean | undefined;
   /** If high availability (HA) is enabled or not for the cluster. */
-  enableHa?: boolean;
+  enableHa?: boolean | undefined;
   /** The edition of a coordinator server (default: GeneralPurpose). Required for creation. */
-  coordinatorServerEdition?: string;
+  coordinatorServerEdition?: string | undefined;
   /** The storage of a server in MB. Required for creation. See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  coordinatorStorageQuotaInMb?: number;
+  coordinatorStorageQuotaInMb?: number | undefined;
   /** The vCores count of a server (max: 96). Required for creation. See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  coordinatorVCores?: number;
+  coordinatorVCores?: number | undefined;
   /** If public access is enabled on coordinator. */
-  coordinatorEnablePublicIpAccess?: boolean;
+  coordinatorEnablePublicIpAccess?: boolean | undefined;
   /** The edition of a node server (default: MemoryOptimized). */
-  nodeServerEdition?: string;
+  nodeServerEdition?: string | undefined;
   /** Worker node count of the cluster. When node count is 0, it represents a single node configuration with the ability to create distributed tables on that node. 2 or more worker nodes represent multi-node configuration. Node count value cannot be 1. Required for creation. */
-  nodeCount?: number;
+  nodeCount?: number | undefined;
   /** The storage in MB on each worker node. See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  nodeStorageQuotaInMb?: number;
+  nodeStorageQuotaInMb?: number | undefined;
   /** The compute in vCores on each worker node (max: 104). See https://learn.microsoft.com/azure/cosmos-db/postgresql/resources-compute for more information. */
-  nodeVCores?: number;
+  nodeVCores?: number | undefined;
   /** If public access is enabled on worker nodes. */
-  nodeEnablePublicIpAccess?: boolean;
+  nodeEnablePublicIpAccess?: boolean | undefined;
   /** The list of server names in the cluster */
-  serverNames?: ClusterPropertiesServerNamesList;
+  serverNames?: ClusterPropertiesServerNamesList | undefined;
   /** The resource id of source cluster for read replica clusters. */
-  sourceResourceId?: string;
+  sourceResourceId?: string | undefined;
   /** The Azure region of source cluster for read replica clusters. */
-  sourceLocation?: string;
+  sourceLocation?: string | undefined;
   /** Date and time in UTC (ISO8601 format) for cluster restore. */
-  pointInTimeUTC?: string;
+  pointInTimeUTC?: string | undefined;
   /** The array of read replica clusters. */
-  readReplicas?: ClusterPropertiesReadReplicasList;
+  readReplicas?: ClusterPropertiesReadReplicasList | undefined;
   /** The earliest restore point time (ISO8601 format) for the cluster. */
-  earliestRestoreTime?: string;
+  earliestRestoreTime?: string | undefined;
   /** The private endpoint connections for a cluster. */
-  privateEndpointConnections?: ClusterPropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?: ClusterPropertiesPrivateEndpointConnectionsList | undefined;
 }
 export interface CreateClusterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateClusterResponseTagsMap;
+  tags?: CreateClusterResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of the cluster. */
-  properties?: ClusterProperties;
-  locationHeader?: string;
+  properties?: ClusterProperties | undefined;
+  locationHeader?: string | undefined;
 }
 /** The properties of a cluster role. */
 export interface RolePropertiesInput {
@@ -302,22 +304,22 @@ export type ProvisioningState = "Succeeded" | "Canceled" | "InProgress" | "Faile
 /** The properties of a cluster role. */
 export interface RoleProperties {
   /** The password of the cluster role. */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
   /** Provisioning state of the role */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 export interface CreateRoleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a role. */
   properties: RoleProperties;
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -328,7 +330,7 @@ export interface DeleteClusterRequest {
   clusterName: string;
 }
 export interface DeleteClusterResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteFirewallRuleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -341,7 +343,7 @@ export interface DeleteFirewallRuleRequest {
   firewallRuleName: string;
 }
 export interface DeleteFirewallRuleResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeletePrivateEndpointConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -354,7 +356,7 @@ export interface DeletePrivateEndpointConnectionRequest {
   privateEndpointConnectionName: string;
 }
 export interface DeletePrivateEndpointConnectionResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteRoleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -367,7 +369,7 @@ export interface DeleteRoleRequest {
   roleName: string;
 }
 export interface DeleteRoleResponse {
-  location?: string;
+  location?: string | undefined;
 }
 /** The properties of a cluster firewall rule. */
 export interface FirewallRulePropertiesInput {
@@ -395,20 +397,20 @@ export interface FirewallRuleProperties {
   /** The end IP address of the cluster firewall rule. Must be IPv4 format. */
   endIpAddress: string;
   /** Provisioning state of the firewall rule. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 export interface FirewallRulesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a firewall rule. */
   properties: FirewallRuleProperties;
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -422,19 +424,19 @@ export interface GetClusterRequest {
 export type GetClusterResponseTagsMap = { [key: string]: string | undefined };
 export interface GetClusterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetClusterResponseTagsMap;
+  tags?: GetClusterResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of the cluster. */
-  properties?: ClusterProperties;
+  properties?: ClusterProperties | undefined;
 }
 export interface GetConfigurationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -457,9 +459,9 @@ export interface ServerRoleGroupConfiguration {
   /** Value of the configuration. */
   value: string;
   /** Default value of the configuration. */
-  defaultValue?: string;
+  defaultValue?: string | undefined;
   /** Source of the configuration. */
-  source?: string;
+  source?: string | undefined;
 }
 /** The list of server role group configuration values. */
 export type ConfigurationPropertiesServerRoleGroupConfigurationsList =
@@ -467,29 +469,29 @@ export type ConfigurationPropertiesServerRoleGroupConfigurationsList =
 /** The properties of configuration. */
 export interface ConfigurationProperties {
   /** Description of the configuration. */
-  description?: string;
+  description?: string | undefined;
   /** Data type of the configuration. */
-  dataType?: ConfigurationPropertiesDataType;
+  dataType?: ConfigurationPropertiesDataType | undefined;
   /** Allowed values of the configuration. */
-  allowedValues?: string;
+  allowedValues?: string | undefined;
   /** If configuration change requires restart. */
-  requiresRestart?: boolean;
+  requiresRestart?: boolean | undefined;
   /** The list of server role group configuration values. */
   serverRoleGroupConfigurations: ConfigurationPropertiesServerRoleGroupConfigurationsList;
   /** Provisioning state of the configuration */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 export interface GetConfigurationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of configuration. */
-  properties?: ConfigurationProperties;
+  properties?: ConfigurationProperties | undefined;
 }
 export interface GetConfigurationCoordinatorRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -512,31 +514,31 @@ export interface ServerConfigurationProperties {
   /** Value of the configuration. */
   value: string;
   /** Source of the configuration. */
-  source?: string;
+  source?: string | undefined;
   /** Description of the configuration. */
-  description?: string;
+  description?: string | undefined;
   /** Default value of the configuration. */
-  defaultValue?: string;
+  defaultValue?: string | undefined;
   /** Data type of the configuration. */
-  dataType?: ServerConfigurationPropertiesDataType;
+  dataType?: ServerConfigurationPropertiesDataType | undefined;
   /** Allowed values of the configuration. */
-  allowedValues?: string;
+  allowedValues?: string | undefined;
   /** If configuration change requires restart. */
-  requiresRestart?: boolean;
+  requiresRestart?: boolean | undefined;
   /** Provisioning state of the configuration. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 export interface GetConfigurationCoordinatorResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a configuration. */
-  properties?: ServerConfigurationProperties;
+  properties?: ServerConfigurationProperties | undefined;
 }
 export interface GetConfigurationNodeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -550,15 +552,15 @@ export interface GetConfigurationNodeRequest {
 }
 export interface GetConfigurationNodeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a configuration. */
-  properties?: ServerConfigurationProperties;
+  properties?: ServerConfigurationProperties | undefined;
 }
 export interface GetFirewallRuleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -572,13 +574,13 @@ export interface GetFirewallRuleRequest {
 }
 export interface GetFirewallRuleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a firewall rule. */
   properties: FirewallRuleProperties;
 }
@@ -597,16 +599,16 @@ export type PrivateEndpointConnectionPropertiesGroupIdsList = Array<string>;
 /** The private endpoint resource. */
 export interface PrivateEndpoint {
   /** The ARM identifier for private endpoint. */
-  id?: string;
+  id?: string | undefined;
 }
 /** A collection of information about the state of the connection between service consumer and provider. */
 export interface PrivateLinkServiceConnectionState {
   /** Indicates whether the connection has been Approved/Rejected/Removed by the owner of the service. */
-  status?: PrivateEndpointServiceConnectionStatus | (string & {});
+  status?: PrivateEndpointServiceConnectionStatus | (string & {}) | undefined;
   /** The reason for approval/rejection of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** A message indicating if changes on the service provider require any updates on the consumer. */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** The current provisioning state. */
 export type PrivateEndpointConnectionProvisioningState =
@@ -617,25 +619,25 @@ export type PrivateEndpointConnectionProvisioningState =
 /** Properties of the private endpoint connection. */
 export interface PrivateEndpointConnectionProperties {
   /** The group ids for the private endpoint resource. */
-  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList | undefined;
   /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpoint;
+  privateEndpoint?: PrivateEndpoint | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
   /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
+  provisioningState?: PrivateEndpointConnectionProvisioningState | undefined;
 }
 export interface GetPrivateEndpointConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 export interface GetPrivateLinkResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -654,23 +656,23 @@ export type PrivateLinkResourcePropertiesRequiredZoneNamesList = Array<string>;
 /** Properties of a private link resource. */
 export interface PrivateLinkResourceProperties {
   /** The private link resource group id. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** The private link resource required member names. */
-  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList;
+  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList | undefined;
   /** The private link resource private link DNS zone name. */
-  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList;
+  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList | undefined;
 }
 export interface GetPrivateLinkResourceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
 }
 export interface GetRoleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -684,13 +686,13 @@ export interface GetRoleRequest {
 }
 export interface GetRoleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a role. */
   properties: RoleProperties;
 }
@@ -707,83 +709,87 @@ export interface GetServerRequest {
 /** The properties of a server in cluster. */
 export interface ClusterServerProperties {
   /** The edition of a server. */
-  serverEdition?: string;
+  serverEdition?: string | undefined;
   /** The storage of a server in MB. */
-  storageQuotaInMb?: number;
+  storageQuotaInMb?: number | undefined;
   /** The vCores count of a server. */
-  vCores?: number;
+  vCores?: number | undefined;
   /** If high availability (HA) is enabled or not for the server. */
-  enableHa?: boolean;
+  enableHa?: boolean | undefined;
   /** If public access is enabled on server. */
-  enablePublicIpAccess?: boolean;
+  enablePublicIpAccess?: boolean | undefined;
   /** If server database is set to read-only by system maintenance depending on high disk space usage. */
-  isReadOnly?: boolean;
+  isReadOnly?: boolean | undefined;
   /** The administrator's login name of the servers in the cluster. */
-  administratorLogin?: string;
+  administratorLogin?: string | undefined;
   /** The fully qualified domain name of a server. */
-  fullyQualifiedDomainName?: string;
+  fullyQualifiedDomainName?: string | undefined;
   /** The role of server in the cluster. */
-  role?: ServerRole;
+  role?: ServerRole | undefined;
   /** A state of a cluster/server that is visible to user. */
-  state?: string;
+  state?: string | undefined;
   /** A state of HA feature for the cluster. */
-  haState?: string;
+  haState?: string | undefined;
   /** Availability Zone information of the server. */
-  availabilityZone?: string;
+  availabilityZone?: string | undefined;
   /** The major PostgreSQL version of server. */
-  postgresqlVersion?: string;
+  postgresqlVersion?: string | undefined;
   /** The Citus extension version of server. */
-  citusVersion?: string;
+  citusVersion?: string | undefined;
 }
 export interface GetServerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a server in a cluster. */
-  properties?: ClusterServerProperties;
+  properties?: ClusterServerProperties | undefined;
 }
 export interface ListClusterByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type ClusterTagsMap = { [key: string]: string | undefined };
 /** Represents a cluster. */
 export interface Cluster {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ClusterTagsMap;
+  tags?: ClusterTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of the cluster. */
-  properties?: ClusterProperties;
+  properties?: ClusterProperties | undefined;
 }
 /** The list of clusters */
 export type ClusterListResultValueList = Array<Cluster>;
 /** A list of clusters. */
 export interface ClusterListResult {
   /** The list of clusters */
-  value?: ClusterListResultValueList;
+  value: ClusterListResultValueList;
   /** The link used to get the next page of cluster list. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListClustersRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListConfigurationByClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -792,28 +798,30 @@ export interface ListConfigurationByClusterRequest {
   resourceGroupName: string;
   /** The name of the cluster. */
   clusterName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents configuration details for coordinator and node. */
 export interface Configuration {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of configuration. */
-  properties?: ConfigurationProperties;
+  properties?: ConfigurationProperties | undefined;
 }
 /** The list of cluster configurations. */
 export type ClusterConfigurationListResultValueList = Array<Configuration>;
 /** A list of cluster configurations. */
 export interface ClusterConfigurationListResult {
   /** The list of cluster configurations. */
-  value?: ClusterConfigurationListResultValueList;
+  value: ClusterConfigurationListResultValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListConfigurationByServerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -824,28 +832,30 @@ export interface ListConfigurationByServerRequest {
   clusterName: string;
   /** The name of the server. */
   serverName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a configuration. */
 export interface ServerConfiguration {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a configuration. */
-  properties?: ServerConfigurationProperties;
+  properties?: ServerConfigurationProperties | undefined;
 }
 /** The list of server configurations. */
 export type ServerConfigurationListResultValueList = Array<ServerConfiguration>;
 /** A list of server configurations. */
 export interface ServerConfigurationListResult {
   /** The list of server configurations. */
-  value?: ServerConfigurationListResultValueList;
+  value: ServerConfigurationListResultValueList;
   /** Link to retrieve next page of results. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListFirewallRuleByClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -858,13 +868,13 @@ export interface ListFirewallRuleByClusterRequest {
 /** Represents a cluster firewall rule. */
 export interface FirewallRule {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a firewall rule. */
   properties: FirewallRuleProperties;
 }
@@ -873,19 +883,19 @@ export type FirewallRuleListResultValueList = Array<FirewallRule>;
 /** A list of firewall rules. */
 export interface FirewallRuleListResult {
   /** The list of firewall rules in a cluster. */
-  value?: FirewallRuleListResultValueList;
+  value: FirewallRuleListResultValueList;
 }
 export interface ListOperationsRequest {}
 /** Display metadata associated with the operation. */
 export interface OperationDisplay {
   /** Operation resource provider name. */
-  provider?: string;
+  provider?: string | undefined;
   /** Resource on which the operation is performed. */
-  resource?: string;
+  resource?: string | undefined;
   /** Localized friendly name for the operation. */
-  operation?: string;
+  operation?: string | undefined;
   /** Operation description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** The intended executor of the operation. */
 export type OperationOrigin = "NotSpecified" | "user" | "system";
@@ -894,24 +904,24 @@ export type OperationPropertiesMap = { [key: string]: unknown | undefined };
 /** REST API operation definition. */
 export interface Operation {
   /** The name of the operation being performed on this particular object. */
-  name?: string;
+  name?: string | undefined;
   /** The localized display information for this particular operation or action. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** Indicates whether the operation is a data action. */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** The intended executor of the operation. */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Additional descriptions for the operation. */
-  properties?: OperationPropertiesMap;
+  properties?: OperationPropertiesMap | undefined;
 }
 /** Collection of available operation details. */
 export type OperationListResultValueList = Array<Operation>;
 /** A list of resource provider operations. */
 export interface OperationListResult {
   /** Collection of available operation details. */
-  value?: OperationListResultValueList;
+  value: OperationListResultValueList;
   /** URL client should use to fetch the next page (per server side paging). It's null for now, added for future use. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateEndpointConnectionByClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -924,15 +934,15 @@ export interface ListPrivateEndpointConnectionByClusterRequest {
 /** The private endpoint connection resource. */
 export interface PrivateEndpointConnectionListResultValueItem {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 /** Array of private endpoint connections. */
 export type PrivateEndpointConnectionListResultValueList =
@@ -940,7 +950,7 @@ export type PrivateEndpointConnectionListResultValueList =
 /** List of private endpoint connections associated with the specified resource. */
 export interface PrivateEndpointConnectionListResult {
   /** Array of private endpoint connections. */
-  value?: PrivateEndpointConnectionListResultValueList;
+  value: PrivateEndpointConnectionListResultValueList;
 }
 export interface ListPrivateLinkResourceByClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -953,22 +963,22 @@ export interface ListPrivateLinkResourceByClusterRequest {
 /** A private link resource. */
 export interface PrivateLinkResourceListResultValueItem {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
 }
 /** Array of private link resources */
 export type PrivateLinkResourceListResultValueList = Array<PrivateLinkResourceListResultValueItem>;
 /** A list of private link resources. */
 export interface PrivateLinkResourceListResult {
   /** Array of private link resources */
-  value?: PrivateLinkResourceListResultValueList;
+  value: PrivateLinkResourceListResultValueList;
 }
 export interface ListRoleByClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -981,13 +991,13 @@ export interface ListRoleByClusterRequest {
 /** Represents a cluster role. */
 export interface Role {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a role. */
   properties: RoleProperties;
 }
@@ -996,7 +1006,7 @@ export type RoleListResultValueList = Array<Role>;
 /** A list of roles. */
 export interface RoleListResult {
   /** The list of roles in a cluster. */
-  value?: RoleListResultValueList;
+  value: RoleListResultValueList;
 }
 export interface ListServerByClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1009,29 +1019,29 @@ export interface ListServerByClusterRequest {
 /** Represents a server in a cluster. */
 export interface ClusterServer {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a server in a cluster. */
-  properties?: ClusterServerProperties;
+  properties?: ClusterServerProperties | undefined;
 }
 /** The list of servers in a cluster. */
 export type ClusterServerListResultValueList = Array<ClusterServer>;
 /** A list of servers in a cluster. */
 export interface ClusterServerListResult {
   /** The list of servers in a cluster. */
-  value?: ClusterServerListResultValueList;
+  value: ClusterServerListResultValueList;
 }
 /** The private endpoint resource. */
 export interface PrivateEndpointInput {}
 /** Properties of the private endpoint connection. */
 export interface PrivateEndpointConnectionPropertiesInput {
   /** The private endpoint resource. */
-  privateEndpoint?: PrivateEndpointInput;
+  privateEndpoint?: PrivateEndpointInput | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
 }
@@ -1045,20 +1055,20 @@ export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The name of the private endpoint connection associated with the cluster. */
   privateEndpointConnectionName: string;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionPropertiesInput;
+  properties?: PrivateEndpointConnectionPropertiesInput | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
-  location?: string;
+  properties?: PrivateEndpointConnectionProperties | undefined;
+  location?: string | undefined;
 }
 export interface RestartClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1069,7 +1079,7 @@ export interface RestartClusterRequest {
   clusterName: string;
 }
 export interface RestartClusterResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface StartClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1080,7 +1090,7 @@ export interface StartClusterRequest {
   clusterName: string;
 }
 export interface StartClusterResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface StopClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1091,40 +1101,40 @@ export interface StopClusterRequest {
   clusterName: string;
 }
 export interface StopClusterResponse {
-  location?: string;
+  location?: string | undefined;
 }
 /** The properties used to update a cluster. */
 export interface ClusterPropertiesForUpdateInput {
   /** The password of the administrator login. Each cluster is created with pre-defined administrative role called 'citus'. */
-  administratorLoginPassword?: string | Redacted.Redacted<string>;
+  administratorLoginPassword?: string | Redacted.Redacted<string> | undefined;
   /** The major PostgreSQL version on all cluster servers. */
-  postgresqlVersion?: string;
+  postgresqlVersion?: string | undefined;
   /** The Citus extension version on all cluster servers. */
-  citusVersion?: string;
+  citusVersion?: string | undefined;
   /** If distributed tables are placed on coordinator or not. Should be set to 'true' on single node clusters. Requires shard rebalancing after value is changed. */
-  enableShardsOnCoordinator?: boolean;
+  enableShardsOnCoordinator?: boolean | undefined;
   /** If high availability (HA) is enabled or not for the cluster. */
-  enableHa?: boolean;
+  enableHa?: boolean | undefined;
   /** Preferred primary availability zone (AZ) for all cluster servers. */
-  preferredPrimaryZone?: string;
+  preferredPrimaryZone?: string | undefined;
   /** The edition of the coordinator (default: GeneralPurpose). */
-  coordinatorServerEdition?: string;
+  coordinatorServerEdition?: string | undefined;
   /** The storage of the coordinator in MB. */
-  coordinatorStorageQuotaInMb?: number;
+  coordinatorStorageQuotaInMb?: number | undefined;
   /** The vCores count of the coordinator (max: 96). */
-  coordinatorVCores?: number;
+  coordinatorVCores?: number | undefined;
   /** If public access is enabled on coordinator. */
-  coordinatorEnablePublicIpAccess?: boolean;
+  coordinatorEnablePublicIpAccess?: boolean | undefined;
   /** The edition of a node (default: MemoryOptimized). */
-  nodeServerEdition?: string;
+  nodeServerEdition?: string | undefined;
   /** Worker node count of the cluster. When node count is 0, it represents a single node configuration with the ability to create distributed tables on that node. 2 or more worker nodes represent multi-node configuration. Node count value cannot be 1. */
-  nodeCount?: number;
+  nodeCount?: number | undefined;
   /** The storage in MB on each worker node. */
-  nodeStorageQuotaInMb?: number;
+  nodeStorageQuotaInMb?: number | undefined;
   /** The compute in vCores on each worker node (max: 104). */
-  nodeVCores?: number;
+  nodeVCores?: number | undefined;
   /** Maintenance window of a cluster. */
-  maintenanceWindow?: MaintenanceWindow;
+  maintenanceWindow?: MaintenanceWindow | undefined;
 }
 /** Application-specific metadata in the form of key-value pairs. */
 export type UpdateClusterRequestTagsMap = { [key: string]: string | undefined };
@@ -1136,28 +1146,28 @@ export interface UpdateClusterRequest {
   /** The name of the cluster. */
   clusterName: string;
   /** Properties of the cluster. */
-  properties?: ClusterPropertiesForUpdateInput;
+  properties?: ClusterPropertiesForUpdateInput | undefined;
   /** Application-specific metadata in the form of key-value pairs. */
-  tags?: UpdateClusterRequestTagsMap;
+  tags?: UpdateClusterRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateClusterResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateClusterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateClusterResponseTagsMap;
+  tags?: UpdateClusterResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of the cluster. */
-  properties?: ClusterProperties;
-  locationHeader?: string;
+  properties?: ClusterProperties | undefined;
+  locationHeader?: string | undefined;
 }
 /** The properties of a configuration. */
 export interface ServerConfigurationPropertiesInput {
@@ -1174,20 +1184,20 @@ export interface UpdateConfigurationOnCoordinatorRequest {
   /** The name of the cluster configuration. */
   configurationName: string;
   /** The properties of a configuration. */
-  properties?: ServerConfigurationPropertiesInput;
+  properties?: ServerConfigurationPropertiesInput | undefined;
 }
 export interface UpdateConfigurationOnCoordinatorResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a configuration. */
-  properties?: ServerConfigurationProperties;
-  location?: string;
+  properties?: ServerConfigurationProperties | undefined;
+  location?: string | undefined;
 }
 export interface UpdateConfigurationOnNodeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1199,20 +1209,20 @@ export interface UpdateConfigurationOnNodeRequest {
   /** The name of the cluster configuration. */
   configurationName: string;
   /** The properties of a configuration. */
-  properties?: ServerConfigurationPropertiesInput;
+  properties?: ServerConfigurationPropertiesInput | undefined;
 }
 export interface UpdateConfigurationOnNodeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a configuration. */
-  properties?: ServerConfigurationProperties;
-  location?: string;
+  properties?: ServerConfigurationProperties | undefined;
+  location?: string | undefined;
 }
 export type CheckClusterNameAvailabilityError = AzureOpError;
 /** Checks availability of a cluster name. Cluster names should be globally unique; at least 3 characters and at most 40 characters long; they must only contain lowercase letters, numbers, and hyphens; and must not start or end with a hyphen. */
@@ -1224,7 +1234,8 @@ export const CheckClusterNameAvailability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CheckClusterNameAvailabilityRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<NameAvailability>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1241,7 +1252,8 @@ export const ClustersPromoteReadReplica: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8, __c1, 0) as any as S.Schema<ClustersPromoteReadReplicaRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<ClustersPromoteReadReplicaResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1258,7 +1270,8 @@ export const CreateCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(185, __c23, 1) as any as S.Schema<CreateClusterRequest>,
   output: __S(200, __c25, 0) as any as S.Schema<CreateClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1275,7 +1288,8 @@ export const CreateRole: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(313, __c39, 1) as any as S.Schema<CreateRoleRequest>,
   output: __S(314, __c39, 2) as any as S.Schema<CreateRoleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1292,7 +1306,8 @@ export const DeleteCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(376, __c47, 0) as any as S.Schema<DeleteClusterRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DeleteClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1309,7 +1324,8 @@ export const DeleteFirewallRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(384, __c48, 0) as any as S.Schema<DeleteFirewallRuleRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DeleteFirewallRuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1326,7 +1342,8 @@ export const DeletePrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(392, __c49, 0) as any as S.Schema<DeletePrivateEndpointConnectionRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DeletePrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1343,7 +1360,8 @@ export const DeleteRole: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(400, __c50, 0) as any as S.Schema<DeleteRoleRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DeleteRoleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1360,7 +1378,8 @@ export const FirewallRulesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(409, __c51, 1) as any as S.Schema<FirewallRulesCreateOrUpdateRequest>,
   output: __S(410, __c51, 2) as any as S.Schema<FirewallRulesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1377,7 +1396,8 @@ export const GetCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(424, __c53, 0) as any as S.Schema<GetClusterRequest>,
   output: __S(432, __c54, 0) as any as S.Schema<GetClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1394,7 +1414,8 @@ export const GetConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c3, 0) as any as S.Schema<GetConfigurationRequest>,
   output: __S(35, __c4, 3) as any as S.Schema<GetConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1411,7 +1432,8 @@ export const GetConfigurationCoordinator: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c5, 0) as any as S.Schema<GetConfigurationCoordinatorRequest>,
   output: __S(48, __c6, 0) as any as S.Schema<GetConfigurationCoordinatorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1428,7 +1450,8 @@ export const GetConfigurationNode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<GetConfigurationNodeRequest>,
   output: __S(48, __c6, 0) as any as S.Schema<GetConfigurationNodeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1445,7 +1468,8 @@ export const GetFirewallRule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(72, __c9, 0) as any as S.Schema<GetFirewallRuleRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<GetFirewallRuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1462,7 +1486,8 @@ export const GetPrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(88, __c11, 0) as any as S.Schema<GetPrivateEndpointConnectionRequest>,
   output: __S(96, __c12, 0) as any as S.Schema<GetPrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1479,7 +1504,8 @@ export const GetPrivateLinkResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c14, 0) as any as S.Schema<GetPrivateLinkResourceRequest>,
   output: __S(121, __c15, 1) as any as S.Schema<GetPrivateLinkResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1496,7 +1522,8 @@ export const GetRole: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c16, 0) as any as S.Schema<GetRoleRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<GetRoleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1513,7 +1540,8 @@ export const GetServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(144, __c18, 0) as any as S.Schema<GetServerRequest>,
   output: __S(153, __c19, 1) as any as S.Schema<GetServerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1522,173 +1550,223 @@ export const GetServer: API.OperationMethod<
 
 export type ListClusterByResourceGroupError = AzureOpError;
 /** Lists all clusters in a resource group. */
-export const ListClusterByResourceGroup: API.OperationMethod<
+export const ListClusterByResourceGroup: API.PaginatedOperationMethod<
   ListClusterByResourceGroupRequest,
   ClusterListResult,
   ListClusterByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Cluster
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(160, __c20, 0) as any as S.Schema<ListClusterByResourceGroupRequest>,
   output: __S(169, __c21, 1) as any as S.Schema<ClusterListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListClusterByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListClustersError = AzureOpError;
 /** Lists all clusters in a subscription. */
-export const ListClusters: API.OperationMethod<
+export const ListClusters: API.PaginatedOperationMethod<
   ListClustersRequest,
   ClusterListResult,
   ListClustersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Cluster
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(176, __c22, 0) as any as S.Schema<ListClustersRequest>,
   output: __S(169, __c21, 1) as any as S.Schema<ClusterListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListClusters",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListConfigurationByClusterError = AzureOpError;
 /** List all the configurations of a cluster. */
-export const ListConfigurationByCluster: API.OperationMethod<
+export const ListConfigurationByCluster: API.PaginatedOperationMethod<
   ListConfigurationByClusterRequest,
   ClusterConfigurationListResult,
   ListConfigurationByClusterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Configuration
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(232, __c29, 0) as any as S.Schema<ListConfigurationByClusterRequest>,
   output: __S(234, __c29, 2) as any as S.Schema<ClusterConfigurationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListConfigurationByCluster",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListConfigurationByServerError = AzureOpError;
 /** List all the configurations of a server in cluster. */
-export const ListConfigurationByServer: API.OperationMethod<
+export const ListConfigurationByServer: API.PaginatedOperationMethod<
   ListConfigurationByServerRequest,
   ServerConfigurationListResult,
   ListConfigurationByServerError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ServerConfiguration
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(240, __c30, 0) as any as S.Schema<ListConfigurationByServerRequest>,
   output: __S(242, __c30, 2) as any as S.Schema<ServerConfigurationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListConfigurationByServer",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFirewallRuleByClusterError = AzureOpError;
 /** Lists all the firewall rules on cluster. */
-export const ListFirewallRuleByCluster: API.OperationMethod<
+export const ListFirewallRuleByCluster: API.PaginatedOperationMethod<
   ListFirewallRuleByClusterRequest,
   FirewallRuleListResult,
   ListFirewallRuleByClusterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  FirewallRule
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(248, __c31, 0) as any as S.Schema<ListFirewallRuleByClusterRequest>,
   output: __S(250, __c31, 2) as any as S.Schema<FirewallRuleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFirewallRuleByCluster",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Lists all of the available REST API operations. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   OperationListResult,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(256, __c32, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(261, __c32, 5) as any as S.Schema<OperationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionByClusterError = AzureOpError;
 /** Gets list of private endpoint connections on a cluster. */
-export const ListPrivateEndpointConnectionByCluster: API.OperationMethod<
+export const ListPrivateEndpointConnectionByCluster: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionByClusterRequest,
   PrivateEndpointConnectionListResult,
   ListPrivateEndpointConnectionByClusterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateEndpointConnectionListResultValueItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(264, __c33, 0) as any as S.Schema<ListPrivateEndpointConnectionByClusterRequest>,
   output: __S(266, __c33, 2) as any as S.Schema<PrivateEndpointConnectionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionByCluster",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListPrivateLinkResourceByClusterError = AzureOpError;
 /** Gets the private link resources for cluster. */
-export const ListPrivateLinkResourceByCluster: API.OperationMethod<
+export const ListPrivateLinkResourceByCluster: API.PaginatedOperationMethod<
   ListPrivateLinkResourceByClusterRequest,
   PrivateLinkResourceListResult,
   ListPrivateLinkResourceByClusterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateLinkResourceListResultValueItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(272, __c34, 0) as any as S.Schema<ListPrivateLinkResourceByClusterRequest>,
   output: __S(274, __c34, 2) as any as S.Schema<PrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateLinkResourceByCluster",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListRoleByClusterError = AzureOpError;
 /** List all the roles in a given cluster. */
-export const ListRoleByCluster: API.OperationMethod<
+export const ListRoleByCluster: API.PaginatedOperationMethod<
   ListRoleByClusterRequest,
   RoleListResult,
   ListRoleByClusterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Role
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(280, __c35, 0) as any as S.Schema<ListRoleByClusterRequest>,
   output: __S(282, __c35, 2) as any as S.Schema<RoleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRoleByCluster",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListServerByClusterError = AzureOpError;
 /** Lists servers of a cluster. */
-export const ListServerByCluster: API.OperationMethod<
+export const ListServerByCluster: API.PaginatedOperationMethod<
   ListServerByClusterRequest,
   ClusterServerListResult,
   ListServerByClusterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ClusterServer
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(288, __c36, 0) as any as S.Schema<ListServerByClusterRequest>,
   output: __S(290, __c36, 2) as any as S.Schema<ClusterServerListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListServerByCluster",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type PrivateEndpointConnectionsCreateOrUpdateError = AzureOpError;
 /** Approves or Rejects a private endpoint connection with a given name. */
@@ -1700,7 +1778,8 @@ export const PrivateEndpointConnectionsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(298, __c37, 2) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateRequest>,
   output: __S(299, __c37, 3) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1717,7 +1796,8 @@ export const RestartCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(304, __c38, 0) as any as S.Schema<RestartClusterRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<RestartClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1734,7 +1814,8 @@ export const StartCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(328, __c41, 0) as any as S.Schema<StartClusterRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<StartClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1751,7 +1832,8 @@ export const StopCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(336, __c42, 0) as any as S.Schema<StopClusterRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<StopClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1768,7 +1850,8 @@ export const UpdateCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(345, __c43, 1) as any as S.Schema<UpdateClusterRequest>,
   output: __S(200, __c25, 0) as any as S.Schema<UpdateClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1785,7 +1868,8 @@ export const UpdateConfigurationOnCoordinator: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c44, 0) as any as S.Schema<UpdateConfigurationOnCoordinatorRequest>,
   output: __S(361, __c45, 1) as any as S.Schema<UpdateConfigurationOnCoordinatorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1802,7 +1886,8 @@ export const UpdateConfigurationOnNode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c46, 0) as any as S.Schema<UpdateConfigurationOnNodeRequest>,
   output: __S(361, __c45, 1) as any as S.Schema<UpdateConfigurationOnNodeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2211,12 +2296,14 @@ function __c20(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DBforPostgreSQL/serverGroupsv2",
             code: 200,
             apiVersion: "2022-11-08",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListClusterByResourceGroupRequest" });
@@ -2229,7 +2316,7 @@ function __c21(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(168, __c21, 0)),
+          value: __S(168, __c21, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ClusterListResult" });
@@ -2241,12 +2328,14 @@ function __c22(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DBforPostgreSQL/serverGroupsv2",
             code: 200,
             apiVersion: "2022-11-08",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListClustersRequest" });
@@ -2439,12 +2528,14 @@ function __c29(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           clusterName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DBforPostgreSQL/serverGroupsv2/{clusterName}/configurations",
             code: 200,
             apiVersion: "2022-11-08",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListConfigurationByClusterRequest" });
@@ -2453,7 +2544,7 @@ function __c29(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(233, __c29, 1)),
+          value: __S(233, __c29, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ClusterConfigurationListResult" });
@@ -2468,12 +2559,14 @@ function __c30(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           clusterName: S.String.pipe(T.Label()),
           serverName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DBforPostgreSQL/serverGroupsv2/{clusterName}/servers/{serverName}/configurations",
             code: 200,
             apiVersion: "2022-11-08",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListConfigurationByServerRequest" });
@@ -2482,7 +2575,7 @@ function __c30(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(241, __c30, 1)),
+          value: __S(241, __c30, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ServerConfigurationListResult" });
@@ -2510,7 +2603,7 @@ function __c31(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(249, __c31, 1)),
+          value: __S(249, __c31, 1),
         }),
       ).annotate({ identifier: "FirewallRuleListResult" });
   }
@@ -2554,7 +2647,7 @@ function __c32(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(260, __c32, 4)),
+          value: __S(260, __c32, 4),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "OperationListResult" });
@@ -2582,7 +2675,7 @@ function __c33(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(265, __c33, 1)),
+          value: __S(265, __c33, 1),
         }),
       ).annotate({ identifier: "PrivateEndpointConnectionListResult" });
   }
@@ -2609,7 +2702,7 @@ function __c34(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(273, __c34, 1)),
+          value: __S(273, __c34, 1),
         }),
       ).annotate({ identifier: "PrivateLinkResourceListResult" });
   }
@@ -2636,7 +2729,7 @@ function __c35(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(281, __c35, 1)),
+          value: __S(281, __c35, 1),
         }),
       ).annotate({ identifier: "RoleListResult" });
   }
@@ -2663,7 +2756,7 @@ function __c36(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(289, __c36, 1)),
+          value: __S(289, __c36, 1),
         }),
       ).annotate({ identifier: "ClusterServerListResult" });
   }

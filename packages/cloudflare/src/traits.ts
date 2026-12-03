@@ -18,6 +18,7 @@ import type * as Stream from "effect/Stream";
 export {
   Body,
   Header,
+  IdempotencyToken,
   Query,
   DeepQuery,
   Label,
@@ -46,6 +47,7 @@ export {
   unionCasesSymbol,
   errorMatchersSymbol,
 } from "@distilled.cloud/core/trait";
+export { SensitiveValue, sensitiveValueSymbol } from "@distilled.cloud/core/protocol-rest";
 
 // =============================================================================
 // Cloudflare v4 envelope traits
@@ -122,3 +124,19 @@ export const hostSymbol = /*@__PURE__*/ Symbol.for("@distilled.cloud/cloudflare/
  * `com.cloudflare.protocols#host` in the Smithy models.
  */
 export const Host = (template: string) => makeAnnotation(hostSymbol, template);
+
+// =============================================================================
+// R2 jurisdiction
+// =============================================================================
+
+export const jurisdictionSymbol = /*@__PURE__*/ Symbol.for(
+  "@distilled.cloud/cloudflare/jurisdiction",
+);
+
+/**
+ * Marks an operation input whose requests carry the `Jurisdiction` layer as
+ * the `cf-r2-jurisdiction` header when the call sets no `jurisdiction`
+ * member. This mirrors
+ * `com.cloudflare.protocols#jurisdiction` in the Smithy models.
+ */
+export const Jurisdiction = () => makeAnnotation(jurisdictionSymbol, true);

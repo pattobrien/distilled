@@ -3,9 +3,12 @@ import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import * as TxXray from "@distilled.cloud/core/telemetry-xray";
 import type * as HttpClient from "effect/http/HttpClient";
+import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -19,7 +22,16 @@ const auth = /*@__PURE__*/ T.AwsAuthSigv4({ name: "dynamodb" });
 const ver = /*@__PURE__*/ T.ServiceVersion("2012-08-10");
 const proto = /*@__PURE__*/ T.AwsProtocolsAwsJson1_0();
 const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
-  const { UseDualStack = false, UseFIPS = false, Endpoint, Region } = p;
+  const {
+    Region,
+    UseDualStack = false,
+    UseFIPS = false,
+    Endpoint,
+    AccountId,
+    AccountIdEndpointMode,
+    StreamArn,
+    ShardIterator,
+  } = p;
   const e = (u: unknown, p = {}, h = {}): T.EndpointResolverResult => ({
     type: "endpoint" as const,
     endpoint: { url: u as string, properties: p, headers: h },
@@ -35,101 +47,474 @@ const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
     if (UseDualStack === true) {
       return err("Invalid Configuration: Dualstack and custom endpoint are not supported");
     }
-    return e(Endpoint);
+    return e(`${Endpoint}`);
   }
   if (Region != null) {
     {
       const PartitionResult = _.partition(Region);
       if (PartitionResult != null && PartitionResult !== false) {
-        if (
-          _.getAttr(PartitionResult, "name") === "aws" &&
-          UseFIPS === false &&
-          UseDualStack === true
-        ) {
-          return e(
-            `https://streams-dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-          );
-        }
-        if (
-          _.getAttr(PartitionResult, "name") === "aws" &&
-          UseFIPS === true &&
-          UseDualStack === true
-        ) {
-          return e(
-            `https://streams-dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-          );
-        }
-        if (
-          _.getAttr(PartitionResult, "name") === "aws-cn" &&
-          UseFIPS === false &&
-          UseDualStack === true
-        ) {
-          return e(
-            `https://streams-dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-          );
-        }
-        if (
-          _.getAttr(PartitionResult, "name") === "aws-cn" &&
-          UseFIPS === true &&
-          UseDualStack === true
-        ) {
-          return e(
-            `https://streams-dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-          );
-        }
-        if (
-          _.getAttr(PartitionResult, "name") === "aws-us-gov" &&
-          UseFIPS === false &&
-          UseDualStack === true
-        ) {
-          return e(
-            `https://streams-dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-          );
-        }
-        if (
-          _.getAttr(PartitionResult, "name") === "aws-us-gov" &&
-          UseFIPS === true &&
-          UseDualStack === true
-        ) {
-          return e(
-            `https://streams-dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-          );
-        }
-        if (
-          _.getAttr(PartitionResult, "name") === "aws-us-gov" &&
-          UseFIPS === true &&
-          UseDualStack === false
-        ) {
-          return e(`https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
-        }
         if (UseFIPS === true && UseDualStack === true) {
           if (
-            true === _.getAttr(PartitionResult, "supportsFIPS") &&
-            true === _.getAttr(PartitionResult, "supportsDualStack")
+            _.getAttr(PartitionResult, "supportsFIPS") === true &&
+            _.getAttr(PartitionResult, "supportsDualStack") === true
           ) {
+            if (
+              !(_.getAttr(PartitionResult, "name") === "aws") &&
+              !(_.getAttr(PartitionResult, "name") === "aws-cn") &&
+              !(_.getAttr(PartitionResult, "name") === "aws-us-gov")
+            ) {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams-dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              );
+            }
+            if (Region === "me-central-1") {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams-dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              );
+            }
+            if (Region === "me-south-1") {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams-dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              );
+            }
+            {
+              const ParsedArn = _.parseArn(StreamArn);
+              if (
+                AccountIdEndpointMode != null &&
+                !(AccountIdEndpointMode === "disabled") &&
+                StreamArn != null &&
+                ParsedArn != null &&
+                ParsedArn !== false &&
+                _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                _.getAttr(ParsedArn, "region") === `${Region}` &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+              ) {
+                return e(
+                  `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                );
+              }
+            }
+            {
+              const ParsedArn = _.parseArn(ShardIterator);
+              if (
+                AccountIdEndpointMode != null &&
+                !(AccountIdEndpointMode === "disabled") &&
+                ShardIterator != null &&
+                ParsedArn != null &&
+                ParsedArn !== false &&
+                _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                _.getAttr(ParsedArn, "region") === `${Region}` &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+              ) {
+                return e(
+                  `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                );
+              }
+            }
+            if (
+              AccountIdEndpointMode != null &&
+              !(AccountIdEndpointMode === "disabled") &&
+              AccountId != null
+            ) {
+              if (_.isValidHostLabel(AccountId, false)) {
+                return e(
+                  `https://${AccountId}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                );
+              }
+              return err("Credentials-sourced account ID parameter is invalid");
+            }
+            if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+              return err(
+                "AccountIdEndpointMode is required but no AccountID was provided or able to be loaded",
+              );
+            }
             return e(
-              `https://streams.dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              `https://streams-dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
             );
           }
           return err(
             "FIPS and DualStack are enabled, but this partition does not support one or both",
           );
         }
-        if (UseFIPS === true && UseDualStack === false) {
+        if (UseFIPS === true) {
           if (_.getAttr(PartitionResult, "supportsFIPS") === true) {
+            if (_.getAttr(PartitionResult, "name") === "aws-us-gov") {
+              if (
+                !(_.getAttr(PartitionResult, "name") === "aws") &&
+                !(_.getAttr(PartitionResult, "name") === "aws-cn") &&
+                !(_.getAttr(PartitionResult, "name") === "aws-us-gov")
+              ) {
+                if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                  return err(
+                    "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                  );
+                }
+                return e(
+                  `https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                );
+              }
+              if (Region === "me-central-1") {
+                if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                  return err(
+                    "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                  );
+                }
+                return e(
+                  `https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                );
+              }
+              if (Region === "me-south-1") {
+                if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                  return err(
+                    "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                  );
+                }
+                return e(
+                  `https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                );
+              }
+              {
+                const ParsedArn = _.parseArn(StreamArn);
+                if (
+                  AccountIdEndpointMode != null &&
+                  !(AccountIdEndpointMode === "disabled") &&
+                  StreamArn != null &&
+                  ParsedArn != null &&
+                  ParsedArn !== false &&
+                  _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                  _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                  _.getAttr(ParsedArn, "region") === `${Region}` &&
+                  _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+                ) {
+                  return e(
+                    `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                  );
+                }
+              }
+              {
+                const ParsedArn = _.parseArn(ShardIterator);
+                if (
+                  AccountIdEndpointMode != null &&
+                  !(AccountIdEndpointMode === "disabled") &&
+                  ShardIterator != null &&
+                  ParsedArn != null &&
+                  ParsedArn !== false &&
+                  _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                  _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                  _.getAttr(ParsedArn, "region") === `${Region}` &&
+                  _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+                ) {
+                  return e(
+                    `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                  );
+                }
+              }
+              if (
+                AccountIdEndpointMode != null &&
+                !(AccountIdEndpointMode === "disabled") &&
+                AccountId != null
+              ) {
+                if (_.isValidHostLabel(AccountId, false)) {
+                  return e(
+                    `https://${AccountId}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                  );
+                }
+                return err("Credentials-sourced account ID parameter is invalid");
+              }
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "AccountIdEndpointMode is required but no AccountID was provided or able to be loaded",
+                );
+              }
+              return e(
+                `https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+              );
+            }
+            if (
+              !(_.getAttr(PartitionResult, "name") === "aws") &&
+              !(_.getAttr(PartitionResult, "name") === "aws-cn") &&
+              !(_.getAttr(PartitionResult, "name") === "aws-us-gov")
+            ) {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams.dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+              );
+            }
+            if (Region === "me-central-1") {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams.dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+              );
+            }
+            if (Region === "me-south-1") {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams.dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+              );
+            }
+            {
+              const ParsedArn = _.parseArn(StreamArn);
+              if (
+                AccountIdEndpointMode != null &&
+                !(AccountIdEndpointMode === "disabled") &&
+                StreamArn != null &&
+                ParsedArn != null &&
+                ParsedArn !== false &&
+                _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                _.getAttr(ParsedArn, "region") === `${Region}` &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+              ) {
+                return e(
+                  `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                );
+              }
+            }
+            {
+              const ParsedArn = _.parseArn(ShardIterator);
+              if (
+                AccountIdEndpointMode != null &&
+                !(AccountIdEndpointMode === "disabled") &&
+                ShardIterator != null &&
+                ParsedArn != null &&
+                ParsedArn !== false &&
+                _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                _.getAttr(ParsedArn, "region") === `${Region}` &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+              ) {
+                return e(
+                  `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                );
+              }
+            }
+            if (
+              AccountIdEndpointMode != null &&
+              !(AccountIdEndpointMode === "disabled") &&
+              AccountId != null
+            ) {
+              if (_.isValidHostLabel(AccountId, false)) {
+                return e(
+                  `https://${AccountId}.streams-ddb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                );
+              }
+              return err("Credentials-sourced account ID parameter is invalid");
+            }
+            if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+              return err(
+                "AccountIdEndpointMode is required but no AccountID was provided or able to be loaded",
+              );
+            }
             return e(
               `https://streams.dynamodb-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
             );
           }
           return err("FIPS is enabled but this partition does not support FIPS");
         }
-        if (UseFIPS === false && UseDualStack === true) {
-          if (true === _.getAttr(PartitionResult, "supportsDualStack")) {
+        if (UseDualStack === true) {
+          if (_.getAttr(PartitionResult, "supportsDualStack") === true) {
+            if (
+              !(_.getAttr(PartitionResult, "name") === "aws") &&
+              !(_.getAttr(PartitionResult, "name") === "aws-cn") &&
+              !(_.getAttr(PartitionResult, "name") === "aws-us-gov")
+            ) {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams-dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              );
+            }
+            if (Region === "me-central-1") {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams-dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              );
+            }
+            if (Region === "me-south-1") {
+              if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+                return err(
+                  "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+                );
+              }
+              return e(
+                `https://streams-dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              );
+            }
+            {
+              const ParsedArn = _.parseArn(StreamArn);
+              if (
+                AccountIdEndpointMode != null &&
+                !(AccountIdEndpointMode === "disabled") &&
+                StreamArn != null &&
+                ParsedArn != null &&
+                ParsedArn !== false &&
+                _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                _.getAttr(ParsedArn, "region") === `${Region}` &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+              ) {
+                return e(
+                  `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                );
+              }
+            }
+            {
+              const ParsedArn = _.parseArn(ShardIterator);
+              if (
+                AccountIdEndpointMode != null &&
+                !(AccountIdEndpointMode === "disabled") &&
+                ShardIterator != null &&
+                ParsedArn != null &&
+                ParsedArn !== false &&
+                _.getAttr(ParsedArn, "service") === "dynamodb" &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+                _.getAttr(ParsedArn, "region") === `${Region}` &&
+                _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+              ) {
+                return e(
+                  `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                );
+              }
+            }
+            if (
+              AccountIdEndpointMode != null &&
+              !(AccountIdEndpointMode === "disabled") &&
+              AccountId != null
+            ) {
+              if (_.isValidHostLabel(AccountId, false)) {
+                return e(
+                  `https://${AccountId}.streams-ddb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                );
+              }
+              return err("Credentials-sourced account ID parameter is invalid");
+            }
+            if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+              return err(
+                "AccountIdEndpointMode is required but no AccountID was provided or able to be loaded",
+              );
+            }
             return e(
-              `https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              `https://streams-dynamodb.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
             );
           }
           return err("DualStack is enabled but this partition does not support DualStack");
+        }
+        if (
+          !(_.getAttr(PartitionResult, "name") === "aws") &&
+          !(_.getAttr(PartitionResult, "name") === "aws-cn") &&
+          !(_.getAttr(PartitionResult, "name") === "aws-us-gov")
+        ) {
+          if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+            return err(
+              "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+            );
+          }
+          return e(`https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
+        }
+        if (Region === "me-central-1") {
+          if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+            return err(
+              "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+            );
+          }
+          return e(`https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
+        }
+        if (Region === "me-south-1") {
+          if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+            return err(
+              "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region",
+            );
+          }
+          return e(`https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
+        }
+        {
+          const ParsedArn = _.parseArn(StreamArn);
+          if (
+            AccountIdEndpointMode != null &&
+            !(AccountIdEndpointMode === "disabled") &&
+            StreamArn != null &&
+            ParsedArn != null &&
+            ParsedArn !== false &&
+            _.getAttr(ParsedArn, "service") === "dynamodb" &&
+            _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+            _.getAttr(ParsedArn, "region") === `${Region}` &&
+            _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+          ) {
+            return e(
+              `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+            );
+          }
+        }
+        {
+          const ParsedArn = _.parseArn(ShardIterator);
+          if (
+            AccountIdEndpointMode != null &&
+            !(AccountIdEndpointMode === "disabled") &&
+            ShardIterator != null &&
+            ParsedArn != null &&
+            ParsedArn !== false &&
+            _.getAttr(ParsedArn, "service") === "dynamodb" &&
+            _.isValidHostLabel(_.getAttr(ParsedArn, "region"), false) &&
+            _.getAttr(ParsedArn, "region") === `${Region}` &&
+            _.isValidHostLabel(_.getAttr(ParsedArn, "accountId"), false)
+          ) {
+            return e(
+              `https://${_.getAttr(ParsedArn, "accountId")}.streams-ddb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+            );
+          }
+        }
+        if (
+          AccountIdEndpointMode != null &&
+          !(AccountIdEndpointMode === "disabled") &&
+          AccountId != null
+        ) {
+          if (_.isValidHostLabel(AccountId, false)) {
+            return e(
+              `https://${AccountId}.streams-ddb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+            );
+          }
+          return err("Credentials-sourced account ID parameter is invalid");
+        }
+        if (AccountIdEndpointMode != null && AccountIdEndpointMode === "required") {
+          return err(
+            "AccountIdEndpointMode is required but no AccountID was provided or able to be loaded",
+          );
         }
         return e(`https://streams.dynamodb.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
       }
@@ -164,7 +549,7 @@ export class InternalServerError
 export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()("ResourceNotFoundException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -178,14 +563,14 @@ export type PositiveIntegerObject = number;
 export type ShardId = string;
 export type ShardFilterType = "CHILD_SHARDS" | (string & {});
 export interface ShardFilter {
-  Type?: ShardFilterType;
-  ShardId?: string;
+  Type?: ShardFilterType | undefined;
+  ShardId?: string | undefined;
 }
 export interface DescribeStreamInput {
   StreamArn: string;
-  Limit?: number;
-  ExclusiveStartShardId?: string;
-  ShardFilter?: ShardFilter;
+  Limit?: number | undefined;
+  ExclusiveStartShardId?: string | undefined;
+  ShardFilter?: ShardFilter | undefined;
 }
 export type StreamStatus = "ENABLING" | "ENABLED" | "DISABLING" | "DISABLED" | (string & {});
 export type StreamViewType =
@@ -204,33 +589,33 @@ export interface KeySchemaElement {
 export type KeySchema = KeySchemaElement[];
 export type SequenceNumber = string;
 export interface SequenceNumberRange {
-  StartingSequenceNumber?: string;
-  EndingSequenceNumber?: string;
+  StartingSequenceNumber?: string | undefined;
+  EndingSequenceNumber?: string | undefined;
 }
 export interface Shard {
-  ShardId?: string;
-  SequenceNumberRange?: SequenceNumberRange;
-  ParentShardId?: string;
+  ShardId?: string | undefined;
+  SequenceNumberRange?: SequenceNumberRange | undefined;
+  ParentShardId?: string | undefined;
 }
 export type ShardDescriptionList = Shard[];
 export interface StreamDescription {
-  StreamArn?: string;
-  StreamLabel?: string;
-  StreamStatus?: StreamStatus;
-  StreamViewType?: StreamViewType;
-  CreationRequestDateTime?: Date;
-  TableName?: string;
-  KeySchema?: KeySchemaElement[];
-  Shards?: Shard[];
-  LastEvaluatedShardId?: string;
+  StreamArn?: string | undefined;
+  StreamLabel?: string | undefined;
+  StreamStatus?: StreamStatus | undefined;
+  StreamViewType?: StreamViewType | undefined;
+  CreationRequestDateTime?: Date | undefined;
+  TableName?: string | undefined;
+  KeySchema?: KeySchemaElement[] | undefined;
+  Shards?: Shard[] | undefined;
+  LastEvaluatedShardId?: string | undefined;
 }
 export interface DescribeStreamOutput {
-  StreamDescription?: StreamDescription;
+  StreamDescription?: StreamDescription | undefined;
 }
 export type ShardIterator = string;
 export interface GetRecordsInput {
   ShardIterator: string;
-  Limit?: number;
+  Limit?: number | undefined;
 }
 export type OperationType = "INSERT" | "MODIFY" | "REMOVE" | (string & {});
 export type AttributeName = string;
@@ -247,182 +632,184 @@ export type BooleanAttributeValue = boolean;
 export type AttributeValue =
   | {
       S: string;
-      N?: never;
-      B?: never;
-      SS?: never;
-      NS?: never;
-      BS?: never;
-      M?: never;
-      L?: never;
-      NULL?: never;
-      BOOL?: never;
+      N?: undefined;
+      B?: undefined;
+      SS?: undefined;
+      NS?: undefined;
+      BS?: undefined;
+      M?: undefined;
+      L?: undefined;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
+      S?: undefined;
       N: string;
-      B?: never;
-      SS?: never;
-      NS?: never;
-      BS?: never;
-      M?: never;
-      L?: never;
-      NULL?: never;
-      BOOL?: never;
+      B?: undefined;
+      SS?: undefined;
+      NS?: undefined;
+      BS?: undefined;
+      M?: undefined;
+      L?: undefined;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
+      S?: undefined;
+      N?: undefined;
       B: Uint8Array;
-      SS?: never;
-      NS?: never;
-      BS?: never;
-      M?: never;
-      L?: never;
-      NULL?: never;
-      BOOL?: never;
+      SS?: undefined;
+      NS?: undefined;
+      BS?: undefined;
+      M?: undefined;
+      L?: undefined;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
-      B?: never;
+      S?: undefined;
+      N?: undefined;
+      B?: undefined;
       SS: string[];
-      NS?: never;
-      BS?: never;
-      M?: never;
-      L?: never;
-      NULL?: never;
-      BOOL?: never;
+      NS?: undefined;
+      BS?: undefined;
+      M?: undefined;
+      L?: undefined;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
-      B?: never;
-      SS?: never;
+      S?: undefined;
+      N?: undefined;
+      B?: undefined;
+      SS?: undefined;
       NS: string[];
-      BS?: never;
-      M?: never;
-      L?: never;
-      NULL?: never;
-      BOOL?: never;
+      BS?: undefined;
+      M?: undefined;
+      L?: undefined;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
-      B?: never;
-      SS?: never;
-      NS?: never;
+      S?: undefined;
+      N?: undefined;
+      B?: undefined;
+      SS?: undefined;
+      NS?: undefined;
       BS: Uint8Array[];
-      M?: never;
-      L?: never;
-      NULL?: never;
-      BOOL?: never;
+      M?: undefined;
+      L?: undefined;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
-      B?: never;
-      SS?: never;
-      NS?: never;
-      BS?: never;
+      S?: undefined;
+      N?: undefined;
+      B?: undefined;
+      SS?: undefined;
+      NS?: undefined;
+      BS?: undefined;
       M: { [key: string]: AttributeValue | undefined };
-      L?: never;
-      NULL?: never;
-      BOOL?: never;
+      L?: undefined;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
-      B?: never;
-      SS?: never;
-      NS?: never;
-      BS?: never;
-      M?: never;
+      S?: undefined;
+      N?: undefined;
+      B?: undefined;
+      SS?: undefined;
+      NS?: undefined;
+      BS?: undefined;
+      M?: undefined;
       L: AttributeValue[];
-      NULL?: never;
-      BOOL?: never;
+      NULL?: undefined;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
-      B?: never;
-      SS?: never;
-      NS?: never;
-      BS?: never;
-      M?: never;
-      L?: never;
+      S?: undefined;
+      N?: undefined;
+      B?: undefined;
+      SS?: undefined;
+      NS?: undefined;
+      BS?: undefined;
+      M?: undefined;
+      L?: undefined;
       NULL: boolean;
-      BOOL?: never;
+      BOOL?: undefined;
     }
   | {
-      S?: never;
-      N?: never;
-      B?: never;
-      SS?: never;
-      NS?: never;
-      BS?: never;
-      M?: never;
-      L?: never;
-      NULL?: never;
+      S?: undefined;
+      N?: undefined;
+      B?: undefined;
+      SS?: undefined;
+      NS?: undefined;
+      BS?: undefined;
+      M?: undefined;
+      L?: undefined;
+      NULL?: undefined;
       BOOL: boolean;
     };
 export type AttributeMap = { [key: string]: AttributeValue | undefined };
 export type PositiveLongObject = number;
 export interface StreamRecord {
-  ApproximateCreationDateTime?: Date;
-  Keys?: { [key: string]: AttributeValue | undefined };
-  NewImage?: { [key: string]: AttributeValue | undefined };
-  OldImage?: { [key: string]: AttributeValue | undefined };
-  SequenceNumber?: string;
-  SizeBytes?: number;
-  StreamViewType?: StreamViewType;
+  ApproximateCreationDateTime?: Date | undefined;
+  Keys?: { [key: string]: AttributeValue | undefined } | undefined;
+  NewImage?: { [key: string]: AttributeValue | undefined } | undefined;
+  OldImage?: { [key: string]: AttributeValue | undefined } | undefined;
+  SequenceNumber?: string | undefined;
+  SizeBytes?: number | undefined;
+  StreamViewType?: StreamViewType | undefined;
 }
 export interface Identity {
-  PrincipalId?: string;
-  Type?: string;
+  PrincipalId?: string | undefined;
+  Type?: string | undefined;
 }
 export interface Record {
-  eventID?: string;
-  eventName?: OperationType;
-  eventVersion?: string;
-  eventSource?: string;
-  awsRegion?: string;
-  dynamodb?: StreamRecord;
-  userIdentity?: Identity;
+  eventID?: string | undefined;
+  eventName?: OperationType | undefined;
+  eventVersion?: string | undefined;
+  eventSource?: string | undefined;
+  awsRegion?: string | undefined;
+  dynamodb?: StreamRecord | undefined;
+  userIdentity?: Identity | undefined;
 }
 export type RecordList = Record[];
 export interface GetRecordsOutput {
-  Records?: Record[];
-  NextShardIterator?: string;
+  Records?: Record[] | undefined;
+  NextShardIterator?: string | undefined;
 }
 export type ShardIteratorType =
   | "TRIM_HORIZON"
   | "LATEST"
   | "AT_SEQUENCE_NUMBER"
   | "AFTER_SEQUENCE_NUMBER"
+  | "AT_TIMESTAMP"
   | (string & {});
 export interface GetShardIteratorInput {
   StreamArn: string;
   ShardId: string;
   ShardIteratorType: ShardIteratorType;
-  SequenceNumber?: string;
+  SequenceNumber?: string | undefined;
+  Timestamp?: Date | undefined;
 }
 export interface GetShardIteratorOutput {
-  ShardIterator?: string;
+  ShardIterator?: string | undefined;
 }
 export interface ListStreamsInput {
-  TableName?: string;
-  Limit?: number;
-  ExclusiveStartStreamArn?: string;
+  TableName?: string | undefined;
+  Limit?: number | undefined;
+  ExclusiveStartStreamArn?: string | undefined;
 }
 export interface Stream {
-  StreamArn?: string;
-  TableName?: string;
-  StreamLabel?: string;
+  StreamArn?: string | undefined;
+  TableName?: string | undefined;
+  StreamLabel?: string | undefined;
 }
 export type StreamList = Stream[];
 export interface ListStreamsOutput {
-  Streams?: Stream[];
-  LastEvaluatedStreamArn?: string;
+  Streams?: Stream[] | undefined;
+  LastEvaluatedStreamArn?: string | undefined;
 }
 export type ErrorMessage = string;
 export type DescribeStreamError = InternalServerError | ResourceNotFoundException | CommonErrors;
@@ -438,7 +825,7 @@ export type DescribeStreamError = InternalServerError | ResourceNotFoundExceptio
  * are present, then that shard is closed and can no longer receive more data.
  */
 export const describeStream: API.OperationMethod<
-  DescribeStreamInput,
+  DescribeStreamInput & RegionInput,
   DescribeStreamOutput,
   DescribeStreamError,
   Credentials | HttpClient.HttpClient
@@ -446,6 +833,7 @@ export const describeStream: API.OperationMethod<
   input: __S(1, __c0, 1) as any as S.Schema<DescribeStreamInput>,
   output: __S(8, __c0, 8) as any as S.Schema<DescribeStreamOutput>,
   errors: [InternalServerError, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeStream",
@@ -473,7 +861,7 @@ export type GetRecordsError =
  * whichever comes first.
  */
 export const getRecords: API.OperationMethod<
-  GetRecordsInput,
+  GetRecordsInput & RegionInput,
   GetRecordsOutput,
   GetRecordsError,
   Credentials | HttpClient.HttpClient
@@ -487,6 +875,7 @@ export const getRecords: API.OperationMethod<
     ResourceNotFoundException,
     TrimmedDataAccessException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecords",
@@ -509,7 +898,7 @@ export type GetShardIteratorError =
  * A shard iterator expires 15 minutes after it is returned to the requester.
  */
 export const getShardIterator: API.OperationMethod<
-  GetShardIteratorInput,
+  GetShardIteratorInput & RegionInput,
   GetShardIteratorOutput,
   GetShardIteratorError,
   Credentials | HttpClient.HttpClient
@@ -517,6 +906,7 @@ export const getShardIterator: API.OperationMethod<
   input: __S(32, __c2, 0) as any as S.Schema<GetShardIteratorInput>,
   output: __S(33, __c2, 1) as any as S.Schema<GetShardIteratorOutput>,
   errors: [InternalServerError, ResourceNotFoundException, TrimmedDataAccessException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetShardIterator",
@@ -533,7 +923,7 @@ export type ListStreamsError = InternalServerError | ResourceNotFoundException |
  * You can call `ListStreams` at a maximum rate of 5 times per second.
  */
 export const listStreams: API.OperationMethod<
-  ListStreamsInput,
+  ListStreamsInput & RegionInput,
   ListStreamsOutput,
   ListStreamsError,
   Credentials | HttpClient.HttpClient
@@ -541,6 +931,7 @@ export const listStreams: API.OperationMethod<
   input: __S(48, __c3, 0) as any as S.Schema<ListStreamsInput>,
   output: __S(51, __c3, 3) as any as S.Schema<ListStreamsOutput>,
   errors: [InternalServerError, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListStreams",
@@ -558,7 +949,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          StreamArn: S.String,
+          StreamArn: S.String.pipe(T.ContextParam("StreamArn")),
           Limit: S.optional(S.Number),
           ExclusiveStartShardId: S.optional(S.String),
           ShardFilter: S.optional(__S(0, __c0, 0)),
@@ -611,9 +1002,10 @@ function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ShardIterator: S.String, Limit: S.optional(S.Number) }).pipe(
-          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
-        ),
+        S.Struct({
+          ShardIterator: S.String.pipe(T.ContextParam("ShardIterator")),
+          Limit: S.optional(S.Number),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetRecordsInput" });
     case 1:
       return S.Array(S.String);
@@ -702,10 +1094,11 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          StreamArn: S.String,
+          StreamArn: S.String.pipe(T.ContextParam("StreamArn")),
           ShardId: S.String,
           ShardIteratorType: S.String,
           SequenceNumber: S.optional(S.String),
+          Timestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetShardIteratorInput" });
     case 1:

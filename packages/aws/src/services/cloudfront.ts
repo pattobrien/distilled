@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString, SensitiveBlob } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -34,7 +36,8 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
     });
     const _p0 = () => ({ authSchemes: [{ name: "sigv4", signingRegion: "us-east-1" }] });
     const _p1 = () => ({ authSchemes: [{ name: "sigv4", signingRegion: "cn-northwest-1" }] });
-    const _p2 = (_0: unknown) => ({
+    const _p2 = () => ({ authSchemes: [{ name: "sigv4", signingRegion: "eusc-de-east-1" }] });
+    const _p3 = (_0: unknown) => ({
       authSchemes: [{ name: "sigv4", signingRegion: `${_.getAttr(_0, "implicitGlobalRegion")}` }],
     });
     if (Endpoint != null) {
@@ -78,6 +81,20 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
           ) {
             return e("https://cloudfront-fips.cn-northwest-1.amazonaws.com.cn", _p1(), {});
           }
+          if (
+            _.getAttr(PartitionResult, "name") === "aws-eusc" &&
+            UseFIPS === false &&
+            UseDualStack === false
+          ) {
+            return e("https://cloudfront.amazonaws.eu", _p2(), {});
+          }
+          if (
+            _.getAttr(PartitionResult, "name") === "aws-eusc" &&
+            UseFIPS === false &&
+            UseDualStack === true
+          ) {
+            return e("https://cloudfront.global.api.amazonwebservices.eu", _p2(), {});
+          }
           if (UseFIPS === true && UseDualStack === true) {
             if (
               true === _.getAttr(PartitionResult, "supportsFIPS") &&
@@ -85,7 +102,7 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
             ) {
               return e(
                 `https://cloudfront-fips.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-                _p2(PartitionResult),
+                _p3(PartitionResult),
                 {},
               );
             }
@@ -97,7 +114,7 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
             if (_.getAttr(PartitionResult, "supportsFIPS") === true) {
               return e(
                 `https://cloudfront-fips.${_.getAttr(PartitionResult, "dnsSuffix")}`,
-                _p2(PartitionResult),
+                _p3(PartitionResult),
                 {},
               );
             }
@@ -107,7 +124,7 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
             if (true === _.getAttr(PartitionResult, "supportsDualStack")) {
               return e(
                 `https://cloudfront.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
-                _p2(PartitionResult),
+                _p3(PartitionResult),
                 {},
               );
             }
@@ -115,7 +132,7 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
           }
           return e(
             `https://cloudfront.${_.getAttr(PartitionResult, "dnsSuffix")}`,
-            _p2(PartitionResult),
+            _p3(PartitionResult),
             {},
           );
         }
@@ -738,7 +755,7 @@ export class TestFunctionFailed
     "TestFunctionFailed",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class TooLongCSPInResponseHeadersPolicy
   extends /*@__PURE__*/ S.TaggedError<TooLongCSPInResponseHeadersPolicy>()(
     "TooLongCSPInResponseHeadersPolicy",
@@ -1077,59 +1094,59 @@ export interface AssociateAliasResponse {}
 export interface AssociateDistributionTenantWebACLRequest {
   Id: string;
   WebACLArn: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface AssociateDistributionTenantWebACLResult {
-  Id?: string;
-  WebACLArn?: string;
-  ETag?: string;
+  Id?: string | undefined;
+  WebACLArn?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface AssociateDistributionWebACLRequest {
   Id: string;
   WebACLArn: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface AssociateDistributionWebACLResult {
-  Id?: string;
-  WebACLArn?: string;
-  ETag?: string;
+  Id?: string | undefined;
+  WebACLArn?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface CopyDistributionRequest {
   PrimaryDistributionId: string;
-  Staging?: boolean;
-  IfMatch?: string;
+  Staging?: boolean | undefined;
+  IfMatch?: string | undefined;
   CallerReference: string;
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export type KeyPairIdList = string[];
 export interface KeyPairIds {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface Signer {
-  AwsAccountNumber?: string;
-  KeyPairIds?: KeyPairIds;
+  AwsAccountNumber?: string | undefined;
+  KeyPairIds?: KeyPairIds | undefined;
 }
 export type SignerList = Signer[];
 export interface ActiveTrustedSigners {
   Enabled: boolean;
   Quantity: number;
-  Items?: Signer[];
+  Items?: Signer[] | undefined;
 }
 export interface KGKeyPairIds {
-  KeyGroupId?: string;
-  KeyPairIds?: KeyPairIds;
+  KeyGroupId?: string | undefined;
+  KeyPairIds?: KeyPairIds | undefined;
 }
 export type KGKeyPairIdsList = KGKeyPairIds[];
 export interface ActiveTrustedKeyGroups {
   Enabled: boolean;
   Quantity: number;
-  Items?: KGKeyPairIds[];
+  Items?: KGKeyPairIds[] | undefined;
 }
 export type AliasList = string[];
 export interface Aliases {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export type SensitiveStringType = string | redacted.Redacted<string>;
 export interface OriginCustomHeader {
@@ -1139,11 +1156,11 @@ export interface OriginCustomHeader {
 export type OriginCustomHeadersList = OriginCustomHeader[];
 export interface CustomHeaders {
   Quantity: number;
-  Items?: OriginCustomHeader[];
+  Items?: OriginCustomHeader[] | undefined;
 }
 export interface S3OriginConfig {
-  OriginAccessIdentity?: string;
-  OriginReadTimeout?: number;
+  OriginAccessIdentity?: string | undefined;
+  OriginReadTimeout?: number | undefined;
 }
 export type OriginProtocolPolicy = "http-only" | "match-viewer" | "https-only" | (string & {});
 export type SslProtocol = "SSLv3" | "TLSv1" | "TLSv1.1" | "TLSv1.2" | (string & {});
@@ -1156,40 +1173,43 @@ export type IpAddressType = "ipv4" | "ipv6" | "dualstack" | (string & {});
 export interface OriginMtlsConfig {
   ClientCertificateArn: string;
 }
+export type OriginHttpVersion = "http1.1" | "http2" | (string & {});
 export interface CustomOriginConfig {
   HTTPPort: number;
   HTTPSPort: number;
   OriginProtocolPolicy: OriginProtocolPolicy;
-  OriginSslProtocols?: OriginSslProtocols;
-  OriginReadTimeout?: number;
-  OriginKeepaliveTimeout?: number;
-  IpAddressType?: IpAddressType;
-  OriginMtlsConfig?: OriginMtlsConfig;
+  OriginSslProtocols?: OriginSslProtocols | undefined;
+  OriginReadTimeout?: number | undefined;
+  OriginKeepaliveTimeout?: number | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  OriginMtlsConfig?: OriginMtlsConfig | undefined;
+  OriginHttpVersion?: OriginHttpVersion | undefined;
 }
 export interface VpcOriginConfig {
   VpcOriginId: string;
-  OwnerAccountId?: string;
-  OriginReadTimeout?: number;
-  OriginKeepaliveTimeout?: number;
+  OwnerAccountId?: string | undefined;
+  OriginReadTimeout?: number | undefined;
+  OriginKeepaliveTimeout?: number | undefined;
+  OriginHttpVersion?: OriginHttpVersion | undefined;
 }
 export type OriginShieldRegion = string;
 export interface OriginShield {
   Enabled: boolean;
-  OriginShieldRegion?: string;
+  OriginShieldRegion?: string | undefined;
 }
 export interface Origin {
   Id: string;
   DomainName: string;
-  OriginPath?: string;
-  CustomHeaders?: CustomHeaders;
-  S3OriginConfig?: S3OriginConfig;
-  CustomOriginConfig?: CustomOriginConfig;
-  VpcOriginConfig?: VpcOriginConfig;
-  ConnectionAttempts?: number;
-  ConnectionTimeout?: number;
-  ResponseCompletionTimeout?: number;
-  OriginShield?: OriginShield;
-  OriginAccessControlId?: string;
+  OriginPath?: string | undefined;
+  CustomHeaders?: CustomHeaders | undefined;
+  S3OriginConfig?: S3OriginConfig | undefined;
+  CustomOriginConfig?: CustomOriginConfig | undefined;
+  VpcOriginConfig?: VpcOriginConfig | undefined;
+  ConnectionAttempts?: number | undefined;
+  ConnectionTimeout?: number | undefined;
+  ResponseCompletionTimeout?: number | undefined;
+  OriginShield?: OriginShield | undefined;
+  OriginAccessControlId?: string | undefined;
 }
 export type OriginList = Origin[];
 export interface Origins {
@@ -1217,24 +1237,24 @@ export interface OriginGroup {
   Id: string;
   FailoverCriteria: OriginGroupFailoverCriteria;
   Members: OriginGroupMembers;
-  SelectionCriteria?: OriginGroupSelectionCriteria;
+  SelectionCriteria?: OriginGroupSelectionCriteria | undefined;
 }
 export type OriginGroupList = OriginGroup[];
 export interface OriginGroups {
   Quantity: number;
-  Items?: OriginGroup[];
+  Items?: OriginGroup[] | undefined;
 }
 export type AwsAccountNumberList = string[];
 export interface TrustedSigners {
   Enabled: boolean;
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export type TrustedKeyGroupIdList = string[];
 export interface TrustedKeyGroups {
   Enabled: boolean;
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export type ViewerProtocolPolicy = "allow-all" | "https-only" | "redirect-to-https" | (string & {});
 export type Method =
@@ -1254,7 +1274,7 @@ export interface CachedMethods {
 export interface AllowedMethods {
   Quantity: number;
   Items: Method[];
-  CachedMethods?: CachedMethods;
+  CachedMethods?: CachedMethods | undefined;
 }
 export type LambdaFunctionARN = string;
 export type EventType =
@@ -1266,12 +1286,12 @@ export type EventType =
 export interface LambdaFunctionAssociation {
   LambdaFunctionARN: string;
   EventType: EventType;
-  IncludeBody?: boolean;
+  IncludeBody?: boolean | undefined;
 }
 export type LambdaFunctionAssociationList = LambdaFunctionAssociation[];
 export interface LambdaFunctionAssociations {
   Quantity: number;
-  Items?: LambdaFunctionAssociation[];
+  Items?: LambdaFunctionAssociation[] | undefined;
 }
 export type FunctionARN = string;
 export interface FunctionAssociation {
@@ -1281,7 +1301,7 @@ export interface FunctionAssociation {
 export type FunctionAssociationList = FunctionAssociation[];
 export interface FunctionAssociations {
   Quantity: number;
-  Items?: FunctionAssociation[];
+  Items?: FunctionAssociation[] | undefined;
 }
 export interface GrpcConfig {
   Enabled: boolean;
@@ -1290,93 +1310,93 @@ export type ItemSelection = "none" | "whitelist" | "all" | (string & {});
 export type CookieNameList = string[];
 export interface CookieNames {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface CookiePreference {
   Forward: ItemSelection;
-  WhitelistedNames?: CookieNames;
+  WhitelistedNames?: CookieNames | undefined;
 }
 export type HeaderList = string[];
 export interface Headers {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export type QueryStringCacheKeysList = string[];
 export interface QueryStringCacheKeys {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface ForwardedValues {
   QueryString: boolean;
   Cookies: CookiePreference;
-  Headers?: Headers;
-  QueryStringCacheKeys?: QueryStringCacheKeys;
+  Headers?: Headers | undefined;
+  QueryStringCacheKeys?: QueryStringCacheKeys | undefined;
 }
 export interface DefaultCacheBehavior {
   TargetOriginId: string;
-  TrustedSigners?: TrustedSigners;
-  TrustedKeyGroups?: TrustedKeyGroups;
+  TrustedSigners?: TrustedSigners | undefined;
+  TrustedKeyGroups?: TrustedKeyGroups | undefined;
   ViewerProtocolPolicy: ViewerProtocolPolicy;
-  AllowedMethods?: AllowedMethods;
-  SmoothStreaming?: boolean;
-  Compress?: boolean;
-  LambdaFunctionAssociations?: LambdaFunctionAssociations;
-  FunctionAssociations?: FunctionAssociations;
-  FieldLevelEncryptionId?: string;
-  RealtimeLogConfigArn?: string;
-  CachePolicyId?: string;
-  OriginRequestPolicyId?: string;
-  ResponseHeadersPolicyId?: string;
-  GrpcConfig?: GrpcConfig;
-  ForwardedValues?: ForwardedValues;
-  MinTTL?: number;
-  DefaultTTL?: number;
-  MaxTTL?: number;
+  AllowedMethods?: AllowedMethods | undefined;
+  SmoothStreaming?: boolean | undefined;
+  Compress?: boolean | undefined;
+  LambdaFunctionAssociations?: LambdaFunctionAssociations | undefined;
+  FunctionAssociations?: FunctionAssociations | undefined;
+  FieldLevelEncryptionId?: string | undefined;
+  RealtimeLogConfigArn?: string | undefined;
+  CachePolicyId?: string | undefined;
+  OriginRequestPolicyId?: string | undefined;
+  ResponseHeadersPolicyId?: string | undefined;
+  GrpcConfig?: GrpcConfig | undefined;
+  ForwardedValues?: ForwardedValues | undefined;
+  MinTTL?: number | undefined;
+  DefaultTTL?: number | undefined;
+  MaxTTL?: number | undefined;
 }
 export interface CacheBehavior {
   PathPattern: string;
   TargetOriginId: string;
-  TrustedSigners?: TrustedSigners;
-  TrustedKeyGroups?: TrustedKeyGroups;
+  TrustedSigners?: TrustedSigners | undefined;
+  TrustedKeyGroups?: TrustedKeyGroups | undefined;
   ViewerProtocolPolicy: ViewerProtocolPolicy;
-  AllowedMethods?: AllowedMethods;
-  SmoothStreaming?: boolean;
-  Compress?: boolean;
-  LambdaFunctionAssociations?: LambdaFunctionAssociations;
-  FunctionAssociations?: FunctionAssociations;
-  FieldLevelEncryptionId?: string;
-  RealtimeLogConfigArn?: string;
-  CachePolicyId?: string;
-  OriginRequestPolicyId?: string;
-  ResponseHeadersPolicyId?: string;
-  GrpcConfig?: GrpcConfig;
-  ForwardedValues?: ForwardedValues;
-  MinTTL?: number;
-  DefaultTTL?: number;
-  MaxTTL?: number;
+  AllowedMethods?: AllowedMethods | undefined;
+  SmoothStreaming?: boolean | undefined;
+  Compress?: boolean | undefined;
+  LambdaFunctionAssociations?: LambdaFunctionAssociations | undefined;
+  FunctionAssociations?: FunctionAssociations | undefined;
+  FieldLevelEncryptionId?: string | undefined;
+  RealtimeLogConfigArn?: string | undefined;
+  CachePolicyId?: string | undefined;
+  OriginRequestPolicyId?: string | undefined;
+  ResponseHeadersPolicyId?: string | undefined;
+  GrpcConfig?: GrpcConfig | undefined;
+  ForwardedValues?: ForwardedValues | undefined;
+  MinTTL?: number | undefined;
+  DefaultTTL?: number | undefined;
+  MaxTTL?: number | undefined;
 }
 export type CacheBehaviorList = CacheBehavior[];
 export interface CacheBehaviors {
   Quantity: number;
-  Items?: CacheBehavior[];
+  Items?: CacheBehavior[] | undefined;
 }
 export interface CustomErrorResponse {
   ErrorCode: number;
-  ResponsePagePath?: string;
-  ResponseCode?: string;
-  ErrorCachingMinTTL?: number;
+  ResponsePagePath?: string | undefined;
+  ResponseCode?: string | undefined;
+  ErrorCachingMinTTL?: number | undefined;
 }
 export type CustomErrorResponseList = CustomErrorResponse[];
 export interface CustomErrorResponses {
   Quantity: number;
-  Items?: CustomErrorResponse[];
+  Items?: CustomErrorResponse[] | undefined;
 }
 export type CommentType = string | redacted.Redacted<string>;
 export interface LoggingConfig {
-  Enabled?: boolean;
-  IncludeCookies?: boolean;
-  Bucket?: string;
-  Prefix?: string;
+  Enabled?: boolean | undefined;
+  IncludeCookies?: boolean | undefined;
+  Bucket?: string | undefined;
+  Prefix?: string | undefined;
 }
 export type PriceClass =
   | "PriceClass_100"
@@ -1399,20 +1419,20 @@ export type MinimumProtocolVersion =
   | (string & {});
 export type CertificateSource = "cloudfront" | "iam" | "acm" | (string & {});
 export interface ViewerCertificate {
-  CloudFrontDefaultCertificate?: boolean;
-  IAMCertificateId?: string;
-  ACMCertificateArn?: string;
-  SSLSupportMethod?: SSLSupportMethod;
-  MinimumProtocolVersion?: MinimumProtocolVersion;
-  Certificate?: string;
-  CertificateSource?: CertificateSource;
+  CloudFrontDefaultCertificate?: boolean | undefined;
+  IAMCertificateId?: string | undefined;
+  ACMCertificateArn?: string | undefined;
+  SSLSupportMethod?: SSLSupportMethod | undefined;
+  MinimumProtocolVersion?: MinimumProtocolVersion | undefined;
+  Certificate?: string | undefined;
+  CertificateSource?: CertificateSource | undefined;
 }
 export type GeoRestrictionType = "blacklist" | "whitelist" | "none" | (string & {});
 export type LocationList = string[];
 export interface GeoRestriction {
   RestrictionType: GeoRestrictionType;
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface Restrictions {
   GeoRestriction: GeoRestriction;
@@ -1430,12 +1450,12 @@ export type HttpVersion =
 export type ParameterName = string;
 export type ParameterValue = string;
 export interface StringSchemaConfig {
-  Comment?: string | redacted.Redacted<string>;
-  DefaultValue?: string;
+  Comment?: string | redacted.Redacted<string> | undefined;
+  DefaultValue?: string | undefined;
   Required: boolean;
 }
 export interface ParameterDefinitionSchema {
-  StringSchema?: StringSchemaConfig;
+  StringSchema?: StringSchemaConfig | undefined;
 }
 export interface ParameterDefinition {
   Name: string;
@@ -1443,18 +1463,18 @@ export interface ParameterDefinition {
 }
 export type ParameterDefinitions = ParameterDefinition[];
 export interface TenantConfig {
-  ParameterDefinitions?: ParameterDefinition[];
+  ParameterDefinitions?: ParameterDefinition[] | undefined;
 }
 export type ConnectionMode = "direct" | "tenant-only" | (string & {});
 export type ViewerMtlsMode = "required" | "optional" | "passthrough" | (string & {});
 export interface TrustStoreConfig {
   TrustStoreId: string;
-  AdvertiseTrustStoreCaNames?: boolean;
-  IgnoreCertificateExpiry?: boolean;
+  AdvertiseTrustStoreCaNames?: boolean | undefined;
+  IgnoreCertificateExpiry?: boolean | undefined;
 }
 export interface ViewerMtlsConfig {
-  Mode?: ViewerMtlsMode;
-  TrustStoreConfig?: TrustStoreConfig;
+  Mode?: ViewerMtlsMode | undefined;
+  TrustStoreConfig?: TrustStoreConfig | undefined;
 }
 export type ResourceId = string;
 export interface ConnectionFunctionAssociation {
@@ -1465,35 +1485,35 @@ export interface CacheTagConfig {
 }
 export interface DistributionConfig {
   CallerReference: string;
-  Aliases?: Aliases;
-  DefaultRootObject?: string;
+  Aliases?: Aliases | undefined;
+  DefaultRootObject?: string | undefined;
   Origins: Origins;
-  OriginGroups?: OriginGroups;
+  OriginGroups?: OriginGroups | undefined;
   DefaultCacheBehavior: DefaultCacheBehavior;
-  CacheBehaviors?: CacheBehaviors;
-  CustomErrorResponses?: CustomErrorResponses;
+  CacheBehaviors?: CacheBehaviors | undefined;
+  CustomErrorResponses?: CustomErrorResponses | undefined;
   Comment: string | redacted.Redacted<string>;
-  Logging?: LoggingConfig;
-  PriceClass?: PriceClass;
+  Logging?: LoggingConfig | undefined;
+  PriceClass?: PriceClass | undefined;
   Enabled: boolean;
-  ViewerCertificate?: ViewerCertificate;
-  Restrictions?: Restrictions;
-  WebACLId?: string;
-  HttpVersion?: HttpVersion;
-  IsIPV6Enabled?: boolean;
-  ContinuousDeploymentPolicyId?: string;
-  Staging?: boolean;
-  AnycastIpListId?: string;
-  TenantConfig?: TenantConfig;
-  ConnectionMode?: ConnectionMode;
-  ViewerMtlsConfig?: ViewerMtlsConfig;
-  ConnectionFunctionAssociation?: ConnectionFunctionAssociation;
-  CacheTagConfig?: CacheTagConfig;
+  ViewerCertificate?: ViewerCertificate | undefined;
+  Restrictions?: Restrictions | undefined;
+  WebACLId?: string | undefined;
+  HttpVersion?: HttpVersion | undefined;
+  IsIPV6Enabled?: boolean | undefined;
+  ContinuousDeploymentPolicyId?: string | undefined;
+  Staging?: boolean | undefined;
+  AnycastIpListId?: string | undefined;
+  TenantConfig?: TenantConfig | undefined;
+  ConnectionMode?: ConnectionMode | undefined;
+  ViewerMtlsConfig?: ViewerMtlsConfig | undefined;
+  ConnectionFunctionAssociation?: ConnectionFunctionAssociation | undefined;
+  CacheTagConfig?: CacheTagConfig | undefined;
 }
 export type ICPRecordalStatus = "APPROVED" | "SUSPENDED" | "PENDING" | (string & {});
 export interface AliasICPRecordal {
-  CNAME?: string;
-  ICPRecordalStatus?: ICPRecordalStatus;
+  CNAME?: string | undefined;
+  ICPRecordalStatus?: ICPRecordalStatus | undefined;
 }
 export type AliasICPRecordals = AliasICPRecordal[];
 export interface Distribution {
@@ -1503,26 +1523,26 @@ export interface Distribution {
   LastModifiedTime: Date;
   InProgressInvalidationBatches: number;
   DomainName: string;
-  ActiveTrustedSigners?: ActiveTrustedSigners;
-  ActiveTrustedKeyGroups?: ActiveTrustedKeyGroups;
+  ActiveTrustedSigners?: ActiveTrustedSigners | undefined;
+  ActiveTrustedKeyGroups?: ActiveTrustedKeyGroups | undefined;
   DistributionConfig: DistributionConfig;
-  AliasICPRecordals?: AliasICPRecordal[];
+  AliasICPRecordals?: AliasICPRecordal[] | undefined;
 }
 export interface CopyDistributionResult {
-  Distribution?: Distribution;
-  Location?: string;
-  ETag?: string;
+  Distribution?: Distribution | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export type AnycastIpListName = string;
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
   Key: string;
-  Value?: string;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface Tags {
-  Items?: Tag[];
+  Items?: Tag[] | undefined;
 }
 export type IpamCidrStatus =
   | "provisioned"
@@ -1541,16 +1561,16 @@ export type IpamCidrStatus =
 export interface IpamCidrConfig {
   Cidr: string;
   IpamPoolArn: string;
-  AnycastIp?: string;
-  Status?: IpamCidrStatus;
+  AnycastIp?: string | undefined;
+  Status?: IpamCidrStatus | undefined;
 }
 export type IpamCidrConfigList = IpamCidrConfig[];
 export interface CreateAnycastIpListRequest {
   Name: string;
   IpCount: number;
-  Tags?: Tags;
-  IpAddressType?: IpAddressType;
-  IpamCidrConfigs?: IpamCidrConfig[];
+  Tags?: Tags | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  IpamCidrConfigs?: IpamCidrConfig[] | undefined;
 }
 export interface IpamConfig {
   Quantity: number;
@@ -1562,25 +1582,25 @@ export interface AnycastIpList {
   Name: string;
   Status: string;
   Arn: string;
-  IpAddressType?: IpAddressType;
-  IpamConfig?: IpamConfig;
+  IpAddressType?: IpAddressType | undefined;
+  IpamConfig?: IpamConfig | undefined;
   AnycastIps: string[];
   IpCount: number;
   LastModifiedTime: Date;
 }
 export interface CreateAnycastIpListResult {
-  AnycastIpList?: AnycastIpList;
-  ETag?: string;
+  AnycastIpList?: AnycastIpList | undefined;
+  ETag?: string | undefined;
 }
 export type CachePolicyHeaderBehavior = "none" | "whitelist" | (string & {});
 export interface CachePolicyHeadersConfig {
   HeaderBehavior: CachePolicyHeaderBehavior;
-  Headers?: Headers;
+  Headers?: Headers | undefined;
 }
 export type CachePolicyCookieBehavior = "none" | "whitelist" | "allExcept" | "all" | (string & {});
 export interface CachePolicyCookiesConfig {
   CookieBehavior: CachePolicyCookieBehavior;
-  Cookies?: CookieNames;
+  Cookies?: CookieNames | undefined;
 }
 export type CachePolicyQueryStringBehavior =
   | "none"
@@ -1591,26 +1611,26 @@ export type CachePolicyQueryStringBehavior =
 export type QueryStringNamesList = string[];
 export interface QueryStringNames {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface CachePolicyQueryStringsConfig {
   QueryStringBehavior: CachePolicyQueryStringBehavior;
-  QueryStrings?: QueryStringNames;
+  QueryStrings?: QueryStringNames | undefined;
 }
 export interface ParametersInCacheKeyAndForwardedToOrigin {
   EnableAcceptEncodingGzip: boolean;
-  EnableAcceptEncodingBrotli?: boolean;
+  EnableAcceptEncodingBrotli?: boolean | undefined;
   HeadersConfig: CachePolicyHeadersConfig;
   CookiesConfig: CachePolicyCookiesConfig;
   QueryStringsConfig: CachePolicyQueryStringsConfig;
 }
 export interface CachePolicyConfig {
-  Comment?: string;
+  Comment?: string | undefined;
   Name: string;
-  DefaultTTL?: number;
-  MaxTTL?: number;
+  DefaultTTL?: number | undefined;
+  MaxTTL?: number | undefined;
   MinTTL: number;
-  ParametersInCacheKeyAndForwardedToOrigin?: ParametersInCacheKeyAndForwardedToOrigin;
+  ParametersInCacheKeyAndForwardedToOrigin?: ParametersInCacheKeyAndForwardedToOrigin | undefined;
 }
 export interface CreateCachePolicyRequest {
   CachePolicyConfig: CachePolicyConfig;
@@ -1621,9 +1641,9 @@ export interface CachePolicy {
   CachePolicyConfig: CachePolicyConfig;
 }
 export interface CreateCachePolicyResult {
-  CachePolicy?: CachePolicy;
-  Location?: string;
-  ETag?: string;
+  CachePolicy?: CachePolicy | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface CloudFrontOriginAccessIdentityConfig {
   CallerReference: string;
@@ -1635,12 +1655,12 @@ export interface CreateCloudFrontOriginAccessIdentityRequest {
 export interface CloudFrontOriginAccessIdentity {
   Id: string;
   S3CanonicalUserId: string;
-  CloudFrontOriginAccessIdentityConfig?: CloudFrontOriginAccessIdentityConfig;
+  CloudFrontOriginAccessIdentityConfig?: CloudFrontOriginAccessIdentityConfig | undefined;
 }
 export interface CreateCloudFrontOriginAccessIdentityResult {
-  CloudFrontOriginAccessIdentity?: CloudFrontOriginAccessIdentity;
-  Location?: string;
-  ETag?: string;
+  CloudFrontOriginAccessIdentity?: CloudFrontOriginAccessIdentity | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export type FunctionName = string;
 export type FunctionRuntime = "cloudfront-js-1.0" | "cloudfront-js-2.0" | (string & {});
@@ -1651,19 +1671,19 @@ export interface KeyValueStoreAssociation {
 export type KeyValueStoreAssociationList = KeyValueStoreAssociation[];
 export interface KeyValueStoreAssociations {
   Quantity: number;
-  Items?: KeyValueStoreAssociation[];
+  Items?: KeyValueStoreAssociation[] | undefined;
 }
 export interface FunctionConfig {
-  Comment?: string;
+  Comment?: string | undefined;
   Runtime: FunctionRuntime;
-  KeyValueStoreAssociations?: KeyValueStoreAssociations;
+  KeyValueStoreAssociations?: KeyValueStoreAssociations | undefined;
 }
 export type FunctionBlob = Uint8Array | redacted.Redacted<Uint8Array>;
 export interface CreateConnectionFunctionRequest {
   Name: string;
   ConnectionFunctionConfig: FunctionConfig;
   ConnectionFunctionCode: Uint8Array | redacted.Redacted<Uint8Array>;
-  Tags?: Tags;
+  Tags?: Tags | undefined;
 }
 export type FunctionStage = "DEVELOPMENT" | "LIVE" | (string & {});
 export interface ConnectionFunctionSummary {
@@ -1677,39 +1697,44 @@ export interface ConnectionFunctionSummary {
   LastModifiedTime: Date;
 }
 export interface CreateConnectionFunctionResult {
-  ConnectionFunctionSummary?: ConnectionFunctionSummary;
-  Location?: string;
-  ETag?: string;
+  ConnectionFunctionSummary?: ConnectionFunctionSummary | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
+}
+export interface ViewerFallback {
+  DistributionId?: string | undefined;
 }
 export interface CreateConnectionGroupRequest {
   Name: string;
-  Ipv6Enabled?: boolean;
-  Tags?: Tags;
-  AnycastIpListId?: string;
-  Enabled?: boolean;
+  Ipv6Enabled?: boolean | undefined;
+  Tags?: Tags | undefined;
+  AnycastIpListId?: string | undefined;
+  Enabled?: boolean | undefined;
+  ViewerFallback?: ViewerFallback | undefined;
 }
 export interface ConnectionGroup {
-  Id?: string;
-  Name?: string;
-  Arn?: string;
-  CreatedTime?: Date;
-  LastModifiedTime?: Date;
-  Tags?: Tags;
-  Ipv6Enabled?: boolean;
-  RoutingEndpoint?: string;
-  AnycastIpListId?: string;
-  Status?: string;
-  Enabled?: boolean;
-  IsDefault?: boolean;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  CreatedTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  Tags?: Tags | undefined;
+  Ipv6Enabled?: boolean | undefined;
+  RoutingEndpoint?: string | undefined;
+  AnycastIpListId?: string | undefined;
+  Status?: string | undefined;
+  Enabled?: boolean | undefined;
+  IsDefault?: boolean | undefined;
+  ViewerFallback?: ViewerFallback | undefined;
 }
 export interface CreateConnectionGroupResult {
-  ConnectionGroup?: ConnectionGroup;
-  ETag?: string;
+  ConnectionGroup?: ConnectionGroup | undefined;
+  ETag?: string | undefined;
 }
 export type StagingDistributionDnsNameList = string[];
 export interface StagingDistributionDnsNames {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface SessionStickinessConfig {
   IdleTTL: number;
@@ -1717,7 +1742,7 @@ export interface SessionStickinessConfig {
 }
 export interface ContinuousDeploymentSingleWeightConfig {
   Weight: number;
-  SessionStickinessConfig?: SessionStickinessConfig;
+  SessionStickinessConfig?: SessionStickinessConfig | undefined;
 }
 export interface ContinuousDeploymentSingleHeaderConfig {
   Header: string;
@@ -1725,14 +1750,14 @@ export interface ContinuousDeploymentSingleHeaderConfig {
 }
 export type ContinuousDeploymentPolicyType = "SingleWeight" | "SingleHeader" | (string & {});
 export interface TrafficConfig {
-  SingleWeightConfig?: ContinuousDeploymentSingleWeightConfig;
-  SingleHeaderConfig?: ContinuousDeploymentSingleHeaderConfig;
+  SingleWeightConfig?: ContinuousDeploymentSingleWeightConfig | undefined;
+  SingleHeaderConfig?: ContinuousDeploymentSingleHeaderConfig | undefined;
   Type: ContinuousDeploymentPolicyType;
 }
 export interface ContinuousDeploymentPolicyConfig {
   StagingDistributionDnsNames: StagingDistributionDnsNames;
   Enabled: boolean;
-  TrafficConfig?: TrafficConfig;
+  TrafficConfig?: TrafficConfig | undefined;
 }
 export interface CreateContinuousDeploymentPolicyRequest {
   ContinuousDeploymentPolicyConfig: ContinuousDeploymentPolicyConfig;
@@ -1743,38 +1768,40 @@ export interface ContinuousDeploymentPolicy {
   ContinuousDeploymentPolicyConfig: ContinuousDeploymentPolicyConfig;
 }
 export interface CreateContinuousDeploymentPolicyResult {
-  ContinuousDeploymentPolicy?: ContinuousDeploymentPolicy;
-  Location?: string;
-  ETag?: string;
+  ContinuousDeploymentPolicy?: ContinuousDeploymentPolicy | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface CreateDistributionRequest {
   DistributionConfig: DistributionConfig;
 }
 export interface CreateDistributionResult {
-  Distribution?: Distribution;
-  Location?: string;
-  ETag?: string;
+  Distribution?: Distribution | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
+export type ServeOn = "any" | "anycast-ip-list-only" | (string & {});
 export interface DomainItem {
   Domain: string;
+  ServeOn?: ServeOn | undefined;
 }
 export type DomainList = DomainItem[];
 export type CustomizationActionType = "override" | "disable" | (string & {});
 export interface WebAclCustomization {
   Action: CustomizationActionType;
-  Arn?: string;
+  Arn?: string | undefined;
 }
 export interface Certificate {
   Arn: string;
 }
 export interface GeoRestrictionCustomization {
   RestrictionType: GeoRestrictionType;
-  Locations?: string[];
+  Locations?: string[] | undefined;
 }
 export interface Customizations {
-  WebAcl?: WebAclCustomization;
-  Certificate?: Certificate;
-  GeoRestrictions?: GeoRestrictionCustomization;
+  WebAcl?: WebAclCustomization | undefined;
+  Certificate?: Certificate | undefined;
+  GeoRestrictions?: GeoRestrictionCustomization | undefined;
 }
 export interface Parameter {
   Name: string;
@@ -1785,44 +1812,47 @@ export type ValidationTokenHost = "cloudfront" | "self-hosted" | (string & {});
 export type CertificateTransparencyLoggingPreference = "enabled" | "disabled" | (string & {});
 export interface ManagedCertificateRequest {
   ValidationTokenHost: ValidationTokenHost;
-  PrimaryDomainName?: string;
-  CertificateTransparencyLoggingPreference?: CertificateTransparencyLoggingPreference;
+  PrimaryDomainName?: string | undefined;
+  CertificateTransparencyLoggingPreference?: CertificateTransparencyLoggingPreference | undefined;
 }
+export type OnDomainTakeover = "allow" | "reject" | (string & {});
 export interface CreateDistributionTenantRequest {
   DistributionId: string;
   Name: string;
   Domains: DomainItem[];
-  Tags?: Tags;
-  Customizations?: Customizations;
-  Parameters?: Parameter[];
-  ConnectionGroupId?: string;
-  ManagedCertificateRequest?: ManagedCertificateRequest;
-  Enabled?: boolean;
+  Tags?: Tags | undefined;
+  Customizations?: Customizations | undefined;
+  Parameters?: Parameter[] | undefined;
+  ConnectionGroupId?: string | undefined;
+  ManagedCertificateRequest?: ManagedCertificateRequest | undefined;
+  Enabled?: boolean | undefined;
+  OnDomainTakeover?: OnDomainTakeover | undefined;
 }
 export type DomainStatus = "active" | "inactive" | (string & {});
 export interface DomainResult {
   Domain: string;
-  Status?: DomainStatus;
+  Status?: DomainStatus | undefined;
+  ServeOn?: ServeOn | undefined;
 }
 export type DomainResultList = DomainResult[];
 export interface DistributionTenant {
-  Id?: string;
-  DistributionId?: string;
-  Name?: string;
-  Arn?: string;
-  Domains?: DomainResult[];
-  Tags?: Tags;
-  Customizations?: Customizations;
-  Parameters?: Parameter[];
-  ConnectionGroupId?: string;
-  CreatedTime?: Date;
-  LastModifiedTime?: Date;
-  Enabled?: boolean;
-  Status?: string;
+  Id?: string | undefined;
+  DistributionId?: string | undefined;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  Domains?: DomainResult[] | undefined;
+  Tags?: Tags | undefined;
+  Customizations?: Customizations | undefined;
+  Parameters?: Parameter[] | undefined;
+  ConnectionGroupId?: string | undefined;
+  CreatedTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  Enabled?: boolean | undefined;
+  Status?: string | undefined;
 }
 export interface CreateDistributionTenantResult {
-  DistributionTenant?: DistributionTenant;
-  ETag?: string;
+  DistributionTenant?: DistributionTenant | undefined;
+  ETag?: string | undefined;
 }
 export interface DistributionConfigWithTags {
   DistributionConfig: DistributionConfig;
@@ -1832,9 +1862,9 @@ export interface CreateDistributionWithTagsRequest {
   DistributionConfigWithTags: DistributionConfigWithTags;
 }
 export interface CreateDistributionWithTagsResult {
-  Distribution?: Distribution;
-  Location?: string;
-  ETag?: string;
+  Distribution?: Distribution | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface QueryArgProfile {
   QueryArg: string;
@@ -1843,32 +1873,32 @@ export interface QueryArgProfile {
 export type QueryArgProfileList = QueryArgProfile[];
 export interface QueryArgProfiles {
   Quantity: number;
-  Items?: QueryArgProfile[];
+  Items?: QueryArgProfile[] | undefined;
 }
 export interface QueryArgProfileConfig {
   ForwardWhenQueryArgProfileIsUnknown: boolean;
-  QueryArgProfiles?: QueryArgProfiles;
+  QueryArgProfiles?: QueryArgProfiles | undefined;
 }
 export type Format = "URLEncoded" | (string & {});
 export interface ContentTypeProfile {
   Format: Format;
-  ProfileId?: string;
+  ProfileId?: string | undefined;
   ContentType: string;
 }
 export type ContentTypeProfileList = ContentTypeProfile[];
 export interface ContentTypeProfiles {
   Quantity: number;
-  Items?: ContentTypeProfile[];
+  Items?: ContentTypeProfile[] | undefined;
 }
 export interface ContentTypeProfileConfig {
   ForwardWhenContentTypeIsUnknown: boolean;
-  ContentTypeProfiles?: ContentTypeProfiles;
+  ContentTypeProfiles?: ContentTypeProfiles | undefined;
 }
 export interface FieldLevelEncryptionConfig {
   CallerReference: string;
-  Comment?: string;
-  QueryArgProfileConfig?: QueryArgProfileConfig;
-  ContentTypeProfileConfig?: ContentTypeProfileConfig;
+  Comment?: string | undefined;
+  QueryArgProfileConfig?: QueryArgProfileConfig | undefined;
+  ContentTypeProfileConfig?: ContentTypeProfileConfig | undefined;
 }
 export interface CreateFieldLevelEncryptionConfigRequest {
   FieldLevelEncryptionConfig: FieldLevelEncryptionConfig;
@@ -1879,14 +1909,14 @@ export interface FieldLevelEncryption {
   FieldLevelEncryptionConfig: FieldLevelEncryptionConfig;
 }
 export interface CreateFieldLevelEncryptionConfigResult {
-  FieldLevelEncryption?: FieldLevelEncryption;
-  Location?: string;
-  ETag?: string;
+  FieldLevelEncryption?: FieldLevelEncryption | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export type FieldPatternList = string[];
 export interface FieldPatterns {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface EncryptionEntity {
   PublicKeyId: string;
@@ -1896,12 +1926,12 @@ export interface EncryptionEntity {
 export type EncryptionEntityList = EncryptionEntity[];
 export interface EncryptionEntities {
   Quantity: number;
-  Items?: EncryptionEntity[];
+  Items?: EncryptionEntity[] | undefined;
 }
 export interface FieldLevelEncryptionProfileConfig {
   Name: string;
   CallerReference: string;
-  Comment?: string;
+  Comment?: string | undefined;
   EncryptionEntities: EncryptionEntities;
 }
 export interface CreateFieldLevelEncryptionProfileRequest {
@@ -1913,37 +1943,37 @@ export interface FieldLevelEncryptionProfile {
   FieldLevelEncryptionProfileConfig: FieldLevelEncryptionProfileConfig;
 }
 export interface CreateFieldLevelEncryptionProfileResult {
-  FieldLevelEncryptionProfile?: FieldLevelEncryptionProfile;
-  Location?: string;
-  ETag?: string;
+  FieldLevelEncryptionProfile?: FieldLevelEncryptionProfile | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface CreateFunctionRequest {
   Name: string;
   FunctionConfig: FunctionConfig;
   FunctionCode: Uint8Array | redacted.Redacted<Uint8Array>;
-  Tags?: Tags;
+  Tags?: Tags | undefined;
 }
 export interface FunctionMetadata {
   FunctionARN: string;
-  Stage?: FunctionStage;
-  CreatedTime?: Date;
+  Stage?: FunctionStage | undefined;
+  CreatedTime?: Date | undefined;
   LastModifiedTime: Date;
 }
 export interface FunctionSummary {
   Name: string;
-  Status?: string;
+  Status?: string | undefined;
   FunctionConfig: FunctionConfig;
   FunctionMetadata: FunctionMetadata;
 }
 export interface CreateFunctionResult {
-  FunctionSummary?: FunctionSummary;
-  Location?: string;
-  ETag?: string;
+  FunctionSummary?: FunctionSummary | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export type PathList = string[];
 export interface Paths {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface InvalidationBatch {
   Paths: Paths;
@@ -1960,22 +1990,22 @@ export interface Invalidation {
   InvalidationBatch: InvalidationBatch;
 }
 export interface CreateInvalidationResult {
-  Location?: string;
-  Invalidation?: Invalidation;
+  Location?: string | undefined;
+  Invalidation?: Invalidation | undefined;
 }
 export interface CreateInvalidationForDistributionTenantRequest {
   Id: string;
   InvalidationBatch: InvalidationBatch;
 }
 export interface CreateInvalidationForDistributionTenantResult {
-  Location?: string;
-  Invalidation?: Invalidation;
+  Location?: string | undefined;
+  Invalidation?: Invalidation | undefined;
 }
 export type PublicKeyIdList = string[];
 export interface KeyGroupConfig {
   Name: string;
   Items: string[];
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface CreateKeyGroupRequest {
   KeyGroupConfig: KeyGroupConfig;
@@ -1986,9 +2016,9 @@ export interface KeyGroup {
   KeyGroupConfig: KeyGroupConfig;
 }
 export interface CreateKeyGroupResult {
-  KeyGroup?: KeyGroup;
-  Location?: string;
-  ETag?: string;
+  KeyGroup?: KeyGroup | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export type KeyValueStoreName = string;
 export type KeyValueStoreComment = string;
@@ -1999,36 +2029,36 @@ export interface ImportSource {
 }
 export interface CreateKeyValueStoreRequest {
   Name: string;
-  Comment?: string;
-  ImportSource?: ImportSource;
-  Tags?: Tags;
+  Comment?: string | undefined;
+  ImportSource?: ImportSource | undefined;
+  Tags?: Tags | undefined;
 }
 export interface KeyValueStore {
   Name: string;
   Id: string;
-  Comment?: string;
+  Comment?: string | undefined;
   ARN: string;
-  Status?: string;
+  Status?: string | undefined;
   LastModifiedTime: Date;
 }
 export interface CreateKeyValueStoreResult {
-  KeyValueStore?: KeyValueStore;
-  ETag?: string;
-  Location?: string;
+  KeyValueStore?: KeyValueStore | undefined;
+  ETag?: string | undefined;
+  Location?: string | undefined;
 }
 export type RealtimeMetricsSubscriptionStatus = "Enabled" | "Disabled" | (string & {});
 export interface RealtimeMetricsSubscriptionConfig {
   RealtimeMetricsSubscriptionStatus: RealtimeMetricsSubscriptionStatus;
 }
 export interface MonitoringSubscription {
-  RealtimeMetricsSubscriptionConfig?: RealtimeMetricsSubscriptionConfig;
+  RealtimeMetricsSubscriptionConfig?: RealtimeMetricsSubscriptionConfig | undefined;
 }
 export interface CreateMonitoringSubscriptionRequest {
   DistributionId: string;
   MonitoringSubscription: MonitoringSubscription;
 }
 export interface CreateMonitoringSubscriptionResult {
-  MonitoringSubscription?: MonitoringSubscription;
+  MonitoringSubscription?: MonitoringSubscription | undefined;
 }
 export type OriginAccessControlSigningProtocols = "sigv4" | "sigv4a" | (string & {});
 export type OriginAccessControlSigningBehaviors =
@@ -2045,7 +2075,7 @@ export type OriginAccessControlOriginTypes =
   | (string & {});
 export interface OriginAccessControlConfig {
   Name: string;
-  Description?: string;
+  Description?: string | undefined;
   SigningProtocol: OriginAccessControlSigningProtocols;
   SigningBehavior: OriginAccessControlSigningBehaviors;
   OriginAccessControlOriginType: OriginAccessControlOriginTypes;
@@ -2055,12 +2085,12 @@ export interface CreateOriginAccessControlRequest {
 }
 export interface OriginAccessControl {
   Id: string;
-  OriginAccessControlConfig?: OriginAccessControlConfig;
+  OriginAccessControlConfig?: OriginAccessControlConfig | undefined;
 }
 export interface CreateOriginAccessControlResult {
-  OriginAccessControl?: OriginAccessControl;
-  Location?: string;
-  ETag?: string;
+  OriginAccessControl?: OriginAccessControl | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export type OriginRequestPolicyHeaderBehavior =
   | "none"
@@ -2071,7 +2101,7 @@ export type OriginRequestPolicyHeaderBehavior =
   | (string & {});
 export interface OriginRequestPolicyHeadersConfig {
   HeaderBehavior: OriginRequestPolicyHeaderBehavior;
-  Headers?: Headers;
+  Headers?: Headers | undefined;
 }
 export type OriginRequestPolicyCookieBehavior =
   | "none"
@@ -2081,7 +2111,7 @@ export type OriginRequestPolicyCookieBehavior =
   | (string & {});
 export interface OriginRequestPolicyCookiesConfig {
   CookieBehavior: OriginRequestPolicyCookieBehavior;
-  Cookies?: CookieNames;
+  Cookies?: CookieNames | undefined;
 }
 export type OriginRequestPolicyQueryStringBehavior =
   | "none"
@@ -2091,10 +2121,10 @@ export type OriginRequestPolicyQueryStringBehavior =
   | (string & {});
 export interface OriginRequestPolicyQueryStringsConfig {
   QueryStringBehavior: OriginRequestPolicyQueryStringBehavior;
-  QueryStrings?: QueryStringNames;
+  QueryStrings?: QueryStringNames | undefined;
 }
 export interface OriginRequestPolicyConfig {
-  Comment?: string;
+  Comment?: string | undefined;
   Name: string;
   HeadersConfig: OriginRequestPolicyHeadersConfig;
   CookiesConfig: OriginRequestPolicyCookiesConfig;
@@ -2109,15 +2139,15 @@ export interface OriginRequestPolicy {
   OriginRequestPolicyConfig: OriginRequestPolicyConfig;
 }
 export interface CreateOriginRequestPolicyResult {
-  OriginRequestPolicy?: OriginRequestPolicy;
-  Location?: string;
-  ETag?: string;
+  OriginRequestPolicy?: OriginRequestPolicy | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface PublicKeyConfig {
   CallerReference: string;
   Name: string;
   EncodedKey: string;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface CreatePublicKeyRequest {
   PublicKeyConfig: PublicKeyConfig;
@@ -2128,9 +2158,9 @@ export interface PublicKey {
   PublicKeyConfig: PublicKeyConfig;
 }
 export interface CreatePublicKeyResult {
-  PublicKey?: PublicKey;
-  Location?: string;
-  ETag?: string;
+  PublicKey?: PublicKey | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface KinesisStreamConfig {
   RoleARN: string;
@@ -2138,7 +2168,7 @@ export interface KinesisStreamConfig {
 }
 export interface EndPoint {
   StreamType: string;
-  KinesisStreamConfig?: KinesisStreamConfig;
+  KinesisStreamConfig?: KinesisStreamConfig | undefined;
 }
 export type EndPointList = EndPoint[];
 export type FieldList = string[];
@@ -2156,7 +2186,7 @@ export interface RealtimeLogConfig {
   Fields: string[];
 }
 export interface CreateRealtimeLogConfigResult {
-  RealtimeLogConfig?: RealtimeLogConfig;
+  RealtimeLogConfig?: RealtimeLogConfig | undefined;
 }
 export type AccessControlAllowOriginsList = string[];
 export interface ResponseHeadersPolicyAccessControlAllowOrigins {
@@ -2186,22 +2216,22 @@ export interface ResponseHeadersPolicyAccessControlAllowMethods {
 export type AccessControlExposeHeadersList = string[];
 export interface ResponseHeadersPolicyAccessControlExposeHeaders {
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface ResponseHeadersPolicyCorsConfig {
   AccessControlAllowOrigins: ResponseHeadersPolicyAccessControlAllowOrigins;
   AccessControlAllowHeaders: ResponseHeadersPolicyAccessControlAllowHeaders;
   AccessControlAllowMethods: ResponseHeadersPolicyAccessControlAllowMethods;
   AccessControlAllowCredentials: boolean;
-  AccessControlExposeHeaders?: ResponseHeadersPolicyAccessControlExposeHeaders;
-  AccessControlMaxAgeSec?: number;
+  AccessControlExposeHeaders?: ResponseHeadersPolicyAccessControlExposeHeaders | undefined;
+  AccessControlMaxAgeSec?: number | undefined;
   OriginOverride: boolean;
 }
 export interface ResponseHeadersPolicyXSSProtection {
   Override: boolean;
   Protection: boolean;
-  ModeBlock?: boolean;
-  ReportUri?: string;
+  ModeBlock?: boolean | undefined;
+  ReportUri?: string | undefined;
 }
 export type FrameOptionsList = "DENY" | "SAMEORIGIN" | (string & {});
 export interface ResponseHeadersPolicyFrameOptions {
@@ -2231,22 +2261,22 @@ export interface ResponseHeadersPolicyContentTypeOptions {
 }
 export interface ResponseHeadersPolicyStrictTransportSecurity {
   Override: boolean;
-  IncludeSubdomains?: boolean;
-  Preload?: boolean;
+  IncludeSubdomains?: boolean | undefined;
+  Preload?: boolean | undefined;
   AccessControlMaxAgeSec: number;
 }
 export interface ResponseHeadersPolicySecurityHeadersConfig {
-  XSSProtection?: ResponseHeadersPolicyXSSProtection;
-  FrameOptions?: ResponseHeadersPolicyFrameOptions;
-  ReferrerPolicy?: ResponseHeadersPolicyReferrerPolicy;
-  ContentSecurityPolicy?: ResponseHeadersPolicyContentSecurityPolicy;
-  ContentTypeOptions?: ResponseHeadersPolicyContentTypeOptions;
-  StrictTransportSecurity?: ResponseHeadersPolicyStrictTransportSecurity;
+  XSSProtection?: ResponseHeadersPolicyXSSProtection | undefined;
+  FrameOptions?: ResponseHeadersPolicyFrameOptions | undefined;
+  ReferrerPolicy?: ResponseHeadersPolicyReferrerPolicy | undefined;
+  ContentSecurityPolicy?: ResponseHeadersPolicyContentSecurityPolicy | undefined;
+  ContentTypeOptions?: ResponseHeadersPolicyContentTypeOptions | undefined;
+  StrictTransportSecurity?: ResponseHeadersPolicyStrictTransportSecurity | undefined;
 }
 export type SamplingRate = number;
 export interface ResponseHeadersPolicyServerTimingHeadersConfig {
   Enabled: boolean;
-  SamplingRate?: number;
+  SamplingRate?: number | undefined;
 }
 export interface ResponseHeadersPolicyCustomHeader {
   Header: string;
@@ -2256,7 +2286,7 @@ export interface ResponseHeadersPolicyCustomHeader {
 export type ResponseHeadersPolicyCustomHeaderList = ResponseHeadersPolicyCustomHeader[];
 export interface ResponseHeadersPolicyCustomHeadersConfig {
   Quantity: number;
-  Items?: ResponseHeadersPolicyCustomHeader[];
+  Items?: ResponseHeadersPolicyCustomHeader[] | undefined;
 }
 export interface ResponseHeadersPolicyRemoveHeader {
   Header: string;
@@ -2264,16 +2294,16 @@ export interface ResponseHeadersPolicyRemoveHeader {
 export type ResponseHeadersPolicyRemoveHeaderList = ResponseHeadersPolicyRemoveHeader[];
 export interface ResponseHeadersPolicyRemoveHeadersConfig {
   Quantity: number;
-  Items?: ResponseHeadersPolicyRemoveHeader[];
+  Items?: ResponseHeadersPolicyRemoveHeader[] | undefined;
 }
 export interface ResponseHeadersPolicyConfig {
-  Comment?: string;
+  Comment?: string | undefined;
   Name: string;
-  CorsConfig?: ResponseHeadersPolicyCorsConfig;
-  SecurityHeadersConfig?: ResponseHeadersPolicySecurityHeadersConfig;
-  ServerTimingHeadersConfig?: ResponseHeadersPolicyServerTimingHeadersConfig;
-  CustomHeadersConfig?: ResponseHeadersPolicyCustomHeadersConfig;
-  RemoveHeadersConfig?: ResponseHeadersPolicyRemoveHeadersConfig;
+  CorsConfig?: ResponseHeadersPolicyCorsConfig | undefined;
+  SecurityHeadersConfig?: ResponseHeadersPolicySecurityHeadersConfig | undefined;
+  ServerTimingHeadersConfig?: ResponseHeadersPolicyServerTimingHeadersConfig | undefined;
+  CustomHeadersConfig?: ResponseHeadersPolicyCustomHeadersConfig | undefined;
+  RemoveHeadersConfig?: ResponseHeadersPolicyRemoveHeadersConfig | undefined;
 }
 export interface CreateResponseHeadersPolicyRequest {
   ResponseHeadersPolicyConfig: ResponseHeadersPolicyConfig;
@@ -2284,9 +2314,9 @@ export interface ResponseHeadersPolicy {
   ResponseHeadersPolicyConfig: ResponseHeadersPolicyConfig;
 }
 export interface CreateResponseHeadersPolicyResult {
-  ResponseHeadersPolicy?: ResponseHeadersPolicy;
-  Location?: string;
-  ETag?: string;
+  ResponseHeadersPolicy?: ResponseHeadersPolicy | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface S3Origin {
   DomainName: string;
@@ -2300,11 +2330,11 @@ export interface StreamingLoggingConfig {
 export interface StreamingDistributionConfig {
   CallerReference: string;
   S3Origin: S3Origin;
-  Aliases?: Aliases;
+  Aliases?: Aliases | undefined;
   Comment: string;
-  Logging?: StreamingLoggingConfig;
+  Logging?: StreamingLoggingConfig | undefined;
   TrustedSigners: TrustedSigners;
-  PriceClass?: PriceClass;
+  PriceClass?: PriceClass | undefined;
   Enabled: boolean;
 }
 export interface CreateStreamingDistributionRequest {
@@ -2314,15 +2344,15 @@ export interface StreamingDistribution {
   Id: string;
   ARN: string;
   Status: string;
-  LastModifiedTime?: Date;
+  LastModifiedTime?: Date | undefined;
   DomainName: string;
   ActiveTrustedSigners: ActiveTrustedSigners;
   StreamingDistributionConfig: StreamingDistributionConfig;
 }
 export interface CreateStreamingDistributionResult {
-  StreamingDistribution?: StreamingDistribution;
-  Location?: string;
-  ETag?: string;
+  StreamingDistribution?: StreamingDistribution | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface StreamingDistributionConfigWithTags {
   StreamingDistributionConfig: StreamingDistributionConfig;
@@ -2332,15 +2362,15 @@ export interface CreateStreamingDistributionWithTagsRequest {
   StreamingDistributionConfigWithTags: StreamingDistributionConfigWithTags;
 }
 export interface CreateStreamingDistributionWithTagsResult {
-  StreamingDistribution?: StreamingDistribution;
-  Location?: string;
-  ETag?: string;
+  StreamingDistribution?: StreamingDistribution | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface CaCertificatesBundleS3Location {
   Bucket: string;
   Key: string;
   Region: string;
-  Version?: string;
+  Version?: string | undefined;
 }
 export type CaCertificatesBundleSource = {
   CaCertificatesBundleS3Location: CaCertificatesBundleS3Location;
@@ -2348,49 +2378,51 @@ export type CaCertificatesBundleSource = {
 export interface CreateTrustStoreRequest {
   Name: string;
   CaCertificatesBundleSource: CaCertificatesBundleSource;
-  UseClientCertificateOCSPEndpoint?: boolean;
-  Tags?: Tags;
+  UseClientCertificateOCSPEndpoint?: boolean | undefined;
+  Tags?: Tags | undefined;
 }
 export type TrustStoreStatus = "pending" | "active" | "failed" | (string & {});
 export interface TrustStore {
-  Id?: string;
-  Arn?: string;
-  Name?: string;
-  Status?: TrustStoreStatus;
-  NumberOfCaCertificates?: number;
-  LastModifiedTime?: Date;
-  Reason?: string;
-  UseClientCertificateOCSPEndpoint?: boolean;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  Status?: TrustStoreStatus | undefined;
+  NumberOfCaCertificates?: number | undefined;
+  LastModifiedTime?: Date | undefined;
+  Reason?: string | undefined;
+  UseClientCertificateOCSPEndpoint?: boolean | undefined;
 }
 export interface CreateTrustStoreResult {
-  TrustStore?: TrustStore;
-  ETag?: string;
+  TrustStore?: TrustStore | undefined;
+  ETag?: string | undefined;
 }
+export type VpcIpAddressType = "ipv4" | "dualstack" | (string & {});
 export interface VpcOriginEndpointConfig {
   Name: string;
   Arn: string;
   HTTPPort: number;
   HTTPSPort: number;
   OriginProtocolPolicy: OriginProtocolPolicy;
-  OriginSslProtocols?: OriginSslProtocols;
+  OriginSslProtocols?: OriginSslProtocols | undefined;
+  IpAddressType?: VpcIpAddressType | undefined;
 }
 export interface CreateVpcOriginRequest {
   VpcOriginEndpointConfig: VpcOriginEndpointConfig;
-  Tags?: Tags;
+  Tags?: Tags | undefined;
 }
 export interface VpcOrigin {
   Id: string;
   Arn: string;
-  AccountId?: string;
+  AccountId?: string | undefined;
   Status: string;
   CreatedTime: Date;
   LastModifiedTime: Date;
   VpcOriginEndpointConfig: VpcOriginEndpointConfig;
 }
 export interface CreateVpcOriginResult {
-  VpcOrigin?: VpcOrigin;
-  Location?: string;
-  ETag?: string;
+  VpcOrigin?: VpcOrigin | undefined;
+  Location?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface DeleteAnycastIpListRequest {
   Id: string;
@@ -2399,12 +2431,12 @@ export interface DeleteAnycastIpListRequest {
 export interface DeleteAnycastIpListResponse {}
 export interface DeleteCachePolicyRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteCachePolicyResponse {}
 export interface DeleteCloudFrontOriginAccessIdentityRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteCloudFrontOriginAccessIdentityResponse {}
 export interface DeleteConnectionFunctionRequest {
@@ -2419,12 +2451,12 @@ export interface DeleteConnectionGroupRequest {
 export interface DeleteConnectionGroupResponse {}
 export interface DeleteContinuousDeploymentPolicyRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteContinuousDeploymentPolicyResponse {}
 export interface DeleteDistributionRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteDistributionResponse {}
 export interface DeleteDistributionTenantRequest {
@@ -2434,12 +2466,12 @@ export interface DeleteDistributionTenantRequest {
 export interface DeleteDistributionTenantResponse {}
 export interface DeleteFieldLevelEncryptionConfigRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteFieldLevelEncryptionConfigResponse {}
 export interface DeleteFieldLevelEncryptionProfileRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteFieldLevelEncryptionProfileResponse {}
 export interface DeleteFunctionRequest {
@@ -2449,7 +2481,7 @@ export interface DeleteFunctionRequest {
 export interface DeleteFunctionResponse {}
 export interface DeleteKeyGroupRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteKeyGroupResponse {}
 export interface DeleteKeyValueStoreRequest {
@@ -2463,22 +2495,22 @@ export interface DeleteMonitoringSubscriptionRequest {
 export interface DeleteMonitoringSubscriptionResult {}
 export interface DeleteOriginAccessControlRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteOriginAccessControlResponse {}
 export interface DeleteOriginRequestPolicyRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteOriginRequestPolicyResponse {}
 export interface DeletePublicKeyRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeletePublicKeyResponse {}
 export interface DeleteRealtimeLogConfigRequest {
-  Name?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface DeleteRealtimeLogConfigResponse {}
 export interface DeleteResourcePolicyRequest {
@@ -2487,12 +2519,12 @@ export interface DeleteResourcePolicyRequest {
 export interface DeleteResourcePolicyResponse {}
 export interface DeleteResponseHeadersPolicyRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteResponseHeadersPolicyResponse {}
 export interface DeleteStreamingDistributionRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DeleteStreamingDistributionResponse {}
 export interface DeleteTrustStoreRequest {
@@ -2505,212 +2537,212 @@ export interface DeleteVpcOriginRequest {
   IfMatch: string;
 }
 export interface DeleteVpcOriginResult {
-  VpcOrigin?: VpcOrigin;
-  ETag?: string;
+  VpcOrigin?: VpcOrigin | undefined;
+  ETag?: string | undefined;
 }
 export interface DescribeConnectionFunctionRequest {
   Identifier: string;
-  Stage?: FunctionStage;
+  Stage?: FunctionStage | undefined;
 }
 export interface DescribeConnectionFunctionResult {
-  ConnectionFunctionSummary?: ConnectionFunctionSummary;
-  ETag?: string;
+  ConnectionFunctionSummary?: ConnectionFunctionSummary | undefined;
+  ETag?: string | undefined;
 }
 export interface DescribeFunctionRequest {
   Name: string;
-  Stage?: FunctionStage;
+  Stage?: FunctionStage | undefined;
 }
 export interface DescribeFunctionResult {
-  FunctionSummary?: FunctionSummary;
-  ETag?: string;
+  FunctionSummary?: FunctionSummary | undefined;
+  ETag?: string | undefined;
 }
 export interface DescribeKeyValueStoreRequest {
   Name: string;
 }
 export interface DescribeKeyValueStoreResult {
-  KeyValueStore?: KeyValueStore;
-  ETag?: string;
+  KeyValueStore?: KeyValueStore | undefined;
+  ETag?: string | undefined;
 }
 export interface DisassociateDistributionTenantWebACLRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DisassociateDistributionTenantWebACLResult {
-  Id?: string;
-  ETag?: string;
+  Id?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface DisassociateDistributionWebACLRequest {
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface DisassociateDistributionWebACLResult {
-  Id?: string;
-  ETag?: string;
+  Id?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface GetAnycastIpListRequest {
   Id: string;
 }
 export interface GetAnycastIpListResult {
-  AnycastIpList?: AnycastIpList;
-  ETag?: string;
+  AnycastIpList?: AnycastIpList | undefined;
+  ETag?: string | undefined;
 }
 export interface GetCachePolicyRequest {
   Id: string;
 }
 export interface GetCachePolicyResult {
-  CachePolicy?: CachePolicy;
-  ETag?: string;
+  CachePolicy?: CachePolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface GetCachePolicyConfigRequest {
   Id: string;
 }
 export interface GetCachePolicyConfigResult {
-  CachePolicyConfig?: CachePolicyConfig;
-  ETag?: string;
+  CachePolicyConfig?: CachePolicyConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetCloudFrontOriginAccessIdentityRequest {
   Id: string;
 }
 export interface GetCloudFrontOriginAccessIdentityResult {
-  CloudFrontOriginAccessIdentity?: CloudFrontOriginAccessIdentity;
-  ETag?: string;
+  CloudFrontOriginAccessIdentity?: CloudFrontOriginAccessIdentity | undefined;
+  ETag?: string | undefined;
 }
 export interface GetCloudFrontOriginAccessIdentityConfigRequest {
   Id: string;
 }
 export interface GetCloudFrontOriginAccessIdentityConfigResult {
-  CloudFrontOriginAccessIdentityConfig?: CloudFrontOriginAccessIdentityConfig;
-  ETag?: string;
+  CloudFrontOriginAccessIdentityConfig?: CloudFrontOriginAccessIdentityConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetConnectionFunctionRequest {
   Identifier: string;
-  Stage?: FunctionStage;
+  Stage?: FunctionStage | undefined;
 }
 export interface GetConnectionFunctionResult {
-  ConnectionFunctionCode?: T.StreamingOutputBody;
-  ETag?: string;
-  ContentType?: string;
+  ConnectionFunctionCode?: T.StreamingOutputBody | undefined;
+  ETag?: string | undefined;
+  ContentType?: string | undefined;
 }
 export interface GetConnectionGroupRequest {
   Identifier: string;
 }
 export interface GetConnectionGroupResult {
-  ConnectionGroup?: ConnectionGroup;
-  ETag?: string;
+  ConnectionGroup?: ConnectionGroup | undefined;
+  ETag?: string | undefined;
 }
 export interface GetConnectionGroupByRoutingEndpointRequest {
   RoutingEndpoint: string;
 }
 export interface GetConnectionGroupByRoutingEndpointResult {
-  ConnectionGroup?: ConnectionGroup;
-  ETag?: string;
+  ConnectionGroup?: ConnectionGroup | undefined;
+  ETag?: string | undefined;
 }
 export interface GetContinuousDeploymentPolicyRequest {
   Id: string;
 }
 export interface GetContinuousDeploymentPolicyResult {
-  ContinuousDeploymentPolicy?: ContinuousDeploymentPolicy;
-  ETag?: string;
+  ContinuousDeploymentPolicy?: ContinuousDeploymentPolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface GetContinuousDeploymentPolicyConfigRequest {
   Id: string;
 }
 export interface GetContinuousDeploymentPolicyConfigResult {
-  ContinuousDeploymentPolicyConfig?: ContinuousDeploymentPolicyConfig;
-  ETag?: string;
+  ContinuousDeploymentPolicyConfig?: ContinuousDeploymentPolicyConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetDistributionRequest {
   Id: string;
 }
 export interface GetDistributionResult {
-  Distribution?: Distribution;
-  ETag?: string;
+  Distribution?: Distribution | undefined;
+  ETag?: string | undefined;
 }
 export interface GetDistributionConfigRequest {
   Id: string;
 }
 export interface GetDistributionConfigResult {
-  DistributionConfig?: DistributionConfig;
-  ETag?: string;
+  DistributionConfig?: DistributionConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetDistributionTenantRequest {
   Identifier: string;
 }
 export interface GetDistributionTenantResult {
-  DistributionTenant?: DistributionTenant;
-  ETag?: string;
+  DistributionTenant?: DistributionTenant | undefined;
+  ETag?: string | undefined;
 }
 export interface GetDistributionTenantByDomainRequest {
   Domain: string;
 }
 export interface GetDistributionTenantByDomainResult {
-  DistributionTenant?: DistributionTenant;
-  ETag?: string;
+  DistributionTenant?: DistributionTenant | undefined;
+  ETag?: string | undefined;
 }
 export interface GetFieldLevelEncryptionRequest {
   Id: string;
 }
 export interface GetFieldLevelEncryptionResult {
-  FieldLevelEncryption?: FieldLevelEncryption;
-  ETag?: string;
+  FieldLevelEncryption?: FieldLevelEncryption | undefined;
+  ETag?: string | undefined;
 }
 export interface GetFieldLevelEncryptionConfigRequest {
   Id: string;
 }
 export interface GetFieldLevelEncryptionConfigResult {
-  FieldLevelEncryptionConfig?: FieldLevelEncryptionConfig;
-  ETag?: string;
+  FieldLevelEncryptionConfig?: FieldLevelEncryptionConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetFieldLevelEncryptionProfileRequest {
   Id: string;
 }
 export interface GetFieldLevelEncryptionProfileResult {
-  FieldLevelEncryptionProfile?: FieldLevelEncryptionProfile;
-  ETag?: string;
+  FieldLevelEncryptionProfile?: FieldLevelEncryptionProfile | undefined;
+  ETag?: string | undefined;
 }
 export interface GetFieldLevelEncryptionProfileConfigRequest {
   Id: string;
 }
 export interface GetFieldLevelEncryptionProfileConfigResult {
-  FieldLevelEncryptionProfileConfig?: FieldLevelEncryptionProfileConfig;
-  ETag?: string;
+  FieldLevelEncryptionProfileConfig?: FieldLevelEncryptionProfileConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetFunctionRequest {
   Name: string;
-  Stage?: FunctionStage;
+  Stage?: FunctionStage | undefined;
 }
 export interface GetFunctionResult {
-  FunctionCode?: T.StreamingOutputBody;
-  ETag?: string;
-  ContentType?: string;
+  FunctionCode?: T.StreamingOutputBody | undefined;
+  ETag?: string | undefined;
+  ContentType?: string | undefined;
 }
 export interface GetInvalidationRequest {
   DistributionId: string;
   Id: string;
 }
 export interface GetInvalidationResult {
-  Invalidation?: Invalidation;
+  Invalidation?: Invalidation | undefined;
 }
 export interface GetInvalidationForDistributionTenantRequest {
   DistributionTenantId: string;
   Id: string;
 }
 export interface GetInvalidationForDistributionTenantResult {
-  Invalidation?: Invalidation;
+  Invalidation?: Invalidation | undefined;
 }
 export interface GetKeyGroupRequest {
   Id: string;
 }
 export interface GetKeyGroupResult {
-  KeyGroup?: KeyGroup;
-  ETag?: string;
+  KeyGroup?: KeyGroup | undefined;
+  ETag?: string | undefined;
 }
 export interface GetKeyGroupConfigRequest {
   Id: string;
 }
 export interface GetKeyGroupConfigResult {
-  KeyGroupConfig?: KeyGroupConfig;
-  ETag?: string;
+  KeyGroupConfig?: KeyGroupConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetManagedCertificateDetailsRequest {
   Identifier: string;
@@ -2726,126 +2758,126 @@ export type ManagedCertificateStatus =
   | (string & {});
 export interface ValidationTokenDetail {
   Domain: string;
-  RedirectTo?: string;
-  RedirectFrom?: string;
+  RedirectTo?: string | undefined;
+  RedirectFrom?: string | undefined;
 }
 export type ValidationTokenDetailList = ValidationTokenDetail[];
 export interface ManagedCertificateDetails {
-  CertificateArn?: string;
-  CertificateStatus?: ManagedCertificateStatus;
-  ValidationTokenHost?: ValidationTokenHost;
-  ValidationTokenDetails?: ValidationTokenDetail[];
+  CertificateArn?: string | undefined;
+  CertificateStatus?: ManagedCertificateStatus | undefined;
+  ValidationTokenHost?: ValidationTokenHost | undefined;
+  ValidationTokenDetails?: ValidationTokenDetail[] | undefined;
 }
 export interface GetManagedCertificateDetailsResult {
-  ManagedCertificateDetails?: ManagedCertificateDetails;
+  ManagedCertificateDetails?: ManagedCertificateDetails | undefined;
 }
 export interface GetMonitoringSubscriptionRequest {
   DistributionId: string;
 }
 export interface GetMonitoringSubscriptionResult {
-  MonitoringSubscription?: MonitoringSubscription;
+  MonitoringSubscription?: MonitoringSubscription | undefined;
 }
 export interface GetOriginAccessControlRequest {
   Id: string;
 }
 export interface GetOriginAccessControlResult {
-  OriginAccessControl?: OriginAccessControl;
-  ETag?: string;
+  OriginAccessControl?: OriginAccessControl | undefined;
+  ETag?: string | undefined;
 }
 export interface GetOriginAccessControlConfigRequest {
   Id: string;
 }
 export interface GetOriginAccessControlConfigResult {
-  OriginAccessControlConfig?: OriginAccessControlConfig;
-  ETag?: string;
+  OriginAccessControlConfig?: OriginAccessControlConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetOriginRequestPolicyRequest {
   Id: string;
 }
 export interface GetOriginRequestPolicyResult {
-  OriginRequestPolicy?: OriginRequestPolicy;
-  ETag?: string;
+  OriginRequestPolicy?: OriginRequestPolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface GetOriginRequestPolicyConfigRequest {
   Id: string;
 }
 export interface GetOriginRequestPolicyConfigResult {
-  OriginRequestPolicyConfig?: OriginRequestPolicyConfig;
-  ETag?: string;
+  OriginRequestPolicyConfig?: OriginRequestPolicyConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetPublicKeyRequest {
   Id: string;
 }
 export interface GetPublicKeyResult {
-  PublicKey?: PublicKey;
-  ETag?: string;
+  PublicKey?: PublicKey | undefined;
+  ETag?: string | undefined;
 }
 export interface GetPublicKeyConfigRequest {
   Id: string;
 }
 export interface GetPublicKeyConfigResult {
-  PublicKeyConfig?: PublicKeyConfig;
-  ETag?: string;
+  PublicKeyConfig?: PublicKeyConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetRealtimeLogConfigRequest {
-  Name?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface GetRealtimeLogConfigResult {
-  RealtimeLogConfig?: RealtimeLogConfig;
+  RealtimeLogConfig?: RealtimeLogConfig | undefined;
 }
 export interface GetResourcePolicyRequest {
   ResourceArn: string;
 }
 export interface GetResourcePolicyResult {
-  ResourceArn?: string;
-  PolicyDocument?: string;
+  ResourceArn?: string | undefined;
+  PolicyDocument?: string | undefined;
 }
 export interface GetResponseHeadersPolicyRequest {
   Id: string;
 }
 export interface GetResponseHeadersPolicyResult {
-  ResponseHeadersPolicy?: ResponseHeadersPolicy;
-  ETag?: string;
+  ResponseHeadersPolicy?: ResponseHeadersPolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface GetResponseHeadersPolicyConfigRequest {
   Id: string;
 }
 export interface GetResponseHeadersPolicyConfigResult {
-  ResponseHeadersPolicyConfig?: ResponseHeadersPolicyConfig;
-  ETag?: string;
+  ResponseHeadersPolicyConfig?: ResponseHeadersPolicyConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetStreamingDistributionRequest {
   Id: string;
 }
 export interface GetStreamingDistributionResult {
-  StreamingDistribution?: StreamingDistribution;
-  ETag?: string;
+  StreamingDistribution?: StreamingDistribution | undefined;
+  ETag?: string | undefined;
 }
 export interface GetStreamingDistributionConfigRequest {
   Id: string;
 }
 export interface GetStreamingDistributionConfigResult {
-  StreamingDistributionConfig?: StreamingDistributionConfig;
-  ETag?: string;
+  StreamingDistributionConfig?: StreamingDistributionConfig | undefined;
+  ETag?: string | undefined;
 }
 export interface GetTrustStoreRequest {
   Identifier: string;
 }
 export interface GetTrustStoreResult {
-  TrustStore?: TrustStore;
-  ETag?: string;
+  TrustStore?: TrustStore | undefined;
+  ETag?: string | undefined;
 }
 export interface GetVpcOriginRequest {
   Id: string;
 }
 export interface GetVpcOriginResult {
-  VpcOrigin?: VpcOrigin;
-  ETag?: string;
+  VpcOrigin?: VpcOrigin | undefined;
+  ETag?: string | undefined;
 }
 export interface ListAnycastIpListsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface AnycastIpListSummary {
   Id: string;
@@ -2854,27 +2886,27 @@ export interface AnycastIpListSummary {
   Arn: string;
   IpCount: number;
   LastModifiedTime: Date;
-  IpAddressType?: IpAddressType;
-  ETag?: string;
-  IpamConfig?: IpamConfig;
+  IpAddressType?: IpAddressType | undefined;
+  ETag?: string | undefined;
+  IpamConfig?: IpamConfig | undefined;
 }
 export type AnycastIpListSummaries = AnycastIpListSummary[];
 export interface AnycastIpListCollection {
-  Items?: AnycastIpListSummary[];
-  Marker?: string;
-  NextMarker?: string;
+  Items?: AnycastIpListSummary[] | undefined;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
 }
 export interface ListAnycastIpListsResult {
-  AnycastIpLists?: AnycastIpListCollection;
+  AnycastIpLists?: AnycastIpListCollection | undefined;
 }
 export type CachePolicyType = "managed" | "custom" | (string & {});
 export interface ListCachePoliciesRequest {
-  Type?: CachePolicyType;
-  Marker?: string;
-  MaxItems?: number;
+  Type?: CachePolicyType | undefined;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface CachePolicySummary {
   Type: CachePolicyType;
@@ -2882,17 +2914,17 @@ export interface CachePolicySummary {
 }
 export type CachePolicySummaryList = CachePolicySummary[];
 export interface CachePolicyList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: CachePolicySummary[];
+  Items?: CachePolicySummary[] | undefined;
 }
 export interface ListCachePoliciesResult {
-  CachePolicyList?: CachePolicyList;
+  CachePolicyList?: CachePolicyList | undefined;
 }
 export interface ListCloudFrontOriginAccessIdentitiesRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface CloudFrontOriginAccessIdentitySummary {
   Id: string;
@@ -2901,15 +2933,15 @@ export interface CloudFrontOriginAccessIdentitySummary {
 }
 export type CloudFrontOriginAccessIdentitySummaryList = CloudFrontOriginAccessIdentitySummary[];
 export interface CloudFrontOriginAccessIdentityList {
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
-  Items?: CloudFrontOriginAccessIdentitySummary[];
+  Items?: CloudFrontOriginAccessIdentitySummary[] | undefined;
 }
 export interface ListCloudFrontOriginAccessIdentitiesResult {
-  CloudFrontOriginAccessIdentityList?: CloudFrontOriginAccessIdentityList;
+  CloudFrontOriginAccessIdentityList?: CloudFrontOriginAccessIdentityList | undefined;
 }
 export type DistributionIdString = string;
 export type AliasString = string;
@@ -2917,41 +2949,41 @@ export type ListConflictingAliasesMaxItemsInteger = number;
 export interface ListConflictingAliasesRequest {
   DistributionId: string;
   Alias: string;
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ConflictingAlias {
-  Alias?: string;
-  DistributionId?: string;
-  AccountId?: string;
+  Alias?: string | undefined;
+  DistributionId?: string | undefined;
+  AccountId?: string | undefined;
 }
 export type ConflictingAliases = ConflictingAlias[];
 export interface ConflictingAliasesList {
-  NextMarker?: string;
-  MaxItems?: number;
-  Quantity?: number;
-  Items?: ConflictingAlias[];
+  NextMarker?: string | undefined;
+  MaxItems?: number | undefined;
+  Quantity?: number | undefined;
+  Items?: ConflictingAlias[] | undefined;
 }
 export interface ListConflictingAliasesResult {
-  ConflictingAliasesList?: ConflictingAliasesList;
+  ConflictingAliasesList?: ConflictingAliasesList | undefined;
 }
 export interface ListConnectionFunctionsRequest {
-  Marker?: string;
-  MaxItems?: number;
-  Stage?: FunctionStage;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
+  Stage?: FunctionStage | undefined;
 }
 export type ConnectionFunctionSummaryList = ConnectionFunctionSummary[];
 export interface ListConnectionFunctionsResult {
-  NextMarker?: string;
-  ConnectionFunctions?: ConnectionFunctionSummary[];
+  NextMarker?: string | undefined;
+  ConnectionFunctions?: ConnectionFunctionSummary[] | undefined;
 }
 export interface ConnectionGroupAssociationFilter {
-  AnycastIpListId?: string;
+  AnycastIpListId?: string | undefined;
 }
 export interface ListConnectionGroupsRequest {
-  AssociationFilter?: ConnectionGroupAssociationFilter;
-  Marker?: string;
-  MaxItems?: number;
+  AssociationFilter?: ConnectionGroupAssociationFilter | undefined;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ConnectionGroupSummary {
   Id: string;
@@ -2961,47 +2993,48 @@ export interface ConnectionGroupSummary {
   CreatedTime: Date;
   LastModifiedTime: Date;
   ETag: string;
-  AnycastIpListId?: string;
-  Enabled?: boolean;
-  Status?: string;
-  IsDefault?: boolean;
+  AnycastIpListId?: string | undefined;
+  Enabled?: boolean | undefined;
+  Status?: string | undefined;
+  IsDefault?: boolean | undefined;
+  ViewerFallback?: ViewerFallback | undefined;
 }
 export type ConnectionGroupSummaryList = ConnectionGroupSummary[];
 export interface ListConnectionGroupsResult {
-  NextMarker?: string;
-  ConnectionGroups?: ConnectionGroupSummary[];
+  NextMarker?: string | undefined;
+  ConnectionGroups?: ConnectionGroupSummary[] | undefined;
 }
 export interface ListContinuousDeploymentPoliciesRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ContinuousDeploymentPolicySummary {
   ContinuousDeploymentPolicy: ContinuousDeploymentPolicy;
 }
 export type ContinuousDeploymentPolicySummaryList = ContinuousDeploymentPolicySummary[];
 export interface ContinuousDeploymentPolicyList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: ContinuousDeploymentPolicySummary[];
+  Items?: ContinuousDeploymentPolicySummary[] | undefined;
 }
 export interface ListContinuousDeploymentPoliciesResult {
-  ContinuousDeploymentPolicyList?: ContinuousDeploymentPolicyList;
+  ContinuousDeploymentPolicyList?: ContinuousDeploymentPolicyList | undefined;
 }
 export interface ListDistributionsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface DistributionSummary {
   Id: string;
   ARN: string;
-  ETag?: string;
+  ETag?: string | undefined;
   Status: string;
   LastModifiedTime: Date;
   DomainName: string;
   Aliases: Aliases;
   Origins: Origins;
-  OriginGroups?: OriginGroups;
+  OriginGroups?: OriginGroups | undefined;
   DefaultCacheBehavior: DefaultCacheBehavior;
   CacheBehaviors: CacheBehaviors;
   CustomErrorResponses: CustomErrorResponses;
@@ -3010,89 +3043,89 @@ export interface DistributionSummary {
   Enabled: boolean;
   ViewerCertificate: ViewerCertificate;
   Restrictions: Restrictions;
-  WebACLId?: string;
+  WebACLId?: string | undefined;
   HttpVersion: HttpVersion;
   IsIPV6Enabled: boolean;
-  AliasICPRecordals?: AliasICPRecordal[];
+  AliasICPRecordals?: AliasICPRecordal[] | undefined;
   Staging: boolean;
-  ConnectionMode?: ConnectionMode;
-  AnycastIpListId?: string;
-  ViewerMtlsConfig?: ViewerMtlsConfig;
-  ConnectionFunctionAssociation?: ConnectionFunctionAssociation;
+  ConnectionMode?: ConnectionMode | undefined;
+  AnycastIpListId?: string | undefined;
+  ViewerMtlsConfig?: ViewerMtlsConfig | undefined;
+  ConnectionFunctionAssociation?: ConnectionFunctionAssociation | undefined;
 }
 export type DistributionSummaryList = DistributionSummary[];
 export interface DistributionList {
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
-  Items?: DistributionSummary[];
+  Items?: DistributionSummary[] | undefined;
 }
 export interface ListDistributionsResult {
-  DistributionList?: DistributionList;
+  DistributionList?: DistributionList | undefined;
 }
 export interface ListDistributionsByAnycastIpListIdRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   AnycastIpListId: string;
 }
 export interface ListDistributionsByAnycastIpListIdResult {
-  DistributionList?: DistributionList;
+  DistributionList?: DistributionList | undefined;
 }
 export interface ListDistributionsByCachePolicyIdRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   CachePolicyId: string;
 }
 export type DistributionIdListSummary = string[];
 export interface DistributionIdList {
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface ListDistributionsByCachePolicyIdResult {
-  DistributionIdList?: DistributionIdList;
+  DistributionIdList?: DistributionIdList | undefined;
 }
 export interface ListDistributionsByConnectionFunctionRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   ConnectionFunctionIdentifier: string;
 }
 export interface ListDistributionsByConnectionFunctionResult {
-  DistributionList?: DistributionList;
+  DistributionList?: DistributionList | undefined;
 }
 export interface ListDistributionsByConnectionModeRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   ConnectionMode: ConnectionMode;
 }
 export interface ListDistributionsByConnectionModeResult {
-  DistributionList?: DistributionList;
+  DistributionList?: DistributionList | undefined;
 }
 export interface ListDistributionsByKeyGroupRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   KeyGroupId: string;
 }
 export interface ListDistributionsByKeyGroupResult {
-  DistributionIdList?: DistributionIdList;
+  DistributionIdList?: DistributionIdList | undefined;
 }
 export interface ListDistributionsByOriginRequestPolicyIdRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   OriginRequestPolicyId: string;
 }
 export interface ListDistributionsByOriginRequestPolicyIdResult {
-  DistributionIdList?: DistributionIdList;
+  DistributionIdList?: DistributionIdList | undefined;
 }
 export interface ListDistributionsByOwnedResourceRequest {
   ResourceArn: string;
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface DistributionIdOwner {
   DistributionId: string;
@@ -3100,65 +3133,65 @@ export interface DistributionIdOwner {
 }
 export type DistributionIdOwnerItemList = DistributionIdOwner[];
 export interface DistributionIdOwnerList {
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
-  Items?: DistributionIdOwner[];
+  Items?: DistributionIdOwner[] | undefined;
 }
 export interface ListDistributionsByOwnedResourceResult {
-  DistributionList?: DistributionIdOwnerList;
+  DistributionList?: DistributionIdOwnerList | undefined;
 }
 export interface ListDistributionsByRealtimeLogConfigRequest {
-  Marker?: string;
-  MaxItems?: number;
-  RealtimeLogConfigName?: string;
-  RealtimeLogConfigArn?: string;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
+  RealtimeLogConfigName?: string | undefined;
+  RealtimeLogConfigArn?: string | undefined;
 }
 export interface ListDistributionsByRealtimeLogConfigResult {
-  DistributionList?: DistributionList;
+  DistributionList?: DistributionList | undefined;
 }
 export interface ListDistributionsByResponseHeadersPolicyIdRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   ResponseHeadersPolicyId: string;
 }
 export interface ListDistributionsByResponseHeadersPolicyIdResult {
-  DistributionIdList?: DistributionIdList;
+  DistributionIdList?: DistributionIdList | undefined;
 }
 export interface ListDistributionsByTrustStoreRequest {
   TrustStoreIdentifier: string;
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ListDistributionsByTrustStoreResult {
-  DistributionList?: DistributionList;
+  DistributionList?: DistributionList | undefined;
 }
 export interface ListDistributionsByVpcOriginIdRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   VpcOriginId: string;
 }
 export interface ListDistributionsByVpcOriginIdResult {
-  DistributionIdList?: DistributionIdList;
+  DistributionIdList?: DistributionIdList | undefined;
 }
 export interface ListDistributionsByWebACLIdRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
   WebACLId: string;
 }
 export interface ListDistributionsByWebACLIdResult {
-  DistributionList?: DistributionList;
+  DistributionList?: DistributionList | undefined;
 }
 export interface DistributionTenantAssociationFilter {
-  DistributionId?: string;
-  ConnectionGroupId?: string;
+  DistributionId?: string | undefined;
+  ConnectionGroupId?: string | undefined;
 }
 export interface ListDistributionTenantsRequest {
-  AssociationFilter?: DistributionTenantAssociationFilter;
-  Marker?: string;
-  MaxItems?: number;
+  AssociationFilter?: DistributionTenantAssociationFilter | undefined;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface DistributionTenantSummary {
   Id: string;
@@ -3166,38 +3199,38 @@ export interface DistributionTenantSummary {
   Name: string;
   Arn: string;
   Domains: DomainResult[];
-  ConnectionGroupId?: string;
-  Customizations?: Customizations;
+  ConnectionGroupId?: string | undefined;
+  Customizations?: Customizations | undefined;
   CreatedTime: Date;
   LastModifiedTime: Date;
   ETag: string;
-  Enabled?: boolean;
-  Status?: string;
+  Enabled?: boolean | undefined;
+  Status?: string | undefined;
 }
 export type DistributionTenantList = DistributionTenantSummary[];
 export interface ListDistributionTenantsResult {
-  NextMarker?: string;
-  DistributionTenantList?: DistributionTenantSummary[];
+  NextMarker?: string | undefined;
+  DistributionTenantList?: DistributionTenantSummary[] | undefined;
 }
 export interface ListDistributionTenantsByCustomizationRequest {
-  WebACLArn?: string;
-  CertificateArn?: string;
-  Marker?: string;
-  MaxItems?: number;
+  WebACLArn?: string | undefined;
+  CertificateArn?: string | undefined;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ListDistributionTenantsByCustomizationResult {
-  NextMarker?: string;
-  DistributionTenantList?: DistributionTenantSummary[];
+  NextMarker?: string | undefined;
+  DistributionTenantList?: DistributionTenantSummary[] | undefined;
 }
 export interface DistributionResourceId {
-  DistributionId?: string;
-  DistributionTenantId?: string;
+  DistributionId?: string | undefined;
+  DistributionTenantId?: string | undefined;
 }
 export interface ListDomainConflictsRequest {
   Domain: string;
   DomainControlValidationResource: DistributionResourceId;
-  MaxItems?: number;
-  Marker?: string;
+  MaxItems?: number | undefined;
+  Marker?: string | undefined;
 }
 export type DistributionResourceType = "distribution" | "distribution-tenant" | (string & {});
 export interface DomainConflict {
@@ -3208,70 +3241,70 @@ export interface DomainConflict {
 }
 export type DomainConflictsList = DomainConflict[];
 export interface ListDomainConflictsResult {
-  DomainConflicts?: DomainConflict[];
-  NextMarker?: string;
+  DomainConflicts?: DomainConflict[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface ListFieldLevelEncryptionConfigsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface FieldLevelEncryptionSummary {
   Id: string;
   LastModifiedTime: Date;
-  Comment?: string;
-  QueryArgProfileConfig?: QueryArgProfileConfig;
-  ContentTypeProfileConfig?: ContentTypeProfileConfig;
+  Comment?: string | undefined;
+  QueryArgProfileConfig?: QueryArgProfileConfig | undefined;
+  ContentTypeProfileConfig?: ContentTypeProfileConfig | undefined;
 }
 export type FieldLevelEncryptionSummaryList = FieldLevelEncryptionSummary[];
 export interface FieldLevelEncryptionList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: FieldLevelEncryptionSummary[];
+  Items?: FieldLevelEncryptionSummary[] | undefined;
 }
 export interface ListFieldLevelEncryptionConfigsResult {
-  FieldLevelEncryptionList?: FieldLevelEncryptionList;
+  FieldLevelEncryptionList?: FieldLevelEncryptionList | undefined;
 }
 export interface ListFieldLevelEncryptionProfilesRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface FieldLevelEncryptionProfileSummary {
   Id: string;
   LastModifiedTime: Date;
   Name: string;
   EncryptionEntities: EncryptionEntities;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export type FieldLevelEncryptionProfileSummaryList = FieldLevelEncryptionProfileSummary[];
 export interface FieldLevelEncryptionProfileList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: FieldLevelEncryptionProfileSummary[];
+  Items?: FieldLevelEncryptionProfileSummary[] | undefined;
 }
 export interface ListFieldLevelEncryptionProfilesResult {
-  FieldLevelEncryptionProfileList?: FieldLevelEncryptionProfileList;
+  FieldLevelEncryptionProfileList?: FieldLevelEncryptionProfileList | undefined;
 }
 export interface ListFunctionsRequest {
-  Marker?: string;
-  MaxItems?: number;
-  Stage?: FunctionStage;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
+  Stage?: FunctionStage | undefined;
 }
 export type FunctionSummaryList = FunctionSummary[];
 export interface FunctionList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: FunctionSummary[];
+  Items?: FunctionSummary[] | undefined;
 }
 export interface ListFunctionsResult {
-  FunctionList?: FunctionList;
+  FunctionList?: FunctionList | undefined;
 }
 export interface ListInvalidationsRequest {
   DistributionId: string;
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface InvalidationSummary {
   Id: string;
@@ -3280,63 +3313,63 @@ export interface InvalidationSummary {
 }
 export type InvalidationSummaryList = InvalidationSummary[];
 export interface InvalidationList {
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
-  Items?: InvalidationSummary[];
+  Items?: InvalidationSummary[] | undefined;
 }
 export interface ListInvalidationsResult {
-  InvalidationList?: InvalidationList;
+  InvalidationList?: InvalidationList | undefined;
 }
 export interface ListInvalidationsForDistributionTenantRequest {
   Id: string;
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ListInvalidationsForDistributionTenantResult {
-  InvalidationList?: InvalidationList;
+  InvalidationList?: InvalidationList | undefined;
 }
 export interface ListKeyGroupsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface KeyGroupSummary {
   KeyGroup: KeyGroup;
 }
 export type KeyGroupSummaryList = KeyGroupSummary[];
 export interface KeyGroupList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: KeyGroupSummary[];
+  Items?: KeyGroupSummary[] | undefined;
 }
 export interface ListKeyGroupsResult {
-  KeyGroupList?: KeyGroupList;
+  KeyGroupList?: KeyGroupList | undefined;
 }
 export interface ListKeyValueStoresRequest {
-  Marker?: string;
-  MaxItems?: number;
-  Status?: string;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
+  Status?: string | undefined;
 }
 export type KeyValueStoreSummaryList = KeyValueStore[];
 export interface KeyValueStoreList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: KeyValueStore[];
+  Items?: KeyValueStore[] | undefined;
 }
 export interface ListKeyValueStoresResult {
-  KeyValueStoreList?: KeyValueStoreList;
+  KeyValueStoreList?: KeyValueStoreList | undefined;
 }
 export interface ListOriginAccessControlsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface OriginAccessControlSummary {
   Id: string;
-  Description?: string;
+  Description?: string | undefined;
   Name: string;
   SigningProtocol: OriginAccessControlSigningProtocols;
   SigningBehavior: OriginAccessControlSigningBehaviors;
@@ -3344,21 +3377,21 @@ export interface OriginAccessControlSummary {
 }
 export type OriginAccessControlSummaryList = OriginAccessControlSummary[];
 export interface OriginAccessControlList {
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
-  Items?: OriginAccessControlSummary[];
+  Items?: OriginAccessControlSummary[] | undefined;
 }
 export interface ListOriginAccessControlsResult {
-  OriginAccessControlList?: OriginAccessControlList;
+  OriginAccessControlList?: OriginAccessControlList | undefined;
 }
 export type OriginRequestPolicyType = "managed" | "custom" | (string & {});
 export interface ListOriginRequestPoliciesRequest {
-  Type?: OriginRequestPolicyType;
-  Marker?: string;
-  MaxItems?: number;
+  Type?: OriginRequestPolicyType | undefined;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface OriginRequestPolicySummary {
   Type: OriginRequestPolicyType;
@@ -3366,55 +3399,55 @@ export interface OriginRequestPolicySummary {
 }
 export type OriginRequestPolicySummaryList = OriginRequestPolicySummary[];
 export interface OriginRequestPolicyList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: OriginRequestPolicySummary[];
+  Items?: OriginRequestPolicySummary[] | undefined;
 }
 export interface ListOriginRequestPoliciesResult {
-  OriginRequestPolicyList?: OriginRequestPolicyList;
+  OriginRequestPolicyList?: OriginRequestPolicyList | undefined;
 }
 export interface ListPublicKeysRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface PublicKeySummary {
   Id: string;
   Name: string;
   CreatedTime: Date;
   EncodedKey: string;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export type PublicKeySummaryList = PublicKeySummary[];
 export interface PublicKeyList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: PublicKeySummary[];
+  Items?: PublicKeySummary[] | undefined;
 }
 export interface ListPublicKeysResult {
-  PublicKeyList?: PublicKeyList;
+  PublicKeyList?: PublicKeyList | undefined;
 }
 export interface ListRealtimeLogConfigsRequest {
-  MaxItems?: number;
-  Marker?: string;
+  MaxItems?: number | undefined;
+  Marker?: string | undefined;
 }
 export type RealtimeLogConfigList = RealtimeLogConfig[];
 export interface RealtimeLogConfigs {
   MaxItems: number;
-  Items?: RealtimeLogConfig[];
+  Items?: RealtimeLogConfig[] | undefined;
   IsTruncated: boolean;
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
 }
 export interface ListRealtimeLogConfigsResult {
-  RealtimeLogConfigs?: RealtimeLogConfigs;
+  RealtimeLogConfigs?: RealtimeLogConfigs | undefined;
 }
 export type ResponseHeadersPolicyType = "managed" | "custom" | (string & {});
 export interface ListResponseHeadersPoliciesRequest {
-  Type?: ResponseHeadersPolicyType;
-  Marker?: string;
-  MaxItems?: number;
+  Type?: ResponseHeadersPolicyType | undefined;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ResponseHeadersPolicySummary {
   Type: ResponseHeadersPolicyType;
@@ -3422,17 +3455,17 @@ export interface ResponseHeadersPolicySummary {
 }
 export type ResponseHeadersPolicySummaryList = ResponseHeadersPolicySummary[];
 export interface ResponseHeadersPolicyList {
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
   Quantity: number;
-  Items?: ResponseHeadersPolicySummary[];
+  Items?: ResponseHeadersPolicySummary[] | undefined;
 }
 export interface ListResponseHeadersPoliciesResult {
-  ResponseHeadersPolicyList?: ResponseHeadersPolicyList;
+  ResponseHeadersPolicyList?: ResponseHeadersPolicyList | undefined;
 }
 export interface ListStreamingDistributionsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface StreamingDistributionSummary {
   Id: string;
@@ -3449,15 +3482,15 @@ export interface StreamingDistributionSummary {
 }
 export type StreamingDistributionSummaryList = StreamingDistributionSummary[];
 export interface StreamingDistributionList {
-  Marker?: string;
-  NextMarker?: string;
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
   MaxItems: number;
   IsTruncated: boolean;
   Quantity: number;
-  Items?: StreamingDistributionSummary[];
+  Items?: StreamingDistributionSummary[] | undefined;
 }
 export interface ListStreamingDistributionsResult {
-  StreamingDistributionList?: StreamingDistributionList;
+  StreamingDistributionList?: StreamingDistributionList | undefined;
 }
 export type ResourceARN = string;
 export interface ListTagsForResourceRequest {
@@ -3467,8 +3500,8 @@ export interface ListTagsForResourceResult {
   Tags: Tags;
 }
 export interface ListTrustStoresRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface TrustStoreSummary {
   Id: string;
@@ -3477,17 +3510,17 @@ export interface TrustStoreSummary {
   Status: TrustStoreStatus;
   NumberOfCaCertificates: number;
   LastModifiedTime: Date;
-  Reason?: string;
+  Reason?: string | undefined;
   ETag: string;
 }
 export type TrustStoreList = TrustStoreSummary[];
 export interface ListTrustStoresResult {
-  NextMarker?: string;
-  TrustStoreList?: TrustStoreSummary[];
+  NextMarker?: string | undefined;
+  TrustStoreList?: TrustStoreSummary[] | undefined;
 }
 export interface ListVpcOriginsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface VpcOriginSummary {
   Id: string;
@@ -3496,41 +3529,42 @@ export interface VpcOriginSummary {
   CreatedTime: Date;
   LastModifiedTime: Date;
   Arn: string;
-  AccountId?: string;
+  AccountId?: string | undefined;
   OriginEndpointArn: string;
+  IpAddressType?: VpcIpAddressType | undefined;
 }
 export type VpcOriginSummaryList = VpcOriginSummary[];
 export interface VpcOriginList {
-  Marker?: string;
-  NextMarker?: string;
-  MaxItems?: number;
-  IsTruncated?: boolean;
-  Quantity?: number;
-  Items?: VpcOriginSummary[];
+  Marker?: string | undefined;
+  NextMarker?: string | undefined;
+  MaxItems?: number | undefined;
+  IsTruncated?: boolean | undefined;
+  Quantity?: number | undefined;
+  Items?: VpcOriginSummary[] | undefined;
 }
 export interface ListVpcOriginsResult {
-  VpcOriginList?: VpcOriginList;
+  VpcOriginList?: VpcOriginList | undefined;
 }
 export interface PublishConnectionFunctionRequest {
   Id: string;
   IfMatch: string;
 }
 export interface PublishConnectionFunctionResult {
-  ConnectionFunctionSummary?: ConnectionFunctionSummary;
+  ConnectionFunctionSummary?: ConnectionFunctionSummary | undefined;
 }
 export interface PublishFunctionRequest {
   Name: string;
   IfMatch: string;
 }
 export interface PublishFunctionResult {
-  FunctionSummary?: FunctionSummary;
+  FunctionSummary?: FunctionSummary | undefined;
 }
 export interface PutResourcePolicyRequest {
   ResourceArn: string;
   PolicyDocument: string;
 }
 export interface PutResourcePolicyResult {
-  ResourceArn?: string;
+  ResourceArn?: string | undefined;
 }
 export interface TagResourceRequest {
   Resource: string;
@@ -3541,39 +3575,39 @@ export type FunctionEventObject = Uint8Array | redacted.Redacted<Uint8Array>;
 export interface TestConnectionFunctionRequest {
   Id: string;
   IfMatch: string;
-  Stage?: FunctionStage;
+  Stage?: FunctionStage | undefined;
   ConnectionObject: Uint8Array | redacted.Redacted<Uint8Array>;
 }
 export type FunctionExecutionLogList = string[];
 export interface ConnectionFunctionTestResult {
-  ConnectionFunctionSummary?: ConnectionFunctionSummary;
-  ComputeUtilization?: string;
-  ConnectionFunctionExecutionLogs?: string[];
-  ConnectionFunctionErrorMessage?: string | redacted.Redacted<string>;
-  ConnectionFunctionOutput?: string | redacted.Redacted<string>;
+  ConnectionFunctionSummary?: ConnectionFunctionSummary | undefined;
+  ComputeUtilization?: string | undefined;
+  ConnectionFunctionExecutionLogs?: string[] | undefined;
+  ConnectionFunctionErrorMessage?: string | redacted.Redacted<string> | undefined;
+  ConnectionFunctionOutput?: string | redacted.Redacted<string> | undefined;
 }
 export interface TestConnectionFunctionResult {
-  ConnectionFunctionTestResult?: ConnectionFunctionTestResult;
+  ConnectionFunctionTestResult?: ConnectionFunctionTestResult | undefined;
 }
 export interface TestFunctionRequest {
   Name: string;
   IfMatch: string;
-  Stage?: FunctionStage;
+  Stage?: FunctionStage | undefined;
   EventObject: Uint8Array | redacted.Redacted<Uint8Array>;
 }
 export interface TestResult {
-  FunctionSummary?: FunctionSummary;
-  ComputeUtilization?: string;
-  FunctionExecutionLogs?: string[];
-  FunctionErrorMessage?: string | redacted.Redacted<string>;
-  FunctionOutput?: string | redacted.Redacted<string>;
+  FunctionSummary?: FunctionSummary | undefined;
+  ComputeUtilization?: string | undefined;
+  FunctionExecutionLogs?: string[] | undefined;
+  FunctionErrorMessage?: string | redacted.Redacted<string> | undefined;
+  FunctionOutput?: string | redacted.Redacted<string> | undefined;
 }
 export interface TestFunctionResult {
-  TestResult?: TestResult;
+  TestResult?: TestResult | undefined;
 }
 export type TagKeyList = string[];
 export interface TagKeys {
-  Items?: string[];
+  Items?: string[] | undefined;
 }
 export interface UntagResourceRequest {
   Resource: string;
@@ -3582,31 +3616,31 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateAnycastIpListRequest {
   Id: string;
-  IpAddressType?: IpAddressType;
-  IpamCidrConfigs?: IpamCidrConfig[];
+  IpAddressType?: IpAddressType | undefined;
+  IpamCidrConfigs?: IpamCidrConfig[] | undefined;
   IfMatch: string;
 }
 export interface UpdateAnycastIpListResult {
-  AnycastIpList?: AnycastIpList;
-  ETag?: string;
+  AnycastIpList?: AnycastIpList | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateCachePolicyRequest {
   CachePolicyConfig: CachePolicyConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateCachePolicyResult {
-  CachePolicy?: CachePolicy;
-  ETag?: string;
+  CachePolicy?: CachePolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateCloudFrontOriginAccessIdentityRequest {
   CloudFrontOriginAccessIdentityConfig: CloudFrontOriginAccessIdentityConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateCloudFrontOriginAccessIdentityResult {
-  CloudFrontOriginAccessIdentity?: CloudFrontOriginAccessIdentity;
-  ETag?: string;
+  CloudFrontOriginAccessIdentity?: CloudFrontOriginAccessIdentity | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateConnectionFunctionRequest {
   Id: string;
@@ -3615,89 +3649,91 @@ export interface UpdateConnectionFunctionRequest {
   ConnectionFunctionCode: Uint8Array | redacted.Redacted<Uint8Array>;
 }
 export interface UpdateConnectionFunctionResult {
-  ConnectionFunctionSummary?: ConnectionFunctionSummary;
-  ETag?: string;
+  ConnectionFunctionSummary?: ConnectionFunctionSummary | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateConnectionGroupRequest {
   Id: string;
-  Ipv6Enabled?: boolean;
+  Ipv6Enabled?: boolean | undefined;
   IfMatch: string;
-  AnycastIpListId?: string;
-  Enabled?: boolean;
+  AnycastIpListId?: string | undefined;
+  Enabled?: boolean | undefined;
+  ViewerFallback?: ViewerFallback | undefined;
 }
 export interface UpdateConnectionGroupResult {
-  ConnectionGroup?: ConnectionGroup;
-  ETag?: string;
+  ConnectionGroup?: ConnectionGroup | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateContinuousDeploymentPolicyRequest {
   ContinuousDeploymentPolicyConfig: ContinuousDeploymentPolicyConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateContinuousDeploymentPolicyResult {
-  ContinuousDeploymentPolicy?: ContinuousDeploymentPolicy;
-  ETag?: string;
+  ContinuousDeploymentPolicy?: ContinuousDeploymentPolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateDistributionRequest {
   DistributionConfig: DistributionConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateDistributionResult {
-  Distribution?: Distribution;
-  ETag?: string;
+  Distribution?: Distribution | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateDistributionTenantRequest {
   Id: string;
-  DistributionId?: string;
-  Domains?: DomainItem[];
-  Customizations?: Customizations;
-  Parameters?: Parameter[];
-  ConnectionGroupId?: string;
+  DistributionId?: string | undefined;
+  Domains?: DomainItem[] | undefined;
+  Customizations?: Customizations | undefined;
+  Parameters?: Parameter[] | undefined;
+  ConnectionGroupId?: string | undefined;
   IfMatch: string;
-  ManagedCertificateRequest?: ManagedCertificateRequest;
-  Enabled?: boolean;
+  ManagedCertificateRequest?: ManagedCertificateRequest | undefined;
+  Enabled?: boolean | undefined;
+  OnDomainTakeover?: OnDomainTakeover | undefined;
 }
 export interface UpdateDistributionTenantResult {
-  DistributionTenant?: DistributionTenant;
-  ETag?: string;
+  DistributionTenant?: DistributionTenant | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateDistributionWithStagingConfigRequest {
   Id: string;
-  StagingDistributionId?: string;
-  IfMatch?: string;
+  StagingDistributionId?: string | undefined;
+  IfMatch?: string | undefined;
 }
 export interface UpdateDistributionWithStagingConfigResult {
-  Distribution?: Distribution;
-  ETag?: string;
+  Distribution?: Distribution | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateDomainAssociationRequest {
   Domain: string;
   TargetResource: DistributionResourceId;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateDomainAssociationResult {
-  Domain?: string;
-  ResourceId?: string;
-  ETag?: string;
+  Domain?: string | undefined;
+  ResourceId?: string | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateFieldLevelEncryptionConfigRequest {
   FieldLevelEncryptionConfig: FieldLevelEncryptionConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateFieldLevelEncryptionConfigResult {
-  FieldLevelEncryption?: FieldLevelEncryption;
-  ETag?: string;
+  FieldLevelEncryption?: FieldLevelEncryption | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateFieldLevelEncryptionProfileRequest {
   FieldLevelEncryptionProfileConfig: FieldLevelEncryptionProfileConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateFieldLevelEncryptionProfileResult {
-  FieldLevelEncryptionProfile?: FieldLevelEncryptionProfile;
-  ETag?: string;
+  FieldLevelEncryptionProfile?: FieldLevelEncryptionProfile | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateFunctionRequest {
   Name: string;
@@ -3706,17 +3742,17 @@ export interface UpdateFunctionRequest {
   FunctionCode: Uint8Array | redacted.Redacted<Uint8Array>;
 }
 export interface UpdateFunctionResult {
-  FunctionSummary?: FunctionSummary;
-  ETag?: string;
+  FunctionSummary?: FunctionSummary | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateKeyGroupRequest {
   KeyGroupConfig: KeyGroupConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateKeyGroupResult {
-  KeyGroup?: KeyGroup;
-  ETag?: string;
+  KeyGroup?: KeyGroup | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateKeyValueStoreRequest {
   Name: string;
@@ -3724,73 +3760,73 @@ export interface UpdateKeyValueStoreRequest {
   IfMatch: string;
 }
 export interface UpdateKeyValueStoreResult {
-  KeyValueStore?: KeyValueStore;
-  ETag?: string;
+  KeyValueStore?: KeyValueStore | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateOriginAccessControlRequest {
   OriginAccessControlConfig: OriginAccessControlConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateOriginAccessControlResult {
-  OriginAccessControl?: OriginAccessControl;
-  ETag?: string;
+  OriginAccessControl?: OriginAccessControl | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateOriginRequestPolicyRequest {
   OriginRequestPolicyConfig: OriginRequestPolicyConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateOriginRequestPolicyResult {
-  OriginRequestPolicy?: OriginRequestPolicy;
-  ETag?: string;
+  OriginRequestPolicy?: OriginRequestPolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdatePublicKeyRequest {
   PublicKeyConfig: PublicKeyConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdatePublicKeyResult {
-  PublicKey?: PublicKey;
-  ETag?: string;
+  PublicKey?: PublicKey | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateRealtimeLogConfigRequest {
-  EndPoints?: EndPoint[];
-  Fields?: string[];
-  Name?: string;
-  ARN?: string;
-  SamplingRate?: number;
+  EndPoints?: EndPoint[] | undefined;
+  Fields?: string[] | undefined;
+  Name?: string | undefined;
+  ARN?: string | undefined;
+  SamplingRate?: number | undefined;
 }
 export interface UpdateRealtimeLogConfigResult {
-  RealtimeLogConfig?: RealtimeLogConfig;
+  RealtimeLogConfig?: RealtimeLogConfig | undefined;
 }
 export interface UpdateResponseHeadersPolicyRequest {
   ResponseHeadersPolicyConfig: ResponseHeadersPolicyConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateResponseHeadersPolicyResult {
-  ResponseHeadersPolicy?: ResponseHeadersPolicy;
-  ETag?: string;
+  ResponseHeadersPolicy?: ResponseHeadersPolicy | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateStreamingDistributionRequest {
   StreamingDistributionConfig: StreamingDistributionConfig;
   Id: string;
-  IfMatch?: string;
+  IfMatch?: string | undefined;
 }
 export interface UpdateStreamingDistributionResult {
-  StreamingDistribution?: StreamingDistribution;
-  ETag?: string;
+  StreamingDistribution?: StreamingDistribution | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateTrustStoreRequest {
   Id: string;
-  CaCertificatesBundleSource?: CaCertificatesBundleSource;
-  UseClientCertificateOCSPEndpoint?: boolean;
+  CaCertificatesBundleSource?: CaCertificatesBundleSource | undefined;
+  UseClientCertificateOCSPEndpoint?: boolean | undefined;
   IfMatch: string;
 }
 export interface UpdateTrustStoreResult {
-  TrustStore?: TrustStore;
-  ETag?: string;
+  TrustStore?: TrustStore | undefined;
+  ETag?: string | undefined;
 }
 export interface UpdateVpcOriginRequest {
   VpcOriginEndpointConfig: VpcOriginEndpointConfig;
@@ -3798,11 +3834,11 @@ export interface UpdateVpcOriginRequest {
   IfMatch: string;
 }
 export interface UpdateVpcOriginResult {
-  VpcOrigin?: VpcOrigin;
-  ETag?: string;
+  VpcOrigin?: VpcOrigin | undefined;
+  ETag?: string | undefined;
 }
 export interface VerifyDnsConfigurationRequest {
-  Domain?: string;
+  Domain?: string | undefined;
   Identifier: string;
 }
 export type DnsConfigurationStatus =
@@ -3813,11 +3849,11 @@ export type DnsConfigurationStatus =
 export interface DnsConfiguration {
   Domain: string;
   Status: DnsConfigurationStatus;
-  Reason?: string;
+  Reason?: string | undefined;
 }
 export type DnsConfigurationList = DnsConfiguration[];
 export interface VerifyDnsConfigurationResult {
-  DnsConfigurationList?: DnsConfiguration[];
+  DnsConfigurationList?: DnsConfiguration[] | undefined;
 }
 export type AssociateAliasError =
   | AccessDenied
@@ -3838,7 +3874,7 @@ export type AssociateAliasError =
  * For more information, including how to set up the target standard distribution, prerequisites that you must complete, and other restrictions, see Moving an alternate domain name to a different standard distribution or distribution tenant in the *Amazon CloudFront Developer Guide*.
  */
 export const associateAlias: API.OperationMethod<
-  AssociateAliasRequest,
+  AssociateAliasRequest & RegionInput,
   AssociateAliasResponse,
   AssociateAliasError,
   Credentials | HttpClient.HttpClient
@@ -3852,6 +3888,7 @@ export const associateAlias: API.OperationMethod<
     NoSuchDistribution,
     TooManyDistributionCNAMEs,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateAlias",
@@ -3871,7 +3908,7 @@ export type AssociateDistributionTenantWebACLError =
  * Associates the WAF web ACL with a distribution tenant.
  */
 export const associateDistributionTenantWebACL: API.OperationMethod<
-  AssociateDistributionTenantWebACLRequest,
+  AssociateDistributionTenantWebACLRequest & RegionInput,
   AssociateDistributionTenantWebACLResult,
   AssociateDistributionTenantWebACLError,
   Credentials | HttpClient.HttpClient
@@ -3886,6 +3923,7 @@ export const associateDistributionTenantWebACL: API.OperationMethod<
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateDistributionTenantWebACL",
@@ -3905,7 +3943,7 @@ export type AssociateDistributionWebACLError =
  * Associates the WAF web ACL with a distribution.
  */
 export const associateDistributionWebACL: API.OperationMethod<
-  AssociateDistributionWebACLRequest,
+  AssociateDistributionWebACLRequest & RegionInput,
   AssociateDistributionWebACLResult,
   AssociateDistributionWebACLError,
   Credentials | HttpClient.HttpClient
@@ -3920,6 +3958,7 @@ export const associateDistributionWebACL: API.OperationMethod<
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateDistributionWebACL",
@@ -4007,7 +4046,7 @@ export type CopyDistributionError =
  * - CopyDistribution
  */
 export const copyDistribution: API.OperationMethod<
-  CopyDistributionRequest,
+  CopyDistributionRequest & RegionInput,
   CopyDistributionResult,
   CopyDistributionError,
   Credentials | HttpClient.HttpClient
@@ -4080,6 +4119,7 @@ export const copyDistribution: API.OperationMethod<
     TrustedKeyGroupDoesNotExist,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CopyDistribution",
@@ -4099,7 +4139,7 @@ export type CreateAnycastIpListError =
  * Creates an Anycast static IP list.
  */
 export const createAnycastIpList: API.OperationMethod<
-  CreateAnycastIpListRequest,
+  CreateAnycastIpListRequest & RegionInput,
   CreateAnycastIpListResult,
   CreateAnycastIpListError,
   Credentials | HttpClient.HttpClient
@@ -4114,6 +4154,7 @@ export const createAnycastIpList: API.OperationMethod<
     InvalidTagging,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAnycastIpList",
@@ -4147,7 +4188,7 @@ export type CreateCachePolicyError =
  * For more information about cache policies, see Controlling the cache key in the *Amazon CloudFront Developer Guide*.
  */
 export const createCachePolicy: API.OperationMethod<
-  CreateCachePolicyRequest,
+  CreateCachePolicyRequest & RegionInput,
   CreateCachePolicyResult,
   CreateCachePolicyError,
   Credentials | HttpClient.HttpClient
@@ -4164,6 +4205,7 @@ export const createCachePolicy: API.OperationMethod<
     TooManyHeadersInCachePolicy,
     TooManyQueryStringsInCachePolicy,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCachePolicy",
@@ -4182,7 +4224,7 @@ export type CreateCloudFrontOriginAccessIdentityError =
  * Creates a new origin access identity. If you're using Amazon S3 for your origin, you can use an origin access identity to require users to access your content using a CloudFront URL instead of the Amazon S3 URL. For more information about how to use origin access identities, see Serving Private Content through CloudFront in the *Amazon CloudFront Developer Guide*.
  */
 export const createCloudFrontOriginAccessIdentity: API.OperationMethod<
-  CreateCloudFrontOriginAccessIdentityRequest,
+  CreateCloudFrontOriginAccessIdentityRequest & RegionInput,
   CreateCloudFrontOriginAccessIdentityResult,
   CreateCloudFrontOriginAccessIdentityError,
   Credentials | HttpClient.HttpClient
@@ -4196,6 +4238,7 @@ export const createCloudFrontOriginAccessIdentity: API.OperationMethod<
     MissingBody,
     TooManyCloudFrontOriginAccessIdentities,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCloudFrontOriginAccessIdentity",
@@ -4216,7 +4259,7 @@ export type CreateConnectionFunctionError =
  * Creates a connection function.
  */
 export const createConnectionFunction: API.OperationMethod<
-  CreateConnectionFunctionRequest,
+  CreateConnectionFunctionRequest & RegionInput,
   CreateConnectionFunctionResult,
   CreateConnectionFunctionError,
   Credentials | HttpClient.HttpClient
@@ -4232,6 +4275,7 @@ export const createConnectionFunction: API.OperationMethod<
     InvalidTagging,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnectionFunction",
@@ -4251,7 +4295,7 @@ export type CreateConnectionGroupError =
  * Creates a connection group.
  */
 export const createConnectionGroup: API.OperationMethod<
-  CreateConnectionGroupRequest,
+  CreateConnectionGroupRequest & RegionInput,
   CreateConnectionGroupResult,
   CreateConnectionGroupError,
   Credentials | HttpClient.HttpClient
@@ -4266,6 +4310,7 @@ export const createConnectionGroup: API.OperationMethod<
     InvalidArgument,
     InvalidTagging,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnectionGroup",
@@ -4289,13 +4334,13 @@ export type CreateContinuousDeploymentPolicyError =
  * After you create and update a staging distribution, you can use a continuous deployment policy to incrementally move traffic to the staging distribution. This workflow enables you to test changes to a distribution's configuration before moving all of your domain's production traffic to the new configuration.
  */
 export const createContinuousDeploymentPolicy: API.OperationMethod<
-  CreateContinuousDeploymentPolicyRequest,
+  CreateContinuousDeploymentPolicyRequest & RegionInput,
   CreateContinuousDeploymentPolicyResult,
   CreateContinuousDeploymentPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c30, 0) as any as S.Schema<CreateContinuousDeploymentPolicyRequest>,
-  output: __S(961, __c30, 1) as any as S.Schema<CreateContinuousDeploymentPolicyResult>,
+  input: __S(992, __c31, 0) as any as S.Schema<CreateContinuousDeploymentPolicyRequest>,
+  output: __S(993, __c31, 1) as any as S.Schema<CreateContinuousDeploymentPolicyResult>,
   errors: [
     AccessDenied,
     ContinuousDeploymentPolicyAlreadyExists,
@@ -4304,6 +4349,7 @@ export const createContinuousDeploymentPolicy: API.OperationMethod<
     StagingDistributionInUse,
     TooManyContinuousDeploymentPolicies,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateContinuousDeploymentPolicy",
@@ -4384,13 +4430,13 @@ export type CreateDistributionError =
  * Creates a CloudFront distribution.
  */
 export const createDistribution: API.OperationMethod<
-  CreateDistributionRequest,
+  CreateDistributionRequest & RegionInput,
   CreateDistributionResult,
   CreateDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<CreateDistributionRequest>,
-  output: __S(1057, __c33, 1) as any as S.Schema<CreateDistributionResult>,
+  input: __S(1088, __c34, 0) as any as S.Schema<CreateDistributionRequest>,
+  output: __S(1089, __c34, 1) as any as S.Schema<CreateDistributionResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -4460,6 +4506,7 @@ export const createDistribution: API.OperationMethod<
     TrustedKeyGroupDoesNotExist,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDistribution",
@@ -4481,13 +4528,13 @@ export type CreateDistributionTenantError =
  * Creates a distribution tenant.
  */
 export const createDistributionTenant: API.OperationMethod<
-  CreateDistributionTenantRequest,
+  CreateDistributionTenantRequest & RegionInput,
   CreateDistributionTenantResult,
   CreateDistributionTenantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<CreateDistributionTenantRequest>,
-  output: __S(1089, __c34, 1) as any as S.Schema<CreateDistributionTenantResult>,
+  input: __S(1120, __c35, 0) as any as S.Schema<CreateDistributionTenantRequest>,
+  output: __S(1121, __c35, 1) as any as S.Schema<CreateDistributionTenantResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -4498,6 +4545,7 @@ export const createDistributionTenant: API.OperationMethod<
     InvalidAssociation,
     InvalidTagging,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDistributionTenant",
@@ -4582,13 +4630,13 @@ export type CreateDistributionWithTagsError =
  * - TagResource
  */
 export const createDistributionWithTags: API.OperationMethod<
-  CreateDistributionWithTagsRequest,
+  CreateDistributionWithTagsRequest & RegionInput,
   CreateDistributionWithTagsResult,
   CreateDistributionWithTagsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1217, __c38, 1) as any as S.Schema<CreateDistributionWithTagsRequest>,
-  output: __S(1218, __c38, 2) as any as S.Schema<CreateDistributionWithTagsResult>,
+  input: __S(1249, __c39, 1) as any as S.Schema<CreateDistributionWithTagsRequest>,
+  output: __S(1250, __c39, 2) as any as S.Schema<CreateDistributionWithTagsResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -4658,6 +4706,7 @@ export const createDistributionWithTags: API.OperationMethod<
     TrustedKeyGroupDoesNotExist,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDistributionWithTags",
@@ -4679,13 +4728,13 @@ export type CreateFieldLevelEncryptionConfigError =
  * Create a new field-level encryption configuration.
  */
 export const createFieldLevelEncryptionConfig: API.OperationMethod<
-  CreateFieldLevelEncryptionConfigRequest,
+  CreateFieldLevelEncryptionConfigRequest & RegionInput,
   CreateFieldLevelEncryptionConfigResult,
   CreateFieldLevelEncryptionConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<CreateFieldLevelEncryptionConfigRequest>,
-  output: __S(1249, __c39, 1) as any as S.Schema<CreateFieldLevelEncryptionConfigResult>,
+  input: __S(1280, __c40, 0) as any as S.Schema<CreateFieldLevelEncryptionConfigRequest>,
+  output: __S(1281, __c40, 1) as any as S.Schema<CreateFieldLevelEncryptionConfigResult>,
   errors: [
     FieldLevelEncryptionConfigAlreadyExists,
     InconsistentQuantities,
@@ -4696,6 +4745,7 @@ export const createFieldLevelEncryptionConfig: API.OperationMethod<
     TooManyFieldLevelEncryptionContentTypeProfiles,
     TooManyFieldLevelEncryptionQueryArgProfiles,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFieldLevelEncryptionConfig",
@@ -4717,13 +4767,13 @@ export type CreateFieldLevelEncryptionProfileError =
  * Create a field-level encryption profile.
  */
 export const createFieldLevelEncryptionProfile: API.OperationMethod<
-  CreateFieldLevelEncryptionProfileRequest,
+  CreateFieldLevelEncryptionProfileRequest & RegionInput,
   CreateFieldLevelEncryptionProfileResult,
   CreateFieldLevelEncryptionProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<CreateFieldLevelEncryptionProfileRequest>,
-  output: __S(1377, __c43, 1) as any as S.Schema<CreateFieldLevelEncryptionProfileResult>,
+  input: __S(1408, __c44, 0) as any as S.Schema<CreateFieldLevelEncryptionProfileRequest>,
+  output: __S(1409, __c44, 1) as any as S.Schema<CreateFieldLevelEncryptionProfileResult>,
   errors: [
     FieldLevelEncryptionProfileAlreadyExists,
     FieldLevelEncryptionProfileSizeExceeded,
@@ -4734,6 +4784,7 @@ export const createFieldLevelEncryptionProfile: API.OperationMethod<
     TooManyFieldLevelEncryptionFieldPatterns,
     TooManyFieldLevelEncryptionProfiles,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFieldLevelEncryptionProfile",
@@ -4758,13 +4809,13 @@ export type CreateFunctionError =
  * When you're ready to use your function with a CloudFront distribution, use `PublishFunction` to copy the function from the `DEVELOPMENT` stage to `LIVE`. When it's live, you can attach the function to a distribution's cache behavior, using the function's ARN.
  */
 export const createFunction: API.OperationMethod<
-  CreateFunctionRequest,
+  CreateFunctionRequest & RegionInput,
   CreateFunctionResult,
   CreateFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<CreateFunctionRequest>,
-  output: __S(1505, __c47, 1) as any as S.Schema<CreateFunctionResult>,
+  input: __S(1536, __c48, 0) as any as S.Schema<CreateFunctionRequest>,
+  output: __S(1537, __c48, 1) as any as S.Schema<CreateFunctionResult>,
   errors: [
     FunctionAlreadyExists,
     FunctionSizeLimitExceeded,
@@ -4772,6 +4823,7 @@ export const createFunction: API.OperationMethod<
     TooManyFunctions,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFunction",
@@ -4792,13 +4844,13 @@ export type CreateInvalidationError =
  * Create a new invalidation. For more information, see Invalidating files in the *Amazon CloudFront Developer Guide*.
  */
 export const createInvalidation: API.OperationMethod<
-  CreateInvalidationRequest,
+  CreateInvalidationRequest & RegionInput,
   CreateInvalidationResult,
   CreateInvalidationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1568, __c49, 0) as any as S.Schema<CreateInvalidationRequest>,
-  output: __S(1569, __c49, 1) as any as S.Schema<CreateInvalidationResult>,
+  input: __S(1600, __c50, 0) as any as S.Schema<CreateInvalidationRequest>,
+  output: __S(1601, __c50, 1) as any as S.Schema<CreateInvalidationResult>,
   errors: [
     AccessDenied,
     BatchTooLarge,
@@ -4808,6 +4860,7 @@ export const createInvalidation: API.OperationMethod<
     NoSuchDistribution,
     TooManyInvalidationsInProgress,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateInvalidation",
@@ -4828,13 +4881,13 @@ export type CreateInvalidationForDistributionTenantError =
  * Creates an invalidation for a distribution tenant. For more information, see Invalidating files in the *Amazon CloudFront Developer Guide*.
  */
 export const createInvalidationForDistributionTenant: API.OperationMethod<
-  CreateInvalidationForDistributionTenantRequest,
+  CreateInvalidationForDistributionTenantRequest & RegionInput,
   CreateInvalidationForDistributionTenantResult,
   CreateInvalidationForDistributionTenantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<CreateInvalidationForDistributionTenantRequest>,
-  output: __S(1633, __c51, 1) as any as S.Schema<CreateInvalidationForDistributionTenantResult>,
+  input: __S(1664, __c52, 0) as any as S.Schema<CreateInvalidationForDistributionTenantRequest>,
+  output: __S(1665, __c52, 1) as any as S.Schema<CreateInvalidationForDistributionTenantResult>,
   errors: [
     AccessDenied,
     BatchTooLarge,
@@ -4844,6 +4897,7 @@ export const createInvalidationForDistributionTenant: API.OperationMethod<
     MissingBody,
     TooManyInvalidationsInProgress,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateInvalidationForDistributionTenant",
@@ -4863,14 +4917,15 @@ export type CreateKeyGroupError =
  * To create a key group, you must specify at least one public key for the key group. After you create a key group, you can reference it from one or more cache behaviors. When you reference a key group in a cache behavior, CloudFront requires signed URLs or signed cookies for all requests that match the cache behavior. The URLs or cookies must be signed with a private key whose corresponding public key is in the key group. The signed URL or cookie contains information about which public key CloudFront should use to verify the signature. For more information, see Serving private content in the *Amazon CloudFront Developer Guide*.
  */
 export const createKeyGroup: API.OperationMethod<
-  CreateKeyGroupRequest,
+  CreateKeyGroupRequest & RegionInput,
   CreateKeyGroupResult,
   CreateKeyGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<CreateKeyGroupRequest>,
-  output: __S(1665, __c52, 1) as any as S.Schema<CreateKeyGroupResult>,
+  input: __S(1696, __c53, 0) as any as S.Schema<CreateKeyGroupRequest>,
+  output: __S(1697, __c53, 1) as any as S.Schema<CreateKeyGroupResult>,
   errors: [InvalidArgument, KeyGroupAlreadyExists, TooManyKeyGroups, TooManyPublicKeysInKeyGroup],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateKeyGroup",
@@ -4890,13 +4945,13 @@ export type CreateKeyValueStoreError =
  * Specifies the key value store resource to add to your account. In your account, the key value store names must be unique. You can also import key value store data in JSON format from an S3 bucket by providing a valid `ImportSource` that you own.
  */
 export const createKeyValueStore: API.OperationMethod<
-  CreateKeyValueStoreRequest,
+  CreateKeyValueStoreRequest & RegionInput,
   CreateKeyValueStoreResult,
   CreateKeyValueStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1761, __c55, 1) as any as S.Schema<CreateKeyValueStoreRequest>,
-  output: __S(1762, __c55, 2) as any as S.Schema<CreateKeyValueStoreResult>,
+  input: __S(1793, __c56, 1) as any as S.Schema<CreateKeyValueStoreRequest>,
+  output: __S(1794, __c56, 2) as any as S.Schema<CreateKeyValueStoreResult>,
   errors: [
     AccessDenied,
     EntityAlreadyExists,
@@ -4905,6 +4960,7 @@ export const createKeyValueStore: API.OperationMethod<
     InvalidArgument,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateKeyValueStore",
@@ -4924,19 +4980,20 @@ export type CreateMonitoringSubscriptionError =
  * For more information, see Viewing additional CloudFront distribution metrics in the *Amazon CloudFront Developer Guide*.
  */
 export const createMonitoringSubscription: API.OperationMethod<
-  CreateMonitoringSubscriptionRequest,
+  CreateMonitoringSubscriptionRequest & RegionInput,
   CreateMonitoringSubscriptionResult,
   CreateMonitoringSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<CreateMonitoringSubscriptionRequest>,
-  output: __S(1825, __c57, 1) as any as S.Schema<CreateMonitoringSubscriptionResult>,
+  input: __S(1856, __c58, 0) as any as S.Schema<CreateMonitoringSubscriptionRequest>,
+  output: __S(1857, __c58, 1) as any as S.Schema<CreateMonitoringSubscriptionResult>,
   errors: [
     AccessDenied,
     MonitoringSubscriptionAlreadyExists,
     NoSuchDistribution,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMonitoringSubscription",
@@ -4957,14 +5014,15 @@ export type CreateOriginAccessControlError =
  * For more information about using a CloudFront origin access control, see Restricting access to an Amazon Web Services origin in the *Amazon CloudFront Developer Guide*.
  */
 export const createOriginAccessControl: API.OperationMethod<
-  CreateOriginAccessControlRequest,
+  CreateOriginAccessControlRequest & RegionInput,
   CreateOriginAccessControlResult,
   CreateOriginAccessControlError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<CreateOriginAccessControlRequest>,
-  output: __S(1889, __c59, 1) as any as S.Schema<CreateOriginAccessControlResult>,
+  input: __S(1920, __c60, 0) as any as S.Schema<CreateOriginAccessControlRequest>,
+  output: __S(1921, __c60, 1) as any as S.Schema<CreateOriginAccessControlResult>,
   errors: [InvalidArgument, OriginAccessControlAlreadyExists, TooManyOriginAccessControls],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateOriginAccessControl",
@@ -4998,13 +5056,13 @@ export type CreateOriginRequestPolicyError =
  * For more information about origin request policies, see Controlling origin requests in the *Amazon CloudFront Developer Guide*.
  */
 export const createOriginRequestPolicy: API.OperationMethod<
-  CreateOriginRequestPolicyRequest,
+  CreateOriginRequestPolicyRequest & RegionInput,
   CreateOriginRequestPolicyResult,
   CreateOriginRequestPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1984, __c62, 0) as any as S.Schema<CreateOriginRequestPolicyRequest>,
-  output: __S(1985, __c62, 1) as any as S.Schema<CreateOriginRequestPolicyResult>,
+  input: __S(2016, __c63, 0) as any as S.Schema<CreateOriginRequestPolicyRequest>,
+  output: __S(2017, __c63, 1) as any as S.Schema<CreateOriginRequestPolicyResult>,
   errors: [
     AccessDenied,
     InconsistentQuantities,
@@ -5015,6 +5073,7 @@ export const createOriginRequestPolicy: API.OperationMethod<
     TooManyOriginRequestPolicies,
     TooManyQueryStringsInOriginRequestPolicy,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateOriginRequestPolicy",
@@ -5031,14 +5090,15 @@ export type CreatePublicKeyError =
  * Uploads a public key to CloudFront that you can use with signed URLs and signed cookies, or with field-level encryption.
  */
 export const createPublicKey: API.OperationMethod<
-  CreatePublicKeyRequest,
+  CreatePublicKeyRequest & RegionInput,
   CreatePublicKeyResult,
   CreatePublicKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<CreatePublicKeyRequest>,
-  output: __S(2081, __c65, 1) as any as S.Schema<CreatePublicKeyResult>,
+  input: __S(2112, __c66, 0) as any as S.Schema<CreatePublicKeyRequest>,
+  output: __S(2113, __c66, 1) as any as S.Schema<CreatePublicKeyResult>,
   errors: [InvalidArgument, PublicKeyAlreadyExists, TooManyPublicKeys],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePublicKey",
@@ -5060,19 +5120,20 @@ export type CreateRealtimeLogConfigError =
  * For more information about real-time log configurations, see Real-time logs in the *Amazon CloudFront Developer Guide*.
  */
 export const createRealtimeLogConfig: API.OperationMethod<
-  CreateRealtimeLogConfigRequest,
+  CreateRealtimeLogConfigRequest & RegionInput,
   CreateRealtimeLogConfigResult,
   CreateRealtimeLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c68, 0) as any as S.Schema<CreateRealtimeLogConfigRequest>,
-  output: __S(2177, __c68, 1) as any as S.Schema<CreateRealtimeLogConfigResult>,
+  input: __S(2208, __c69, 0) as any as S.Schema<CreateRealtimeLogConfigRequest>,
+  output: __S(2209, __c69, 1) as any as S.Schema<CreateRealtimeLogConfigResult>,
   errors: [
     AccessDenied,
     InvalidArgument,
     RealtimeLogConfigAlreadyExists,
     TooManyRealtimeLogConfigs,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRealtimeLogConfig",
@@ -5100,13 +5161,13 @@ export type CreateResponseHeadersPolicyError =
  * For more information, see Adding or removing HTTP headers in CloudFront responses in the *Amazon CloudFront Developer Guide*.
  */
 export const createResponseHeadersPolicy: API.OperationMethod<
-  CreateResponseHeadersPolicyRequest,
+  CreateResponseHeadersPolicyRequest & RegionInput,
   CreateResponseHeadersPolicyResult,
   CreateResponseHeadersPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<CreateResponseHeadersPolicyRequest>,
-  output: __S(2241, __c70, 1) as any as S.Schema<CreateResponseHeadersPolicyResult>,
+  input: __S(2272, __c71, 0) as any as S.Schema<CreateResponseHeadersPolicyRequest>,
+  output: __S(2273, __c71, 1) as any as S.Schema<CreateResponseHeadersPolicyResult>,
   errors: [
     AccessDenied,
     InconsistentQuantities,
@@ -5117,6 +5178,7 @@ export const createResponseHeadersPolicy: API.OperationMethod<
     TooManyRemoveHeadersInResponseHeadersPolicy,
     TooManyResponseHeadersPolicies,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResponseHeadersPolicy",
@@ -5143,13 +5205,13 @@ export type CreateStreamingDistributionError =
  * This API is deprecated. Amazon CloudFront is deprecating real-time messaging protocol (RTMP) distributions on December 31, 2020. For more information, read the announcement on the Amazon CloudFront discussion forum.
  */
 export const createStreamingDistribution: API.OperationMethod<
-  CreateStreamingDistributionRequest,
+  CreateStreamingDistributionRequest & RegionInput,
   CreateStreamingDistributionResult,
   CreateStreamingDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2336, __c73, 0) as any as S.Schema<CreateStreamingDistributionRequest>,
-  output: __S(2337, __c73, 1) as any as S.Schema<CreateStreamingDistributionResult>,
+  input: __S(2368, __c74, 0) as any as S.Schema<CreateStreamingDistributionRequest>,
+  output: __S(2369, __c74, 1) as any as S.Schema<CreateStreamingDistributionResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -5165,6 +5227,7 @@ export const createStreamingDistribution: API.OperationMethod<
     TooManyTrustedSigners,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateStreamingDistribution",
@@ -5192,13 +5255,13 @@ export type CreateStreamingDistributionWithTagsError =
  * This API is deprecated. Amazon CloudFront is deprecating real-time messaging protocol (RTMP) distributions on December 31, 2020. For more information, read the announcement on the Amazon CloudFront discussion forum.
  */
 export const createStreamingDistributionWithTags: API.OperationMethod<
-  CreateStreamingDistributionWithTagsRequest,
+  CreateStreamingDistributionWithTagsRequest & RegionInput,
   CreateStreamingDistributionWithTagsResult,
   CreateStreamingDistributionWithTagsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2465, __c77, 1) as any as S.Schema<CreateStreamingDistributionWithTagsRequest>,
-  output: __S(2466, __c77, 2) as any as S.Schema<CreateStreamingDistributionWithTagsResult>,
+  input: __S(2497, __c78, 1) as any as S.Schema<CreateStreamingDistributionWithTagsRequest>,
+  output: __S(2498, __c78, 2) as any as S.Schema<CreateStreamingDistributionWithTagsResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -5215,6 +5278,7 @@ export const createStreamingDistributionWithTags: API.OperationMethod<
     TooManyTrustedSigners,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateStreamingDistributionWithTags",
@@ -5234,13 +5298,13 @@ export type CreateTrustStoreError =
  * Creates a trust store.
  */
 export const createTrustStore: API.OperationMethod<
-  CreateTrustStoreRequest,
+  CreateTrustStoreRequest & RegionInput,
   CreateTrustStoreResult,
   CreateTrustStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2496, __c78, 0) as any as S.Schema<CreateTrustStoreRequest>,
-  output: __S(2497, __c78, 1) as any as S.Schema<CreateTrustStoreResult>,
+  input: __S(2528, __c79, 0) as any as S.Schema<CreateTrustStoreRequest>,
+  output: __S(2529, __c79, 1) as any as S.Schema<CreateTrustStoreResult>,
   errors: [
     AccessDenied,
     EntityAlreadyExists,
@@ -5249,6 +5313,7 @@ export const createTrustStore: API.OperationMethod<
     InvalidArgument,
     InvalidTagging,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrustStore",
@@ -5269,13 +5334,13 @@ export type CreateVpcOriginError =
  * Create an Amazon CloudFront VPC origin.
  */
 export const createVpcOrigin: API.OperationMethod<
-  CreateVpcOriginRequest,
+  CreateVpcOriginRequest & RegionInput,
   CreateVpcOriginResult,
   CreateVpcOriginError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<CreateVpcOriginRequest>,
-  output: __S(2593, __c81, 1) as any as S.Schema<CreateVpcOriginResult>,
+  input: __S(2624, __c82, 0) as any as S.Schema<CreateVpcOriginRequest>,
+  output: __S(2625, __c82, 1) as any as S.Schema<CreateVpcOriginResult>,
   errors: [
     AccessDenied,
     EntityAlreadyExists,
@@ -5285,6 +5350,7 @@ export const createVpcOrigin: API.OperationMethod<
     InvalidTagging,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVpcOrigin",
@@ -5306,13 +5372,13 @@ export type DeleteAnycastIpListError =
  * Deletes an Anycast static IP list.
  */
 export const deleteAnycastIpList: API.OperationMethod<
-  DeleteAnycastIpListRequest,
+  DeleteAnycastIpListRequest & RegionInput,
   DeleteAnycastIpListResponse,
   DeleteAnycastIpListError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2656, __c83, 0) as any as S.Schema<DeleteAnycastIpListRequest>,
-  output: __S(2657, __c83, 1) as any as S.Schema<DeleteAnycastIpListResponse>,
+  input: __S(2688, __c84, 0) as any as S.Schema<DeleteAnycastIpListRequest>,
+  output: __S(2689, __c84, 1) as any as S.Schema<DeleteAnycastIpListResponse>,
   errors: [
     AccessDenied,
     CannotDeleteEntityWhileInUse,
@@ -5323,6 +5389,7 @@ export const deleteAnycastIpList: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAnycastIpList",
@@ -5346,13 +5413,13 @@ export type DeleteCachePolicyError =
  * To delete a cache policy, you must provide the policy's identifier and version. To get these values, you can use `ListCachePolicies` or `GetCachePolicy`.
  */
 export const deleteCachePolicy: API.OperationMethod<
-  DeleteCachePolicyRequest,
+  DeleteCachePolicyRequest & RegionInput,
   DeleteCachePolicyResponse,
   DeleteCachePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<DeleteCachePolicyRequest>,
-  output: __S(2689, __c84, 1) as any as S.Schema<DeleteCachePolicyResponse>,
+  input: __S(2720, __c85, 0) as any as S.Schema<DeleteCachePolicyRequest>,
+  output: __S(2721, __c85, 1) as any as S.Schema<DeleteCachePolicyResponse>,
   errors: [
     AccessDenied,
     CachePolicyInUse,
@@ -5361,6 +5428,7 @@ export const deleteCachePolicy: API.OperationMethod<
     NoSuchCachePolicy,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCachePolicy",
@@ -5379,13 +5447,13 @@ export type DeleteCloudFrontOriginAccessIdentityError =
  * Delete an origin access identity.
  */
 export const deleteCloudFrontOriginAccessIdentity: API.OperationMethod<
-  DeleteCloudFrontOriginAccessIdentityRequest,
+  DeleteCloudFrontOriginAccessIdentityRequest & RegionInput,
   DeleteCloudFrontOriginAccessIdentityResponse,
   DeleteCloudFrontOriginAccessIdentityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2720, __c85, 0) as any as S.Schema<DeleteCloudFrontOriginAccessIdentityRequest>,
-  output: __S(2721, __c85, 1) as any as S.Schema<DeleteCloudFrontOriginAccessIdentityResponse>,
+  input: __S(2752, __c86, 0) as any as S.Schema<DeleteCloudFrontOriginAccessIdentityRequest>,
+  output: __S(2753, __c86, 1) as any as S.Schema<DeleteCloudFrontOriginAccessIdentityResponse>,
   errors: [
     AccessDenied,
     CloudFrontOriginAccessIdentityInUse,
@@ -5393,6 +5461,7 @@ export const deleteCloudFrontOriginAccessIdentity: API.OperationMethod<
     NoSuchCloudFrontOriginAccessIdentity,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCloudFrontOriginAccessIdentity",
@@ -5413,13 +5482,13 @@ export type DeleteConnectionFunctionError =
  * Deletes a connection function.
  */
 export const deleteConnectionFunction: API.OperationMethod<
-  DeleteConnectionFunctionRequest,
+  DeleteConnectionFunctionRequest & RegionInput,
   DeleteConnectionFunctionResponse,
   DeleteConnectionFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2752, __c86, 0) as any as S.Schema<DeleteConnectionFunctionRequest>,
-  output: __S(2753, __c86, 1) as any as S.Schema<DeleteConnectionFunctionResponse>,
+  input: __S(2784, __c87, 0) as any as S.Schema<DeleteConnectionFunctionRequest>,
+  output: __S(2785, __c87, 1) as any as S.Schema<DeleteConnectionFunctionResponse>,
   errors: [
     AccessDenied,
     CannotDeleteEntityWhileInUse,
@@ -5429,6 +5498,7 @@ export const deleteConnectionFunction: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnectionFunction",
@@ -5448,13 +5518,13 @@ export type DeleteConnectionGroupError =
  * Deletes a connection group.
  */
 export const deleteConnectionGroup: API.OperationMethod<
-  DeleteConnectionGroupRequest,
+  DeleteConnectionGroupRequest & RegionInput,
   DeleteConnectionGroupResponse,
   DeleteConnectionGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2784, __c87, 0) as any as S.Schema<DeleteConnectionGroupRequest>,
-  output: __S(2785, __c87, 1) as any as S.Schema<DeleteConnectionGroupResponse>,
+  input: __S(2816, __c88, 0) as any as S.Schema<DeleteConnectionGroupRequest>,
+  output: __S(2817, __c88, 1) as any as S.Schema<DeleteConnectionGroupResponse>,
   errors: [
     AccessDenied,
     CannotDeleteEntityWhileInUse,
@@ -5463,6 +5533,7 @@ export const deleteConnectionGroup: API.OperationMethod<
     PreconditionFailed,
     ResourceNotDisabled,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnectionGroup",
@@ -5484,13 +5555,13 @@ export type DeleteContinuousDeploymentPolicyError =
  * You cannot delete a continuous deployment policy that's attached to a primary distribution. First update your distribution to remove the continuous deployment policy, then you can delete the policy.
  */
 export const deleteContinuousDeploymentPolicy: API.OperationMethod<
-  DeleteContinuousDeploymentPolicyRequest,
+  DeleteContinuousDeploymentPolicyRequest & RegionInput,
   DeleteContinuousDeploymentPolicyResponse,
   DeleteContinuousDeploymentPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2816, __c88, 0) as any as S.Schema<DeleteContinuousDeploymentPolicyRequest>,
-  output: __S(2817, __c88, 1) as any as S.Schema<DeleteContinuousDeploymentPolicyResponse>,
+  input: __S(2848, __c89, 0) as any as S.Schema<DeleteContinuousDeploymentPolicyRequest>,
+  output: __S(2849, __c89, 1) as any as S.Schema<DeleteContinuousDeploymentPolicyResponse>,
   errors: [
     AccessDenied,
     ContinuousDeploymentPolicyInUse,
@@ -5499,6 +5570,7 @@ export const deleteContinuousDeploymentPolicy: API.OperationMethod<
     NoSuchContinuousDeploymentPolicy,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteContinuousDeploymentPolicy",
@@ -5520,13 +5592,13 @@ export type DeleteDistributionError =
  * Before you can delete a distribution, you must disable it, which requires permission to update the distribution. Once deleted, a distribution cannot be recovered.
  */
 export const deleteDistribution: API.OperationMethod<
-  DeleteDistributionRequest,
+  DeleteDistributionRequest & RegionInput,
   DeleteDistributionResponse,
   DeleteDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2848, __c89, 0) as any as S.Schema<DeleteDistributionRequest>,
-  output: __S(2849, __c89, 1) as any as S.Schema<DeleteDistributionResponse>,
+  input: __S(2880, __c90, 0) as any as S.Schema<DeleteDistributionRequest>,
+  output: __S(2881, __c90, 1) as any as S.Schema<DeleteDistributionResponse>,
   errors: [
     AccessDenied,
     DistributionNotDisabled,
@@ -5535,6 +5607,7 @@ export const deleteDistribution: API.OperationMethod<
     PreconditionFailed,
     ResourceInUse,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDistribution",
@@ -5555,13 +5628,13 @@ export type DeleteDistributionTenantError =
  * To delete a distribution tenant, you must first disable the distribution tenant by using the `UpdateDistributionTenant` API operation.
  */
 export const deleteDistributionTenant: API.OperationMethod<
-  DeleteDistributionTenantRequest,
+  DeleteDistributionTenantRequest & RegionInput,
   DeleteDistributionTenantResponse,
   DeleteDistributionTenantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2880, __c90, 0) as any as S.Schema<DeleteDistributionTenantRequest>,
-  output: __S(2881, __c90, 1) as any as S.Schema<DeleteDistributionTenantResponse>,
+  input: __S(2912, __c91, 0) as any as S.Schema<DeleteDistributionTenantRequest>,
+  output: __S(2913, __c91, 1) as any as S.Schema<DeleteDistributionTenantResponse>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -5569,6 +5642,7 @@ export const deleteDistributionTenant: API.OperationMethod<
     PreconditionFailed,
     ResourceNotDisabled,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDistributionTenant",
@@ -5587,13 +5661,13 @@ export type DeleteFieldLevelEncryptionConfigError =
  * Remove a field-level encryption configuration.
  */
 export const deleteFieldLevelEncryptionConfig: API.OperationMethod<
-  DeleteFieldLevelEncryptionConfigRequest,
+  DeleteFieldLevelEncryptionConfigRequest & RegionInput,
   DeleteFieldLevelEncryptionConfigResponse,
   DeleteFieldLevelEncryptionConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2912, __c91, 0) as any as S.Schema<DeleteFieldLevelEncryptionConfigRequest>,
-  output: __S(2913, __c91, 1) as any as S.Schema<DeleteFieldLevelEncryptionConfigResponse>,
+  input: __S(2944, __c92, 0) as any as S.Schema<DeleteFieldLevelEncryptionConfigRequest>,
+  output: __S(2945, __c92, 1) as any as S.Schema<DeleteFieldLevelEncryptionConfigResponse>,
   errors: [
     AccessDenied,
     FieldLevelEncryptionConfigInUse,
@@ -5601,6 +5675,7 @@ export const deleteFieldLevelEncryptionConfig: API.OperationMethod<
     NoSuchFieldLevelEncryptionConfig,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFieldLevelEncryptionConfig",
@@ -5619,13 +5694,13 @@ export type DeleteFieldLevelEncryptionProfileError =
  * Remove a field-level encryption profile.
  */
 export const deleteFieldLevelEncryptionProfile: API.OperationMethod<
-  DeleteFieldLevelEncryptionProfileRequest,
+  DeleteFieldLevelEncryptionProfileRequest & RegionInput,
   DeleteFieldLevelEncryptionProfileResponse,
   DeleteFieldLevelEncryptionProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2944, __c92, 0) as any as S.Schema<DeleteFieldLevelEncryptionProfileRequest>,
-  output: __S(2945, __c92, 1) as any as S.Schema<DeleteFieldLevelEncryptionProfileResponse>,
+  input: __S(2976, __c93, 0) as any as S.Schema<DeleteFieldLevelEncryptionProfileRequest>,
+  output: __S(2977, __c93, 1) as any as S.Schema<DeleteFieldLevelEncryptionProfileResponse>,
   errors: [
     AccessDenied,
     FieldLevelEncryptionProfileInUse,
@@ -5633,6 +5708,7 @@ export const deleteFieldLevelEncryptionProfile: API.OperationMethod<
     NoSuchFieldLevelEncryptionProfile,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFieldLevelEncryptionProfile",
@@ -5655,13 +5731,13 @@ export type DeleteFunctionError =
  * To delete a function, you must provide the function's name and version (`ETag` value). To get these values, you can use `ListFunctions` and `DescribeFunction`.
  */
 export const deleteFunction: API.OperationMethod<
-  DeleteFunctionRequest,
+  DeleteFunctionRequest & RegionInput,
   DeleteFunctionResponse,
   DeleteFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2976, __c93, 0) as any as S.Schema<DeleteFunctionRequest>,
-  output: __S(2977, __c93, 1) as any as S.Schema<DeleteFunctionResponse>,
+  input: __S(3008, __c94, 0) as any as S.Schema<DeleteFunctionRequest>,
+  output: __S(3009, __c94, 1) as any as S.Schema<DeleteFunctionResponse>,
   errors: [
     FunctionInUse,
     InvalidIfMatchVersion,
@@ -5669,6 +5745,7 @@ export const deleteFunction: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFunction",
@@ -5690,14 +5767,15 @@ export type DeleteKeyGroupError =
  * To delete a key group, you must provide the key group's identifier and version. To get these values, use `ListKeyGroups` followed by `GetKeyGroup` or `GetKeyGroupConfig`.
  */
 export const deleteKeyGroup: API.OperationMethod<
-  DeleteKeyGroupRequest,
+  DeleteKeyGroupRequest & RegionInput,
   DeleteKeyGroupResponse,
   DeleteKeyGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3008, __c94, 0) as any as S.Schema<DeleteKeyGroupRequest>,
-  output: __S(3009, __c94, 1) as any as S.Schema<DeleteKeyGroupResponse>,
+  input: __S(3040, __c95, 0) as any as S.Schema<DeleteKeyGroupRequest>,
+  output: __S(3041, __c95, 1) as any as S.Schema<DeleteKeyGroupResponse>,
   errors: [InvalidIfMatchVersion, NoSuchResource, PreconditionFailed, ResourceInUse],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteKeyGroup",
@@ -5717,13 +5795,13 @@ export type DeleteKeyValueStoreError =
  * Specifies the key value store to delete.
  */
 export const deleteKeyValueStore: API.OperationMethod<
-  DeleteKeyValueStoreRequest,
+  DeleteKeyValueStoreRequest & RegionInput,
   DeleteKeyValueStoreResponse,
   DeleteKeyValueStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3040, __c95, 0) as any as S.Schema<DeleteKeyValueStoreRequest>,
-  output: __S(3041, __c95, 1) as any as S.Schema<DeleteKeyValueStoreResponse>,
+  input: __S(3072, __c96, 0) as any as S.Schema<DeleteKeyValueStoreRequest>,
+  output: __S(3073, __c96, 1) as any as S.Schema<DeleteKeyValueStoreResponse>,
   errors: [
     AccessDenied,
     CannotDeleteEntityWhileInUse,
@@ -5732,6 +5810,7 @@ export const deleteKeyValueStore: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteKeyValueStore",
@@ -5749,14 +5828,15 @@ export type DeleteMonitoringSubscriptionError =
  * Disables additional CloudWatch metrics for the specified CloudFront distribution.
  */
 export const deleteMonitoringSubscription: API.OperationMethod<
-  DeleteMonitoringSubscriptionRequest,
+  DeleteMonitoringSubscriptionRequest & RegionInput,
   DeleteMonitoringSubscriptionResult,
   DeleteMonitoringSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3072, __c96, 0) as any as S.Schema<DeleteMonitoringSubscriptionRequest>,
-  output: __S(3073, __c96, 1) as any as S.Schema<DeleteMonitoringSubscriptionResult>,
+  input: __S(3104, __c97, 0) as any as S.Schema<DeleteMonitoringSubscriptionRequest>,
+  output: __S(3105, __c97, 1) as any as S.Schema<DeleteMonitoringSubscriptionResult>,
   errors: [AccessDenied, NoSuchDistribution, NoSuchMonitoringSubscription, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMonitoringSubscription",
@@ -5777,13 +5857,13 @@ export type DeleteOriginAccessControlError =
  * You cannot delete an origin access control if it's in use. First, update all distributions to remove the origin access control from all origins, then delete the origin access control.
  */
 export const deleteOriginAccessControl: API.OperationMethod<
-  DeleteOriginAccessControlRequest,
+  DeleteOriginAccessControlRequest & RegionInput,
   DeleteOriginAccessControlResponse,
   DeleteOriginAccessControlError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3104, __c97, 0) as any as S.Schema<DeleteOriginAccessControlRequest>,
-  output: __S(3105, __c97, 1) as any as S.Schema<DeleteOriginAccessControlResponse>,
+  input: __S(3136, __c98, 0) as any as S.Schema<DeleteOriginAccessControlRequest>,
+  output: __S(3137, __c98, 1) as any as S.Schema<DeleteOriginAccessControlResponse>,
   errors: [
     AccessDenied,
     InvalidIfMatchVersion,
@@ -5791,6 +5871,7 @@ export const deleteOriginAccessControl: API.OperationMethod<
     OriginAccessControlInUse,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOriginAccessControl",
@@ -5814,13 +5895,13 @@ export type DeleteOriginRequestPolicyError =
  * To delete an origin request policy, you must provide the policy's identifier and version. To get the identifier, you can use `ListOriginRequestPolicies` or `GetOriginRequestPolicy`.
  */
 export const deleteOriginRequestPolicy: API.OperationMethod<
-  DeleteOriginRequestPolicyRequest,
+  DeleteOriginRequestPolicyRequest & RegionInput,
   DeleteOriginRequestPolicyResponse,
   DeleteOriginRequestPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3136, __c98, 0) as any as S.Schema<DeleteOriginRequestPolicyRequest>,
-  output: __S(3137, __c98, 1) as any as S.Schema<DeleteOriginRequestPolicyResponse>,
+  input: __S(3168, __c99, 0) as any as S.Schema<DeleteOriginRequestPolicyRequest>,
+  output: __S(3169, __c99, 1) as any as S.Schema<DeleteOriginRequestPolicyResponse>,
   errors: [
     AccessDenied,
     IllegalDelete,
@@ -5829,6 +5910,7 @@ export const deleteOriginRequestPolicy: API.OperationMethod<
     OriginRequestPolicyInUse,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOriginRequestPolicy",
@@ -5847,13 +5929,13 @@ export type DeletePublicKeyError =
  * Remove a public key you previously added to CloudFront.
  */
 export const deletePublicKey: API.OperationMethod<
-  DeletePublicKeyRequest,
+  DeletePublicKeyRequest & RegionInput,
   DeletePublicKeyResponse,
   DeletePublicKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3168, __c99, 0) as any as S.Schema<DeletePublicKeyRequest>,
-  output: __S(3169, __c99, 1) as any as S.Schema<DeletePublicKeyResponse>,
+  input: __S(3200, __c100, 0) as any as S.Schema<DeletePublicKeyRequest>,
+  output: __S(3201, __c100, 1) as any as S.Schema<DeletePublicKeyResponse>,
   errors: [
     AccessDenied,
     InvalidIfMatchVersion,
@@ -5861,6 +5943,7 @@ export const deletePublicKey: API.OperationMethod<
     PreconditionFailed,
     PublicKeyInUse,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePublicKey",
@@ -5882,14 +5965,15 @@ export type DeleteRealtimeLogConfigError =
  * To delete a real-time log configuration, you can provide the configuration's name or its Amazon Resource Name (ARN). You must provide at least one. If you provide both, CloudFront uses the name to identify the real-time log configuration to delete.
  */
 export const deleteRealtimeLogConfig: API.OperationMethod<
-  DeleteRealtimeLogConfigRequest,
+  DeleteRealtimeLogConfigRequest & RegionInput,
   DeleteRealtimeLogConfigResponse,
   DeleteRealtimeLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3200, __c100, 0) as any as S.Schema<DeleteRealtimeLogConfigRequest>,
-  output: __S(3201, __c100, 1) as any as S.Schema<DeleteRealtimeLogConfigResponse>,
+  input: __S(3232, __c101, 0) as any as S.Schema<DeleteRealtimeLogConfigRequest>,
+  output: __S(3233, __c101, 1) as any as S.Schema<DeleteRealtimeLogConfigResponse>,
   errors: [AccessDenied, InvalidArgument, NoSuchRealtimeLogConfig, RealtimeLogConfigInUse],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRealtimeLogConfig",
@@ -5909,13 +5993,13 @@ export type DeleteResourcePolicyError =
  * Deletes the resource policy attached to the CloudFront resource.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyRequest,
+  DeleteResourcePolicyRequest & RegionInput,
   DeleteResourcePolicyResponse,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
-  output: __S(3233, __c101, 1) as any as S.Schema<DeleteResourcePolicyResponse>,
+  input: __S(3264, __c102, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
+  output: __S(3265, __c102, 1) as any as S.Schema<DeleteResourcePolicyResponse>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -5924,6 +6008,7 @@ export const deleteResourcePolicy: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
@@ -5947,13 +6032,13 @@ export type DeleteResponseHeadersPolicyError =
  * To delete a response headers policy, you must provide the policy's identifier and version. To get these values, you can use `ListResponseHeadersPolicies` or `GetResponseHeadersPolicy`.
  */
 export const deleteResponseHeadersPolicy: API.OperationMethod<
-  DeleteResponseHeadersPolicyRequest,
+  DeleteResponseHeadersPolicyRequest & RegionInput,
   DeleteResponseHeadersPolicyResponse,
   DeleteResponseHeadersPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3264, __c102, 0) as any as S.Schema<DeleteResponseHeadersPolicyRequest>,
-  output: __S(3265, __c102, 1) as any as S.Schema<DeleteResponseHeadersPolicyResponse>,
+  input: __S(3296, __c103, 0) as any as S.Schema<DeleteResponseHeadersPolicyRequest>,
+  output: __S(3297, __c103, 1) as any as S.Schema<DeleteResponseHeadersPolicyResponse>,
   errors: [
     AccessDenied,
     IllegalDelete,
@@ -5962,6 +6047,7 @@ export const deleteResponseHeadersPolicy: API.OperationMethod<
     PreconditionFailed,
     ResponseHeadersPolicyInUse,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResponseHeadersPolicy",
@@ -6000,13 +6086,13 @@ export type DeleteStreamingDistributionError =
  * For information about deleting a distribution using the CloudFront console, see Deleting a Distribution in the *Amazon CloudFront Developer Guide*.
  */
 export const deleteStreamingDistribution: API.OperationMethod<
-  DeleteStreamingDistributionRequest,
+  DeleteStreamingDistributionRequest & RegionInput,
   DeleteStreamingDistributionResponse,
   DeleteStreamingDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3296, __c103, 0) as any as S.Schema<DeleteStreamingDistributionRequest>,
-  output: __S(3297, __c103, 1) as any as S.Schema<DeleteStreamingDistributionResponse>,
+  input: __S(3328, __c104, 0) as any as S.Schema<DeleteStreamingDistributionRequest>,
+  output: __S(3329, __c104, 1) as any as S.Schema<DeleteStreamingDistributionResponse>,
   errors: [
     AccessDenied,
     InvalidIfMatchVersion,
@@ -6014,6 +6100,7 @@ export const deleteStreamingDistribution: API.OperationMethod<
     PreconditionFailed,
     StreamingDistributionNotDisabled,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStreamingDistribution",
@@ -6033,13 +6120,13 @@ export type DeleteTrustStoreError =
  * Deletes a trust store.
  */
 export const deleteTrustStore: API.OperationMethod<
-  DeleteTrustStoreRequest,
+  DeleteTrustStoreRequest & RegionInput,
   DeleteTrustStoreResponse,
   DeleteTrustStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3328, __c104, 0) as any as S.Schema<DeleteTrustStoreRequest>,
-  output: __S(3329, __c104, 1) as any as S.Schema<DeleteTrustStoreResponse>,
+  input: __S(3360, __c105, 0) as any as S.Schema<DeleteTrustStoreRequest>,
+  output: __S(3361, __c105, 1) as any as S.Schema<DeleteTrustStoreResponse>,
   errors: [
     AccessDenied,
     CannotDeleteEntityWhileInUse,
@@ -6048,6 +6135,7 @@ export const deleteTrustStore: API.OperationMethod<
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTrustStore",
@@ -6069,13 +6157,13 @@ export type DeleteVpcOriginError =
  * Delete an Amazon CloudFront VPC origin.
  */
 export const deleteVpcOrigin: API.OperationMethod<
-  DeleteVpcOriginRequest,
+  DeleteVpcOriginRequest & RegionInput,
   DeleteVpcOriginResult,
   DeleteVpcOriginError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3360, __c105, 0) as any as S.Schema<DeleteVpcOriginRequest>,
-  output: __S(3361, __c105, 1) as any as S.Schema<DeleteVpcOriginResult>,
+  input: __S(3392, __c106, 0) as any as S.Schema<DeleteVpcOriginRequest>,
+  output: __S(3393, __c106, 1) as any as S.Schema<DeleteVpcOriginResult>,
   errors: [
     AccessDenied,
     CannotDeleteEntityWhileInUse,
@@ -6086,6 +6174,7 @@ export const deleteVpcOrigin: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVpcOrigin",
@@ -6103,14 +6192,15 @@ export type DescribeConnectionFunctionError =
  * Describes a connection function.
  */
 export const describeConnectionFunction: API.OperationMethod<
-  DescribeConnectionFunctionRequest,
+  DescribeConnectionFunctionRequest & RegionInput,
   DescribeConnectionFunctionResult,
   DescribeConnectionFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3392, __c106, 0) as any as S.Schema<DescribeConnectionFunctionRequest>,
-  output: __S(3393, __c106, 1) as any as S.Schema<DescribeConnectionFunctionResult>,
+  input: __S(3424, __c107, 0) as any as S.Schema<DescribeConnectionFunctionRequest>,
+  output: __S(3425, __c107, 1) as any as S.Schema<DescribeConnectionFunctionResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConnectionFunction",
@@ -6125,14 +6215,15 @@ export type DescribeFunctionError = NoSuchFunctionExists | UnsupportedOperation 
  * To get configuration information and metadata about a function, you must provide the function's name and stage. To get these values, you can use `ListFunctions`.
  */
 export const describeFunction: API.OperationMethod<
-  DescribeFunctionRequest,
+  DescribeFunctionRequest & RegionInput,
   DescribeFunctionResult,
   DescribeFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3424, __c107, 0) as any as S.Schema<DescribeFunctionRequest>,
-  output: __S(3425, __c107, 1) as any as S.Schema<DescribeFunctionResult>,
+  input: __S(3456, __c108, 0) as any as S.Schema<DescribeFunctionRequest>,
+  output: __S(3457, __c108, 1) as any as S.Schema<DescribeFunctionResult>,
   errors: [NoSuchFunctionExists, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeFunction",
@@ -6150,14 +6241,15 @@ export type DescribeKeyValueStoreError =
  * Specifies the key value store and its configuration.
  */
 export const describeKeyValueStore: API.OperationMethod<
-  DescribeKeyValueStoreRequest,
+  DescribeKeyValueStoreRequest & RegionInput,
   DescribeKeyValueStoreResult,
   DescribeKeyValueStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3456, __c108, 0) as any as S.Schema<DescribeKeyValueStoreRequest>,
-  output: __S(3457, __c108, 1) as any as S.Schema<DescribeKeyValueStoreResult>,
+  input: __S(3488, __c109, 0) as any as S.Schema<DescribeKeyValueStoreRequest>,
+  output: __S(3489, __c109, 1) as any as S.Schema<DescribeKeyValueStoreResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeKeyValueStore",
@@ -6176,13 +6268,13 @@ export type DisassociateDistributionTenantWebACLError =
  * Disassociates a distribution tenant from the WAF web ACL.
  */
 export const disassociateDistributionTenantWebACL: API.OperationMethod<
-  DisassociateDistributionTenantWebACLRequest,
+  DisassociateDistributionTenantWebACLRequest & RegionInput,
   DisassociateDistributionTenantWebACLResult,
   DisassociateDistributionTenantWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3488, __c109, 0) as any as S.Schema<DisassociateDistributionTenantWebACLRequest>,
-  output: __S(3489, __c109, 1) as any as S.Schema<DisassociateDistributionTenantWebACLResult>,
+  input: __S(3520, __c110, 0) as any as S.Schema<DisassociateDistributionTenantWebACLRequest>,
+  output: __S(3521, __c110, 1) as any as S.Schema<DisassociateDistributionTenantWebACLResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -6190,6 +6282,7 @@ export const disassociateDistributionTenantWebACL: API.OperationMethod<
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateDistributionTenantWebACL",
@@ -6208,13 +6301,13 @@ export type DisassociateDistributionWebACLError =
  * Disassociates a distribution from the WAF web ACL.
  */
 export const disassociateDistributionWebACL: API.OperationMethod<
-  DisassociateDistributionWebACLRequest,
+  DisassociateDistributionWebACLRequest & RegionInput,
   DisassociateDistributionWebACLResult,
   DisassociateDistributionWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3520, __c110, 0) as any as S.Schema<DisassociateDistributionWebACLRequest>,
-  output: __S(3521, __c110, 1) as any as S.Schema<DisassociateDistributionWebACLResult>,
+  input: __S(3552, __c111, 0) as any as S.Schema<DisassociateDistributionWebACLRequest>,
+  output: __S(3553, __c111, 1) as any as S.Schema<DisassociateDistributionWebACLResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -6222,6 +6315,7 @@ export const disassociateDistributionWebACL: API.OperationMethod<
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateDistributionWebACL",
@@ -6239,14 +6333,15 @@ export type GetAnycastIpListError =
  * Gets an Anycast static IP list.
  */
 export const getAnycastIpList: API.OperationMethod<
-  GetAnycastIpListRequest,
+  GetAnycastIpListRequest & RegionInput,
   GetAnycastIpListResult,
   GetAnycastIpListError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3552, __c111, 0) as any as S.Schema<GetAnycastIpListRequest>,
-  output: __S(3553, __c111, 1) as any as S.Schema<GetAnycastIpListResult>,
+  input: __S(3584, __c112, 0) as any as S.Schema<GetAnycastIpListRequest>,
+  output: __S(3585, __c112, 1) as any as S.Schema<GetAnycastIpListResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAnycastIpList",
@@ -6265,14 +6360,15 @@ export type GetCachePolicyError = AccessDenied | NoSuchCachePolicy | CommonError
  * To get a cache policy, you must provide the policy's identifier. If the cache policy is attached to a distribution's cache behavior, you can get the policy's identifier using `ListDistributions` or `GetDistribution`. If the cache policy is not attached to a cache behavior, you can get the identifier using `ListCachePolicies`.
  */
 export const getCachePolicy: API.OperationMethod<
-  GetCachePolicyRequest,
+  GetCachePolicyRequest & RegionInput,
   GetCachePolicyResult,
   GetCachePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3584, __c112, 0) as any as S.Schema<GetCachePolicyRequest>,
-  output: __S(3585, __c112, 1) as any as S.Schema<GetCachePolicyResult>,
+  input: __S(3616, __c113, 0) as any as S.Schema<GetCachePolicyRequest>,
+  output: __S(3617, __c113, 1) as any as S.Schema<GetCachePolicyResult>,
   errors: [AccessDenied, NoSuchCachePolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCachePolicy",
@@ -6287,14 +6383,15 @@ export type GetCachePolicyConfigError = AccessDenied | NoSuchCachePolicy | Commo
  * To get a cache policy configuration, you must provide the policy's identifier. If the cache policy is attached to a distribution's cache behavior, you can get the policy's identifier using `ListDistributions` or `GetDistribution`. If the cache policy is not attached to a cache behavior, you can get the identifier using `ListCachePolicies`.
  */
 export const getCachePolicyConfig: API.OperationMethod<
-  GetCachePolicyConfigRequest,
+  GetCachePolicyConfigRequest & RegionInput,
   GetCachePolicyConfigResult,
   GetCachePolicyConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3616, __c113, 0) as any as S.Schema<GetCachePolicyConfigRequest>,
-  output: __S(3617, __c113, 1) as any as S.Schema<GetCachePolicyConfigResult>,
+  input: __S(3648, __c114, 0) as any as S.Schema<GetCachePolicyConfigRequest>,
+  output: __S(3649, __c114, 1) as any as S.Schema<GetCachePolicyConfigResult>,
   errors: [AccessDenied, NoSuchCachePolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCachePolicyConfig",
@@ -6310,14 +6407,15 @@ export type GetCloudFrontOriginAccessIdentityError =
  * Get the information about an origin access identity.
  */
 export const getCloudFrontOriginAccessIdentity: API.OperationMethod<
-  GetCloudFrontOriginAccessIdentityRequest,
+  GetCloudFrontOriginAccessIdentityRequest & RegionInput,
   GetCloudFrontOriginAccessIdentityResult,
   GetCloudFrontOriginAccessIdentityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3648, __c114, 0) as any as S.Schema<GetCloudFrontOriginAccessIdentityRequest>,
-  output: __S(3649, __c114, 1) as any as S.Schema<GetCloudFrontOriginAccessIdentityResult>,
+  input: __S(3680, __c115, 0) as any as S.Schema<GetCloudFrontOriginAccessIdentityRequest>,
+  output: __S(3681, __c115, 1) as any as S.Schema<GetCloudFrontOriginAccessIdentityResult>,
   errors: [AccessDenied, NoSuchCloudFrontOriginAccessIdentity],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCloudFrontOriginAccessIdentity",
@@ -6333,14 +6431,15 @@ export type GetCloudFrontOriginAccessIdentityConfigError =
  * Get the configuration information about an origin access identity.
  */
 export const getCloudFrontOriginAccessIdentityConfig: API.OperationMethod<
-  GetCloudFrontOriginAccessIdentityConfigRequest,
+  GetCloudFrontOriginAccessIdentityConfigRequest & RegionInput,
   GetCloudFrontOriginAccessIdentityConfigResult,
   GetCloudFrontOriginAccessIdentityConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3680, __c115, 0) as any as S.Schema<GetCloudFrontOriginAccessIdentityConfigRequest>,
-  output: __S(3681, __c115, 1) as any as S.Schema<GetCloudFrontOriginAccessIdentityConfigResult>,
+  input: __S(3712, __c116, 0) as any as S.Schema<GetCloudFrontOriginAccessIdentityConfigRequest>,
+  output: __S(3713, __c116, 1) as any as S.Schema<GetCloudFrontOriginAccessIdentityConfigResult>,
   errors: [AccessDenied, NoSuchCloudFrontOriginAccessIdentity],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCloudFrontOriginAccessIdentityConfig",
@@ -6357,14 +6456,15 @@ export type GetConnectionFunctionError =
  * Gets a connection function.
  */
 export const getConnectionFunction: API.OperationMethod<
-  GetConnectionFunctionRequest,
+  GetConnectionFunctionRequest & RegionInput,
   GetConnectionFunctionResult,
   GetConnectionFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3712, __c116, 0) as any as S.Schema<GetConnectionFunctionRequest>,
-  output: __S(3713, __c116, 1) as any as S.Schema<GetConnectionFunctionResult>,
+  input: __S(3744, __c117, 0) as any as S.Schema<GetConnectionFunctionRequest>,
+  output: __S(3745, __c117, 1) as any as S.Schema<GetConnectionFunctionResult>,
   errors: [AccessDenied, EntityNotFound, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnectionFunction",
@@ -6377,14 +6477,15 @@ export type GetConnectionGroupError = AccessDenied | EntityNotFound | CommonErro
  * Gets information about a connection group.
  */
 export const getConnectionGroup: API.OperationMethod<
-  GetConnectionGroupRequest,
+  GetConnectionGroupRequest & RegionInput,
   GetConnectionGroupResult,
   GetConnectionGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3744, __c117, 0) as any as S.Schema<GetConnectionGroupRequest>,
-  output: __S(3745, __c117, 1) as any as S.Schema<GetConnectionGroupResult>,
+  input: __S(3776, __c118, 0) as any as S.Schema<GetConnectionGroupRequest>,
+  output: __S(3777, __c118, 1) as any as S.Schema<GetConnectionGroupResult>,
   errors: [AccessDenied, EntityNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnectionGroup",
@@ -6397,14 +6498,15 @@ export type GetConnectionGroupByRoutingEndpointError = AccessDenied | EntityNotF
  * Gets information about a connection group by using the endpoint that you specify.
  */
 export const getConnectionGroupByRoutingEndpoint: API.OperationMethod<
-  GetConnectionGroupByRoutingEndpointRequest,
+  GetConnectionGroupByRoutingEndpointRequest & RegionInput,
   GetConnectionGroupByRoutingEndpointResult,
   GetConnectionGroupByRoutingEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<GetConnectionGroupByRoutingEndpointRequest>,
-  output: __S(3777, __c118, 1) as any as S.Schema<GetConnectionGroupByRoutingEndpointResult>,
+  input: __S(3808, __c119, 0) as any as S.Schema<GetConnectionGroupByRoutingEndpointRequest>,
+  output: __S(3809, __c119, 1) as any as S.Schema<GetConnectionGroupByRoutingEndpointResult>,
   errors: [AccessDenied, EntityNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnectionGroupByRoutingEndpoint",
@@ -6420,14 +6522,15 @@ export type GetContinuousDeploymentPolicyError =
  * Gets a continuous deployment policy, including metadata (the policy's identifier and the date and time when the policy was last modified).
  */
 export const getContinuousDeploymentPolicy: API.OperationMethod<
-  GetContinuousDeploymentPolicyRequest,
+  GetContinuousDeploymentPolicyRequest & RegionInput,
   GetContinuousDeploymentPolicyResult,
   GetContinuousDeploymentPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3808, __c119, 0) as any as S.Schema<GetContinuousDeploymentPolicyRequest>,
-  output: __S(3809, __c119, 1) as any as S.Schema<GetContinuousDeploymentPolicyResult>,
+  input: __S(3840, __c120, 0) as any as S.Schema<GetContinuousDeploymentPolicyRequest>,
+  output: __S(3841, __c120, 1) as any as S.Schema<GetContinuousDeploymentPolicyResult>,
   errors: [AccessDenied, NoSuchContinuousDeploymentPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetContinuousDeploymentPolicy",
@@ -6443,14 +6546,15 @@ export type GetContinuousDeploymentPolicyConfigError =
  * Gets configuration information about a continuous deployment policy.
  */
 export const getContinuousDeploymentPolicyConfig: API.OperationMethod<
-  GetContinuousDeploymentPolicyConfigRequest,
+  GetContinuousDeploymentPolicyConfigRequest & RegionInput,
   GetContinuousDeploymentPolicyConfigResult,
   GetContinuousDeploymentPolicyConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3840, __c120, 0) as any as S.Schema<GetContinuousDeploymentPolicyConfigRequest>,
-  output: __S(3841, __c120, 1) as any as S.Schema<GetContinuousDeploymentPolicyConfigResult>,
+  input: __S(3872, __c121, 0) as any as S.Schema<GetContinuousDeploymentPolicyConfigRequest>,
+  output: __S(3873, __c121, 1) as any as S.Schema<GetContinuousDeploymentPolicyConfigResult>,
   errors: [AccessDenied, NoSuchContinuousDeploymentPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetContinuousDeploymentPolicyConfig",
@@ -6463,14 +6567,15 @@ export type GetDistributionError = AccessDenied | NoSuchDistribution | CommonErr
  * Get the information about a distribution.
  */
 export const getDistribution: API.OperationMethod<
-  GetDistributionRequest,
+  GetDistributionRequest & RegionInput,
   GetDistributionResult,
   GetDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3872, __c121, 0) as any as S.Schema<GetDistributionRequest>,
-  output: __S(3873, __c121, 1) as any as S.Schema<GetDistributionResult>,
+  input: __S(3904, __c122, 0) as any as S.Schema<GetDistributionRequest>,
+  output: __S(3905, __c122, 1) as any as S.Schema<GetDistributionResult>,
   errors: [AccessDenied, NoSuchDistribution],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDistribution",
@@ -6483,14 +6588,15 @@ export type GetDistributionConfigError = AccessDenied | NoSuchDistribution | Com
  * Get the configuration information about a distribution.
  */
 export const getDistributionConfig: API.OperationMethod<
-  GetDistributionConfigRequest,
+  GetDistributionConfigRequest & RegionInput,
   GetDistributionConfigResult,
   GetDistributionConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3904, __c122, 0) as any as S.Schema<GetDistributionConfigRequest>,
-  output: __S(3905, __c122, 1) as any as S.Schema<GetDistributionConfigResult>,
+  input: __S(3936, __c123, 0) as any as S.Schema<GetDistributionConfigRequest>,
+  output: __S(3937, __c123, 1) as any as S.Schema<GetDistributionConfigResult>,
   errors: [AccessDenied, NoSuchDistribution],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDistributionConfig",
@@ -6503,14 +6609,15 @@ export type GetDistributionTenantError = AccessDenied | EntityNotFound | CommonE
  * Gets information about a distribution tenant.
  */
 export const getDistributionTenant: API.OperationMethod<
-  GetDistributionTenantRequest,
+  GetDistributionTenantRequest & RegionInput,
   GetDistributionTenantResult,
   GetDistributionTenantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3936, __c123, 0) as any as S.Schema<GetDistributionTenantRequest>,
-  output: __S(3937, __c123, 1) as any as S.Schema<GetDistributionTenantResult>,
+  input: __S(3968, __c124, 0) as any as S.Schema<GetDistributionTenantRequest>,
+  output: __S(3969, __c124, 1) as any as S.Schema<GetDistributionTenantResult>,
   errors: [AccessDenied, EntityNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDistributionTenant",
@@ -6523,14 +6630,15 @@ export type GetDistributionTenantByDomainError = AccessDenied | EntityNotFound |
  * Gets information about a distribution tenant by the associated domain.
  */
 export const getDistributionTenantByDomain: API.OperationMethod<
-  GetDistributionTenantByDomainRequest,
+  GetDistributionTenantByDomainRequest & RegionInput,
   GetDistributionTenantByDomainResult,
   GetDistributionTenantByDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3968, __c124, 0) as any as S.Schema<GetDistributionTenantByDomainRequest>,
-  output: __S(3969, __c124, 1) as any as S.Schema<GetDistributionTenantByDomainResult>,
+  input: __S(4000, __c125, 0) as any as S.Schema<GetDistributionTenantByDomainRequest>,
+  output: __S(4001, __c125, 1) as any as S.Schema<GetDistributionTenantByDomainResult>,
   errors: [AccessDenied, EntityNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDistributionTenantByDomain",
@@ -6546,14 +6654,15 @@ export type GetFieldLevelEncryptionError =
  * Get the field-level encryption configuration information.
  */
 export const getFieldLevelEncryption: API.OperationMethod<
-  GetFieldLevelEncryptionRequest,
+  GetFieldLevelEncryptionRequest & RegionInput,
   GetFieldLevelEncryptionResult,
   GetFieldLevelEncryptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4000, __c125, 0) as any as S.Schema<GetFieldLevelEncryptionRequest>,
-  output: __S(4001, __c125, 1) as any as S.Schema<GetFieldLevelEncryptionResult>,
+  input: __S(4032, __c126, 0) as any as S.Schema<GetFieldLevelEncryptionRequest>,
+  output: __S(4033, __c126, 1) as any as S.Schema<GetFieldLevelEncryptionResult>,
   errors: [AccessDenied, NoSuchFieldLevelEncryptionConfig],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFieldLevelEncryption",
@@ -6569,14 +6678,15 @@ export type GetFieldLevelEncryptionConfigError =
  * Get the field-level encryption configuration information.
  */
 export const getFieldLevelEncryptionConfig: API.OperationMethod<
-  GetFieldLevelEncryptionConfigRequest,
+  GetFieldLevelEncryptionConfigRequest & RegionInput,
   GetFieldLevelEncryptionConfigResult,
   GetFieldLevelEncryptionConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4032, __c126, 0) as any as S.Schema<GetFieldLevelEncryptionConfigRequest>,
-  output: __S(4033, __c126, 1) as any as S.Schema<GetFieldLevelEncryptionConfigResult>,
+  input: __S(4064, __c127, 0) as any as S.Schema<GetFieldLevelEncryptionConfigRequest>,
+  output: __S(4065, __c127, 1) as any as S.Schema<GetFieldLevelEncryptionConfigResult>,
   errors: [AccessDenied, NoSuchFieldLevelEncryptionConfig],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFieldLevelEncryptionConfig",
@@ -6592,14 +6702,15 @@ export type GetFieldLevelEncryptionProfileError =
  * Get the field-level encryption profile information.
  */
 export const getFieldLevelEncryptionProfile: API.OperationMethod<
-  GetFieldLevelEncryptionProfileRequest,
+  GetFieldLevelEncryptionProfileRequest & RegionInput,
   GetFieldLevelEncryptionProfileResult,
   GetFieldLevelEncryptionProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4064, __c127, 0) as any as S.Schema<GetFieldLevelEncryptionProfileRequest>,
-  output: __S(4065, __c127, 1) as any as S.Schema<GetFieldLevelEncryptionProfileResult>,
+  input: __S(4096, __c128, 0) as any as S.Schema<GetFieldLevelEncryptionProfileRequest>,
+  output: __S(4097, __c128, 1) as any as S.Schema<GetFieldLevelEncryptionProfileResult>,
   errors: [AccessDenied, NoSuchFieldLevelEncryptionProfile],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFieldLevelEncryptionProfile",
@@ -6615,14 +6726,15 @@ export type GetFieldLevelEncryptionProfileConfigError =
  * Get the field-level encryption profile configuration information.
  */
 export const getFieldLevelEncryptionProfileConfig: API.OperationMethod<
-  GetFieldLevelEncryptionProfileConfigRequest,
+  GetFieldLevelEncryptionProfileConfigRequest & RegionInput,
   GetFieldLevelEncryptionProfileConfigResult,
   GetFieldLevelEncryptionProfileConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4096, __c128, 0) as any as S.Schema<GetFieldLevelEncryptionProfileConfigRequest>,
-  output: __S(4097, __c128, 1) as any as S.Schema<GetFieldLevelEncryptionProfileConfigResult>,
+  input: __S(4128, __c129, 0) as any as S.Schema<GetFieldLevelEncryptionProfileConfigRequest>,
+  output: __S(4129, __c129, 1) as any as S.Schema<GetFieldLevelEncryptionProfileConfigResult>,
   errors: [AccessDenied, NoSuchFieldLevelEncryptionProfile],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFieldLevelEncryptionProfileConfig",
@@ -6637,14 +6749,15 @@ export type GetFunctionError = NoSuchFunctionExists | UnsupportedOperation | Com
  * To get a function's code, you must provide the function's name and stage. To get these values, you can use `ListFunctions`.
  */
 export const getFunction: API.OperationMethod<
-  GetFunctionRequest,
+  GetFunctionRequest & RegionInput,
   GetFunctionResult,
   GetFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4128, __c129, 0) as any as S.Schema<GetFunctionRequest>,
-  output: __S(4129, __c129, 1) as any as S.Schema<GetFunctionResult>,
+  input: __S(4160, __c130, 0) as any as S.Schema<GetFunctionRequest>,
+  output: __S(4161, __c130, 1) as any as S.Schema<GetFunctionResult>,
   errors: [NoSuchFunctionExists, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFunction",
@@ -6661,14 +6774,15 @@ export type GetInvalidationError =
  * Get the information about an invalidation.
  */
 export const getInvalidation: API.OperationMethod<
-  GetInvalidationRequest,
+  GetInvalidationRequest & RegionInput,
   GetInvalidationResult,
   GetInvalidationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4160, __c130, 0) as any as S.Schema<GetInvalidationRequest>,
-  output: __S(4161, __c130, 1) as any as S.Schema<GetInvalidationResult>,
+  input: __S(4192, __c131, 0) as any as S.Schema<GetInvalidationRequest>,
+  output: __S(4193, __c131, 1) as any as S.Schema<GetInvalidationResult>,
   errors: [AccessDenied, NoSuchDistribution, NoSuchInvalidation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInvalidation",
@@ -6685,14 +6799,15 @@ export type GetInvalidationForDistributionTenantError =
  * Gets information about a specific invalidation for a distribution tenant.
  */
 export const getInvalidationForDistributionTenant: API.OperationMethod<
-  GetInvalidationForDistributionTenantRequest,
+  GetInvalidationForDistributionTenantRequest & RegionInput,
   GetInvalidationForDistributionTenantResult,
   GetInvalidationForDistributionTenantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4192, __c131, 0) as any as S.Schema<GetInvalidationForDistributionTenantRequest>,
-  output: __S(4193, __c131, 1) as any as S.Schema<GetInvalidationForDistributionTenantResult>,
+  input: __S(4224, __c132, 0) as any as S.Schema<GetInvalidationForDistributionTenantRequest>,
+  output: __S(4225, __c132, 1) as any as S.Schema<GetInvalidationForDistributionTenantResult>,
   errors: [AccessDenied, EntityNotFound, NoSuchInvalidation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInvalidationForDistributionTenant",
@@ -6707,14 +6822,15 @@ export type GetKeyGroupError = NoSuchResource | CommonErrors;
  * To get a key group, you must provide the key group's identifier. If the key group is referenced in a distribution's cache behavior, you can get the key group's identifier using `ListDistributions` or `GetDistribution`. If the key group is not referenced in a cache behavior, you can get the identifier using `ListKeyGroups`.
  */
 export const getKeyGroup: API.OperationMethod<
-  GetKeyGroupRequest,
+  GetKeyGroupRequest & RegionInput,
   GetKeyGroupResult,
   GetKeyGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4224, __c132, 0) as any as S.Schema<GetKeyGroupRequest>,
-  output: __S(4225, __c132, 1) as any as S.Schema<GetKeyGroupResult>,
+  input: __S(4256, __c133, 0) as any as S.Schema<GetKeyGroupRequest>,
+  output: __S(4257, __c133, 1) as any as S.Schema<GetKeyGroupResult>,
   errors: [NoSuchResource],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetKeyGroup",
@@ -6729,14 +6845,15 @@ export type GetKeyGroupConfigError = NoSuchResource | CommonErrors;
  * To get a key group configuration, you must provide the key group's identifier. If the key group is referenced in a distribution's cache behavior, you can get the key group's identifier using `ListDistributions` or `GetDistribution`. If the key group is not referenced in a cache behavior, you can get the identifier using `ListKeyGroups`.
  */
 export const getKeyGroupConfig: API.OperationMethod<
-  GetKeyGroupConfigRequest,
+  GetKeyGroupConfigRequest & RegionInput,
   GetKeyGroupConfigResult,
   GetKeyGroupConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4256, __c133, 0) as any as S.Schema<GetKeyGroupConfigRequest>,
-  output: __S(4257, __c133, 1) as any as S.Schema<GetKeyGroupConfigResult>,
+  input: __S(4288, __c134, 0) as any as S.Schema<GetKeyGroupConfigRequest>,
+  output: __S(4289, __c134, 1) as any as S.Schema<GetKeyGroupConfigResult>,
   errors: [NoSuchResource],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetKeyGroupConfig",
@@ -6749,14 +6866,15 @@ export type GetManagedCertificateDetailsError = AccessDenied | EntityNotFound | 
  * Gets details about the CloudFront managed ACM certificate.
  */
 export const getManagedCertificateDetails: API.OperationMethod<
-  GetManagedCertificateDetailsRequest,
+  GetManagedCertificateDetailsRequest & RegionInput,
   GetManagedCertificateDetailsResult,
   GetManagedCertificateDetailsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4288, __c134, 0) as any as S.Schema<GetManagedCertificateDetailsRequest>,
-  output: __S(4292, __c134, 4) as any as S.Schema<GetManagedCertificateDetailsResult>,
+  input: __S(4320, __c135, 0) as any as S.Schema<GetManagedCertificateDetailsRequest>,
+  output: __S(4324, __c135, 4) as any as S.Schema<GetManagedCertificateDetailsResult>,
   errors: [AccessDenied, EntityNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetManagedCertificateDetails",
@@ -6774,14 +6892,15 @@ export type GetMonitoringSubscriptionError =
  * Gets information about whether additional CloudWatch metrics are enabled for the specified CloudFront distribution.
  */
 export const getMonitoringSubscription: API.OperationMethod<
-  GetMonitoringSubscriptionRequest,
+  GetMonitoringSubscriptionRequest & RegionInput,
   GetMonitoringSubscriptionResult,
   GetMonitoringSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4320, __c135, 0) as any as S.Schema<GetMonitoringSubscriptionRequest>,
-  output: __S(4321, __c135, 1) as any as S.Schema<GetMonitoringSubscriptionResult>,
+  input: __S(4352, __c136, 0) as any as S.Schema<GetMonitoringSubscriptionRequest>,
+  output: __S(4353, __c136, 1) as any as S.Schema<GetMonitoringSubscriptionResult>,
   errors: [AccessDenied, NoSuchDistribution, NoSuchMonitoringSubscription, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMonitoringSubscription",
@@ -6794,14 +6913,15 @@ export type GetOriginAccessControlError = AccessDenied | NoSuchOriginAccessContr
  * Gets a CloudFront origin access control, including its unique identifier.
  */
 export const getOriginAccessControl: API.OperationMethod<
-  GetOriginAccessControlRequest,
+  GetOriginAccessControlRequest & RegionInput,
   GetOriginAccessControlResult,
   GetOriginAccessControlError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4352, __c136, 0) as any as S.Schema<GetOriginAccessControlRequest>,
-  output: __S(4353, __c136, 1) as any as S.Schema<GetOriginAccessControlResult>,
+  input: __S(4384, __c137, 0) as any as S.Schema<GetOriginAccessControlRequest>,
+  output: __S(4385, __c137, 1) as any as S.Schema<GetOriginAccessControlResult>,
   errors: [AccessDenied, NoSuchOriginAccessControl],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOriginAccessControl",
@@ -6817,14 +6937,15 @@ export type GetOriginAccessControlConfigError =
  * Gets a CloudFront origin access control configuration.
  */
 export const getOriginAccessControlConfig: API.OperationMethod<
-  GetOriginAccessControlConfigRequest,
+  GetOriginAccessControlConfigRequest & RegionInput,
   GetOriginAccessControlConfigResult,
   GetOriginAccessControlConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4384, __c137, 0) as any as S.Schema<GetOriginAccessControlConfigRequest>,
-  output: __S(4385, __c137, 1) as any as S.Schema<GetOriginAccessControlConfigResult>,
+  input: __S(4416, __c138, 0) as any as S.Schema<GetOriginAccessControlConfigRequest>,
+  output: __S(4417, __c138, 1) as any as S.Schema<GetOriginAccessControlConfigResult>,
   errors: [AccessDenied, NoSuchOriginAccessControl],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOriginAccessControlConfig",
@@ -6843,14 +6964,15 @@ export type GetOriginRequestPolicyError = AccessDenied | NoSuchOriginRequestPoli
  * To get an origin request policy, you must provide the policy's identifier. If the origin request policy is attached to a distribution's cache behavior, you can get the policy's identifier using `ListDistributions` or `GetDistribution`. If the origin request policy is not attached to a cache behavior, you can get the identifier using `ListOriginRequestPolicies`.
  */
 export const getOriginRequestPolicy: API.OperationMethod<
-  GetOriginRequestPolicyRequest,
+  GetOriginRequestPolicyRequest & RegionInput,
   GetOriginRequestPolicyResult,
   GetOriginRequestPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4416, __c138, 0) as any as S.Schema<GetOriginRequestPolicyRequest>,
-  output: __S(4417, __c138, 1) as any as S.Schema<GetOriginRequestPolicyResult>,
+  input: __S(4448, __c139, 0) as any as S.Schema<GetOriginRequestPolicyRequest>,
+  output: __S(4449, __c139, 1) as any as S.Schema<GetOriginRequestPolicyResult>,
   errors: [AccessDenied, NoSuchOriginRequestPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOriginRequestPolicy",
@@ -6868,14 +6990,15 @@ export type GetOriginRequestPolicyConfigError =
  * To get an origin request policy configuration, you must provide the policy's identifier. If the origin request policy is attached to a distribution's cache behavior, you can get the policy's identifier using `ListDistributions` or `GetDistribution`. If the origin request policy is not attached to a cache behavior, you can get the identifier using `ListOriginRequestPolicies`.
  */
 export const getOriginRequestPolicyConfig: API.OperationMethod<
-  GetOriginRequestPolicyConfigRequest,
+  GetOriginRequestPolicyConfigRequest & RegionInput,
   GetOriginRequestPolicyConfigResult,
   GetOriginRequestPolicyConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4448, __c139, 0) as any as S.Schema<GetOriginRequestPolicyConfigRequest>,
-  output: __S(4449, __c139, 1) as any as S.Schema<GetOriginRequestPolicyConfigResult>,
+  input: __S(4480, __c140, 0) as any as S.Schema<GetOriginRequestPolicyConfigRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<GetOriginRequestPolicyConfigResult>,
   errors: [AccessDenied, NoSuchOriginRequestPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOriginRequestPolicyConfig",
@@ -6888,14 +7011,15 @@ export type GetPublicKeyError = AccessDenied | NoSuchPublicKey | CommonErrors;
  * Gets a public key.
  */
 export const getPublicKey: API.OperationMethod<
-  GetPublicKeyRequest,
+  GetPublicKeyRequest & RegionInput,
   GetPublicKeyResult,
   GetPublicKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4480, __c140, 0) as any as S.Schema<GetPublicKeyRequest>,
-  output: __S(4481, __c140, 1) as any as S.Schema<GetPublicKeyResult>,
+  input: __S(4512, __c141, 0) as any as S.Schema<GetPublicKeyRequest>,
+  output: __S(4513, __c141, 1) as any as S.Schema<GetPublicKeyResult>,
   errors: [AccessDenied, NoSuchPublicKey],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPublicKey",
@@ -6908,14 +7032,15 @@ export type GetPublicKeyConfigError = AccessDenied | NoSuchPublicKey | CommonErr
  * Gets a public key configuration.
  */
 export const getPublicKeyConfig: API.OperationMethod<
-  GetPublicKeyConfigRequest,
+  GetPublicKeyConfigRequest & RegionInput,
   GetPublicKeyConfigResult,
   GetPublicKeyConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4512, __c141, 0) as any as S.Schema<GetPublicKeyConfigRequest>,
-  output: __S(4513, __c141, 1) as any as S.Schema<GetPublicKeyConfigResult>,
+  input: __S(4544, __c142, 0) as any as S.Schema<GetPublicKeyConfigRequest>,
+  output: __S(4545, __c142, 1) as any as S.Schema<GetPublicKeyConfigResult>,
   errors: [AccessDenied, NoSuchPublicKey],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPublicKeyConfig",
@@ -6934,14 +7059,15 @@ export type GetRealtimeLogConfigError =
  * To get a real-time log configuration, you can provide the configuration's name or its Amazon Resource Name (ARN). You must provide at least one. If you provide both, CloudFront uses the name to identify the real-time log configuration to get.
  */
 export const getRealtimeLogConfig: API.OperationMethod<
-  GetRealtimeLogConfigRequest,
+  GetRealtimeLogConfigRequest & RegionInput,
   GetRealtimeLogConfigResult,
   GetRealtimeLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4544, __c142, 0) as any as S.Schema<GetRealtimeLogConfigRequest>,
-  output: __S(4545, __c142, 1) as any as S.Schema<GetRealtimeLogConfigResult>,
+  input: __S(4576, __c143, 0) as any as S.Schema<GetRealtimeLogConfigRequest>,
+  output: __S(4577, __c143, 1) as any as S.Schema<GetRealtimeLogConfigResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchRealtimeLogConfig],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRealtimeLogConfig",
@@ -6959,14 +7085,15 @@ export type GetResourcePolicyError =
  * Retrieves the resource policy for the specified CloudFront resource that you own and have shared.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyRequest,
+  GetResourcePolicyRequest & RegionInput,
   GetResourcePolicyResult,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4576, __c143, 0) as any as S.Schema<GetResourcePolicyRequest>,
-  output: __S(4577, __c143, 1) as any as S.Schema<GetResourcePolicyResult>,
+  input: __S(4608, __c144, 0) as any as S.Schema<GetResourcePolicyRequest>,
+  output: __S(4609, __c144, 1) as any as S.Schema<GetResourcePolicyResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -6984,14 +7111,15 @@ export type GetResponseHeadersPolicyError =
  * To get a response headers policy, you must provide the policy's identifier. If the response headers policy is attached to a distribution's cache behavior, you can get the policy's identifier using `ListDistributions` or `GetDistribution`. If the response headers policy is not attached to a cache behavior, you can get the identifier using `ListResponseHeadersPolicies`.
  */
 export const getResponseHeadersPolicy: API.OperationMethod<
-  GetResponseHeadersPolicyRequest,
+  GetResponseHeadersPolicyRequest & RegionInput,
   GetResponseHeadersPolicyResult,
   GetResponseHeadersPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4608, __c144, 0) as any as S.Schema<GetResponseHeadersPolicyRequest>,
-  output: __S(4609, __c144, 1) as any as S.Schema<GetResponseHeadersPolicyResult>,
+  input: __S(4640, __c145, 0) as any as S.Schema<GetResponseHeadersPolicyRequest>,
+  output: __S(4641, __c145, 1) as any as S.Schema<GetResponseHeadersPolicyResult>,
   errors: [AccessDenied, NoSuchResponseHeadersPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResponseHeadersPolicy",
@@ -7009,14 +7137,15 @@ export type GetResponseHeadersPolicyConfigError =
  * To get a response headers policy configuration, you must provide the policy's identifier. If the response headers policy is attached to a distribution's cache behavior, you can get the policy's identifier using `ListDistributions` or `GetDistribution`. If the response headers policy is not attached to a cache behavior, you can get the identifier using `ListResponseHeadersPolicies`.
  */
 export const getResponseHeadersPolicyConfig: API.OperationMethod<
-  GetResponseHeadersPolicyConfigRequest,
+  GetResponseHeadersPolicyConfigRequest & RegionInput,
   GetResponseHeadersPolicyConfigResult,
   GetResponseHeadersPolicyConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4640, __c145, 0) as any as S.Schema<GetResponseHeadersPolicyConfigRequest>,
-  output: __S(4641, __c145, 1) as any as S.Schema<GetResponseHeadersPolicyConfigResult>,
+  input: __S(4672, __c146, 0) as any as S.Schema<GetResponseHeadersPolicyConfigRequest>,
+  output: __S(4673, __c146, 1) as any as S.Schema<GetResponseHeadersPolicyConfigResult>,
   errors: [AccessDenied, NoSuchResponseHeadersPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResponseHeadersPolicyConfig",
@@ -7032,14 +7161,15 @@ export type GetStreamingDistributionError =
  * Gets information about a specified RTMP distribution, including the distribution configuration.
  */
 export const getStreamingDistribution: API.OperationMethod<
-  GetStreamingDistributionRequest,
+  GetStreamingDistributionRequest & RegionInput,
   GetStreamingDistributionResult,
   GetStreamingDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4672, __c146, 0) as any as S.Schema<GetStreamingDistributionRequest>,
-  output: __S(4673, __c146, 1) as any as S.Schema<GetStreamingDistributionResult>,
+  input: __S(4704, __c147, 0) as any as S.Schema<GetStreamingDistributionRequest>,
+  output: __S(4705, __c147, 1) as any as S.Schema<GetStreamingDistributionResult>,
   errors: [AccessDenied, NoSuchStreamingDistribution],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStreamingDistribution",
@@ -7055,14 +7185,15 @@ export type GetStreamingDistributionConfigError =
  * Get the configuration information about a streaming distribution.
  */
 export const getStreamingDistributionConfig: API.OperationMethod<
-  GetStreamingDistributionConfigRequest,
+  GetStreamingDistributionConfigRequest & RegionInput,
   GetStreamingDistributionConfigResult,
   GetStreamingDistributionConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4704, __c147, 0) as any as S.Schema<GetStreamingDistributionConfigRequest>,
-  output: __S(4705, __c147, 1) as any as S.Schema<GetStreamingDistributionConfigResult>,
+  input: __S(4736, __c148, 0) as any as S.Schema<GetStreamingDistributionConfigRequest>,
+  output: __S(4737, __c148, 1) as any as S.Schema<GetStreamingDistributionConfigResult>,
   errors: [AccessDenied, NoSuchStreamingDistribution],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStreamingDistributionConfig",
@@ -7075,14 +7206,15 @@ export type GetTrustStoreError = AccessDenied | EntityNotFound | InvalidArgument
  * Gets a trust store.
  */
 export const getTrustStore: API.OperationMethod<
-  GetTrustStoreRequest,
+  GetTrustStoreRequest & RegionInput,
   GetTrustStoreResult,
   GetTrustStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4736, __c148, 0) as any as S.Schema<GetTrustStoreRequest>,
-  output: __S(4737, __c148, 1) as any as S.Schema<GetTrustStoreResult>,
+  input: __S(4768, __c149, 0) as any as S.Schema<GetTrustStoreRequest>,
+  output: __S(4769, __c149, 1) as any as S.Schema<GetTrustStoreResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrustStore",
@@ -7100,14 +7232,15 @@ export type GetVpcOriginError =
  * Get the details of an Amazon CloudFront VPC origin.
  */
 export const getVpcOrigin: API.OperationMethod<
-  GetVpcOriginRequest,
+  GetVpcOriginRequest & RegionInput,
   GetVpcOriginResult,
   GetVpcOriginError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4768, __c149, 0) as any as S.Schema<GetVpcOriginRequest>,
-  output: __S(4769, __c149, 1) as any as S.Schema<GetVpcOriginResult>,
+  input: __S(4800, __c150, 0) as any as S.Schema<GetVpcOriginRequest>,
+  output: __S(4801, __c150, 1) as any as S.Schema<GetVpcOriginResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVpcOrigin",
@@ -7125,14 +7258,15 @@ export type ListAnycastIpListsError =
  * Lists your Anycast static IP lists.
  */
 export const listAnycastIpLists: API.OperationMethod<
-  ListAnycastIpListsRequest,
+  ListAnycastIpListsRequest & RegionInput,
   ListAnycastIpListsResult,
   ListAnycastIpListsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4800, __c150, 0) as any as S.Schema<ListAnycastIpListsRequest>,
-  output: __S(4804, __c150, 4) as any as S.Schema<ListAnycastIpListsResult>,
+  input: __S(4832, __c151, 0) as any as S.Schema<ListAnycastIpListsRequest>,
+  output: __S(4836, __c151, 4) as any as S.Schema<ListAnycastIpListsResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAnycastIpLists",
@@ -7153,14 +7287,15 @@ export type ListCachePoliciesError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listCachePolicies: API.OperationMethod<
-  ListCachePoliciesRequest,
+  ListCachePoliciesRequest & RegionInput,
   ListCachePoliciesResult,
   ListCachePoliciesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4832, __c151, 0) as any as S.Schema<ListCachePoliciesRequest>,
-  output: __S(4836, __c151, 4) as any as S.Schema<ListCachePoliciesResult>,
+  input: __S(4864, __c152, 0) as any as S.Schema<ListCachePoliciesRequest>,
+  output: __S(4868, __c152, 4) as any as S.Schema<ListCachePoliciesResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchCachePolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCachePolicies",
@@ -7173,15 +7308,16 @@ export type ListCloudFrontOriginAccessIdentitiesError = InvalidArgument | Common
  * Lists origin access identities.
  */
 export const listCloudFrontOriginAccessIdentities: API.PaginatedOperationMethod<
-  ListCloudFrontOriginAccessIdentitiesRequest,
+  ListCloudFrontOriginAccessIdentitiesRequest & RegionInput,
   ListCloudFrontOriginAccessIdentitiesResult,
   ListCloudFrontOriginAccessIdentitiesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4864, __c152, 0) as any as S.Schema<ListCloudFrontOriginAccessIdentitiesRequest>,
-  output: __S(4868, __c152, 4) as any as S.Schema<ListCloudFrontOriginAccessIdentitiesResult>,
+  input: __S(4896, __c153, 0) as any as S.Schema<ListCloudFrontOriginAccessIdentitiesRequest>,
+  output: __S(4900, __c153, 4) as any as S.Schema<ListCloudFrontOriginAccessIdentitiesResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCloudFrontOriginAccessIdentities",
@@ -7210,14 +7346,15 @@ export type ListConflictingAliasesError = InvalidArgument | NoSuchDistribution |
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listConflictingAliases: API.OperationMethod<
-  ListConflictingAliasesRequest,
+  ListConflictingAliasesRequest & RegionInput,
   ListConflictingAliasesResult,
   ListConflictingAliasesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4896, __c153, 0) as any as S.Schema<ListConflictingAliasesRequest>,
-  output: __S(4900, __c153, 4) as any as S.Schema<ListConflictingAliasesResult>,
+  input: __S(4928, __c154, 0) as any as S.Schema<ListConflictingAliasesRequest>,
+  output: __S(4932, __c154, 4) as any as S.Schema<ListConflictingAliasesResult>,
   errors: [InvalidArgument, NoSuchDistribution],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConflictingAliases",
@@ -7234,15 +7371,16 @@ export type ListConnectionFunctionsError =
  * Lists connection functions.
  */
 export const listConnectionFunctions: API.PaginatedOperationMethod<
-  ListConnectionFunctionsRequest,
+  ListConnectionFunctionsRequest & RegionInput,
   ListConnectionFunctionsResult,
   ListConnectionFunctionsError,
   Credentials | HttpClient.HttpClient,
   ConnectionFunctionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4928, __c154, 0) as any as S.Schema<ListConnectionFunctionsRequest>,
-  output: __S(4930, __c154, 2) as any as S.Schema<ListConnectionFunctionsResult>,
+  input: __S(4960, __c155, 0) as any as S.Schema<ListConnectionFunctionsRequest>,
+  output: __S(4962, __c155, 2) as any as S.Schema<ListConnectionFunctionsResult>,
   errors: [AccessDenied, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConnectionFunctions",
@@ -7265,15 +7403,16 @@ export type ListConnectionGroupsError =
  * Lists the connection groups in your Amazon Web Services account.
  */
 export const listConnectionGroups: API.PaginatedOperationMethod<
-  ListConnectionGroupsRequest,
+  ListConnectionGroupsRequest & RegionInput,
   ListConnectionGroupsResult,
   ListConnectionGroupsError,
   Credentials | HttpClient.HttpClient,
   ConnectionGroupSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4961, __c155, 1) as any as S.Schema<ListConnectionGroupsRequest>,
-  output: __S(4964, __c155, 4) as any as S.Schema<ListConnectionGroupsResult>,
+  input: __S(4993, __c156, 1) as any as S.Schema<ListConnectionGroupsRequest>,
+  output: __S(4996, __c156, 4) as any as S.Schema<ListConnectionGroupsResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConnectionGroups",
@@ -7298,14 +7437,15 @@ export type ListContinuousDeploymentPoliciesError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listContinuousDeploymentPolicies: API.OperationMethod<
-  ListContinuousDeploymentPoliciesRequest,
+  ListContinuousDeploymentPoliciesRequest & RegionInput,
   ListContinuousDeploymentPoliciesResult,
   ListContinuousDeploymentPoliciesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4992, __c156, 0) as any as S.Schema<ListContinuousDeploymentPoliciesRequest>,
-  output: __S(4996, __c156, 4) as any as S.Schema<ListContinuousDeploymentPoliciesResult>,
+  input: __S(5024, __c157, 0) as any as S.Schema<ListContinuousDeploymentPoliciesRequest>,
+  output: __S(5028, __c157, 4) as any as S.Schema<ListContinuousDeploymentPoliciesResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchContinuousDeploymentPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListContinuousDeploymentPolicies",
@@ -7318,15 +7458,16 @@ export type ListDistributionsError = InvalidArgument | CommonErrors;
  * List CloudFront distributions.
  */
 export const listDistributions: API.PaginatedOperationMethod<
-  ListDistributionsRequest,
+  ListDistributionsRequest & RegionInput,
   ListDistributionsResult,
   ListDistributionsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5024, __c157, 0) as any as S.Schema<ListDistributionsRequest>,
-  output: __S(5025, __c157, 1) as any as S.Schema<ListDistributionsResult>,
+  input: __S(5056, __c158, 0) as any as S.Schema<ListDistributionsRequest>,
+  output: __S(5057, __c158, 1) as any as S.Schema<ListDistributionsResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributions",
@@ -7350,14 +7491,15 @@ export type ListDistributionsByAnycastIpListIdError =
  * Lists the distributions in your account that are associated with the specified `AnycastIpListId`.
  */
 export const listDistributionsByAnycastIpListId: API.OperationMethod<
-  ListDistributionsByAnycastIpListIdRequest,
+  ListDistributionsByAnycastIpListIdRequest & RegionInput,
   ListDistributionsByAnycastIpListIdResult,
   ListDistributionsByAnycastIpListIdError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5088, __c159, 0) as any as S.Schema<ListDistributionsByAnycastIpListIdRequest>,
-  output: __S(5089, __c159, 1) as any as S.Schema<ListDistributionsByAnycastIpListIdResult>,
+  input: __S(5120, __c160, 0) as any as S.Schema<ListDistributionsByAnycastIpListIdRequest>,
+  output: __S(5121, __c160, 1) as any as S.Schema<ListDistributionsByAnycastIpListIdResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByAnycastIpListId",
@@ -7376,14 +7518,15 @@ export type ListDistributionsByCachePolicyIdError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listDistributionsByCachePolicyId: API.OperationMethod<
-  ListDistributionsByCachePolicyIdRequest,
+  ListDistributionsByCachePolicyIdRequest & RegionInput,
   ListDistributionsByCachePolicyIdResult,
   ListDistributionsByCachePolicyIdError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5120, __c160, 0) as any as S.Schema<ListDistributionsByCachePolicyIdRequest>,
-  output: __S(5121, __c160, 1) as any as S.Schema<ListDistributionsByCachePolicyIdResult>,
+  input: __S(5152, __c161, 0) as any as S.Schema<ListDistributionsByCachePolicyIdRequest>,
+  output: __S(5153, __c161, 1) as any as S.Schema<ListDistributionsByCachePolicyIdResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchCachePolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByCachePolicyId",
@@ -7400,15 +7543,16 @@ export type ListDistributionsByConnectionFunctionError =
  * Lists distributions by connection function.
  */
 export const listDistributionsByConnectionFunction: API.PaginatedOperationMethod<
-  ListDistributionsByConnectionFunctionRequest,
+  ListDistributionsByConnectionFunctionRequest & RegionInput,
   ListDistributionsByConnectionFunctionResult,
   ListDistributionsByConnectionFunctionError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5184, __c162, 0) as any as S.Schema<ListDistributionsByConnectionFunctionRequest>,
-  output: __S(5185, __c162, 1) as any as S.Schema<ListDistributionsByConnectionFunctionResult>,
+  input: __S(5216, __c163, 0) as any as S.Schema<ListDistributionsByConnectionFunctionRequest>,
+  output: __S(5217, __c163, 1) as any as S.Schema<ListDistributionsByConnectionFunctionResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByConnectionFunction",
@@ -7427,15 +7571,16 @@ export type ListDistributionsByConnectionModeError = AccessDenied | InvalidArgum
  * Lists the distributions by the connection mode that you specify.
  */
 export const listDistributionsByConnectionMode: API.PaginatedOperationMethod<
-  ListDistributionsByConnectionModeRequest,
+  ListDistributionsByConnectionModeRequest & RegionInput,
   ListDistributionsByConnectionModeResult,
   ListDistributionsByConnectionModeError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5216, __c163, 0) as any as S.Schema<ListDistributionsByConnectionModeRequest>,
-  output: __S(5217, __c163, 1) as any as S.Schema<ListDistributionsByConnectionModeResult>,
+  input: __S(5248, __c164, 0) as any as S.Schema<ListDistributionsByConnectionModeRequest>,
+  output: __S(5249, __c164, 1) as any as S.Schema<ListDistributionsByConnectionModeResult>,
   errors: [AccessDenied, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByConnectionMode",
@@ -7456,14 +7601,15 @@ export type ListDistributionsByKeyGroupError = InvalidArgument | NoSuchResource 
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listDistributionsByKeyGroup: API.OperationMethod<
-  ListDistributionsByKeyGroupRequest,
+  ListDistributionsByKeyGroupRequest & RegionInput,
   ListDistributionsByKeyGroupResult,
   ListDistributionsByKeyGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5248, __c164, 0) as any as S.Schema<ListDistributionsByKeyGroupRequest>,
-  output: __S(5249, __c164, 1) as any as S.Schema<ListDistributionsByKeyGroupResult>,
+  input: __S(5280, __c165, 0) as any as S.Schema<ListDistributionsByKeyGroupRequest>,
+  output: __S(5281, __c165, 1) as any as S.Schema<ListDistributionsByKeyGroupResult>,
   errors: [InvalidArgument, NoSuchResource],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByKeyGroup",
@@ -7482,14 +7628,15 @@ export type ListDistributionsByOriginRequestPolicyIdError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listDistributionsByOriginRequestPolicyId: API.OperationMethod<
-  ListDistributionsByOriginRequestPolicyIdRequest,
+  ListDistributionsByOriginRequestPolicyIdRequest & RegionInput,
   ListDistributionsByOriginRequestPolicyIdResult,
   ListDistributionsByOriginRequestPolicyIdError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5280, __c165, 0) as any as S.Schema<ListDistributionsByOriginRequestPolicyIdRequest>,
-  output: __S(5281, __c165, 1) as any as S.Schema<ListDistributionsByOriginRequestPolicyIdResult>,
+  input: __S(5312, __c166, 0) as any as S.Schema<ListDistributionsByOriginRequestPolicyIdRequest>,
+  output: __S(5313, __c166, 1) as any as S.Schema<ListDistributionsByOriginRequestPolicyIdResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchOriginRequestPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByOriginRequestPolicyId",
@@ -7507,14 +7654,15 @@ export type ListDistributionsByOwnedResourceError =
  * Lists the CloudFront distributions that are associated with the specified resource that you own.
  */
 export const listDistributionsByOwnedResource: API.OperationMethod<
-  ListDistributionsByOwnedResourceRequest,
+  ListDistributionsByOwnedResourceRequest & RegionInput,
   ListDistributionsByOwnedResourceResult,
   ListDistributionsByOwnedResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5312, __c166, 0) as any as S.Schema<ListDistributionsByOwnedResourceRequest>,
-  output: __S(5316, __c166, 4) as any as S.Schema<ListDistributionsByOwnedResourceResult>,
+  input: __S(5344, __c167, 0) as any as S.Schema<ListDistributionsByOwnedResourceRequest>,
+  output: __S(5348, __c167, 4) as any as S.Schema<ListDistributionsByOwnedResourceResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByOwnedResource",
@@ -7531,14 +7679,15 @@ export type ListDistributionsByRealtimeLogConfigError = InvalidArgument | Common
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listDistributionsByRealtimeLogConfig: API.OperationMethod<
-  ListDistributionsByRealtimeLogConfigRequest,
+  ListDistributionsByRealtimeLogConfigRequest & RegionInput,
   ListDistributionsByRealtimeLogConfigResult,
   ListDistributionsByRealtimeLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5344, __c167, 0) as any as S.Schema<ListDistributionsByRealtimeLogConfigRequest>,
-  output: __S(5345, __c167, 1) as any as S.Schema<ListDistributionsByRealtimeLogConfigResult>,
+  input: __S(5376, __c168, 0) as any as S.Schema<ListDistributionsByRealtimeLogConfigRequest>,
+  output: __S(5377, __c168, 1) as any as S.Schema<ListDistributionsByRealtimeLogConfigResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByRealtimeLogConfig",
@@ -7557,14 +7706,15 @@ export type ListDistributionsByResponseHeadersPolicyIdError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listDistributionsByResponseHeadersPolicyId: API.OperationMethod<
-  ListDistributionsByResponseHeadersPolicyIdRequest,
+  ListDistributionsByResponseHeadersPolicyIdRequest & RegionInput,
   ListDistributionsByResponseHeadersPolicyIdResult,
   ListDistributionsByResponseHeadersPolicyIdError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5376, __c168, 0) as any as S.Schema<ListDistributionsByResponseHeadersPolicyIdRequest>,
-  output: __S(5377, __c168, 1) as any as S.Schema<ListDistributionsByResponseHeadersPolicyIdResult>,
+  input: __S(5408, __c169, 0) as any as S.Schema<ListDistributionsByResponseHeadersPolicyIdRequest>,
+  output: __S(5409, __c169, 1) as any as S.Schema<ListDistributionsByResponseHeadersPolicyIdResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchResponseHeadersPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByResponseHeadersPolicyId",
@@ -7581,15 +7731,16 @@ export type ListDistributionsByTrustStoreError =
  * Lists distributions by trust store.
  */
 export const listDistributionsByTrustStore: API.PaginatedOperationMethod<
-  ListDistributionsByTrustStoreRequest,
+  ListDistributionsByTrustStoreRequest & RegionInput,
   ListDistributionsByTrustStoreResult,
   ListDistributionsByTrustStoreError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5408, __c169, 0) as any as S.Schema<ListDistributionsByTrustStoreRequest>,
-  output: __S(5409, __c169, 1) as any as S.Schema<ListDistributionsByTrustStoreResult>,
+  input: __S(5440, __c170, 0) as any as S.Schema<ListDistributionsByTrustStoreRequest>,
+  output: __S(5441, __c170, 1) as any as S.Schema<ListDistributionsByTrustStoreResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByTrustStore",
@@ -7613,14 +7764,15 @@ export type ListDistributionsByVpcOriginIdError =
  * List CloudFront distributions by their VPC origin ID.
  */
 export const listDistributionsByVpcOriginId: API.OperationMethod<
-  ListDistributionsByVpcOriginIdRequest,
+  ListDistributionsByVpcOriginIdRequest & RegionInput,
   ListDistributionsByVpcOriginIdResult,
   ListDistributionsByVpcOriginIdError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5440, __c170, 0) as any as S.Schema<ListDistributionsByVpcOriginIdRequest>,
-  output: __S(5441, __c170, 1) as any as S.Schema<ListDistributionsByVpcOriginIdResult>,
+  input: __S(5472, __c171, 0) as any as S.Schema<ListDistributionsByVpcOriginIdRequest>,
+  output: __S(5473, __c171, 1) as any as S.Schema<ListDistributionsByVpcOriginIdResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByVpcOriginId",
@@ -7633,14 +7785,15 @@ export type ListDistributionsByWebACLIdError = InvalidArgument | InvalidWebACLId
  * List the distributions that are associated with a specified WAF web ACL.
  */
 export const listDistributionsByWebACLId: API.OperationMethod<
-  ListDistributionsByWebACLIdRequest,
+  ListDistributionsByWebACLIdRequest & RegionInput,
   ListDistributionsByWebACLIdResult,
   ListDistributionsByWebACLIdError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5472, __c171, 0) as any as S.Schema<ListDistributionsByWebACLIdRequest>,
-  output: __S(5473, __c171, 1) as any as S.Schema<ListDistributionsByWebACLIdResult>,
+  input: __S(5504, __c172, 0) as any as S.Schema<ListDistributionsByWebACLIdRequest>,
+  output: __S(5505, __c172, 1) as any as S.Schema<ListDistributionsByWebACLIdResult>,
   errors: [InvalidArgument, InvalidWebACLId],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionsByWebACLId",
@@ -7657,15 +7810,16 @@ export type ListDistributionTenantsError =
  * Lists the distribution tenants in your Amazon Web Services account.
  */
 export const listDistributionTenants: API.PaginatedOperationMethod<
-  ListDistributionTenantsRequest,
+  ListDistributionTenantsRequest & RegionInput,
   ListDistributionTenantsResult,
   ListDistributionTenantsError,
   Credentials | HttpClient.HttpClient,
   DistributionTenantSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5505, __c172, 1) as any as S.Schema<ListDistributionTenantsRequest>,
-  output: __S(5506, __c172, 2) as any as S.Schema<ListDistributionTenantsResult>,
+  input: __S(5537, __c173, 1) as any as S.Schema<ListDistributionTenantsRequest>,
+  output: __S(5538, __c173, 2) as any as S.Schema<ListDistributionTenantsResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionTenants",
@@ -7690,15 +7844,16 @@ export type ListDistributionTenantsByCustomizationError =
  * You must specify either the `CertificateArn` parameter or `WebACLArn` parameter, but not both in the same request.
  */
 export const listDistributionTenantsByCustomization: API.PaginatedOperationMethod<
-  ListDistributionTenantsByCustomizationRequest,
+  ListDistributionTenantsByCustomizationRequest & RegionInput,
   ListDistributionTenantsByCustomizationResult,
   ListDistributionTenantsByCustomizationError,
   Credentials | HttpClient.HttpClient,
   DistributionTenantSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5568, __c174, 0) as any as S.Schema<ListDistributionTenantsByCustomizationRequest>,
-  output: __S(5569, __c174, 1) as any as S.Schema<ListDistributionTenantsByCustomizationResult>,
+  input: __S(5600, __c175, 0) as any as S.Schema<ListDistributionTenantsByCustomizationRequest>,
+  output: __S(5601, __c175, 1) as any as S.Schema<ListDistributionTenantsByCustomizationResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDistributionTenantsByCustomization",
@@ -7737,15 +7892,16 @@ export type ListDomainConflictsError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listDomainConflicts: API.PaginatedOperationMethod<
-  ListDomainConflictsRequest,
+  ListDomainConflictsRequest & RegionInput,
   ListDomainConflictsResult,
   ListDomainConflictsError,
   Credentials | HttpClient.HttpClient,
   DomainConflict
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5600, __c175, 0) as any as S.Schema<ListDomainConflictsRequest>,
-  output: __S(5603, __c175, 3) as any as S.Schema<ListDomainConflictsResult>,
+  input: __S(5632, __c176, 0) as any as S.Schema<ListDomainConflictsRequest>,
+  output: __S(5635, __c176, 3) as any as S.Schema<ListDomainConflictsResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDomainConflicts",
@@ -7764,14 +7920,15 @@ export type ListFieldLevelEncryptionConfigsError = InvalidArgument | CommonError
  * List all field-level encryption configurations that have been created in CloudFront for this account.
  */
 export const listFieldLevelEncryptionConfigs: API.OperationMethod<
-  ListFieldLevelEncryptionConfigsRequest,
+  ListFieldLevelEncryptionConfigsRequest & RegionInput,
   ListFieldLevelEncryptionConfigsResult,
   ListFieldLevelEncryptionConfigsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5664, __c177, 0) as any as S.Schema<ListFieldLevelEncryptionConfigsRequest>,
-  output: __S(5668, __c177, 4) as any as S.Schema<ListFieldLevelEncryptionConfigsResult>,
+  input: __S(5696, __c178, 0) as any as S.Schema<ListFieldLevelEncryptionConfigsRequest>,
+  output: __S(5700, __c178, 4) as any as S.Schema<ListFieldLevelEncryptionConfigsResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFieldLevelEncryptionConfigs",
@@ -7784,14 +7941,15 @@ export type ListFieldLevelEncryptionProfilesError = InvalidArgument | CommonErro
  * Request a list of field-level encryption profiles that have been created in CloudFront for this account.
  */
 export const listFieldLevelEncryptionProfiles: API.OperationMethod<
-  ListFieldLevelEncryptionProfilesRequest,
+  ListFieldLevelEncryptionProfilesRequest & RegionInput,
   ListFieldLevelEncryptionProfilesResult,
   ListFieldLevelEncryptionProfilesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5696, __c178, 0) as any as S.Schema<ListFieldLevelEncryptionProfilesRequest>,
-  output: __S(5700, __c178, 4) as any as S.Schema<ListFieldLevelEncryptionProfilesResult>,
+  input: __S(5728, __c179, 0) as any as S.Schema<ListFieldLevelEncryptionProfilesRequest>,
+  output: __S(5732, __c179, 4) as any as S.Schema<ListFieldLevelEncryptionProfilesResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFieldLevelEncryptionProfiles",
@@ -7808,14 +7966,15 @@ export type ListFunctionsError = InvalidArgument | UnsupportedOperation | Common
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listFunctions: API.OperationMethod<
-  ListFunctionsRequest,
+  ListFunctionsRequest & RegionInput,
   ListFunctionsResult,
   ListFunctionsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5728, __c179, 0) as any as S.Schema<ListFunctionsRequest>,
-  output: __S(5731, __c179, 3) as any as S.Schema<ListFunctionsResult>,
+  input: __S(5760, __c180, 0) as any as S.Schema<ListFunctionsRequest>,
+  output: __S(5763, __c180, 3) as any as S.Schema<ListFunctionsResult>,
   errors: [InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFunctions",
@@ -7832,15 +7991,16 @@ export type ListInvalidationsError =
  * Lists invalidation batches.
  */
 export const listInvalidations: API.PaginatedOperationMethod<
-  ListInvalidationsRequest,
+  ListInvalidationsRequest & RegionInput,
   ListInvalidationsResult,
   ListInvalidationsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5760, __c180, 0) as any as S.Schema<ListInvalidationsRequest>,
-  output: __S(5761, __c180, 1) as any as S.Schema<ListInvalidationsResult>,
+  input: __S(5792, __c181, 0) as any as S.Schema<ListInvalidationsRequest>,
+  output: __S(5793, __c181, 1) as any as S.Schema<ListInvalidationsResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchDistribution],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInvalidations",
@@ -7863,15 +8023,16 @@ export type ListInvalidationsForDistributionTenantError =
  * Lists the invalidations for a distribution tenant.
  */
 export const listInvalidationsForDistributionTenant: API.PaginatedOperationMethod<
-  ListInvalidationsForDistributionTenantRequest,
+  ListInvalidationsForDistributionTenantRequest & RegionInput,
   ListInvalidationsForDistributionTenantResult,
   ListInvalidationsForDistributionTenantError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5824, __c182, 0) as any as S.Schema<ListInvalidationsForDistributionTenantRequest>,
-  output: __S(5825, __c182, 1) as any as S.Schema<ListInvalidationsForDistributionTenantResult>,
+  input: __S(5856, __c183, 0) as any as S.Schema<ListInvalidationsForDistributionTenantRequest>,
+  output: __S(5857, __c183, 1) as any as S.Schema<ListInvalidationsForDistributionTenantResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInvalidationsForDistributionTenant",
@@ -7892,14 +8053,15 @@ export type ListKeyGroupsError = InvalidArgument | CommonErrors;
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listKeyGroups: API.OperationMethod<
-  ListKeyGroupsRequest,
+  ListKeyGroupsRequest & RegionInput,
   ListKeyGroupsResult,
   ListKeyGroupsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5856, __c183, 0) as any as S.Schema<ListKeyGroupsRequest>,
-  output: __S(5860, __c183, 4) as any as S.Schema<ListKeyGroupsResult>,
+  input: __S(5888, __c184, 0) as any as S.Schema<ListKeyGroupsRequest>,
+  output: __S(5892, __c184, 4) as any as S.Schema<ListKeyGroupsResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListKeyGroups",
@@ -7916,15 +8078,16 @@ export type ListKeyValueStoresError =
  * Specifies the key value stores to list.
  */
 export const listKeyValueStores: API.PaginatedOperationMethod<
-  ListKeyValueStoresRequest,
+  ListKeyValueStoresRequest & RegionInput,
   ListKeyValueStoresResult,
   ListKeyValueStoresError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5888, __c184, 0) as any as S.Schema<ListKeyValueStoresRequest>,
-  output: __S(5891, __c184, 3) as any as S.Schema<ListKeyValueStoresResult>,
+  input: __S(5920, __c185, 0) as any as S.Schema<ListKeyValueStoresRequest>,
+  output: __S(5923, __c185, 3) as any as S.Schema<ListKeyValueStoresResult>,
   errors: [AccessDenied, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListKeyValueStores",
@@ -7947,15 +8110,16 @@ export type ListOriginAccessControlsError = InvalidArgument | CommonErrors;
  * If you're not using origin access controls for your Amazon Web Services account, the `ListOriginAccessControls` operation doesn't return the `Items` element in the response.
  */
 export const listOriginAccessControls: API.PaginatedOperationMethod<
-  ListOriginAccessControlsRequest,
+  ListOriginAccessControlsRequest & RegionInput,
   ListOriginAccessControlsResult,
   ListOriginAccessControlsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5920, __c185, 0) as any as S.Schema<ListOriginAccessControlsRequest>,
-  output: __S(5924, __c185, 4) as any as S.Schema<ListOriginAccessControlsResult>,
+  input: __S(5952, __c186, 0) as any as S.Schema<ListOriginAccessControlsRequest>,
+  output: __S(5956, __c186, 4) as any as S.Schema<ListOriginAccessControlsResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOriginAccessControls",
@@ -7982,14 +8146,15 @@ export type ListOriginRequestPoliciesError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listOriginRequestPolicies: API.OperationMethod<
-  ListOriginRequestPoliciesRequest,
+  ListOriginRequestPoliciesRequest & RegionInput,
   ListOriginRequestPoliciesResult,
   ListOriginRequestPoliciesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5952, __c186, 0) as any as S.Schema<ListOriginRequestPoliciesRequest>,
-  output: __S(5956, __c186, 4) as any as S.Schema<ListOriginRequestPoliciesResult>,
+  input: __S(5984, __c187, 0) as any as S.Schema<ListOriginRequestPoliciesRequest>,
+  output: __S(5988, __c187, 4) as any as S.Schema<ListOriginRequestPoliciesResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchOriginRequestPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOriginRequestPolicies",
@@ -8002,15 +8167,16 @@ export type ListPublicKeysError = InvalidArgument | CommonErrors;
  * List all public keys that have been added to CloudFront for this account.
  */
 export const listPublicKeys: API.PaginatedOperationMethod<
-  ListPublicKeysRequest,
+  ListPublicKeysRequest & RegionInput,
   ListPublicKeysResult,
   ListPublicKeysError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5984, __c187, 0) as any as S.Schema<ListPublicKeysRequest>,
-  output: __S(5988, __c187, 4) as any as S.Schema<ListPublicKeysResult>,
+  input: __S(6016, __c188, 0) as any as S.Schema<ListPublicKeysRequest>,
+  output: __S(6020, __c188, 4) as any as S.Schema<ListPublicKeysResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPublicKeys",
@@ -8035,14 +8201,15 @@ export type ListRealtimeLogConfigsError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listRealtimeLogConfigs: API.OperationMethod<
-  ListRealtimeLogConfigsRequest,
+  ListRealtimeLogConfigsRequest & RegionInput,
   ListRealtimeLogConfigsResult,
   ListRealtimeLogConfigsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6016, __c188, 0) as any as S.Schema<ListRealtimeLogConfigsRequest>,
-  output: __S(6019, __c188, 3) as any as S.Schema<ListRealtimeLogConfigsResult>,
+  input: __S(6048, __c189, 0) as any as S.Schema<ListRealtimeLogConfigsRequest>,
+  output: __S(6051, __c189, 3) as any as S.Schema<ListRealtimeLogConfigsResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchRealtimeLogConfig],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRealtimeLogConfigs",
@@ -8063,14 +8230,15 @@ export type ListResponseHeadersPoliciesError =
  * You can optionally specify the maximum number of items to receive in the response. If the total number of items in the list exceeds the maximum that you specify, or the default maximum, the response is paginated. To get the next page of items, send a subsequent request that specifies the `NextMarker` value from the current response as the `Marker` value in the subsequent request.
  */
 export const listResponseHeadersPolicies: API.OperationMethod<
-  ListResponseHeadersPoliciesRequest,
+  ListResponseHeadersPoliciesRequest & RegionInput,
   ListResponseHeadersPoliciesResult,
   ListResponseHeadersPoliciesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6048, __c189, 0) as any as S.Schema<ListResponseHeadersPoliciesRequest>,
-  output: __S(6052, __c189, 4) as any as S.Schema<ListResponseHeadersPoliciesResult>,
+  input: __S(6080, __c190, 0) as any as S.Schema<ListResponseHeadersPoliciesRequest>,
+  output: __S(6084, __c190, 4) as any as S.Schema<ListResponseHeadersPoliciesResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchResponseHeadersPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResponseHeadersPolicies",
@@ -8083,15 +8251,16 @@ export type ListStreamingDistributionsError = InvalidArgument | CommonErrors;
  * List streaming distributions.
  */
 export const listStreamingDistributions: API.PaginatedOperationMethod<
-  ListStreamingDistributionsRequest,
+  ListStreamingDistributionsRequest & RegionInput,
   ListStreamingDistributionsResult,
   ListStreamingDistributionsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(6080, __c190, 0) as any as S.Schema<ListStreamingDistributionsRequest>,
-  output: __S(6084, __c190, 4) as any as S.Schema<ListStreamingDistributionsResult>,
+  input: __S(6112, __c191, 0) as any as S.Schema<ListStreamingDistributionsRequest>,
+  output: __S(6116, __c191, 4) as any as S.Schema<ListStreamingDistributionsResult>,
   errors: [InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListStreamingDistributions",
@@ -8115,14 +8284,15 @@ export type ListTagsForResourceError =
  * List tags for a CloudFront resource. For more information, see Tagging a distribution in the *Amazon CloudFront Developer Guide*.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResult,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6112, __c191, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(6113, __c191, 1) as any as S.Schema<ListTagsForResourceResult>,
+  input: __S(6144, __c192, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(6145, __c192, 1) as any as S.Schema<ListTagsForResourceResult>,
   errors: [AccessDenied, InvalidArgument, InvalidTagging, NoSuchResource],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -8135,15 +8305,16 @@ export type ListTrustStoresError = AccessDenied | EntityNotFound | InvalidArgume
  * Lists trust stores.
  */
 export const listTrustStores: API.PaginatedOperationMethod<
-  ListTrustStoresRequest,
+  ListTrustStoresRequest & RegionInput,
   ListTrustStoresResult,
   ListTrustStoresError,
   Credentials | HttpClient.HttpClient,
   TrustStoreSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(6144, __c192, 0) as any as S.Schema<ListTrustStoresRequest>,
-  output: __S(6147, __c192, 3) as any as S.Schema<ListTrustStoresResult>,
+  input: __S(6176, __c193, 0) as any as S.Schema<ListTrustStoresRequest>,
+  output: __S(6179, __c193, 3) as any as S.Schema<ListTrustStoresResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTrustStores",
@@ -8167,14 +8338,15 @@ export type ListVpcOriginsError =
  * List the CloudFront VPC origins in your account.
  */
 export const listVpcOrigins: API.OperationMethod<
-  ListVpcOriginsRequest,
+  ListVpcOriginsRequest & RegionInput,
   ListVpcOriginsResult,
   ListVpcOriginsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6176, __c193, 0) as any as S.Schema<ListVpcOriginsRequest>,
-  output: __S(6180, __c193, 4) as any as S.Schema<ListVpcOriginsResult>,
+  input: __S(6208, __c194, 0) as any as S.Schema<ListVpcOriginsRequest>,
+  output: __S(6212, __c194, 4) as any as S.Schema<ListVpcOriginsResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument, UnsupportedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVpcOrigins",
@@ -8194,13 +8366,13 @@ export type PublishConnectionFunctionError =
  * Publishes a connection function.
  */
 export const publishConnectionFunction: API.OperationMethod<
-  PublishConnectionFunctionRequest,
+  PublishConnectionFunctionRequest & RegionInput,
   PublishConnectionFunctionResult,
   PublishConnectionFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6208, __c194, 0) as any as S.Schema<PublishConnectionFunctionRequest>,
-  output: __S(6209, __c194, 1) as any as S.Schema<PublishConnectionFunctionResult>,
+  input: __S(6240, __c195, 0) as any as S.Schema<PublishConnectionFunctionRequest>,
+  output: __S(6241, __c195, 1) as any as S.Schema<PublishConnectionFunctionResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -8209,6 +8381,7 @@ export const publishConnectionFunction: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PublishConnectionFunction",
@@ -8231,13 +8404,13 @@ export type PublishFunctionError =
  * To publish a function, you must provide the function's name and version (`ETag` value). To get these values, you can use `ListFunctions` and `DescribeFunction`.
  */
 export const publishFunction: API.OperationMethod<
-  PublishFunctionRequest,
+  PublishFunctionRequest & RegionInput,
   PublishFunctionResult,
   PublishFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6240, __c195, 0) as any as S.Schema<PublishFunctionRequest>,
-  output: __S(6241, __c195, 1) as any as S.Schema<PublishFunctionResult>,
+  input: __S(6272, __c196, 0) as any as S.Schema<PublishFunctionRequest>,
+  output: __S(6273, __c196, 1) as any as S.Schema<PublishFunctionResult>,
   errors: [
     InvalidArgument,
     InvalidIfMatchVersion,
@@ -8245,6 +8418,7 @@ export const publishFunction: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PublishFunction",
@@ -8264,13 +8438,13 @@ export type PutResourcePolicyError =
  * Creates a resource control policy for a given CloudFront resource.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyRequest,
+  PutResourcePolicyRequest & RegionInput,
   PutResourcePolicyResult,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6272, __c196, 0) as any as S.Schema<PutResourcePolicyRequest>,
-  output: __S(6273, __c196, 1) as any as S.Schema<PutResourcePolicyResult>,
+  input: __S(6304, __c197, 0) as any as S.Schema<PutResourcePolicyRequest>,
+  output: __S(6305, __c197, 1) as any as S.Schema<PutResourcePolicyResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -8279,6 +8453,7 @@ export const putResourcePolicy: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
@@ -8296,14 +8471,15 @@ export type TagResourceError =
  * Add tags to a CloudFront resource. For more information, see Tagging a distribution in the *Amazon CloudFront Developer Guide*.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6304, __c197, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(6305, __c197, 1) as any as S.Schema<TagResourceResponse>,
+  input: __S(6336, __c198, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(6337, __c198, 1) as any as S.Schema<TagResourceResponse>,
   errors: [AccessDenied, InvalidArgument, InvalidTagging, NoSuchResource],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -8323,13 +8499,13 @@ export type TestConnectionFunctionError =
  * Tests a connection function.
  */
 export const testConnectionFunction: API.OperationMethod<
-  TestConnectionFunctionRequest,
+  TestConnectionFunctionRequest & RegionInput,
   TestConnectionFunctionResult,
   TestConnectionFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6336, __c198, 0) as any as S.Schema<TestConnectionFunctionRequest>,
-  output: __S(6338, __c198, 2) as any as S.Schema<TestConnectionFunctionResult>,
+  input: __S(6368, __c199, 0) as any as S.Schema<TestConnectionFunctionRequest>,
+  output: __S(6370, __c199, 2) as any as S.Schema<TestConnectionFunctionResult>,
   errors: [
     EntityNotFound,
     InvalidArgument,
@@ -8338,6 +8514,7 @@ export const testConnectionFunction: API.OperationMethod<
     TestFunctionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TestConnectionFunction",
@@ -8360,13 +8537,13 @@ export type TestFunctionError =
  * To test a function, you provide the function's name and version (`ETag` value) along with the event object. To get the function's name and version, you can use `ListFunctions` and `DescribeFunction`.
  */
 export const testFunction: API.OperationMethod<
-  TestFunctionRequest,
+  TestFunctionRequest & RegionInput,
   TestFunctionResult,
   TestFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6400, __c200, 0) as any as S.Schema<TestFunctionRequest>,
-  output: __S(6402, __c200, 2) as any as S.Schema<TestFunctionResult>,
+  input: __S(6432, __c201, 0) as any as S.Schema<TestFunctionRequest>,
+  output: __S(6434, __c201, 2) as any as S.Schema<TestFunctionResult>,
   errors: [
     InvalidArgument,
     InvalidIfMatchVersion,
@@ -8374,6 +8551,7 @@ export const testFunction: API.OperationMethod<
     TestFunctionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TestFunction",
@@ -8391,14 +8569,15 @@ export type UntagResourceError =
  * Remove tags from a CloudFront resource. For more information, see Tagging a distribution in the *Amazon CloudFront Developer Guide*.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6434, __c201, 2) as any as S.Schema<UntagResourceRequest>,
-  output: __S(6435, __c201, 3) as any as S.Schema<UntagResourceResponse>,
+  input: __S(6466, __c202, 2) as any as S.Schema<UntagResourceRequest>,
+  output: __S(6467, __c202, 3) as any as S.Schema<UntagResourceResponse>,
   errors: [AccessDenied, InvalidArgument, InvalidTagging, NoSuchResource],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -8418,13 +8597,13 @@ export type UpdateAnycastIpListError =
  * Updates an Anycast static IP list.
  */
 export const updateAnycastIpList: API.OperationMethod<
-  UpdateAnycastIpListRequest,
+  UpdateAnycastIpListRequest & RegionInput,
   UpdateAnycastIpListResult,
   UpdateAnycastIpListError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6464, __c202, 0) as any as S.Schema<UpdateAnycastIpListRequest>,
-  output: __S(6465, __c202, 1) as any as S.Schema<UpdateAnycastIpListResult>,
+  input: __S(6496, __c203, 0) as any as S.Schema<UpdateAnycastIpListRequest>,
+  output: __S(6497, __c203, 1) as any as S.Schema<UpdateAnycastIpListResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -8433,6 +8612,7 @@ export const updateAnycastIpList: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAnycastIpList",
@@ -8467,13 +8647,13 @@ export type UpdateCachePolicyError =
  * If your minimum TTL is greater than 0, CloudFront will cache content for at least the duration specified in the cache policy's minimum TTL, even if the `Cache-Control: no-cache`, `no-store`, or `private` directives are present in the origin headers.
  */
 export const updateCachePolicy: API.OperationMethod<
-  UpdateCachePolicyRequest,
+  UpdateCachePolicyRequest & RegionInput,
   UpdateCachePolicyResult,
   UpdateCachePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6496, __c203, 0) as any as S.Schema<UpdateCachePolicyRequest>,
-  output: __S(6497, __c203, 1) as any as S.Schema<UpdateCachePolicyResult>,
+  input: __S(6528, __c204, 0) as any as S.Schema<UpdateCachePolicyRequest>,
+  output: __S(6529, __c204, 1) as any as S.Schema<UpdateCachePolicyResult>,
   errors: [
     AccessDenied,
     CachePolicyAlreadyExists,
@@ -8487,6 +8667,7 @@ export const updateCachePolicy: API.OperationMethod<
     TooManyHeadersInCachePolicy,
     TooManyQueryStringsInCachePolicy,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCachePolicy",
@@ -8508,13 +8689,13 @@ export type UpdateCloudFrontOriginAccessIdentityError =
  * Update an origin access identity.
  */
 export const updateCloudFrontOriginAccessIdentity: API.OperationMethod<
-  UpdateCloudFrontOriginAccessIdentityRequest,
+  UpdateCloudFrontOriginAccessIdentityRequest & RegionInput,
   UpdateCloudFrontOriginAccessIdentityResult,
   UpdateCloudFrontOriginAccessIdentityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6528, __c204, 0) as any as S.Schema<UpdateCloudFrontOriginAccessIdentityRequest>,
-  output: __S(6529, __c204, 1) as any as S.Schema<UpdateCloudFrontOriginAccessIdentityResult>,
+  input: __S(6560, __c205, 0) as any as S.Schema<UpdateCloudFrontOriginAccessIdentityRequest>,
+  output: __S(6561, __c205, 1) as any as S.Schema<UpdateCloudFrontOriginAccessIdentityResult>,
   errors: [
     AccessDenied,
     IllegalUpdate,
@@ -8525,6 +8706,7 @@ export const updateCloudFrontOriginAccessIdentity: API.OperationMethod<
     NoSuchCloudFrontOriginAccessIdentity,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCloudFrontOriginAccessIdentity",
@@ -8545,13 +8727,13 @@ export type UpdateConnectionFunctionError =
  * Updates a connection function.
  */
 export const updateConnectionFunction: API.OperationMethod<
-  UpdateConnectionFunctionRequest,
+  UpdateConnectionFunctionRequest & RegionInput,
   UpdateConnectionFunctionResult,
   UpdateConnectionFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6560, __c205, 0) as any as S.Schema<UpdateConnectionFunctionRequest>,
-  output: __S(6561, __c205, 1) as any as S.Schema<UpdateConnectionFunctionResult>,
+  input: __S(6592, __c206, 0) as any as S.Schema<UpdateConnectionFunctionRequest>,
+  output: __S(6593, __c206, 1) as any as S.Schema<UpdateConnectionFunctionResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -8561,6 +8743,7 @@ export const updateConnectionFunction: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConnectionFunction",
@@ -8582,13 +8765,13 @@ export type UpdateConnectionGroupError =
  * Updates a connection group.
  */
 export const updateConnectionGroup: API.OperationMethod<
-  UpdateConnectionGroupRequest,
+  UpdateConnectionGroupRequest & RegionInput,
   UpdateConnectionGroupResult,
   UpdateConnectionGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6592, __c206, 0) as any as S.Schema<UpdateConnectionGroupRequest>,
-  output: __S(6593, __c206, 1) as any as S.Schema<UpdateConnectionGroupResult>,
+  input: __S(6624, __c207, 0) as any as S.Schema<UpdateConnectionGroupRequest>,
+  output: __S(6625, __c207, 1) as any as S.Schema<UpdateConnectionGroupResult>,
   errors: [
     AccessDenied,
     EntityAlreadyExists,
@@ -8599,6 +8782,7 @@ export const updateConnectionGroup: API.OperationMethod<
     PreconditionFailed,
     ResourceInUse,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConnectionGroup",
@@ -8627,13 +8811,13 @@ export type UpdateContinuousDeploymentPolicyError =
  * - Use `UpdateContinuousDeploymentPolicy`, providing the entire continuous deployment policy configuration, including the fields that you modified and those that you didn't.
  */
 export const updateContinuousDeploymentPolicy: API.OperationMethod<
-  UpdateContinuousDeploymentPolicyRequest,
+  UpdateContinuousDeploymentPolicyRequest & RegionInput,
   UpdateContinuousDeploymentPolicyResult,
   UpdateContinuousDeploymentPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6624, __c207, 0) as any as S.Schema<UpdateContinuousDeploymentPolicyRequest>,
-  output: __S(6625, __c207, 1) as any as S.Schema<UpdateContinuousDeploymentPolicyResult>,
+  input: __S(6656, __c208, 0) as any as S.Schema<UpdateContinuousDeploymentPolicyRequest>,
+  output: __S(6657, __c208, 1) as any as S.Schema<UpdateContinuousDeploymentPolicyResult>,
   errors: [
     AccessDenied,
     InconsistentQuantities,
@@ -8643,6 +8827,7 @@ export const updateContinuousDeploymentPolicy: API.OperationMethod<
     PreconditionFailed,
     StagingDistributionInUse,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateContinuousDeploymentPolicy",
@@ -8654,6 +8839,7 @@ export type UpdateDistributionError =
   | AccessDenied
   | CNAMEAlreadyExists
   | ContinuousDeploymentPolicyInUse
+  | EntityLimitExceeded
   | EntityNotFound
   | IllegalFieldLevelEncryptionConfigAssociationWithCacheBehavior
   | IllegalOriginAccessConfiguration
@@ -8737,17 +8923,18 @@ export type UpdateDistributionError =
  * - Submit an `UpdateDistribution` request, providing the updated distribution configuration. The new configuration replaces the existing configuration. The values that you specify in an `UpdateDistribution` request are not merged into your existing configuration. Make sure to include all fields: the ones that you modified and also the ones that you didn't.
  */
 export const updateDistribution: API.OperationMethod<
-  UpdateDistributionRequest,
+  UpdateDistributionRequest & RegionInput,
   UpdateDistributionResult,
   UpdateDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6656, __c208, 0) as any as S.Schema<UpdateDistributionRequest>,
-  output: __S(6657, __c208, 1) as any as S.Schema<UpdateDistributionResult>,
+  input: __S(6688, __c209, 0) as any as S.Schema<UpdateDistributionRequest>,
+  output: __S(6689, __c209, 1) as any as S.Schema<UpdateDistributionResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
     ContinuousDeploymentPolicyInUse,
+    EntityLimitExceeded,
     EntityNotFound,
     IllegalFieldLevelEncryptionConfigAssociationWithCacheBehavior,
     IllegalOriginAccessConfiguration,
@@ -8813,6 +9000,7 @@ export const updateDistribution: API.OperationMethod<
     TrustedKeyGroupDoesNotExist,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDistribution",
@@ -8835,13 +9023,13 @@ export type UpdateDistributionTenantError =
  * Updates a distribution tenant.
  */
 export const updateDistributionTenant: API.OperationMethod<
-  UpdateDistributionTenantRequest,
+  UpdateDistributionTenantRequest & RegionInput,
   UpdateDistributionTenantResult,
   UpdateDistributionTenantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6688, __c209, 0) as any as S.Schema<UpdateDistributionTenantRequest>,
-  output: __S(6689, __c209, 1) as any as S.Schema<UpdateDistributionTenantResult>,
+  input: __S(6720, __c210, 0) as any as S.Schema<UpdateDistributionTenantRequest>,
+  output: __S(6721, __c210, 1) as any as S.Schema<UpdateDistributionTenantResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -8853,6 +9041,7 @@ export const updateDistributionTenant: API.OperationMethod<
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDistributionTenant",
@@ -8937,13 +9126,13 @@ export type UpdateDistributionWithStagingConfigError =
  * - UpdateDistribution
  */
 export const updateDistributionWithStagingConfig: API.OperationMethod<
-  UpdateDistributionWithStagingConfigRequest,
+  UpdateDistributionWithStagingConfigRequest & RegionInput,
   UpdateDistributionWithStagingConfigResult,
   UpdateDistributionWithStagingConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6720, __c210, 0) as any as S.Schema<UpdateDistributionWithStagingConfigRequest>,
-  output: __S(6721, __c210, 1) as any as S.Schema<UpdateDistributionWithStagingConfigResult>,
+  input: __S(6752, __c211, 0) as any as S.Schema<UpdateDistributionWithStagingConfigRequest>,
+  output: __S(6753, __c211, 1) as any as S.Schema<UpdateDistributionWithStagingConfigResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -9009,6 +9198,7 @@ export const updateDistributionWithStagingConfig: API.OperationMethod<
     TrustedKeyGroupDoesNotExist,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDistributionWithStagingConfig",
@@ -9018,9 +9208,11 @@ export const updateDistributionWithStagingConfig: API.OperationMethod<
 
 export type UpdateDomainAssociationError =
   | AccessDenied
+  | EntityLimitExceeded
   | EntityNotFound
   | IllegalUpdate
   | InvalidArgument
+  | InvalidAssociation
   | InvalidIfMatchVersion
   | PreconditionFailed
   | CommonErrors;
@@ -9034,21 +9226,24 @@ export type UpdateDomainAssociationError =
  * To use this operation, specify the domain and the ID of the target resource (standard distribution or distribution tenant). For more information, including how to set up the target resource, prerequisites that you must complete, and other restrictions, see Moving an alternate domain name to a different standard distribution or distribution tenant in the *Amazon CloudFront Developer Guide*.
  */
 export const updateDomainAssociation: API.OperationMethod<
-  UpdateDomainAssociationRequest,
+  UpdateDomainAssociationRequest & RegionInput,
   UpdateDomainAssociationResult,
   UpdateDomainAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6752, __c211, 0) as any as S.Schema<UpdateDomainAssociationRequest>,
-  output: __S(6753, __c211, 1) as any as S.Schema<UpdateDomainAssociationResult>,
+  input: __S(6784, __c212, 0) as any as S.Schema<UpdateDomainAssociationRequest>,
+  output: __S(6785, __c212, 1) as any as S.Schema<UpdateDomainAssociationResult>,
   errors: [
     AccessDenied,
+    EntityLimitExceeded,
     EntityNotFound,
     IllegalUpdate,
     InvalidArgument,
+    InvalidAssociation,
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDomainAssociation",
@@ -9073,13 +9268,13 @@ export type UpdateFieldLevelEncryptionConfigError =
  * Update a field-level encryption configuration.
  */
 export const updateFieldLevelEncryptionConfig: API.OperationMethod<
-  UpdateFieldLevelEncryptionConfigRequest,
+  UpdateFieldLevelEncryptionConfigRequest & RegionInput,
   UpdateFieldLevelEncryptionConfigResult,
   UpdateFieldLevelEncryptionConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6784, __c212, 0) as any as S.Schema<UpdateFieldLevelEncryptionConfigRequest>,
-  output: __S(6785, __c212, 1) as any as S.Schema<UpdateFieldLevelEncryptionConfigResult>,
+  input: __S(6816, __c213, 0) as any as S.Schema<UpdateFieldLevelEncryptionConfigRequest>,
+  output: __S(6817, __c213, 1) as any as S.Schema<UpdateFieldLevelEncryptionConfigResult>,
   errors: [
     AccessDenied,
     IllegalUpdate,
@@ -9093,6 +9288,7 @@ export const updateFieldLevelEncryptionConfig: API.OperationMethod<
     TooManyFieldLevelEncryptionContentTypeProfiles,
     TooManyFieldLevelEncryptionQueryArgProfiles,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFieldLevelEncryptionConfig",
@@ -9118,13 +9314,13 @@ export type UpdateFieldLevelEncryptionProfileError =
  * Update a field-level encryption profile.
  */
 export const updateFieldLevelEncryptionProfile: API.OperationMethod<
-  UpdateFieldLevelEncryptionProfileRequest,
+  UpdateFieldLevelEncryptionProfileRequest & RegionInput,
   UpdateFieldLevelEncryptionProfileResult,
   UpdateFieldLevelEncryptionProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6816, __c213, 0) as any as S.Schema<UpdateFieldLevelEncryptionProfileRequest>,
-  output: __S(6817, __c213, 1) as any as S.Schema<UpdateFieldLevelEncryptionProfileResult>,
+  input: __S(6848, __c214, 0) as any as S.Schema<UpdateFieldLevelEncryptionProfileRequest>,
+  output: __S(6849, __c214, 1) as any as S.Schema<UpdateFieldLevelEncryptionProfileResult>,
   errors: [
     AccessDenied,
     FieldLevelEncryptionProfileAlreadyExists,
@@ -9139,6 +9335,7 @@ export const updateFieldLevelEncryptionProfile: API.OperationMethod<
     TooManyFieldLevelEncryptionEncryptionEntities,
     TooManyFieldLevelEncryptionFieldPatterns,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFieldLevelEncryptionProfile",
@@ -9162,13 +9359,13 @@ export type UpdateFunctionError =
  * To update a function, you provide the function's name and version (`ETag` value) along with the updated function code. To get the name and version, you can use `ListFunctions` and `DescribeFunction`.
  */
 export const updateFunction: API.OperationMethod<
-  UpdateFunctionRequest,
+  UpdateFunctionRequest & RegionInput,
   UpdateFunctionResult,
   UpdateFunctionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6848, __c214, 0) as any as S.Schema<UpdateFunctionRequest>,
-  output: __S(6849, __c214, 1) as any as S.Schema<UpdateFunctionResult>,
+  input: __S(6880, __c215, 0) as any as S.Schema<UpdateFunctionRequest>,
+  output: __S(6881, __c215, 1) as any as S.Schema<UpdateFunctionResult>,
   errors: [
     FunctionSizeLimitExceeded,
     InvalidArgument,
@@ -9177,6 +9374,7 @@ export const updateFunction: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFunction",
@@ -9204,13 +9402,13 @@ export type UpdateKeyGroupError =
  * - Call `UpdateKeyGroup` with the entire key group object, including the fields that you modified and those that you didn't.
  */
 export const updateKeyGroup: API.OperationMethod<
-  UpdateKeyGroupRequest,
+  UpdateKeyGroupRequest & RegionInput,
   UpdateKeyGroupResult,
   UpdateKeyGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6880, __c215, 0) as any as S.Schema<UpdateKeyGroupRequest>,
-  output: __S(6881, __c215, 1) as any as S.Schema<UpdateKeyGroupResult>,
+  input: __S(6912, __c216, 0) as any as S.Schema<UpdateKeyGroupRequest>,
+  output: __S(6913, __c216, 1) as any as S.Schema<UpdateKeyGroupResult>,
   errors: [
     InvalidArgument,
     InvalidIfMatchVersion,
@@ -9219,6 +9417,7 @@ export const updateKeyGroup: API.OperationMethod<
     PreconditionFailed,
     TooManyPublicKeysInKeyGroup,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateKeyGroup",
@@ -9238,13 +9437,13 @@ export type UpdateKeyValueStoreError =
  * Specifies the key value store to update.
  */
 export const updateKeyValueStore: API.OperationMethod<
-  UpdateKeyValueStoreRequest,
+  UpdateKeyValueStoreRequest & RegionInput,
   UpdateKeyValueStoreResult,
   UpdateKeyValueStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6912, __c216, 0) as any as S.Schema<UpdateKeyValueStoreRequest>,
-  output: __S(6913, __c216, 1) as any as S.Schema<UpdateKeyValueStoreResult>,
+  input: __S(6944, __c217, 0) as any as S.Schema<UpdateKeyValueStoreRequest>,
+  output: __S(6945, __c217, 1) as any as S.Schema<UpdateKeyValueStoreResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -9253,6 +9452,7 @@ export const updateKeyValueStore: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateKeyValueStore",
@@ -9273,13 +9473,13 @@ export type UpdateOriginAccessControlError =
  * Updates a CloudFront origin access control.
  */
 export const updateOriginAccessControl: API.OperationMethod<
-  UpdateOriginAccessControlRequest,
+  UpdateOriginAccessControlRequest & RegionInput,
   UpdateOriginAccessControlResult,
   UpdateOriginAccessControlError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6944, __c217, 0) as any as S.Schema<UpdateOriginAccessControlRequest>,
-  output: __S(6945, __c217, 1) as any as S.Schema<UpdateOriginAccessControlResult>,
+  input: __S(6976, __c218, 0) as any as S.Schema<UpdateOriginAccessControlRequest>,
+  output: __S(6977, __c218, 1) as any as S.Schema<UpdateOriginAccessControlResult>,
   errors: [
     AccessDenied,
     IllegalUpdate,
@@ -9289,6 +9489,7 @@ export const updateOriginAccessControl: API.OperationMethod<
     OriginAccessControlAlreadyExists,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateOriginAccessControl",
@@ -9321,13 +9522,13 @@ export type UpdateOriginRequestPolicyError =
  * - Call `UpdateOriginRequestPolicy` by providing the entire origin request policy configuration, including the fields that you modified and those that you didn't.
  */
 export const updateOriginRequestPolicy: API.OperationMethod<
-  UpdateOriginRequestPolicyRequest,
+  UpdateOriginRequestPolicyRequest & RegionInput,
   UpdateOriginRequestPolicyResult,
   UpdateOriginRequestPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6976, __c218, 0) as any as S.Schema<UpdateOriginRequestPolicyRequest>,
-  output: __S(6977, __c218, 1) as any as S.Schema<UpdateOriginRequestPolicyResult>,
+  input: __S(7008, __c219, 0) as any as S.Schema<UpdateOriginRequestPolicyRequest>,
+  output: __S(7009, __c219, 1) as any as S.Schema<UpdateOriginRequestPolicyResult>,
   errors: [
     AccessDenied,
     IllegalUpdate,
@@ -9341,6 +9542,7 @@ export const updateOriginRequestPolicy: API.OperationMethod<
     TooManyHeadersInOriginRequestPolicy,
     TooManyQueryStringsInOriginRequestPolicy,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateOriginRequestPolicy",
@@ -9361,13 +9563,13 @@ export type UpdatePublicKeyError =
  * Update public key information. Note that the only value you can change is the comment.
  */
 export const updatePublicKey: API.OperationMethod<
-  UpdatePublicKeyRequest,
+  UpdatePublicKeyRequest & RegionInput,
   UpdatePublicKeyResult,
   UpdatePublicKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7008, __c219, 0) as any as S.Schema<UpdatePublicKeyRequest>,
-  output: __S(7009, __c219, 1) as any as S.Schema<UpdatePublicKeyResult>,
+  input: __S(7040, __c220, 0) as any as S.Schema<UpdatePublicKeyRequest>,
+  output: __S(7041, __c220, 1) as any as S.Schema<UpdatePublicKeyResult>,
   errors: [
     AccessDenied,
     CannotChangeImmutablePublicKeyFields,
@@ -9377,6 +9579,7 @@ export const updatePublicKey: API.OperationMethod<
     NoSuchPublicKey,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePublicKey",
@@ -9403,14 +9606,15 @@ export type UpdateRealtimeLogConfigError =
  * You cannot update a real-time log configuration's `Name` or `ARN`.
  */
 export const updateRealtimeLogConfig: API.OperationMethod<
-  UpdateRealtimeLogConfigRequest,
+  UpdateRealtimeLogConfigRequest & RegionInput,
   UpdateRealtimeLogConfigResult,
   UpdateRealtimeLogConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7040, __c220, 0) as any as S.Schema<UpdateRealtimeLogConfigRequest>,
-  output: __S(7041, __c220, 1) as any as S.Schema<UpdateRealtimeLogConfigResult>,
+  input: __S(7072, __c221, 0) as any as S.Schema<UpdateRealtimeLogConfigRequest>,
+  output: __S(7073, __c221, 1) as any as S.Schema<UpdateRealtimeLogConfigResult>,
   errors: [AccessDenied, InvalidArgument, NoSuchRealtimeLogConfig],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRealtimeLogConfig",
@@ -9443,13 +9647,13 @@ export type UpdateResponseHeadersPolicyError =
  * - Call `UpdateResponseHeadersPolicy`, providing the entire response headers policy configuration, including the fields that you modified and those that you didn't.
  */
 export const updateResponseHeadersPolicy: API.OperationMethod<
-  UpdateResponseHeadersPolicyRequest,
+  UpdateResponseHeadersPolicyRequest & RegionInput,
   UpdateResponseHeadersPolicyResult,
   UpdateResponseHeadersPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7072, __c221, 0) as any as S.Schema<UpdateResponseHeadersPolicyRequest>,
-  output: __S(7073, __c221, 1) as any as S.Schema<UpdateResponseHeadersPolicyResult>,
+  input: __S(7104, __c222, 0) as any as S.Schema<UpdateResponseHeadersPolicyRequest>,
+  output: __S(7105, __c222, 1) as any as S.Schema<UpdateResponseHeadersPolicyResult>,
   errors: [
     AccessDenied,
     IllegalUpdate,
@@ -9463,6 +9667,7 @@ export const updateResponseHeadersPolicy: API.OperationMethod<
     TooManyCustomHeadersInResponseHeadersPolicy,
     TooManyRemoveHeadersInResponseHeadersPolicy,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResponseHeadersPolicy",
@@ -9490,13 +9695,13 @@ export type UpdateStreamingDistributionError =
  * Update a streaming distribution.
  */
 export const updateStreamingDistribution: API.OperationMethod<
-  UpdateStreamingDistributionRequest,
+  UpdateStreamingDistributionRequest & RegionInput,
   UpdateStreamingDistributionResult,
   UpdateStreamingDistributionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7104, __c222, 0) as any as S.Schema<UpdateStreamingDistributionRequest>,
-  output: __S(7105, __c222, 1) as any as S.Schema<UpdateStreamingDistributionResult>,
+  input: __S(7136, __c223, 0) as any as S.Schema<UpdateStreamingDistributionRequest>,
+  output: __S(7137, __c223, 1) as any as S.Schema<UpdateStreamingDistributionResult>,
   errors: [
     AccessDenied,
     CNAMEAlreadyExists,
@@ -9513,6 +9718,7 @@ export const updateStreamingDistribution: API.OperationMethod<
     TooManyTrustedSigners,
     TrustedSignerDoesNotExist,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateStreamingDistribution",
@@ -9531,13 +9737,13 @@ export type UpdateTrustStoreError =
  * Updates a trust store.
  */
 export const updateTrustStore: API.OperationMethod<
-  UpdateTrustStoreRequest,
+  UpdateTrustStoreRequest & RegionInput,
   UpdateTrustStoreResult,
   UpdateTrustStoreError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7136, __c223, 0) as any as S.Schema<UpdateTrustStoreRequest>,
-  output: __S(7137, __c223, 1) as any as S.Schema<UpdateTrustStoreResult>,
+  input: __S(7168, __c224, 0) as any as S.Schema<UpdateTrustStoreRequest>,
+  output: __S(7169, __c224, 1) as any as S.Schema<UpdateTrustStoreResult>,
   errors: [
     AccessDenied,
     EntityNotFound,
@@ -9545,6 +9751,7 @@ export const updateTrustStore: API.OperationMethod<
     InvalidIfMatchVersion,
     PreconditionFailed,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTrustStore",
@@ -9569,13 +9776,13 @@ export type UpdateVpcOriginError =
  * Update an Amazon CloudFront VPC origin in your account.
  */
 export const updateVpcOrigin: API.OperationMethod<
-  UpdateVpcOriginRequest,
+  UpdateVpcOriginRequest & RegionInput,
   UpdateVpcOriginResult,
   UpdateVpcOriginError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7168, __c224, 0) as any as S.Schema<UpdateVpcOriginRequest>,
-  output: __S(7169, __c224, 1) as any as S.Schema<UpdateVpcOriginResult>,
+  input: __S(7200, __c225, 0) as any as S.Schema<UpdateVpcOriginRequest>,
+  output: __S(7201, __c225, 1) as any as S.Schema<UpdateVpcOriginResult>,
   errors: [
     AccessDenied,
     CannotUpdateEntityWhileInUse,
@@ -9589,6 +9796,7 @@ export const updateVpcOrigin: API.OperationMethod<
     PreconditionFailed,
     UnsupportedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVpcOrigin",
@@ -9605,14 +9813,15 @@ export type VerifyDnsConfigurationError =
  * Verify the DNS configuration for your domain names. This API operation checks whether your domain name points to the correct routing endpoint of the connection group, such as d111111abcdef8.cloudfront.net. You can use this API operation to troubleshoot and resolve DNS configuration issues.
  */
 export const verifyDnsConfiguration: API.OperationMethod<
-  VerifyDnsConfigurationRequest,
+  VerifyDnsConfigurationRequest & RegionInput,
   VerifyDnsConfigurationResult,
   VerifyDnsConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7200, __c225, 0) as any as S.Schema<VerifyDnsConfigurationRequest>,
-  output: __S(7203, __c225, 3) as any as S.Schema<VerifyDnsConfigurationResult>,
+  input: __S(7232, __c226, 0) as any as S.Schema<VerifyDnsConfigurationRequest>,
+  output: __S(7235, __c226, 3) as any as S.Schema<VerifyDnsConfigurationResult>,
   errors: [AccessDenied, EntityNotFound, InvalidArgument],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyDnsConfiguration",
@@ -9862,6 +10071,7 @@ function __c9(j: number): any {
           OriginKeepaliveTimeout: S.optional(S.Number),
           IpAddressType: S.optional(S.String),
           OriginMtlsConfig: S.optional(__S(292, __c9, 4)),
+          OriginHttpVersion: S.optional(S.String),
         }),
       ).annotate({ identifier: "CustomOriginConfig" });
     case 6:
@@ -9871,6 +10081,7 @@ function __c9(j: number): any {
           OwnerAccountId: S.optional(S.String),
           OriginReadTimeout: S.optional(S.Number),
           OriginKeepaliveTimeout: S.optional(S.Number),
+          OriginHttpVersion: S.optional(S.String),
         }),
       ).annotate({ identifier: "VpcOriginConfig" });
     case 7:
@@ -10585,6 +10796,7 @@ function __c28(j: number): any {
           Tags: S.optional(__S(482, __c15, 2)),
           AnycastIpListId: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
+          ViewerFallback: S.optional(__S(928, __c29, 0)),
         }).pipe(
           T.all(
             ns,
@@ -10600,7 +10812,7 @@ function __c28(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ConnectionGroup: S.optional(__S(928, __c29, 0))
+          ConnectionGroup: S.optional(__S(960, __c30, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ConnectionGroup" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -10609,6 +10821,14 @@ function __c28(j: number): any {
   }
 }
 function __c29(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ DistributionId: S.optional(S.String) })).annotate({
+        identifier: "ViewerFallback",
+      });
+  }
+}
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10625,16 +10845,17 @@ function __c29(j: number): any {
           Status: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
           IsDefault: S.optional(S.Boolean),
+          ViewerFallback: S.optional(__S(928, __c29, 0)),
         }),
       ).annotate({ identifier: "ConnectionGroup" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ContinuousDeploymentPolicyConfig: __S(998, __c31, 6)
+          ContinuousDeploymentPolicyConfig: __S(1030, __c32, 6)
             .pipe(T.HttpPayload(), T.XmlName("ContinuousDeploymentPolicyConfig"))
             .annotate({ identifier: "ContinuousDeploymentPolicyConfig" }),
         }).pipe(
@@ -10652,7 +10873,7 @@ function __c30(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ContinuousDeploymentPolicy: S.optional(__S(1024, __c32, 0))
+          ContinuousDeploymentPolicy: S.optional(__S(1056, __c33, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ContinuousDeploymentPolicy" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -10661,13 +10882,13 @@ function __c30(j: number): any {
       ).annotate({ identifier: "CreateContinuousDeploymentPolicyResult" });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("DnsName")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(992, __c31, 0)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1024, __c32, 0)) }),
       ).annotate({ identifier: "StagingDistributionDnsNames" });
     case 2:
       return S.suspend(() => S.Struct({ IdleTTL: S.Number, MaximumTTL: S.Number })).annotate({
@@ -10675,7 +10896,7 @@ function __c31(j: number): any {
       });
     case 3:
       return S.suspend(() =>
-        S.Struct({ Weight: S.Number, SessionStickinessConfig: S.optional(__S(994, __c31, 2)) }),
+        S.Struct({ Weight: S.Number, SessionStickinessConfig: S.optional(__S(1026, __c32, 2)) }),
       ).annotate({ identifier: "ContinuousDeploymentSingleWeightConfig" });
     case 4:
       return S.suspend(() => S.Struct({ Header: S.String, Value: S.String })).annotate({
@@ -10684,34 +10905,34 @@ function __c31(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          SingleWeightConfig: S.optional(__S(995, __c31, 3)),
-          SingleHeaderConfig: S.optional(__S(996, __c31, 4)),
+          SingleWeightConfig: S.optional(__S(1027, __c32, 3)),
+          SingleHeaderConfig: S.optional(__S(1028, __c32, 4)),
           Type: S.String,
         }),
       ).annotate({ identifier: "TrafficConfig" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          StagingDistributionDnsNames: __S(993, __c31, 1),
+          StagingDistributionDnsNames: __S(1025, __c32, 1),
           Enabled: S.Boolean,
-          TrafficConfig: S.optional(__S(997, __c31, 5)),
+          TrafficConfig: S.optional(__S(1029, __c32, 5)),
         }),
       ).annotate({ identifier: "ContinuousDeploymentPolicyConfig" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Id: S.String,
           LastModifiedTime: T.DateFromString,
-          ContinuousDeploymentPolicyConfig: __S(998, __c31, 6),
+          ContinuousDeploymentPolicyConfig: __S(1030, __c32, 6),
         }),
       ).annotate({ identifier: "ContinuousDeploymentPolicy" });
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10743,20 +10964,21 @@ function __c33(j: number): any {
       ).annotate({ identifier: "CreateDistributionResult" });
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DistributionId: S.String,
           Name: S.String,
-          Domains: __S(1185, __c37, 1),
+          Domains: __S(1217, __c38, 1),
           Tags: S.optional(__S(482, __c15, 2)),
-          Customizations: S.optional(__S(1123, __c35, 3)),
-          Parameters: S.optional(__S(1153, __c36, 1)),
+          Customizations: S.optional(__S(1155, __c36, 3)),
+          Parameters: S.optional(__S(1185, __c37, 1)),
           ConnectionGroupId: S.optional(S.String),
-          ManagedCertificateRequest: S.optional(__S(1186, __c37, 2)),
+          ManagedCertificateRequest: S.optional(__S(1218, __c38, 2)),
           Enabled: S.optional(S.Boolean),
+          OnDomainTakeover: S.optional(S.String),
         }).pipe(
           T.all(
             ns,
@@ -10772,7 +10994,7 @@ function __c34(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionTenant: S.optional(__S(1154, __c36, 2))
+          DistributionTenant: S.optional(__S(1186, __c37, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionTenant" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -10780,7 +11002,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "CreateDistributionTenantResult" });
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Action: S.String, Arn: S.optional(S.String) })).annotate({
@@ -10795,27 +11017,27 @@ function __c35(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          WebAcl: S.optional(__S(1120, __c35, 0)),
-          Certificate: S.optional(__S(1121, __c35, 1)),
-          GeoRestrictions: S.optional(__S(1122, __c35, 2)),
+          WebAcl: S.optional(__S(1152, __c36, 0)),
+          Certificate: S.optional(__S(1153, __c36, 1)),
+          GeoRestrictions: S.optional(__S(1154, __c36, 2)),
         }),
       ).annotate({ identifier: "Customizations" });
     case 4:
-      return S.suspend(() => S.Struct({ Domain: S.String, Status: S.optional(S.String) })).annotate(
-        { identifier: "DomainResult" },
-      );
+      return S.suspend(() =>
+        S.Struct({ Domain: S.String, Status: S.optional(S.String), ServeOn: S.optional(S.String) }),
+      ).annotate({ identifier: "DomainResult" });
     case 5:
-      return S.Array(__S(1124, __c35, 4));
+      return S.Array(__S(1156, __c36, 4));
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Name: S.String, Value: S.String })).annotate({
         identifier: "Parameter",
       });
     case 1:
-      return S.Array(__S(1152, __c36, 0));
+      return S.Array(__S(1184, __c37, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10823,10 +11045,10 @@ function __c36(j: number): any {
           DistributionId: S.optional(S.String),
           Name: S.optional(S.String),
           Arn: S.optional(S.String),
-          Domains: S.optional(__S(1125, __c35, 5)),
+          Domains: S.optional(__S(1157, __c36, 5)),
           Tags: S.optional(__S(482, __c15, 2)),
-          Customizations: S.optional(__S(1123, __c35, 3)),
-          Parameters: S.optional(__S(1153, __c36, 1)),
+          Customizations: S.optional(__S(1155, __c36, 3)),
+          Parameters: S.optional(__S(1185, __c37, 1)),
           ConnectionGroupId: S.optional(S.String),
           CreatedTime: S.optional(T.DateFromString),
           LastModifiedTime: S.optional(T.DateFromString),
@@ -10836,12 +11058,14 @@ function __c36(j: number): any {
       ).annotate({ identifier: "DistributionTenant" });
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ Domain: S.String })).annotate({ identifier: "DomainItem" });
+      return S.suspend(() =>
+        S.Struct({ Domain: S.String, ServeOn: S.optional(S.String) }),
+      ).annotate({ identifier: "DomainItem" });
     case 1:
-      return S.Array(__S(1184, __c37, 0));
+      return S.Array(__S(1216, __c38, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10852,7 +11076,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "ManagedCertificateRequest" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10861,7 +11085,7 @@ function __c38(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionConfigWithTags: __S(1216, __c38, 0)
+          DistributionConfigWithTags: __S(1248, __c39, 0)
             .pipe(T.HttpPayload(), T.XmlName("DistributionConfigWithTags"))
             .annotate({ identifier: "DistributionConfigWithTags" }),
         }).pipe(
@@ -10888,12 +11112,12 @@ function __c38(j: number): any {
       ).annotate({ identifier: "CreateDistributionWithTagsResult" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionConfig: __S(1312, __c41, 0)
+          FieldLevelEncryptionConfig: __S(1344, __c42, 0)
             .pipe(T.HttpPayload(), T.XmlName("FieldLevelEncryptionConfig"))
             .annotate({ identifier: "FieldLevelEncryptionConfig" }),
         }).pipe(
@@ -10911,7 +11135,7 @@ function __c39(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryption: S.optional(__S(1344, __c42, 0))
+          FieldLevelEncryption: S.optional(__S(1376, __c43, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryption" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -10920,7 +11144,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "CreateFieldLevelEncryptionConfigResult" });
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ QueryArg: S.String, ProfileId: S.String })).annotate({
@@ -10928,19 +11152,19 @@ function __c40(j: number): any {
       });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1280, __c40, 0)
+        /*@__PURE__*/ __S(1312, __c41, 0)
           .pipe(/*@__PURE__*/ T.XmlName("QueryArgProfile"))
           .annotate({ identifier: "QueryArgProfile" }),
       );
     case 2:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1281, __c40, 1)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1313, __c41, 1)) }),
       ).annotate({ identifier: "QueryArgProfiles" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           ForwardWhenQueryArgProfileIsUnknown: S.Boolean,
-          QueryArgProfiles: S.optional(__S(1282, __c40, 2)),
+          QueryArgProfiles: S.optional(__S(1314, __c41, 2)),
         }),
       ).annotate({ identifier: "QueryArgProfileConfig" });
     case 4:
@@ -10949,34 +11173,21 @@ function __c40(j: number): any {
       ).annotate({ identifier: "ContentTypeProfile" });
     case 5:
       return S.Array(
-        /*@__PURE__*/ __S(1284, __c40, 4)
+        /*@__PURE__*/ __S(1316, __c41, 4)
           .pipe(/*@__PURE__*/ T.XmlName("ContentTypeProfile"))
           .annotate({ identifier: "ContentTypeProfile" }),
       );
     case 6:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1285, __c40, 5)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1317, __c41, 5)) }),
       ).annotate({ identifier: "ContentTypeProfiles" });
     case 7:
       return S.suspend(() =>
         S.Struct({
           ForwardWhenContentTypeIsUnknown: S.Boolean,
-          ContentTypeProfiles: S.optional(__S(1286, __c40, 6)),
+          ContentTypeProfiles: S.optional(__S(1318, __c41, 6)),
         }),
       ).annotate({ identifier: "ContentTypeProfileConfig" });
-  }
-}
-function __c41(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CallerReference: S.String,
-          Comment: S.optional(S.String),
-          QueryArgProfileConfig: S.optional(__S(1283, __c40, 3)),
-          ContentTypeProfileConfig: S.optional(__S(1287, __c40, 7)),
-        }),
-      ).annotate({ identifier: "FieldLevelEncryptionConfig" });
   }
 }
 function __c42(j: number): any {
@@ -10984,11 +11195,12 @@ function __c42(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Id: S.String,
-          LastModifiedTime: T.DateFromString,
-          FieldLevelEncryptionConfig: __S(1312, __c41, 0),
+          CallerReference: S.String,
+          Comment: S.optional(S.String),
+          QueryArgProfileConfig: S.optional(__S(1315, __c41, 3)),
+          ContentTypeProfileConfig: S.optional(__S(1319, __c41, 7)),
         }),
-      ).annotate({ identifier: "FieldLevelEncryption" });
+      ).annotate({ identifier: "FieldLevelEncryptionConfig" });
   }
 }
 function __c43(j: number): any {
@@ -10996,7 +11208,19 @@ function __c43(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionProfileConfig: __S(1440, __c45, 0)
+          Id: S.String,
+          LastModifiedTime: T.DateFromString,
+          FieldLevelEncryptionConfig: __S(1344, __c42, 0),
+        }),
+      ).annotate({ identifier: "FieldLevelEncryption" });
+  }
+}
+function __c44(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          FieldLevelEncryptionProfileConfig: __S(1472, __c46, 0)
             .pipe(T.HttpPayload(), T.XmlName("FieldLevelEncryptionProfileConfig"))
             .annotate({ identifier: "FieldLevelEncryptionProfileConfig" }),
         }).pipe(
@@ -11014,7 +11238,7 @@ function __c43(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionProfile: S.optional(__S(1472, __c46, 0))
+          FieldLevelEncryptionProfile: S.optional(__S(1504, __c47, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryptionProfile" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11023,45 +11247,32 @@ function __c43(j: number): any {
       ).annotate({ identifier: "CreateFieldLevelEncryptionProfileResult" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("FieldPattern")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1408, __c44, 0)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1440, __c45, 0)) }),
       ).annotate({ identifier: "FieldPatterns" });
     case 2:
       return S.suspend(() =>
         S.Struct({
           PublicKeyId: S.String,
           ProviderId: S.String,
-          FieldPatterns: __S(1409, __c44, 1),
+          FieldPatterns: __S(1441, __c45, 1),
         }),
       ).annotate({ identifier: "EncryptionEntity" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(1410, __c44, 2)
+        /*@__PURE__*/ __S(1442, __c45, 2)
           .pipe(/*@__PURE__*/ T.XmlName("EncryptionEntity"))
           .annotate({ identifier: "EncryptionEntity" }),
       );
     case 4:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1411, __c44, 3)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1443, __c45, 3)) }),
       ).annotate({ identifier: "EncryptionEntities" });
-  }
-}
-function __c45(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Name: S.String,
-          CallerReference: S.String,
-          Comment: S.optional(S.String),
-          EncryptionEntities: __S(1412, __c44, 4),
-        }),
-      ).annotate({ identifier: "FieldLevelEncryptionProfileConfig" });
   }
 }
 function __c46(j: number): any {
@@ -11069,14 +11280,27 @@ function __c46(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          Name: S.String,
+          CallerReference: S.String,
+          Comment: S.optional(S.String),
+          EncryptionEntities: __S(1444, __c45, 4),
+        }),
+      ).annotate({ identifier: "FieldLevelEncryptionProfileConfig" });
+  }
+}
+function __c47(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           Id: S.String,
           LastModifiedTime: T.DateFromString,
-          FieldLevelEncryptionProfileConfig: __S(1440, __c45, 0),
+          FieldLevelEncryptionProfileConfig: __S(1472, __c46, 0),
         }),
       ).annotate({ identifier: "FieldLevelEncryptionProfile" });
   }
 }
-function __c47(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11100,7 +11324,7 @@ function __c47(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FunctionSummary: S.optional(__S(1537, __c48, 1))
+          FunctionSummary: S.optional(__S(1569, __c49, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FunctionSummary" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11109,7 +11333,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "CreateFunctionResult" });
   }
 }
-function __c48(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11126,18 +11350,18 @@ function __c48(j: number): any {
           Name: S.String,
           Status: S.optional(S.String),
           FunctionConfig: __S(835, __c26, 3),
-          FunctionMetadata: __S(1536, __c48, 0),
+          FunctionMetadata: __S(1568, __c49, 0),
         }),
       ).annotate({ identifier: "FunctionSummary" });
   }
 }
-function __c49(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DistributionId: S.String.pipe(T.HttpLabel("DistributionId")),
-          InvalidationBatch: __S(1602, __c50, 2)
+          InvalidationBatch: __S(1634, __c51, 2)
             .pipe(T.HttpPayload(), T.XmlName("InvalidationBatch"))
             .annotate({ identifier: "InvalidationBatch" }),
         }).pipe(
@@ -11159,24 +11383,24 @@ function __c49(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
-          Invalidation: S.optional(__S(1603, __c50, 3))
+          Invalidation: S.optional(__S(1635, __c51, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "Invalidation" }),
         }).pipe(ns),
       ).annotate({ identifier: "CreateInvalidationResult" });
   }
 }
-function __c50(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Path")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1600, __c50, 0)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(1632, __c51, 0)) }),
       ).annotate({ identifier: "Paths" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ Paths: __S(1601, __c50, 1), CallerReference: S.String }),
+        S.Struct({ Paths: __S(1633, __c51, 1), CallerReference: S.String }),
       ).annotate({ identifier: "InvalidationBatch" });
     case 3:
       return S.suspend(() =>
@@ -11184,18 +11408,18 @@ function __c50(j: number): any {
           Id: S.String,
           Status: S.String,
           CreateTime: T.DateFromString,
-          InvalidationBatch: __S(1602, __c50, 2),
+          InvalidationBatch: __S(1634, __c51, 2),
         }),
       ).annotate({ identifier: "Invalidation" });
   }
 }
-function __c51(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Id: S.String.pipe(T.HttpLabel("Id")),
-          InvalidationBatch: __S(1602, __c50, 2)
+          InvalidationBatch: __S(1634, __c51, 2)
             .pipe(T.HttpPayload(), T.XmlName("InvalidationBatch"))
             .annotate({ identifier: "InvalidationBatch" }),
         }).pipe(
@@ -11214,19 +11438,19 @@ function __c51(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
-          Invalidation: S.optional(__S(1603, __c50, 3))
+          Invalidation: S.optional(__S(1635, __c51, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "Invalidation" }),
         }).pipe(ns),
       ).annotate({ identifier: "CreateInvalidationForDistributionTenantResult" });
   }
 }
-function __c52(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          KeyGroupConfig: __S(1697, __c53, 1)
+          KeyGroupConfig: __S(1729, __c54, 1)
             .pipe(T.HttpPayload(), T.XmlName("KeyGroupConfig"))
             .annotate({ identifier: "KeyGroupConfig" }),
         }).pipe(
@@ -11244,7 +11468,7 @@ function __c52(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          KeyGroup: S.optional(__S(1728, __c54, 0))
+          KeyGroup: S.optional(__S(1760, __c55, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyGroup" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11253,29 +11477,29 @@ function __c52(j: number): any {
       ).annotate({ identifier: "CreateKeyGroupResult" });
   }
 }
-function __c53(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("PublicKey")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Name: S.String, Items: __S(1696, __c53, 0), Comment: S.optional(S.String) }),
+        S.Struct({ Name: S.String, Items: __S(1728, __c54, 0), Comment: S.optional(S.String) }),
       ).annotate({ identifier: "KeyGroupConfig" });
   }
 }
-function __c54(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Id: S.String,
           LastModifiedTime: T.DateFromString,
-          KeyGroupConfig: __S(1697, __c53, 1),
+          KeyGroupConfig: __S(1729, __c54, 1),
         }),
       ).annotate({ identifier: "KeyGroup" });
   }
 }
-function __c55(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ SourceType: S.String, SourceARN: S.String })).annotate({
@@ -11286,7 +11510,7 @@ function __c55(j: number): any {
         S.Struct({
           Name: S.String,
           Comment: S.optional(S.String),
-          ImportSource: S.optional(__S(1760, __c55, 0)),
+          ImportSource: S.optional(__S(1792, __c56, 0)),
           Tags: S.optional(__S(482, __c15, 2)),
         }).pipe(
           T.all(
@@ -11303,7 +11527,7 @@ function __c55(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          KeyValueStore: S.optional(__S(1792, __c56, 0))
+          KeyValueStore: S.optional(__S(1824, __c57, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyValueStore" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -11312,7 +11536,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "CreateKeyValueStoreResult" });
   }
 }
-function __c56(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11327,13 +11551,13 @@ function __c56(j: number): any {
       ).annotate({ identifier: "KeyValueStore" });
   }
 }
-function __c57(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DistributionId: S.String.pipe(T.HttpLabel("DistributionId")),
-          MonitoringSubscription: __S(1857, __c58, 1)
+          MonitoringSubscription: __S(1889, __c59, 1)
             .pipe(T.HttpPayload(), T.XmlName("MonitoringSubscription"))
             .annotate({ identifier: "MonitoringSubscription" }),
         }).pipe(
@@ -11354,14 +11578,14 @@ function __c57(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          MonitoringSubscription: S.optional(__S(1857, __c58, 1))
+          MonitoringSubscription: S.optional(__S(1889, __c59, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "MonitoringSubscription" }),
         }).pipe(ns),
       ).annotate({ identifier: "CreateMonitoringSubscriptionResult" });
   }
 }
-function __c58(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ RealtimeMetricsSubscriptionStatus: S.String })).annotate({
@@ -11369,16 +11593,16 @@ function __c58(j: number): any {
       });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RealtimeMetricsSubscriptionConfig: S.optional(__S(1856, __c58, 0)) }),
+        S.Struct({ RealtimeMetricsSubscriptionConfig: S.optional(__S(1888, __c59, 0)) }),
       ).annotate({ identifier: "MonitoringSubscription" });
   }
 }
-function __c59(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          OriginAccessControlConfig: __S(1920, __c60, 0)
+          OriginAccessControlConfig: __S(1952, __c61, 0)
             .pipe(T.HttpPayload(), T.XmlName("OriginAccessControlConfig"))
             .annotate({ identifier: "OriginAccessControlConfig" }),
         }).pipe(
@@ -11396,7 +11620,7 @@ function __c59(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginAccessControl: S.optional(__S(1952, __c61, 0))
+          OriginAccessControl: S.optional(__S(1984, __c62, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginAccessControl" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11405,7 +11629,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "CreateOriginAccessControlResult" });
   }
 }
-function __c60(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11419,20 +11643,20 @@ function __c60(j: number): any {
       ).annotate({ identifier: "OriginAccessControlConfig" });
   }
 }
-function __c61(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Id: S.String, OriginAccessControlConfig: S.optional(__S(1920, __c60, 0)) }),
-      ).annotate({ identifier: "OriginAccessControl" });
-  }
-}
 function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
+        S.Struct({ Id: S.String, OriginAccessControlConfig: S.optional(__S(1952, __c61, 0)) }),
+      ).annotate({ identifier: "OriginAccessControl" });
+  }
+}
+function __c63(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
         S.Struct({
-          OriginRequestPolicyConfig: __S(2019, __c63, 3)
+          OriginRequestPolicyConfig: __S(2051, __c64, 3)
             .pipe(T.HttpPayload(), T.XmlName("OriginRequestPolicyConfig"))
             .annotate({ identifier: "OriginRequestPolicyConfig" }),
         }).pipe(
@@ -11450,7 +11674,7 @@ function __c62(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginRequestPolicy: S.optional(__S(2048, __c64, 0))
+          OriginRequestPolicy: S.optional(__S(2080, __c65, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginRequestPolicy" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11459,7 +11683,7 @@ function __c62(j: number): any {
       ).annotate({ identifier: "CreateOriginRequestPolicyResult" });
   }
 }
-function __c63(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11478,23 +11702,11 @@ function __c63(j: number): any {
         S.Struct({
           Comment: S.optional(S.String),
           Name: S.String,
-          HeadersConfig: __S(2016, __c63, 0),
-          CookiesConfig: __S(2017, __c63, 1),
-          QueryStringsConfig: __S(2018, __c63, 2),
+          HeadersConfig: __S(2048, __c64, 0),
+          CookiesConfig: __S(2049, __c64, 1),
+          QueryStringsConfig: __S(2050, __c64, 2),
         }),
       ).annotate({ identifier: "OriginRequestPolicyConfig" });
-  }
-}
-function __c64(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Id: S.String,
-          LastModifiedTime: T.DateFromString,
-          OriginRequestPolicyConfig: __S(2019, __c63, 3),
-        }),
-      ).annotate({ identifier: "OriginRequestPolicy" });
   }
 }
 function __c65(j: number): any {
@@ -11502,7 +11714,19 @@ function __c65(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          PublicKeyConfig: __S(2112, __c66, 0)
+          Id: S.String,
+          LastModifiedTime: T.DateFromString,
+          OriginRequestPolicyConfig: __S(2051, __c64, 3),
+        }),
+      ).annotate({ identifier: "OriginRequestPolicy" });
+  }
+}
+function __c66(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          PublicKeyConfig: __S(2144, __c67, 0)
             .pipe(T.HttpPayload(), T.XmlName("PublicKeyConfig"))
             .annotate({ identifier: "PublicKeyConfig" }),
         }).pipe(
@@ -11520,7 +11744,7 @@ function __c65(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          PublicKey: S.optional(__S(2144, __c67, 0))
+          PublicKey: S.optional(__S(2176, __c68, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "PublicKey" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11529,7 +11753,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "CreatePublicKeyResult" });
   }
 }
-function __c66(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11542,25 +11766,25 @@ function __c66(j: number): any {
       ).annotate({ identifier: "PublicKeyConfig" });
   }
 }
-function __c67(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Id: S.String,
           CreatedTime: T.DateFromString,
-          PublicKeyConfig: __S(2112, __c66, 0),
+          PublicKeyConfig: __S(2144, __c67, 0),
         }),
       ).annotate({ identifier: "PublicKey" });
   }
 }
-function __c68(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          EndPoints: __S(2210, __c69, 2),
-          Fields: __S(2211, __c69, 3),
+          EndPoints: __S(2242, __c70, 2),
+          Fields: __S(2243, __c70, 3),
           Name: S.String,
           SamplingRate: S.Number,
         }).pipe(
@@ -11577,11 +11801,11 @@ function __c68(j: number): any {
       ).annotate({ identifier: "CreateRealtimeLogConfigRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RealtimeLogConfig: S.optional(__S(2212, __c69, 4)) }).pipe(ns),
+        S.Struct({ RealtimeLogConfig: S.optional(__S(2244, __c70, 4)) }).pipe(ns),
       ).annotate({ identifier: "CreateRealtimeLogConfigResult" });
   }
 }
-function __c69(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ RoleARN: S.String, StreamARN: S.String })).annotate({
@@ -11589,10 +11813,10 @@ function __c69(j: number): any {
       });
     case 1:
       return S.suspend(() =>
-        S.Struct({ StreamType: S.String, KinesisStreamConfig: S.optional(__S(2208, __c69, 0)) }),
+        S.Struct({ StreamType: S.String, KinesisStreamConfig: S.optional(__S(2240, __c70, 0)) }),
       ).annotate({ identifier: "EndPoint" });
     case 2:
-      return S.Array(__S(2209, __c69, 1));
+      return S.Array(__S(2241, __c70, 1));
     case 3:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Field")));
     case 4:
@@ -11601,18 +11825,18 @@ function __c69(j: number): any {
           ARN: S.String,
           Name: S.String,
           SamplingRate: S.Number,
-          EndPoints: __S(2210, __c69, 2),
-          Fields: __S(2211, __c69, 3),
+          EndPoints: __S(2242, __c70, 2),
+          Fields: __S(2243, __c70, 3),
         }),
       ).annotate({ identifier: "RealtimeLogConfig" });
   }
 }
-function __c70(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ResponseHeadersPolicyConfig: __S(2295, __c71, 23)
+          ResponseHeadersPolicyConfig: __S(2327, __c72, 23)
             .pipe(T.HttpPayload(), T.XmlName("ResponseHeadersPolicyConfig"))
             .annotate({ identifier: "ResponseHeadersPolicyConfig" }),
         }).pipe(
@@ -11630,7 +11854,7 @@ function __c70(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ResponseHeadersPolicy: S.optional(__S(2304, __c72, 0))
+          ResponseHeadersPolicy: S.optional(__S(2336, __c73, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ResponseHeadersPolicy" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11639,40 +11863,40 @@ function __c70(j: number): any {
       ).annotate({ identifier: "CreateResponseHeadersPolicyResult" });
   }
 }
-function __c71(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Origin")));
     case 1:
-      return S.suspend(() => S.Struct({ Quantity: S.Number, Items: __S(2272, __c71, 0) })).annotate(
+      return S.suspend(() => S.Struct({ Quantity: S.Number, Items: __S(2304, __c72, 0) })).annotate(
         { identifier: "ResponseHeadersPolicyAccessControlAllowOrigins" },
       );
     case 2:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Header")));
     case 3:
-      return S.suspend(() => S.Struct({ Quantity: S.Number, Items: __S(2274, __c71, 2) })).annotate(
+      return S.suspend(() => S.Struct({ Quantity: S.Number, Items: __S(2306, __c72, 2) })).annotate(
         { identifier: "ResponseHeadersPolicyAccessControlAllowHeaders" },
       );
     case 4:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Method")));
     case 5:
-      return S.suspend(() => S.Struct({ Quantity: S.Number, Items: __S(2276, __c71, 4) })).annotate(
+      return S.suspend(() => S.Struct({ Quantity: S.Number, Items: __S(2308, __c72, 4) })).annotate(
         { identifier: "ResponseHeadersPolicyAccessControlAllowMethods" },
       );
     case 6:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Header")));
     case 7:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(2278, __c71, 6)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(2310, __c72, 6)) }),
       ).annotate({ identifier: "ResponseHeadersPolicyAccessControlExposeHeaders" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          AccessControlAllowOrigins: __S(2273, __c71, 1),
-          AccessControlAllowHeaders: __S(2275, __c71, 3),
-          AccessControlAllowMethods: __S(2277, __c71, 5),
+          AccessControlAllowOrigins: __S(2305, __c72, 1),
+          AccessControlAllowHeaders: __S(2307, __c72, 3),
+          AccessControlAllowMethods: __S(2309, __c72, 5),
           AccessControlAllowCredentials: S.Boolean,
-          AccessControlExposeHeaders: S.optional(__S(2279, __c71, 7)),
+          AccessControlExposeHeaders: S.optional(__S(2311, __c72, 7)),
           AccessControlMaxAgeSec: S.optional(S.Number),
           OriginOverride: S.Boolean,
         }),
@@ -11714,12 +11938,12 @@ function __c71(j: number): any {
     case 15:
       return S.suspend(() =>
         S.Struct({
-          XSSProtection: S.optional(__S(2281, __c71, 9)),
-          FrameOptions: S.optional(__S(2282, __c71, 10)),
-          ReferrerPolicy: S.optional(__S(2283, __c71, 11)),
-          ContentSecurityPolicy: S.optional(__S(2284, __c71, 12)),
-          ContentTypeOptions: S.optional(__S(2285, __c71, 13)),
-          StrictTransportSecurity: S.optional(__S(2286, __c71, 14)),
+          XSSProtection: S.optional(__S(2313, __c72, 9)),
+          FrameOptions: S.optional(__S(2314, __c72, 10)),
+          ReferrerPolicy: S.optional(__S(2315, __c72, 11)),
+          ContentSecurityPolicy: S.optional(__S(2316, __c72, 12)),
+          ContentTypeOptions: S.optional(__S(2317, __c72, 13)),
+          StrictTransportSecurity: S.optional(__S(2318, __c72, 14)),
         }),
       ).annotate({ identifier: "ResponseHeadersPolicySecurityHeadersConfig" });
     case 16:
@@ -11732,13 +11956,13 @@ function __c71(j: number): any {
       ).annotate({ identifier: "ResponseHeadersPolicyCustomHeader" });
     case 18:
       return S.Array(
-        /*@__PURE__*/ __S(2289, __c71, 17)
+        /*@__PURE__*/ __S(2321, __c72, 17)
           .pipe(/*@__PURE__*/ T.XmlName("ResponseHeadersPolicyCustomHeader"))
           .annotate({ identifier: "ResponseHeadersPolicyCustomHeader" }),
       );
     case 19:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(2290, __c71, 18)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(2322, __c72, 18)) }),
       ).annotate({ identifier: "ResponseHeadersPolicyCustomHeadersConfig" });
     case 20:
       return S.suspend(() => S.Struct({ Header: S.String })).annotate({
@@ -11746,38 +11970,26 @@ function __c71(j: number): any {
       });
     case 21:
       return S.Array(
-        /*@__PURE__*/ __S(2292, __c71, 20)
+        /*@__PURE__*/ __S(2324, __c72, 20)
           .pipe(/*@__PURE__*/ T.XmlName("ResponseHeadersPolicyRemoveHeader"))
           .annotate({ identifier: "ResponseHeadersPolicyRemoveHeader" }),
       );
     case 22:
       return S.suspend(() =>
-        S.Struct({ Quantity: S.Number, Items: S.optional(__S(2293, __c71, 21)) }),
+        S.Struct({ Quantity: S.Number, Items: S.optional(__S(2325, __c72, 21)) }),
       ).annotate({ identifier: "ResponseHeadersPolicyRemoveHeadersConfig" });
     case 23:
       return S.suspend(() =>
         S.Struct({
           Comment: S.optional(S.String),
           Name: S.String,
-          CorsConfig: S.optional(__S(2280, __c71, 8)),
-          SecurityHeadersConfig: S.optional(__S(2287, __c71, 15)),
-          ServerTimingHeadersConfig: S.optional(__S(2288, __c71, 16)),
-          CustomHeadersConfig: S.optional(__S(2291, __c71, 19)),
-          RemoveHeadersConfig: S.optional(__S(2294, __c71, 22)),
+          CorsConfig: S.optional(__S(2312, __c72, 8)),
+          SecurityHeadersConfig: S.optional(__S(2319, __c72, 15)),
+          ServerTimingHeadersConfig: S.optional(__S(2320, __c72, 16)),
+          CustomHeadersConfig: S.optional(__S(2323, __c72, 19)),
+          RemoveHeadersConfig: S.optional(__S(2326, __c72, 22)),
         }),
       ).annotate({ identifier: "ResponseHeadersPolicyConfig" });
-  }
-}
-function __c72(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Id: S.String,
-          LastModifiedTime: T.DateFromString,
-          ResponseHeadersPolicyConfig: __S(2295, __c71, 23),
-        }),
-      ).annotate({ identifier: "ResponseHeadersPolicy" });
   }
 }
 function __c73(j: number): any {
@@ -11785,7 +11997,19 @@ function __c73(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistributionConfig: __S(2401, __c75, 1)
+          Id: S.String,
+          LastModifiedTime: T.DateFromString,
+          ResponseHeadersPolicyConfig: __S(2327, __c72, 23),
+        }),
+      ).annotate({ identifier: "ResponseHeadersPolicy" });
+  }
+}
+function __c74(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          StreamingDistributionConfig: __S(2433, __c76, 1)
             .pipe(T.HttpPayload(), T.XmlName("StreamingDistributionConfig"))
             .annotate({ identifier: "StreamingDistributionConfig" }),
         }).pipe(
@@ -11803,7 +12027,7 @@ function __c73(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistribution: S.optional(__S(2432, __c76, 0))
+          StreamingDistribution: S.optional(__S(2464, __c77, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "StreamingDistribution" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11812,7 +12036,7 @@ function __c73(j: number): any {
       ).annotate({ identifier: "CreateStreamingDistributionResult" });
   }
 }
-function __c74(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11820,7 +12044,7 @@ function __c74(j: number): any {
       ).annotate({ identifier: "S3Origin" });
   }
 }
-function __c75(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11830,10 +12054,10 @@ function __c75(j: number): any {
       return S.suspend(() =>
         S.Struct({
           CallerReference: S.String,
-          S3Origin: __S(2368, __c74, 0),
+          S3Origin: __S(2400, __c75, 0),
           Aliases: S.optional(__S(193, __c6, 1)),
           Comment: S.String,
-          Logging: S.optional(__S(2400, __c75, 0)),
+          Logging: S.optional(__S(2432, __c76, 0)),
           TrustedSigners: __S(195, __c6, 3),
           PriceClass: S.optional(S.String),
           Enabled: S.Boolean,
@@ -11841,7 +12065,7 @@ function __c75(j: number): any {
       ).annotate({ identifier: "StreamingDistributionConfig" });
   }
 }
-function __c76(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11852,21 +12076,21 @@ function __c76(j: number): any {
           LastModifiedTime: S.optional(T.DateFromString),
           DomainName: S.String,
           ActiveTrustedSigners: __S(228, __c7, 4),
-          StreamingDistributionConfig: __S(2401, __c75, 1),
+          StreamingDistributionConfig: __S(2433, __c76, 1),
         }),
       ).annotate({ identifier: "StreamingDistribution" });
   }
 }
-function __c77(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ StreamingDistributionConfig: __S(2401, __c75, 1), Tags: __S(482, __c15, 2) }),
+        S.Struct({ StreamingDistributionConfig: __S(2433, __c76, 1), Tags: __S(482, __c15, 2) }),
       ).annotate({ identifier: "StreamingDistributionConfigWithTags" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistributionConfigWithTags: __S(2464, __c77, 0)
+          StreamingDistributionConfigWithTags: __S(2496, __c78, 0)
             .pipe(T.HttpPayload(), T.XmlName("StreamingDistributionConfigWithTags"))
             .annotate({ identifier: "StreamingDistributionConfigWithTags" }),
         }).pipe(
@@ -11884,7 +12108,7 @@ function __c77(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistribution: S.optional(__S(2432, __c76, 0))
+          StreamingDistribution: S.optional(__S(2464, __c77, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "StreamingDistribution" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11893,13 +12117,13 @@ function __c77(j: number): any {
       ).annotate({ identifier: "CreateStreamingDistributionWithTagsResult" });
   }
 }
-function __c78(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
-          CaCertificatesBundleSource: __S(2561, __c80, 1),
+          CaCertificatesBundleSource: __S(2593, __c81, 1),
           UseClientCertificateOCSPEndpoint: S.optional(S.Boolean),
           Tags: S.optional(__S(482, __c15, 2)),
         }).pipe(
@@ -11917,7 +12141,7 @@ function __c78(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrustStore: S.optional(__S(2528, __c79, 0))
+          TrustStore: S.optional(__S(2560, __c80, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "TrustStore" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -11925,7 +12149,7 @@ function __c78(j: number): any {
       ).annotate({ identifier: "CreateTrustStoreResult" });
   }
 }
-function __c79(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11942,7 +12166,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "TrustStore" });
   }
 }
-function __c80(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11955,16 +12179,16 @@ function __c80(j: number): any {
       ).annotate({ identifier: "CaCertificatesBundleS3Location" });
     case 1:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ CaCertificatesBundleS3Location: __S(2560, __c80, 0) }),
-      ]);
+        /*@__PURE__*/ S.Struct({ CaCertificatesBundleS3Location: __S(2592, __c81, 0) }),
+      ]).annotate({ identifier: "CaCertificatesBundleSource" });
   }
 }
-function __c81(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          VpcOriginEndpointConfig: __S(2624, __c82, 0),
+          VpcOriginEndpointConfig: __S(2656, __c83, 0),
           Tags: S.optional(__S(482, __c15, 2)),
         }).pipe(
           T.all(
@@ -11981,7 +12205,7 @@ function __c81(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          VpcOrigin: S.optional(__S(2625, __c82, 1))
+          VpcOrigin: S.optional(__S(2657, __c83, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "VpcOrigin" }),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
@@ -11990,7 +12214,7 @@ function __c81(j: number): any {
       ).annotate({ identifier: "CreateVpcOriginResult" });
   }
 }
-function __c82(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12001,6 +12225,7 @@ function __c82(j: number): any {
           HTTPSPort: S.Number,
           OriginProtocolPolicy: S.String,
           OriginSslProtocols: S.optional(__S(257, __c8, 1)),
+          IpAddressType: S.optional(S.String),
         }),
       ).annotate({ identifier: "VpcOriginEndpointConfig" });
     case 1:
@@ -12012,12 +12237,12 @@ function __c82(j: number): any {
           Status: S.String,
           CreatedTime: T.DateFromString,
           LastModifiedTime: T.DateFromString,
-          VpcOriginEndpointConfig: __S(2624, __c82, 0),
+          VpcOriginEndpointConfig: __S(2656, __c83, 0),
         }),
       ).annotate({ identifier: "VpcOrigin" });
   }
 }
-function __c83(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12042,7 +12267,7 @@ function __c83(j: number): any {
       });
   }
 }
-function __c84(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12067,7 +12292,7 @@ function __c84(j: number): any {
       });
   }
 }
-function __c85(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12092,7 +12317,7 @@ function __c85(j: number): any {
       });
   }
 }
-function __c86(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12117,7 +12342,7 @@ function __c86(j: number): any {
       });
   }
 }
-function __c87(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12142,7 +12367,7 @@ function __c87(j: number): any {
       });
   }
 }
-function __c88(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12167,7 +12392,7 @@ function __c88(j: number): any {
       });
   }
 }
-function __c89(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12192,7 +12417,7 @@ function __c89(j: number): any {
       });
   }
 }
-function __c90(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12217,7 +12442,7 @@ function __c90(j: number): any {
       });
   }
 }
-function __c91(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12242,7 +12467,7 @@ function __c91(j: number): any {
       });
   }
 }
-function __c92(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12267,7 +12492,7 @@ function __c92(j: number): any {
       });
   }
 }
-function __c93(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12292,7 +12517,7 @@ function __c93(j: number): any {
       });
   }
 }
-function __c94(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12317,7 +12542,7 @@ function __c94(j: number): any {
       });
   }
 }
-function __c95(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12342,7 +12567,7 @@ function __c95(j: number): any {
       });
   }
 }
-function __c96(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12367,7 +12592,7 @@ function __c96(j: number): any {
       });
   }
 }
-function __c97(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12392,7 +12617,7 @@ function __c97(j: number): any {
       });
   }
 }
-function __c98(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12417,7 +12642,7 @@ function __c98(j: number): any {
       });
   }
 }
-function __c99(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12442,7 +12667,7 @@ function __c99(j: number): any {
       });
   }
 }
-function __c100(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12464,7 +12689,7 @@ function __c100(j: number): any {
       });
   }
 }
-function __c101(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12486,7 +12711,7 @@ function __c101(j: number): any {
       });
   }
 }
-function __c102(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12511,7 +12736,7 @@ function __c102(j: number): any {
       });
   }
 }
-function __c103(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12536,7 +12761,7 @@ function __c103(j: number): any {
       });
   }
 }
-function __c104(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12561,7 +12786,7 @@ function __c104(j: number): any {
       });
   }
 }
-function __c105(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12583,7 +12808,7 @@ function __c105(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          VpcOrigin: S.optional(__S(2625, __c82, 1))
+          VpcOrigin: S.optional(__S(2657, __c83, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "VpcOrigin" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -12591,7 +12816,7 @@ function __c105(j: number): any {
       ).annotate({ identifier: "DeleteVpcOriginResult" });
   }
 }
-function __c106(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12621,7 +12846,7 @@ function __c106(j: number): any {
       ).annotate({ identifier: "DescribeConnectionFunctionResult" });
   }
 }
-function __c107(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12643,7 +12868,7 @@ function __c107(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FunctionSummary: S.optional(__S(1537, __c48, 1))
+          FunctionSummary: S.optional(__S(1569, __c49, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FunctionSummary" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -12651,7 +12876,7 @@ function __c107(j: number): any {
       ).annotate({ identifier: "DescribeFunctionResult" });
   }
 }
-function __c108(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12670,7 +12895,7 @@ function __c108(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          KeyValueStore: S.optional(__S(1792, __c56, 0))
+          KeyValueStore: S.optional(__S(1824, __c57, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyValueStore" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -12678,7 +12903,7 @@ function __c108(j: number): any {
       ).annotate({ identifier: "DescribeKeyValueStoreResult" });
   }
 }
-function __c109(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12709,7 +12934,7 @@ function __c109(j: number): any {
       ).annotate({ identifier: "DisassociateDistributionTenantWebACLResult" });
   }
 }
-function __c110(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12737,7 +12962,7 @@ function __c110(j: number): any {
       ).annotate({ identifier: "DisassociateDistributionWebACLResult" });
   }
 }
-function __c111(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12764,7 +12989,7 @@ function __c111(j: number): any {
       ).annotate({ identifier: "GetAnycastIpListResult" });
   }
 }
-function __c112(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12791,7 +13016,7 @@ function __c112(j: number): any {
       ).annotate({ identifier: "GetCachePolicyResult" });
   }
 }
-function __c113(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12818,7 +13043,7 @@ function __c113(j: number): any {
       ).annotate({ identifier: "GetCachePolicyConfigResult" });
   }
 }
-function __c114(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12845,7 +13070,7 @@ function __c114(j: number): any {
       ).annotate({ identifier: "GetCloudFrontOriginAccessIdentityResult" });
   }
 }
-function __c115(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12875,7 +13100,7 @@ function __c115(j: number): any {
       ).annotate({ identifier: "GetCloudFrontOriginAccessIdentityConfigResult" });
   }
 }
-function __c116(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12904,7 +13129,7 @@ function __c116(j: number): any {
       ).annotate({ identifier: "GetConnectionFunctionResult" });
   }
 }
-function __c117(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12923,7 +13148,7 @@ function __c117(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ConnectionGroup: S.optional(__S(928, __c29, 0))
+          ConnectionGroup: S.optional(__S(960, __c30, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ConnectionGroup" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -12931,7 +13156,7 @@ function __c117(j: number): any {
       ).annotate({ identifier: "GetConnectionGroupResult" });
   }
 }
-function __c118(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12950,7 +13175,7 @@ function __c118(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ConnectionGroup: S.optional(__S(928, __c29, 0))
+          ConnectionGroup: S.optional(__S(960, __c30, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ConnectionGroup" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -12958,7 +13183,7 @@ function __c118(j: number): any {
       ).annotate({ identifier: "GetConnectionGroupByRoutingEndpointResult" });
   }
 }
-function __c119(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12977,7 +13202,7 @@ function __c119(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ContinuousDeploymentPolicy: S.optional(__S(1024, __c32, 0))
+          ContinuousDeploymentPolicy: S.optional(__S(1056, __c33, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ContinuousDeploymentPolicy" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -12985,7 +13210,7 @@ function __c119(j: number): any {
       ).annotate({ identifier: "GetContinuousDeploymentPolicyResult" });
   }
 }
-function __c120(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13004,7 +13229,7 @@ function __c120(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ContinuousDeploymentPolicyConfig: S.optional(__S(998, __c31, 6))
+          ContinuousDeploymentPolicyConfig: S.optional(__S(1030, __c32, 6))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ContinuousDeploymentPolicyConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13012,7 +13237,7 @@ function __c120(j: number): any {
       ).annotate({ identifier: "GetContinuousDeploymentPolicyConfigResult" });
   }
 }
-function __c121(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13039,7 +13264,7 @@ function __c121(j: number): any {
       ).annotate({ identifier: "GetDistributionResult" });
   }
 }
-function __c122(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13066,7 +13291,7 @@ function __c122(j: number): any {
       ).annotate({ identifier: "GetDistributionConfigResult" });
   }
 }
-function __c123(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13085,7 +13310,7 @@ function __c123(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionTenant: S.optional(__S(1154, __c36, 2))
+          DistributionTenant: S.optional(__S(1186, __c37, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionTenant" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13093,7 +13318,7 @@ function __c123(j: number): any {
       ).annotate({ identifier: "GetDistributionTenantResult" });
   }
 }
-function __c124(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13112,7 +13337,7 @@ function __c124(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionTenant: S.optional(__S(1154, __c36, 2))
+          DistributionTenant: S.optional(__S(1186, __c37, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionTenant" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13120,7 +13345,7 @@ function __c124(j: number): any {
       ).annotate({ identifier: "GetDistributionTenantByDomainResult" });
   }
 }
-function __c125(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13139,7 +13364,7 @@ function __c125(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryption: S.optional(__S(1344, __c42, 0))
+          FieldLevelEncryption: S.optional(__S(1376, __c43, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryption" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13147,7 +13372,7 @@ function __c125(j: number): any {
       ).annotate({ identifier: "GetFieldLevelEncryptionResult" });
   }
 }
-function __c126(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13166,7 +13391,7 @@ function __c126(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionConfig: S.optional(__S(1312, __c41, 0))
+          FieldLevelEncryptionConfig: S.optional(__S(1344, __c42, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryptionConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13174,7 +13399,7 @@ function __c126(j: number): any {
       ).annotate({ identifier: "GetFieldLevelEncryptionConfigResult" });
   }
 }
-function __c127(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13193,7 +13418,7 @@ function __c127(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionProfile: S.optional(__S(1472, __c46, 0))
+          FieldLevelEncryptionProfile: S.optional(__S(1504, __c47, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryptionProfile" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13201,7 +13426,7 @@ function __c127(j: number): any {
       ).annotate({ identifier: "GetFieldLevelEncryptionProfileResult" });
   }
 }
-function __c128(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13223,7 +13448,7 @@ function __c128(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionProfileConfig: S.optional(__S(1440, __c45, 0))
+          FieldLevelEncryptionProfileConfig: S.optional(__S(1472, __c46, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryptionProfileConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13231,7 +13456,7 @@ function __c128(j: number): any {
       ).annotate({ identifier: "GetFieldLevelEncryptionProfileConfigResult" });
   }
 }
-function __c129(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13260,7 +13485,7 @@ function __c129(j: number): any {
       ).annotate({ identifier: "GetFunctionResult" });
   }
 }
-function __c130(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13285,14 +13510,14 @@ function __c130(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Invalidation: S.optional(__S(1603, __c50, 3))
+          Invalidation: S.optional(__S(1635, __c51, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "Invalidation" }),
         }).pipe(ns),
       ).annotate({ identifier: "GetInvalidationResult" });
   }
 }
-function __c131(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13317,14 +13542,14 @@ function __c131(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Invalidation: S.optional(__S(1603, __c50, 3))
+          Invalidation: S.optional(__S(1635, __c51, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "Invalidation" }),
         }).pipe(ns),
       ).annotate({ identifier: "GetInvalidationForDistributionTenantResult" });
   }
 }
-function __c132(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13343,7 +13568,7 @@ function __c132(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          KeyGroup: S.optional(__S(1728, __c54, 0))
+          KeyGroup: S.optional(__S(1760, __c55, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyGroup" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13351,7 +13576,7 @@ function __c132(j: number): any {
       ).annotate({ identifier: "GetKeyGroupResult" });
   }
 }
-function __c133(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13370,7 +13595,7 @@ function __c133(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          KeyGroupConfig: S.optional(__S(1697, __c53, 1))
+          KeyGroupConfig: S.optional(__S(1729, __c54, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyGroupConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13378,7 +13603,7 @@ function __c133(j: number): any {
       ).annotate({ identifier: "GetKeyGroupConfigResult" });
   }
 }
-function __c134(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13403,27 +13628,27 @@ function __c134(j: number): any {
         }),
       ).annotate({ identifier: "ValidationTokenDetail" });
     case 2:
-      return S.Array(__S(4289, __c134, 1));
+      return S.Array(__S(4321, __c135, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           CertificateArn: S.optional(S.String),
           CertificateStatus: S.optional(S.String),
           ValidationTokenHost: S.optional(S.String),
-          ValidationTokenDetails: S.optional(__S(4290, __c134, 2)),
+          ValidationTokenDetails: S.optional(__S(4322, __c135, 2)),
         }),
       ).annotate({ identifier: "ManagedCertificateDetails" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ManagedCertificateDetails: S.optional(__S(4291, __c134, 3))
+          ManagedCertificateDetails: S.optional(__S(4323, __c135, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ManagedCertificateDetails" }),
         }).pipe(ns),
       ).annotate({ identifier: "GetManagedCertificateDetailsResult" });
   }
 }
-function __c135(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13445,14 +13670,14 @@ function __c135(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          MonitoringSubscription: S.optional(__S(1857, __c58, 1))
+          MonitoringSubscription: S.optional(__S(1889, __c59, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "MonitoringSubscription" }),
         }).pipe(ns),
       ).annotate({ identifier: "GetMonitoringSubscriptionResult" });
   }
 }
-function __c136(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13471,7 +13696,7 @@ function __c136(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginAccessControl: S.optional(__S(1952, __c61, 0))
+          OriginAccessControl: S.optional(__S(1984, __c62, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginAccessControl" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13479,7 +13704,7 @@ function __c136(j: number): any {
       ).annotate({ identifier: "GetOriginAccessControlResult" });
   }
 }
-function __c137(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13498,7 +13723,7 @@ function __c137(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginAccessControlConfig: S.optional(__S(1920, __c60, 0))
+          OriginAccessControlConfig: S.optional(__S(1952, __c61, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginAccessControlConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13506,7 +13731,7 @@ function __c137(j: number): any {
       ).annotate({ identifier: "GetOriginAccessControlConfigResult" });
   }
 }
-function __c138(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13525,7 +13750,7 @@ function __c138(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginRequestPolicy: S.optional(__S(2048, __c64, 0))
+          OriginRequestPolicy: S.optional(__S(2080, __c65, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginRequestPolicy" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13533,7 +13758,7 @@ function __c138(j: number): any {
       ).annotate({ identifier: "GetOriginRequestPolicyResult" });
   }
 }
-function __c139(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13552,7 +13777,7 @@ function __c139(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginRequestPolicyConfig: S.optional(__S(2019, __c63, 3))
+          OriginRequestPolicyConfig: S.optional(__S(2051, __c64, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginRequestPolicyConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13560,7 +13785,7 @@ function __c139(j: number): any {
       ).annotate({ identifier: "GetOriginRequestPolicyConfigResult" });
   }
 }
-function __c140(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13579,7 +13804,7 @@ function __c140(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          PublicKey: S.optional(__S(2144, __c67, 0))
+          PublicKey: S.optional(__S(2176, __c68, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "PublicKey" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13587,7 +13812,7 @@ function __c140(j: number): any {
       ).annotate({ identifier: "GetPublicKeyResult" });
   }
 }
-function __c141(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13606,7 +13831,7 @@ function __c141(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          PublicKeyConfig: S.optional(__S(2112, __c66, 0))
+          PublicKeyConfig: S.optional(__S(2144, __c67, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "PublicKeyConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13614,7 +13839,7 @@ function __c141(j: number): any {
       ).annotate({ identifier: "GetPublicKeyConfigResult" });
   }
 }
-function __c142(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13632,11 +13857,11 @@ function __c142(j: number): any {
       ).annotate({ identifier: "GetRealtimeLogConfigRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RealtimeLogConfig: S.optional(__S(2212, __c69, 4)) }).pipe(ns),
+        S.Struct({ RealtimeLogConfig: S.optional(__S(2244, __c70, 4)) }).pipe(ns),
       ).annotate({ identifier: "GetRealtimeLogConfigResult" });
   }
 }
-function __c143(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13660,7 +13885,7 @@ function __c143(j: number): any {
       ).annotate({ identifier: "GetResourcePolicyResult" });
   }
 }
-function __c144(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13679,7 +13904,7 @@ function __c144(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ResponseHeadersPolicy: S.optional(__S(2304, __c72, 0))
+          ResponseHeadersPolicy: S.optional(__S(2336, __c73, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ResponseHeadersPolicy" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13687,7 +13912,7 @@ function __c144(j: number): any {
       ).annotate({ identifier: "GetResponseHeadersPolicyResult" });
   }
 }
-function __c145(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13706,7 +13931,7 @@ function __c145(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ResponseHeadersPolicyConfig: S.optional(__S(2295, __c71, 23))
+          ResponseHeadersPolicyConfig: S.optional(__S(2327, __c72, 23))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ResponseHeadersPolicyConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13714,7 +13939,7 @@ function __c145(j: number): any {
       ).annotate({ identifier: "GetResponseHeadersPolicyConfigResult" });
   }
 }
-function __c146(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13733,7 +13958,7 @@ function __c146(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistribution: S.optional(__S(2432, __c76, 0))
+          StreamingDistribution: S.optional(__S(2464, __c77, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "StreamingDistribution" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13741,7 +13966,7 @@ function __c146(j: number): any {
       ).annotate({ identifier: "GetStreamingDistributionResult" });
   }
 }
-function __c147(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13760,7 +13985,7 @@ function __c147(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistributionConfig: S.optional(__S(2401, __c75, 1))
+          StreamingDistributionConfig: S.optional(__S(2433, __c76, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "StreamingDistributionConfig" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13768,7 +13993,7 @@ function __c147(j: number): any {
       ).annotate({ identifier: "GetStreamingDistributionConfigResult" });
   }
 }
-function __c148(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13787,7 +14012,7 @@ function __c148(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrustStore: S.optional(__S(2528, __c79, 0))
+          TrustStore: S.optional(__S(2560, __c80, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "TrustStore" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13795,7 +14020,7 @@ function __c148(j: number): any {
       ).annotate({ identifier: "GetTrustStoreResult" });
   }
 }
-function __c149(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13814,7 +14039,7 @@ function __c149(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          VpcOrigin: S.optional(__S(2625, __c82, 1))
+          VpcOrigin: S.optional(__S(2657, __c83, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "VpcOrigin" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -13822,7 +14047,7 @@ function __c149(j: number): any {
       ).annotate({ identifier: "GetVpcOriginResult" });
   }
 }
-function __c150(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13857,14 +14082,14 @@ function __c150(j: number): any {
       ).annotate({ identifier: "AnycastIpListSummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4801, __c150, 1)
+        /*@__PURE__*/ __S(4833, __c151, 1)
           .pipe(/*@__PURE__*/ T.XmlName("AnycastIpListSummary"))
           .annotate({ identifier: "AnycastIpListSummary" }),
       );
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Items: S.optional(__S(4802, __c150, 2)),
+          Items: S.optional(__S(4834, __c151, 2)),
           Marker: S.optional(S.String),
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
@@ -13875,14 +14100,14 @@ function __c150(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          AnycastIpLists: S.optional(__S(4803, __c150, 3))
+          AnycastIpLists: S.optional(__S(4835, __c151, 3))
             .pipe(T.HttpPayload(), T.XmlName("AnycastIpListCollection"))
             .annotate({ identifier: "AnycastIpListCollection" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListAnycastIpListsResult" });
   }
 }
-function __c151(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13908,7 +14133,7 @@ function __c151(j: number): any {
       ).annotate({ identifier: "CachePolicySummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4833, __c151, 1)
+        /*@__PURE__*/ __S(4865, __c152, 1)
           .pipe(/*@__PURE__*/ T.XmlName("CachePolicySummary"))
           .annotate({ identifier: "CachePolicySummary" }),
       );
@@ -13918,20 +14143,20 @@ function __c151(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(4834, __c151, 2)),
+          Items: S.optional(__S(4866, __c152, 2)),
         }),
       ).annotate({ identifier: "CachePolicyList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          CachePolicyList: S.optional(__S(4835, __c151, 3))
+          CachePolicyList: S.optional(__S(4867, __c152, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "CachePolicyList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListCachePoliciesResult" });
   }
 }
-function __c152(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13956,7 +14181,7 @@ function __c152(j: number): any {
       ).annotate({ identifier: "CloudFrontOriginAccessIdentitySummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4865, __c152, 1)
+        /*@__PURE__*/ __S(4897, __c153, 1)
           .pipe(/*@__PURE__*/ T.XmlName("CloudFrontOriginAccessIdentitySummary"))
           .annotate({ identifier: "CloudFrontOriginAccessIdentitySummary" }),
       );
@@ -13968,20 +14193,20 @@ function __c152(j: number): any {
           MaxItems: S.Number,
           IsTruncated: S.Boolean,
           Quantity: S.Number,
-          Items: S.optional(__S(4866, __c152, 2)),
+          Items: S.optional(__S(4898, __c153, 2)),
         }),
       ).annotate({ identifier: "CloudFrontOriginAccessIdentityList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          CloudFrontOriginAccessIdentityList: S.optional(__S(4867, __c152, 3))
+          CloudFrontOriginAccessIdentityList: S.optional(__S(4899, __c153, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "CloudFrontOriginAccessIdentityList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListCloudFrontOriginAccessIdentitiesResult" });
   }
 }
-function __c153(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14012,7 +14237,7 @@ function __c153(j: number): any {
       ).annotate({ identifier: "ConflictingAlias" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4897, __c153, 1)
+        /*@__PURE__*/ __S(4929, __c154, 1)
           .pipe(/*@__PURE__*/ T.XmlName("ConflictingAlias"))
           .annotate({ identifier: "ConflictingAlias" }),
       );
@@ -14022,20 +14247,20 @@ function __c153(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.optional(S.Number),
           Quantity: S.optional(S.Number),
-          Items: S.optional(__S(4898, __c153, 2)),
+          Items: S.optional(__S(4930, __c154, 2)),
         }),
       ).annotate({ identifier: "ConflictingAliasesList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ConflictingAliasesList: S.optional(__S(4899, __c153, 3))
+          ConflictingAliasesList: S.optional(__S(4931, __c154, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ConflictingAliasesList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListConflictingAliasesResult" });
   }
 }
-function __c154(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14065,12 +14290,12 @@ function __c154(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          ConnectionFunctions: S.optional(__S(4929, __c154, 1)),
+          ConnectionFunctions: S.optional(__S(4961, __c155, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ListConnectionFunctionsResult" });
   }
 }
-function __c155(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ AnycastIpListId: S.optional(S.String) })).annotate({
@@ -14079,7 +14304,7 @@ function __c155(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          AssociationFilter: S.optional(__S(4960, __c155, 0)),
+          AssociationFilter: S.optional(__S(4992, __c156, 0)),
           Marker: S.optional(S.String),
           MaxItems: S.optional(S.Number),
         }).pipe(
@@ -14108,11 +14333,12 @@ function __c155(j: number): any {
           Enabled: S.optional(S.Boolean),
           Status: S.optional(S.String),
           IsDefault: S.optional(S.Boolean),
+          ViewerFallback: S.optional(__S(928, __c29, 0)),
         }),
       ).annotate({ identifier: "ConnectionGroupSummary" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(4962, __c155, 2)
+        /*@__PURE__*/ __S(4994, __c156, 2)
           .pipe(/*@__PURE__*/ T.XmlName("ConnectionGroupSummary"))
           .annotate({ identifier: "ConnectionGroupSummary" }),
       );
@@ -14120,12 +14346,12 @@ function __c155(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          ConnectionGroups: S.optional(__S(4963, __c155, 3)),
+          ConnectionGroups: S.optional(__S(4995, __c156, 3)),
         }).pipe(ns),
       ).annotate({ identifier: "ListConnectionGroupsResult" });
   }
 }
-function __c156(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14146,11 +14372,11 @@ function __c156(j: number): any {
       ).annotate({ identifier: "ListContinuousDeploymentPoliciesRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ContinuousDeploymentPolicy: __S(1024, __c32, 0) }),
+        S.Struct({ ContinuousDeploymentPolicy: __S(1056, __c33, 0) }),
       ).annotate({ identifier: "ContinuousDeploymentPolicySummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4993, __c156, 1)
+        /*@__PURE__*/ __S(5025, __c157, 1)
           .pipe(/*@__PURE__*/ T.XmlName("ContinuousDeploymentPolicySummary"))
           .annotate({ identifier: "ContinuousDeploymentPolicySummary" }),
       );
@@ -14160,20 +14386,20 @@ function __c156(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(4994, __c156, 2)),
+          Items: S.optional(__S(5026, __c157, 2)),
         }),
       ).annotate({ identifier: "ContinuousDeploymentPolicyList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ContinuousDeploymentPolicyList: S.optional(__S(4995, __c156, 3))
+          ContinuousDeploymentPolicyList: S.optional(__S(5027, __c157, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ContinuousDeploymentPolicyList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListContinuousDeploymentPoliciesResult" });
   }
 }
-function __c157(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14195,14 +14421,14 @@ function __c157(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5058, __c158, 2))
+          DistributionList: S.optional(__S(5090, __c159, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsResult" });
   }
 }
-function __c158(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14237,7 +14463,7 @@ function __c158(j: number): any {
       ).annotate({ identifier: "DistributionSummary" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(5056, __c158, 0)
+        /*@__PURE__*/ __S(5088, __c159, 0)
           .pipe(/*@__PURE__*/ T.XmlName("DistributionSummary"))
           .annotate({ identifier: "DistributionSummary" }),
       );
@@ -14249,12 +14475,12 @@ function __c158(j: number): any {
           MaxItems: S.Number,
           IsTruncated: S.Boolean,
           Quantity: S.Number,
-          Items: S.optional(__S(5057, __c158, 1)),
+          Items: S.optional(__S(5089, __c159, 1)),
         }),
       ).annotate({ identifier: "DistributionList" });
   }
 }
-function __c159(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14280,14 +14506,14 @@ function __c159(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5058, __c158, 2))
+          DistributionList: S.optional(__S(5090, __c159, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByAnycastIpListIdResult" });
   }
 }
-function __c160(j: number): any {
+function __c161(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14313,14 +14539,14 @@ function __c160(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionIdList: S.optional(__S(5153, __c161, 1))
+          DistributionIdList: S.optional(__S(5185, __c162, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionIdList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByCachePolicyIdResult" });
   }
 }
-function __c161(j: number): any {
+function __c162(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("DistributionId")));
@@ -14332,12 +14558,12 @@ function __c161(j: number): any {
           MaxItems: S.Number,
           IsTruncated: S.Boolean,
           Quantity: S.Number,
-          Items: S.optional(__S(5152, __c161, 0)),
+          Items: S.optional(__S(5184, __c162, 0)),
         }),
       ).annotate({ identifier: "DistributionIdList" });
   }
 }
-function __c162(j: number): any {
+function __c163(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14360,14 +14586,14 @@ function __c162(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5058, __c158, 2))
+          DistributionList: S.optional(__S(5090, __c159, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByConnectionFunctionResult" });
   }
 }
-function __c163(j: number): any {
+function __c164(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14393,14 +14619,14 @@ function __c163(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5058, __c158, 2))
+          DistributionList: S.optional(__S(5090, __c159, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByConnectionModeResult" });
   }
 }
-function __c164(j: number): any {
+function __c165(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14423,14 +14649,14 @@ function __c164(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionIdList: S.optional(__S(5153, __c161, 1))
+          DistributionIdList: S.optional(__S(5185, __c162, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionIdList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByKeyGroupResult" });
   }
 }
-function __c165(j: number): any {
+function __c166(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14456,14 +14682,14 @@ function __c165(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionIdList: S.optional(__S(5153, __c161, 1))
+          DistributionIdList: S.optional(__S(5185, __c162, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionIdList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByOriginRequestPolicyIdResult" });
   }
 }
-function __c166(j: number): any {
+function __c167(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14492,7 +14718,7 @@ function __c166(j: number): any {
       ).annotate({ identifier: "DistributionIdOwner" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5313, __c166, 1)
+        /*@__PURE__*/ __S(5345, __c167, 1)
           .pipe(/*@__PURE__*/ T.XmlName("DistributionIdOwner"))
           .annotate({ identifier: "DistributionIdOwner" }),
       );
@@ -14504,20 +14730,20 @@ function __c166(j: number): any {
           MaxItems: S.Number,
           IsTruncated: S.Boolean,
           Quantity: S.Number,
-          Items: S.optional(__S(5314, __c166, 2)),
+          Items: S.optional(__S(5346, __c167, 2)),
         }),
       ).annotate({ identifier: "DistributionIdOwnerList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5315, __c166, 3))
+          DistributionList: S.optional(__S(5347, __c167, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionIdOwnerList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByOwnedResourceResult" });
   }
 }
-function __c167(j: number): any {
+function __c168(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14541,14 +14767,14 @@ function __c167(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5058, __c158, 2))
+          DistributionList: S.optional(__S(5090, __c159, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByRealtimeLogConfigResult" });
   }
 }
-function __c168(j: number): any {
+function __c169(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14574,14 +14800,14 @@ function __c168(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionIdList: S.optional(__S(5153, __c161, 1))
+          DistributionIdList: S.optional(__S(5185, __c162, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionIdList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByResponseHeadersPolicyIdResult" });
   }
 }
-function __c169(j: number): any {
+function __c170(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14604,14 +14830,14 @@ function __c169(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5058, __c158, 2))
+          DistributionList: S.optional(__S(5090, __c159, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByTrustStoreResult" });
   }
 }
-function __c170(j: number): any {
+function __c171(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14634,14 +14860,14 @@ function __c170(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionIdList: S.optional(__S(5153, __c161, 1))
+          DistributionIdList: S.optional(__S(5185, __c162, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionIdList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByVpcOriginIdResult" });
   }
 }
-function __c171(j: number): any {
+function __c172(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14664,14 +14890,14 @@ function __c171(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionList: S.optional(__S(5058, __c158, 2))
+          DistributionList: S.optional(__S(5090, __c159, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionsByWebACLIdResult" });
   }
 }
-function __c172(j: number): any {
+function __c173(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14680,7 +14906,7 @@ function __c172(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          AssociationFilter: S.optional(__S(5504, __c172, 0)),
+          AssociationFilter: S.optional(__S(5536, __c173, 0)),
           Marker: S.optional(S.String),
           MaxItems: S.optional(S.Number),
         }).pipe(
@@ -14699,12 +14925,12 @@ function __c172(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          DistributionTenantList: S.optional(__S(5537, __c173, 1)),
+          DistributionTenantList: S.optional(__S(5569, __c174, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionTenantsResult" });
   }
 }
-function __c173(j: number): any {
+function __c174(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14713,9 +14939,9 @@ function __c173(j: number): any {
           DistributionId: S.String,
           Name: S.String,
           Arn: S.String,
-          Domains: __S(1125, __c35, 5),
+          Domains: __S(1157, __c36, 5),
           ConnectionGroupId: S.optional(S.String),
-          Customizations: S.optional(__S(1123, __c35, 3)),
+          Customizations: S.optional(__S(1155, __c36, 3)),
           CreatedTime: T.DateFromString,
           LastModifiedTime: T.DateFromString,
           ETag: S.String,
@@ -14725,13 +14951,13 @@ function __c173(j: number): any {
       ).annotate({ identifier: "DistributionTenantSummary" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(5536, __c173, 0)
+        /*@__PURE__*/ __S(5568, __c174, 0)
           .pipe(/*@__PURE__*/ T.XmlName("DistributionTenantSummary"))
           .annotate({ identifier: "DistributionTenantSummary" }),
       );
   }
 }
-function __c174(j: number): any {
+function __c175(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14756,18 +14982,18 @@ function __c174(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          DistributionTenantList: S.optional(__S(5537, __c173, 1)),
+          DistributionTenantList: S.optional(__S(5569, __c174, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ListDistributionTenantsByCustomizationResult" });
   }
 }
-function __c175(j: number): any {
+function __c176(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Domain: S.String,
-          DomainControlValidationResource: __S(5632, __c176, 0),
+          DomainControlValidationResource: __S(5664, __c177, 0),
           MaxItems: S.optional(S.Number),
           Marker: S.optional(S.String),
         }).pipe(
@@ -14793,20 +15019,20 @@ function __c175(j: number): any {
       ).annotate({ identifier: "DomainConflict" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5601, __c175, 1)
+        /*@__PURE__*/ __S(5633, __c176, 1)
           .pipe(/*@__PURE__*/ T.XmlName("DomainConflicts"))
           .annotate({ identifier: "DomainConflict" }),
       );
     case 3:
       return S.suspend(() =>
         S.Struct({
-          DomainConflicts: S.optional(__S(5602, __c175, 2)),
+          DomainConflicts: S.optional(__S(5634, __c176, 2)),
           NextMarker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListDomainConflictsResult" });
   }
 }
-function __c176(j: number): any {
+function __c177(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14817,7 +15043,7 @@ function __c176(j: number): any {
       ).annotate({ identifier: "DistributionResourceId" });
   }
 }
-function __c177(j: number): any {
+function __c178(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14842,13 +15068,13 @@ function __c177(j: number): any {
           Id: S.String,
           LastModifiedTime: T.DateFromString,
           Comment: S.optional(S.String),
-          QueryArgProfileConfig: S.optional(__S(1283, __c40, 3)),
-          ContentTypeProfileConfig: S.optional(__S(1287, __c40, 7)),
+          QueryArgProfileConfig: S.optional(__S(1315, __c41, 3)),
+          ContentTypeProfileConfig: S.optional(__S(1319, __c41, 7)),
         }),
       ).annotate({ identifier: "FieldLevelEncryptionSummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5665, __c177, 1)
+        /*@__PURE__*/ __S(5697, __c178, 1)
           .pipe(/*@__PURE__*/ T.XmlName("FieldLevelEncryptionSummary"))
           .annotate({ identifier: "FieldLevelEncryptionSummary" }),
       );
@@ -14858,20 +15084,20 @@ function __c177(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(5666, __c177, 2)),
+          Items: S.optional(__S(5698, __c178, 2)),
         }),
       ).annotate({ identifier: "FieldLevelEncryptionList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionList: S.optional(__S(5667, __c177, 3))
+          FieldLevelEncryptionList: S.optional(__S(5699, __c178, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryptionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListFieldLevelEncryptionConfigsResult" });
   }
 }
-function __c178(j: number): any {
+function __c179(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14896,13 +15122,13 @@ function __c178(j: number): any {
           Id: S.String,
           LastModifiedTime: T.DateFromString,
           Name: S.String,
-          EncryptionEntities: __S(1412, __c44, 4),
+          EncryptionEntities: __S(1444, __c45, 4),
           Comment: S.optional(S.String),
         }),
       ).annotate({ identifier: "FieldLevelEncryptionProfileSummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5697, __c178, 1)
+        /*@__PURE__*/ __S(5729, __c179, 1)
           .pipe(/*@__PURE__*/ T.XmlName("FieldLevelEncryptionProfileSummary"))
           .annotate({ identifier: "FieldLevelEncryptionProfileSummary" }),
       );
@@ -14912,20 +15138,20 @@ function __c178(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(5698, __c178, 2)),
+          Items: S.optional(__S(5730, __c179, 2)),
         }),
       ).annotate({ identifier: "FieldLevelEncryptionProfileList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionProfileList: S.optional(__S(5699, __c178, 3))
+          FieldLevelEncryptionProfileList: S.optional(__S(5731, __c179, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryptionProfileList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListFieldLevelEncryptionProfilesResult" });
   }
 }
-function __c179(j: number): any {
+function __c180(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14947,7 +15173,7 @@ function __c179(j: number): any {
       ).annotate({ identifier: "ListFunctionsRequest" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1537, __c48, 1)
+        /*@__PURE__*/ __S(1569, __c49, 1)
           .pipe(/*@__PURE__*/ T.XmlName("FunctionSummary"))
           .annotate({ identifier: "FunctionSummary" }),
       );
@@ -14957,20 +15183,20 @@ function __c179(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(5729, __c179, 1)),
+          Items: S.optional(__S(5761, __c180, 1)),
         }),
       ).annotate({ identifier: "FunctionList" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          FunctionList: S.optional(__S(5730, __c179, 2))
+          FunctionList: S.optional(__S(5762, __c180, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FunctionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListFunctionsResult" });
   }
 }
-function __c180(j: number): any {
+function __c181(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14996,14 +15222,14 @@ function __c180(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          InvalidationList: S.optional(__S(5794, __c181, 2))
+          InvalidationList: S.optional(__S(5826, __c182, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "InvalidationList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListInvalidationsResult" });
   }
 }
-function __c181(j: number): any {
+function __c182(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15011,7 +15237,7 @@ function __c181(j: number): any {
       ).annotate({ identifier: "InvalidationSummary" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(5792, __c181, 0)
+        /*@__PURE__*/ __S(5824, __c182, 0)
           .pipe(/*@__PURE__*/ T.XmlName("InvalidationSummary"))
           .annotate({ identifier: "InvalidationSummary" }),
       );
@@ -15023,12 +15249,12 @@ function __c181(j: number): any {
           MaxItems: S.Number,
           IsTruncated: S.Boolean,
           Quantity: S.Number,
-          Items: S.optional(__S(5793, __c181, 1)),
+          Items: S.optional(__S(5825, __c182, 1)),
         }),
       ).annotate({ identifier: "InvalidationList" });
   }
 }
-function __c182(j: number): any {
+function __c183(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15051,14 +15277,14 @@ function __c182(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          InvalidationList: S.optional(__S(5794, __c181, 2))
+          InvalidationList: S.optional(__S(5826, __c182, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "InvalidationList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListInvalidationsForDistributionTenantResult" });
   }
 }
-function __c183(j: number): any {
+function __c184(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15078,12 +15304,12 @@ function __c183(j: number): any {
         ),
       ).annotate({ identifier: "ListKeyGroupsRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ KeyGroup: __S(1728, __c54, 0) })).annotate({
+      return S.suspend(() => S.Struct({ KeyGroup: __S(1760, __c55, 0) })).annotate({
         identifier: "KeyGroupSummary",
       });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5857, __c183, 1)
+        /*@__PURE__*/ __S(5889, __c184, 1)
           .pipe(/*@__PURE__*/ T.XmlName("KeyGroupSummary"))
           .annotate({ identifier: "KeyGroupSummary" }),
       );
@@ -15093,20 +15319,20 @@ function __c183(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(5858, __c183, 2)),
+          Items: S.optional(__S(5890, __c184, 2)),
         }),
       ).annotate({ identifier: "KeyGroupList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          KeyGroupList: S.optional(__S(5859, __c183, 3))
+          KeyGroupList: S.optional(__S(5891, __c184, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyGroupList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListKeyGroupsResult" });
   }
 }
-function __c184(j: number): any {
+function __c185(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15128,7 +15354,7 @@ function __c184(j: number): any {
       ).annotate({ identifier: "ListKeyValueStoresRequest" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1792, __c56, 0)
+        /*@__PURE__*/ __S(1824, __c57, 0)
           .pipe(/*@__PURE__*/ T.XmlName("KeyValueStore"))
           .annotate({ identifier: "KeyValueStore" }),
       );
@@ -15138,20 +15364,20 @@ function __c184(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(5889, __c184, 1)),
+          Items: S.optional(__S(5921, __c185, 1)),
         }),
       ).annotate({ identifier: "KeyValueStoreList" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          KeyValueStoreList: S.optional(__S(5890, __c184, 2))
+          KeyValueStoreList: S.optional(__S(5922, __c185, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyValueStoreList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListKeyValueStoresResult" });
   }
 }
-function __c185(j: number): any {
+function __c186(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15183,7 +15409,7 @@ function __c185(j: number): any {
       ).annotate({ identifier: "OriginAccessControlSummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5921, __c185, 1)
+        /*@__PURE__*/ __S(5953, __c186, 1)
           .pipe(/*@__PURE__*/ T.XmlName("OriginAccessControlSummary"))
           .annotate({ identifier: "OriginAccessControlSummary" }),
       );
@@ -15195,20 +15421,20 @@ function __c185(j: number): any {
           MaxItems: S.Number,
           IsTruncated: S.Boolean,
           Quantity: S.Number,
-          Items: S.optional(__S(5922, __c185, 2)),
+          Items: S.optional(__S(5954, __c186, 2)),
         }),
       ).annotate({ identifier: "OriginAccessControlList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          OriginAccessControlList: S.optional(__S(5923, __c185, 3))
+          OriginAccessControlList: S.optional(__S(5955, __c186, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginAccessControlList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListOriginAccessControlsResult" });
   }
 }
-function __c186(j: number): any {
+function __c187(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15230,11 +15456,11 @@ function __c186(j: number): any {
       ).annotate({ identifier: "ListOriginRequestPoliciesRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Type: S.String, OriginRequestPolicy: __S(2048, __c64, 0) }),
+        S.Struct({ Type: S.String, OriginRequestPolicy: __S(2080, __c65, 0) }),
       ).annotate({ identifier: "OriginRequestPolicySummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5953, __c186, 1)
+        /*@__PURE__*/ __S(5985, __c187, 1)
           .pipe(/*@__PURE__*/ T.XmlName("OriginRequestPolicySummary"))
           .annotate({ identifier: "OriginRequestPolicySummary" }),
       );
@@ -15244,20 +15470,20 @@ function __c186(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(5954, __c186, 2)),
+          Items: S.optional(__S(5986, __c187, 2)),
         }),
       ).annotate({ identifier: "OriginRequestPolicyList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          OriginRequestPolicyList: S.optional(__S(5955, __c186, 3))
+          OriginRequestPolicyList: S.optional(__S(5987, __c187, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginRequestPolicyList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListOriginRequestPoliciesResult" });
   }
 }
-function __c187(j: number): any {
+function __c188(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15288,7 +15514,7 @@ function __c187(j: number): any {
       ).annotate({ identifier: "PublicKeySummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5985, __c187, 1)
+        /*@__PURE__*/ __S(6017, __c188, 1)
           .pipe(/*@__PURE__*/ T.XmlName("PublicKeySummary"))
           .annotate({ identifier: "PublicKeySummary" }),
       );
@@ -15298,20 +15524,20 @@ function __c187(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(5986, __c187, 2)),
+          Items: S.optional(__S(6018, __c188, 2)),
         }),
       ).annotate({ identifier: "PublicKeyList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          PublicKeyList: S.optional(__S(5987, __c187, 3))
+          PublicKeyList: S.optional(__S(6019, __c188, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "PublicKeyList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListPublicKeysResult" });
   }
 }
-function __c188(j: number): any {
+function __c189(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15331,12 +15557,12 @@ function __c188(j: number): any {
         ),
       ).annotate({ identifier: "ListRealtimeLogConfigsRequest" });
     case 1:
-      return S.Array(__S(2212, __c69, 4));
+      return S.Array(__S(2244, __c70, 4));
     case 2:
       return S.suspend(() =>
         S.Struct({
           MaxItems: S.Number,
-          Items: S.optional(__S(6017, __c188, 1)),
+          Items: S.optional(__S(6049, __c189, 1)),
           IsTruncated: S.Boolean,
           Marker: S.optional(S.String),
           NextMarker: S.optional(S.String),
@@ -15345,14 +15571,14 @@ function __c188(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          RealtimeLogConfigs: S.optional(__S(6018, __c188, 2))
+          RealtimeLogConfigs: S.optional(__S(6050, __c189, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "RealtimeLogConfigs" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListRealtimeLogConfigsResult" });
   }
 }
-function __c189(j: number): any {
+function __c190(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15374,11 +15600,11 @@ function __c189(j: number): any {
       ).annotate({ identifier: "ListResponseHeadersPoliciesRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Type: S.String, ResponseHeadersPolicy: __S(2304, __c72, 0) }),
+        S.Struct({ Type: S.String, ResponseHeadersPolicy: __S(2336, __c73, 0) }),
       ).annotate({ identifier: "ResponseHeadersPolicySummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(6049, __c189, 1)
+        /*@__PURE__*/ __S(6081, __c190, 1)
           .pipe(/*@__PURE__*/ T.XmlName("ResponseHeadersPolicySummary"))
           .annotate({ identifier: "ResponseHeadersPolicySummary" }),
       );
@@ -15388,20 +15614,20 @@ function __c189(j: number): any {
           NextMarker: S.optional(S.String),
           MaxItems: S.Number,
           Quantity: S.Number,
-          Items: S.optional(__S(6050, __c189, 2)),
+          Items: S.optional(__S(6082, __c190, 2)),
         }),
       ).annotate({ identifier: "ResponseHeadersPolicyList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ResponseHeadersPolicyList: S.optional(__S(6051, __c189, 3))
+          ResponseHeadersPolicyList: S.optional(__S(6083, __c190, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ResponseHeadersPolicyList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListResponseHeadersPoliciesResult" });
   }
 }
-function __c190(j: number): any {
+function __c191(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15428,7 +15654,7 @@ function __c190(j: number): any {
           Status: S.String,
           LastModifiedTime: T.DateFromString,
           DomainName: S.String,
-          S3Origin: __S(2368, __c74, 0),
+          S3Origin: __S(2400, __c75, 0),
           Aliases: __S(193, __c6, 1),
           TrustedSigners: __S(195, __c6, 3),
           Comment: S.String,
@@ -15438,7 +15664,7 @@ function __c190(j: number): any {
       ).annotate({ identifier: "StreamingDistributionSummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(6081, __c190, 1)
+        /*@__PURE__*/ __S(6113, __c191, 1)
           .pipe(/*@__PURE__*/ T.XmlName("StreamingDistributionSummary"))
           .annotate({ identifier: "StreamingDistributionSummary" }),
       );
@@ -15450,20 +15676,20 @@ function __c190(j: number): any {
           MaxItems: S.Number,
           IsTruncated: S.Boolean,
           Quantity: S.Number,
-          Items: S.optional(__S(6082, __c190, 2)),
+          Items: S.optional(__S(6114, __c191, 2)),
         }),
       ).annotate({ identifier: "StreamingDistributionList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistributionList: S.optional(__S(6083, __c190, 3))
+          StreamingDistributionList: S.optional(__S(6115, __c191, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "StreamingDistributionList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListStreamingDistributionsResult" });
   }
 }
-function __c191(j: number): any {
+function __c192(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15487,7 +15713,7 @@ function __c191(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceResult" });
   }
 }
-function __c192(j: number): any {
+function __c193(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15518,7 +15744,7 @@ function __c192(j: number): any {
       ).annotate({ identifier: "TrustStoreSummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(6145, __c192, 1)
+        /*@__PURE__*/ __S(6177, __c193, 1)
           .pipe(/*@__PURE__*/ T.XmlName("TrustStoreSummary"))
           .annotate({ identifier: "TrustStoreSummary" }),
       );
@@ -15526,12 +15752,12 @@ function __c192(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          TrustStoreList: S.optional(__S(6146, __c192, 2)),
+          TrustStoreList: S.optional(__S(6178, __c193, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "ListTrustStoresResult" });
   }
 }
-function __c193(j: number): any {
+function __c194(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15561,11 +15787,12 @@ function __c193(j: number): any {
           Arn: S.String,
           AccountId: S.optional(S.String),
           OriginEndpointArn: S.String,
+          IpAddressType: S.optional(S.String),
         }),
       ).annotate({ identifier: "VpcOriginSummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(6177, __c193, 1)
+        /*@__PURE__*/ __S(6209, __c194, 1)
           .pipe(/*@__PURE__*/ T.XmlName("VpcOriginSummary"))
           .annotate({ identifier: "VpcOriginSummary" }),
       );
@@ -15577,20 +15804,20 @@ function __c193(j: number): any {
           MaxItems: S.optional(S.Number),
           IsTruncated: S.optional(S.Boolean),
           Quantity: S.optional(S.Number),
-          Items: S.optional(__S(6178, __c193, 2)),
+          Items: S.optional(__S(6210, __c194, 2)),
         }),
       ).annotate({ identifier: "VpcOriginList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          VpcOriginList: S.optional(__S(6179, __c193, 3))
+          VpcOriginList: S.optional(__S(6211, __c194, 3))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "VpcOriginList" }),
         }).pipe(ns),
       ).annotate({ identifier: "ListVpcOriginsResult" });
   }
 }
-function __c194(j: number): any {
+function __c195(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15619,7 +15846,7 @@ function __c194(j: number): any {
       ).annotate({ identifier: "PublishConnectionFunctionResult" });
   }
 }
-function __c195(j: number): any {
+function __c196(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15641,14 +15868,14 @@ function __c195(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FunctionSummary: S.optional(__S(1537, __c48, 1))
+          FunctionSummary: S.optional(__S(1569, __c49, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FunctionSummary" }),
         }).pipe(ns),
       ).annotate({ identifier: "PublishFunctionResult" });
   }
 }
-function __c196(j: number): any {
+function __c197(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15670,7 +15897,7 @@ function __c196(j: number): any {
       });
   }
 }
-function __c197(j: number): any {
+function __c198(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15695,7 +15922,7 @@ function __c197(j: number): any {
       return S.suspend(() => S.Struct({}).pipe(ns)).annotate({ identifier: "TagResourceResponse" });
   }
 }
-function __c198(j: number): any {
+function __c199(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15721,7 +15948,7 @@ function __c198(j: number): any {
         S.Struct({
           ConnectionFunctionSummary: S.optional(__S(864, __c27, 0)),
           ComputeUtilization: S.optional(S.String),
-          ConnectionFunctionExecutionLogs: S.optional(__S(6368, __c199, 0)),
+          ConnectionFunctionExecutionLogs: S.optional(__S(6400, __c200, 0)),
           ConnectionFunctionErrorMessage: S.optional(SensitiveString),
           ConnectionFunctionOutput: S.optional(SensitiveString),
         }),
@@ -15729,20 +15956,20 @@ function __c198(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ConnectionFunctionTestResult: S.optional(__S(6337, __c198, 1))
+          ConnectionFunctionTestResult: S.optional(__S(6369, __c199, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ConnectionFunctionTestResult" }),
         }).pipe(ns),
       ).annotate({ identifier: "TestConnectionFunctionResult" });
   }
 }
-function __c199(j: number): any {
+function __c200(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c200(j: number): any {
+function __c201(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15766,9 +15993,9 @@ function __c200(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FunctionSummary: S.optional(__S(1537, __c48, 1)),
+          FunctionSummary: S.optional(__S(1569, __c49, 1)),
           ComputeUtilization: S.optional(S.String),
-          FunctionExecutionLogs: S.optional(__S(6368, __c199, 0)),
+          FunctionExecutionLogs: S.optional(__S(6400, __c200, 0)),
           FunctionErrorMessage: S.optional(SensitiveString),
           FunctionOutput: S.optional(SensitiveString),
         }),
@@ -15776,26 +16003,26 @@ function __c200(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          TestResult: S.optional(__S(6401, __c200, 1))
+          TestResult: S.optional(__S(6433, __c201, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "TestResult" }),
         }).pipe(ns),
       ).annotate({ identifier: "TestFunctionResult" });
   }
 }
-function __c201(j: number): any {
+function __c202(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Key")));
     case 1:
-      return S.suspend(() => S.Struct({ Items: S.optional(__S(6432, __c201, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ Items: S.optional(__S(6464, __c202, 0)) })).annotate({
         identifier: "TagKeys",
       });
     case 2:
       return S.suspend(() =>
         S.Struct({
           Resource: S.String.pipe(T.HttpQuery("Resource")),
-          TagKeys: __S(6433, __c201, 1)
+          TagKeys: __S(6465, __c202, 1)
             .pipe(T.HttpPayload(), T.XmlName("TagKeys"))
             .annotate({ identifier: "TagKeys" }),
         }).pipe(
@@ -15816,7 +16043,7 @@ function __c201(j: number): any {
       });
   }
 }
-function __c202(j: number): any {
+function __c203(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15848,7 +16075,7 @@ function __c202(j: number): any {
       ).annotate({ identifier: "UpdateAnycastIpListResult" });
   }
 }
-function __c203(j: number): any {
+function __c204(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15881,7 +16108,7 @@ function __c203(j: number): any {
       ).annotate({ identifier: "UpdateCachePolicyResult" });
   }
 }
-function __c204(j: number): any {
+function __c205(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15917,7 +16144,7 @@ function __c204(j: number): any {
       ).annotate({ identifier: "UpdateCloudFrontOriginAccessIdentityResult" });
   }
 }
-function __c205(j: number): any {
+function __c206(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15949,7 +16176,7 @@ function __c205(j: number): any {
       ).annotate({ identifier: "UpdateConnectionFunctionResult" });
   }
 }
-function __c206(j: number): any {
+function __c207(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15959,6 +16186,7 @@ function __c206(j: number): any {
           IfMatch: S.String.pipe(T.HttpHeader("If-Match")),
           AnycastIpListId: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
+          ViewerFallback: S.optional(__S(928, __c29, 0)),
         }).pipe(
           T.all(
             ns,
@@ -15974,7 +16202,7 @@ function __c206(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ConnectionGroup: S.optional(__S(928, __c29, 0))
+          ConnectionGroup: S.optional(__S(960, __c30, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ConnectionGroup" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -15982,12 +16210,12 @@ function __c206(j: number): any {
       ).annotate({ identifier: "UpdateConnectionGroupResult" });
   }
 }
-function __c207(j: number): any {
+function __c208(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ContinuousDeploymentPolicyConfig: __S(998, __c31, 6)
+          ContinuousDeploymentPolicyConfig: __S(1030, __c32, 6)
             .pipe(T.HttpPayload(), T.XmlName("ContinuousDeploymentPolicyConfig"))
             .annotate({ identifier: "ContinuousDeploymentPolicyConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16007,7 +16235,7 @@ function __c207(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ContinuousDeploymentPolicy: S.optional(__S(1024, __c32, 0))
+          ContinuousDeploymentPolicy: S.optional(__S(1056, __c33, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ContinuousDeploymentPolicy" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16015,7 +16243,7 @@ function __c207(j: number): any {
       ).annotate({ identifier: "UpdateContinuousDeploymentPolicyResult" });
   }
 }
-function __c208(j: number): any {
+function __c209(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16048,20 +16276,21 @@ function __c208(j: number): any {
       ).annotate({ identifier: "UpdateDistributionResult" });
   }
 }
-function __c209(j: number): any {
+function __c210(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Id: S.String.pipe(T.HttpLabel("Id")),
           DistributionId: S.optional(S.String),
-          Domains: S.optional(__S(1185, __c37, 1)),
-          Customizations: S.optional(__S(1123, __c35, 3)),
-          Parameters: S.optional(__S(1153, __c36, 1)),
+          Domains: S.optional(__S(1217, __c38, 1)),
+          Customizations: S.optional(__S(1155, __c36, 3)),
+          Parameters: S.optional(__S(1185, __c37, 1)),
           ConnectionGroupId: S.optional(S.String),
           IfMatch: S.String.pipe(T.HttpHeader("If-Match")),
-          ManagedCertificateRequest: S.optional(__S(1186, __c37, 2)),
+          ManagedCertificateRequest: S.optional(__S(1218, __c38, 2)),
           Enabled: S.optional(S.Boolean),
+          OnDomainTakeover: S.optional(S.String),
         }).pipe(
           T.all(
             ns,
@@ -16077,7 +16306,7 @@ function __c209(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DistributionTenant: S.optional(__S(1154, __c36, 2))
+          DistributionTenant: S.optional(__S(1186, __c37, 2))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "DistributionTenant" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16085,7 +16314,7 @@ function __c209(j: number): any {
       ).annotate({ identifier: "UpdateDistributionTenantResult" });
   }
 }
-function __c210(j: number): any {
+function __c211(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16116,13 +16345,13 @@ function __c210(j: number): any {
       ).annotate({ identifier: "UpdateDistributionWithStagingConfigResult" });
   }
 }
-function __c211(j: number): any {
+function __c212(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Domain: S.String,
-          TargetResource: __S(5632, __c176, 0),
+          TargetResource: __S(5664, __c177, 0),
           IfMatch: S.optional(S.String).pipe(T.HttpHeader("If-Match")),
         }).pipe(
           T.all(
@@ -16146,12 +16375,12 @@ function __c211(j: number): any {
       ).annotate({ identifier: "UpdateDomainAssociationResult" });
   }
 }
-function __c212(j: number): any {
+function __c213(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionConfig: __S(1312, __c41, 0)
+          FieldLevelEncryptionConfig: __S(1344, __c42, 0)
             .pipe(T.HttpPayload(), T.XmlName("FieldLevelEncryptionConfig"))
             .annotate({ identifier: "FieldLevelEncryptionConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16171,7 +16400,7 @@ function __c212(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryption: S.optional(__S(1344, __c42, 0))
+          FieldLevelEncryption: S.optional(__S(1376, __c43, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryption" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16179,12 +16408,12 @@ function __c212(j: number): any {
       ).annotate({ identifier: "UpdateFieldLevelEncryptionConfigResult" });
   }
 }
-function __c213(j: number): any {
+function __c214(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionProfileConfig: __S(1440, __c45, 0)
+          FieldLevelEncryptionProfileConfig: __S(1472, __c46, 0)
             .pipe(T.HttpPayload(), T.XmlName("FieldLevelEncryptionProfileConfig"))
             .annotate({ identifier: "FieldLevelEncryptionProfileConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16207,7 +16436,7 @@ function __c213(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FieldLevelEncryptionProfile: S.optional(__S(1472, __c46, 0))
+          FieldLevelEncryptionProfile: S.optional(__S(1504, __c47, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FieldLevelEncryptionProfile" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16215,7 +16444,7 @@ function __c213(j: number): any {
       ).annotate({ identifier: "UpdateFieldLevelEncryptionProfileResult" });
   }
 }
-function __c214(j: number): any {
+function __c215(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16239,7 +16468,7 @@ function __c214(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          FunctionSummary: S.optional(__S(1537, __c48, 1))
+          FunctionSummary: S.optional(__S(1569, __c49, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "FunctionSummary" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETtag")),
@@ -16247,12 +16476,12 @@ function __c214(j: number): any {
       ).annotate({ identifier: "UpdateFunctionResult" });
   }
 }
-function __c215(j: number): any {
+function __c216(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          KeyGroupConfig: __S(1697, __c53, 1)
+          KeyGroupConfig: __S(1729, __c54, 1)
             .pipe(T.HttpPayload(), T.XmlName("KeyGroupConfig"))
             .annotate({ identifier: "KeyGroupConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16272,7 +16501,7 @@ function __c215(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          KeyGroup: S.optional(__S(1728, __c54, 0))
+          KeyGroup: S.optional(__S(1760, __c55, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyGroup" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16280,7 +16509,7 @@ function __c215(j: number): any {
       ).annotate({ identifier: "UpdateKeyGroupResult" });
   }
 }
-function __c216(j: number): any {
+function __c217(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16303,7 +16532,7 @@ function __c216(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          KeyValueStore: S.optional(__S(1792, __c56, 0))
+          KeyValueStore: S.optional(__S(1824, __c57, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "KeyValueStore" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16311,12 +16540,12 @@ function __c216(j: number): any {
       ).annotate({ identifier: "UpdateKeyValueStoreResult" });
   }
 }
-function __c217(j: number): any {
+function __c218(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          OriginAccessControlConfig: __S(1920, __c60, 0)
+          OriginAccessControlConfig: __S(1952, __c61, 0)
             .pipe(T.HttpPayload(), T.XmlName("OriginAccessControlConfig"))
             .annotate({ identifier: "OriginAccessControlConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16336,7 +16565,7 @@ function __c217(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginAccessControl: S.optional(__S(1952, __c61, 0))
+          OriginAccessControl: S.optional(__S(1984, __c62, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginAccessControl" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16344,12 +16573,12 @@ function __c217(j: number): any {
       ).annotate({ identifier: "UpdateOriginAccessControlResult" });
   }
 }
-function __c218(j: number): any {
+function __c219(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          OriginRequestPolicyConfig: __S(2019, __c63, 3)
+          OriginRequestPolicyConfig: __S(2051, __c64, 3)
             .pipe(T.HttpPayload(), T.XmlName("OriginRequestPolicyConfig"))
             .annotate({ identifier: "OriginRequestPolicyConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16369,7 +16598,7 @@ function __c218(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          OriginRequestPolicy: S.optional(__S(2048, __c64, 0))
+          OriginRequestPolicy: S.optional(__S(2080, __c65, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "OriginRequestPolicy" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16377,12 +16606,12 @@ function __c218(j: number): any {
       ).annotate({ identifier: "UpdateOriginRequestPolicyResult" });
   }
 }
-function __c219(j: number): any {
+function __c220(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          PublicKeyConfig: __S(2112, __c66, 0)
+          PublicKeyConfig: __S(2144, __c67, 0)
             .pipe(T.HttpPayload(), T.XmlName("PublicKeyConfig"))
             .annotate({ identifier: "PublicKeyConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16402,7 +16631,7 @@ function __c219(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          PublicKey: S.optional(__S(2144, __c67, 0))
+          PublicKey: S.optional(__S(2176, __c68, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "PublicKey" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16410,13 +16639,13 @@ function __c219(j: number): any {
       ).annotate({ identifier: "UpdatePublicKeyResult" });
   }
 }
-function __c220(j: number): any {
+function __c221(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          EndPoints: S.optional(__S(2210, __c69, 2)),
-          Fields: S.optional(__S(2211, __c69, 3)),
+          EndPoints: S.optional(__S(2242, __c70, 2)),
+          Fields: S.optional(__S(2243, __c70, 3)),
           Name: S.optional(S.String),
           ARN: S.optional(S.String),
           SamplingRate: S.optional(S.Number),
@@ -16434,16 +16663,16 @@ function __c220(j: number): any {
       ).annotate({ identifier: "UpdateRealtimeLogConfigRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RealtimeLogConfig: S.optional(__S(2212, __c69, 4)) }).pipe(ns),
+        S.Struct({ RealtimeLogConfig: S.optional(__S(2244, __c70, 4)) }).pipe(ns),
       ).annotate({ identifier: "UpdateRealtimeLogConfigResult" });
   }
 }
-function __c221(j: number): any {
+function __c222(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ResponseHeadersPolicyConfig: __S(2295, __c71, 23)
+          ResponseHeadersPolicyConfig: __S(2327, __c72, 23)
             .pipe(T.HttpPayload(), T.XmlName("ResponseHeadersPolicyConfig"))
             .annotate({ identifier: "ResponseHeadersPolicyConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16463,7 +16692,7 @@ function __c221(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ResponseHeadersPolicy: S.optional(__S(2304, __c72, 0))
+          ResponseHeadersPolicy: S.optional(__S(2336, __c73, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "ResponseHeadersPolicy" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16471,12 +16700,12 @@ function __c221(j: number): any {
       ).annotate({ identifier: "UpdateResponseHeadersPolicyResult" });
   }
 }
-function __c222(j: number): any {
+function __c223(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistributionConfig: __S(2401, __c75, 1)
+          StreamingDistributionConfig: __S(2433, __c76, 1)
             .pipe(T.HttpPayload(), T.XmlName("StreamingDistributionConfig"))
             .annotate({ identifier: "StreamingDistributionConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16496,7 +16725,7 @@ function __c222(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          StreamingDistribution: S.optional(__S(2432, __c76, 0))
+          StreamingDistribution: S.optional(__S(2464, __c77, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "StreamingDistribution" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16504,13 +16733,13 @@ function __c222(j: number): any {
       ).annotate({ identifier: "UpdateStreamingDistributionResult" });
   }
 }
-function __c223(j: number): any {
+function __c224(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Id: S.String.pipe(T.HttpLabel("Id")),
-          CaCertificatesBundleSource: S.optional(__S(2561, __c80, 1)).pipe(T.HttpPayload()),
+          CaCertificatesBundleSource: S.optional(__S(2593, __c81, 1)).pipe(T.HttpPayload()),
           UseClientCertificateOCSPEndpoint: S.optional(S.Boolean).pipe(
             T.HttpHeader("UseClientCertificateOCSPEndpoint"),
           ),
@@ -16530,7 +16759,7 @@ function __c223(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrustStore: S.optional(__S(2528, __c79, 0))
+          TrustStore: S.optional(__S(2560, __c80, 0))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "TrustStore" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16538,12 +16767,12 @@ function __c223(j: number): any {
       ).annotate({ identifier: "UpdateTrustStoreResult" });
   }
 }
-function __c224(j: number): any {
+function __c225(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          VpcOriginEndpointConfig: __S(2624, __c82, 0)
+          VpcOriginEndpointConfig: __S(2656, __c83, 0)
             .pipe(T.HttpPayload(), T.XmlName("VpcOriginEndpointConfig"))
             .annotate({ identifier: "VpcOriginEndpointConfig" }),
           Id: S.String.pipe(T.HttpLabel("Id")),
@@ -16563,7 +16792,7 @@ function __c224(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          VpcOrigin: S.optional(__S(2625, __c82, 1))
+          VpcOrigin: S.optional(__S(2657, __c83, 1))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "VpcOrigin" }),
           ETag: S.optional(S.String).pipe(T.HttpHeader("ETag")),
@@ -16571,7 +16800,7 @@ function __c224(j: number): any {
       ).annotate({ identifier: "UpdateVpcOriginResult" });
   }
 }
-function __c225(j: number): any {
+function __c226(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16593,13 +16822,13 @@ function __c225(j: number): any {
       ).annotate({ identifier: "DnsConfiguration" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(7201, __c225, 1)
+        /*@__PURE__*/ __S(7233, __c226, 1)
           .pipe(/*@__PURE__*/ T.XmlName("DnsConfiguration"))
           .annotate({ identifier: "DnsConfiguration" }),
       );
     case 3:
       return S.suspend(() =>
-        S.Struct({ DnsConfigurationList: S.optional(__S(7202, __c225, 2)) }).pipe(ns),
+        S.Struct({ DnsConfigurationList: S.optional(__S(7234, __c226, 2)) }).pipe(ns),
       ).annotate({ identifier: "VerifyDnsConfigurationResult" });
   }
 }

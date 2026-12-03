@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -38,30 +38,30 @@ export type Status = "Pending" | "Extracting" | "Analyzing" | "Ready" | "Error";
 /** Error and status message */
 export interface StatusMessage {
   /** The error code */
-  errorCode?: number;
+  errorCode?: number | undefined;
   /** The error or status message */
-  message?: string;
+  message?: string | undefined;
 }
 /** A list of errors or other messages generated during firmware analysis */
 export type FirmwarePropertiesInputStatusMessagesList = Array<StatusMessage>;
 /** Firmware properties. */
 export interface FirmwarePropertiesInput {
   /** File name for a firmware that user uploaded. */
-  fileName?: string;
+  fileName?: string | undefined;
   /** Firmware vendor. */
-  vendor?: string;
+  vendor?: string | undefined;
   /** Firmware model. */
-  model?: string;
+  model?: string | undefined;
   /** Firmware version. */
-  version?: string;
+  version?: string | undefined;
   /** User-specified description of the firmware. */
-  description?: string;
+  description?: string | undefined;
   /** File size of the uploaded firmware image. */
-  fileSize?: number;
+  fileSize?: number | undefined;
   /** The status of firmware scan. */
-  status?: Status | (string & {});
+  status?: Status | (string & {}) | undefined;
   /** A list of errors or other messages generated during firmware analysis */
-  statusMessages?: FirmwarePropertiesInputStatusMessagesList;
+  statusMessages?: FirmwarePropertiesInputStatusMessagesList | undefined;
 }
 export interface CreateFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -73,7 +73,7 @@ export interface CreateFirmwareRequest {
   /** The id of the firmware. */
   firmwareId: string;
   /** The resource-specific properties for this resource. */
-  properties?: FirmwarePropertiesInput;
+  properties?: FirmwarePropertiesInput | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -82,17 +82,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** A list of errors or other messages generated during firmware analysis */
 export type FirmwarePropertiesStatusMessagesList = Array<StatusMessage>;
@@ -107,35 +107,35 @@ export type ProvisioningState =
 /** Firmware properties. */
 export interface FirmwareProperties {
   /** File name for a firmware that user uploaded. */
-  fileName?: string;
+  fileName?: string | undefined;
   /** Firmware vendor. */
-  vendor?: string;
+  vendor?: string | undefined;
   /** Firmware model. */
-  model?: string;
+  model?: string | undefined;
   /** Firmware version. */
-  version?: string;
+  version?: string | undefined;
   /** User-specified description of the firmware. */
-  description?: string;
+  description?: string | undefined;
   /** File size of the uploaded firmware image. */
-  fileSize?: number;
+  fileSize?: number | undefined;
   /** The status of firmware scan. */
-  status?: Status;
+  status?: Status | undefined;
   /** A list of errors or other messages generated during firmware analysis */
-  statusMessages?: FirmwarePropertiesStatusMessagesList;
+  statusMessages?: FirmwarePropertiesStatusMessagesList | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 export interface CreateFirmwareResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: FirmwareProperties;
+  properties?: FirmwareProperties | undefined;
 }
 /** Resource tags. */
 export type CreateWorkspaceRequestTagsMap = { [key: string]: string | undefined };
@@ -147,13 +147,13 @@ export type SkuTier = "Free" | "Basic" | "Standard" | "Premium";
 export interface CreateWorkspaceRequestSku {
   /** The name of the SKU. E.g. P3. It is typically a letter+number code */
   name: string;
-  tier?: SkuTier | (string & {});
+  tier?: SkuTier | (string & {}) | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 export interface CreateWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -163,50 +163,50 @@ export interface CreateWorkspaceRequest {
   /** The name of the firmware analysis workspace. */
   workspaceName: string;
   /** Resource tags. */
-  tags?: CreateWorkspaceRequestTagsMap;
+  tags?: CreateWorkspaceRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WorkspacePropertiesInput;
+  properties?: WorkspacePropertiesInput | undefined;
   /** The resource model definition representing SKU */
-  sku?: CreateWorkspaceRequestSku;
+  sku?: CreateWorkspaceRequestSku | undefined;
 }
 /** Resource tags. */
 export type CreateWorkspaceResponseTagsMap = { [key: string]: string | undefined };
 /** Workspace properties. */
 export interface WorkspaceProperties {
   /** Provisioning state of the resource. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 /** The resource model definition representing SKU */
 export interface CreateWorkspaceResponseSku {
   /** The name of the SKU. E.g. P3. It is typically a letter+number code */
   name: string;
-  tier?: SkuTier;
+  tier?: SkuTier | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 export interface CreateWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateWorkspaceResponseTagsMap;
+  tags?: CreateWorkspaceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: CreateWorkspaceResponseSku;
+  sku?: CreateWorkspaceResponseSku | undefined;
 }
 export interface DeleteFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -229,9 +229,9 @@ export interface DeleteWorkspaceRequest {
 }
 export interface DeleteWorkspaceResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface GetFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -245,15 +245,15 @@ export interface GetFirmwareRequest {
 }
 export interface GetFirmwareResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: FirmwareProperties;
+  properties?: FirmwareProperties | undefined;
 }
 export type GetSummaryRequestSummaryType =
   | "Firmware"
@@ -273,31 +273,129 @@ export interface GetSummaryRequest {
   /** The Firmware analysis summary name describing the type of summary. */
   summaryType: GetSummaryRequestSummaryType | (string & {});
 }
-/** Describes the type of summary. */
-export type SummaryType =
-  | "Firmware"
-  | "CommonVulnerabilitiesAndExposures"
-  | "BinaryHardening"
-  | "CryptoCertificate"
-  | "CryptoKey";
-/** Properties of an analysis summary. */
-export interface SummaryResourceProperties {
+/** The type of summary. */
+export type BinaryHardeningSummaryResourceSummaryType = "BinaryHardening";
+/** Properties for a binary hardening analysis summary. */
+export interface BinaryHardeningSummaryResource {
   /** The type of summary. */
-  summaryType: SummaryType;
+  summaryType: BinaryHardeningSummaryResourceSummaryType;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
+  /** Total number of binaries that were analyzed */
+  totalFiles?: number | undefined;
+  /** Total number of analyzed files that were found to have a nonexecutable stack */
+  notExecutableStackCount?: number | undefined;
+  /** Total number of analyzed files that were compiled to be a position independent executable */
+  positionIndependentExecutableCount?: number | undefined;
+  /** Total number of analyzed files that have enabled relocation read-only protections */
+  relocationReadOnlyCount?: number | undefined;
+  /** Total number of analyzed files that have stack canaries enabled */
+  stackCanaryCount?: number | undefined;
+  /** Total number of analyzed files that have debug symbols stripped */
+  strippedBinaryCount?: number | undefined;
 }
+/** The type of summary. */
+export type CryptoCertificateSummaryResourceSummaryType = "CryptoCertificate";
+/** Properties for cryptographic certificate summary. */
+export interface CryptoCertificateSummaryResource {
+  /** The type of summary. */
+  summaryType: CryptoCertificateSummaryResourceSummaryType;
+  /** The status of the last operation. */
+  provisioningState?: ProvisioningState | undefined;
+  /** Total number of certificates found. */
+  totalCertificateCount?: number | undefined;
+  /** Total number of paired private keys found for the certificates. */
+  pairedKeyCount?: number | undefined;
+  /** Total number of expired certificates found. */
+  expiredCertificateCount?: number | undefined;
+  /** Total number of nearly expired certificates found. */
+  expiringSoonCertificateCount?: number | undefined;
+  /** Total number of certificates found using a weak signature algorithm. */
+  weakSignatureCount?: number | undefined;
+  /** Total number of certificates found that are self-signed. */
+  selfSignedCertificateCount?: number | undefined;
+  /** Total number of certificates found that have an insecure key size for the key algorithm. */
+  shortKeySizeCount?: number | undefined;
+}
+/** The type of summary. */
+export type CryptoKeySummaryResourceSummaryType = "CryptoKey";
+/** Properties for cryptographic key summary. */
+export interface CryptoKeySummaryResource {
+  /** The type of summary. */
+  summaryType: CryptoKeySummaryResourceSummaryType;
+  /** The status of the last operation. */
+  provisioningState?: ProvisioningState | undefined;
+  /** Total number of cryptographic keys found. */
+  totalKeyCount?: number | undefined;
+  /** Total number of (non-certificate) public keys found. */
+  publicKeyCount?: number | undefined;
+  /** Total number of private keys found. */
+  privateKeyCount?: number | undefined;
+  /** Total number of keys found that have a matching paired key or certificate. */
+  pairedKeyCount?: number | undefined;
+  /** Total number of keys found that have an insecure key size for the algorithm. */
+  shortKeySizeCount?: number | undefined;
+}
+/** The type of summary. */
+export type CveSummarySummaryType = "CommonVulnerabilitiesAndExposures";
+/** Properties for a CVE (Common Vulnerabilities and Exposures) analysis summary (deprecated). */
+export interface CveSummary {
+  /** The type of summary. */
+  summaryType: CveSummarySummaryType;
+  /** The status of the last operation. */
+  provisioningState?: ProvisioningState | undefined;
+  /** The total number of critical severity CVEs detected */
+  criticalCveCount?: number | undefined;
+  /** The total number of high severity CVEs detected */
+  highCveCount?: number | undefined;
+  /** The total number of medium severity CVEs detected */
+  mediumCveCount?: number | undefined;
+  /** The total number of low severity CVEs detected */
+  lowCveCount?: number | undefined;
+  /** The total number of unknown severity CVEs detected */
+  unknownCveCount?: number | undefined;
+}
+/** The type of summary. */
+export type FirmwareSummarySummaryType = "Firmware";
+/** Properties for high level summary of firmware analysis results. */
+export interface FirmwareSummary {
+  /** The type of summary. */
+  summaryType: FirmwareSummarySummaryType;
+  /** The status of the last operation. */
+  provisioningState?: ProvisioningState | undefined;
+  /** Total extracted size of the firmware in bytes. */
+  extractedSize?: number | undefined;
+  /** Firmware file size in bytes. */
+  fileSize?: number | undefined;
+  /** Extracted file count. */
+  extractedFileCount?: number | undefined;
+  /** Components count. */
+  componentCount?: number | undefined;
+  /** Binary count */
+  binaryCount?: number | undefined;
+  /** Time used for analysis */
+  analysisTimeSeconds?: number | undefined;
+  /** The number of root file systems found. */
+  rootFileSystems?: number | undefined;
+}
+/** Properties of an analysis summary. */
+export type SummaryResourceProperties =
+  | BinaryHardeningSummaryResource
+  | CryptoCertificateSummaryResource
+  | CryptoKeySummaryResource
+  | CveSummary
+  | FirmwareSummary;
 export interface GetSummaryResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: SummaryResourceProperties;
+  properties?: SummaryResourceProperties | undefined;
 }
 export interface GetUsageMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -316,19 +414,19 @@ export interface UsageMetricProperties {
   /** The total number of firmwares that are in the workspace. */
   totalFirmwareCount: number;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 export interface GetUsageMetricsResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: UsageMetricProperties;
+  properties?: UsageMetricProperties | undefined;
 }
 export interface GetWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -344,21 +442,21 @@ export type GetWorkspaceResponseTagsMap = { [key: string]: string | undefined };
 export type GetWorkspaceResponseSku = CreateWorkspaceResponseSku;
 export interface GetWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetWorkspaceResponseTagsMap;
+  tags?: GetWorkspaceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: CreateWorkspaceResponseSku;
+  sku?: CreateWorkspaceResponseSku | undefined;
 }
 export interface ListBinaryHardeningByFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -369,53 +467,55 @@ export interface ListBinaryHardeningByFirmwareRequest {
   workspaceName: string;
   /** The id of the firmware. */
   firmwareId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Binary hardening features. */
 export interface BinaryHardeningFeatures {
   /** Flag indicating the binary's stack is set to NX (no-execute). */
-  noExecute?: boolean;
+  noExecute?: boolean | undefined;
   /** Flag indicating the binary was compiled to be a position independent executable. */
-  positionIndependentExecutable?: boolean;
+  positionIndependentExecutable?: boolean | undefined;
   /** Flag indicating the binary has enabled relocation read-only protections. */
-  relocationReadOnly?: boolean;
+  relocationReadOnly?: boolean | undefined;
   /** Flag indicating if the binary was compiled with stack canaries enabled. */
-  canary?: boolean;
+  canary?: boolean | undefined;
   /** Flag indicating if debug symbols have been stripped from the binary. */
-  stripped?: boolean;
+  stripped?: boolean | undefined;
 }
 /** String to indicate if the executable is 32 or 64 bit. */
 export type ExecutableClass = "x86" | "x64";
 /** Binary hardening of a firmware. */
 export interface BinaryHardeningResult {
   /** ID for the binary hardening result. */
-  binaryHardeningId?: string;
+  binaryHardeningId?: string | undefined;
   /** The security hardening features of the binary. */
-  securityHardeningFeatures?: BinaryHardeningFeatures;
+  securityHardeningFeatures?: BinaryHardeningFeatures | undefined;
   /** The architecture of the binary being reported on. */
-  executableArchitecture?: string;
+  executableArchitecture?: string | undefined;
   /** The path to the binary in the firmware. */
-  filePath?: string;
+  filePath?: string | undefined;
   /** The executable class to indicate 32 or 64 bit. */
-  executableClass?: ExecutableClass;
+  executableClass?: ExecutableClass | undefined;
   /** The runpath property of the uploaded binary, which is a method of specifying additional paths to load objects at runtime. */
-  runpath?: string;
+  runpath?: string | undefined;
   /** The rpath property of the uploaded binary, which is a deprecated method of specifying additional paths to load objects at runtime. */
-  rpath?: string;
+  rpath?: string | undefined;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 /** The object representing a firmware analysis binary hardening result resource */
 export interface BinaryHardeningResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: BinaryHardeningResult;
+  properties?: BinaryHardeningResult | undefined;
 }
 /** The BinaryHardeningResource items on this page */
 export type BinaryHardeningResourceListResultValueList = Array<BinaryHardeningResource>;
@@ -424,7 +524,7 @@ export interface BinaryHardeningResourceListResult {
   /** The BinaryHardeningResource items on this page */
   value: BinaryHardeningResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCryptoCertificateByFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -435,19 +535,21 @@ export interface ListCryptoCertificateByFirmwareRequest {
   workspaceName: string;
   /** The id of the firmware. */
   firmwareId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Information on an entity (distinguished name) in a cryptographic certificate. */
 export interface CryptoCertificateEntity {
   /** Common name of the certificate entity. */
-  commonName?: string;
+  commonName?: string | undefined;
   /** Organization of the certificate entity. */
-  organization?: string;
+  organization?: string | undefined;
   /** The organizational unit of the certificate entity. */
-  organizationalUnit?: string;
+  organizationalUnit?: string | undefined;
   /** Geographical state or province of the certificate entity. */
-  state?: string;
+  state?: string | undefined;
   /** Country code of the certificate entity. */
-  country?: string;
+  country?: string | undefined;
 }
 /** Activities for which the cryptographic certificate can be used. */
 export type CertificateUsage =
@@ -474,67 +576,67 @@ export type CryptoCertificateFilePathsList = Array<string>;
 /** Details of a matching paired key or certificate. */
 export interface PairedKey {
   /** ID of the paired key or certificate. */
-  pairedKeyId?: string;
+  pairedKeyId?: string | undefined;
   /** The type indicating whether the paired object is a key or certificate. */
-  type?: string;
+  type?: string | undefined;
 }
 /** Crypto certificate properties */
 export interface CryptoCertificate {
   /** ID for the certificate result. */
-  cryptoCertId?: string;
+  cryptoCertId?: string | undefined;
   /** Name of the certificate. */
-  certificateName?: string;
+  certificateName?: string | undefined;
   /** Subject information of the certificate. */
-  subject?: CryptoCertificateEntity;
+  subject?: CryptoCertificateEntity | undefined;
   /** Issuer information of the certificate. */
-  issuer?: CryptoCertificateEntity;
+  issuer?: CryptoCertificateEntity | undefined;
   /** Issue date for the certificate. */
-  issuedDate?: string;
+  issuedDate?: string | undefined;
   /** Expiration date for the certificate. */
-  expirationDate?: string;
+  expirationDate?: string | undefined;
   /** Role of the certificate (Root CA, etc) */
-  certificateRole?: string;
+  certificateRole?: string | undefined;
   /** The signature algorithm used in the certificate. */
-  signatureAlgorithm?: string;
+  signatureAlgorithm?: string | undefined;
   /** Size of the certificate's key in bits */
-  certificateKeySize?: number;
+  certificateKeySize?: number | undefined;
   /** Key algorithm used in the certificate. */
-  certificateKeyAlgorithm?: string;
+  certificateKeyAlgorithm?: string | undefined;
   /** Encoding used for the certificate. */
-  encoding?: string;
+  encoding?: string | undefined;
   /** Serial number of the certificate. */
-  serialNumber?: string;
+  serialNumber?: string | undefined;
   /** Fingerprint of the certificate. */
-  fingerprint?: string;
+  fingerprint?: string | undefined;
   /** List of functions the certificate can fulfill. */
-  certificateUsage?: CryptoCertificateCertificateUsageList;
+  certificateUsage?: CryptoCertificateCertificateUsageList | undefined;
   /** List of files where this certificate was found. */
-  filePaths?: CryptoCertificateFilePathsList;
+  filePaths?: CryptoCertificateFilePathsList | undefined;
   /** A matching paired private key. */
-  pairedKey?: PairedKey;
+  pairedKey?: PairedKey | undefined;
   /** Indicates if the certificate is expired. */
-  isExpired?: boolean;
+  isExpired?: boolean | undefined;
   /** Indicates if the certificate is self-signed. */
-  isSelfSigned?: boolean;
+  isSelfSigned?: boolean | undefined;
   /** Indicates the signature algorithm used is insecure according to NIST guidance. */
-  isWeakSignature?: boolean;
+  isWeakSignature?: boolean | undefined;
   /** Indicates the certificate's key size is considered too small to be secure for the key algorithm according to NIST guidance. */
-  isShortKeySize?: boolean;
+  isShortKeySize?: boolean | undefined;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 /** The object representing a firmware analysis crypto certificate resource */
 export interface CryptoCertificateResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: CryptoCertificate;
+  properties?: CryptoCertificate | undefined;
 }
 /** The CryptoCertificateResource items on this page */
 export type CryptoCertificateResourceListResultValueList = Array<CryptoCertificateResource>;
@@ -543,7 +645,7 @@ export interface CryptoCertificateResourceListResult {
   /** The CryptoCertificateResource items on this page */
   value: CryptoCertificateResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCryptoKeyByFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -554,6 +656,8 @@ export interface ListCryptoKeyByFirmwareRequest {
   workspaceName: string;
   /** The id of the firmware. */
   firmwareId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Different types of cryptographic keys. */
 export type CryptoKeyType = "Public" | "Private";
@@ -564,36 +668,36 @@ export type CryptoKeyFilePathsList = Array<string>;
 /** Crypto key properties */
 export interface CryptoKey {
   /** ID for the key result. */
-  cryptoKeyId?: string;
+  cryptoKeyId?: string | undefined;
   /** Type of the key (public or private). */
-  keyType?: CryptoKeyType;
+  keyType?: CryptoKeyType | undefined;
   /** Size of the key in bits. */
-  cryptoKeySize?: number;
+  cryptoKeySize?: number | undefined;
   /** Key algorithm name. */
-  keyAlgorithm?: string;
+  keyAlgorithm?: string | undefined;
   /** Functions the key can fulfill. */
-  usage?: CryptoKeyUsageList;
+  usage?: CryptoKeyUsageList | undefined;
   /** List of files where this key was found. */
-  filePaths?: CryptoKeyFilePathsList;
+  filePaths?: CryptoKeyFilePathsList | undefined;
   /** A matching paired key or certificate. */
-  pairedKey?: PairedKey;
+  pairedKey?: PairedKey | undefined;
   /** Indicates the key size is considered too small to be secure for the algorithm according to NIST guidance. */
-  isShortKeySize?: boolean;
+  isShortKeySize?: boolean | undefined;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 /** The object representing a firmware analysis crypto key resource */
 export interface CryptoKeyResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: CryptoKey;
+  properties?: CryptoKey | undefined;
 }
 /** The CryptoKeyResource items on this page */
 export type CryptoKeyResourceListResultValueList = Array<CryptoKeyResource>;
@@ -602,7 +706,7 @@ export interface CryptoKeyResourceListResult {
   /** The CryptoKeyResource items on this page */
   value: CryptoKeyResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCveByFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -613,83 +717,85 @@ export interface ListCveByFirmwareRequest {
   workspaceName: string;
   /** The id of the firmware. */
   firmwareId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Legacy component of a CVE result. */
 export interface CveComponent {
   /** ID of the SBOM component. */
-  componentId?: string;
+  componentId?: string | undefined;
   /** Name of the SBOM component. */
-  name?: string;
+  name?: string | undefined;
   /** Version of the SBOM component. */
-  version?: string;
+  version?: string | undefined;
 }
 /** Common Vulnerability Scoring System values. */
 export interface CvssScore {
   /** The version of the Common Vulnerability Scoring System (CVSS). */
   version: number;
   /** The score of the CVE according to the CVSS specified. */
-  score?: number;
+  score?: number | undefined;
 }
 /** All known CVSS scores for the CVE. */
 export type CveResultCvssScoresList = Array<CvssScore>;
 /** Properties of a reference link for a CVE. */
 export interface CveLink {
   /** The destination of the reference link. */
-  href?: string;
+  href?: string | undefined;
   /** The label of the reference link. */
-  label?: string;
+  label?: string | undefined;
 }
 /** The list of reference links for the CVE. */
 export type CveResultLinksList = Array<CveLink>;
 /** Details of a CVE detected in firmware. */
 export interface CveResult {
   /** ID of the CVE result. */
-  cveId?: string;
+  cveId?: string | undefined;
   /** ID of the affected SBOM component. */
-  componentId?: string;
+  componentId?: string | undefined;
   /** Name of the affected SBOM component. */
-  componentName?: string;
+  componentName?: string | undefined;
   /** Version of the affected SBOM component. */
-  componentVersion?: string;
+  componentVersion?: string | undefined;
   /** Severity of the CVE. */
-  severity?: string;
+  severity?: string | undefined;
   /** Name of the CVE. */
-  cveName?: string;
+  cveName?: string | undefined;
   /** Legacy property for what is now componentName */
-  component?: CveComponent;
+  component?: CveComponent | undefined;
   /** Legacy property for the effective CVE score (deprecated). */
-  cvssScore?: string;
+  cvssScore?: string | undefined;
   /** Legacy property for the CVE CVSS version 2 score, if one existed. (deprecated) */
-  cvssV2Score?: string;
+  cvssV2Score?: string | undefined;
   /** Legacy property for the CVE CVSS version 3 score, if one existed. (deprecated) */
-  cvssV3Score?: string;
+  cvssV3Score?: string | undefined;
   /** Legacy property for the what CVSS version score was stored in the cvssScore property (deprecated). */
-  cvssVersion?: string;
+  cvssVersion?: string | undefined;
   /** The most recent CVSS score of the CVE. */
-  effectiveCvssScore?: number;
+  effectiveCvssScore?: number | undefined;
   /** The version of the effectiveCvssScore property. */
-  effectiveCvssVersion?: number;
+  effectiveCvssVersion?: number | undefined;
   /** All known CVSS scores for the CVE. */
-  cvssScores?: CveResultCvssScoresList;
+  cvssScores?: CveResultCvssScoresList | undefined;
   /** The list of reference links for the CVE. */
-  links?: CveResultLinksList;
+  links?: CveResultLinksList | undefined;
   /** The CVE description. */
-  description?: string;
+  description?: string | undefined;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 /** The object representing a firmware analysis CVE result resource */
 export interface CveResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: CveResult;
+  properties?: CveResult | undefined;
 }
 /** The CveResource items on this page */
 export type CveResourceListResultValueList = Array<CveResource>;
@@ -698,7 +804,7 @@ export interface CveResourceListResult {
   /** The CveResource items on this page */
   value: CveResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListFirmwareByWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -707,19 +813,21 @@ export interface ListFirmwareByWorkspaceRequest {
   resourceGroupName: string;
   /** The name of the firmware analysis workspace. */
   workspaceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Firmware definition */
 export interface Firmware {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: FirmwareProperties;
+  properties?: FirmwareProperties | undefined;
 }
 /** The Firmware items on this page */
 export type FirmwareListResultValueList = Array<Firmware>;
@@ -728,19 +836,22 @@ export interface FirmwareListResult {
   /** The Firmware items on this page */
   value: FirmwareListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Localized display information for this particular operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
-  provider?: string;
+  provider?: string | undefined;
   /** The localized friendly name of the resource type related to this operation. E.g. "Virtual Machines" or "Job Schedule Collections". */
-  resource?: string;
+  resource?: string | undefined;
   /** The concise, localized friendly name for the operation; suitable for dropdowns. E.g. "Create or Update Virtual Machine", "Restart Virtual Machine". */
-  operation?: string;
+  operation?: string | undefined;
   /** The short, localized friendly description of the operation; suitable for tool tips and detailed views. */
-  description?: string;
+  description?: string | undefined;
 }
 /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
 export type OperationOrigin = "user" | "system" | "user,system";
@@ -749,23 +860,23 @@ export type OperationActionType = "Internal";
 /** Details of a REST API operation, returned from the Resource Provider Operations API */
 export interface Operation {
   /** The name of the operation, as per Resource-Based Access Control (RBAC). Examples: "Microsoft.Compute/virtualMachines/write", "Microsoft.Compute/virtualMachines/capture/action" */
-  name?: string;
+  name?: string | undefined;
   /** Whether the operation applies to data-plane. This is "true" for data-plane operations and "false" for ARM/control-plane operations. */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** Localized display information for this particular operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Enum. Indicates the action type. "Internal" refers to actions that are for internal only APIs. */
-  actionType?: OperationActionType;
+  actionType?: OperationActionType | undefined;
 }
 /** List of operations supported by the resource provider */
 export type ListOperationsResponseValueList = Array<Operation>;
 export interface ListOperationsResponse {
   /** List of operations supported by the resource provider */
-  value?: ListOperationsResponseValueList;
+  value: ListOperationsResponseValueList;
   /** URL to get the next set of operation list results (if there are any). */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPasswordHashByFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -776,38 +887,40 @@ export interface ListPasswordHashByFirmwareRequest {
   workspaceName: string;
   /** The id of the firmware. */
   firmwareId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Password hash properties */
 export interface PasswordHash {
   /** ID for password hash */
-  passwordHashId?: string | Redacted.Redacted<string>;
+  passwordHashId?: string | Redacted.Redacted<string> | undefined;
   /** File path of the password hash */
-  filePath?: string;
+  filePath?: string | undefined;
   /** Salt of the password hash */
-  salt?: string;
+  salt?: string | undefined;
   /** Hash of the password */
-  hash?: string;
+  hash?: string | undefined;
   /** Context of password hash */
-  context?: string;
+  context?: string | undefined;
   /** User name of password hash */
-  username?: string;
+  username?: string | undefined;
   /** Algorithm of the password hash */
-  algorithm?: string;
+  algorithm?: string | undefined;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 /** The object representing a firmware analysis password hash result resource */
 export interface PasswordHashResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: PasswordHash;
+  properties?: PasswordHash | undefined;
 }
 /** The PasswordHashResource items on this page */
 export type PasswordHashResourceListResultValueList = Array<PasswordHashResource>;
@@ -816,7 +929,7 @@ export interface PasswordHashResourceListResult {
   /** The PasswordHashResource items on this page */
   value: PasswordHashResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSbomComponentByFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -827,36 +940,38 @@ export interface ListSbomComponentByFirmwareRequest {
   workspaceName: string;
   /** The id of the firmware. */
   firmwareId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** File paths related to the component. Note, relatedFiles should be used instead of this property. */
 export type SbomComponentFilePathsList = Array<string>;
 /** SBOM component of a firmware. */
 export interface SbomComponent {
   /** ID for the component. */
-  componentId?: string;
+  componentId?: string | undefined;
   /** Name for the component. */
-  componentName?: string;
+  componentName?: string | undefined;
   /** Version for the component. */
-  version?: string;
+  version?: string | undefined;
   /** License for the component. */
-  license?: string;
+  license?: string | undefined;
   /** File paths related to the component. Note, relatedFiles should be used instead of this property. */
-  filePaths?: SbomComponentFilePathsList;
+  filePaths?: SbomComponentFilePathsList | undefined;
   /** The status of the last operation. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
 }
 /** The object representing a firmware analysis SBOM component result resource */
 export interface SbomComponentResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: SbomComponent;
+  properties?: SbomComponent | undefined;
 }
 /** The SbomComponentResource items on this page */
 export type SbomComponentResourceListResultValueList = Array<SbomComponentResource>;
@@ -865,7 +980,7 @@ export interface SbomComponentResourceListResult {
   /** The SbomComponentResource items on this page */
   value: SbomComponentResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSummaryByFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -876,19 +991,21 @@ export interface ListSummaryByFirmwareRequest {
   workspaceName: string;
   /** The id of the firmware. */
   firmwareId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The object representing a firmware analysis summary resource. */
 export interface SummaryResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: SummaryResourceProperties;
+  properties?: SummaryResourceProperties | undefined;
 }
 /** The SummaryResource items on this page */
 export type SummaryResourceListResultValueList = Array<SummaryResource>;
@@ -897,7 +1014,7 @@ export interface SummaryResourceListResult {
   /** The SummaryResource items on this page */
   value: SummaryResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListUsageMetricsByWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -906,19 +1023,21 @@ export interface ListUsageMetricsByWorkspaceRequest {
   resourceGroupName: string;
   /** The name of the firmware analysis workspace. */
   workspaceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The object representing how many firmwares the user has uploaded to the workspace. */
 export interface UsageMetric {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: UsageMetricProperties;
+  properties?: UsageMetricProperties | undefined;
 }
 /** The UsageMetric items on this page */
 export type UsageMetricListResultValueList = Array<UsageMetric>;
@@ -927,13 +1046,15 @@ export interface UsageMetricListResult {
   /** The UsageMetric items on this page */
   value: UsageMetricListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListWorkspaceByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type WorkspaceTagsMap = { [key: string]: string | undefined };
@@ -942,21 +1063,21 @@ export type WorkspaceSku = CreateWorkspaceResponseSku;
 /** Firmware analysis workspace. */
 export interface Workspace {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: WorkspaceTagsMap;
+  tags?: WorkspaceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: CreateWorkspaceResponseSku;
+  sku?: CreateWorkspaceResponseSku | undefined;
 }
 /** The Workspace items on this page */
 export type WorkspaceListResultValueList = Array<Workspace>;
@@ -965,11 +1086,13 @@ export interface WorkspaceListResult {
   /** The Workspace items on this page */
   value: WorkspaceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListWorkspaceBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface UpdateFirmwareRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -981,19 +1104,19 @@ export interface UpdateFirmwareRequest {
   /** The id of the firmware. */
   firmwareId: string;
   /** The editable properties of a firmware */
-  properties?: FirmwarePropertiesInput;
+  properties?: FirmwarePropertiesInput | undefined;
 }
 export interface UpdateFirmwareResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: FirmwareProperties;
+  properties?: FirmwareProperties | undefined;
 }
 /** This field is required to be implemented by the Resource Provider if the service has more than one tier, but is not required on a PUT. */
 export type AzureResourceManagerCommonTypesSkuUpdateTier =
@@ -1004,15 +1127,15 @@ export type AzureResourceManagerCommonTypesSkuUpdateTier =
 /** The resource model definition representing SKU */
 export interface AzureResourceManagerCommonTypesSkuUpdate {
   /** The name of the SKU. Ex - P3. It is typically a letter+number code */
-  name?: string;
+  name?: string | undefined;
   /** This field is required to be implemented by the Resource Provider if the service has more than one tier, but is not required on a PUT. */
-  tier?: AzureResourceManagerCommonTypesSkuUpdateTier | (string & {});
+  tier?: AzureResourceManagerCommonTypesSkuUpdateTier | (string & {}) | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 /** Resource tags. */
 export type UpdateWorkspaceRequestTagsMap = { [key: string]: string | undefined };
@@ -1024,9 +1147,9 @@ export interface UpdateWorkspaceRequest {
   /** The name of the firmware analysis workspace. */
   workspaceName: string;
   /** The SKU (Stock Keeping Unit) assigned to this resource. */
-  sku?: AzureResourceManagerCommonTypesSkuUpdate;
+  sku?: AzureResourceManagerCommonTypesSkuUpdate | undefined;
   /** Resource tags. */
-  tags?: UpdateWorkspaceRequestTagsMap;
+  tags?: UpdateWorkspaceRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateWorkspaceResponseTagsMap = { [key: string]: string | undefined };
@@ -1034,21 +1157,21 @@ export type UpdateWorkspaceResponseTagsMap = { [key: string]: string | undefined
 export type UpdateWorkspaceResponseSku = CreateWorkspaceResponseSku;
 export interface UpdateWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateWorkspaceResponseTagsMap;
+  tags?: UpdateWorkspaceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WorkspaceProperties;
+  properties?: WorkspaceProperties | undefined;
   /** The resource model definition representing SKU */
-  sku?: CreateWorkspaceResponseSku;
+  sku?: CreateWorkspaceResponseSku | undefined;
 }
 export interface WorkspacesGenerateUploadUrlRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1058,12 +1181,12 @@ export interface WorkspacesGenerateUploadUrlRequest {
   /** The name of the firmware analysis workspace. */
   workspaceName: string;
   /** A unique ID for the firmware to be uploaded. */
-  firmwareId?: string;
+  firmwareId?: string | undefined;
 }
 /** Url data for creating or accessing a blob file. */
 export interface UrlToken {
   /** SAS URL for creating or accessing a blob file. */
-  url?: string;
+  url?: string | undefined;
 }
 export type CreateFirmwareError = AzureOpError;
 /** The operation to create a firmware. */
@@ -1075,7 +1198,8 @@ export const CreateFirmware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CreateFirmwareRequest>,
   output: __S(51, __c3, 3) as any as S.Schema<CreateFirmwareResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1092,7 +1216,8 @@ export const CreateWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c4, 0) as any as S.Schema<CreateWorkspaceRequest>,
   output: __S(99, __c6, 3) as any as S.Schema<CreateWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1109,7 +1234,8 @@ export const DeleteFirmware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c18, 0) as any as S.Schema<DeleteFirmwareRequest>,
   output: __S(80, __c5, 0) as any as S.Schema<DeleteFirmwareResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1126,7 +1252,8 @@ export const DeleteWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c22, 0) as any as S.Schema<DeleteWorkspaceRequest>,
   output: __S(353, __c22, 1) as any as S.Schema<DeleteWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1143,7 +1270,8 @@ export const GetFirmware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c23, 0) as any as S.Schema<GetFirmwareRequest>,
   output: __S(51, __c3, 3) as any as S.Schema<GetFirmwareResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1159,8 +1287,9 @@ export const GetSummary: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(384, __c24, 0) as any as S.Schema<GetSummaryRequest>,
-  output: __S(401, __c25, 1) as any as S.Schema<GetSummaryResponse>,
-  errors: [UnknownAzureError],
+  output: __S(406, __c25, 6) as any as S.Schema<GetSummaryResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1177,7 +1306,8 @@ export const GetUsageMetrics: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(416, __c26, 0) as any as S.Schema<GetUsageMetricsRequest>,
   output: __S(433, __c27, 1) as any as S.Schema<GetUsageMetricsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1194,7 +1324,8 @@ export const GetWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c28, 0) as any as S.Schema<GetWorkspaceRequest>,
   output: __S(99, __c6, 3) as any as S.Schema<GetWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1203,207 +1334,303 @@ export const GetWorkspace: API.OperationMethod<
 
 export type ListBinaryHardeningByFirmwareError = AzureOpError;
 /** Lists binary hardening analysis results of a firmware. */
-export const ListBinaryHardeningByFirmware: API.OperationMethod<
+export const ListBinaryHardeningByFirmware: API.PaginatedOperationMethod<
   ListBinaryHardeningByFirmwareRequest,
   BinaryHardeningResourceListResult,
   ListBinaryHardeningByFirmwareError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  BinaryHardeningResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(464, __c29, 0) as any as S.Schema<ListBinaryHardeningByFirmwareRequest>,
   output: __S(469, __c29, 5) as any as S.Schema<BinaryHardeningResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListBinaryHardeningByFirmware",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCryptoCertificateByFirmwareError = AzureOpError;
 /** Lists crypto certificate analysis results of a firmware. */
-export const ListCryptoCertificateByFirmware: API.OperationMethod<
+export const ListCryptoCertificateByFirmware: API.PaginatedOperationMethod<
   ListCryptoCertificateByFirmwareRequest,
   CryptoCertificateResourceListResult,
   ListCryptoCertificateByFirmwareError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CryptoCertificateResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(480, __c30, 0) as any as S.Schema<ListCryptoCertificateByFirmwareRequest>,
   output: __S(486, __c30, 6) as any as S.Schema<CryptoCertificateResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCryptoCertificateByFirmware",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCryptoKeyByFirmwareError = AzureOpError;
 /** Lists crypto key analysis results of a firmware. */
-export const ListCryptoKeyByFirmware: API.OperationMethod<
+export const ListCryptoKeyByFirmware: API.PaginatedOperationMethod<
   ListCryptoKeyByFirmwareRequest,
   CryptoKeyResourceListResult,
   ListCryptoKeyByFirmwareError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CryptoKeyResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(112, __c7, 0) as any as S.Schema<ListCryptoKeyByFirmwareRequest>,
   output: __S(116, __c7, 4) as any as S.Schema<CryptoKeyResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCryptoKeyByFirmware",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCveByFirmwareError = AzureOpError;
 /** Lists CVE analysis results of a firmware. */
-export const ListCveByFirmware: API.OperationMethod<
+export const ListCveByFirmware: API.PaginatedOperationMethod<
   ListCveByFirmwareRequest,
   CveResourceListResult,
   ListCveByFirmwareError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CveResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(128, __c8, 0) as any as S.Schema<ListCveByFirmwareRequest>,
   output: __S(137, __c8, 9) as any as S.Schema<CveResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCveByFirmware",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFirmwareByWorkspaceError = AzureOpError;
 /** Lists all of firmwares inside a workspace. */
-export const ListFirmwareByWorkspace: API.OperationMethod<
+export const ListFirmwareByWorkspace: API.PaginatedOperationMethod<
   ListFirmwareByWorkspaceRequest,
   FirmwareListResult,
   ListFirmwareByWorkspaceError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Firmware
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(144, __c9, 0) as any as S.Schema<ListFirmwareByWorkspaceRequest>,
   output: __S(146, __c9, 2) as any as S.Schema<FirmwareListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFirmwareByWorkspace",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** List the operations for the provider */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ListOperationsResponse,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(160, __c10, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(164, __c10, 4) as any as S.Schema<ListOperationsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPasswordHashByFirmwareError = AzureOpError;
 /** Lists password hash analysis results of a firmware. */
-export const ListPasswordHashByFirmware: API.OperationMethod<
+export const ListPasswordHashByFirmware: API.PaginatedOperationMethod<
   ListPasswordHashByFirmwareRequest,
   PasswordHashResourceListResult,
   ListPasswordHashByFirmwareError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PasswordHashResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(176, __c11, 0) as any as S.Schema<ListPasswordHashByFirmwareRequest>,
   output: __S(180, __c11, 4) as any as S.Schema<PasswordHashResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPasswordHashByFirmware",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSbomComponentByFirmwareError = AzureOpError;
 /** Lists sbom analysis results of a firmware. */
-export const ListSbomComponentByFirmware: API.OperationMethod<
+export const ListSbomComponentByFirmware: API.PaginatedOperationMethod<
   ListSbomComponentByFirmwareRequest,
   SbomComponentResourceListResult,
   ListSbomComponentByFirmwareError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SbomComponentResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(192, __c12, 0) as any as S.Schema<ListSbomComponentByFirmwareRequest>,
   output: __S(196, __c12, 4) as any as S.Schema<SbomComponentResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSbomComponentByFirmware",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSummaryByFirmwareError = AzureOpError;
 /** Lists analysis result summary names of a firmware. To fetch the full summary data, get that summary by name. */
-export const ListSummaryByFirmware: API.OperationMethod<
+export const ListSummaryByFirmware: API.PaginatedOperationMethod<
   ListSummaryByFirmwareRequest,
   SummaryResourceListResult,
   ListSummaryByFirmwareError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SummaryResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(208, __c13, 0) as any as S.Schema<ListSummaryByFirmwareRequest>,
   output: __S(210, __c13, 2) as any as S.Schema<SummaryResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSummaryByFirmware",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListUsageMetricsByWorkspaceError = AzureOpError;
 /** Lists monthly usage information for a workspace. */
-export const ListUsageMetricsByWorkspace: API.OperationMethod<
+export const ListUsageMetricsByWorkspace: API.PaginatedOperationMethod<
   ListUsageMetricsByWorkspaceRequest,
   UsageMetricListResult,
   ListUsageMetricsByWorkspaceError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  UsageMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(224, __c14, 0) as any as S.Schema<ListUsageMetricsByWorkspaceRequest>,
   output: __S(226, __c14, 2) as any as S.Schema<UsageMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListUsageMetricsByWorkspace",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWorkspaceByResourceGroupError = AzureOpError;
 /** Lists all of the firmware analysis workspaces in the specified resource group. */
-export const ListWorkspaceByResourceGroup: API.OperationMethod<
+export const ListWorkspaceByResourceGroup: API.PaginatedOperationMethod<
   ListWorkspaceByResourceGroupRequest,
   WorkspaceListResult,
   ListWorkspaceByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Workspace
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(240, __c15, 0) as any as S.Schema<ListWorkspaceByResourceGroupRequest>,
   output: __S(257, __c16, 1) as any as S.Schema<WorkspaceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWorkspaceByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWorkspaceBySubscriptionError = AzureOpError;
 /** Lists all of the firmware analysis workspaces in the specified subscription. */
-export const ListWorkspaceBySubscription: API.OperationMethod<
+export const ListWorkspaceBySubscription: API.PaginatedOperationMethod<
   ListWorkspaceBySubscriptionRequest,
   WorkspaceListResult,
   ListWorkspaceBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Workspace
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(272, __c17, 0) as any as S.Schema<ListWorkspaceBySubscriptionRequest>,
   output: __S(257, __c16, 1) as any as S.Schema<WorkspaceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWorkspaceBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type UpdateFirmwareError = AzureOpError;
 /** The operation to update firmware. */
@@ -1415,7 +1642,8 @@ export const UpdateFirmware: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(304, __c19, 0) as any as S.Schema<UpdateFirmwareRequest>,
   output: __S(51, __c3, 3) as any as S.Schema<UpdateFirmwareResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1432,7 +1660,8 @@ export const UpdateWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(321, __c20, 1) as any as S.Schema<UpdateWorkspaceRequest>,
   output: __S(99, __c6, 3) as any as S.Schema<UpdateWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1449,7 +1678,8 @@ export const WorkspacesGenerateUploadUrl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(336, __c21, 0) as any as S.Schema<WorkspacesGenerateUploadUrlRequest>,
   output: __S(337, __c21, 1) as any as S.Schema<UrlToken>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1620,12 +1850,14 @@ function __c7(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           firmwareId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares/{firmwareId}/cryptoKeys",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCryptoKeyByFirmwareRequest" });
@@ -1673,12 +1905,14 @@ function __c8(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           firmwareId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares/{firmwareId}/cves",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCveByFirmwareRequest" });
@@ -1759,12 +1993,14 @@ function __c9(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFirmwareByWorkspaceRequest" });
@@ -1783,12 +2019,15 @@ function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.IoTFirmwareDefense/operations",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -1816,7 +2055,7 @@ function __c10(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(163, __c10, 3)),
+          value: __S(163, __c10, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
@@ -1831,12 +2070,14 @@ function __c11(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           firmwareId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares/{firmwareId}/passwordHashes",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPasswordHashByFirmwareRequest" });
@@ -1883,12 +2124,14 @@ function __c12(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           firmwareId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares/{firmwareId}/sbomComponents",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSbomComponentByFirmwareRequest" });
@@ -1933,17 +2176,19 @@ function __c13(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           firmwareId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares/{firmwareId}/summaries",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSummaryByFirmwareRequest" });
     case 1:
-      return S.Array(__S(401, __c25, 1));
+      return S.Array(__S(406, __c25, 6));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -1961,12 +2206,14 @@ function __c14(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/usageMetrics",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListUsageMetricsByWorkspaceRequest" });
@@ -1988,12 +2235,14 @@ function __c15(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListWorkspaceByResourceGroupRequest" });
@@ -2018,12 +2267,14 @@ function __c17(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.IoTFirmwareDefense/workspaces",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListWorkspaceBySubscriptionRequest" });
@@ -2201,16 +2452,82 @@ function __c25(j: number): any {
         S.Struct({
           summaryType: S.String,
           provisioningState: S.optional(S.String),
+          totalFiles: S.optional(S.Number),
+          notExecutableStackCount: S.optional(S.Number),
+          positionIndependentExecutableCount: S.optional(S.Number),
+          relocationReadOnlyCount: S.optional(S.Number),
+          stackCanaryCount: S.optional(S.Number),
+          strippedBinaryCount: S.optional(S.Number),
         }),
-      ).annotate({ identifier: "SummaryResourceProperties" });
+      ).annotate({ identifier: "BinaryHardeningSummaryResource" });
     case 1:
+      return S.suspend(() =>
+        S.Struct({
+          summaryType: S.String,
+          provisioningState: S.optional(S.String),
+          totalCertificateCount: S.optional(S.Number),
+          pairedKeyCount: S.optional(S.Number),
+          expiredCertificateCount: S.optional(S.Number),
+          expiringSoonCertificateCount: S.optional(S.Number),
+          weakSignatureCount: S.optional(S.Number),
+          selfSignedCertificateCount: S.optional(S.Number),
+          shortKeySizeCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "CryptoCertificateSummaryResource" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          summaryType: S.String,
+          provisioningState: S.optional(S.String),
+          totalKeyCount: S.optional(S.Number),
+          publicKeyCount: S.optional(S.Number),
+          privateKeyCount: S.optional(S.Number),
+          pairedKeyCount: S.optional(S.Number),
+          shortKeySizeCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "CryptoKeySummaryResource" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          summaryType: S.String,
+          provisioningState: S.optional(S.String),
+          criticalCveCount: S.optional(S.Number),
+          highCveCount: S.optional(S.Number),
+          mediumCveCount: S.optional(S.Number),
+          lowCveCount: S.optional(S.Number),
+          unknownCveCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "CveSummary" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          summaryType: S.String,
+          provisioningState: S.optional(S.String),
+          extractedSize: S.optional(S.Number),
+          fileSize: S.optional(S.Number),
+          extractedFileCount: S.optional(S.Number),
+          componentCount: S.optional(S.Number),
+          binaryCount: S.optional(S.Number),
+          analysisTimeSeconds: S.optional(S.Number),
+          rootFileSystems: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "FirmwareSummary" });
+    case 5:
+      return S.Union([
+        __S(400, __c25, 0),
+        __S(401, __c25, 1),
+        __S(402, __c25, 2),
+        __S(403, __c25, 3),
+        __S(404, __c25, 4),
+      ]);
+    case 6:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(16, __c1, 0)),
-          properties: S.optional(__S(400, __c25, 0)),
+          properties: S.optional(__S(405, __c25, 5)),
         }),
       ).annotate({ identifier: "GetSummaryResponse" });
   }
@@ -2285,12 +2602,14 @@ function __c29(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           firmwareId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares/{firmwareId}/binaryHardeningResults",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListBinaryHardeningByFirmwareRequest" });
@@ -2347,12 +2666,14 @@ function __c30(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           workspaceName: S.String.pipe(T.Label()),
           firmwareId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.IoTFirmwareDefense/workspaces/{workspaceName}/firmwares/{firmwareId}/cryptoCertificates",
             code: 200,
             apiVersion: "2025-08-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCryptoCertificateByFirmwareRequest" });

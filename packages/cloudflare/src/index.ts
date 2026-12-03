@@ -7,6 +7,7 @@
  */
 export * from "./credentials.ts";
 export * from "./errors.ts";
+export * as Jurisdiction from "./jurisdiction.ts";
 export * as T from "./traits.ts";
 export {
   CloudflareProtocol,
@@ -16,4 +17,3 @@ export {
 } from "./protocol.ts";
 export { cloudflarePaginate, ResultInfo } from "./pagination.ts";
 export * as Retry from "./retry.ts";
-export * from "./services/index.ts";

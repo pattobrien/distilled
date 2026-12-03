@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -232,8 +234,8 @@ export type PhoneNumber = string;
 export type ContactNotes = string;
 export interface EmergencyContact {
   EmailAddress: string;
-  PhoneNumber?: string;
-  ContactNotes?: string;
+  PhoneNumber?: string | undefined;
+  ContactNotes?: string | undefined;
 }
 export type EmergencyContactList = EmergencyContact[];
 export interface AssociateProactiveEngagementDetailsRequest {
@@ -245,17 +247,17 @@ export type ResourceArn = string;
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface CreateProtectionRequest {
   Name: string;
   ResourceArn: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface CreateProtectionResponse {
-  ProtectionId?: string;
+  ProtectionId?: string | undefined;
 }
 export type ProtectionGroupId = string;
 export type ProtectionGroupAggregation = "SUM" | "MEAN" | "MAX" | (string & {});
@@ -273,9 +275,9 @@ export interface CreateProtectionGroupRequest {
   ProtectionGroupId: string;
   Aggregation: ProtectionGroupAggregation;
   Pattern: ProtectionGroupPattern;
-  ResourceType?: ProtectedResourceType;
-  Members?: string[];
-  Tags?: Tag[];
+  ResourceType?: ProtectedResourceType | undefined;
+  Members?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateProtectionGroupResponse {}
 export interface CreateSubscriptionRequest {}
@@ -296,24 +298,24 @@ export interface DescribeAttackRequest {
 }
 export type SubResourceType = "IP" | "URL" | (string & {});
 export interface SummarizedCounter {
-  Name?: string;
-  Max?: number;
-  Average?: number;
-  Sum?: number;
-  N?: number;
-  Unit?: string;
+  Name?: string | undefined;
+  Max?: number | undefined;
+  Average?: number | undefined;
+  Sum?: number | undefined;
+  N?: number | undefined;
+  Unit?: string | undefined;
 }
 export type SummarizedCounterList = SummarizedCounter[];
 export interface SummarizedAttackVector {
   VectorType: string;
-  VectorCounters?: SummarizedCounter[];
+  VectorCounters?: SummarizedCounter[] | undefined;
 }
 export type SummarizedAttackVectorList = SummarizedAttackVector[];
 export interface SubResourceSummary {
-  Type?: SubResourceType;
-  Id?: string;
-  AttackVectors?: SummarizedAttackVector[];
-  Counters?: SummarizedCounter[];
+  Type?: SubResourceType | undefined;
+  Id?: string | undefined;
+  AttackVectors?: SummarizedAttackVector[] | undefined;
+  Counters?: SummarizedCounter[] | undefined;
 }
 export type SubResourceSummaryList = SubResourceSummary[];
 export type AttackTimestamp = Date;
@@ -329,51 +331,51 @@ export type AttackPropertyIdentifier =
   | "WORDPRESS_PINGBACK_SOURCE"
   | (string & {});
 export interface Contributor {
-  Name?: string;
-  Value?: number;
+  Name?: string | undefined;
+  Value?: number | undefined;
 }
 export type TopContributors = Contributor[];
 export type Unit = "BITS" | "BYTES" | "PACKETS" | "REQUESTS" | (string & {});
 export interface AttackProperty {
-  AttackLayer?: AttackLayer;
-  AttackPropertyIdentifier?: AttackPropertyIdentifier;
-  TopContributors?: Contributor[];
-  Unit?: Unit;
-  Total?: number;
+  AttackLayer?: AttackLayer | undefined;
+  AttackPropertyIdentifier?: AttackPropertyIdentifier | undefined;
+  TopContributors?: Contributor[] | undefined;
+  Unit?: Unit | undefined;
+  Total?: number | undefined;
 }
 export type AttackProperties = AttackProperty[];
 export interface Mitigation {
-  MitigationName?: string;
+  MitigationName?: string | undefined;
 }
 export type MitigationList = Mitigation[];
 export interface AttackDetail {
-  AttackId?: string;
-  ResourceArn?: string;
-  SubResources?: SubResourceSummary[];
-  StartTime?: Date;
-  EndTime?: Date;
-  AttackCounters?: SummarizedCounter[];
-  AttackProperties?: AttackProperty[];
-  Mitigations?: Mitigation[];
+  AttackId?: string | undefined;
+  ResourceArn?: string | undefined;
+  SubResources?: SubResourceSummary[] | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  AttackCounters?: SummarizedCounter[] | undefined;
+  AttackProperties?: AttackProperty[] | undefined;
+  Mitigations?: Mitigation[] | undefined;
 }
 export interface DescribeAttackResponse {
-  Attack?: AttackDetail;
+  Attack?: AttackDetail | undefined;
 }
 export interface DescribeAttackStatisticsRequest {}
 export interface TimeRange {
-  FromInclusive?: Date;
-  ToExclusive?: Date;
+  FromInclusive?: Date | undefined;
+  ToExclusive?: Date | undefined;
 }
 export interface AttackVolumeStatistics {
   Max: number;
 }
 export interface AttackVolume {
-  BitsPerSecond?: AttackVolumeStatistics;
-  PacketsPerSecond?: AttackVolumeStatistics;
-  RequestsPerSecond?: AttackVolumeStatistics;
+  BitsPerSecond?: AttackVolumeStatistics | undefined;
+  PacketsPerSecond?: AttackVolumeStatistics | undefined;
+  RequestsPerSecond?: AttackVolumeStatistics | undefined;
 }
 export interface AttackStatisticsDataItem {
-  AttackVolume?: AttackVolume;
+  AttackVolume?: AttackVolume | undefined;
   AttackCount: number;
 }
 export type AttackStatisticsDataList = AttackStatisticsDataItem[];
@@ -384,16 +386,16 @@ export interface DescribeAttackStatisticsResponse {
 export interface DescribeDRTAccessRequest {}
 export type LogBucketList = string[];
 export interface DescribeDRTAccessResponse {
-  RoleArn?: string;
-  LogBucketList?: string[];
+  RoleArn?: string | undefined;
+  LogBucketList?: string[] | undefined;
 }
 export interface DescribeEmergencyContactSettingsRequest {}
 export interface DescribeEmergencyContactSettingsResponse {
-  EmergencyContactList?: EmergencyContact[];
+  EmergencyContactList?: EmergencyContact[] | undefined;
 }
 export interface DescribeProtectionRequest {
-  ProtectionId?: string;
-  ResourceArn?: string;
+  ProtectionId?: string | undefined;
+  ResourceArn?: string | undefined;
 }
 export type HealthCheckId = string;
 export type HealthCheckIds = string[];
@@ -401,23 +403,25 @@ export type ApplicationLayerAutomaticResponseStatus = "ENABLED" | "DISABLED" | (
 export interface BlockAction {}
 export interface CountAction {}
 export interface ResponseAction {
-  Block?: BlockAction;
-  Count?: CountAction;
+  Block?: BlockAction | undefined;
+  Count?: CountAction | undefined;
 }
 export interface ApplicationLayerAutomaticResponseConfiguration {
   Status: ApplicationLayerAutomaticResponseStatus;
   Action: ResponseAction;
 }
 export interface Protection {
-  Id?: string;
-  Name?: string;
-  ResourceArn?: string;
-  HealthCheckIds?: string[];
-  ProtectionArn?: string;
-  ApplicationLayerAutomaticResponseConfiguration?: ApplicationLayerAutomaticResponseConfiguration;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  ResourceArn?: string | undefined;
+  HealthCheckIds?: string[] | undefined;
+  ProtectionArn?: string | undefined;
+  ApplicationLayerAutomaticResponseConfiguration?:
+    | ApplicationLayerAutomaticResponseConfiguration
+    | undefined;
 }
 export interface DescribeProtectionResponse {
-  Protection?: Protection;
+  Protection?: Protection | undefined;
 }
 export interface DescribeProtectionGroupRequest {
   ProtectionGroupId: string;
@@ -426,9 +430,9 @@ export interface ProtectionGroup {
   ProtectionGroupId: string;
   Aggregation: ProtectionGroupAggregation;
   Pattern: ProtectionGroupPattern;
-  ResourceType?: ProtectedResourceType;
+  ResourceType?: ProtectedResourceType | undefined;
   Members: string[];
-  ProtectionGroupArn?: string;
+  ProtectionGroupArn?: string | undefined;
 }
 export interface DescribeProtectionGroupResponse {
   ProtectionGroup: ProtectionGroup;
@@ -437,8 +441,8 @@ export interface DescribeSubscriptionRequest {}
 export type DurationInSeconds = number;
 export type AutoRenew = "ENABLED" | "DISABLED" | (string & {});
 export interface Limit {
-  Type?: string;
-  Max?: number;
+  Type?: string | undefined;
+  Max?: number | undefined;
 }
 export type Limits = Limit[];
 export type ProactiveEngagementStatus = "ENABLED" | "DISABLED" | "PENDING" | (string & {});
@@ -460,17 +464,17 @@ export interface SubscriptionLimits {
   ProtectionGroupLimits: ProtectionGroupLimits;
 }
 export interface Subscription {
-  StartTime?: Date;
-  EndTime?: Date;
-  TimeCommitmentInSeconds?: number;
-  AutoRenew?: AutoRenew;
-  Limits?: Limit[];
-  ProactiveEngagementStatus?: ProactiveEngagementStatus;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  TimeCommitmentInSeconds?: number | undefined;
+  AutoRenew?: AutoRenew | undefined;
+  Limits?: Limit[] | undefined;
+  ProactiveEngagementStatus?: ProactiveEngagementStatus | undefined;
   SubscriptionLimits: SubscriptionLimits;
-  SubscriptionArn?: string;
+  SubscriptionArn?: string | undefined;
 }
 export interface DescribeSubscriptionResponse {
-  Subscription?: Subscription;
+  Subscription?: Subscription | undefined;
 }
 export interface DisableApplicationLayerAutomaticResponseRequest {
   ResourceArn: string;
@@ -505,80 +509,80 @@ export type ResourceArnFilterList = string[];
 export type Token = string;
 export type MaxResults = number;
 export interface ListAttacksRequest {
-  ResourceArns?: string[];
-  StartTime?: TimeRange;
-  EndTime?: TimeRange;
-  NextToken?: string;
-  MaxResults?: number;
+  ResourceArns?: string[] | undefined;
+  StartTime?: TimeRange | undefined;
+  EndTime?: TimeRange | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface AttackVectorDescription {
   VectorType: string;
 }
 export type AttackVectorDescriptionList = AttackVectorDescription[];
 export interface AttackSummary {
-  AttackId?: string;
-  ResourceArn?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  AttackVectors?: AttackVectorDescription[];
+  AttackId?: string | undefined;
+  ResourceArn?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  AttackVectors?: AttackVectorDescription[] | undefined;
 }
 export type AttackSummaries = AttackSummary[];
 export interface ListAttacksResponse {
-  AttackSummaries?: AttackSummary[];
-  NextToken?: string;
+  AttackSummaries?: AttackSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ProtectionGroupIdFilters = string[];
 export type ProtectionGroupPatternFilters = ProtectionGroupPattern[];
 export type ProtectedResourceTypeFilters = ProtectedResourceType[];
 export type ProtectionGroupAggregationFilters = ProtectionGroupAggregation[];
 export interface InclusionProtectionGroupFilters {
-  ProtectionGroupIds?: string[];
-  Patterns?: ProtectionGroupPattern[];
-  ResourceTypes?: ProtectedResourceType[];
-  Aggregations?: ProtectionGroupAggregation[];
+  ProtectionGroupIds?: string[] | undefined;
+  Patterns?: ProtectionGroupPattern[] | undefined;
+  ResourceTypes?: ProtectedResourceType[] | undefined;
+  Aggregations?: ProtectionGroupAggregation[] | undefined;
 }
 export interface ListProtectionGroupsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  InclusionFilters?: InclusionProtectionGroupFilters;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  InclusionFilters?: InclusionProtectionGroupFilters | undefined;
 }
 export type ProtectionGroups = ProtectionGroup[];
 export interface ListProtectionGroupsResponse {
   ProtectionGroups: ProtectionGroup[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ResourceArnFilters = string[];
 export type ProtectionNameFilters = string[];
 export interface InclusionProtectionFilters {
-  ResourceArns?: string[];
-  ProtectionNames?: string[];
-  ResourceTypes?: ProtectedResourceType[];
+  ResourceArns?: string[] | undefined;
+  ProtectionNames?: string[] | undefined;
+  ResourceTypes?: ProtectedResourceType[] | undefined;
 }
 export interface ListProtectionsRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  InclusionFilters?: InclusionProtectionFilters;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  InclusionFilters?: InclusionProtectionFilters | undefined;
 }
 export type Protections = Protection[];
 export interface ListProtectionsResponse {
-  Protections?: Protection[];
-  NextToken?: string;
+  Protections?: Protection[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListResourcesInProtectionGroupRequest {
   ProtectionGroupId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type ResourceArnList = string[];
 export interface ListResourcesInProtectionGroupResponse {
   ResourceArns: string[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceARN: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface TagResourceRequest {
   ResourceARN: string;
@@ -597,19 +601,19 @@ export interface UpdateApplicationLayerAutomaticResponseRequest {
 }
 export interface UpdateApplicationLayerAutomaticResponseResponse {}
 export interface UpdateEmergencyContactSettingsRequest {
-  EmergencyContactList?: EmergencyContact[];
+  EmergencyContactList?: EmergencyContact[] | undefined;
 }
 export interface UpdateEmergencyContactSettingsResponse {}
 export interface UpdateProtectionGroupRequest {
   ProtectionGroupId: string;
   Aggregation: ProtectionGroupAggregation;
   Pattern: ProtectionGroupPattern;
-  ResourceType?: ProtectedResourceType;
-  Members?: string[];
+  ResourceType?: ProtectedResourceType | undefined;
+  Members?: string[] | undefined;
 }
 export interface UpdateProtectionGroupResponse {}
 export interface UpdateSubscriptionRequest {
-  AutoRenew?: AutoRenew;
+  AutoRenew?: AutoRenew | undefined;
 }
 export interface UpdateSubscriptionResponse {}
 export type ErrorMessage = string;
@@ -637,7 +641,7 @@ export type AssociateDRTLogBucketError =
  * To use the services of the SRT and make an `AssociateDRTLogBucket` request, you must be subscribed to the Business Support plan or the Enterprise Support plan.
  */
 export const associateDRTLogBucket: API.OperationMethod<
-  AssociateDRTLogBucketRequest,
+  AssociateDRTLogBucketRequest & RegionInput,
   AssociateDRTLogBucketResponse,
   AssociateDRTLogBucketError,
   Credentials | HttpClient.HttpClient
@@ -654,6 +658,7 @@ export const associateDRTLogBucket: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateDRTLogBucket",
@@ -684,7 +689,7 @@ export type AssociateDRTRoleError =
  * To use the services of the SRT and make an `AssociateDRTRole` request, you must be subscribed to the Business Support plan or the Enterprise Support plan.
  */
 export const associateDRTRole: API.OperationMethod<
-  AssociateDRTRoleRequest,
+  AssociateDRTRoleRequest & RegionInput,
   AssociateDRTRoleResponse,
   AssociateDRTRoleError,
   Credentials | HttpClient.HttpClient
@@ -699,6 +704,7 @@ export const associateDRTRole: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateDRTRole",
@@ -720,7 +726,7 @@ export type AssociateHealthCheckError =
  * You define the health check in Route 53 and then associate it with your Shield Advanced protection. For more information, see Shield Advanced Health-Based Detection in the *WAF Developer Guide*.
  */
 export const associateHealthCheck: API.OperationMethod<
-  AssociateHealthCheckRequest,
+  AssociateHealthCheckRequest & RegionInput,
   AssociateHealthCheckResponse,
   AssociateHealthCheckError,
   Credentials | HttpClient.HttpClient
@@ -735,6 +741,7 @@ export const associateHealthCheck: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateHealthCheck",
@@ -759,7 +766,7 @@ export type AssociateProactiveEngagementDetailsError =
  * The contacts that you provide in the request replace any contacts that were already defined. If you already have contacts defined and want to use them, retrieve the list using `DescribeEmergencyContactSettings` and then provide it to this call.
  */
 export const associateProactiveEngagementDetails: API.OperationMethod<
-  AssociateProactiveEngagementDetailsRequest,
+  AssociateProactiveEngagementDetailsRequest & RegionInput,
   AssociateProactiveEngagementDetailsResponse,
   AssociateProactiveEngagementDetailsError,
   Credentials | HttpClient.HttpClient
@@ -773,6 +780,7 @@ export const associateProactiveEngagementDetails: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateProactiveEngagementDetails",
@@ -801,7 +809,7 @@ export type CreateProtectionError =
  * and Adding Shield Advanced protection to Amazon Web Services resources.
  */
 export const createProtection: API.OperationMethod<
-  CreateProtectionRequest,
+  CreateProtectionRequest & RegionInput,
   CreateProtectionResponse,
   CreateProtectionError,
   Credentials | HttpClient.HttpClient
@@ -819,6 +827,7 @@ export const createProtection: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateProtection",
@@ -839,7 +848,7 @@ export type CreateProtectionGroupError =
  * Creates a grouping of protected resources so they can be handled as a collective. This resource grouping improves the accuracy of detection and reduces false positives.
  */
 export const createProtectionGroup: API.OperationMethod<
-  CreateProtectionGroupRequest,
+  CreateProtectionGroupRequest & RegionInput,
   CreateProtectionGroupResponse,
   CreateProtectionGroupError,
   Credentials | HttpClient.HttpClient
@@ -855,6 +864,7 @@ export const createProtectionGroup: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateProtectionGroup",
@@ -875,7 +885,7 @@ export type CreateSubscriptionError =
  * When you initially create a subscription, your subscription is set to be automatically renewed at the end of the existing subscription period. You can change this by submitting an `UpdateSubscription` request.
  */
 export const createSubscription: API.OperationMethod<
-  CreateSubscriptionRequest,
+  CreateSubscriptionRequest & RegionInput,
   CreateSubscriptionResponse,
   CreateSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -883,6 +893,7 @@ export const createSubscription: API.OperationMethod<
   input: __S(160, __c10, 0) as any as S.Schema<CreateSubscriptionRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<CreateSubscriptionResponse>,
   errors: [InternalErrorException, ResourceAlreadyExistsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSubscription",
@@ -900,7 +911,7 @@ export type DeleteProtectionError =
  * Deletes an Shield Advanced Protection.
  */
 export const deleteProtection: API.OperationMethod<
-  DeleteProtectionRequest,
+  DeleteProtectionRequest & RegionInput,
   DeleteProtectionResponse,
   DeleteProtectionError,
   Credentials | HttpClient.HttpClient
@@ -913,6 +924,7 @@ export const deleteProtection: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProtection",
@@ -930,7 +942,7 @@ export type DeleteProtectionGroupError =
  * Removes the specified protection group.
  */
 export const deleteProtectionGroup: API.OperationMethod<
-  DeleteProtectionGroupRequest,
+  DeleteProtectionGroupRequest & RegionInput,
   DeleteProtectionGroupResponse,
   DeleteProtectionGroupError,
   Credentials | HttpClient.HttpClient
@@ -943,6 +955,7 @@ export const deleteProtectionGroup: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProtectionGroup",
@@ -960,7 +973,7 @@ export type DeleteSubscriptionError =
  * Removes Shield Advanced from an account. Shield Advanced requires a 1-year subscription commitment. You cannot delete a subscription prior to the completion of that commitment.
  */
 export const deleteSubscription: API.OperationMethod<
-  DeleteSubscriptionRequest,
+  DeleteSubscriptionRequest & RegionInput,
   DeleteSubscriptionResponse,
   DeleteSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -973,6 +986,7 @@ export const deleteSubscription: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSubscription",
@@ -985,7 +999,7 @@ export type DescribeAttackError = AccessDeniedException | InternalErrorException
  * Describes the details of a DDoS attack.
  */
 export const describeAttack: API.OperationMethod<
-  DescribeAttackRequest,
+  DescribeAttackRequest & RegionInput,
   DescribeAttackResponse,
   DescribeAttackError,
   Credentials | HttpClient.HttpClient
@@ -993,6 +1007,7 @@ export const describeAttack: API.OperationMethod<
   input: __S(224, __c14, 0) as any as S.Schema<DescribeAttackRequest>,
   output: __S(238, __c14, 14) as any as S.Schema<DescribeAttackResponse>,
   errors: [AccessDeniedException, InternalErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAttack",
@@ -1009,7 +1024,7 @@ export type DescribeAttackStatisticsError = InternalErrorException | CommonError
  * The time range indicates the period covered by the attack statistics data items.
  */
 export const describeAttackStatistics: API.OperationMethod<
-  DescribeAttackStatisticsRequest,
+  DescribeAttackStatisticsRequest & RegionInput,
   DescribeAttackStatisticsResponse,
   DescribeAttackStatisticsError,
   Credentials | HttpClient.HttpClient
@@ -1017,6 +1032,7 @@ export const describeAttackStatistics: API.OperationMethod<
   input: __S(240, __c15, 0) as any as S.Schema<DescribeAttackStatisticsRequest>,
   output: __S(245, __c15, 5) as any as S.Schema<DescribeAttackStatisticsResponse>,
   errors: [InternalErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAttackStatistics",
@@ -1032,7 +1048,7 @@ export type DescribeDRTAccessError =
  * Returns the current role and list of Amazon S3 log buckets used by the Shield Response Team (SRT) to access your Amazon Web Services account while assisting with attack mitigation.
  */
 export const describeDRTAccess: API.OperationMethod<
-  DescribeDRTAccessRequest,
+  DescribeDRTAccessRequest & RegionInput,
   DescribeDRTAccessResponse,
   DescribeDRTAccessError,
   Credentials | HttpClient.HttpClient
@@ -1040,6 +1056,7 @@ export const describeDRTAccess: API.OperationMethod<
   input: __S(272, __c17, 0) as any as S.Schema<DescribeDRTAccessRequest>,
   output: __S(273, __c17, 1) as any as S.Schema<DescribeDRTAccessResponse>,
   errors: [InternalErrorException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDRTAccess",
@@ -1055,7 +1072,7 @@ export type DescribeEmergencyContactSettingsError =
  * A list of email addresses and phone numbers that the Shield Response Team (SRT) can use to contact you if you have proactive engagement enabled, for escalations to the SRT and to initiate proactive customer support.
  */
 export const describeEmergencyContactSettings: API.OperationMethod<
-  DescribeEmergencyContactSettingsRequest,
+  DescribeEmergencyContactSettingsRequest & RegionInput,
   DescribeEmergencyContactSettingsResponse,
   DescribeEmergencyContactSettingsError,
   Credentials | HttpClient.HttpClient
@@ -1063,6 +1080,7 @@ export const describeEmergencyContactSettings: API.OperationMethod<
   input: __S(288, __c18, 0) as any as S.Schema<DescribeEmergencyContactSettingsRequest>,
   output: __S(289, __c18, 1) as any as S.Schema<DescribeEmergencyContactSettingsResponse>,
   errors: [InternalErrorException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEmergencyContactSettings",
@@ -1080,7 +1098,7 @@ export type DescribeProtectionError =
  * Lists the details of a Protection object.
  */
 export const describeProtection: API.OperationMethod<
-  DescribeProtectionRequest,
+  DescribeProtectionRequest & RegionInput,
   DescribeProtectionResponse,
   DescribeProtectionError,
   Credentials | HttpClient.HttpClient
@@ -1093,6 +1111,7 @@ export const describeProtection: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeProtection",
@@ -1109,7 +1128,7 @@ export type DescribeProtectionGroupError =
  * Returns the specification for the specified protection group.
  */
 export const describeProtectionGroup: API.OperationMethod<
-  DescribeProtectionGroupRequest,
+  DescribeProtectionGroupRequest & RegionInput,
   DescribeProtectionGroupResponse,
   DescribeProtectionGroupError,
   Credentials | HttpClient.HttpClient
@@ -1117,6 +1136,7 @@ export const describeProtectionGroup: API.OperationMethod<
   input: __S(352, __c22, 0) as any as S.Schema<DescribeProtectionGroupRequest>,
   output: __S(353, __c22, 1) as any as S.Schema<DescribeProtectionGroupResponse>,
   errors: [InternalErrorException, ResourceNotFoundException, SubscriptionNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeProtectionGroup",
@@ -1133,7 +1153,7 @@ export type DescribeSubscriptionError =
  * Provides details about the Shield Advanced subscription for an account.
  */
 export const describeSubscription: API.OperationMethod<
-  DescribeSubscriptionRequest,
+  DescribeSubscriptionRequest & RegionInput,
   DescribeSubscriptionResponse,
   DescribeSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -1141,6 +1161,7 @@ export const describeSubscription: API.OperationMethod<
   input: __S(384, __c24, 0) as any as S.Schema<DescribeSubscriptionRequest>,
   output: __S(393, __c24, 9) as any as S.Schema<DescribeSubscriptionResponse>,
   errors: [InternalErrorException, ResourceNotFoundException, SubscriptionNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSubscription",
@@ -1160,7 +1181,7 @@ export type DisableApplicationLayerAutomaticResponseError =
  * stops Shield Advanced from creating, verifying, and applying WAF rules for attacks that it detects for the resource.
  */
 export const disableApplicationLayerAutomaticResponse: API.OperationMethod<
-  DisableApplicationLayerAutomaticResponseRequest,
+  DisableApplicationLayerAutomaticResponseRequest & RegionInput,
   DisableApplicationLayerAutomaticResponseResponse,
   DisableApplicationLayerAutomaticResponseError,
   Credentials | HttpClient.HttpClient
@@ -1174,6 +1195,7 @@ export const disableApplicationLayerAutomaticResponse: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableApplicationLayerAutomaticResponse",
@@ -1192,7 +1214,7 @@ export type DisableProactiveEngagementError =
  * Removes authorization from the Shield Response Team (SRT) to notify contacts about escalations to the SRT and to initiate proactive customer support.
  */
 export const disableProactiveEngagement: API.OperationMethod<
-  DisableProactiveEngagementRequest,
+  DisableProactiveEngagementRequest & RegionInput,
   DisableProactiveEngagementResponse,
   DisableProactiveEngagementError,
   Credentials | HttpClient.HttpClient
@@ -1206,6 +1228,7 @@ export const disableProactiveEngagement: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableProactiveEngagement",
@@ -1225,7 +1248,7 @@ export type DisassociateDRTLogBucketError =
  * Removes the Shield Response Team's (SRT) access to the specified Amazon S3 bucket containing the logs that you shared previously.
  */
 export const disassociateDRTLogBucket: API.OperationMethod<
-  DisassociateDRTLogBucketRequest,
+  DisassociateDRTLogBucketRequest & RegionInput,
   DisassociateDRTLogBucketResponse,
   DisassociateDRTLogBucketError,
   Credentials | HttpClient.HttpClient
@@ -1240,6 +1263,7 @@ export const disassociateDRTLogBucket: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateDRTLogBucket",
@@ -1257,7 +1281,7 @@ export type DisassociateDRTRoleError =
  * Removes the Shield Response Team's (SRT) access to your Amazon Web Services account.
  */
 export const disassociateDRTRole: API.OperationMethod<
-  DisassociateDRTRoleRequest,
+  DisassociateDRTRoleRequest & RegionInput,
   DisassociateDRTRoleResponse,
   DisassociateDRTRoleError,
   Credentials | HttpClient.HttpClient
@@ -1270,6 +1294,7 @@ export const disassociateDRTRole: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateDRTRole",
@@ -1290,7 +1315,7 @@ export type DisassociateHealthCheckError =
  * You define the health check in Route 53 and then associate or disassociate it with your Shield Advanced protection. For more information, see Shield Advanced Health-Based Detection in the *WAF Developer Guide*.
  */
 export const disassociateHealthCheck: API.OperationMethod<
-  DisassociateHealthCheckRequest,
+  DisassociateHealthCheckRequest & RegionInput,
   DisassociateHealthCheckResponse,
   DisassociateHealthCheckError,
   Credentials | HttpClient.HttpClient
@@ -1304,6 +1329,7 @@ export const disassociateHealthCheck: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateHealthCheck",
@@ -1337,7 +1363,7 @@ export type EnableApplicationLayerAutomaticResponseError =
  * WAF Developer Guide.
  */
 export const enableApplicationLayerAutomaticResponse: API.OperationMethod<
-  EnableApplicationLayerAutomaticResponseRequest,
+  EnableApplicationLayerAutomaticResponseRequest & RegionInput,
   EnableApplicationLayerAutomaticResponseResponse,
   EnableApplicationLayerAutomaticResponseError,
   Credentials | HttpClient.HttpClient
@@ -1352,6 +1378,7 @@ export const enableApplicationLayerAutomaticResponse: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableApplicationLayerAutomaticResponse",
@@ -1370,7 +1397,7 @@ export type EnableProactiveEngagementError =
  * Authorizes the Shield Response Team (SRT) to use email and phone to notify contacts about escalations to the SRT and to initiate proactive customer support.
  */
 export const enableProactiveEngagement: API.OperationMethod<
-  EnableProactiveEngagementRequest,
+  EnableProactiveEngagementRequest & RegionInput,
   EnableProactiveEngagementResponse,
   EnableProactiveEngagementError,
   Credentials | HttpClient.HttpClient
@@ -1384,6 +1411,7 @@ export const enableProactiveEngagement: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableProactiveEngagement",
@@ -1396,7 +1424,7 @@ export type GetSubscriptionStateError = InternalErrorException | CommonErrors;
  * Returns the `SubscriptionState`, either `Active` or `Inactive`.
  */
 export const getSubscriptionState: API.OperationMethod<
-  GetSubscriptionStateRequest,
+  GetSubscriptionStateRequest & RegionInput,
   GetSubscriptionStateResponse,
   GetSubscriptionStateError,
   Credentials | HttpClient.HttpClient
@@ -1404,6 +1432,7 @@ export const getSubscriptionState: API.OperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<GetSubscriptionStateRequest>,
   output: __S(513, __c32, 1) as any as S.Schema<GetSubscriptionStateResponse>,
   errors: [InternalErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSubscriptionState",
@@ -1421,7 +1450,7 @@ export type ListAttacksError =
  * period.
  */
 export const listAttacks: API.PaginatedOperationMethod<
-  ListAttacksRequest,
+  ListAttacksRequest & RegionInput,
   ListAttacksResponse,
   ListAttacksError,
   Credentials | HttpClient.HttpClient,
@@ -1430,6 +1459,7 @@ export const listAttacks: API.PaginatedOperationMethod<
   input: __S(528, __c33, 0) as any as S.Schema<ListAttacksRequest>,
   output: __S(533, __c33, 5) as any as S.Schema<ListAttacksResponse>,
   errors: [InternalErrorException, InvalidOperationException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAttacks",
@@ -1454,7 +1484,7 @@ export type ListProtectionGroupsError =
  * filtering criteria and retrieve just the subset of protection groups that match the criteria.
  */
 export const listProtectionGroups: API.PaginatedOperationMethod<
-  ListProtectionGroupsRequest,
+  ListProtectionGroupsRequest & RegionInput,
   ListProtectionGroupsResponse,
   ListProtectionGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -1468,6 +1498,7 @@ export const listProtectionGroups: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProtectionGroups",
@@ -1491,7 +1522,7 @@ export type ListProtectionsError =
  * filtering criteria and retrieve just the subset of protections that match the criteria.
  */
 export const listProtections: API.PaginatedOperationMethod<
-  ListProtectionsRequest,
+  ListProtectionsRequest & RegionInput,
   ListProtectionsResponse,
   ListProtectionsError,
   Credentials | HttpClient.HttpClient,
@@ -1505,6 +1536,7 @@ export const listProtections: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProtections",
@@ -1527,7 +1559,7 @@ export type ListResourcesInProtectionGroupError =
  * Retrieves the resources that are included in the protection group.
  */
 export const listResourcesInProtectionGroup: API.PaginatedOperationMethod<
-  ListResourcesInProtectionGroupRequest,
+  ListResourcesInProtectionGroupRequest & RegionInput,
   ListResourcesInProtectionGroupResponse,
   ListResourcesInProtectionGroupError,
   Credentials | HttpClient.HttpClient,
@@ -1536,6 +1568,7 @@ export const listResourcesInProtectionGroup: API.PaginatedOperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<ListResourcesInProtectionGroupRequest>,
   output: __S(593, __c37, 1) as any as S.Schema<ListResourcesInProtectionGroupResponse>,
   errors: [InternalErrorException, InvalidPaginationTokenException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResourcesInProtectionGroup",
@@ -1558,7 +1591,7 @@ export type ListTagsForResourceError =
  * Gets information about Amazon Web Services tags for a specified Amazon Resource Name (ARN) in Shield.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1571,6 +1604,7 @@ export const listTagsForResource: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1589,7 +1623,7 @@ export type TagResourceError =
  * Adds or updates tags for a resource in Shield.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1603,6 +1637,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1621,7 +1656,7 @@ export type UntagResourceError =
  * Removes tags from a resource in Shield.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1635,6 +1670,7 @@ export const untagResource: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1653,7 +1689,7 @@ export type UpdateApplicationLayerAutomaticResponseError =
  * Updates an existing Shield Advanced automatic application layer DDoS mitigation configuration for the specified resource.
  */
 export const updateApplicationLayerAutomaticResponse: API.OperationMethod<
-  UpdateApplicationLayerAutomaticResponseRequest,
+  UpdateApplicationLayerAutomaticResponseRequest & RegionInput,
   UpdateApplicationLayerAutomaticResponseResponse,
   UpdateApplicationLayerAutomaticResponseError,
   Credentials | HttpClient.HttpClient
@@ -1667,6 +1703,7 @@ export const updateApplicationLayerAutomaticResponse: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApplicationLayerAutomaticResponse",
@@ -1684,7 +1721,7 @@ export type UpdateEmergencyContactSettingsError =
  * Updates the details of the list of email addresses and phone numbers that the Shield Response Team (SRT) can use to contact you if you have proactive engagement enabled, for escalations to the SRT and to initiate proactive customer support.
  */
 export const updateEmergencyContactSettings: API.OperationMethod<
-  UpdateEmergencyContactSettingsRequest,
+  UpdateEmergencyContactSettingsRequest & RegionInput,
   UpdateEmergencyContactSettingsResponse,
   UpdateEmergencyContactSettingsError,
   Credentials | HttpClient.HttpClient
@@ -1697,6 +1734,7 @@ export const updateEmergencyContactSettings: API.OperationMethod<
     OptimisticLockException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateEmergencyContactSettings",
@@ -1715,7 +1753,7 @@ export type UpdateProtectionGroupError =
  * Updates an existing protection group. A protection group is a grouping of protected resources so they can be handled as a collective. This resource grouping improves the accuracy of detection and reduces false positives.
  */
 export const updateProtectionGroup: API.OperationMethod<
-  UpdateProtectionGroupRequest,
+  UpdateProtectionGroupRequest & RegionInput,
   UpdateProtectionGroupResponse,
   UpdateProtectionGroupError,
   Credentials | HttpClient.HttpClient
@@ -1729,6 +1767,7 @@ export const updateProtectionGroup: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateProtectionGroup",
@@ -1751,7 +1790,7 @@ export type UpdateSubscriptionError =
  * regardless of whether the payer account itself is subscribed.
  */
 export const updateSubscription: API.OperationMethod<
-  UpdateSubscriptionRequest,
+  UpdateSubscriptionRequest & RegionInput,
   UpdateSubscriptionResponse,
   UpdateSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -1766,6 +1805,7 @@ export const updateSubscription: API.OperationMethod<
     ResourceNotFoundException,
     SubscriptionNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSubscription",

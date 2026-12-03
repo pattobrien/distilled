@@ -1,8 +1,9 @@
 import { createHash, createPrivateKey, createPublicKey, randomUUID, sign } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { loadModule } from "@distilled.cloud/core/sdk-error";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Redacted from "effect/Redacted";
 /**
@@ -26,6 +27,7 @@ import type * as Region from "../region.ts";
 import { getHomeDir } from "../util/shared-config.ts";
 import { type CredentialSource, CredentialSourceError, env } from "./credential-source.ts";
 import { withHttpClient } from "./http-client.ts";
+import { nodeFileSystem } from "./node-file-system.ts";
 import { getProfileName, loadProfiles, profileRegion } from "./profile.ts";
 import { stsRegion } from "./sts.ts";
 
@@ -89,10 +91,8 @@ const isLoginToken = (value: unknown): value is LoginToken => {
 
 const loadToken = (loginSession: string): Effect.Effect<LoginToken, CredentialSourceError> => {
   const path = tokenFilePath(loginSession);
-  return Effect.tryPromise({
-    try: () => readFile(path, "utf8"),
-    catch: (cause) => invalidToken(`Failed to load the login token at ${path}.`, cause),
-  }).pipe(
+  return nodeFileSystem.readFileString(path).pipe(
+    Effect.mapError((cause) => invalidToken(`Failed to load the login token at ${path}.`, cause)),
     Effect.flatMap((contents) =>
       Effect.try({
         try: () => JSON.parse(contents) as unknown,
@@ -107,14 +107,30 @@ const loadToken = (loginSession: string): Effect.Effect<LoginToken, CredentialSo
   );
 };
 
-/** Best effort: failing to update the cache does not invalidate the token. */
+/**
+ * Best effort: the refreshed token stays in use when the cache can't be
+ * written. The failure is logged, as the AWS SDK does, because the file may
+ * now hold a refresh token that no longer works.
+ */
 const saveToken = (loginSession: string, token: LoginToken) => {
   const path = tokenFilePath(loginSession);
-  return Effect.tryPromise(() =>
-    mkdir(dirname(path), { recursive: true }).then(() =>
-      writeFile(path, JSON.stringify(token, null, 2), "utf8"),
+  // Only the owner may read the token: a new folder is 700 and the file 600.
+  // `mode` applies only when the write creates the file, so an existing file
+  // is tightened first.
+  return nodeFileSystem.makeDirectory(dirname(path), { recursive: true, mode: 0o700 }).pipe(
+    Effect.andThen(
+      nodeFileSystem
+        .chmod(path, 0o600)
+        .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.void)),
     ),
-  ).pipe(Effect.ignore);
+    Effect.andThen(
+      nodeFileSystem.writeFileString(path, JSON.stringify(token, null, 2), { mode: 0o600 }),
+    ),
+    Effect.ignore({
+      log: "Warn",
+      message: `Could not save the refreshed AWS login token to ${path}`,
+    }),
+  );
 };
 
 const unredact = (value: string | Redacted.Redacted<string>): string =>
@@ -215,12 +231,25 @@ const withDpop =
   ): Effect.Effect<A, E, HttpClient.HttpClient> =>
     effect.pipe(
       Effect.updateService(HttpClient.HttpClient, (client) =>
-        HttpClient.mapRequest(client, (request) =>
-          HttpClientRequest.setHeader(
-            request,
-            "DPoP",
-            proof(request.method, endpoint(request.url)),
-          ),
+        HttpClient.mapRequestEffect(client, (request) =>
+          // Signing the proof can fail (a bad DER signature, a URL that does
+          // not parse); the request then fails to encode.
+          Effect.try({
+            try: () =>
+              HttpClientRequest.setHeader(
+                request,
+                "DPoP",
+                proof(request.method, endpoint(request.url)),
+              ),
+            catch: (cause) =>
+              new HttpClientError.HttpClientError({
+                reason: new HttpClientError.EncodeError({
+                  request,
+                  cause,
+                  description: "could not sign the DPoP proof",
+                }),
+              }),
+          }),
         ),
       ),
     );
@@ -256,7 +285,15 @@ const refresh = (
 ): CredentialSource =>
   Effect.gen(function* () {
     const proof = yield* dpopProof(token.dpopKey);
-    const Signin = yield* Effect.promise(() => import("../services/signin.ts"));
+    const Signin = yield* loadModule(() => import("../services/signin.ts")).pipe(
+      Effect.mapError(
+        (e) =>
+          new CredentialSourceError({
+            message: `could not load the Sign-In client: ${e.message}`,
+            cause: e,
+          }),
+      ),
+    );
     const refreshed = yield* Signin.createOAuth2Token({
       tokenInput: {
         clientId: token.clientId,
@@ -277,10 +314,14 @@ const refresh = (
         // Lenient response validation passes a malformed body through as read.
         const accessToken = output.accessToken as Partial<typeof output.accessToken> | undefined;
         const expiry = new Date(Date.now() + (output.expiresIn || 900) * 1000);
+        // The secret members arrive as Redacted.
+        const secretAccessKey =
+          accessToken?.secretAccessKey && unredact(accessToken.secretAccessKey);
+        const sessionToken = accessToken?.sessionToken && unredact(accessToken.sessionToken);
         if (
           typeof accessToken?.accessKeyId !== "string" ||
-          typeof accessToken.secretAccessKey !== "string" ||
-          typeof accessToken.sessionToken !== "string" ||
+          typeof secretAccessKey !== "string" ||
+          typeof sessionToken !== "string" ||
           Number.isNaN(expiry.getTime())
         ) {
           return Effect.fail(
@@ -292,8 +333,8 @@ const refresh = (
           accessToken: {
             ...token.accessToken,
             accessKeyId: accessToken.accessKeyId,
-            secretAccessKey: accessToken.secretAccessKey,
-            sessionToken: accessToken.sessionToken,
+            secretAccessKey,
+            sessionToken,
             expiresAt: expiry.toISOString(),
           },
           refreshToken: unredact(output.refreshToken),

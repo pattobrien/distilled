@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -350,8 +352,8 @@ export class TagQuotaPerResourceExceeded
 export type AvailabilityZoneList = string[];
 export type SecurityGroupIdentifierList = string[];
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export type SSEEnabled = boolean;
@@ -363,261 +365,261 @@ export type NetworkType = "ipv4" | "ipv6" | "dual_stack" | (string & {});
 export interface CreateClusterRequest {
   ClusterName: string;
   NodeType: string;
-  Description?: string;
+  Description?: string | undefined;
   ReplicationFactor: number;
-  AvailabilityZones?: string[];
-  SubnetGroupName?: string;
-  SecurityGroupIds?: string[];
-  PreferredMaintenanceWindow?: string;
-  NotificationTopicArn?: string;
+  AvailabilityZones?: string[] | undefined;
+  SubnetGroupName?: string | undefined;
+  SecurityGroupIds?: string[] | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  NotificationTopicArn?: string | undefined;
   IamRoleArn: string;
-  ParameterGroupName?: string;
-  Tags?: Tag[];
-  SSESpecification?: SSESpecification;
-  ClusterEndpointEncryptionType?: ClusterEndpointEncryptionType;
-  NetworkType?: NetworkType;
+  ParameterGroupName?: string | undefined;
+  Tags?: Tag[] | undefined;
+  SSESpecification?: SSESpecification | undefined;
+  ClusterEndpointEncryptionType?: ClusterEndpointEncryptionType | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export interface Endpoint {
-  Address?: string;
-  Port?: number;
-  URL?: string;
+  Address?: string | undefined;
+  Port?: number | undefined;
+  URL?: string | undefined;
 }
 const Endpoint = /*@__PURE__*/ __L.at(__c1, 0) as any as S.Schema<Endpoint>;
 export type NodeIdentifierList = string[];
 export interface Node {
-  NodeId?: string;
-  Endpoint?: Endpoint;
-  NodeCreateTime?: Date;
-  AvailabilityZone?: string;
-  NodeStatus?: string;
-  ParameterGroupStatus?: string;
+  NodeId?: string | undefined;
+  Endpoint?: Endpoint | undefined;
+  NodeCreateTime?: Date | undefined;
+  AvailabilityZone?: string | undefined;
+  NodeStatus?: string | undefined;
+  ParameterGroupStatus?: string | undefined;
 }
 export type NodeList = Node[];
 export interface NotificationConfiguration {
-  TopicArn?: string;
-  TopicStatus?: string;
+  TopicArn?: string | undefined;
+  TopicStatus?: string | undefined;
 }
 export interface SecurityGroupMembership {
-  SecurityGroupIdentifier?: string;
-  Status?: string;
+  SecurityGroupIdentifier?: string | undefined;
+  Status?: string | undefined;
 }
 export type SecurityGroupMembershipList = SecurityGroupMembership[];
 export interface ParameterGroupStatus {
-  ParameterGroupName?: string;
-  ParameterApplyStatus?: string;
-  NodeIdsToReboot?: string[];
+  ParameterGroupName?: string | undefined;
+  ParameterApplyStatus?: string | undefined;
+  NodeIdsToReboot?: string[] | undefined;
 }
 export type SSEStatus = "ENABLING" | "ENABLED" | "DISABLING" | "DISABLED" | (string & {});
 export interface SSEDescription {
-  Status?: SSEStatus;
+  Status?: SSEStatus | undefined;
 }
 export interface Cluster {
-  ClusterName?: string;
-  Description?: string;
-  ClusterArn?: string;
-  TotalNodes?: number;
-  ActiveNodes?: number;
-  NodeType?: string;
-  Status?: string;
-  ClusterDiscoveryEndpoint?: Endpoint;
-  NodeIdsToRemove?: string[];
-  Nodes?: Node[];
-  PreferredMaintenanceWindow?: string;
-  NotificationConfiguration?: NotificationConfiguration;
-  SubnetGroup?: string;
-  SecurityGroups?: SecurityGroupMembership[];
-  IamRoleArn?: string;
-  ParameterGroup?: ParameterGroupStatus;
-  SSEDescription?: SSEDescription;
-  ClusterEndpointEncryptionType?: ClusterEndpointEncryptionType;
-  NetworkType?: NetworkType;
+  ClusterName?: string | undefined;
+  Description?: string | undefined;
+  ClusterArn?: string | undefined;
+  TotalNodes?: number | undefined;
+  ActiveNodes?: number | undefined;
+  NodeType?: string | undefined;
+  Status?: string | undefined;
+  ClusterDiscoveryEndpoint?: Endpoint | undefined;
+  NodeIdsToRemove?: string[] | undefined;
+  Nodes?: Node[] | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  NotificationConfiguration?: NotificationConfiguration | undefined;
+  SubnetGroup?: string | undefined;
+  SecurityGroups?: SecurityGroupMembership[] | undefined;
+  IamRoleArn?: string | undefined;
+  ParameterGroup?: ParameterGroupStatus | undefined;
+  SSEDescription?: SSEDescription | undefined;
+  ClusterEndpointEncryptionType?: ClusterEndpointEncryptionType | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export interface CreateClusterResponse {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface CreateParameterGroupRequest {
   ParameterGroupName: string;
-  Description?: string;
+  Description?: string | undefined;
 }
 export interface ParameterGroup {
-  ParameterGroupName?: string;
-  Description?: string;
+  ParameterGroupName?: string | undefined;
+  Description?: string | undefined;
 }
 export interface CreateParameterGroupResponse {
-  ParameterGroup?: ParameterGroup;
+  ParameterGroup?: ParameterGroup | undefined;
 }
 export type SubnetIdentifierList = string[];
 export interface CreateSubnetGroupRequest {
   SubnetGroupName: string;
-  Description?: string;
+  Description?: string | undefined;
   SubnetIds: string[];
 }
 export type NetworkTypeList = NetworkType[];
 export interface Subnet {
-  SubnetIdentifier?: string;
-  SubnetAvailabilityZone?: string;
-  SupportedNetworkTypes?: NetworkType[];
+  SubnetIdentifier?: string | undefined;
+  SubnetAvailabilityZone?: string | undefined;
+  SupportedNetworkTypes?: NetworkType[] | undefined;
 }
 export type SubnetList = Subnet[];
 export interface SubnetGroup {
-  SubnetGroupName?: string;
-  Description?: string;
-  VpcId?: string;
-  Subnets?: Subnet[];
-  SupportedNetworkTypes?: NetworkType[];
+  SubnetGroupName?: string | undefined;
+  Description?: string | undefined;
+  VpcId?: string | undefined;
+  Subnets?: Subnet[] | undefined;
+  SupportedNetworkTypes?: NetworkType[] | undefined;
 }
 export interface CreateSubnetGroupResponse {
-  SubnetGroup?: SubnetGroup;
+  SubnetGroup?: SubnetGroup | undefined;
 }
 export interface DecreaseReplicationFactorRequest {
   ClusterName: string;
   NewReplicationFactor: number;
-  AvailabilityZones?: string[];
-  NodeIdsToRemove?: string[];
+  AvailabilityZones?: string[] | undefined;
+  NodeIdsToRemove?: string[] | undefined;
 }
 export interface DecreaseReplicationFactorResponse {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface DeleteClusterRequest {
   ClusterName: string;
 }
 export interface DeleteClusterResponse {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface DeleteParameterGroupRequest {
   ParameterGroupName: string;
 }
 export interface DeleteParameterGroupResponse {
-  DeletionMessage?: string;
+  DeletionMessage?: string | undefined;
 }
 export interface DeleteSubnetGroupRequest {
   SubnetGroupName: string;
 }
 export interface DeleteSubnetGroupResponse {
-  DeletionMessage?: string;
+  DeletionMessage?: string | undefined;
 }
 export type ClusterNameList = string[];
 export interface DescribeClustersRequest {
-  ClusterNames?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  ClusterNames?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ClusterList = Cluster[];
 export interface DescribeClustersResponse {
-  NextToken?: string;
-  Clusters?: Cluster[];
+  NextToken?: string | undefined;
+  Clusters?: Cluster[] | undefined;
 }
 export interface DescribeDefaultParametersRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ParameterType = "DEFAULT" | "NODE_TYPE_SPECIFIC" | (string & {});
 export interface NodeTypeSpecificValue {
-  NodeType?: string;
-  Value?: string;
+  NodeType?: string | undefined;
+  Value?: string | undefined;
 }
 export type NodeTypeSpecificValueList = NodeTypeSpecificValue[];
 export type IsModifiable = "TRUE" | "FALSE" | "CONDITIONAL" | (string & {});
 export type ChangeType = "IMMEDIATE" | "REQUIRES_REBOOT" | (string & {});
 export interface Parameter {
-  ParameterName?: string;
-  ParameterType?: ParameterType;
-  ParameterValue?: string;
-  NodeTypeSpecificValues?: NodeTypeSpecificValue[];
-  Description?: string;
-  Source?: string;
-  DataType?: string;
-  AllowedValues?: string;
-  IsModifiable?: IsModifiable;
-  ChangeType?: ChangeType;
+  ParameterName?: string | undefined;
+  ParameterType?: ParameterType | undefined;
+  ParameterValue?: string | undefined;
+  NodeTypeSpecificValues?: NodeTypeSpecificValue[] | undefined;
+  Description?: string | undefined;
+  Source?: string | undefined;
+  DataType?: string | undefined;
+  AllowedValues?: string | undefined;
+  IsModifiable?: IsModifiable | undefined;
+  ChangeType?: ChangeType | undefined;
 }
 export type ParameterList = Parameter[];
 export interface DescribeDefaultParametersResponse {
-  NextToken?: string;
-  Parameters?: Parameter[];
+  NextToken?: string | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export type SourceType = "CLUSTER" | "PARAMETER_GROUP" | "SUBNET_GROUP" | (string & {});
 export interface DescribeEventsRequest {
-  SourceName?: string;
-  SourceType?: SourceType;
-  StartTime?: Date;
-  EndTime?: Date;
-  Duration?: number;
-  MaxResults?: number;
-  NextToken?: string;
+  SourceName?: string | undefined;
+  SourceType?: SourceType | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Duration?: number | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface Event {
-  SourceName?: string;
-  SourceType?: SourceType;
-  Message?: string;
-  Date?: Date;
+  SourceName?: string | undefined;
+  SourceType?: SourceType | undefined;
+  Message?: string | undefined;
+  Date?: Date | undefined;
 }
 export type EventList = Event[];
 export interface DescribeEventsResponse {
-  NextToken?: string;
-  Events?: Event[];
+  NextToken?: string | undefined;
+  Events?: Event[] | undefined;
 }
 export type ParameterGroupNameList = string[];
 export interface DescribeParameterGroupsRequest {
-  ParameterGroupNames?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  ParameterGroupNames?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ParameterGroupList = ParameterGroup[];
 export interface DescribeParameterGroupsResponse {
-  NextToken?: string;
-  ParameterGroups?: ParameterGroup[];
+  NextToken?: string | undefined;
+  ParameterGroups?: ParameterGroup[] | undefined;
 }
 export interface DescribeParametersRequest {
   ParameterGroupName: string;
-  Source?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  Source?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeParametersResponse {
-  NextToken?: string;
-  Parameters?: Parameter[];
+  NextToken?: string | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export type SubnetGroupNameList = string[];
 export interface DescribeSubnetGroupsRequest {
-  SubnetGroupNames?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  SubnetGroupNames?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SubnetGroupList = SubnetGroup[];
 export interface DescribeSubnetGroupsResponse {
-  NextToken?: string;
-  SubnetGroups?: SubnetGroup[];
+  NextToken?: string | undefined;
+  SubnetGroups?: SubnetGroup[] | undefined;
 }
 export interface IncreaseReplicationFactorRequest {
   ClusterName: string;
   NewReplicationFactor: number;
-  AvailabilityZones?: string[];
+  AvailabilityZones?: string[] | undefined;
 }
 export interface IncreaseReplicationFactorResponse {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface ListTagsRequest {
   ResourceName: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListTagsResponse {
-  Tags?: Tag[];
-  NextToken?: string;
+  Tags?: Tag[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface RebootNodeRequest {
   ClusterName: string;
   NodeId: string;
 }
 export interface RebootNodeResponse {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface TagResourceRequest {
   ResourceName: string;
   Tags: Tag[];
 }
 export interface TagResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type KeyList = string[];
 export interface UntagResourceRequest {
@@ -625,23 +627,23 @@ export interface UntagResourceRequest {
   TagKeys: string[];
 }
 export interface UntagResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface UpdateClusterRequest {
   ClusterName: string;
-  Description?: string;
-  PreferredMaintenanceWindow?: string;
-  NotificationTopicArn?: string;
-  NotificationTopicStatus?: string;
-  ParameterGroupName?: string;
-  SecurityGroupIds?: string[];
+  Description?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  NotificationTopicArn?: string | undefined;
+  NotificationTopicStatus?: string | undefined;
+  ParameterGroupName?: string | undefined;
+  SecurityGroupIds?: string[] | undefined;
 }
 export interface UpdateClusterResponse {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface ParameterNameValue {
-  ParameterName?: string;
-  ParameterValue?: string;
+  ParameterName?: string | undefined;
+  ParameterValue?: string | undefined;
 }
 export type ParameterNameValueList = ParameterNameValue[];
 export interface UpdateParameterGroupRequest {
@@ -649,15 +651,15 @@ export interface UpdateParameterGroupRequest {
   ParameterNameValues: ParameterNameValue[];
 }
 export interface UpdateParameterGroupResponse {
-  ParameterGroup?: ParameterGroup;
+  ParameterGroup?: ParameterGroup | undefined;
 }
 export interface UpdateSubnetGroupRequest {
   SubnetGroupName: string;
-  Description?: string;
-  SubnetIds?: string[];
+  Description?: string | undefined;
+  SubnetIds?: string[] | undefined;
 }
 export interface UpdateSubnetGroupResponse {
-  SubnetGroup?: SubnetGroup;
+  SubnetGroup?: SubnetGroup | undefined;
 }
 export type ExceptionMessage = string;
 export type AwsQueryErrorMessage = string;
@@ -682,7 +684,7 @@ export type CreateClusterError =
  * Creates a DAX cluster. All nodes in the cluster run the same DAX caching software.
  */
 export const createCluster: API.OperationMethod<
-  CreateClusterRequest,
+  CreateClusterRequest & RegionInput,
   CreateClusterResponse,
   CreateClusterError,
   Credentials | HttpClient.HttpClient
@@ -706,6 +708,7 @@ export const createCluster: API.OperationMethod<
     SubnetGroupNotFoundFault,
     TagQuotaPerResourceExceeded,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCluster",
@@ -726,7 +729,7 @@ export type CreateParameterGroupError =
  * you apply to all of the nodes in a DAX cluster.
  */
 export const createParameterGroup: API.OperationMethod<
-  CreateParameterGroupRequest,
+  CreateParameterGroupRequest & RegionInput,
   CreateParameterGroupResponse,
   CreateParameterGroupError,
   Credentials | HttpClient.HttpClient
@@ -741,6 +744,7 @@ export const createParameterGroup: API.OperationMethod<
     ParameterGroupQuotaExceededFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateParameterGroup",
@@ -760,7 +764,7 @@ export type CreateSubnetGroupError =
  * Creates a new subnet group.
  */
 export const createSubnetGroup: API.OperationMethod<
-  CreateSubnetGroupRequest,
+  CreateSubnetGroupRequest & RegionInput,
   CreateSubnetGroupResponse,
   CreateSubnetGroupError,
   Credentials | HttpClient.HttpClient
@@ -775,6 +779,7 @@ export const createSubnetGroup: API.OperationMethod<
     SubnetNotAllowedFault,
     SubnetQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSubnetGroup",
@@ -798,7 +803,7 @@ export type DecreaseReplicationFactorError =
  * `DeleteCluster` instead.
  */
 export const decreaseReplicationFactor: API.OperationMethod<
-  DecreaseReplicationFactorRequest,
+  DecreaseReplicationFactorRequest & RegionInput,
   DecreaseReplicationFactorResponse,
   DecreaseReplicationFactorError,
   Credentials | HttpClient.HttpClient
@@ -813,6 +818,7 @@ export const decreaseReplicationFactor: API.OperationMethod<
     NodeNotFoundFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DecreaseReplicationFactor",
@@ -835,7 +841,7 @@ export type DeleteClusterError =
  * revert this action.
  */
 export const deleteCluster: API.OperationMethod<
-  DeleteClusterRequest,
+  DeleteClusterRequest & RegionInput,
   DeleteClusterResponse,
   DeleteClusterError,
   Credentials | HttpClient.HttpClient
@@ -849,6 +855,7 @@ export const deleteCluster: API.OperationMethod<
     InvalidParameterValueException,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCluster",
@@ -868,7 +875,7 @@ export type DeleteParameterGroupError =
  * associated with any DAX clusters.
  */
 export const deleteParameterGroup: API.OperationMethod<
-  DeleteParameterGroupRequest,
+  DeleteParameterGroupRequest & RegionInput,
   DeleteParameterGroupResponse,
   DeleteParameterGroupError,
   Credentials | HttpClient.HttpClient
@@ -882,6 +889,7 @@ export const deleteParameterGroup: API.OperationMethod<
     ParameterGroupNotFoundFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteParameterGroup",
@@ -901,7 +909,7 @@ export type DeleteSubnetGroupError =
  * clusters.
  */
 export const deleteSubnetGroup: API.OperationMethod<
-  DeleteSubnetGroupRequest,
+  DeleteSubnetGroupRequest & RegionInput,
   DeleteSubnetGroupResponse,
   DeleteSubnetGroupError,
   Credentials | HttpClient.HttpClient
@@ -909,6 +917,7 @@ export const deleteSubnetGroup: API.OperationMethod<
   input: __S(128, __c16, 0) as any as S.Schema<DeleteSubnetGroupRequest>,
   output: __S(120, __c15, 0) as any as S.Schema<DeleteSubnetGroupResponse>,
   errors: [ServiceLinkedRoleNotFoundFault, SubnetGroupInUseFault, SubnetGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSubnetGroup",
@@ -942,7 +951,7 @@ export type DescribeClustersError =
  * endpoint information for the removed nodes is displayed.
  */
 export const describeClusters: API.OperationMethod<
-  DescribeClustersRequest,
+  DescribeClustersRequest & RegionInput,
   DescribeClustersResponse,
   DescribeClustersError,
   Credentials | HttpClient.HttpClient
@@ -955,6 +964,7 @@ export const describeClusters: API.OperationMethod<
     InvalidParameterValueException,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusters",
@@ -972,7 +982,7 @@ export type DescribeDefaultParametersError =
  * software.
  */
 export const describeDefaultParameters: API.OperationMethod<
-  DescribeDefaultParametersRequest,
+  DescribeDefaultParametersRequest & RegionInput,
   DescribeDefaultParametersResponse,
   DescribeDefaultParametersError,
   Credentials | HttpClient.HttpClient
@@ -984,6 +994,7 @@ export const describeDefaultParameters: API.OperationMethod<
     InvalidParameterValueException,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDefaultParameters",
@@ -1005,7 +1016,7 @@ export type DescribeEventsError =
  * however, you can retrieve up to 14 days' worth of events if necessary.
  */
 export const describeEvents: API.OperationMethod<
-  DescribeEventsRequest,
+  DescribeEventsRequest & RegionInput,
   DescribeEventsResponse,
   DescribeEventsError,
   Credentials | HttpClient.HttpClient
@@ -1017,6 +1028,7 @@ export const describeEvents: API.OperationMethod<
     InvalidParameterValueException,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEvents",
@@ -1035,7 +1047,7 @@ export type DescribeParameterGroupsError =
  * specified, the list will contain only the descriptions for that group.
  */
 export const describeParameterGroups: API.OperationMethod<
-  DescribeParameterGroupsRequest,
+  DescribeParameterGroupsRequest & RegionInput,
   DescribeParameterGroupsResponse,
   DescribeParameterGroupsError,
   Credentials | HttpClient.HttpClient
@@ -1048,6 +1060,7 @@ export const describeParameterGroups: API.OperationMethod<
     ParameterGroupNotFoundFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeParameterGroups",
@@ -1065,7 +1078,7 @@ export type DescribeParametersError =
  * Returns the detailed parameter list for a particular parameter group.
  */
 export const describeParameters: API.OperationMethod<
-  DescribeParametersRequest,
+  DescribeParametersRequest & RegionInput,
   DescribeParametersResponse,
   DescribeParametersError,
   Credentials | HttpClient.HttpClient
@@ -1078,6 +1091,7 @@ export const describeParameters: API.OperationMethod<
     ParameterGroupNotFoundFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeParameters",
@@ -1094,7 +1108,7 @@ export type DescribeSubnetGroupsError =
  * the list will contain only the description of that group.
  */
 export const describeSubnetGroups: API.OperationMethod<
-  DescribeSubnetGroupsRequest,
+  DescribeSubnetGroupsRequest & RegionInput,
   DescribeSubnetGroupsResponse,
   DescribeSubnetGroupsError,
   Credentials | HttpClient.HttpClient
@@ -1102,6 +1116,7 @@ export const describeSubnetGroups: API.OperationMethod<
   input: __S(184, __c23, 0) as any as S.Schema<DescribeSubnetGroupsRequest>,
   output: __S(186, __c23, 2) as any as S.Schema<DescribeSubnetGroupsResponse>,
   errors: [ServiceLinkedRoleNotFoundFault, SubnetGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSubnetGroups",
@@ -1124,7 +1139,7 @@ export type IncreaseReplicationFactorError =
  * Adds one or more nodes to a DAX cluster.
  */
 export const increaseReplicationFactor: API.OperationMethod<
-  IncreaseReplicationFactorRequest,
+  IncreaseReplicationFactorRequest & RegionInput,
   IncreaseReplicationFactorResponse,
   IncreaseReplicationFactorError,
   Credentials | HttpClient.HttpClient
@@ -1142,6 +1157,7 @@ export const increaseReplicationFactor: API.OperationMethod<
     NodeQuotaForCustomerExceededFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "IncreaseReplicationFactor",
@@ -1162,7 +1178,7 @@ export type ListTagsError =
  * `ListTags` up to 10 times per second, per account.
  */
 export const listTags: API.OperationMethod<
-  ListTagsRequest,
+  ListTagsRequest & RegionInput,
   ListTagsResponse,
   ListTagsError,
   Credentials | HttpClient.HttpClient
@@ -1177,6 +1193,7 @@ export const listTags: API.OperationMethod<
     InvalidParameterValueException,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTags",
@@ -1201,7 +1218,7 @@ export type RebootNodeError =
  * contents of the cache.
  */
 export const rebootNode: API.OperationMethod<
-  RebootNodeRequest,
+  RebootNodeRequest & RegionInput,
   RebootNodeResponse,
   RebootNodeError,
   Credentials | HttpClient.HttpClient
@@ -1216,6 +1233,7 @@ export const rebootNode: API.OperationMethod<
     NodeNotFoundFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RebootNode",
@@ -1238,7 +1256,7 @@ export type TagResourceError =
  * 5 times per second, per account.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1254,6 +1272,7 @@ export const tagResource: API.OperationMethod<
     ServiceLinkedRoleNotFoundFault,
     TagQuotaPerResourceExceeded,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1275,7 +1294,7 @@ export type UntagResourceError =
  * `UntagResource` up to 5 times per second, per account.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1291,6 +1310,7 @@ export const untagResource: API.OperationMethod<
     ServiceLinkedRoleNotFoundFault,
     TagNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1313,7 +1333,7 @@ export type UpdateClusterError =
  * new values.
  */
 export const updateCluster: API.OperationMethod<
-  UpdateClusterRequest,
+  UpdateClusterRequest & RegionInput,
   UpdateClusterResponse,
   UpdateClusterError,
   Credentials | HttpClient.HttpClient
@@ -1329,6 +1349,7 @@ export const updateCluster: API.OperationMethod<
     ParameterGroupNotFoundFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCluster",
@@ -1348,7 +1369,7 @@ export type UpdateParameterGroupError =
  * a single request by submitting a list parameter name and value pairs.
  */
 export const updateParameterGroup: API.OperationMethod<
-  UpdateParameterGroupRequest,
+  UpdateParameterGroupRequest & RegionInput,
   UpdateParameterGroupResponse,
   UpdateParameterGroupError,
   Credentials | HttpClient.HttpClient
@@ -1362,6 +1383,7 @@ export const updateParameterGroup: API.OperationMethod<
     ParameterGroupNotFoundFault,
     ServiceLinkedRoleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateParameterGroup",
@@ -1381,7 +1403,7 @@ export type UpdateSubnetGroupError =
  * Modifies an existing subnet group.
  */
 export const updateSubnetGroup: API.OperationMethod<
-  UpdateSubnetGroupRequest,
+  UpdateSubnetGroupRequest & RegionInput,
   UpdateSubnetGroupResponse,
   UpdateSubnetGroupError,
   Credentials | HttpClient.HttpClient
@@ -1396,6 +1418,7 @@ export const updateSubnetGroup: API.OperationMethod<
     SubnetNotAllowedFault,
     SubnetQuotaExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSubnetGroup",

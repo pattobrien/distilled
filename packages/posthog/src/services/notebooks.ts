@@ -4,6 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
+import { PosthogServiceErrors } from "../errors.ts";
 import { PosthogProtocol, type PosthogOpError, type PosthogOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -30,40 +31,68 @@ export class BadRequest
     /*@__PURE__*/ S.TaggedError<BadRequest>()("BadRequest", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400 }],
-  ) {}
+  )
+{
+  declare readonly body?: WidgetError | string;
+}
 
 export class Conflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Conflict>()("Conflict", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409 }],
-  ) {}
+  )
+{
+  declare readonly body?: WidgetError | string;
+}
 
 export class Forbidden
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Forbidden>()("Forbidden", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403 }],
-  ) {}
+  )
+{
+  declare readonly body?: WidgetError | string;
+}
 
 export class NotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<NotFound>()("NotFound", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404 }],
-  ) {}
+  )
+{
+  declare readonly body?: WidgetError | string;
+}
 
 export interface AttachNotebooksWidgetRequestInputBindingsValue {
   source: string;
-  hog?: string;
+  hog?: string | undefined;
 }
 /** Notebook-local input mappings keyed by contract slot. Each value names a source dataframe and may include pure Hog source for reshaping its rows. */
 export type AttachNotebooksWidgetRequestInputBindingsMap = {
@@ -78,9 +107,9 @@ export interface AttachNotebooksWidgetRequest {
   /** Reusable widget to place in this notebook node. */
   widget_id: string;
   /** Version to pin, or null to follow the reusable widget's latest version. */
-  version_id?: string | null;
+  version_id?: string | null | undefined;
   /** Notebook-local input mappings keyed by contract slot. Each value names a source dataframe and may include pure Hog source for reshaping its rows. */
-  input_bindings?: AttachNotebooksWidgetRequestInputBindingsMap;
+  input_bindings?: AttachNotebooksWidgetRequestInputBindingsMap | undefined;
 }
 /** * `awaiting_generation` - awaiting_generation * `generating` - generating * `building` - building * `ready` - ready * `failed` - failed * `incompatible` - incompatible */
 export type LifecycleStatusEnum =
@@ -117,7 +146,7 @@ export interface WidgetInputContractItem {
   /** Original dataframe name when the widget was published. */
   sourceName: string;
   /** Columns the notebook-local binding must produce after its optional Hog mapping. */
-  columns?: WidgetInputContractItemColumnsList;
+  columns?: WidgetInputContractItemColumnsList | undefined;
   /** Hash of the expected column schema. */
   schemaHash: string;
 }
@@ -176,13 +205,13 @@ export interface WidgetStatus {
   /** Current widget and preview state. * `awaiting_generation` - awaiting_generation * `generating` - generating * `building` - building * `ready` - ready * `failed` - failed * `incompatible` - incompatible */
   lifecycle_status: LifecycleStatusEnum;
   /** Actionable failure detail. */
-  error_detail?: string | null;
+  error_detail?: string | null | undefined;
   /** Stable failure code for support and diagnostics. */
-  error_code?: string | null;
+  error_code?: string | null | undefined;
   /** Generation step that failed, if a generation job failed. * `generating_source` - generating_source * `reviewing_source` - reviewing_source * `publishing_source` - publishing_source * `unknown` - unknown */
-  failure_phase?: FailurePhaseEnum | null;
+  failure_phase?: FailurePhaseEnum | null | undefined;
   /** Short-lived URL for the selected widget version's preview. */
-  artifact_url?: string | null;
+  artifact_url?: string | null | undefined;
   /** Logical dataframe slots available to the selected version. */
   frame_names: WidgetStatusFrameNamesList;
   /** Notebook-local mapping from each logical widget input slot to a dataframe and optional Hog transform. */
@@ -222,30 +251,131 @@ export interface CancelNotebooksWidgetResponse {}
 export interface NotebookVariable {
   /** Identifier the cell reads: `{name}` in a SQL cell, a plain global in a Python cell. */
   name: string;
-  /** How to coerce the value: 'string', 'number', 'boolean', or 'date'. Unknown types read as 'string'. */
+  /** Variable type: 'string', 'number', 'boolean', 'date', or 'list' (an array of strings). Unknown types read as 'string'. */
   type: string;
   /** The variable's current value. A 'date' is an absolute date or datetime in ISO 8601 form ('2025-01-31', '2025-01-31T09:00:00Z'); relative expressions such as '-7d' are rejected. */
-  value?: unknown;
+  value?: unknown | undefined;
 }
 /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
 export type CreateNotebookRequestVariablesList = Array<NotebookVariable>;
+export interface NotebookAppTab {
+  /** Stable tab identifier. */
+  id: string;
+  /** Tab label. */
+  title: string;
+}
+/** Ordered app tabs. */
+export type NotebookAppLayoutTabsList = Array<NotebookAppTab>;
+/** * `cell` - Notebook cell * `text` - Text * `input` - Input * `divider` - Divider */
+export type NotebookAppBlockKindEnum = "cell" | "text" | "input" | "divider";
+/** * `auto` - Automatic * `select` - Dropdown * `query_select` - Query dropdown * `date_range` - Date range * `slider` - Slider * `table` - Editable table */
+export type NotebookAppInputKindEnum =
+  | "auto"
+  | "select"
+  | "query_select"
+  | "date_range"
+  | "slider"
+  | "table";
+/** Additional list variables displayed alongside the first column of a table input. */
+export type NotebookAppBlockTableColumnsList = Array<string>;
+/** Allowed values for a dropdown. */
+export type NotebookAppBlockOptionsList = Array<string>;
+/** Hog bytecode compiled by the server for this selection. */
+export type NotebookAppSelectionConditionBytecodeList = Array<unknown>;
+export interface NotebookAppSelection {
+  /** Result column whose selected value sets the input. */
+  column: string;
+  /** Published input to update. */
+  variable: string;
+  /** Tab to open after selection. */
+  tab_id?: string | undefined;
+  /** Optional Hog condition over row, value, and inputs. */
+  condition?: string | undefined;
+  /** Hog bytecode compiled by the server for this selection. */
+  condition_bytecode?: NotebookAppSelectionConditionBytecodeList | undefined;
+}
+/** * `output` - Output * `source` - Source * `both` - Source and output */
+export type NotebookAppCellDisplayEnum = "output" | "source" | "both";
+export interface NotebookAppBlock {
+  /** Stable component identifier within the app. */
+  id: string;
+  /** Type of app component. * `cell` - Notebook cell * `text` - Text * `input` - Input * `divider` - Divider */
+  kind: NotebookAppBlockKindEnum | (string & {});
+  /** Tab containing this component. */
+  tab_id: string;
+  /** Optional component title. */
+  title?: string | undefined;
+  /** Width in a twelve-column grid. */
+  width?: number | undefined;
+  /** Card height in pixels. Omit for automatic height. */
+  height?: number | undefined;
+  /** Source notebook cell ID. */
+  node_id?: string | undefined;
+  /** Markdown for a text component. */
+  text?: string | undefined;
+  /** Notebook variable controlled by an input. */
+  variable?: string | undefined;
+  /** End date variable for a date range. */
+  end_variable?: string | undefined;
+  /** Control used for an input. * `auto` - Automatic * `select` - Dropdown * `query_select` - Query dropdown * `date_range` - Date range * `slider` - Slider * `table` - Editable table */
+  input_kind?: NotebookAppInputKindEnum | (string & {}) | undefined;
+  /** Additional list variables displayed alongside the first column of a table input. */
+  table_columns?: NotebookAppBlockTableColumnsList | undefined;
+  /** Column supplying choices for a query dropdown. */
+  option_column?: string | undefined;
+  /** Allowed values for a dropdown. */
+  options?: NotebookAppBlockOptionsList | undefined;
+  /** Action when a viewer selects a result. */
+  selection?: NotebookAppSelection | null | undefined;
+  /** Slider minimum. */
+  min?: number | undefined;
+  /** Slider maximum. */
+  max?: number | undefined;
+  /** Slider increment. */
+  step?: number | undefined;
+  /** Whether to display cell source, output, or both. * `output` - Output * `source` - Source * `both` - Source and output */
+  display?: NotebookAppCellDisplayEnum | (string & {}) | undefined;
+}
+/** Ordered components, arranged in rows within each tab. */
+export type NotebookAppLayoutBlocksList = Array<NotebookAppBlock>;
+export interface NotebookAppLayout {
+  /** App title, falling back to the notebook title. */
+  title?: string | undefined;
+  /** Description displayed below the app title. */
+  description?: string | undefined;
+  /** Use all available width instead of a centered page. */
+  full_width?: boolean | undefined;
+  /** Ordered app tabs. */
+  tabs: NotebookAppLayoutTabsList;
+  /** Ordered components, arranged in rows within each tab. */
+  blocks: NotebookAppLayoutBlocksList;
+}
 export interface CreateNotebookRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
+  deleted?: boolean | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: CreateNotebookRequestVariablesList;
-  _create_in_folder?: string;
+  variables?: CreateNotebookRequestVariablesList | undefined;
+  restore_previous_app_release?: boolean | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
+  _create_in_folder?: string | undefined;
 }
+/** * `human` - Human * `service_account` - Service account */
+export type UserTypeEnum = "human" | "service_account";
 export type UserBasicHedgehogConfigMap = { [key: string]: unknown | undefined };
 /** * `engineering` - Engineering * `data` - Data * `product` - Product Management * `founder` - Founder * `leadership` - Leadership * `marketing` - Marketing * `sales` - Sales / Success * `student` - Student * `other` - Other */
 export type RoleAtOrganizationEnum =
@@ -261,15 +391,17 @@ export type RoleAtOrganizationEnum =
 export type BlankEnum = "";
 export type UserBasicRoleAtOrganization = RoleAtOrganizationEnum | BlankEnum;
 export interface UserBasic {
-  id?: number;
-  uuid?: string;
-  distinct_id?: string | null;
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-  is_email_verified?: boolean | null;
-  hedgehog_config?: UserBasicHedgehogConfigMap | null;
-  role_at_organization?: UserBasicRoleAtOrganization | null;
+  id?: number | undefined;
+  uuid?: string | undefined;
+  distinct_id?: string | null | undefined;
+  /** Whether this user is a human or a service account. * `human` - Human * `service_account` - Service account */
+  type: UserTypeEnum;
+  first_name?: string | undefined;
+  last_name?: string | undefined;
+  email?: string | undefined;
+  is_email_verified?: boolean | null | undefined;
+  hedgehog_config?: UserBasicHedgehogConfigMap | null | undefined;
+  role_at_organization?: UserBasicRoleAtOrganization | null | undefined;
 }
 export type NotebookOutputParentResourceType = "account";
 /** Parent resource this notebook is attached to, or `null`. Returns `{type: 'account', id: <uuid>}` for account-linked notebooks; used by the frontend to route breadcrumbs back to the resource's list. */
@@ -281,39 +413,140 @@ export interface NotebookOutputParentResource {
 export type NotebookOutputVariablesList = Array<NotebookVariable>;
 export interface NotebookOutput {
   /** UUID of the notebook. */
-  id?: string;
+  id?: string | undefined;
   /** Short alphanumeric identifier used in URLs and API lookups. */
-  short_id?: string;
+  short_id?: string | undefined;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
-  created_at?: string;
-  created_by?: UserBasic | null;
-  last_modified_at?: string;
-  last_modified_by?: UserBasic | null;
+  deleted?: boolean | undefined;
+  created_at?: string | undefined;
+  created_by?: UserBasic | null | undefined;
+  last_modified_at?: string | undefined;
+  last_modified_by?: UserBasic | null | undefined;
   /** The effective access level the user has for this object */
-  user_access_level?: string | null;
+  user_access_level?: string | null | undefined;
   /** Parent resource this notebook is attached to, or `null`. Returns `{type: 'account', id: <uuid>}` for account-linked notebooks; used by the frontend to route breadcrumbs back to the resource's list. */
-  parent_resource?: NotebookOutputParentResource | null;
+  parent_resource?: NotebookOutputParentResource | null | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: NotebookOutputVariablesList;
+  variables?: NotebookOutputVariablesList | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
 }
+export type CreateNotebooksAppComputeRequestVariablesList = Array<NotebookVariable>;
+export interface CreateNotebooksAppComputeRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  short_id: string;
+  revision: number;
+  variables: CreateNotebooksAppComputeRequestVariablesList;
+  node_id: string;
+}
+export type NotebookAppComputeResultColumnsList = Array<string>;
+export type NotebookAppComputeResultRowsItemList = Array<unknown>;
+export type NotebookAppComputeResultRowsList = Array<NotebookAppComputeResultRowsItemList>;
+export interface NotebookAppComputeResult {
+  text?: string | undefined;
+  columns?: NotebookAppComputeResultColumnsList | undefined;
+  rows?: NotebookAppComputeResultRowsList | undefined;
+}
+export type CreateNotebooksAppDraftComputeRequestVariablesList = Array<NotebookVariable>;
+export interface CreateNotebooksAppDraftComputeRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  short_id: string;
+  revision: number;
+  variables: CreateNotebooksAppDraftComputeRequestVariablesList;
+  node_id: string;
+  layout: NotebookAppLayout;
+}
+export type CreateNotebooksAppDraftQueryRequestVariablesList = Array<NotebookVariable>;
+export interface CreateNotebooksAppDraftQueryRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  short_id: string;
+  revision: number;
+  variables: CreateNotebooksAppDraftQueryRequestVariablesList;
+  layout: NotebookAppLayout;
+}
+export interface NotebookAppWidgetSlot {
+  /** Completed source run approved for this published widget slot. */
+  run_id?: string | null | undefined;
+  node_id: string;
+  version_id: string;
+  slot: string;
+}
+export type NotebookAppViewerQueryWidgetSlotsList = Array<NotebookAppWidgetSlot>;
+export interface NotebookAppViewerQuery {
+  node_id: string;
+  query: string;
+  matches_defaults: boolean;
+  widget_slots?: NotebookAppViewerQueryWidgetSlotsList | undefined;
+}
+export type CreateNotebooksAppDraftQueryResponseBodyList = Array<NotebookAppViewerQuery>;
+export type CreateNotebooksAppDraftQueryResponse = CreateNotebooksAppDraftQueryResponseBodyList;
+/** Ordered app tabs. */
+export type CreateNotebooksAppPreviewRequestTabsList = Array<NotebookAppTab>;
+/** Ordered components, arranged in rows within each tab. */
+export type CreateNotebooksAppPreviewRequestBlocksList = Array<NotebookAppBlock>;
+export interface CreateNotebooksAppPreviewRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  short_id: string;
+  /** App title, falling back to the notebook title. */
+  title?: string | undefined;
+  /** Description displayed below the app title. */
+  description?: string | undefined;
+  /** Use all available width instead of a centered page. */
+  full_width?: boolean | undefined;
+  /** Ordered app tabs. */
+  tabs: CreateNotebooksAppPreviewRequestTabsList;
+  /** Ordered components, arranged in rows within each tab. */
+  blocks: CreateNotebooksAppPreviewRequestBlocksList;
+}
+export type NotebookAppCellDependenciesUpstreamList = Array<string>;
+export interface NotebookAppCellDependencies {
+  node_id: string;
+  dataframe: string;
+  upstream: NotebookAppCellDependenciesUpstreamList;
+}
+export type NotebookAppReleaseReviewDependenciesList = Array<NotebookAppCellDependencies>;
+export type NotebookAppReleaseReviewProblemsList = Array<string>;
+export interface NotebookAppReleaseReview {
+  dependencies?: NotebookAppReleaseReviewDependenciesList | undefined;
+  has_previous: boolean;
+  problems: NotebookAppReleaseReviewProblemsList;
+  results_as_of: string | null;
+}
+export type CreateNotebooksAppQueryRequestVariablesList = Array<NotebookVariable>;
+export interface CreateNotebooksAppQueryRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  short_id: string;
+  revision: number;
+  variables: CreateNotebooksAppQueryRequestVariablesList;
+}
+export type CreateNotebooksAppQueryResponseBodyList = Array<NotebookAppViewerQuery>;
+export type CreateNotebooksAppQueryResponse = CreateNotebooksAppQueryResponseBodyList;
 export interface NotebookCollabCursor {
   /** ProseMirror selection head position (rich v1 notebooks). */
-  head?: number;
+  head?: number | undefined;
   /** Index of the caret's block node in the markdown notebook document (markdown notebooks). */
-  node_index?: number;
+  node_index?: number | undefined;
   /** Caret offset in the plain text of the focused editable element, in UTF-16 code units. */
-  offset?: number;
+  offset?: number | undefined;
   /** Index of the focused list item when the caret is inside a list block. */
-  list_item_index?: number;
+  list_item_index?: number | undefined;
 }
 export interface CreateNotebooksCollabMarkdownSaveRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -326,11 +559,11 @@ export interface CreateNotebooksCollabMarkdownSaveRequest {
   /** The full markdown notebook document: a ProseMirror doc wrapping a single markdown node. */
   content: unknown;
   /** Plain text for search indexing. */
-  text_content?: string;
+  text_content?: string | undefined;
   /** Updated notebook title. */
-  title?: string;
+  title?: string | undefined;
   /** The author's caret in the saved markdown, broadcast with the update so other clients can move the author's remote caret together with the text change. */
-  cursor?: NotebookCollabCursor;
+  cursor?: NotebookCollabCursor | undefined;
 }
 export interface CreateNotebooksCollabMarkdownSaveResponse {}
 export interface CreateNotebooksCollabPresenceRequest {
@@ -352,19 +585,19 @@ export interface CreateNotebooksCollabSaveRequest {
   project_id: string;
   short_id: string;
   /** Unique identifier for the client session. */
-  client_id?: string;
+  client_id?: string | undefined;
   /** The collab version the client's steps are based on. */
-  version?: number;
+  version?: number | undefined;
   /** List of ProseMirror step JSON objects to apply. */
-  steps?: CreateNotebooksCollabSaveRequestStepsList;
+  steps?: CreateNotebooksCollabSaveRequestStepsList | undefined;
   /** The resulting ProseMirror document after applying the steps locally. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text for search indexing. */
-  text_content?: string;
+  text_content?: string | undefined;
   /** Updated notebook title. */
-  title?: string;
+  title?: string | undefined;
   /** ProseMirror cursor head position after applying steps. */
-  cursor_head?: number | null;
+  cursor_head?: number | null | undefined;
 }
 export interface CreateNotebooksCollabSaveResponse {}
 export interface CreateNotebooksKernelCompleteRequest {
@@ -397,19 +630,19 @@ export interface CreateNotebooksKernelConfigRequest {
   project_id: string;
   short_id: string;
   /** CPU cores for the notebook's sandbox kernel; must be a supported option. */
-  cpu_cores?: number;
+  cpu_cores?: number | undefined;
   /** Memory in GB for the notebook's sandbox kernel; must be a supported option. */
-  memory_gb?: number;
+  memory_gb?: number | undefined;
   /** Maximum lifetime of the sandbox kernel in seconds. It shuts down this long after it starts, even while in use. A running kernel keeps its current lifetime until it restarts. */
-  idle_timeout_seconds?: number;
+  idle_timeout_seconds?: number | undefined;
 }
 export interface NotebookKernelConfigResponse {
   /** Configured CPU cores; null means the default applies. */
-  cpu_cores?: number | null;
+  cpu_cores?: number | null | undefined;
   /** Configured memory in GB; null means the default applies. */
-  memory_gb?: number | null;
+  memory_gb?: number | null | undefined;
   /** Configured maximum sandbox lifetime in seconds; null means the default. */
-  idle_timeout_seconds?: number | null;
+  idle_timeout_seconds?: number | null | undefined;
   /** True when this call restarted a live kernel to apply a new size. Restarting discards every materialized dataframe, so cells that referenced one must run again. */
   restarted: boolean;
   /** True when a kernel is live and this call did not restart it, so the running sandbox may not match the saved config. A resize restarts the kernel and reports False on success, or True if that restart fails. An idle-timeout change and a no-op on a live kernel also report True. */
@@ -417,7 +650,7 @@ export interface NotebookKernelConfigResponse {
   /** What this sandbox shape costs per hour in USD while it is alive, at this region's rates. It tracks the running sandbox while a kernel is live, otherwise the configured shape. After a failed resize this stays the running sandbox's rate, not the size that failed to apply. */
   hourly_price: number;
   /** Compute preset the configured shape matches, or null when it was tuned by hand. */
-  preset_key?: string | null;
+  preset_key?: string | null | undefined;
 }
 export interface CreateNotebooksKernelInspectRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -428,7 +661,7 @@ export interface CreateNotebooksKernelInspectRequest {
   /** Character offset of the cursor in `code`, counting from 0. */
   cursor_pos: number;
   /** 0 for the signature and docstring, 1 to add the source when the kernel can find it. */
-  detail_level?: number;
+  detail_level?: number | undefined;
 }
 export interface NotebookKernelInspectResponse {
   /** Whether the kernel found an object at the cursor. */
@@ -442,10 +675,10 @@ export interface CreateNotebooksRunRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   short_id: string;
-  /** Include prepared embedded insights when refreshing a dashboard widget. Requires notebook widgets to be enabled. */
-  include_prepared_insights?: boolean;
+  /** Include prepared embedded insights when refreshing a dashboard widget. */
+  include_prepared_insights?: boolean | undefined;
   /** Replace the notebook's variables with this list before the run starts, so the results match what the document declares. Omit it to run with the variables already saved. */
-  variables?: CreateNotebooksRunRequestVariablesList;
+  variables?: CreateNotebooksRunRequestVariablesList | undefined;
 }
 export interface NotebookRunStartResponse {
   /** Identifier of the whole-notebook run. Poll the run status endpoint with it until the status is terminal. */
@@ -455,7 +688,7 @@ export interface NotebookRunStartResponse {
   /** True when this run has to provision a sandbox because it holds a Python cell and none is live for the caller. Tell the user what that costs. */
   starts_sandbox: boolean;
   /** What the sandbox this run provisions costs per hour in USD. Null when the run needs no new sandbox, or when the backend is not charged. */
-  sandbox_hourly_price?: number | null;
+  sandbox_hourly_price?: number | null | undefined;
 }
 export interface CreateNotebooksRunsInterruptRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -474,28 +707,30 @@ export interface CreateNotebooksSharingPasswordRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   notebook_id: string;
-  enabled?: boolean;
-  settings?: unknown;
-  password_required?: boolean;
+  enabled?: boolean | undefined;
+  settings?: unknown | undefined;
+  password_required?: boolean | undefined;
 }
 export interface SharePassword {
-  id?: number;
-  created_at?: string;
-  note?: string | null;
-  created_by_email?: string;
-  is_active?: boolean;
+  id?: number | undefined;
+  created_at?: string | undefined;
+  note?: string | null | undefined;
+  created_by_email?: string | undefined;
+  is_active?: boolean | undefined;
 }
 export type SharingConfigurationSharePasswordsList = Array<SharePassword>;
 /** Mixin for serializers to add user access control fields */
 export interface SharingConfiguration {
-  created_at?: string;
-  enabled?: boolean;
-  access_token?: string | Redacted.Redacted<string> | null;
-  settings?: unknown;
-  password_required?: boolean;
-  share_passwords?: SharingConfigurationSharePasswordsList;
+  created_at?: string | undefined;
+  enabled?: boolean | undefined;
+  access_token?: string | Redacted.Redacted<string> | null | undefined;
+  settings?: unknown | undefined;
+  password_required?: boolean | undefined;
+  share_passwords?: SharingConfigurationSharePasswordsList | undefined;
   /** The effective access level the user has for this object */
-  user_access_level?: string | null;
+  user_access_level?: string | null | undefined;
+  /** Whether the project has configured access controls for shared content or its underlying data. */
+  has_relevant_access_controls: boolean;
 }
 /** * `hogql` - hogql * `python` - python */
 export type NotebookSQLV2NodeTypeEnum = "hogql" | "python";
@@ -505,7 +740,7 @@ export interface NotebookSQLV2Ref {
   /** ProseMirror node id of the upstream node this name points at. */
   node_id: string;
   /** What the name resolves to: 'hogql' is a SQL node's query definition (resolved to its last-run HogQL); 'local' is a dataframe a Python node bound in the kernel namespace. * `hogql` - hogql * `local` - local */
-  kind?: NotebookSQLV2RefKindEnum | (string & {});
+  kind?: NotebookSQLV2RefKindEnum | (string & {}) | undefined;
 }
 /** Available upstream nodes, keyed by dataframe name. A SQL node inlines referenced hogql refs as CTEs -- unless it references a local ref, which reroutes the run to the sandbox's DuckDB; a python node materializes the hogql refs its code reads as pandas frames. */
 export type CreateNotebooksSqlV2RunRequestRefsMap = { [key: string]: NotebookSQLV2Ref | undefined };
@@ -516,23 +751,23 @@ export interface CreateNotebooksSqlV2RunRequest {
   project_id: string;
   short_id: string;
   /** Reuse the requesting user's running or completed HogQL run with the same cell and resolved query from the last hour. Does not apply to token-only callers, kernel runs, or connection runs. */
-  reuse_results?: boolean;
+  reuse_results?: boolean | undefined;
   /** ProseMirror node id of the SQLV2 node being run. */
   node_id: string;
   /** Execution kind. 'hogql' is a SQL node -- pushed to ClickHouse, or rerouted to the sandbox's DuckDB when it references a local frame; 'python' runs the code in the sandbox kernel, materializing referenced upstream nodes as pandas frames first. * `hogql` - hogql * `python` - python */
-  node_type?: NotebookSQLV2NodeTypeEnum | (string & {});
+  node_type?: NotebookSQLV2NodeTypeEnum | (string & {}) | undefined;
   /** The node's source -- SQL for a hogql node, Python for a python node. Must not be blank. */
   code: string;
   /** Kernel nodes only: the dataframe variable to bind the result to in the kernel namespace (a python node falls back to the last expression for its preview). */
-  output_name?: string;
+  output_name?: string | undefined;
   /** Available upstream nodes, keyed by dataframe name. A SQL node inlines referenced hogql refs as CTEs -- unless it references a local ref, which reroutes the run to the sandbox's DuckDB; a python node materializes the hogql refs its code reads as pandas frames. */
-  refs?: CreateNotebooksSqlV2RunRequestRefsMap;
+  refs?: CreateNotebooksSqlV2RunRequestRefsMap | undefined;
   /** Notebook-level variables in scope for this run. A SQL node has each `{name}` bound to its value before dispatch; a Python node gets them as globals in the kernel namespace. A SQL node reading a `{name}` that is absent here fails the dispatch. */
-  variables?: CreateNotebooksSqlV2RunRequestVariablesList;
+  variables?: CreateNotebooksSqlV2RunRequestVariablesList | undefined;
   /** SQL nodes only: id of a direct-query-capable external data source to run against instead of PostHog's ClickHouse. Omit to query PostHog. */
-  connection_id?: string | null;
+  connection_id?: string | null | undefined;
   /** Send the code to the selected connection verbatim instead of compiling it from HogQL first. Ignored without connection_id, and incompatible with references to other cells. */
-  send_raw_query?: boolean;
+  send_raw_query?: boolean | undefined;
 }
 export interface NotebookSQLV2RunResponse {
   /** Identifier of the dispatched run. Poll the run result endpoint with it until the status is terminal. */
@@ -540,7 +775,7 @@ export interface NotebookSQLV2RunResponse {
   /** True when this run has to provision a sandbox because none is live for the caller, checked here rather than inferred from a client's cached kernel status. Tell the user what that costs. */
   starts_sandbox: boolean;
   /** What the sandbox this run provisions costs per hour in USD. Null when the run needs no new sandbox, or when the backend is not charged. */
-  sandbox_hourly_price?: number | null;
+  sandbox_hourly_price?: number | null | undefined;
 }
 export interface CreateNotebooksSqlV2RunsInterruptRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -553,7 +788,7 @@ export interface NotebookSQLV2InterruptResponse {
   /** The run's status after the interrupt request. Already-terminal runs return their outcome unchanged (idempotent noop); a stopped kernel run reports its terminal state through the normal result poll. */
   status: string;
   /** Present when the interrupt could not take effect yet, e.g. the run has not reached the kernel. */
-  detail?: string;
+  detail?: string | undefined;
 }
 export interface CreateNotebooksWidgetSnapshotRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -564,9 +799,9 @@ export interface CreateNotebooksWidgetSnapshotRequest {
   /** Immutable widget version to keep on the dashboard. */
   version_id: string;
   /** Completed whole-notebook run supplying every input after refresh. */
-  notebook_run_id?: string;
+  notebook_run_id?: string | undefined;
   /** Snapshot being refreshed; its version and input mappings must match. */
-  previous_snapshot_id?: string;
+  previous_snapshot_id?: string | undefined;
 }
 /** Allowed dataframe slots. */
 export type WidgetSnapshotFrameNamesList = Array<string>;
@@ -606,7 +841,7 @@ export interface ForkNotebooksWidgetRequest {
   /** Stable identifier of the reusable widget node to fork. */
   node_id: string;
   /** Immutable version to fork, or null to copy the placement's pinned or latest version. */
-  version_id?: string | null;
+  version_id?: string | null | undefined;
 }
 /** * `claude-haiku-4-5` - claude-haiku-4-5 * `claude-sonnet-4-6` - claude-sonnet-4-6 * `claude-sonnet-5` - claude-sonnet-5 * `claude-opus-5` - claude-opus-5 */
 export type WidgetGenerateRequestModelEnum =
@@ -627,11 +862,11 @@ export interface GenerateNotebooksWidgetRequest {
   /** Idempotency key for this generation job. */
   generation_id: string;
   /** AI model used to generate the widget. * `claude-haiku-4-5` - claude-haiku-4-5 * `claude-sonnet-4-6` - claude-sonnet-4-6 * `claude-sonnet-5` - claude-sonnet-5 * `claude-opus-5` - claude-opus-5 */
-  model?: WidgetGenerateRequestModelEnum | (string & {});
+  model?: WidgetGenerateRequestModelEnum | (string & {}) | undefined;
   /** Whether to generate from scratch or improve the current source. * `initial` - initial * `regenerate` - regenerate * `improve` - improve */
-  generation_operation?: GenerationOperationEnum | (string & {});
+  generation_operation?: GenerationOperationEnum | (string & {}) | undefined;
   /** Current widget version the improvement is based on. Required for improve operations. */
-  expected_current_version_id?: string;
+  expected_current_version_id?: string | undefined;
 }
 export interface GenerateNotebooksWidgetResponse {}
 export interface GetNotebookRequest {
@@ -650,6 +885,22 @@ export interface GetNotebooksAllActivityRequest {
   project_id: string;
 }
 export interface GetNotebooksAllActivityResponse {}
+export interface GetNotebooksAppReleaseRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  short_id: string;
+}
+export type NotebookAppReleaseVariablesList = Array<NotebookVariable>;
+export interface NotebookAppRelease {
+  revision: number;
+  published_at: string | null;
+  results_as_of: string | null;
+  title: string;
+  layout: NotebookAppLayout;
+  markdown: string;
+  variables: NotebookAppReleaseVariablesList;
+  has_previous: boolean;
+}
 export interface GetNotebooksCollabStreamRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
@@ -715,31 +966,31 @@ export interface NotebookSQLV2Frame {
   /** Where the object came from: 'frame' (a dataframe a node produced), or 'table'/'view' (created by SQL DDL in a DuckDB node). */
   kind: string;
   /** DuckDB type per column, as [name, type] pairs. */
-  columns?: NotebookSQLV2FrameColumnsList;
+  columns?: NotebookSQLV2FrameColumnsList | undefined;
   /** Rows available, or null when counting would require a table scan (a DDL view). */
-  row_count?: number | null;
+  row_count?: number | null | undefined;
   /** True when row_count is DuckDB's optimizer estimate rather than a count. The estimate does not track deletes, so it must never be presented as exact. */
-  row_count_is_estimate?: boolean;
+  row_count_is_estimate?: boolean | undefined;
 }
 /** Dataframes and DuckDB tables a cell can currently reference, with column names and types. Empty unless the kernel is running and the caller has query access. */
 export type NotebookKernelStatusResponseFramesList = Array<NotebookSQLV2Frame>;
 export interface NotebookKernelStatusResponse {
   /** Sandbox backend the kernel runs on: 'modal' or 'docker'. */
-  backend?: string | null;
+  backend?: string | null | undefined;
   /** Live-checked kernel state: 'starting', 'running', 'stopped', 'timed_out', 'discarded', or 'error'. */
   status: string;
   /** When the kernel last executed anything. */
-  last_used_at?: string | null;
+  last_used_at?: string | null | undefined;
   /** Most recent provisioning or runtime error, if any. */
-  last_error?: string | null;
+  last_error?: string | null | undefined;
   /** Kernel runtime row identifier. */
-  runtime_id?: string | null;
+  runtime_id?: string | null | undefined;
   /** Jupyter kernel identifier. */
-  kernel_id?: string | null;
+  kernel_id?: string | null | undefined;
   /** Kernel process id inside the sandbox. */
-  kernel_pid?: number | null;
+  kernel_pid?: number | null | undefined;
   /** Sandbox container identifier. */
-  sandbox_id?: string | null;
+  sandbox_id?: string | null | undefined;
   /** Dataframes and DuckDB tables a cell can currently reference, with column names and types. Empty unless the kernel is running and the caller has query access. */
   frames: NotebookKernelStatusResponseFramesList;
   /** CPU cores the sandbox is configured with. */
@@ -747,13 +998,13 @@ export interface NotebookKernelStatusResponse {
   /** Memory in GB the sandbox is configured with. */
   memory_gb: number;
   /** Disk size in GB the sandbox is configured with. */
-  disk_size_gb?: number | null;
+  disk_size_gb?: number | null | undefined;
   /** Maximum lifetime of the sandbox in seconds. It shuts down this long after it starts, even while in use. */
-  idle_timeout_seconds?: number | null;
+  idle_timeout_seconds?: number | null | undefined;
   /** What this sandbox shape costs per hour in USD while it is alive, at this region's rates. Charged on the sandbox's lifetime, not on how much of it a cell uses. Resizing through the kernel config endpoint restarts a live kernel, so this tracks the running sandbox. */
   hourly_price: number;
   /** Compute preset for the shape hourly_price describes: the running sandbox while a kernel is live, otherwise the configured shape. Null when that shape was tuned by hand and matches no preset. */
-  preset_key?: string | null;
+  preset_key?: string | null | undefined;
 }
 export interface GetNotebooksRecordingCommentRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -777,11 +1028,11 @@ export interface NotebookRunCell {
   /** Name other cells reference this cell's result by; blank means display-only. */
   dataframe_name: string;
   /** This cell's run in the whole-notebook run; null until the run reaches the cell. */
-  run_id?: string | null;
+  run_id?: string | null | undefined;
   /** The cell's own state: 'running', 'done', 'failed', or 'interrupted'; null before it starts. */
-  status?: string | null;
+  status?: string | null | undefined;
   /** Why this cell failed, when it did. */
-  error?: string | null;
+  error?: string | null | undefined;
 }
 /** Every planned cell in run order, with the state of its run in this notebook run. */
 export type NotebookRunStatusResponseCellsList = Array<NotebookRunCell>;
@@ -799,17 +1050,17 @@ export interface NotebookRunStatusResponse {
   /** Position in the plan the run has reached, counting from 0. */
   current_index: number;
   /** The cell the run is on; null once the plan is finished. */
-  current_node_id?: string | null;
+  current_node_id?: string | null | undefined;
   /** The cell that stopped the run, when one did. */
-  failed_node_id?: string | null;
+  failed_node_id?: string | null | undefined;
   /** Why the run stopped, in one sentence a person can read. */
-  error?: string | null;
+  error?: string | null | undefined;
   /** Every planned cell in run order, with the state of its run in this notebook run. */
   cells: NotebookRunStatusResponseCellsList;
   /** When the run started. */
   created_at: string;
   /** When the run reached a terminal state; null while running. */
-  finished_at?: string | null;
+  finished_at?: string | null | undefined;
 }
 export interface GetNotebooksSqlV2RunRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -817,6 +1068,8 @@ export interface GetNotebooksSqlV2RunRequest {
   short_id: string;
   /** ID of the run, as returned by the run dispatch endpoint. */
   run_id: string;
+  /** Only return the run if it belongs to this cell. */
+  node_id?: string | undefined;
 }
 /** DuckDB objects a SQL node can SELECT from as of this run, for the schema browser. Only kernel runs (python/duckdb) report these; a hogql run never enters the kernel. */
 export type NotebookSQLV2EnvelopeFramesList = Array<NotebookSQLV2Frame>;
@@ -844,46 +1097,77 @@ export interface NotebookSQLV2Envelope {
   /** Run outcome: 'ok', 'error', or 'interrupted' (user-requested stop). */
   status: string;
   /** DuckDB objects a SQL node can SELECT from as of this run, for the schema browser. Only kernel runs (python/duckdb) report these; a hogql run never enters the kernel. */
-  frames?: NotebookSQLV2EnvelopeFramesList;
+  frames?: NotebookSQLV2EnvelopeFramesList | undefined;
   /** Captured stdout from a Python node run. */
-  stdout?: string;
+  stdout?: string | undefined;
   /** Captured stderr (including tracebacks) from a Python node run. */
-  stderr?: string;
+  stderr?: string | undefined;
   /** Rich outputs from a Python node run, e.g. matplotlib figures as PNGs. */
-  media?: NotebookSQLV2EnvelopeMediaList;
+  media?: NotebookSQLV2EnvelopeMediaList | undefined;
   /** The plain-text form of a Python node's last expression, as Jupyter shows it under Out[n]. Absent when the cell ends in a statement, a None value, a semicolon, or a dataframe. */
-  result_text?: string;
+  result_text?: string | undefined;
   /** Result column names. */
-  columns?: NotebookSQLV2EnvelopeColumnsList;
+  columns?: NotebookSQLV2EnvelopeColumnsList | undefined;
   /** ClickHouse type per column, as [name, type] pairs; used by the visualization tab. */
-  types?: NotebookSQLV2EnvelopeTypesList;
+  types?: NotebookSQLV2EnvelopeTypesList | undefined;
   /** Number of rows in the result. */
-  row_count?: number;
+  row_count?: number | undefined;
   /** Whether ClickHouse has more rows beyond first_page (detected by fetching limit+1). */
-  has_more?: boolean;
+  has_more?: boolean | undefined;
   /** First page of result rows for display; each row is a list of cell values. */
-  first_page?: NotebookSQLV2EnvelopeFirstPageList;
+  first_page?: NotebookSQLV2EnvelopeFirstPageList | undefined;
   /** Identifier of the materialized result, used as the paging key. */
-  result_id?: string | null;
+  result_id?: string | null | undefined;
+  /** How the run returned its rows. */
+  delivery?: string | undefined;
   /** Error message when status is 'error'. */
-  error?: string | null;
+  error?: string | null | undefined;
   /** Phase durations in seconds. From the sandbox: input_wait_s (waiting on the data plane), download_s (presigned frame downloads), kernel_boot_s (ensuring the ipykernel is up), exec_s (kernel cell execution), sandbox_total_s (the whole sandbox-side run). From the direct lane: queued_s (enqueue to Celery pickup), clickhouse_s (pickup to completion). Feeds the node-run metrics. */
-  timings?: NotebookSQLV2EnvelopeTimingsMap;
+  timings?: NotebookSQLV2EnvelopeTimingsMap | undefined;
 }
 /** A single result row as a list of cell values. */
 export type NotebookSQLV2RunStatusResponseRowsItemList = Array<unknown>;
-/** SQL (hogql) runs only: the full capped row set for client-side paging, present while the query manager's transient result is alive (~20 minutes). Absent afterwards and for kernel (python/duckdb) runs, which keep only the envelope's first_page preview. */
+/** Capped SQL rows for paging, available from the query cache or a retained app release. The result envelope also includes the first saved page. */
 export type NotebookSQLV2RunStatusResponseRowsList =
   Array<NotebookSQLV2RunStatusResponseRowsItemList>;
 export interface NotebookSQLV2RunStatusResponse {
   /** Run state: 'running' (keep polling), or terminal -- 'done', 'failed', or 'interrupted'. */
   status: string;
   /** The result envelope once the run is 'done' or 'interrupted' (an interrupted run keeps the stdout/stderr captured before the stop); null while running and for failed runs. */
-  result?: NotebookSQLV2Envelope | null;
+  result?: NotebookSQLV2Envelope | null | undefined;
   /** Why the run failed when it never produced an envelope (dispatch or watchdog failure); execution errors arrive inside the envelope's error field instead. */
-  error?: string | null;
-  /** SQL (hogql) runs only: the full capped row set for client-side paging, present while the query manager's transient result is alive (~20 minutes). Absent afterwards and for kernel (python/duckdb) runs, which keep only the envelope's first_page preview. */
-  rows?: NotebookSQLV2RunStatusResponseRowsList;
+  error?: string | null | undefined;
+  /** Capped SQL rows for paging, available from the query cache or a retained app release. The result envelope also includes the first saved page. */
+  rows?: NotebookSQLV2RunStatusResponseRowsList | undefined;
+}
+export interface GetNotebooksSqlV2RunsPageRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  short_id: string;
+  /** ID of the completed run. */
+  run_id: string;
+  /** Rows per page. */
+  limit?: number | undefined;
+  /** Number of rows to skip in the stored result frame. */
+  offset?: number | undefined;
+}
+/** Column names in result order. */
+export type NotebookSQLV2PageResponseColumnsList = Array<string>;
+export type NotebookSQLV2PageResponseTypesItemList = Array<string>;
+/** Column name and type pairs in result order. */
+export type NotebookSQLV2PageResponseTypesList = Array<NotebookSQLV2PageResponseTypesItemList>;
+export type NotebookSQLV2PageResponseRowsItemList = Array<unknown>;
+/** Rows of cell values in column order. */
+export type NotebookSQLV2PageResponseRowsList = Array<NotebookSQLV2PageResponseRowsItemList>;
+export interface NotebookSQLV2PageResponse {
+  /** Column names in result order. */
+  columns: NotebookSQLV2PageResponseColumnsList;
+  /** Column name and type pairs in result order. */
+  types: NotebookSQLV2PageResponseTypesList;
+  /** Rows of cell values in column order. */
+  rows: NotebookSQLV2PageResponseRowsList;
+  /** Whether another page follows these rows. */
+  has_more: boolean;
 }
 export interface GetNotebooksSqlV2StateRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -894,11 +1178,11 @@ export interface NotebookKernelState {
   /** Kernel runtime state: 'starting', 'running', 'stopped', 'timed_out', 'discarded', or 'error'. */
   status: string;
   /** CPU cores the notebook's sandbox is configured with. */
-  cpu_cores?: number | null;
+  cpu_cores?: number | null | undefined;
   /** Memory in GB the notebook's sandbox is configured with. */
-  memory_gb?: number | null;
+  memory_gb?: number | null | undefined;
   /** Maximum lifetime of the sandbox in seconds. It shuts down this long after it starts, even while in use. */
-  idle_timeout_seconds?: number | null;
+  idle_timeout_seconds?: number | null | undefined;
 }
 /** The notebook's declared variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global; a cell that reads an undeclared name fails to run. */
 export type NotebookSQLV2StateResponseVariablesList = Array<NotebookVariable>;
@@ -916,11 +1200,23 @@ export interface NotebookCellLastRun {
   /** When the run last changed state. */
   finished_at: string;
   /** Rows in the result, when the run produced one. */
-  row_count?: number | null;
+  row_count?: number | null | undefined;
   /** Result column names. */
-  columns?: NotebookCellLastRunColumnsList | null;
+  columns?: NotebookCellLastRunColumnsList | null | undefined;
   /** Error message when the run failed. */
-  error?: string | null;
+  error?: string | null | undefined;
+}
+/** Columns plotted as Y series. Null means the chart picks them: every numeric column. An empty list means the author removed every series, so the chart plots nothing. */
+export type NotebookCellVisualizationYAxisList = Array<string>;
+export interface NotebookCellVisualization {
+  /** Chart type the cell opens on, a chart display value such as 'ActionsBar' or 'ActionsLineGraph'. */
+  display: string;
+  /** Column on the X axis. Null means the chart picks it: the first date column, or the first column the Y series do not use when there is no date column. */
+  x_axis: string | null;
+  /** Columns plotted as Y series. Null means the chart picks them: every numeric column. An empty list means the author removed every series, so the chart plots nothing. */
+  y_axis: NotebookCellVisualizationYAxisList | null;
+  /** Column that splits the Y series into one series per value, or null. */
+  series_breakdown: string | null;
 }
 export interface NotebookCellState {
   /** Durable cell identity, used by the cell run and edit endpoints. */
@@ -942,7 +1238,9 @@ export interface NotebookCellState {
   /** node_ids of cells that reference this cell's dataframe. */
   dependents: NotebookCellStateDependentsList;
   /** Summary of the most recent run; null when never run. */
-  last_run?: NotebookCellLastRun | null;
+  last_run?: NotebookCellLastRun | null | undefined;
+  /** SQL cells only: the chart the cell opens on, set in the editor or with the visualization parameter of notebooks-add-cell. Null when the cell opens on its results table. */
+  visualization?: NotebookCellVisualization | null | undefined;
 }
 /** Every cell in document order, with its dependency edges and derived run state. */
 export type NotebookSQLV2StateResponseCellsList = Array<NotebookCellState>;
@@ -956,7 +1254,7 @@ export interface NotebookSQLV2StateResponse {
   /** The full markdown source -- prose and cell tags. Null for legacy rich-text notebooks, which carry their document in `content` instead. */
   markdown: string | null;
   /** Legacy rich-text notebooks only: the raw ProseMirror document. Omitted for markdown notebooks -- their document is the `markdown` field. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** The notebook's kernel runtime state and compute config. */
   kernel: NotebookKernelState;
   /** The notebook's declared variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global; a cell that reads an undeclared name fails to run. */
@@ -974,42 +1272,42 @@ export interface ListNotebooksRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Filter for notebooks that match a provided filter. Each match pair is separated by a colon, multiple match pairs can be sent separated by a space or a comma */
-  contains?: string;
+  contains?: string | undefined;
   /** The UUID of the Notebook's creator */
-  created_by?: string;
+  created_by?: string | undefined;
   /** Filter for notebooks created after this date & time */
-  date_from?: string;
+  date_from?: string | undefined;
   /** Filter for notebooks created before this date & time */
-  date_to?: string;
+  date_to?: string | undefined;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
   /** If any value is provided for this parameter, return notebooks created by the logged in user. */
-  user?: string;
+  user?: string | undefined;
 }
 export interface NotebookMinimalOutput {
   /** UUID of the notebook. */
-  id?: string;
+  id?: string | undefined;
   /** Short alphanumeric identifier used in URLs and API lookups. */
-  short_id?: string;
+  short_id?: string | undefined;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
-  created_at?: string;
-  created_by?: UserBasic | null;
-  last_modified_at?: string;
-  last_modified_by?: UserBasic | null;
+  deleted?: boolean | undefined;
+  created_at?: string | undefined;
+  created_by?: UserBasic | null | undefined;
+  last_modified_at?: string | undefined;
+  last_modified_by?: UserBasic | null | undefined;
   /** The effective access level the user has for this object */
-  user_access_level?: string | null;
+  user_access_level?: string | null | undefined;
 }
 export type PaginatedNotebookMinimalListOutputResultsList = Array<NotebookMinimalOutput>;
 export interface PaginatedNotebookMinimalListOutput {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedNotebookMinimalListOutputResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedNotebookMinimalListOutputResultsList | undefined;
 }
 export interface ListNotebooksSharingRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1031,18 +1329,25 @@ export interface NotebooksKernelExecuteCreateRequest {
   project_id: string;
   short_id: string;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
+  deleted?: boolean | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: NotebooksKernelExecuteCreateRequestVariablesList;
-  _create_in_folder?: string;
+  variables?: NotebooksKernelExecuteCreateRequestVariablesList | undefined;
+  restore_previous_app_release?: boolean | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
+  _create_in_folder?: string | undefined;
 }
 export interface NotebooksKernelExecuteCreateResponse {}
 /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
@@ -1052,18 +1357,25 @@ export interface NotebooksKernelRestartCreateRequest {
   project_id: string;
   short_id: string;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
+  deleted?: boolean | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: NotebooksKernelRestartCreateRequestVariablesList;
-  _create_in_folder?: string;
+  variables?: NotebooksKernelRestartCreateRequestVariablesList | undefined;
+  restore_previous_app_release?: boolean | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
+  _create_in_folder?: string | undefined;
 }
 export interface NotebooksKernelRestartCreateResponse {}
 /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
@@ -1073,18 +1385,25 @@ export interface NotebooksKernelStartCreateRequest {
   project_id: string;
   short_id: string;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
+  deleted?: boolean | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: NotebooksKernelStartCreateRequestVariablesList;
-  _create_in_folder?: string;
+  variables?: NotebooksKernelStartCreateRequestVariablesList | undefined;
+  restore_previous_app_release?: boolean | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
+  _create_in_folder?: string | undefined;
 }
 export interface NotebooksKernelStartCreateResponse {}
 /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
@@ -1094,18 +1413,25 @@ export interface NotebooksKernelStopCreateRequest {
   project_id: string;
   short_id: string;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
+  deleted?: boolean | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: NotebooksKernelStopCreateRequestVariablesList;
-  _create_in_folder?: string;
+  variables?: NotebooksKernelStopCreateRequestVariablesList | undefined;
+  restore_previous_app_release?: boolean | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
+  _create_in_folder?: string | undefined;
 }
 export interface NotebooksKernelStopCreateResponse {}
 export interface NotebooksSharingPasswordsDestroyRequest {
@@ -1119,9 +1445,9 @@ export interface NotebooksSharingRefreshCreateRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   notebook_id: string;
-  enabled?: boolean;
-  settings?: unknown;
-  password_required?: boolean;
+  enabled?: boolean | undefined;
+  settings?: unknown | undefined;
+  password_required?: boolean | undefined;
 }
 export interface NotebooksWidgetFrameRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1131,10 +1457,14 @@ export interface NotebooksWidgetFrameRequest {
   node_id: string;
   /** Allowed dataframe slot requested by the widget. */
   frame_name: string;
-  limit?: number;
-  offset?: number;
-  run_id?: string;
-  version_id?: string;
+  /** Maximum rows to return. Use zero to check the binding and schema only. */
+  limit?: number | undefined;
+  /** Zero-based row offset. */
+  offset?: number | undefined;
+  /** Completed run selected by the first page request. */
+  run_id?: string | undefined;
+  /** Version requesting the data. */
+  version_id?: string | undefined;
 }
 export interface WidgetFrameColumn {
   /** Column name. */
@@ -1148,6 +1478,8 @@ export type WidgetFrameRowsItemList = Array<unknown>;
 /** Requested page of dataframe rows. */
 export type WidgetFrameRowsList = Array<WidgetFrameRowsItemList>;
 export interface WidgetFrame {
+  /** Notebook cell authorized for this version and dataframe slot. */
+  sourceNodeId?: string | undefined;
   /** Logical dataframe name. */
   name: string;
   /** Completed notebook run used for every page in this iframe load. */
@@ -1185,13 +1517,13 @@ export interface NotebooksWidgetSnapshotFrameRequest {
   snapshot_id: string;
   frame_name: string;
   /** Maximum rows in this page. */
-  limit?: number;
+  limit?: number | undefined;
   /** Zero-based row offset. */
-  offset?: number;
+  offset?: number | undefined;
   /** Completed run selected by the first page request. */
-  run_id?: string;
+  run_id?: string | undefined;
   /** Version requesting the data. */
-  version_id?: string;
+  version_id?: string | undefined;
 }
 export interface NotebooksWidgetSourceRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1200,7 +1532,7 @@ export interface NotebooksWidgetSourceRequest {
   /** Stable identifier of the generated widget node. */
   node_id: string;
   /** Immutable widget version whose source should be returned. */
-  version_id?: string;
+  version_id?: string | undefined;
 }
 export interface WidgetSource {
   /** Read-only source code for the current widget version. */
@@ -1219,8 +1551,8 @@ export interface NotebooksWidgetVersionsRequest {
   short_id: string;
   /** Widget node identifier. */
   node_id: string;
-  limit?: number;
-  offset?: number;
+  limit?: number | undefined;
+  offset?: number | undefined;
 }
 /** * `initial` - initial * `regenerate` - regenerate * `improve` - improve * `revert` - revert */
 export type GeneratedWidgetVersionOperationEnum = "initial" | "regenerate" | "improve" | "revert";
@@ -1230,7 +1562,7 @@ export type BuildStatusEnum = "queued" | "building" | "ready" | "failed";
 export type WidgetVersionFrameNamesList = Array<string>;
 export interface WidgetVersion {
   /** Estimated generation charge in USD, including retries, security review, and the AI credit markup. Null when unavailable. */
-  generation_cost_usd?: string | null;
+  generation_cost_usd?: string | null | undefined;
   /** Immutable widget version identifier. */
   id: string;
   /** Version this one was based on. */
@@ -1262,7 +1594,12 @@ export interface WidgetVersion {
 }
 /** Versions ordered newest first. */
 export type WidgetVersionPageResultsList = Array<WidgetVersion>;
+/** Declares the `next` and `previous` links of a page response that the view fills with `page_link`. */
 export interface WidgetVersionPage {
+  /** URL of the next page, or null on the last page. */
+  next: string | null;
+  /** URL of the previous page, or null on the first page and on lists that page forward only. */
+  previous: string | null;
   /** Versions ordered newest first. */
   results: WidgetVersionPageResultsList;
   /** Total versions. */
@@ -1290,9 +1627,9 @@ export interface PublishNotebooksWidgetRequest {
   /** Name shown in the reusable widget catalog. */
   name: string;
   /** Short explanation of what the reusable widget shows and when to use it. */
-  description?: string;
+  description?: string | undefined;
   /** Searchable labels attached to the reusable widget. */
-  tags?: PublishNotebooksWidgetRequestTagsList;
+  tags?: PublishNotebooksWidgetRequestTagsList | undefined;
 }
 /** Searchable widget labels. */
 export type ReusableWidgetDetailTagsList = Array<string>;
@@ -1304,7 +1641,7 @@ export type ReusableWidgetVersionDetailFrameNamesList = Array<string>;
 export type ReusableWidgetVersionDetailInputContractList = Array<WidgetInputContractItem>;
 export interface ReusableWidgetVersionDetail {
   /** Estimated generation charge in USD, including retries, security review, and the AI credit markup. Null when unavailable. */
-  generation_cost_usd?: string | null;
+  generation_cost_usd?: string | null | undefined;
   /** Immutable widget version identifier. */
   id: string;
   /** Title stored with this version. */
@@ -1367,15 +1704,15 @@ export interface PublishNotebooksWidgetSnapshotRequest {
   /** Immutable widget version to keep on the dashboard. */
   version_id: string;
   /** Completed whole-notebook run supplying every input after refresh. */
-  notebook_run_id?: string;
+  notebook_run_id?: string | undefined;
   /** Snapshot being refreshed; its version and input mappings must match. */
-  previous_snapshot_id?: string;
+  previous_snapshot_id?: string | undefined;
   /** Dashboard to add the widget to. */
-  dashboard_id?: number;
+  dashboard_id?: number | undefined;
   /** Existing dashboard tile to refresh. */
-  tile_id?: number;
+  tile_id?: number | undefined;
   /** Title for a new dashboard widget. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
 export type UpdateNotebookRequestVariablesList = Array<NotebookVariable>;
@@ -1384,18 +1721,25 @@ export interface UpdateNotebookRequest {
   project_id: string;
   short_id: string;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
+  deleted?: boolean | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: UpdateNotebookRequestVariablesList;
-  _create_in_folder?: string;
+  variables?: UpdateNotebookRequestVariablesList | undefined;
+  restore_previous_app_release?: boolean | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
+  _create_in_folder?: string | undefined;
 }
 /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
 export type UpdateNotebooksPartialRequestVariablesList = Array<NotebookVariable>;
@@ -1404,18 +1748,31 @@ export interface UpdateNotebooksPartialRequest {
   project_id: string;
   short_id: string;
   /** Title of the notebook. */
-  title?: string | null;
+  title?: string | null | undefined;
   /** Notebook content as a ProseMirror JSON document. On create, the server stores it as a markdown notebook: one ph-markdown-notebook node that holds the converted markdown. */
-  content?: unknown;
+  content?: unknown | undefined;
   /** Plain text representation of the notebook content for search. */
-  text_content?: string | null;
+  text_content?: string | null | undefined;
   /** Version number for optimistic concurrency control. Must match the current version when updating content. */
-  version?: number;
+  version?: number | undefined;
   /** Whether the notebook has been soft-deleted. */
-  deleted?: boolean;
+  deleted?: boolean | undefined;
   /** Notebook-level variables, in display order. A SQL cell reads one as a `{name}` placeholder and a Python cell as a global. Names must be unique. */
-  variables?: UpdateNotebooksPartialRequestVariablesList;
-  _create_in_folder?: string;
+  variables?: UpdateNotebooksPartialRequestVariablesList | undefined;
+  restore_previous_app_release?: boolean | undefined;
+  /** Editable app layout. Does not change the published layout. */
+  app_draft?: NotebookAppLayout | null | undefined;
+  /** Publish this layout with the saved notebook sources and input defaults. Null unpublishes the app. */
+  app_published?: NotebookAppLayout | null | undefined;
+  /** Current app revision. Required when saving or publishing a layout; stale revisions return 409. */
+  app_revision?: number | undefined;
+  _create_in_folder?: string | undefined;
+}
+export interface WidgetError {
+  /** Stable machine-readable error code. */
+  code: string;
+  /** Actionable error detail. */
+  detail: string;
 }
 export type AttachNotebooksWidgetError = BadRequest | NotFound | Conflict | PosthogOpError;
 /** The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
@@ -1425,9 +1782,10 @@ export const attachNotebooksWidget: API.OperationMethod<
   AttachNotebooksWidgetError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c34, 0) as any as S.Schema<AttachNotebooksWidgetRequest>,
-  output: __S(321, __c40, 1) as any as S.Schema<WidgetStatus>,
+  input: __S(288, __c36, 0) as any as S.Schema<AttachNotebooksWidgetRequest>,
+  output: __S(329, __c41, 1) as any as S.Schema<WidgetStatus>,
   errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1442,9 +1800,10 @@ export const cancelNotebooksWidget: API.OperationMethod<
   CancelNotebooksWidgetError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c52, 0) as any as S.Schema<CancelNotebooksWidgetRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<CancelNotebooksWidgetResponse>,
+  input: __S(432, __c54, 0) as any as S.Schema<CancelNotebooksWidgetRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<CancelNotebooksWidgetResponse>,
   errors: [BadRequest, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1459,13 +1818,104 @@ export const createNotebook: API.OperationMethod<
   CreateNotebookError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c56, 0) as any as S.Schema<CreateNotebookRequest>,
-  output: __S(473, __c59, 1) as any as S.Schema<NotebookOutput>,
+  input: __S(520, __c65, 0) as any as S.Schema<CreateNotebookRequest>,
+  output: __S(537, __c67, 1) as any as S.Schema<NotebookOutput>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateNotebook",
+}));
+
+export type CreateNotebooksAppComputeError = PosthogOpError;
+/** The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
+export const createNotebooksAppCompute: API.OperationMethod<
+  CreateNotebooksAppComputeRequest,
+  NotebookAppComputeResult,
+  CreateNotebooksAppComputeError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(576, __c72, 0) as any as S.Schema<CreateNotebooksAppComputeRequest>,
+  output: __S(584, __c73, 0) as any as S.Schema<NotebookAppComputeResult>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateNotebooksAppCompute",
+}));
+
+export type CreateNotebooksAppDraftComputeError = PosthogOpError;
+/** The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
+export const createNotebooksAppDraftCompute: API.OperationMethod<
+  CreateNotebooksAppDraftComputeRequest,
+  NotebookAppComputeResult,
+  CreateNotebooksAppDraftComputeError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(600, __c75, 0) as any as S.Schema<CreateNotebooksAppDraftComputeRequest>,
+  output: __S(584, __c73, 0) as any as S.Schema<NotebookAppComputeResult>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateNotebooksAppDraftCompute",
+}));
+
+export type CreateNotebooksAppDraftQueryError = PosthogOpError;
+/** The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
+export const createNotebooksAppDraftQuery: API.OperationMethod<
+  CreateNotebooksAppDraftQueryRequest,
+  CreateNotebooksAppDraftQueryResponse,
+  CreateNotebooksAppDraftQueryError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(608, __c76, 0) as any as S.Schema<CreateNotebooksAppDraftQueryRequest>,
+  output: __S(620, __c77, 4) as any as S.Schema<CreateNotebooksAppDraftQueryResponse>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateNotebooksAppDraftQuery",
+}));
+
+export type CreateNotebooksAppPreviewError = PosthogOpError;
+/** The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
+export const createNotebooksAppPreview: API.OperationMethod<
+  CreateNotebooksAppPreviewRequest,
+  NotebookAppReleaseReview,
+  CreateNotebooksAppPreviewError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(8, __c1, 0) as any as S.Schema<CreateNotebooksAppPreviewRequest>,
+  output: __S(11, __c1, 3) as any as S.Schema<NotebookAppReleaseReview>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateNotebooksAppPreview",
+}));
+
+export type CreateNotebooksAppQueryError = PosthogOpError;
+/** The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
+export const createNotebooksAppQuery: API.OperationMethod<
+  CreateNotebooksAppQueryRequest,
+  CreateNotebooksAppQueryResponse,
+  CreateNotebooksAppQueryError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(16, __c2, 0) as any as S.Schema<CreateNotebooksAppQueryRequest>,
+  output: __S(620, __c77, 4) as any as S.Schema<CreateNotebooksAppQueryResponse>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateNotebooksAppQuery",
 }));
 
 export type CreateNotebooksCollabMarkdownSaveError = PosthogOpError;
@@ -1476,9 +1926,10 @@ export const createNotebooksCollabMarkdownSave: API.OperationMethod<
   CreateNotebooksCollabMarkdownSaveError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c60, 0) as any as S.Schema<CreateNotebooksCollabMarkdownSaveRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<CreateNotebooksCollabMarkdownSaveResponse>,
+  input: __S(24, __c3, 0) as any as S.Schema<CreateNotebooksCollabMarkdownSaveRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<CreateNotebooksCollabMarkdownSaveResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1493,9 +1944,10 @@ export const createNotebooksCollabPresence: API.OperationMethod<
   CreateNotebooksCollabPresenceError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c62, 0) as any as S.Schema<CreateNotebooksCollabPresenceRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<CreateNotebooksCollabPresenceResponse>,
+  input: __S(40, __c5, 0) as any as S.Schema<CreateNotebooksCollabPresenceRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<CreateNotebooksCollabPresenceResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1510,9 +1962,10 @@ export const createNotebooksCollabSave: API.OperationMethod<
   CreateNotebooksCollabSaveError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(504, __c63, 0) as any as S.Schema<CreateNotebooksCollabSaveRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<CreateNotebooksCollabSaveResponse>,
+  input: __S(48, __c6, 0) as any as S.Schema<CreateNotebooksCollabSaveRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<CreateNotebooksCollabSaveResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1527,9 +1980,10 @@ export const createNotebooksKernelComplete: API.OperationMethod<
   CreateNotebooksKernelCompleteError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateNotebooksKernelCompleteRequest>,
-  output: __S(3, __c0, 3) as any as S.Schema<NotebookKernelCompleteResponse>,
+  input: __S(56, __c7, 0) as any as S.Schema<CreateNotebooksKernelCompleteRequest>,
+  output: __S(59, __c7, 3) as any as S.Schema<NotebookKernelCompleteResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1544,9 +1998,10 @@ export const createNotebooksKernelConfig: API.OperationMethod<
   CreateNotebooksKernelConfigError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c1, 0) as any as S.Schema<CreateNotebooksKernelConfigRequest>,
-  output: __S(9, __c1, 1) as any as S.Schema<NotebookKernelConfigResponse>,
+  input: __S(64, __c8, 0) as any as S.Schema<CreateNotebooksKernelConfigRequest>,
+  output: __S(65, __c8, 1) as any as S.Schema<NotebookKernelConfigResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1561,9 +2016,10 @@ export const createNotebooksKernelInspect: API.OperationMethod<
   CreateNotebooksKernelInspectError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c2, 0) as any as S.Schema<CreateNotebooksKernelInspectRequest>,
-  output: __S(17, __c2, 1) as any as S.Schema<NotebookKernelInspectResponse>,
+  input: __S(72, __c9, 0) as any as S.Schema<CreateNotebooksKernelInspectRequest>,
+  output: __S(73, __c9, 1) as any as S.Schema<NotebookKernelInspectResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1571,16 +2027,17 @@ export const createNotebooksKernelInspect: API.OperationMethod<
 }));
 
 export type CreateNotebooksRunError = PosthogOpError;
-/** Run every SQL and Python cell of a markdown notebook, in document order, stopping at the first cell that does not finish. Returns as soon as the run starts; poll the run status endpoint until the status is terminal. Flag-gated (revamped-py-notebooks). */
+/** Run every SQL and Python cell of a markdown notebook, in document order, stopping at the first cell that does not finish. Returns as soon as the run starts; poll the run status endpoint until the status is terminal. */
 export const createNotebooksRun: API.OperationMethod<
   CreateNotebooksRunRequest,
   NotebookRunStartResponse,
   CreateNotebooksRunError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c3, 0) as any as S.Schema<CreateNotebooksRunRequest>,
-  output: __S(25, __c3, 1) as any as S.Schema<NotebookRunStartResponse>,
+  input: __S(80, __c10, 0) as any as S.Schema<CreateNotebooksRunRequest>,
+  output: __S(81, __c10, 1) as any as S.Schema<NotebookRunStartResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1588,16 +2045,17 @@ export const createNotebooksRun: API.OperationMethod<
 }));
 
 export type CreateNotebooksRunsInterruptError = PosthogOpError;
-/** Stop a whole-notebook run and the cell it is on. Idempotent: stopping a run that already finished returns its outcome unchanged. Flag-gated (revamped-py-notebooks). */
+/** Stop a whole-notebook run and the cell it is on. Idempotent: stopping a run that already finished returns its outcome unchanged. */
 export const createNotebooksRunsInterrupt: API.OperationMethod<
   CreateNotebooksRunsInterruptRequest,
   NotebookRunInterruptResponse,
   CreateNotebooksRunsInterruptError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c4, 0) as any as S.Schema<CreateNotebooksRunsInterruptRequest>,
-  output: __S(33, __c4, 1) as any as S.Schema<NotebookRunInterruptResponse>,
+  input: __S(88, __c11, 0) as any as S.Schema<CreateNotebooksRunsInterruptRequest>,
+  output: __S(89, __c11, 1) as any as S.Schema<NotebookRunInterruptResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1612,9 +2070,10 @@ export const createNotebooksSharingPassword: API.OperationMethod<
   CreateNotebooksSharingPasswordError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(40, __c5, 0) as any as S.Schema<CreateNotebooksSharingPasswordRequest>,
-  output: __S(50, __c6, 2) as any as S.Schema<SharingConfiguration>,
+  input: __S(96, __c12, 0) as any as S.Schema<CreateNotebooksSharingPasswordRequest>,
+  output: __S(106, __c13, 2) as any as S.Schema<SharingConfiguration>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1622,16 +2081,17 @@ export const createNotebooksSharingPassword: API.OperationMethod<
 }));
 
 export type CreateNotebooksSqlV2RunError = Conflict | PosthogOpError;
-/** Dispatch an asynchronous run of a notebook SQL or Python cell. Returns a run_id immediately; poll the run result endpoint until the status is terminal. One run at a time per notebook. Python notebooks enable all run types. Generated widgets enable HogQL runs without a connection or kernel. */
+/** Dispatch an asynchronous run of a notebook SQL or Python cell. Returns a run_id immediately; poll the run result endpoint until the status is terminal. One run at a time per notebook. HogQL runs without a connection or kernel are always available. */
 export const createNotebooksSqlV2Run: API.OperationMethod<
   CreateNotebooksSqlV2RunRequest,
   NotebookSQLV2RunResponse,
   CreateNotebooksSqlV2RunError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(58, __c7, 2) as any as S.Schema<CreateNotebooksSqlV2RunRequest>,
-  output: __S(59, __c7, 3) as any as S.Schema<NotebookSQLV2RunResponse>,
+  input: __S(114, __c14, 2) as any as S.Schema<CreateNotebooksSqlV2RunRequest>,
+  output: __S(115, __c14, 3) as any as S.Schema<NotebookSQLV2RunResponse>,
   errors: [Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1639,16 +2099,17 @@ export const createNotebooksSqlV2Run: API.OperationMethod<
 }));
 
 export type CreateNotebooksSqlV2RunsInterruptError = PosthogOpError;
-/** Stop a running cell. Idempotent: interrupting an already-finished run returns its outcome unchanged. Flag-gated (revamped-py-notebooks). */
+/** Stop a running cell. Idempotent: interrupting an already-finished run returns its outcome unchanged. */
 export const createNotebooksSqlV2RunsInterrupt: API.OperationMethod<
   CreateNotebooksSqlV2RunsInterruptRequest,
   NotebookSQLV2InterruptResponse,
   CreateNotebooksSqlV2RunsInterruptError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c8, 0) as any as S.Schema<CreateNotebooksSqlV2RunsInterruptRequest>,
-  output: __S(65, __c8, 1) as any as S.Schema<NotebookSQLV2InterruptResponse>,
+  input: __S(120, __c15, 0) as any as S.Schema<CreateNotebooksSqlV2RunsInterruptRequest>,
+  output: __S(121, __c15, 1) as any as S.Schema<NotebookSQLV2InterruptResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1663,9 +2124,10 @@ export const createNotebooksWidgetSnapshot: API.OperationMethod<
   CreateNotebooksWidgetSnapshotError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(72, __c9, 0) as any as S.Schema<CreateNotebooksWidgetSnapshotRequest>,
-  output: __S(80, __c10, 0) as any as S.Schema<WidgetSnapshot>,
+  input: __S(128, __c16, 0) as any as S.Schema<CreateNotebooksWidgetSnapshotRequest>,
+  output: __S(136, __c17, 0) as any as S.Schema<WidgetSnapshot>,
   errors: [BadRequest, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1680,9 +2142,10 @@ export const forkNotebooksWidget: API.OperationMethod<
   ForkNotebooksWidgetError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(88, __c11, 0) as any as S.Schema<ForkNotebooksWidgetRequest>,
-  output: __S(321, __c40, 1) as any as S.Schema<WidgetStatus>,
+  input: __S(144, __c18, 0) as any as S.Schema<ForkNotebooksWidgetRequest>,
+  output: __S(329, __c41, 1) as any as S.Schema<WidgetStatus>,
   errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1702,9 +2165,10 @@ export const generateNotebooksWidget: API.OperationMethod<
   GenerateNotebooksWidgetError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c12, 0) as any as S.Schema<GenerateNotebooksWidgetRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<GenerateNotebooksWidgetResponse>,
+  input: __S(152, __c19, 0) as any as S.Schema<GenerateNotebooksWidgetRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<GenerateNotebooksWidgetResponse>,
   errors: [BadRequest, Forbidden, NotFound, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1719,9 +2183,10 @@ export const getNotebook: API.OperationMethod<
   GetNotebookError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(104, __c13, 0) as any as S.Schema<GetNotebookRequest>,
-  output: __S(473, __c59, 1) as any as S.Schema<NotebookOutput>,
+  input: __S(160, __c20, 0) as any as S.Schema<GetNotebookRequest>,
+  output: __S(537, __c67, 1) as any as S.Schema<NotebookOutput>,
   errors: [Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1736,9 +2201,10 @@ export const getNotebooksActivity: API.OperationMethod<
   GetNotebooksActivityError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c14, 0) as any as S.Schema<GetNotebooksActivityRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<GetNotebooksActivityResponse>,
+  input: __S(168, __c21, 0) as any as S.Schema<GetNotebooksActivityRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<GetNotebooksActivityResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1753,13 +2219,32 @@ export const getNotebooksAllActivity: API.OperationMethod<
   GetNotebooksAllActivityError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(120, __c15, 0) as any as S.Schema<GetNotebooksAllActivityRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<GetNotebooksAllActivityResponse>,
+  input: __S(176, __c22, 0) as any as S.Schema<GetNotebooksAllActivityRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<GetNotebooksAllActivityResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetNotebooksAllActivity",
+}));
+
+export type GetNotebooksAppReleaseError = PosthogOpError;
+/** The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
+export const getNotebooksAppRelease: API.OperationMethod<
+  GetNotebooksAppReleaseRequest,
+  NotebookAppRelease,
+  GetNotebooksAppReleaseError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(184, __c23, 0) as any as S.Schema<GetNotebooksAppReleaseRequest>,
+  output: __S(185, __c23, 1) as any as S.Schema<NotebookAppRelease>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetNotebooksAppRelease",
 }));
 
 export type GetNotebooksCollabStreamError = Forbidden | NotFound | PosthogOpError;
@@ -1770,9 +2255,10 @@ export const getNotebooksCollabStream: API.OperationMethod<
   GetNotebooksCollabStreamError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c16, 0) as any as S.Schema<GetNotebooksCollabStreamRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<GetNotebooksCollabStreamResponse>,
+  input: __S(192, __c24, 0) as any as S.Schema<GetNotebooksCollabStreamRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<GetNotebooksCollabStreamResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1787,9 +2273,10 @@ export const getNotebooksKernelComputeOption: API.OperationMethod<
   GetNotebooksKernelComputeOptionError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(136, __c17, 0) as any as S.Schema<GetNotebooksKernelComputeOptionRequest>,
-  output: __S(140, __c17, 4) as any as S.Schema<NotebookComputeOptionsResponse>,
+  input: __S(200, __c25, 0) as any as S.Schema<GetNotebooksKernelComputeOptionRequest>,
+  output: __S(204, __c25, 4) as any as S.Schema<NotebookComputeOptionsResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1804,9 +2291,10 @@ export const getNotebooksKernelStatus: API.OperationMethod<
   GetNotebooksKernelStatusError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c18, 0) as any as S.Schema<GetNotebooksKernelStatusRequest>,
-  output: __S(145, __c18, 1) as any as S.Schema<NotebookKernelStatusResponse>,
+  input: __S(208, __c26, 0) as any as S.Schema<GetNotebooksKernelStatusRequest>,
+  output: __S(209, __c26, 1) as any as S.Schema<NotebookKernelStatusResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1821,9 +2309,10 @@ export const getNotebooksRecordingComment: API.OperationMethod<
   GetNotebooksRecordingCommentError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c20, 0) as any as S.Schema<GetNotebooksRecordingCommentRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<GetNotebooksRecordingCommentResponse>,
+  input: __S(232, __c29, 0) as any as S.Schema<GetNotebooksRecordingCommentRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<GetNotebooksRecordingCommentResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1831,16 +2320,17 @@ export const getNotebooksRecordingComment: API.OperationMethod<
 }));
 
 export type GetNotebooksRunError = PosthogOpError;
-/** Read a whole-notebook run: its state, which cell it is on, and one line per planned cell. Carries no result rows -- fetch a cell's result from the cell run result endpoint. Flag-gated (revamped-py-notebooks). */
+/** Read a whole-notebook run: its state, which cell it is on, and one line per planned cell. Carries no result rows -- fetch a cell's result from the cell run result endpoint. */
 export const getNotebooksRun: API.OperationMethod<
   GetNotebooksRunRequest,
   NotebookRunStatusResponse,
   GetNotebooksRunError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(168, __c21, 0) as any as S.Schema<GetNotebooksRunRequest>,
-  output: __S(171, __c21, 3) as any as S.Schema<NotebookRunStatusResponse>,
+  input: __S(240, __c30, 0) as any as S.Schema<GetNotebooksRunRequest>,
+  output: __S(243, __c30, 3) as any as S.Schema<NotebookRunStatusResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1855,26 +2345,46 @@ export const getNotebooksSqlV2Run: API.OperationMethod<
   GetNotebooksSqlV2RunError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<GetNotebooksSqlV2RunRequest>,
-  output: __S(181, __c22, 5) as any as S.Schema<NotebookSQLV2RunStatusResponse>,
+  input: __S(248, __c31, 0) as any as S.Schema<GetNotebooksSqlV2RunRequest>,
+  output: __S(253, __c31, 5) as any as S.Schema<NotebookSQLV2RunStatusResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetNotebooksSqlV2Run",
 }));
 
+export type GetNotebooksSqlV2RunsPageError = PosthogOpError;
+/** Read a page of a notebook run's stored result frame The API for interacting with Notebooks. This feature is in early access and the API can have breaking changes without announcement. */
+export const getNotebooksSqlV2RunsPage: API.OperationMethod<
+  GetNotebooksSqlV2RunsPageRequest,
+  NotebookSQLV2PageResponse,
+  GetNotebooksSqlV2RunsPageError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(256, __c32, 0) as any as S.Schema<GetNotebooksSqlV2RunsPageRequest>,
+  output: __S(257, __c32, 1) as any as S.Schema<NotebookSQLV2PageResponse>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetNotebooksSqlV2RunsPage",
+}));
+
 export type GetNotebooksSqlV2StateError = PosthogOpError;
-/** The full notebook view for agents: title, document source (markdown, or raw content for legacy rich-text notebooks), the notebook's declared variables, every cell with its dependency edges and derived run status (including staleness), and the kernel's runtime state and compute config. Flag-gated (revamped-py-notebooks). */
+/** The full notebook view for agents: title, document source (markdown, or raw content for legacy rich-text notebooks), the notebook's declared variables, every cell with its dependency edges and derived run status (including staleness), and the kernel's runtime state and compute config. */
 export const getNotebooksSqlV2State: API.OperationMethod<
   GetNotebooksSqlV2StateRequest,
   NotebookSQLV2StateResponse,
   GetNotebooksSqlV2StateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c24, 0) as any as S.Schema<GetNotebooksSqlV2StateRequest>,
-  output: __S(197, __c24, 5) as any as S.Schema<NotebookSQLV2StateResponse>,
+  input: __S(264, __c33, 0) as any as S.Schema<GetNotebooksSqlV2StateRequest>,
+  output: __S(270, __c33, 6) as any as S.Schema<NotebookSQLV2StateResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1889,9 +2399,10 @@ export const getNotebooksWidgetSnapshot: API.OperationMethod<
   GetNotebooksWidgetSnapshotError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(200, __c25, 0) as any as S.Schema<GetNotebooksWidgetSnapshotRequest>,
-  output: __S(80, __c10, 0) as any as S.Schema<WidgetSnapshot>,
+  input: __S(272, __c34, 0) as any as S.Schema<GetNotebooksWidgetSnapshotRequest>,
+  output: __S(136, __c17, 0) as any as S.Schema<WidgetSnapshot>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1906,9 +2417,10 @@ export const listNotebooks: API.OperationMethod<
   ListNotebooksError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c26, 0) as any as S.Schema<ListNotebooksRequest>,
-  output: __S(211, __c26, 3) as any as S.Schema<PaginatedNotebookMinimalListOutput>,
+  input: __S(280, __c35, 0) as any as S.Schema<ListNotebooksRequest>,
+  output: __S(283, __c35, 3) as any as S.Schema<PaginatedNotebookMinimalListOutput>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1922,9 +2434,10 @@ export const listNotebooksSharing: API.OperationMethod<
   ListNotebooksSharingError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(216, __c27, 0) as any as S.Schema<ListNotebooksSharingRequest>,
-  output: __S(218, __c27, 2) as any as S.Schema<ListNotebooksSharingResponse>,
+  input: __S(344, __c43, 0) as any as S.Schema<ListNotebooksSharingRequest>,
+  output: __S(346, __c43, 2) as any as S.Schema<ListNotebooksSharingResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1939,9 +2452,10 @@ export const notebooksDestroy: API.OperationMethod<
   NotebooksDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c28, 0) as any as S.Schema<NotebooksDestroyRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<NotebooksDestroyResponse>,
+  input: __S(352, __c44, 0) as any as S.Schema<NotebooksDestroyRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<NotebooksDestroyResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1956,9 +2470,10 @@ export const notebooksKernelExecuteCreate: API.OperationMethod<
   NotebooksKernelExecuteCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(232, __c29, 0) as any as S.Schema<NotebooksKernelExecuteCreateRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<NotebooksKernelExecuteCreateResponse>,
+  input: __S(360, __c45, 0) as any as S.Schema<NotebooksKernelExecuteCreateRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<NotebooksKernelExecuteCreateResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1973,9 +2488,10 @@ export const notebooksKernelRestartCreate: API.OperationMethod<
   NotebooksKernelRestartCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c30, 0) as any as S.Schema<NotebooksKernelRestartCreateRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<NotebooksKernelRestartCreateResponse>,
+  input: __S(368, __c46, 0) as any as S.Schema<NotebooksKernelRestartCreateRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<NotebooksKernelRestartCreateResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1990,9 +2506,10 @@ export const notebooksKernelStartCreate: API.OperationMethod<
   NotebooksKernelStartCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(248, __c31, 0) as any as S.Schema<NotebooksKernelStartCreateRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<NotebooksKernelStartCreateResponse>,
+  input: __S(376, __c47, 0) as any as S.Schema<NotebooksKernelStartCreateRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<NotebooksKernelStartCreateResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2007,9 +2524,10 @@ export const notebooksKernelStopCreate: API.OperationMethod<
   NotebooksKernelStopCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c32, 0) as any as S.Schema<NotebooksKernelStopCreateRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<NotebooksKernelStopCreateResponse>,
+  input: __S(384, __c48, 0) as any as S.Schema<NotebooksKernelStopCreateRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<NotebooksKernelStopCreateResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2024,9 +2542,10 @@ export const notebooksSharingPasswordsDestroy: API.OperationMethod<
   NotebooksSharingPasswordsDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(264, __c33, 0) as any as S.Schema<NotebooksSharingPasswordsDestroyRequest>,
-  output: __S(424, __c53, 0) as any as S.Schema<NotebooksSharingPasswordsDestroyResponse>,
+  input: __S(392, __c49, 0) as any as S.Schema<NotebooksSharingPasswordsDestroyRequest>,
+  output: __S(440, __c55, 0) as any as S.Schema<NotebooksSharingPasswordsDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2040,9 +2559,10 @@ export const notebooksSharingRefreshCreate: API.OperationMethod<
   NotebooksSharingRefreshCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(328, __c41, 0) as any as S.Schema<NotebooksSharingRefreshCreateRequest>,
-  output: __S(50, __c6, 2) as any as S.Schema<SharingConfiguration>,
+  input: __S(400, __c50, 0) as any as S.Schema<NotebooksSharingRefreshCreateRequest>,
+  output: __S(106, __c13, 2) as any as S.Schema<SharingConfiguration>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2057,9 +2577,10 @@ export const notebooksWidgetFrame: API.OperationMethod<
   NotebooksWidgetFrameError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c42, 0) as any as S.Schema<NotebooksWidgetFrameRequest>,
-  output: __S(344, __c43, 0) as any as S.Schema<WidgetFrame>,
+  input: __S(408, __c51, 0) as any as S.Schema<NotebooksWidgetFrameRequest>,
+  output: __S(416, __c52, 0) as any as S.Schema<WidgetFrame>,
   errors: [Forbidden, NotFound, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2074,9 +2595,10 @@ export const notebooksWidgetRevert: API.OperationMethod<
   NotebooksWidgetRevertError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<NotebooksWidgetRevertRequest>,
-  output: __S(321, __c40, 1) as any as S.Schema<WidgetStatus>,
+  input: __S(424, __c53, 0) as any as S.Schema<NotebooksWidgetRevertRequest>,
+  output: __S(329, __c41, 1) as any as S.Schema<WidgetStatus>,
   errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2091,9 +2613,10 @@ export const notebooksWidgetSnapshotFrame: API.OperationMethod<
   NotebooksWidgetSnapshotFrameError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(360, __c45, 0) as any as S.Schema<NotebooksWidgetSnapshotFrameRequest>,
-  output: __S(344, __c43, 0) as any as S.Schema<WidgetFrame>,
+  input: __S(448, __c56, 0) as any as S.Schema<NotebooksWidgetSnapshotFrameRequest>,
+  output: __S(416, __c52, 0) as any as S.Schema<WidgetFrame>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2108,9 +2631,10 @@ export const notebooksWidgetSource: API.OperationMethod<
   NotebooksWidgetSourceError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c46, 0) as any as S.Schema<NotebooksWidgetSourceRequest>,
-  output: __S(369, __c46, 1) as any as S.Schema<WidgetSource>,
+  input: __S(456, __c57, 0) as any as S.Schema<NotebooksWidgetSourceRequest>,
+  output: __S(457, __c57, 1) as any as S.Schema<WidgetSource>,
   errors: [BadRequest, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2125,9 +2649,10 @@ export const notebooksWidgetStatus: API.OperationMethod<
   NotebooksWidgetStatusError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(376, __c47, 0) as any as S.Schema<NotebooksWidgetStatusRequest>,
-  output: __S(321, __c40, 1) as any as S.Schema<WidgetStatus>,
+  input: __S(464, __c58, 0) as any as S.Schema<NotebooksWidgetStatusRequest>,
+  output: __S(329, __c41, 1) as any as S.Schema<WidgetStatus>,
   errors: [NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2142,9 +2667,10 @@ export const notebooksWidgetVersions: API.OperationMethod<
   NotebooksWidgetVersionsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c48, 0) as any as S.Schema<NotebooksWidgetVersionsRequest>,
-  output: __S(387, __c48, 3) as any as S.Schema<WidgetVersionPage>,
+  input: __S(472, __c59, 0) as any as S.Schema<NotebooksWidgetVersionsRequest>,
+  output: __S(475, __c59, 3) as any as S.Schema<WidgetVersionPage>,
   errors: [NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2159,9 +2685,10 @@ export const pinNotebooksWidget: API.OperationMethod<
   PinNotebooksWidgetError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(392, __c49, 0) as any as S.Schema<PinNotebooksWidgetRequest>,
-  output: __S(321, __c40, 1) as any as S.Schema<WidgetStatus>,
+  input: __S(480, __c60, 0) as any as S.Schema<PinNotebooksWidgetRequest>,
+  output: __S(329, __c41, 1) as any as S.Schema<WidgetStatus>,
   errors: [BadRequest, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2181,9 +2708,10 @@ export const publishNotebooksWidget: API.OperationMethod<
   PublishNotebooksWidgetError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c50, 0) as any as S.Schema<PublishNotebooksWidgetRequest>,
-  output: __S(402, __c50, 2) as any as S.Schema<ReusableWidgetDetail>,
+  input: __S(488, __c61, 0) as any as S.Schema<PublishNotebooksWidgetRequest>,
+  output: __S(490, __c61, 2) as any as S.Schema<ReusableWidgetDetail>,
   errors: [BadRequest, Forbidden, NotFound, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2198,9 +2726,10 @@ export const publishNotebooksWidgetSnapshot: API.OperationMethod<
   PublishNotebooksWidgetSnapshotError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(408, __c51, 0) as any as S.Schema<PublishNotebooksWidgetSnapshotRequest>,
-  output: __S(80, __c10, 0) as any as S.Schema<WidgetSnapshot>,
+  input: __S(496, __c62, 0) as any as S.Schema<PublishNotebooksWidgetSnapshotRequest>,
+  output: __S(136, __c17, 0) as any as S.Schema<WidgetSnapshot>,
   errors: [BadRequest, Conflict],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2215,9 +2744,10 @@ export const updateNotebook: API.OperationMethod<
   UpdateNotebookError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c54, 0) as any as S.Schema<UpdateNotebookRequest>,
-  output: __S(473, __c59, 1) as any as S.Schema<NotebookOutput>,
+  input: __S(504, __c63, 0) as any as S.Schema<UpdateNotebookRequest>,
+  output: __S(537, __c67, 1) as any as S.Schema<NotebookOutput>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2232,9 +2762,10 @@ export const updateNotebooksPartial: API.OperationMethod<
   UpdateNotebooksPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(440, __c55, 0) as any as S.Schema<UpdateNotebooksPartialRequest>,
-  output: __S(473, __c59, 1) as any as S.Schema<NotebookOutput>,
+  input: __S(512, __c64, 0) as any as S.Schema<UpdateNotebooksPartialRequest>,
+  output: __S(537, __c67, 1) as any as S.Schema<NotebookOutput>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2243,6 +2774,157 @@ export const updateNotebooksPartial: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          code: S.String,
+          detail: S.String,
+        }),
+      ).annotate({ identifier: "WidgetError" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          full_width: S.optional(S.Boolean),
+          tabs: __S(561, __c70, 1),
+          blocks: __S(564, __c70, 4),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/app_preview/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksAppPreviewRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          node_id: S.String,
+          dataframe: S.String,
+          upstream: __S(336, __c42, 0),
+        }),
+      ).annotate({ identifier: "NotebookAppCellDependencies" });
+    case 2:
+      return S.Array(__S(9, __c1, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          dependencies: S.optional(__S(10, __c1, 2)),
+          has_previous: S.Boolean,
+          problems: __S(336, __c42, 0),
+          results_as_of: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "NotebookAppReleaseReview" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          revision: S.Number,
+          variables: __S(553, __c69, 1),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/app_queries/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksAppQueryRequest" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          client_id: S.String,
+          version: S.Number,
+          content: S.Unknown,
+          text_content: S.optional(S.String),
+          title: S.optional(S.String),
+          cursor: S.optional(__S(32, __c4, 0)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/collab/markdown_save/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksCollabMarkdownSaveRequest" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          head: S.optional(S.Number),
+          node_index: S.optional(S.Number),
+          offset: S.optional(S.Number),
+          list_item_index: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "NotebookCollabCursor" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          client_id: S.String,
+          version: S.Number,
+          cursor: __S(32, __c4, 0),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/collab/presence/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksCollabPresenceRequest" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          client_id: S.optional(S.String),
+          version: S.optional(S.Number),
+          steps: S.optional(__S(544, __c68, 0)),
+          content: S.optional(S.Unknown),
+          text_content: S.optional(S.String),
+          title: S.optional(S.String),
+          cursor_head: S.optional(S.NullOr(S.Number)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/collab/save/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksCollabSaveRequest" });
+  }
+}
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2267,18 +2949,18 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "NotebookKernelCompletion" });
     case 2:
-      return S.Array(__S(1, __c0, 1));
+      return S.Array(__S(57, __c7, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          matches: __S(2, __c0, 2),
+          matches: __S(58, __c7, 2),
           cursor_start: S.Number,
           cursor_end: S.Number,
         }),
       ).annotate({ identifier: "NotebookKernelCompleteResponse" });
   }
 }
-function __c1(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2310,7 +2992,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "NotebookKernelConfigResponse" });
   }
 }
-function __c2(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2337,7 +3019,7 @@ function __c2(j: number): any {
       ).annotate({ identifier: "NotebookKernelInspectResponse" });
   }
 }
-function __c3(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2345,7 +3027,7 @@ function __c3(j: number): any {
           project_id: S.String.pipe(T.Label()),
           short_id: S.String.pipe(T.Label()),
           include_prepared_insights: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
+          variables: S.optional(__S(553, __c69, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2365,7 +3047,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "NotebookRunStartResponse" });
   }
 }
-function __c4(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2390,7 +3072,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "NotebookRunInterruptResponse" });
   }
 }
-function __c5(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2410,7 +3092,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "CreateNotebooksSharingPasswordRequest" });
   }
 }
-function __c6(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2423,7 +3105,7 @@ function __c6(j: number): any {
         }),
       ).annotate({ identifier: "SharePassword" });
     case 1:
-      return S.Array(__S(48, __c6, 0));
+      return S.Array(__S(104, __c13, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -2432,13 +3114,14 @@ function __c6(j: number): any {
           access_token: S.optional(S.NullOr(S.String).pipe(T.SensitiveValue({}))),
           settings: S.optional(S.Unknown),
           password_required: S.optional(S.Boolean),
-          share_passwords: S.optional(__S(49, __c6, 1)),
+          share_passwords: S.optional(__S(105, __c13, 1)),
           user_access_level: S.optional(S.NullOr(S.String)),
+          has_relevant_access_controls: S.Boolean,
         }),
       ).annotate({ identifier: "SharingConfiguration" });
   }
 }
-function __c7(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2448,7 +3131,7 @@ function __c7(j: number): any {
         }),
       ).annotate({ identifier: "NotebookSQLV2Ref" });
     case 1:
-      return S.Record(S.String, __S(56, __c7, 0));
+      return S.Record(S.String, __S(112, __c14, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -2459,8 +3142,8 @@ function __c7(j: number): any {
           node_type: S.optional(S.String),
           code: S.String,
           output_name: S.optional(S.String),
-          refs: S.optional(__S(57, __c7, 1)),
-          variables: S.optional(__S(457, __c57, 1)),
+          refs: S.optional(__S(113, __c14, 1)),
+          variables: S.optional(__S(553, __c69, 1)),
           connection_id: S.optional(S.NullOr(S.String)),
           send_raw_query: S.optional(S.Boolean),
         }).pipe(
@@ -2481,7 +3164,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "NotebookSQLV2RunResponse" });
   }
 }
-function __c8(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2506,7 +3189,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "NotebookSQLV2InterruptResponse" });
   }
 }
-function __c9(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2527,7 +3210,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "CreateNotebooksWidgetSnapshotRequest" });
   }
 }
-function __c10(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2536,17 +3219,17 @@ function __c10(j: number): any {
           node_id: S.String,
           version_id: S.String,
           created_at: S.String,
-          frame_names: __S(280, __c35, 0),
-          input_bindings: __S(313, __c39, 1),
-          input_contract: __S(305, __c38, 1),
+          frame_names: __S(336, __c42, 0),
+          input_bindings: __S(321, __c40, 1),
+          input_contract: __S(313, __c39, 1),
           artifact_url: S.NullOr(S.String),
           build_hash: S.NullOr(S.String),
-          security_review: S.NullOr(__S(298, __c37, 2)),
+          security_review: S.NullOr(__S(306, __c38, 2)),
         }),
       ).annotate({ identifier: "WidgetSnapshot" });
   }
 }
-function __c11(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2565,7 +3248,7 @@ function __c11(j: number): any {
       ).annotate({ identifier: "ForkNotebooksWidgetRequest" });
   }
 }
-function __c12(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2588,7 +3271,7 @@ function __c12(j: number): any {
       ).annotate({ identifier: "GenerateNotebooksWidgetRequest" });
   }
 }
-function __c13(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2605,7 +3288,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "GetNotebookRequest" });
   }
 }
-function __c14(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2622,7 +3305,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "GetNotebooksActivityRequest" });
   }
 }
-function __c15(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2638,7 +3321,37 @@ function __c15(j: number): any {
       ).annotate({ identifier: "GetNotebooksAllActivityRequest" });
   }
 }
-function __c16(j: number): any {
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/app_release/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetNotebooksAppReleaseRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          revision: S.Number,
+          published_at: S.NullOr(S.String),
+          results_as_of: S.NullOr(S.String),
+          title: S.String,
+          layout: __S(568, __c71, 0),
+          markdown: S.String,
+          variables: __S(553, __c69, 1),
+          has_previous: S.Boolean,
+        }),
+      ).annotate({ identifier: "NotebookAppRelease" });
+  }
+}
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2655,7 +3368,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "GetNotebooksCollabStreamRequest" });
   }
 }
-function __c17(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2681,7 +3394,7 @@ function __c17(j: number): any {
         }),
       ).annotate({ identifier: "NotebookComputePreset" });
     case 2:
-      return S.Array(__S(137, __c17, 1));
+      return S.Array(__S(201, __c25, 1));
     case 3:
       return S.Array(S.Number);
     case 4:
@@ -2691,15 +3404,15 @@ function __c17(j: number): any {
           cpu_rate_per_core_hour: S.Number,
           memory_rate_per_gb_hour: S.Number,
           default_preset_key: S.String,
-          presets: __S(138, __c17, 2),
-          allowed_cpu_cores: __S(139, __c17, 3),
-          allowed_memory_gb: __S(139, __c17, 3),
-          allowed_idle_timeout_seconds: __S(139, __c17, 3),
+          presets: __S(202, __c25, 2),
+          allowed_cpu_cores: __S(203, __c25, 3),
+          allowed_memory_gb: __S(203, __c25, 3),
+          allowed_idle_timeout_seconds: __S(203, __c25, 3),
         }),
       ).annotate({ identifier: "NotebookComputeOptionsResponse" });
   }
 }
-function __c18(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2725,7 +3438,7 @@ function __c18(j: number): any {
           kernel_id: S.optional(S.NullOr(S.String)),
           kernel_pid: S.optional(S.NullOr(S.Number)),
           sandbox_id: S.optional(S.NullOr(S.String)),
-          frames: __S(154, __c19, 2),
+          frames: __S(217, __c27, 1),
           cpu_cores: S.Number,
           memory_gb: S.Number,
           disk_size_gb: S.optional(S.NullOr(S.Number)),
@@ -2736,25 +3449,29 @@ function __c18(j: number): any {
       ).annotate({ identifier: "NotebookKernelStatusResponse" });
   }
 }
-function __c19(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(280, __c35, 0));
-    case 1:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           kind: S.String,
-          columns: S.optional(__S(152, __c19, 0)),
+          columns: S.optional(__S(224, __c28, 0)),
           row_count: S.optional(S.NullOr(S.Number)),
           row_count_is_estimate: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "NotebookSQLV2Frame" });
-    case 2:
-      return S.Array(__S(153, __c19, 1));
+    case 1:
+      return S.Array(__S(216, __c27, 0));
   }
 }
-function __c20(j: number): any {
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(336, __c42, 0));
+  }
+}
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2770,7 +3487,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "GetNotebooksRecordingCommentRequest" });
   }
 }
-function __c21(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2798,27 +3515,27 @@ function __c21(j: number): any {
         }),
       ).annotate({ identifier: "NotebookRunCell" });
     case 2:
-      return S.Array(__S(169, __c21, 1));
+      return S.Array(__S(241, __c30, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           run_id: S.String,
           status: S.String,
           trigger: S.String,
-          variables: __S(457, __c57, 1),
+          variables: __S(553, __c69, 1),
           cell_count: S.Number,
           current_index: S.Number,
           current_node_id: S.optional(S.NullOr(S.String)),
           failed_node_id: S.optional(S.NullOr(S.String)),
           error: S.optional(S.NullOr(S.String)),
-          cells: __S(170, __c21, 2),
+          cells: __S(242, __c30, 2),
           created_at: S.String,
           finished_at: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "NotebookRunStatusResponse" });
   }
 }
-function __c22(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2826,6 +3543,7 @@ function __c22(j: number): any {
           project_id: S.String.pipe(T.Label()),
           short_id: S.String.pipe(T.Label()),
           run_id: S.String.pipe(T.Label()),
+          node_id: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2842,46 +3560,70 @@ function __c22(j: number): any {
         }),
       ).annotate({ identifier: "NotebookSQLV2Media" });
     case 2:
-      return S.Array(__S(177, __c22, 1));
+      return S.Array(__S(249, __c31, 1));
     case 3:
       return S.Record(S.String, S.Number);
     case 4:
       return S.suspend(() =>
         S.Struct({
           status: S.String,
-          frames: S.optional(__S(154, __c19, 2)),
+          frames: S.optional(__S(217, __c27, 1)),
           stdout: S.optional(S.String),
           stderr: S.optional(S.String),
-          media: S.optional(__S(178, __c22, 2)),
+          media: S.optional(__S(250, __c31, 2)),
           result_text: S.optional(S.String),
-          columns: S.optional(__S(280, __c35, 0)),
-          types: S.optional(__S(152, __c19, 0)),
+          columns: S.optional(__S(336, __c42, 0)),
+          types: S.optional(__S(224, __c28, 0)),
           row_count: S.optional(S.Number),
           has_more: S.optional(S.Boolean),
-          first_page: S.optional(__S(184, __c23, 0)),
+          first_page: S.optional(__S(592, __c74, 0)),
           result_id: S.optional(S.NullOr(S.String)),
+          delivery: S.optional(S.String),
           error: S.optional(S.NullOr(S.String)),
-          timings: S.optional(__S(179, __c22, 3)),
+          timings: S.optional(__S(251, __c31, 3)),
         }),
       ).annotate({ identifier: "NotebookSQLV2Envelope" });
     case 5:
       return S.suspend(() =>
         S.Struct({
           status: S.String,
-          result: S.optional(S.NullOr(__S(180, __c22, 4))),
+          result: S.optional(S.NullOr(__S(252, __c31, 4))),
           error: S.optional(S.NullOr(S.String)),
-          rows: S.optional(__S(184, __c23, 0)),
+          rows: S.optional(__S(592, __c74, 0)),
         }),
       ).annotate({ identifier: "NotebookSQLV2RunStatusResponse" });
   }
 }
-function __c23(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(512, __c64, 0));
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          run_id: S.String.pipe(T.Label()),
+          limit: S.optional(S.Number.pipe(T.Query())),
+          offset: S.optional(S.Number.pipe(T.Query())),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/sql_v2/runs/{run_id}/page/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetNotebooksSqlV2RunsPageRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          columns: __S(336, __c42, 0),
+          types: __S(224, __c28, 0),
+          rows: __S(592, __c74, 0),
+          has_more: S.Boolean,
+        }),
+      ).annotate({ identifier: "NotebookSQLV2PageResponse" });
   }
 }
-function __c24(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2912,11 +3654,20 @@ function __c24(j: number): any {
           status: S.String,
           finished_at: S.String,
           row_count: S.optional(S.NullOr(S.Number)),
-          columns: S.optional(S.NullOr(__S(280, __c35, 0))),
+          columns: S.optional(S.NullOr(__S(336, __c42, 0))),
           error: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "NotebookCellLastRun" });
     case 3:
+      return S.suspend(() =>
+        S.Struct({
+          display: S.String,
+          x_axis: S.NullOr(S.String),
+          y_axis: S.NullOr(__S(336, __c42, 0)),
+          series_breakdown: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "NotebookCellVisualization" });
+    case 4:
       return S.suspend(() =>
         S.Struct({
           node_id: S.String,
@@ -2926,14 +3677,15 @@ function __c24(j: number): any {
           start: S.Number,
           end: S.Number,
           status: S.String,
-          depends_on: __S(280, __c35, 0),
-          dependents: __S(280, __c35, 0),
-          last_run: S.optional(S.NullOr(__S(194, __c24, 2))),
+          depends_on: __S(336, __c42, 0),
+          dependents: __S(336, __c42, 0),
+          last_run: S.optional(S.NullOr(__S(266, __c33, 2))),
+          visualization: S.optional(S.NullOr(__S(267, __c33, 3))),
         }),
       ).annotate({ identifier: "NotebookCellState" });
-    case 4:
-      return S.Array(__S(195, __c24, 3));
     case 5:
+      return S.Array(__S(268, __c33, 4));
+    case 6:
       return S.suspend(() =>
         S.Struct({
           notebook_id: S.String,
@@ -2941,14 +3693,14 @@ function __c24(j: number): any {
           version: S.NullOr(S.Number),
           markdown: S.NullOr(S.String),
           content: S.optional(S.Unknown),
-          kernel: __S(193, __c24, 1),
-          variables: __S(457, __c57, 1),
-          cells: __S(196, __c24, 4),
+          kernel: __S(265, __c33, 1),
+          variables: __S(553, __c69, 1),
+          cells: __S(269, __c33, 5),
         }),
       ).annotate({ identifier: "NotebookSQLV2StateResponse" });
   }
 }
-function __c25(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2966,7 +3718,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "GetNotebooksWidgetSnapshotRequest" });
   }
 }
-function __c26(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2989,180 +3741,26 @@ function __c26(j: number): any {
           title: S.optional(S.NullOr(S.String)),
           deleted: S.optional(S.Boolean),
           created_at: S.optional(S.String),
-          created_by: S.optional(S.NullOr(__S(465, __c58, 1))),
+          created_by: S.optional(S.NullOr(__S(529, __c66, 1))),
           last_modified_at: S.optional(S.String),
-          last_modified_by: S.optional(S.NullOr(__S(465, __c58, 1))),
+          last_modified_by: S.optional(S.NullOr(__S(529, __c66, 1))),
           user_access_level: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "NotebookMinimalOutput" });
     case 2:
-      return S.Array(__S(209, __c26, 1));
+      return S.Array(__S(281, __c35, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           count: S.optional(S.Number),
           next: S.optional(S.NullOr(S.String)),
           previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(210, __c26, 2)),
+          results: S.optional(__S(282, __c35, 2)),
         }),
       ).annotate({ identifier: "PaginatedNotebookMinimalListOutput" });
   }
 }
-function __c27(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          notebook_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/notebooks/{notebook_id}/sharing/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListNotebooksSharingRequest" });
-    case 1:
-      return S.Array(__S(50, __c6, 2));
-    case 2:
-      return S.suspend(() => __S(217, __c27, 1).pipe(T.RawResponseRoot())).annotate({
-        identifier: "ListNotebooksSharingResponse",
-      });
-  }
-}
-function __c28(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "NotebooksDestroyRequest" });
-  }
-}
-function __c29(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          title: S.optional(S.NullOr(S.String)),
-          content: S.optional(S.Unknown),
-          text_content: S.optional(S.NullOr(S.String)),
-          version: S.optional(S.Number),
-          deleted: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
-          _create_in_folder: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/execute/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "NotebooksKernelExecuteCreateRequest" });
-  }
-}
-function __c30(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          title: S.optional(S.NullOr(S.String)),
-          content: S.optional(S.Unknown),
-          text_content: S.optional(S.NullOr(S.String)),
-          version: S.optional(S.Number),
-          deleted: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
-          _create_in_folder: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/restart/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "NotebooksKernelRestartCreateRequest" });
-  }
-}
-function __c31(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          title: S.optional(S.NullOr(S.String)),
-          content: S.optional(S.Unknown),
-          text_content: S.optional(S.NullOr(S.String)),
-          version: S.optional(S.Number),
-          deleted: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
-          _create_in_folder: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/start/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "NotebooksKernelStartCreateRequest" });
-  }
-}
-function __c32(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          title: S.optional(S.NullOr(S.String)),
-          content: S.optional(S.Unknown),
-          text_content: S.optional(S.NullOr(S.String)),
-          version: S.optional(S.Number),
-          deleted: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
-          _create_in_folder: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/stop/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "NotebooksKernelStopCreateRequest" });
-  }
-}
-function __c33(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          notebook_id: S.String.pipe(T.Label()),
-          password_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/api/projects/{project_id}/notebooks/{notebook_id}/sharing/passwords/{password_id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "NotebooksSharingPasswordsDestroyRequest" });
-  }
-}
-function __c34(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3172,7 +3770,7 @@ function __c34(j: number): any {
           node_id: S.String.pipe(T.Label()),
           widget_id: S.String,
           version_id: S.optional(S.NullOr(S.String)),
-          input_bindings: S.optional(__S(313, __c39, 1)),
+          input_bindings: S.optional(__S(321, __c40, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3183,13 +3781,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "AttachNotebooksWidgetRequest" });
   }
 }
-function __c35(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3199,10 +3791,10 @@ function __c36(j: number): any {
         }),
       ).annotate({ identifier: "WidgetInputContractColumn" });
     case 1:
-      return S.Array(__S(288, __c36, 0));
+      return S.Array(__S(296, __c37, 0));
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3213,13 +3805,13 @@ function __c37(j: number): any {
         }),
       ).annotate({ identifier: "WidgetSecurityFinding" });
     case 1:
-      return S.Array(__S(296, __c37, 0));
+      return S.Array(__S(304, __c38, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           severity: S.String,
           summary: S.String,
-          findings: __S(297, __c37, 1),
+          findings: __S(305, __c38, 1),
           model: S.String,
           review_version: S.String,
           reviewed_at: S.String,
@@ -3227,22 +3819,22 @@ function __c37(j: number): any {
       ).annotate({ identifier: "WidgetSecurityReview" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           slot: S.String,
           sourceName: S.String,
-          columns: S.optional(__S(289, __c36, 1)),
+          columns: S.optional(__S(297, __c37, 1)),
           schemaHash: S.String,
         }),
       ).annotate({ identifier: "WidgetInputContractItem" });
     case 1:
-      return S.Array(__S(304, __c38, 0));
+      return S.Array(__S(312, __c39, 0));
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3252,10 +3844,10 @@ function __c39(j: number): any {
         }),
       ).annotate({ identifier: "AttachNotebooksWidgetRequestInputBindingsValue" });
     case 1:
-      return S.Record(S.String, __S(312, __c39, 0));
+      return S.Record(S.String, __S(320, __c40, 0));
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3276,23 +3868,199 @@ function __c40(j: number): any {
           error_code: S.optional(S.NullOr(S.String)),
           failure_phase: S.optional(S.NullOr(S.String)),
           artifact_url: S.optional(S.NullOr(S.String)),
-          frame_names: __S(280, __c35, 0),
-          input_bindings: __S(313, __c39, 1),
-          input_contract: __S(305, __c38, 1),
+          frame_names: __S(336, __c42, 0),
+          input_bindings: __S(321, __c40, 1),
+          input_contract: __S(313, __c39, 1),
           current_version_id: S.NullOr(S.String),
           pinned_version_id: S.NullOr(S.String),
           widget_id: S.NullOr(S.String),
           instance_id: S.NullOr(S.String),
           has_versions: S.Boolean,
-          active_job: S.NullOr(__S(320, __c40, 0)),
-          security_review: S.NullOr(__S(298, __c37, 2)),
+          active_job: S.NullOr(__S(328, __c41, 0)),
+          security_review: S.NullOr(__S(306, __c38, 2)),
           is_reusable: S.Boolean,
           build_hash: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "WidgetStatus" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c43(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          notebook_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/notebooks/{notebook_id}/sharing/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListNotebooksSharingRequest" });
+    case 1:
+      return S.Array(__S(106, __c13, 2));
+    case 2:
+      return S.suspend(() => __S(345, __c43, 1).pipe(T.RawResponseRoot())).annotate({
+        identifier: "ListNotebooksSharingResponse",
+      });
+  }
+}
+function __c44(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "NotebooksDestroyRequest" });
+  }
+}
+function __c45(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          title: S.optional(S.NullOr(S.String)),
+          content: S.optional(S.Unknown),
+          text_content: S.optional(S.NullOr(S.String)),
+          version: S.optional(S.Number),
+          deleted: S.optional(S.Boolean),
+          variables: S.optional(__S(553, __c69, 1)),
+          restore_previous_app_release: S.optional(S.Boolean),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
+          _create_in_folder: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/execute/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "NotebooksKernelExecuteCreateRequest" });
+  }
+}
+function __c46(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          title: S.optional(S.NullOr(S.String)),
+          content: S.optional(S.Unknown),
+          text_content: S.optional(S.NullOr(S.String)),
+          version: S.optional(S.Number),
+          deleted: S.optional(S.Boolean),
+          variables: S.optional(__S(553, __c69, 1)),
+          restore_previous_app_release: S.optional(S.Boolean),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
+          _create_in_folder: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/restart/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "NotebooksKernelRestartCreateRequest" });
+  }
+}
+function __c47(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          title: S.optional(S.NullOr(S.String)),
+          content: S.optional(S.Unknown),
+          text_content: S.optional(S.NullOr(S.String)),
+          version: S.optional(S.Number),
+          deleted: S.optional(S.Boolean),
+          variables: S.optional(__S(553, __c69, 1)),
+          restore_previous_app_release: S.optional(S.Boolean),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
+          _create_in_folder: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/start/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "NotebooksKernelStartCreateRequest" });
+  }
+}
+function __c48(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          title: S.optional(S.NullOr(S.String)),
+          content: S.optional(S.Unknown),
+          text_content: S.optional(S.NullOr(S.String)),
+          version: S.optional(S.Number),
+          deleted: S.optional(S.Boolean),
+          variables: S.optional(__S(553, __c69, 1)),
+          restore_previous_app_release: S.optional(S.Boolean),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
+          _create_in_folder: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/kernel/stop/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "NotebooksKernelStopCreateRequest" });
+  }
+}
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          notebook_id: S.String.pipe(T.Label()),
+          password_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/projects/{project_id}/notebooks/{notebook_id}/sharing/passwords/{password_id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "NotebooksSharingPasswordsDestroyRequest" });
+  }
+}
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3312,7 +4080,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "NotebooksSharingRefreshCreateRequest" });
   }
 }
-function __c42(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3335,15 +4103,16 @@ function __c42(j: number): any {
       ).annotate({ identifier: "NotebooksWidgetFrameRequest" });
   }
 }
-function __c43(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          sourceNodeId: S.optional(S.String),
           name: S.String,
           runId: S.String,
-          columns: __S(289, __c36, 1),
-          rows: __S(184, __c23, 0),
+          columns: __S(297, __c37, 1),
+          rows: __S(592, __c74, 0),
           totalRowCount: S.Number,
           includedRowCount: S.Number,
           offset: S.Number,
@@ -3353,7 +4122,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "WidgetFrame" });
   }
 }
-function __c44(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3373,7 +4142,34 @@ function __c44(j: number): any {
       ).annotate({ identifier: "NotebooksWidgetRevertRequest" });
   }
 }
-function __c45(j: number): any {
+function __c54(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          node_id: S.String.pipe(T.Label()),
+          generation_id: S.String,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/widgets/{node_id}/cancel/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CancelNotebooksWidgetRequest" });
+  }
+}
+function __c55(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({})).annotate({
+        identifier: "CancelNotebooksWidgetResponse",
+      });
+  }
+}
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3396,7 +4192,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "NotebooksWidgetSnapshotFrameRequest" });
   }
 }
-function __c46(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3421,7 +4217,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "WidgetSource" });
   }
 }
-function __c47(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3439,7 +4235,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "NotebooksWidgetStatusRequest" });
   }
 }
-function __c48(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3471,25 +4267,27 @@ function __c48(j: number): any {
           created_at: S.String,
           build_status: S.NullOr(S.String),
           artifact_url: S.NullOr(S.String),
-          frame_names: __S(280, __c35, 0),
+          frame_names: __S(336, __c42, 0),
           is_current: S.Boolean,
-          security_review: S.NullOr(__S(298, __c37, 2)),
+          security_review: S.NullOr(__S(306, __c38, 2)),
           build_hash: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "WidgetVersion" });
     case 2:
-      return S.Array(__S(385, __c48, 1));
+      return S.Array(__S(473, __c59, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          results: __S(386, __c48, 2),
+          next: S.NullOr(S.String),
+          previous: S.NullOr(S.String),
+          results: __S(474, __c59, 2),
           count: S.Number,
           next_offset: S.NullOr(S.Number),
         }),
       ).annotate({ identifier: "WidgetVersionPage" });
   }
 }
-function __c49(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3508,7 +4306,7 @@ function __c49(j: number): any {
       ).annotate({ identifier: "PinNotebooksWidgetRequest" });
   }
 }
-function __c50(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3518,7 +4316,7 @@ function __c50(j: number): any {
           node_id: S.String.pipe(T.Label()),
           name: S.String,
           description: S.optional(S.String),
-          tags: S.optional(__S(280, __c35, 0)),
+          tags: S.optional(__S(336, __c42, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3539,9 +4337,9 @@ function __c50(j: number): any {
           artifact_url: S.NullOr(S.String),
           build_status: S.NullOr(S.String),
           build_hash: S.NullOr(S.String),
-          frame_names: __S(280, __c35, 0),
-          input_contract: __S(305, __c38, 1),
-          security_review: S.NullOr(__S(298, __c37, 2)),
+          frame_names: __S(336, __c42, 0),
+          input_contract: __S(313, __c39, 1),
+          security_review: S.NullOr(__S(306, __c38, 2)),
           has_demo_data: S.Boolean,
           created_at: S.String,
         }),
@@ -3552,10 +4350,10 @@ function __c50(j: number): any {
           id: S.String,
           name: S.String,
           description: S.String,
-          tags: __S(280, __c35, 0),
+          tags: __S(336, __c42, 0),
           publication_status: S.String,
-          current_version: __S(401, __c50, 1),
-          pending_version: S.NullOr(__S(401, __c50, 1)),
+          current_version: __S(489, __c61, 1),
+          pending_version: S.NullOr(__S(489, __c61, 1)),
           version_count: S.Number,
           instance_count: S.Number,
           created_at: S.String,
@@ -3565,7 +4363,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "ReusableWidgetDetail" });
   }
 }
-function __c51(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3589,34 +4387,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "PublishNotebooksWidgetSnapshotRequest" });
   }
 }
-function __c52(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          node_id: S.String.pipe(T.Label()),
-          generation_id: S.String,
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/widgets/{node_id}/cancel/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CancelNotebooksWidgetRequest" });
-  }
-}
-function __c53(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({})).annotate({
-        identifier: "CancelNotebooksWidgetResponse",
-      });
-  }
-}
-function __c54(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3628,7 +4399,11 @@ function __c54(j: number): any {
           text_content: S.optional(S.NullOr(S.String)),
           version: S.optional(S.Number),
           deleted: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
+          variables: S.optional(__S(553, __c69, 1)),
+          restore_previous_app_release: S.optional(S.Boolean),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
           _create_in_folder: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -3640,7 +4415,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "UpdateNotebookRequest" });
   }
 }
-function __c55(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3652,7 +4427,11 @@ function __c55(j: number): any {
           text_content: S.optional(S.NullOr(S.String)),
           version: S.optional(S.Number),
           deleted: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
+          variables: S.optional(__S(553, __c69, 1)),
+          restore_previous_app_release: S.optional(S.Boolean),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
           _create_in_folder: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -3664,7 +4443,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "UpdateNotebooksPartialRequest" });
   }
 }
-function __c56(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3675,7 +4454,11 @@ function __c56(j: number): any {
           text_content: S.optional(S.NullOr(S.String)),
           version: S.optional(S.Number),
           deleted: S.optional(S.Boolean),
-          variables: S.optional(__S(457, __c57, 1)),
+          variables: S.optional(__S(553, __c69, 1)),
+          restore_previous_app_release: S.optional(S.Boolean),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
           _create_in_folder: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/api/projects/{project_id}/notebooks/", code: 200 }),
@@ -3683,21 +4466,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "CreateNotebookRequest" });
   }
 }
-function __c57(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.String,
-          type: S.String,
-          value: S.optional(S.Unknown),
-        }),
-      ).annotate({ identifier: "NotebookVariable" });
-    case 1:
-      return S.Array(__S(456, __c57, 0));
-  }
-}
-function __c58(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.Unknown);
@@ -3707,17 +4476,18 @@ function __c58(j: number): any {
           id: S.optional(S.Number),
           uuid: S.optional(S.String),
           distinct_id: S.optional(S.NullOr(S.String)),
+          type: S.String,
           first_name: S.optional(S.String),
           last_name: S.optional(S.String),
           email: S.optional(S.String),
           is_email_verified: S.optional(S.NullOr(S.Boolean)),
-          hedgehog_config: S.optional(S.NullOr(__S(464, __c58, 0))),
+          hedgehog_config: S.optional(S.NullOr(__S(528, __c66, 0))),
           role_at_organization: S.optional(S.NullOr(S.Unknown)),
         }),
       ).annotate({ identifier: "UserBasic" });
   }
 }
-function __c59(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3737,100 +4507,209 @@ function __c59(j: number): any {
           version: S.optional(S.Number),
           deleted: S.optional(S.Boolean),
           created_at: S.optional(S.String),
-          created_by: S.optional(S.NullOr(__S(465, __c58, 1))),
+          created_by: S.optional(S.NullOr(__S(529, __c66, 1))),
           last_modified_at: S.optional(S.String),
-          last_modified_by: S.optional(S.NullOr(__S(465, __c58, 1))),
+          last_modified_by: S.optional(S.NullOr(__S(529, __c66, 1))),
           user_access_level: S.optional(S.NullOr(S.String)),
-          parent_resource: S.optional(S.NullOr(__S(472, __c59, 0))),
-          variables: S.optional(__S(457, __c57, 1)),
+          parent_resource: S.optional(S.NullOr(__S(536, __c67, 0))),
+          variables: S.optional(__S(553, __c69, 1)),
+          app_draft: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_published: S.optional(S.NullOr(__S(568, __c71, 0))),
+          app_revision: S.optional(S.Number),
         }),
       ).annotate({ identifier: "NotebookOutput" });
   }
 }
-function __c60(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          client_id: S.String,
-          version: S.Number,
-          content: S.Unknown,
-          text_content: S.optional(S.String),
-          title: S.optional(S.String),
-          cursor: S.optional(__S(488, __c61, 0)),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/collab/markdown_save/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateNotebooksCollabMarkdownSaveRequest" });
-  }
-}
-function __c61(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          head: S.optional(S.Number),
-          node_index: S.optional(S.Number),
-          offset: S.optional(S.Number),
-          list_item_index: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "NotebookCollabCursor" });
-  }
-}
-function __c62(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          client_id: S.String,
-          version: S.Number,
-          cursor: __S(488, __c61, 0),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/collab/presence/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateNotebooksCollabPresenceRequest" });
-  }
-}
-function __c63(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          short_id: S.String.pipe(T.Label()),
-          client_id: S.optional(S.String),
-          version: S.optional(S.Number),
-          steps: S.optional(__S(512, __c64, 0)),
-          content: S.optional(S.Unknown),
-          text_content: S.optional(S.String),
-          title: S.optional(S.String),
-          cursor_head: S.optional(S.NullOr(S.Number)),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/notebooks/{short_id}/collab/save/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateNotebooksCollabSaveRequest" });
-  }
-}
-function __c64(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Unknown);
+  }
+}
+function __c69(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          type: S.String,
+          value: S.optional(S.Unknown),
+        }),
+      ).annotate({ identifier: "NotebookVariable" });
+    case 1:
+      return S.Array(__S(552, __c69, 0));
+  }
+}
+function __c70(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          title: S.String,
+        }),
+      ).annotate({ identifier: "NotebookAppTab" });
+    case 1:
+      return S.Array(__S(560, __c70, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          column: S.String,
+          variable: S.String,
+          tab_id: S.optional(S.String),
+          condition: S.optional(S.String),
+          condition_bytecode: S.optional(__S(544, __c68, 0)),
+        }),
+      ).annotate({ identifier: "NotebookAppSelection" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          kind: S.String,
+          tab_id: S.String,
+          title: S.optional(S.String),
+          width: S.optional(S.Number),
+          height: S.optional(S.Number),
+          node_id: S.optional(S.String),
+          text: S.optional(S.String),
+          variable: S.optional(S.String),
+          end_variable: S.optional(S.String),
+          input_kind: S.optional(S.String),
+          table_columns: S.optional(__S(336, __c42, 0)),
+          option_column: S.optional(S.String),
+          options: S.optional(__S(336, __c42, 0)),
+          selection: S.optional(S.NullOr(__S(562, __c70, 2))),
+          min: S.optional(S.Number),
+          max: S.optional(S.Number),
+          step: S.optional(S.Number),
+          display: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "NotebookAppBlock" });
+    case 4:
+      return S.Array(__S(563, __c70, 3));
+  }
+}
+function __c71(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          full_width: S.optional(S.Boolean),
+          tabs: __S(561, __c70, 1),
+          blocks: __S(564, __c70, 4),
+        }),
+      ).annotate({ identifier: "NotebookAppLayout" });
+  }
+}
+function __c72(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          revision: S.Number,
+          variables: __S(553, __c69, 1),
+          node_id: S.String,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/app_compute/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksAppComputeRequest" });
+  }
+}
+function __c73(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          text: S.optional(S.String),
+          columns: S.optional(__S(336, __c42, 0)),
+          rows: S.optional(__S(592, __c74, 0)),
+        }),
+      ).annotate({ identifier: "NotebookAppComputeResult" });
+  }
+}
+function __c74(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(544, __c68, 0));
+  }
+}
+function __c75(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          revision: S.Number,
+          variables: __S(553, __c69, 1),
+          node_id: S.String,
+          layout: __S(568, __c71, 0),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/app_draft_compute/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksAppDraftComputeRequest" });
+  }
+}
+function __c76(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          short_id: S.String.pipe(T.Label()),
+          revision: S.Number,
+          variables: __S(553, __c69, 1),
+          layout: __S(568, __c71, 0),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/notebooks/{short_id}/app_draft_queries/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateNotebooksAppDraftQueryRequest" });
+  }
+}
+function __c77(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          run_id: S.optional(S.NullOr(S.String)),
+          node_id: S.String,
+          version_id: S.String,
+          slot: S.String,
+        }),
+      ).annotate({ identifier: "NotebookAppWidgetSlot" });
+    case 1:
+      return S.Array(__S(616, __c77, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          node_id: S.String,
+          query: S.String,
+          matches_defaults: S.Boolean,
+          widget_slots: S.optional(__S(617, __c77, 1)),
+        }),
+      ).annotate({ identifier: "NotebookAppViewerQuery" });
+    case 3:
+      return S.Array(__S(618, __c77, 2));
+    case 4:
+      return S.suspend(() => __S(619, __c77, 3).pipe(T.RawResponseRoot())).annotate({
+        identifier: "CreateNotebooksAppDraftQueryResponse",
+      });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

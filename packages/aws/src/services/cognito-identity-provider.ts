@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -121,6 +123,12 @@ export class AliasExistsException
     "AliasExistsException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
+  ).pipe(C.withBadRequestError) {}
+export class CachedCIMDURLDoesNotExistException
+  extends /*@__PURE__*/ S.TaggedError<CachedCIMDURLDoesNotExistException>()(
+    "CachedCIMDURLDoesNotExistException",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.HttpError(404),
   ).pipe(C.withBadRequestError) {}
 export class CodeDeliveryFailureException
   extends /*@__PURE__*/ S.TaggedError<CodeDeliveryFailureException>()(
@@ -246,7 +254,7 @@ export class LimitExceededException
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withBadRequestError, C.withThrottlingError, C.withRetryableError) {}
 export class ManagedLoginBrandingExistsException
   extends /*@__PURE__*/ S.TaggedError<ManagedLoginBrandingExistsException>()(
     "ManagedLoginBrandingExistsException",
@@ -342,7 +350,7 @@ export class TooManyRequestsException
     "TooManyRequestsException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class UnauthorizedException
   extends /*@__PURE__*/ S.TaggedError<UnauthorizedException>()(
     "UnauthorizedException",
@@ -468,21 +476,21 @@ export type CustomAttributeNameType = string;
 export type AttributeDataType = "String" | "Number" | "DateTime" | "Boolean" | (string & {});
 export type StringType = string;
 export interface NumberAttributeConstraintsType {
-  MinValue?: string;
-  MaxValue?: string;
+  MinValue?: string | undefined;
+  MaxValue?: string | undefined;
 }
 export interface StringAttributeConstraintsType {
-  MinLength?: string;
-  MaxLength?: string;
+  MinLength?: string | undefined;
+  MaxLength?: string | undefined;
 }
 export interface SchemaAttributeType {
-  Name?: string;
-  AttributeDataType?: AttributeDataType;
-  DeveloperOnlyAttribute?: boolean;
-  Mutable?: boolean;
-  Required?: boolean;
-  NumberAttributeConstraints?: NumberAttributeConstraintsType;
-  StringAttributeConstraints?: StringAttributeConstraintsType;
+  Name?: string | undefined;
+  AttributeDataType?: AttributeDataType | undefined;
+  DeveloperOnlyAttribute?: boolean | undefined;
+  Mutable?: boolean | undefined;
+  Required?: boolean | undefined;
+  NumberAttributeConstraints?: NumberAttributeConstraintsType | undefined;
+  StringAttributeConstraints?: StringAttributeConstraintsType | undefined;
 }
 export type CustomAttributesListType = SchemaAttributeType[];
 export interface AddCustomAttributesRequest {
@@ -495,16 +503,16 @@ export type ClientSecretType = string | redacted.Redacted<string>;
 export interface AddUserPoolClientSecretRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
-  ClientSecret?: string | redacted.Redacted<string>;
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
 }
 export type ClientSecretIdType = string;
 export interface ClientSecretDescriptorType {
-  ClientSecretId?: string;
-  ClientSecretValue?: string | redacted.Redacted<string>;
-  ClientSecretCreateDate?: Date;
+  ClientSecretId?: string | undefined;
+  ClientSecretValue?: string | redacted.Redacted<string> | undefined;
+  ClientSecretCreateDate?: Date | undefined;
 }
 export interface AddUserPoolClientSecretResponse {
-  ClientSecretDescriptor?: ClientSecretDescriptorType;
+  ClientSecretDescriptor?: ClientSecretDescriptorType | undefined;
 }
 export type UsernameType = string | redacted.Redacted<string>;
 export type GroupNameType = string;
@@ -518,14 +526,14 @@ export type ClientMetadataType = { [key: string]: string | undefined };
 export interface AdminConfirmSignUpRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
-  ClientMetadata?: { [key: string]: string | undefined };
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface AdminConfirmSignUpResponse {}
 export type AttributeNameType = string;
 export type AttributeValueType = string | redacted.Redacted<string>;
 export interface AttributeType {
   Name: string;
-  Value?: string | redacted.Redacted<string>;
+  Value?: string | redacted.Redacted<string> | undefined;
 }
 export type AttributeListType = AttributeType[];
 export type PasswordType = string | redacted.Redacted<string>;
@@ -536,13 +544,13 @@ export type DeliveryMediumListType = DeliveryMediumType[];
 export interface AdminCreateUserRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
-  UserAttributes?: AttributeType[];
-  ValidationData?: AttributeType[];
-  TemporaryPassword?: string | redacted.Redacted<string>;
-  ForceAliasCreation?: boolean;
-  MessageAction?: MessageActionType;
-  DesiredDeliveryMediums?: DeliveryMediumType[];
-  ClientMetadata?: { [key: string]: string | undefined };
+  UserAttributes?: AttributeType[] | undefined;
+  ValidationData?: AttributeType[] | undefined;
+  TemporaryPassword?: string | redacted.Redacted<string> | undefined;
+  ForceAliasCreation?: boolean | undefined;
+  MessageAction?: MessageActionType | undefined;
+  DesiredDeliveryMediums?: DeliveryMediumType[] | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export type UserStatusType =
   | "UNCONFIRMED"
@@ -555,21 +563,21 @@ export type UserStatusType =
   | "EXTERNAL_PROVIDER"
   | (string & {});
 export interface MFAOptionType {
-  DeliveryMedium?: DeliveryMediumType;
-  AttributeName?: string;
+  DeliveryMedium?: DeliveryMediumType | undefined;
+  AttributeName?: string | undefined;
 }
 export type MFAOptionListType = MFAOptionType[];
 export interface UserType {
-  Username?: string | redacted.Redacted<string>;
-  Attributes?: AttributeType[];
-  UserCreateDate?: Date;
-  UserLastModifiedDate?: Date;
-  Enabled?: boolean;
-  UserStatus?: UserStatusType;
-  MFAOptions?: MFAOptionType[];
+  Username?: string | redacted.Redacted<string> | undefined;
+  Attributes?: AttributeType[] | undefined;
+  UserCreateDate?: Date | undefined;
+  UserLastModifiedDate?: Date | undefined;
+  Enabled?: boolean | undefined;
+  UserStatus?: UserStatusType | undefined;
+  MFAOptions?: MFAOptionType[] | undefined;
 }
 export interface AdminCreateUserResponse {
-  User?: UserType;
+  User?: UserType | undefined;
 }
 export interface AdminDeleteSoftwareTokenRequest {
   UserPoolId: string;
@@ -590,9 +598,9 @@ export interface AdminDeleteUserAttributesRequest {
 export interface AdminDeleteUserAttributesResponse {}
 export type ProviderNameType = string;
 export interface ProviderUserIdentifierType {
-  ProviderName?: string;
-  ProviderAttributeName?: string;
-  ProviderAttributeValue?: string;
+  ProviderName?: string | undefined;
+  ProviderAttributeName?: string | undefined;
+  ProviderAttributeValue?: string | undefined;
 }
 export interface AdminDisableProviderForUserRequest {
   UserPoolId: string;
@@ -622,11 +630,11 @@ export interface AdminGetDeviceRequest {
   Username: string | redacted.Redacted<string>;
 }
 export interface DeviceType {
-  DeviceKey?: string;
-  DeviceAttributes?: AttributeType[];
-  DeviceCreateDate?: Date;
-  DeviceLastModifiedDate?: Date;
-  DeviceLastAuthenticatedDate?: Date;
+  DeviceKey?: string | undefined;
+  DeviceAttributes?: AttributeType[] | undefined;
+  DeviceCreateDate?: Date | undefined;
+  DeviceLastModifiedDate?: Date | undefined;
+  DeviceLastAuthenticatedDate?: Date | undefined;
 }
 export interface AdminGetDeviceResponse {
   Device: DeviceType;
@@ -638,14 +646,14 @@ export interface AdminGetUserRequest {
 export type UserMFASettingListType = string[];
 export interface AdminGetUserResponse {
   Username: string | redacted.Redacted<string>;
-  UserAttributes?: AttributeType[];
-  UserCreateDate?: Date;
-  UserLastModifiedDate?: Date;
-  Enabled?: boolean;
-  UserStatus?: UserStatusType;
-  MFAOptions?: MFAOptionType[];
-  PreferredMfaSetting?: string;
-  UserMFASettingList?: string[];
+  UserAttributes?: AttributeType[] | undefined;
+  UserCreateDate?: Date | undefined;
+  UserLastModifiedDate?: Date | undefined;
+  Enabled?: boolean | undefined;
+  UserStatus?: UserStatusType | undefined;
+  MFAOptions?: MFAOptionType[] | undefined;
+  PreferredMfaSetting?: string | undefined;
+  UserMFASettingList?: string[] | undefined;
 }
 export interface AdminGetUserAuthFactorsRequest {
   UserPoolId: string;
@@ -661,9 +669,9 @@ export type AuthFactorType =
 export type ConfiguredUserAuthFactorsListType = AuthFactorType[];
 export interface AdminGetUserAuthFactorsResponse {
   Username: string | redacted.Redacted<string>;
-  PreferredMfaSetting?: string;
-  UserMFASettingList?: string[];
-  ConfiguredUserAuthFactors?: AuthFactorType[];
+  PreferredMfaSetting?: string | undefined;
+  UserMFASettingList?: string[] | undefined;
+  ConfiguredUserAuthFactors?: AuthFactorType[] | undefined;
 }
 export type AuthFlowType =
   | "USER_SRP_AUTH"
@@ -677,11 +685,11 @@ export type AuthFlowType =
   | (string & {});
 export type AuthParametersType = { [key: string]: string | undefined };
 export interface AnalyticsMetadataType {
-  AnalyticsEndpointId?: string;
+  AnalyticsEndpointId?: string | undefined;
 }
 export interface HttpHeader {
-  headerName?: string;
-  headerValue?: string;
+  headerName?: string | undefined;
+  headerValue?: string | undefined;
 }
 export type HttpHeaderList = HttpHeader[];
 export interface ContextDataType {
@@ -689,18 +697,18 @@ export interface ContextDataType {
   ServerName: string;
   ServerPath: string;
   HttpHeaders: HttpHeader[];
-  EncodedData?: string;
+  EncodedData?: string | undefined;
 }
 export type SessionType = string | redacted.Redacted<string>;
 export interface AdminInitiateAuthRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
   AuthFlow: AuthFlowType;
-  AuthParameters?: { [key: string]: string | undefined };
-  ClientMetadata?: { [key: string]: string | undefined };
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  ContextData?: ContextDataType;
-  Session?: string | redacted.Redacted<string>;
+  AuthParameters?: { [key: string]: string | undefined } | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  ContextData?: ContextDataType | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
 }
 export type ChallengeNameType =
   | "SMS_MFA"
@@ -724,24 +732,24 @@ export type ChallengeParametersType = { [key: string]: string | undefined };
 export type TokenModelType = string | redacted.Redacted<string>;
 export type IntegerType = number;
 export interface NewDeviceMetadataType {
-  DeviceKey?: string;
-  DeviceGroupKey?: string;
+  DeviceKey?: string | undefined;
+  DeviceGroupKey?: string | undefined;
 }
 export interface AuthenticationResultType {
-  AccessToken?: string | redacted.Redacted<string>;
-  ExpiresIn?: number;
-  TokenType?: string;
-  RefreshToken?: string | redacted.Redacted<string>;
-  IdToken?: string | redacted.Redacted<string>;
-  NewDeviceMetadata?: NewDeviceMetadataType;
+  AccessToken?: string | redacted.Redacted<string> | undefined;
+  ExpiresIn?: number | undefined;
+  TokenType?: string | undefined;
+  RefreshToken?: string | redacted.Redacted<string> | undefined;
+  IdToken?: string | redacted.Redacted<string> | undefined;
+  NewDeviceMetadata?: NewDeviceMetadataType | undefined;
 }
 export type AvailableChallengeListType = ChallengeNameType[];
 export interface AdminInitiateAuthResponse {
-  ChallengeName?: ChallengeNameType;
-  Session?: string | redacted.Redacted<string>;
-  ChallengeParameters?: { [key: string]: string | undefined };
-  AuthenticationResult?: AuthenticationResultType;
-  AvailableChallenges?: ChallengeNameType[];
+  ChallengeName?: ChallengeNameType | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
+  ChallengeParameters?: { [key: string]: string | undefined } | undefined;
+  AuthenticationResult?: AuthenticationResultType | undefined;
+  AvailableChallenges?: ChallengeNameType[] | undefined;
 }
 export interface AdminLinkProviderForUserRequest {
   UserPoolId: string;
@@ -754,43 +762,43 @@ export type SearchPaginationTokenType = string;
 export interface AdminListDevicesRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
-  Limit?: number;
-  PaginationToken?: string;
+  Limit?: number | undefined;
+  PaginationToken?: string | undefined;
 }
 export type DeviceListType = DeviceType[];
 export interface AdminListDevicesResponse {
-  Devices?: DeviceType[];
-  PaginationToken?: string;
+  Devices?: DeviceType[] | undefined;
+  PaginationToken?: string | undefined;
 }
 export type PaginationKey = string;
 export interface AdminListGroupsForUserRequest {
   Username: string | redacted.Redacted<string>;
   UserPoolId: string;
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type DescriptionType = string;
 export type ArnType = string;
 export type PrecedenceType = number;
 export interface GroupType {
-  GroupName?: string;
-  UserPoolId?: string;
-  Description?: string;
-  RoleArn?: string;
-  Precedence?: number;
-  LastModifiedDate?: Date;
-  CreationDate?: Date;
+  GroupName?: string | undefined;
+  UserPoolId?: string | undefined;
+  Description?: string | undefined;
+  RoleArn?: string | undefined;
+  Precedence?: number | undefined;
+  LastModifiedDate?: Date | undefined;
+  CreationDate?: Date | undefined;
 }
 export type GroupListType = GroupType[];
 export interface AdminListGroupsForUserResponse {
-  Groups?: GroupType[];
-  NextToken?: string;
+  Groups?: GroupType[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface AdminListUserAuthEventsRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type EventType =
   | "SignIn"
@@ -804,44 +812,76 @@ export type RiskDecisionType = "NoRisk" | "AccountTakeover" | "Block" | (string 
 export type RiskLevelType = "Low" | "Medium" | "High" | (string & {});
 export type WrappedBooleanType = boolean;
 export interface EventRiskType {
-  RiskDecision?: RiskDecisionType;
-  RiskLevel?: RiskLevelType;
-  CompromisedCredentialsDetected?: boolean;
+  RiskDecision?: RiskDecisionType | undefined;
+  RiskLevel?: RiskLevelType | undefined;
+  CompromisedCredentialsDetected?: boolean | undefined;
 }
 export type ChallengeName = "Password" | "Mfa" | (string & {});
 export type ChallengeResponse = "Success" | "Failure" | (string & {});
 export interface ChallengeResponseType {
-  ChallengeName?: ChallengeName;
-  ChallengeResponse?: ChallengeResponse;
+  ChallengeName?: ChallengeName | undefined;
+  ChallengeResponse?: ChallengeResponse | undefined;
 }
 export type ChallengeResponseListType = ChallengeResponseType[];
 export interface EventContextDataType {
-  IpAddress?: string;
-  DeviceName?: string;
-  Timezone?: string;
-  City?: string;
-  Country?: string;
+  IpAddress?: string | undefined;
+  DeviceName?: string | undefined;
+  Timezone?: string | undefined;
+  City?: string | undefined;
+  Country?: string | undefined;
 }
 export type FeedbackValueType = "Valid" | "Invalid" | (string & {});
 export interface EventFeedbackType {
   FeedbackValue: FeedbackValueType;
   Provider: string;
-  FeedbackDate?: Date;
+  FeedbackDate?: Date | undefined;
 }
 export interface AuthEventType {
-  EventId?: string;
-  EventType?: EventType;
-  CreationDate?: Date;
-  EventResponse?: EventResponseType;
-  EventRisk?: EventRiskType;
-  ChallengeResponses?: ChallengeResponseType[];
-  EventContextData?: EventContextDataType;
-  EventFeedback?: EventFeedbackType;
+  EventId?: string | undefined;
+  EventType?: EventType | undefined;
+  CreationDate?: Date | undefined;
+  EventResponse?: EventResponseType | undefined;
+  EventRisk?: EventRiskType | undefined;
+  ChallengeResponses?: ChallengeResponseType[] | undefined;
+  EventContextData?: EventContextDataType | undefined;
+  EventFeedback?: EventFeedbackType | undefined;
 }
 export type AuthEventsType = AuthEventType[];
 export interface AdminListUserAuthEventsResponse {
-  AuthEvents?: AuthEventType[];
-  NextToken?: string;
+  AuthEvents?: AuthEventType[] | undefined;
+  NextToken?: string | undefined;
+}
+export interface AdminListUserSessionsRequest {
+  UserPoolId: string;
+  Username: string | redacted.Redacted<string>;
+  NextToken?: string | undefined;
+}
+export type SessionIdType = string;
+export type SessionTypeType = "TOKEN" | "SSO" | (string & {});
+export type SessionDeviceType = string;
+export type SessionIpAddressType = string | redacted.Redacted<string>;
+export type SessionLocationCityType = string;
+export type SessionLocationCountryType = string;
+export interface SessionLocationType {
+  City?: string | undefined;
+  Country?: string | undefined;
+}
+export interface SessionDescriptionType {
+  SessionId?: string | undefined;
+  SessionType?: SessionTypeType | undefined;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  CreateDate?: Date | undefined;
+  LastActiveDate?: Date | undefined;
+  DeviceType?: string | undefined;
+  LastIPAddress?: string | redacted.Redacted<string> | undefined;
+  LastLocation?: SessionLocationType | undefined;
+  OriginSessionId?: string | undefined;
+  IsCurrentSession?: boolean | undefined;
+}
+export type SessionsListType = SessionDescriptionType[];
+export interface AdminListUserSessionsResponse {
+  Sessions?: SessionDescriptionType[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface AdminRemoveUserFromGroupRequest {
   UserPoolId: string;
@@ -852,7 +892,7 @@ export interface AdminRemoveUserFromGroupResponse {}
 export interface AdminResetUserPasswordRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
-  ClientMetadata?: { [key: string]: string | undefined };
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface AdminResetUserPasswordResponse {}
 export type ChallengeResponsesType = { [key: string]: string | undefined };
@@ -860,39 +900,47 @@ export interface AdminRespondToAuthChallengeRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
   ChallengeName: ChallengeNameType;
-  ChallengeResponses?: { [key: string]: string | undefined };
-  Session?: string | redacted.Redacted<string>;
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  ContextData?: ContextDataType;
-  ClientMetadata?: { [key: string]: string | undefined };
+  ChallengeResponses?: { [key: string]: string | undefined } | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  ContextData?: ContextDataType | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface AdminRespondToAuthChallengeResponse {
-  ChallengeName?: ChallengeNameType;
-  Session?: string | redacted.Redacted<string>;
-  ChallengeParameters?: { [key: string]: string | undefined };
-  AuthenticationResult?: AuthenticationResultType;
-  AvailableChallenges?: ChallengeNameType[];
+  ChallengeName?: ChallengeNameType | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
+  ChallengeParameters?: { [key: string]: string | undefined } | undefined;
+  AuthenticationResult?: AuthenticationResultType | undefined;
+  AvailableChallenges?: ChallengeNameType[] | undefined;
 }
+export type RevokeAssociatedSessionsType = "NONE" | "LINKED" | (string & {});
+export interface AdminRevokeUserSessionRequest {
+  UserPoolId: string;
+  Username: string | redacted.Redacted<string>;
+  SessionId: string;
+  RevokeAssociatedSessions?: RevokeAssociatedSessionsType | undefined;
+}
+export interface AdminRevokeUserSessionResponse {}
 export interface SMSMfaSettingsType {
-  Enabled?: boolean;
-  PreferredMfa?: boolean;
+  Enabled?: boolean | undefined;
+  PreferredMfa?: boolean | undefined;
 }
 export interface SoftwareTokenMfaSettingsType {
-  Enabled?: boolean;
-  PreferredMfa?: boolean;
+  Enabled?: boolean | undefined;
+  PreferredMfa?: boolean | undefined;
 }
 export interface EmailMfaSettingsType {
-  Enabled?: boolean;
-  PreferredMfa?: boolean;
+  Enabled?: boolean | undefined;
+  PreferredMfa?: boolean | undefined;
 }
 export interface WebAuthnMfaSettingsType {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface AdminSetUserMFAPreferenceRequest {
-  SMSMfaSettings?: SMSMfaSettingsType;
-  SoftwareTokenMfaSettings?: SoftwareTokenMfaSettingsType;
-  EmailMfaSettings?: EmailMfaSettingsType;
-  WebAuthnMfaSettings?: WebAuthnMfaSettingsType;
+  SMSMfaSettings?: SMSMfaSettingsType | undefined;
+  SoftwareTokenMfaSettings?: SoftwareTokenMfaSettingsType | undefined;
+  EmailMfaSettings?: EmailMfaSettingsType | undefined;
+  WebAuthnMfaSettings?: WebAuthnMfaSettingsType | undefined;
   Username: string | redacted.Redacted<string>;
   UserPoolId: string;
 }
@@ -901,7 +949,7 @@ export interface AdminSetUserPasswordRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
   Password: string | redacted.Redacted<string>;
-  Permanent?: boolean;
+  Permanent?: boolean | undefined;
 }
 export interface AdminSetUserPasswordResponse {}
 export interface AdminSetUserSettingsRequest {
@@ -923,14 +971,14 @@ export interface AdminUpdateDeviceStatusRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
   DeviceKey: string;
-  DeviceRememberedStatus?: DeviceRememberedStatusType;
+  DeviceRememberedStatus?: DeviceRememberedStatusType | undefined;
 }
 export interface AdminUpdateDeviceStatusResponse {}
 export interface AdminUpdateUserAttributesRequest {
   UserPoolId: string;
   Username: string | redacted.Redacted<string>;
   UserAttributes: AttributeType[];
-  ClientMetadata?: { [key: string]: string | undefined };
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface AdminUpdateUserAttributesResponse {}
 export interface AdminUserGlobalSignOutRequest {
@@ -939,16 +987,50 @@ export interface AdminUserGlobalSignOutRequest {
 }
 export interface AdminUserGlobalSignOutResponse {}
 export interface AssociateSoftwareTokenRequest {
-  AccessToken?: string | redacted.Redacted<string>;
-  Session?: string | redacted.Redacted<string>;
+  AccessToken?: string | redacted.Redacted<string> | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
 }
 export type SecretCodeType = string | redacted.Redacted<string>;
 export interface AssociateSoftwareTokenResponse {
-  SecretCode?: string | redacted.Redacted<string>;
-  Session?: string | redacted.Redacted<string>;
+  SecretCode?: string | redacted.Redacted<string> | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
+}
+export type RestoreIdType = string;
+export interface CancelPointInTimeRecoveryRequest {
+  UserPoolId: string;
+  RestoreId: string;
+}
+export type RestoreStatusType =
+  | "PREVIEW_GENERATING"
+  | "PREVIEW_GENERATED"
+  | "PREVIEW_CANCELLED"
+  | "PREVIEW_GENERATION_FAILED"
+  | "PREVIEW_EXPIRED"
+  | "RESTORING"
+  | "RESTORE_COMPLETED"
+  | "TEMPORARY_INTERNAL_ERROR_SEE_SUPPORT_CASE"
+  | "AWS_ABORTED"
+  | (string & {});
+export type LongType = number;
+export interface RestorePreviewType {
+  Entity?: string | undefined;
+  CreateCount?: number | undefined;
+  UpdateCount?: number | undefined;
+  DeleteCount?: number | undefined;
+}
+export type RestorePreviewListType = RestorePreviewType[];
+export interface RestorationType {
+  RestoreId?: string | undefined;
+  RestoreStatus?: RestoreStatusType | undefined;
+  RestoreTimestamp?: Date | undefined;
+  TriggerTimestamp?: Date | undefined;
+  RestorePreview?: RestorePreviewType[] | undefined;
+}
+export interface CancelPointInTimeRecoveryResponse {
+  Restoration?: RestorationType | undefined;
 }
 export interface ChangePasswordRequest {
-  PreviousPassword?: string | redacted.Redacted<string>;
+  PreviousPassword?: string | redacted.Redacted<string> | undefined;
   ProposedPassword: string | redacted.Redacted<string>;
   AccessToken: string | redacted.Redacted<string>;
 }
@@ -960,59 +1042,84 @@ export interface CompleteWebAuthnRegistrationRequest {
 }
 export interface CompleteWebAuthnRegistrationResponse {}
 export interface DeviceSecretVerifierConfigType {
-  PasswordVerifier?: string;
-  Salt?: string;
+  PasswordVerifier?: string | undefined;
+  Salt?: string | undefined;
 }
 export type DeviceNameType = string;
 export interface ConfirmDeviceRequest {
   AccessToken: string | redacted.Redacted<string>;
   DeviceKey: string;
-  DeviceSecretVerifierConfig?: DeviceSecretVerifierConfigType;
-  DeviceName?: string;
+  DeviceSecretVerifierConfig?: DeviceSecretVerifierConfigType | undefined;
+  DeviceName?: string | undefined;
 }
 export interface ConfirmDeviceResponse {
-  UserConfirmationNecessary?: boolean;
+  UserConfirmationNecessary?: boolean | undefined;
 }
 export type SecretHashType = string | redacted.Redacted<string>;
 export type ConfirmationCodeType = string;
 export interface UserContextDataType {
-  IpAddress?: string;
-  EncodedData?: string;
+  IpAddress?: string | undefined;
+  EncodedData?: string | undefined;
 }
 export interface ConfirmForgotPasswordRequest {
   ClientId: string | redacted.Redacted<string>;
-  SecretHash?: string | redacted.Redacted<string>;
+  SecretHash?: string | redacted.Redacted<string> | undefined;
   Username: string | redacted.Redacted<string>;
   ConfirmationCode: string;
   Password: string | redacted.Redacted<string>;
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  UserContextData?: UserContextDataType;
-  ClientMetadata?: { [key: string]: string | undefined };
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  UserContextData?: UserContextDataType | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface ConfirmForgotPasswordResponse {}
 export interface ConfirmSignUpRequest {
   ClientId: string | redacted.Redacted<string>;
-  SecretHash?: string | redacted.Redacted<string>;
+  SecretHash?: string | redacted.Redacted<string> | undefined;
   Username: string | redacted.Redacted<string>;
   ConfirmationCode: string;
-  ForceAliasCreation?: boolean;
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  UserContextData?: UserContextDataType;
-  ClientMetadata?: { [key: string]: string | undefined };
-  Session?: string | redacted.Redacted<string>;
+  ForceAliasCreation?: boolean | undefined;
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  UserContextData?: UserContextDataType | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
 }
 export interface ConfirmSignUpResponse {
-  Session?: string | redacted.Redacted<string>;
+  Session?: string | redacted.Redacted<string> | undefined;
+}
+export type CIMDPolicyNameType = string;
+export type CacheDurationType = number;
+export type URLPatternType = string;
+export type URLPatternListType = string[];
+export interface CreateCIMDPolicyRequest {
+  UserPoolId: string;
+  ClientId: string | redacted.Redacted<string>;
+  PolicyName: string;
+  CacheDuration?: number | undefined;
+  URLPatterns: string[];
+}
+export type CIMDPolicyIdType = string;
+export interface CIMDPolicyType {
+  UserPoolId: string;
+  CIMDPolicyId: string;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  PolicyName: string;
+  CacheDuration?: number | undefined;
+  URLPatterns?: string[] | undefined;
+  CreationDate?: Date | undefined;
+  LastModifiedDate?: Date | undefined;
+}
+export interface CreateCIMDPolicyResponse {
+  CIMDPolicy: CIMDPolicyType;
 }
 export interface CreateGroupRequest {
   GroupName: string;
   UserPoolId: string;
-  Description?: string;
-  RoleArn?: string;
-  Precedence?: number;
+  Description?: string | undefined;
+  RoleArn?: string | undefined;
+  Precedence?: number | undefined;
 }
 export interface CreateGroupResponse {
-  Group?: GroupType;
+  Group?: GroupType | undefined;
 }
 export type ProviderNameTypeV2 = string;
 export type IdentityProviderTypeType =
@@ -1036,20 +1143,20 @@ export interface CreateIdentityProviderRequest {
   ProviderName: string;
   ProviderType: IdentityProviderTypeType;
   ProviderDetails: { [key: string]: string | undefined };
-  AttributeMapping?: { [key: string]: string | undefined };
-  IdpIdentifiers?: string[];
-  AcrMapping?: { [key: string]: string | undefined };
+  AttributeMapping?: { [key: string]: string | undefined } | undefined;
+  IdpIdentifiers?: string[] | undefined;
+  AcrMapping?: { [key: string]: string | undefined } | undefined;
 }
 export interface IdentityProviderType {
-  UserPoolId?: string;
-  ProviderName?: string;
-  ProviderType?: IdentityProviderTypeType;
-  ProviderDetails?: { [key: string]: string | undefined };
-  AttributeMapping?: { [key: string]: string | undefined };
-  IdpIdentifiers?: string[];
-  AcrMapping?: { [key: string]: string | undefined };
-  LastModifiedDate?: Date;
-  CreationDate?: Date;
+  UserPoolId?: string | undefined;
+  ProviderName?: string | undefined;
+  ProviderType?: IdentityProviderTypeType | undefined;
+  ProviderDetails?: { [key: string]: string | undefined } | undefined;
+  AttributeMapping?: { [key: string]: string | undefined } | undefined;
+  IdpIdentifiers?: string[] | undefined;
+  AcrMapping?: { [key: string]: string | undefined } | undefined;
+  LastModifiedDate?: Date | undefined;
+  CreationDate?: Date | undefined;
 }
 export interface CreateIdentityProviderResponse {
   IdentityProvider: IdentityProviderType;
@@ -1079,29 +1186,29 @@ export interface AssetType {
   Category: AssetCategoryType;
   ColorMode: ColorSchemeModeType;
   Extension: AssetExtensionType;
-  Bytes?: Uint8Array;
-  ResourceId?: string;
+  Bytes?: Uint8Array | undefined;
+  ResourceId?: string | undefined;
 }
 export type AssetListType = AssetType[];
 export interface CreateManagedLoginBrandingRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
-  UseCognitoProvidedValues?: boolean;
-  Settings?: any;
-  Assets?: AssetType[];
+  UseCognitoProvidedValues?: boolean | undefined;
+  Settings?: any | undefined;
+  Assets?: AssetType[] | undefined;
 }
 export type ManagedLoginBrandingIdType = string;
 export interface ManagedLoginBrandingType {
-  ManagedLoginBrandingId?: string;
-  UserPoolId?: string;
-  UseCognitoProvidedValues?: boolean;
-  Settings?: any;
-  Assets?: AssetType[];
-  CreationDate?: Date;
-  LastModifiedDate?: Date;
+  ManagedLoginBrandingId?: string | undefined;
+  UserPoolId?: string | undefined;
+  UseCognitoProvidedValues?: boolean | undefined;
+  Settings?: any | undefined;
+  Assets?: AssetType[] | undefined;
+  CreationDate?: Date | undefined;
+  LastModifiedDate?: Date | undefined;
 }
 export interface CreateManagedLoginBrandingResponse {
-  ManagedLoginBranding?: ManagedLoginBrandingType;
+  ManagedLoginBranding?: ManagedLoginBrandingType | undefined;
 }
 export type ResourceServerIdentifierType = string;
 export type ResourceServerNameType = string;
@@ -1116,13 +1223,15 @@ export interface CreateResourceServerRequest {
   UserPoolId: string;
   Identifier: string;
   Name: string;
-  Scopes?: ResourceServerScopeType[];
+  Scopes?: ResourceServerScopeType[] | undefined;
 }
+export type ResourceServerManagedByType = "COGNITO" | (string & {});
 export interface ResourceServerType {
-  UserPoolId?: string;
-  Identifier?: string;
-  Name?: string;
-  Scopes?: ResourceServerScopeType[];
+  UserPoolId?: string | undefined;
+  Identifier?: string | undefined;
+  Name?: string | undefined;
+  Scopes?: ResourceServerScopeType[] | undefined;
+  ManagedBy?: ResourceServerManagedByType | undefined;
 }
 export interface CreateResourceServerResponse {
   ResourceServer: ResourceServerType;
@@ -1139,7 +1248,7 @@ export interface CreateTermsRequest {
   TermsName: string;
   TermsSource: TermsSourceType;
   Enforcement: TermsEnforcementType;
-  Links?: { [key: string]: string | undefined };
+  Links?: { [key: string]: string | undefined } | undefined;
 }
 export type TermsIdType = string;
 export interface TermsType {
@@ -1154,7 +1263,7 @@ export interface TermsType {
   LastModifiedDate: Date;
 }
 export interface CreateTermsResponse {
-  Terms?: TermsType;
+  Terms?: TermsType | undefined;
 }
 export type UserImportJobNameType = string;
 export type PasswordHashingAlgorithmType =
@@ -1167,7 +1276,7 @@ export interface CreateUserImportJobRequest {
   JobName: string;
   UserPoolId: string;
   CloudWatchLogsRoleArn: string;
-  PasswordHashingAlgorithm?: PasswordHashingAlgorithmType;
+  PasswordHashingAlgorithm?: PasswordHashingAlgorithmType | undefined;
 }
 export type UserImportJobIdType = string;
 export type PreSignedUrlType = string;
@@ -1181,47 +1290,46 @@ export type UserImportJobStatusType =
   | "Failed"
   | "Succeeded"
   | (string & {});
-export type LongType = number;
 export type CompletionMessageType = string;
 export interface UserImportJobType {
-  JobName?: string;
-  JobId?: string;
-  UserPoolId?: string;
-  PreSignedUrl?: string;
-  CreationDate?: Date;
-  StartDate?: Date;
-  CompletionDate?: Date;
-  Status?: UserImportJobStatusType;
-  CloudWatchLogsRoleArn?: string;
-  ImportedUsers?: number;
-  SkippedUsers?: number;
-  FailedUsers?: number;
-  CompletionMessage?: string;
-  PasswordHashingAlgorithm?: PasswordHashingAlgorithmType;
+  JobName?: string | undefined;
+  JobId?: string | undefined;
+  UserPoolId?: string | undefined;
+  PreSignedUrl?: string | undefined;
+  CreationDate?: Date | undefined;
+  StartDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  Status?: UserImportJobStatusType | undefined;
+  CloudWatchLogsRoleArn?: string | undefined;
+  ImportedUsers?: number | undefined;
+  SkippedUsers?: number | undefined;
+  FailedUsers?: number | undefined;
+  CompletionMessage?: string | undefined;
+  PasswordHashingAlgorithm?: PasswordHashingAlgorithmType | undefined;
 }
 export interface CreateUserImportJobResponse {
-  UserImportJob?: UserImportJobType;
+  UserImportJob?: UserImportJobType | undefined;
 }
 export type UserPoolNameType = string;
 export type PasswordPolicyMinLengthType = number;
 export type PasswordHistorySizeType = number;
 export type TemporaryPasswordValidityDaysType = number;
 export interface PasswordPolicyType {
-  MinimumLength?: number;
-  RequireUppercase?: boolean;
-  RequireLowercase?: boolean;
-  RequireNumbers?: boolean;
-  RequireSymbols?: boolean;
-  PasswordHistorySize?: number;
-  TemporaryPasswordValidityDays?: number;
+  MinimumLength?: number | undefined;
+  RequireUppercase?: boolean | undefined;
+  RequireLowercase?: boolean | undefined;
+  RequireNumbers?: boolean | undefined;
+  RequireSymbols?: boolean | undefined;
+  PasswordHistorySize?: number | undefined;
+  TemporaryPasswordValidityDays?: number | undefined;
 }
 export type AllowedFirstAuthFactorsListType = AuthFactorType[];
 export interface SignInPolicyType {
-  AllowedFirstAuthFactors?: AuthFactorType[];
+  AllowedFirstAuthFactors?: AuthFactorType[] | undefined;
 }
 export interface UserPoolPolicyType {
-  PasswordPolicy?: PasswordPolicyType;
-  SignInPolicy?: SignInPolicyType;
+  PasswordPolicy?: PasswordPolicyType | undefined;
+  SignInPolicy?: SignInPolicyType | undefined;
 }
 export type DeletionProtectionType = "ACTIVE" | "INACTIVE" | (string & {});
 export type PreTokenGenerationLambdaVersionType = "V1_0" | "V2_0" | "V3_0" | (string & {});
@@ -1245,21 +1353,21 @@ export interface InboundFederationLambdaType {
   LambdaArn: string;
 }
 export interface LambdaConfigType {
-  PreSignUp?: string;
-  CustomMessage?: string;
-  PostConfirmation?: string;
-  PreAuthentication?: string;
-  PostAuthentication?: string;
-  DefineAuthChallenge?: string;
-  CreateAuthChallenge?: string;
-  VerifyAuthChallengeResponse?: string;
-  PreTokenGeneration?: string;
-  UserMigration?: string;
-  PreTokenGenerationConfig?: PreTokenGenerationVersionConfigType;
-  CustomSMSSender?: CustomSMSLambdaVersionConfigType;
-  CustomEmailSender?: CustomEmailLambdaVersionConfigType;
-  KMSKeyID?: string;
-  InboundFederation?: InboundFederationLambdaType;
+  PreSignUp?: string | undefined;
+  CustomMessage?: string | undefined;
+  PostConfirmation?: string | undefined;
+  PreAuthentication?: string | undefined;
+  PostAuthentication?: string | undefined;
+  DefineAuthChallenge?: string | undefined;
+  CreateAuthChallenge?: string | undefined;
+  VerifyAuthChallengeResponse?: string | undefined;
+  PreTokenGeneration?: string | undefined;
+  UserMigration?: string | undefined;
+  PreTokenGenerationConfig?: PreTokenGenerationVersionConfigType | undefined;
+  CustomSMSSender?: CustomSMSLambdaVersionConfigType | undefined;
+  CustomEmailSender?: CustomEmailLambdaVersionConfigType | undefined;
+  KMSKeyID?: string | undefined;
+  InboundFederation?: InboundFederationLambdaType | undefined;
 }
 export type VerifiedAttributeType = "phone_number" | "email" | (string & {});
 export type VerifiedAttributesListType = VerifiedAttributeType[];
@@ -1274,48 +1382,48 @@ export type EmailVerificationMessageByLinkType = string;
 export type EmailVerificationSubjectByLinkType = string;
 export type DefaultEmailOptionType = "CONFIRM_WITH_LINK" | "CONFIRM_WITH_CODE" | (string & {});
 export interface VerificationMessageTemplateType {
-  SmsMessage?: string;
-  EmailMessage?: string;
-  EmailSubject?: string;
-  EmailMessageByLink?: string;
-  EmailSubjectByLink?: string;
-  DefaultEmailOption?: DefaultEmailOptionType;
+  SmsMessage?: string | undefined;
+  EmailMessage?: string | undefined;
+  EmailSubject?: string | undefined;
+  EmailMessageByLink?: string | undefined;
+  EmailSubjectByLink?: string | undefined;
+  DefaultEmailOption?: DefaultEmailOptionType | undefined;
 }
 export type UserPoolMfaType = "OFF" | "ON" | "OPTIONAL" | (string & {});
 export type AttributesRequireVerificationBeforeUpdateType = VerifiedAttributeType[];
 export interface UserAttributeUpdateSettingsType {
-  AttributesRequireVerificationBeforeUpdate?: VerifiedAttributeType[];
+  AttributesRequireVerificationBeforeUpdate?: VerifiedAttributeType[] | undefined;
 }
 export interface DeviceConfigurationType {
-  ChallengeRequiredOnNewDevice?: boolean;
-  DeviceOnlyRememberedOnUserPrompt?: boolean;
+  ChallengeRequiredOnNewDevice?: boolean | undefined;
+  DeviceOnlyRememberedOnUserPrompt?: boolean | undefined;
 }
 export type EmailAddressType = string;
 export type EmailSendingAccountType = "COGNITO_DEFAULT" | "DEVELOPER" | (string & {});
 export type SESConfigurationSet = string;
 export interface EmailConfigurationType {
-  SourceArn?: string;
-  ReplyToEmailAddress?: string;
-  EmailSendingAccount?: EmailSendingAccountType;
-  From?: string;
-  ConfigurationSet?: string;
+  SourceArn?: string | undefined;
+  ReplyToEmailAddress?: string | undefined;
+  EmailSendingAccount?: EmailSendingAccountType | undefined;
+  From?: string | undefined;
+  ConfigurationSet?: string | undefined;
 }
 export type OptionalArnType = string;
 export type RegionCodeType = string;
 export interface EumsSmsConfigurationType {
   CallerArn: string;
-  ExternalId?: string;
-  OriginationIdentity?: string;
-  ConfigurationSetName?: string;
-  InEntityId?: string;
-  InTemplateId?: string;
-  Region?: string;
+  ExternalId?: string | undefined;
+  OriginationIdentity?: string | undefined;
+  ConfigurationSetName?: string | undefined;
+  InEntityId?: string | undefined;
+  InTemplateId?: string | undefined;
+  Region?: string | undefined;
 }
 export interface SmsConfigurationType {
-  SnsCallerArn?: string;
-  ExternalId?: string;
-  SnsRegion?: string;
-  EumsSms?: EumsSmsConfigurationType;
+  SnsCallerArn?: string | undefined;
+  ExternalId?: string | undefined;
+  SnsRegion?: string | undefined;
+  EumsSms?: EumsSmsConfigurationType | undefined;
 }
 export type TagKeysType = string;
 export type TagValueType = string;
@@ -1324,24 +1432,36 @@ export type AdminCreateUserUnusedAccountValidityDaysType = number;
 export type SmsInviteMessageType = string;
 export type EmailInviteMessageType = string;
 export interface MessageTemplateType {
-  SMSMessage?: string;
-  EmailMessage?: string;
-  EmailSubject?: string;
+  SMSMessage?: string | undefined;
+  EmailMessage?: string | undefined;
+  EmailSubject?: string | undefined;
 }
 export interface AdminCreateUserConfigType {
-  AllowAdminCreateUserOnly?: boolean;
-  UnusedAccountValidityDays?: number;
-  InviteMessageTemplate?: MessageTemplateType;
+  AllowAdminCreateUserOnly?: boolean | undefined;
+  UnusedAccountValidityDays?: number | undefined;
+  InviteMessageTemplate?: MessageTemplateType | undefined;
 }
 export type SchemaAttributesListType = SchemaAttributeType[];
 export type AdvancedSecurityModeType = "OFF" | "AUDIT" | "ENFORCED" | (string & {});
 export type AdvancedSecurityEnabledModeType = "AUDIT" | "ENFORCED" | (string & {});
 export interface AdvancedSecurityAdditionalFlowsType {
-  CustomAuthMode?: AdvancedSecurityEnabledModeType;
+  CustomAuthMode?: AdvancedSecurityEnabledModeType | undefined;
 }
 export interface UserPoolAddOnsType {
   AdvancedSecurityMode: AdvancedSecurityModeType;
-  AdvancedSecurityAdditionalFlows?: AdvancedSecurityAdditionalFlowsType;
+  AdvancedSecurityAdditionalFlows?: AdvancedSecurityAdditionalFlowsType | undefined;
+}
+export type StatusType = "Enabled" | "Disabled" | (string & {});
+export type OAuthFlowType = "code" | "implicit" | "client_credentials" | (string & {});
+export type OAuthFlowsType = OAuthFlowType[];
+export type ScopeType = string;
+export type ScopeListType = string[];
+export interface DcrConfigurationType {
+  EnableStatus?: StatusType | undefined;
+  OpenDcrEnabled?: boolean | undefined;
+  AuthenticatedGrantTypes?: OAuthFlowType[] | undefined;
+  OpenDcrGrantTypes?: OAuthFlowType[] | undefined;
+  AllowedScopes?: string[] | undefined;
 }
 export interface UsernameConfigurationType {
   CaseSensitive: boolean;
@@ -1358,18 +1478,18 @@ export interface RecoveryOptionType {
 }
 export type RecoveryMechanismsType = RecoveryOptionType[];
 export interface AccountRecoverySettingType {
-  RecoveryMechanisms?: RecoveryOptionType[];
+  RecoveryMechanisms?: RecoveryOptionType[] | undefined;
 }
 export type UserPoolTierType = "LITE" | "ESSENTIALS" | "PLUS" | (string & {});
 export type EncryptionKeyType = "AWS_OWNED_KEY" | "CUSTOMER_MANAGED_KEY" | (string & {});
 export type EncryptionKeyArnType = string;
 export interface KeyConfigurationType {
-  KeyType?: EncryptionKeyType;
-  KmsKeyArn?: string;
+  KeyType?: EncryptionKeyType | undefined;
+  KmsKeyArn?: string | undefined;
 }
 export type IssuerType = "ORIGINAL" | "UPDATED" | (string & {});
 export interface IssuerConfigurationType {
-  Type?: IssuerType;
+  Type?: IssuerType | undefined;
 }
 export type AcrLevelKeyType = string;
 export interface AcrLevelConfigType {
@@ -1378,76 +1498,77 @@ export interface AcrLevelConfigType {
 export type AcrConfigurationType = { [key: string]: AcrLevelConfigType | undefined };
 export interface CreateUserPoolRequest {
   PoolName: string;
-  Policies?: UserPoolPolicyType;
-  DeletionProtection?: DeletionProtectionType;
-  LambdaConfig?: LambdaConfigType;
-  AutoVerifiedAttributes?: VerifiedAttributeType[];
-  AliasAttributes?: AliasAttributeType[];
-  UsernameAttributes?: UsernameAttributeType[];
-  SmsVerificationMessage?: string;
-  EmailVerificationMessage?: string;
-  EmailVerificationSubject?: string;
-  VerificationMessageTemplate?: VerificationMessageTemplateType;
-  SmsAuthenticationMessage?: string;
-  MfaConfiguration?: UserPoolMfaType;
-  UserAttributeUpdateSettings?: UserAttributeUpdateSettingsType;
-  DeviceConfiguration?: DeviceConfigurationType;
-  EmailConfiguration?: EmailConfigurationType;
-  SmsConfiguration?: SmsConfigurationType;
-  UserPoolTags?: { [key: string]: string | undefined };
-  AdminCreateUserConfig?: AdminCreateUserConfigType;
-  Schema?: SchemaAttributeType[];
-  UserPoolAddOns?: UserPoolAddOnsType;
-  UsernameConfiguration?: UsernameConfigurationType;
-  AccountRecoverySetting?: AccountRecoverySettingType;
-  UserPoolTier?: UserPoolTierType;
-  KeyConfiguration?: KeyConfigurationType;
-  IssuerConfiguration?: IssuerConfigurationType;
-  AcrConfiguration?: { [key: string]: AcrLevelConfigType | undefined };
+  Policies?: UserPoolPolicyType | undefined;
+  DeletionProtection?: DeletionProtectionType | undefined;
+  LambdaConfig?: LambdaConfigType | undefined;
+  AutoVerifiedAttributes?: VerifiedAttributeType[] | undefined;
+  AliasAttributes?: AliasAttributeType[] | undefined;
+  UsernameAttributes?: UsernameAttributeType[] | undefined;
+  SmsVerificationMessage?: string | undefined;
+  EmailVerificationMessage?: string | undefined;
+  EmailVerificationSubject?: string | undefined;
+  VerificationMessageTemplate?: VerificationMessageTemplateType | undefined;
+  SmsAuthenticationMessage?: string | undefined;
+  MfaConfiguration?: UserPoolMfaType | undefined;
+  UserAttributeUpdateSettings?: UserAttributeUpdateSettingsType | undefined;
+  DeviceConfiguration?: DeviceConfigurationType | undefined;
+  EmailConfiguration?: EmailConfigurationType | undefined;
+  SmsConfiguration?: SmsConfigurationType | undefined;
+  UserPoolTags?: { [key: string]: string | undefined } | undefined;
+  AdminCreateUserConfig?: AdminCreateUserConfigType | undefined;
+  Schema?: SchemaAttributeType[] | undefined;
+  UserPoolAddOns?: UserPoolAddOnsType | undefined;
+  DcrConfiguration?: DcrConfigurationType | undefined;
+  UsernameConfiguration?: UsernameConfigurationType | undefined;
+  AccountRecoverySetting?: AccountRecoverySettingType | undefined;
+  UserPoolTier?: UserPoolTierType | undefined;
+  KeyConfiguration?: KeyConfigurationType | undefined;
+  IssuerConfiguration?: IssuerConfigurationType | undefined;
+  AcrConfiguration?: { [key: string]: AcrLevelConfigType | undefined } | undefined;
 }
-export type StatusType = "Enabled" | "Disabled" | (string & {});
 export type DomainType = string;
 export interface UserPoolType {
-  Id?: string;
-  Name?: string;
-  Policies?: UserPoolPolicyType;
-  DeletionProtection?: DeletionProtectionType;
-  LambdaConfig?: LambdaConfigType;
-  Status?: StatusType;
-  LastModifiedDate?: Date;
-  CreationDate?: Date;
-  SchemaAttributes?: SchemaAttributeType[];
-  AutoVerifiedAttributes?: VerifiedAttributeType[];
-  AliasAttributes?: AliasAttributeType[];
-  UsernameAttributes?: UsernameAttributeType[];
-  SmsVerificationMessage?: string;
-  EmailVerificationMessage?: string;
-  EmailVerificationSubject?: string;
-  VerificationMessageTemplate?: VerificationMessageTemplateType;
-  SmsAuthenticationMessage?: string;
-  UserAttributeUpdateSettings?: UserAttributeUpdateSettingsType;
-  MfaConfiguration?: UserPoolMfaType;
-  DeviceConfiguration?: DeviceConfigurationType;
-  EstimatedNumberOfUsers?: number;
-  EmailConfiguration?: EmailConfigurationType;
-  SmsConfiguration?: SmsConfigurationType;
-  UserPoolTags?: { [key: string]: string | undefined };
-  SmsConfigurationFailure?: string;
-  EmailConfigurationFailure?: string;
-  Domain?: string;
-  CustomDomain?: string;
-  AdminCreateUserConfig?: AdminCreateUserConfigType;
-  UserPoolAddOns?: UserPoolAddOnsType;
-  UsernameConfiguration?: UsernameConfigurationType;
-  Arn?: string;
-  AccountRecoverySetting?: AccountRecoverySettingType;
-  UserPoolTier?: UserPoolTierType;
-  KeyConfiguration?: KeyConfigurationType;
-  IssuerConfiguration?: IssuerConfigurationType;
-  AcrConfiguration?: { [key: string]: AcrLevelConfigType | undefined };
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Policies?: UserPoolPolicyType | undefined;
+  DeletionProtection?: DeletionProtectionType | undefined;
+  LambdaConfig?: LambdaConfigType | undefined;
+  Status?: StatusType | undefined;
+  LastModifiedDate?: Date | undefined;
+  CreationDate?: Date | undefined;
+  SchemaAttributes?: SchemaAttributeType[] | undefined;
+  AutoVerifiedAttributes?: VerifiedAttributeType[] | undefined;
+  AliasAttributes?: AliasAttributeType[] | undefined;
+  UsernameAttributes?: UsernameAttributeType[] | undefined;
+  SmsVerificationMessage?: string | undefined;
+  EmailVerificationMessage?: string | undefined;
+  EmailVerificationSubject?: string | undefined;
+  VerificationMessageTemplate?: VerificationMessageTemplateType | undefined;
+  SmsAuthenticationMessage?: string | undefined;
+  UserAttributeUpdateSettings?: UserAttributeUpdateSettingsType | undefined;
+  MfaConfiguration?: UserPoolMfaType | undefined;
+  DeviceConfiguration?: DeviceConfigurationType | undefined;
+  EstimatedNumberOfUsers?: number | undefined;
+  EmailConfiguration?: EmailConfigurationType | undefined;
+  SmsConfiguration?: SmsConfigurationType | undefined;
+  UserPoolTags?: { [key: string]: string | undefined } | undefined;
+  SmsConfigurationFailure?: string | undefined;
+  EmailConfigurationFailure?: string | undefined;
+  Domain?: string | undefined;
+  CustomDomain?: string | undefined;
+  AdminCreateUserConfig?: AdminCreateUserConfigType | undefined;
+  UserPoolAddOns?: UserPoolAddOnsType | undefined;
+  DcrConfiguration?: DcrConfigurationType | undefined;
+  UsernameConfiguration?: UsernameConfigurationType | undefined;
+  Arn?: string | undefined;
+  AccountRecoverySetting?: AccountRecoverySettingType | undefined;
+  UserPoolTier?: UserPoolTierType | undefined;
+  KeyConfiguration?: KeyConfigurationType | undefined;
+  IssuerConfiguration?: IssuerConfigurationType | undefined;
+  AcrConfiguration?: { [key: string]: AcrLevelConfigType | undefined } | undefined;
 }
 export interface CreateUserPoolResponse {
-  UserPool?: UserPoolType;
+  UserPool?: UserPoolType | undefined;
 }
 export type ClientNameType = string;
 export type GenerateSecret = boolean;
@@ -1456,9 +1577,9 @@ export type AccessTokenValidityType = number;
 export type IdTokenValidityType = number;
 export type TimeUnitsType = "seconds" | "minutes" | "hours" | "days" | (string & {});
 export interface TokenValidityUnitsType {
-  AccessToken?: TimeUnitsType;
-  IdToken?: TimeUnitsType;
-  RefreshToken?: TimeUnitsType;
+  AccessToken?: TimeUnitsType | undefined;
+  IdToken?: TimeUnitsType | undefined;
+  RefreshToken?: TimeUnitsType | undefined;
 }
 export type ClientPermissionType = string;
 export type ClientPermissionListType = string[];
@@ -1472,23 +1593,21 @@ export type ExplicitAuthFlowsType =
   | "ALLOW_USER_SRP_AUTH"
   | "ALLOW_REFRESH_TOKEN_AUTH"
   | "ALLOW_USER_AUTH"
+  | "ALLOW_TOKEN_EXCHANGE_DELEGATION"
+  | "ALLOW_TOKEN_EXCHANGE_IMPERSONATION"
   | (string & {});
 export type ExplicitAuthFlowsListType = ExplicitAuthFlowsType[];
 export type SupportedIdentityProvidersListType = string[];
 export type RedirectUrlType = string;
 export type CallbackURLsListType = string[];
 export type LogoutURLsListType = string[];
-export type OAuthFlowType = "code" | "implicit" | "client_credentials" | (string & {});
-export type OAuthFlowsType = OAuthFlowType[];
-export type ScopeType = string;
-export type ScopeListType = string[];
 export type HexStringType = string;
 export interface AnalyticsConfigurationType {
-  ApplicationId?: string;
-  ApplicationArn?: string;
-  RoleArn?: string;
-  ExternalId?: string;
-  UserDataShared?: boolean;
+  ApplicationId?: string | undefined;
+  ApplicationArn?: string | undefined;
+  RoleArn?: string | undefined;
+  ExternalId?: string | undefined;
+  UserDataShared?: boolean | undefined;
 }
 export type PreventUserExistenceErrorTypes = "LEGACY" | "ENABLED" | (string & {});
 export type AuthSessionValidityType = number;
@@ -1496,70 +1615,75 @@ export type FeatureType = "ENABLED" | "DISABLED" | (string & {});
 export type RetryGracePeriodSecondsType = number;
 export interface RefreshTokenRotationType {
   Feature: FeatureType;
-  RetryGracePeriodSeconds?: number;
+  RetryGracePeriodSeconds?: number | undefined;
 }
 export interface CreateUserPoolClientRequest {
   UserPoolId: string;
   ClientName: string;
-  GenerateSecret?: boolean;
-  ClientSecret?: string | redacted.Redacted<string>;
-  RefreshTokenValidity?: number;
-  AccessTokenValidity?: number;
-  IdTokenValidity?: number;
-  TokenValidityUnits?: TokenValidityUnitsType;
-  ReadAttributes?: string[];
-  WriteAttributes?: string[];
-  ExplicitAuthFlows?: ExplicitAuthFlowsType[];
-  SupportedIdentityProviders?: string[];
-  CallbackURLs?: string[];
-  LogoutURLs?: string[];
-  DefaultRedirectURI?: string;
-  AllowedOAuthFlows?: OAuthFlowType[];
-  AllowedOAuthScopes?: string[];
-  AllowedOAuthFlowsUserPoolClient?: boolean;
-  AnalyticsConfiguration?: AnalyticsConfigurationType;
-  PreventUserExistenceErrors?: PreventUserExistenceErrorTypes;
-  EnableTokenRevocation?: boolean;
-  EnablePropagateAdditionalUserContextData?: boolean;
-  AuthSessionValidity?: number;
-  RefreshTokenRotation?: RefreshTokenRotationType;
+  GenerateSecret?: boolean | undefined;
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
+  RefreshTokenValidity?: number | undefined;
+  AccessTokenValidity?: number | undefined;
+  IdTokenValidity?: number | undefined;
+  TokenValidityUnits?: TokenValidityUnitsType | undefined;
+  ReadAttributes?: string[] | undefined;
+  WriteAttributes?: string[] | undefined;
+  ExplicitAuthFlows?: ExplicitAuthFlowsType[] | undefined;
+  SupportedIdentityProviders?: string[] | undefined;
+  CallbackURLs?: string[] | undefined;
+  LogoutURLs?: string[] | undefined;
+  DefaultRedirectURI?: string | undefined;
+  AllowedOAuthFlows?: OAuthFlowType[] | undefined;
+  AllowedOAuthScopes?: string[] | undefined;
+  AllowedOAuthFlowsUserPoolClient?: boolean | undefined;
+  AnalyticsConfiguration?: AnalyticsConfigurationType | undefined;
+  PreventUserExistenceErrors?: PreventUserExistenceErrorTypes | undefined;
+  EnableTokenRevocation?: boolean | undefined;
+  EnablePropagateAdditionalUserContextData?: boolean | undefined;
+  AuthSessionValidity?: number | undefined;
+  RefreshTokenRotation?: RefreshTokenRotationType | undefined;
+  PublishSecretsInAWSSecretsManager?: boolean | undefined;
 }
+export type ClientSecretArnType = string;
+export type ClientTypeType = "REGULAR" | "DCR" | (string & {});
 export interface UserPoolClientType {
-  UserPoolId?: string;
-  ClientName?: string;
-  ClientId?: string | redacted.Redacted<string>;
-  ClientSecret?: string | redacted.Redacted<string>;
-  LastModifiedDate?: Date;
-  CreationDate?: Date;
-  RefreshTokenValidity?: number;
-  AccessTokenValidity?: number;
-  IdTokenValidity?: number;
-  TokenValidityUnits?: TokenValidityUnitsType;
-  ReadAttributes?: string[];
-  WriteAttributes?: string[];
-  ExplicitAuthFlows?: ExplicitAuthFlowsType[];
-  SupportedIdentityProviders?: string[];
-  CallbackURLs?: string[];
-  LogoutURLs?: string[];
-  DefaultRedirectURI?: string;
-  AllowedOAuthFlows?: OAuthFlowType[];
-  AllowedOAuthScopes?: string[];
-  AllowedOAuthFlowsUserPoolClient?: boolean;
-  AnalyticsConfiguration?: AnalyticsConfigurationType;
-  PreventUserExistenceErrors?: PreventUserExistenceErrorTypes;
-  EnableTokenRevocation?: boolean;
-  EnablePropagateAdditionalUserContextData?: boolean;
-  AuthSessionValidity?: number;
-  RefreshTokenRotation?: RefreshTokenRotationType;
+  UserPoolId?: string | undefined;
+  ClientName?: string | undefined;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
+  ClientSecretArn?: string | undefined;
+  LastModifiedDate?: Date | undefined;
+  CreationDate?: Date | undefined;
+  RefreshTokenValidity?: number | undefined;
+  AccessTokenValidity?: number | undefined;
+  IdTokenValidity?: number | undefined;
+  TokenValidityUnits?: TokenValidityUnitsType | undefined;
+  ReadAttributes?: string[] | undefined;
+  WriteAttributes?: string[] | undefined;
+  ExplicitAuthFlows?: ExplicitAuthFlowsType[] | undefined;
+  SupportedIdentityProviders?: string[] | undefined;
+  CallbackURLs?: string[] | undefined;
+  LogoutURLs?: string[] | undefined;
+  DefaultRedirectURI?: string | undefined;
+  AllowedOAuthFlows?: OAuthFlowType[] | undefined;
+  AllowedOAuthScopes?: string[] | undefined;
+  AllowedOAuthFlowsUserPoolClient?: boolean | undefined;
+  AnalyticsConfiguration?: AnalyticsConfigurationType | undefined;
+  PreventUserExistenceErrors?: PreventUserExistenceErrorTypes | undefined;
+  EnableTokenRevocation?: boolean | undefined;
+  EnablePropagateAdditionalUserContextData?: boolean | undefined;
+  AuthSessionValidity?: number | undefined;
+  RefreshTokenRotation?: RefreshTokenRotationType | undefined;
+  ClientType?: ClientTypeType | undefined;
 }
 export interface CreateUserPoolClientResponse {
-  UserPoolClient?: UserPoolClientType;
+  UserPoolClient?: UserPoolClientType | undefined;
 }
 export type WrappedIntegerType = number;
 export type SecurityPolicyType = "TLS_V1" | "TLS_V1_2_2021" | "TLS_V1_3_2025" | (string & {});
 export interface CustomDomainConfigType {
   CertificateArn: string;
-  SecurityPolicy?: SecurityPolicyType;
+  SecurityPolicy?: SecurityPolicyType | undefined;
 }
 export type RegionNameType = string;
 export type HealthCheckIdType = string;
@@ -1568,36 +1692,41 @@ export interface FailoverType {
   PrimaryRoute53HealthCheckId: string;
 }
 export interface RoutingType {
-  Failover?: FailoverType;
+  Failover?: FailoverType | undefined;
 }
 export interface CreateUserPoolDomainRequest {
   Domain: string;
   UserPoolId: string;
-  ManagedLoginVersion?: number;
-  CustomDomainConfig?: CustomDomainConfigType;
-  Routing?: RoutingType;
+  ManagedLoginVersion?: number | undefined;
+  CustomDomainConfig?: CustomDomainConfigType | undefined;
+  Routing?: RoutingType | undefined;
 }
 export interface CreateUserPoolDomainResponse {
-  ManagedLoginVersion?: number;
-  CloudFrontDomain?: string;
-  Routing?: RoutingType;
+  ManagedLoginVersion?: number | undefined;
+  CloudFrontDomain?: string | undefined;
+  Routing?: RoutingType | undefined;
 }
 export interface CreateUserPoolReplicaRequest {
   UserPoolId: string;
   RegionName: string;
-  UserPoolTags?: { [key: string]: string | undefined };
+  UserPoolTags?: { [key: string]: string | undefined } | undefined;
 }
 export type ReplicaStatusType = "CREATING" | "ACTIVE" | "INACTIVE" | "DELETING" | (string & {});
 export type ReplicaRoleType = "PRIMARY" | "SECONDARY" | (string & {});
 export interface UserPoolReplicaType {
-  RegionName?: string;
-  Status?: ReplicaStatusType;
-  Role?: ReplicaRoleType;
-  UserPoolArn?: string;
+  RegionName?: string | undefined;
+  Status?: ReplicaStatusType | undefined;
+  Role?: ReplicaRoleType | undefined;
+  UserPoolArn?: string | undefined;
 }
 export interface CreateUserPoolReplicaResponse {
-  UserPoolReplica?: UserPoolReplicaType;
+  UserPoolReplica?: UserPoolReplicaType | undefined;
 }
+export interface DeleteCIMDPolicyRequest {
+  UserPoolId: string;
+  CIMDPolicyId: string;
+}
+export interface DeleteCIMDPolicyResponse {}
 export interface DeleteGroupRequest {
   GroupName: string;
   UserPoolId: string;
@@ -1657,13 +1786,20 @@ export interface DeleteUserPoolReplicaRequest {
   RegionName: string;
 }
 export interface DeleteUserPoolReplicaResponse {
-  UserPoolReplica?: UserPoolReplicaType;
+  UserPoolReplica?: UserPoolReplicaType | undefined;
 }
 export interface DeleteWebAuthnCredentialRequest {
   AccessToken: string | redacted.Redacted<string>;
   CredentialId: string;
 }
 export interface DeleteWebAuthnCredentialResponse {}
+export interface DescribeCIMDPolicyRequest {
+  UserPoolId: string;
+  CIMDPolicyId: string;
+}
+export interface DescribeCIMDPolicyResponse {
+  CIMDPolicy: CIMDPolicyType;
+}
 export interface DescribeIdentityProviderRequest {
   UserPoolId: string;
   ProviderName: string;
@@ -1674,18 +1810,25 @@ export interface DescribeIdentityProviderResponse {
 export interface DescribeManagedLoginBrandingRequest {
   UserPoolId: string;
   ManagedLoginBrandingId: string;
-  ReturnMergedResources?: boolean;
+  ReturnMergedResources?: boolean | undefined;
 }
 export interface DescribeManagedLoginBrandingResponse {
-  ManagedLoginBranding?: ManagedLoginBrandingType;
+  ManagedLoginBranding?: ManagedLoginBrandingType | undefined;
 }
 export interface DescribeManagedLoginBrandingByClientRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
-  ReturnMergedResources?: boolean;
+  ReturnMergedResources?: boolean | undefined;
 }
 export interface DescribeManagedLoginBrandingByClientResponse {
-  ManagedLoginBranding?: ManagedLoginBrandingType;
+  ManagedLoginBranding?: ManagedLoginBrandingType | undefined;
+}
+export interface DescribePointInTimeRecoveryRequest {
+  UserPoolId: string;
+  RestoreId: string;
+}
+export interface DescribePointInTimeRecoveryResponse {
+  Restoration?: RestorationType | undefined;
 }
 export interface DescribeResourceServerRequest {
   UserPoolId: string;
@@ -1696,7 +1839,7 @@ export interface DescribeResourceServerResponse {
 }
 export interface DescribeRiskConfigurationRequest {
   UserPoolId: string;
-  ClientId?: string | redacted.Redacted<string>;
+  ClientId?: string | redacted.Redacted<string> | undefined;
 }
 export type EventFilterType = "SIGN_IN" | "PASSWORD_CHANGE" | "SIGN_UP" | (string & {});
 export type EventFiltersType = EventFilterType[];
@@ -1705,23 +1848,23 @@ export interface CompromisedCredentialsActionsType {
   EventAction: CompromisedCredentialsEventActionType;
 }
 export interface CompromisedCredentialsRiskConfigurationType {
-  EventFilter?: EventFilterType[];
+  EventFilter?: EventFilterType[] | undefined;
   Actions: CompromisedCredentialsActionsType;
 }
 export type EmailNotificationSubjectType = string;
 export type EmailNotificationBodyType = string;
 export interface NotifyEmailType {
   Subject: string;
-  HtmlBody?: string;
-  TextBody?: string;
+  HtmlBody?: string | undefined;
+  TextBody?: string | undefined;
 }
 export interface NotifyConfigurationType {
-  From?: string;
-  ReplyTo?: string;
+  From?: string | undefined;
+  ReplyTo?: string | undefined;
   SourceArn: string;
-  BlockEmail?: NotifyEmailType;
-  NoActionEmail?: NotifyEmailType;
-  MfaEmail?: NotifyEmailType;
+  BlockEmail?: NotifyEmailType | undefined;
+  NoActionEmail?: NotifyEmailType | undefined;
+  MfaEmail?: NotifyEmailType | undefined;
 }
 export type AccountTakeoverActionNotifyType = boolean;
 export type AccountTakeoverEventActionType =
@@ -1735,27 +1878,27 @@ export interface AccountTakeoverActionType {
   EventAction: AccountTakeoverEventActionType;
 }
 export interface AccountTakeoverActionsType {
-  LowAction?: AccountTakeoverActionType;
-  MediumAction?: AccountTakeoverActionType;
-  HighAction?: AccountTakeoverActionType;
+  LowAction?: AccountTakeoverActionType | undefined;
+  MediumAction?: AccountTakeoverActionType | undefined;
+  HighAction?: AccountTakeoverActionType | undefined;
 }
 export interface AccountTakeoverRiskConfigurationType {
-  NotifyConfiguration?: NotifyConfigurationType;
+  NotifyConfiguration?: NotifyConfigurationType | undefined;
   Actions: AccountTakeoverActionsType;
 }
 export type BlockedIPRangeListType = string[];
 export type SkippedIPRangeListType = string[];
 export interface RiskExceptionConfigurationType {
-  BlockedIPRangeList?: string[];
-  SkippedIPRangeList?: string[];
+  BlockedIPRangeList?: string[] | undefined;
+  SkippedIPRangeList?: string[] | undefined;
 }
 export interface RiskConfigurationType {
-  UserPoolId?: string;
-  ClientId?: string | redacted.Redacted<string>;
-  CompromisedCredentialsRiskConfiguration?: CompromisedCredentialsRiskConfigurationType;
-  AccountTakeoverRiskConfiguration?: AccountTakeoverRiskConfigurationType;
-  RiskExceptionConfiguration?: RiskExceptionConfigurationType;
-  LastModifiedDate?: Date;
+  UserPoolId?: string | undefined;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  CompromisedCredentialsRiskConfiguration?: CompromisedCredentialsRiskConfigurationType | undefined;
+  AccountTakeoverRiskConfiguration?: AccountTakeoverRiskConfigurationType | undefined;
+  RiskExceptionConfiguration?: RiskExceptionConfigurationType | undefined;
+  LastModifiedDate?: Date | undefined;
 }
 export interface DescribeRiskConfigurationResponse {
   RiskConfiguration: RiskConfigurationType;
@@ -1765,7 +1908,7 @@ export interface DescribeTermsRequest {
   UserPoolId: string;
 }
 export interface DescribeTermsResponse {
-  Terms?: TermsType;
+  Terms?: TermsType | undefined;
 }
 export interface DescribeTermsByClientRequest {
   ClientId: string | redacted.Redacted<string>;
@@ -1773,27 +1916,27 @@ export interface DescribeTermsByClientRequest {
   TermsName: string;
 }
 export interface DescribeTermsByClientResponse {
-  Terms?: TermsType;
+  Terms?: TermsType | undefined;
 }
 export interface DescribeUserImportJobRequest {
   UserPoolId: string;
   JobId: string;
 }
 export interface DescribeUserImportJobResponse {
-  UserImportJob?: UserImportJobType;
+  UserImportJob?: UserImportJobType | undefined;
 }
 export interface DescribeUserPoolRequest {
   UserPoolId: string;
 }
 export interface DescribeUserPoolResponse {
-  UserPool?: UserPoolType;
+  UserPool?: UserPoolType | undefined;
 }
 export interface DescribeUserPoolClientRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
 }
 export interface DescribeUserPoolClientResponse {
-  UserPoolClient?: UserPoolClientType;
+  UserPoolClient?: UserPoolClientType | undefined;
 }
 export interface DescribeUserPoolDomainRequest {
   Domain: string;
@@ -1809,66 +1952,94 @@ export type DomainStatusType =
   | "FAILED"
   | (string & {});
 export interface DomainDescriptionType {
-  UserPoolId?: string;
-  AWSAccountId?: string;
-  Domain?: string;
-  S3Bucket?: string;
-  CloudFrontDistribution?: string;
-  Version?: string;
-  Status?: DomainStatusType;
-  CustomDomainConfig?: CustomDomainConfigType;
-  ManagedLoginVersion?: number;
-  Routing?: RoutingType;
+  UserPoolId?: string | undefined;
+  AWSAccountId?: string | undefined;
+  Domain?: string | undefined;
+  S3Bucket?: string | undefined;
+  CloudFrontDistribution?: string | undefined;
+  Version?: string | undefined;
+  Status?: DomainStatusType | undefined;
+  CustomDomainConfig?: CustomDomainConfigType | undefined;
+  ManagedLoginVersion?: number | undefined;
+  Routing?: RoutingType | undefined;
 }
 export interface DescribeUserPoolDomainResponse {
-  DomainDescription?: DomainDescriptionType;
+  DomainDescription?: DomainDescriptionType | undefined;
 }
 export interface ForgetDeviceRequest {
-  AccessToken?: string | redacted.Redacted<string>;
+  AccessToken?: string | redacted.Redacted<string> | undefined;
   DeviceKey: string;
 }
 export interface ForgetDeviceResponse {}
 export interface ForgotPasswordRequest {
   ClientId: string | redacted.Redacted<string>;
-  SecretHash?: string | redacted.Redacted<string>;
-  UserContextData?: UserContextDataType;
+  SecretHash?: string | redacted.Redacted<string> | undefined;
+  UserContextData?: UserContextDataType | undefined;
   Username: string | redacted.Redacted<string>;
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  ClientMetadata?: { [key: string]: string | undefined };
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface CodeDeliveryDetailsType {
-  Destination?: string;
-  DeliveryMedium?: DeliveryMediumType;
-  AttributeName?: string;
+  Destination?: string | undefined;
+  DeliveryMedium?: DeliveryMediumType | undefined;
+  AttributeName?: string | undefined;
 }
 export interface ForgotPasswordResponse {
-  CodeDeliveryDetails?: CodeDeliveryDetailsType;
+  CodeDeliveryDetails?: CodeDeliveryDetailsType | undefined;
 }
 export interface GetClientTokenRequest {
   ClientId: string | redacted.Redacted<string>;
   Secret: string | redacted.Redacted<string>;
-  Scopes?: string[];
-  ClientMetadata?: { [key: string]: string | undefined };
+  Scopes?: string[] | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface ClientAuthenticationResultType {
-  AccessToken?: string | redacted.Redacted<string>;
-  ExpiresIn?: number;
-  TokenType?: string;
+  AccessToken?: string | redacted.Redacted<string> | undefined;
+  ExpiresIn?: number | undefined;
+  TokenType?: string | undefined;
 }
 export interface GetClientTokenResponse {
-  ClientAuthenticationResult?: ClientAuthenticationResultType;
+  ClientAuthenticationResult?: ClientAuthenticationResultType | undefined;
 }
 export interface GetCSVHeaderRequest {
   UserPoolId: string;
 }
 export type ListOfStringTypes = string[];
 export interface GetCSVHeaderResponse {
-  UserPoolId?: string;
-  CSVHeader?: string[];
+  UserPoolId?: string | undefined;
+  CSVHeader?: string[] | undefined;
+}
+export type GetDerivedTokenTokenModelType = string | redacted.Redacted<string>;
+export type TokenTypeIdentifierType = "ACCESS_TOKEN" | "ID_TOKEN" | "SAML2" | (string & {});
+export type AudienceType = string;
+export type AudienceListType = string[];
+export type ResourceListType = string[];
+export type IssuedTokenTypeIdentifierType = "ACCESS_TOKEN" | "ID_TOKEN" | (string & {});
+export interface GetDerivedTokenRequest {
+  ClientId: string | redacted.Redacted<string>;
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
+  SubjectToken: string | redacted.Redacted<string>;
+  SubjectTokenType: TokenTypeIdentifierType;
+  SubjectTokenProviderName?: string | undefined;
+  ActorToken?: string | redacted.Redacted<string> | undefined;
+  ActorTokenType?: TokenTypeIdentifierType | undefined;
+  ActorTokenProviderName?: string | undefined;
+  Scopes?: string[] | undefined;
+  Audiences?: string[] | undefined;
+  Resources?: string[] | undefined;
+  RequestedTokenType?: IssuedTokenTypeIdentifierType | undefined;
+}
+export type OAuthTokenTypeType = "Bearer" | "N_A" | (string & {});
+export interface GetDerivedTokenResponse {
+  IssuedToken: string | redacted.Redacted<string>;
+  IssuedTokenType: IssuedTokenTypeIdentifierType;
+  TokenType: OAuthTokenTypeType;
+  ExpiresIn?: number | undefined;
+  Scopes?: string[] | undefined;
 }
 export interface GetDeviceRequest {
   DeviceKey: string;
-  AccessToken?: string | redacted.Redacted<string>;
+  AccessToken?: string | redacted.Redacted<string> | undefined;
 }
 export interface GetDeviceResponse {
   Device: DeviceType;
@@ -1878,7 +2049,7 @@ export interface GetGroupRequest {
   UserPoolId: string;
 }
 export interface GetGroupResponse {
-  Group?: GroupType;
+  Group?: GroupType | undefined;
 }
 export interface GetIdentityProviderByIdentifierRequest {
   UserPoolId: string;
@@ -1893,21 +2064,21 @@ export interface GetLogDeliveryConfigurationRequest {
 export type LogLevel = "ERROR" | "INFO" | (string & {});
 export type EventSourceName = "userNotification" | "userAuthEvents" | (string & {});
 export interface CloudWatchLogsConfigurationType {
-  LogGroupArn?: string;
+  LogGroupArn?: string | undefined;
 }
 export type S3ArnType = string;
 export interface S3ConfigurationType {
-  BucketArn?: string;
+  BucketArn?: string | undefined;
 }
 export interface FirehoseConfigurationType {
-  StreamArn?: string;
+  StreamArn?: string | undefined;
 }
 export interface LogConfigurationType {
   LogLevel: LogLevel;
   EventSource: EventSourceName;
-  CloudWatchLogsConfiguration?: CloudWatchLogsConfigurationType;
-  S3Configuration?: S3ConfigurationType;
-  FirehoseConfiguration?: FirehoseConfigurationType;
+  CloudWatchLogsConfiguration?: CloudWatchLogsConfigurationType | undefined;
+  S3Configuration?: S3ConfigurationType | undefined;
+  FirehoseConfiguration?: FirehoseConfigurationType | undefined;
 }
 export type LogConfigurationListType = LogConfigurationType[];
 export interface LogDeliveryConfigurationType {
@@ -1915,7 +2086,7 @@ export interface LogDeliveryConfigurationType {
   LogConfigurations: LogConfigurationType[];
 }
 export interface GetLogDeliveryConfigurationResponse {
-  LogDeliveryConfiguration?: LogDeliveryConfigurationType;
+  LogDeliveryConfiguration?: LogDeliveryConfigurationType | undefined;
 }
 export type LimitClass = "API_CATEGORY" | (string & {});
 export type StringToStringMapType = { [key: string]: string | undefined };
@@ -1938,33 +2109,33 @@ export interface GetSigningCertificateRequest {
   UserPoolId: string;
 }
 export interface GetSigningCertificateResponse {
-  Certificate?: string;
+  Certificate?: string | undefined;
 }
 export interface GetTokensFromRefreshTokenRequest {
   RefreshToken: string | redacted.Redacted<string>;
   ClientId: string | redacted.Redacted<string>;
-  ClientSecret?: string | redacted.Redacted<string>;
-  DeviceKey?: string;
-  ClientMetadata?: { [key: string]: string | undefined };
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
+  DeviceKey?: string | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetTokensFromRefreshTokenResponse {
-  AuthenticationResult?: AuthenticationResultType;
+  AuthenticationResult?: AuthenticationResultType | undefined;
 }
 export interface GetUICustomizationRequest {
   UserPoolId: string;
-  ClientId?: string | redacted.Redacted<string>;
+  ClientId?: string | redacted.Redacted<string> | undefined;
 }
 export type ImageUrlType = string;
 export type CSSType = string;
 export type CSSVersionType = string;
 export interface UICustomizationType {
-  UserPoolId?: string;
-  ClientId?: string | redacted.Redacted<string>;
-  ImageUrl?: string;
-  CSS?: string;
-  CSSVersion?: string;
-  LastModifiedDate?: Date;
-  CreationDate?: Date;
+  UserPoolId?: string | undefined;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  ImageUrl?: string | undefined;
+  CSS?: string | undefined;
+  CSSVersion?: string | undefined;
+  LastModifiedDate?: Date | undefined;
+  CreationDate?: Date | undefined;
 }
 export interface GetUICustomizationResponse {
   UICustomization: UICustomizationType;
@@ -1975,42 +2146,55 @@ export interface GetUserRequest {
 export interface GetUserResponse {
   Username: string | redacted.Redacted<string>;
   UserAttributes: AttributeType[];
-  MFAOptions?: MFAOptionType[];
-  PreferredMfaSetting?: string;
-  UserMFASettingList?: string[];
+  MFAOptions?: MFAOptionType[] | undefined;
+  PreferredMfaSetting?: string | undefined;
+  UserMFASettingList?: string[] | undefined;
 }
 export interface GetUserAttributeVerificationCodeRequest {
   AccessToken: string | redacted.Redacted<string>;
   AttributeName: string;
-  ClientMetadata?: { [key: string]: string | undefined };
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetUserAttributeVerificationCodeResponse {
-  CodeDeliveryDetails?: CodeDeliveryDetailsType;
+  CodeDeliveryDetails?: CodeDeliveryDetailsType | undefined;
 }
 export interface GetUserAuthFactorsRequest {
   AccessToken: string | redacted.Redacted<string>;
 }
 export interface GetUserAuthFactorsResponse {
   Username: string | redacted.Redacted<string>;
-  PreferredMfaSetting?: string;
-  UserMFASettingList?: string[];
-  ConfiguredUserAuthFactors?: AuthFactorType[];
+  PreferredMfaSetting?: string | undefined;
+  UserMFASettingList?: string[] | undefined;
+  ConfiguredUserAuthFactors?: AuthFactorType[] | undefined;
+}
+export interface GetUserPoolClientSessionConfigurationRequest {
+  UserPoolId: string;
+  ClientId: string | redacted.Redacted<string>;
+}
+export type SSOSessionMaxValidityMinutesType = number;
+export interface ClientSSOSessionConfigType {
+  MaxValidityMinutes: number;
+}
+export interface GetUserPoolClientSessionConfigurationResponse {
+  UserPoolId?: string | undefined;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  SSOSession?: ClientSSOSessionConfigType | undefined;
 }
 export interface GetUserPoolMfaConfigRequest {
   UserPoolId: string;
 }
 export interface SmsMfaConfigType {
-  SmsAuthenticationMessage?: string;
-  SmsConfiguration?: SmsConfigurationType;
+  SmsAuthenticationMessage?: string | undefined;
+  SmsConfiguration?: SmsConfigurationType | undefined;
 }
 export interface SoftwareTokenMfaConfigType {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export type EmailMfaMessageType = string;
 export type EmailMfaSubjectType = string;
 export interface EmailMfaConfigType {
-  Message?: string;
-  Subject?: string;
+  Message?: string | undefined;
+  Subject?: string | undefined;
 }
 export type RelyingPartyIdType = string;
 export type UserVerificationType = "required" | "preferred" | (string & {});
@@ -2019,16 +2203,29 @@ export type WebAuthnFactorConfigurationType =
   | "MULTI_FACTOR_WITH_USER_VERIFICATION"
   | (string & {});
 export interface WebAuthnConfigurationType {
-  RelyingPartyId?: string;
-  UserVerification?: UserVerificationType;
-  FactorConfiguration?: WebAuthnFactorConfigurationType;
+  RelyingPartyId?: string | undefined;
+  UserVerification?: UserVerificationType | undefined;
+  FactorConfiguration?: WebAuthnFactorConfigurationType | undefined;
 }
 export interface GetUserPoolMfaConfigResponse {
-  SmsMfaConfiguration?: SmsMfaConfigType;
-  SoftwareTokenMfaConfiguration?: SoftwareTokenMfaConfigType;
-  EmailMfaConfiguration?: EmailMfaConfigType;
-  MfaConfiguration?: UserPoolMfaType;
-  WebAuthnConfiguration?: WebAuthnConfigurationType;
+  SmsMfaConfiguration?: SmsMfaConfigType | undefined;
+  SoftwareTokenMfaConfiguration?: SoftwareTokenMfaConfigType | undefined;
+  EmailMfaConfiguration?: EmailMfaConfigType | undefined;
+  MfaConfiguration?: UserPoolMfaType | undefined;
+  WebAuthnConfiguration?: WebAuthnConfigurationType | undefined;
+}
+export interface GetUserPoolSessionConfigurationRequest {
+  UserPoolId: string;
+}
+export type UserSessionTrackingType = "ENABLED" | "DISABLED" | (string & {});
+export type MaxSessionsPerUserType = number;
+export interface UserPoolTokenSessionConfigType {
+  MaxPerUser: number;
+}
+export interface GetUserPoolSessionConfigurationResponse {
+  UserPoolId?: string | undefined;
+  UserSessionTracking?: UserSessionTrackingType | undefined;
+  TokenSession?: UserPoolTokenSessionConfigType | undefined;
 }
 export interface GlobalSignOutRequest {
   AccessToken: string | redacted.Redacted<string>;
@@ -2036,78 +2233,136 @@ export interface GlobalSignOutRequest {
 export interface GlobalSignOutResponse {}
 export interface InitiateAuthRequest {
   AuthFlow: AuthFlowType;
-  AuthParameters?: { [key: string]: string | undefined };
-  ClientMetadata?: { [key: string]: string | undefined };
+  AuthParameters?: { [key: string]: string | undefined } | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
   ClientId: string | redacted.Redacted<string>;
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  UserContextData?: UserContextDataType;
-  Session?: string | redacted.Redacted<string>;
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  UserContextData?: UserContextDataType | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
 }
 export interface InitiateAuthResponse {
-  ChallengeName?: ChallengeNameType;
-  Session?: string | redacted.Redacted<string>;
-  ChallengeParameters?: { [key: string]: string | undefined };
-  AuthenticationResult?: AuthenticationResultType;
-  AvailableChallenges?: ChallengeNameType[];
+  ChallengeName?: ChallengeNameType | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
+  ChallengeParameters?: { [key: string]: string | undefined } | undefined;
+  AuthenticationResult?: AuthenticationResultType | undefined;
+  AvailableChallenges?: ChallengeNameType[] | undefined;
+}
+export interface InitiatePointInTimeRecoveryRequest {
+  UserPoolId: string;
+  RestoreTimestamp: Date;
+}
+export interface InitiatePointInTimeRecoveryResponse {
+  Restoration?: RestorationType | undefined;
+}
+export type PaginationKeyType = string;
+export type PoolQueryLimitType = number;
+export interface ListCIMDPoliciesRequest {
+  UserPoolId: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+}
+export interface CIMDPolicySummaryType {
+  CIMDPolicyId: string;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  PolicyName: string;
+  CacheDuration?: number | undefined;
+  CreationDate?: Date | undefined;
+  LastModifiedDate?: Date | undefined;
+}
+export type CIMDPolicySummaryListType = CIMDPolicySummaryType[];
+export interface ListCIMDPoliciesResponse {
+  NextToken?: string | undefined;
+  CIMDPolicies: CIMDPolicySummaryType[];
+}
+export interface ListClientMetadataURLsRequest {
+  UserPoolId: string;
+  CIMDPolicyId: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+}
+export type MetadataURLType = string;
+export interface ClientMetadataURLType {
+  URL: string;
+  CachedDate?: Date | undefined;
+  ExpirationDate?: Date | undefined;
+}
+export type ClientMetadataURLListType = ClientMetadataURLType[];
+export interface ListClientMetadataURLsResponse {
+  NextToken?: string | undefined;
+  ClientMetadataURLs: ClientMetadataURLType[];
 }
 export interface ListDevicesRequest {
   AccessToken: string | redacted.Redacted<string>;
-  Limit?: number;
-  PaginationToken?: string;
+  Limit?: number | undefined;
+  PaginationToken?: string | undefined;
 }
 export interface ListDevicesResponse {
-  Devices?: DeviceType[];
-  PaginationToken?: string;
+  Devices?: DeviceType[] | undefined;
+  PaginationToken?: string | undefined;
 }
 export interface ListGroupsRequest {
   UserPoolId: string;
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListGroupsResponse {
-  Groups?: GroupType[];
-  NextToken?: string;
+  Groups?: GroupType[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ListProvidersLimitType = number;
-export type PaginationKeyType = string;
 export interface ListIdentityProvidersRequest {
   UserPoolId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ProviderDescription {
-  ProviderName?: string;
-  ProviderType?: IdentityProviderTypeType;
-  LastModifiedDate?: Date;
-  CreationDate?: Date;
+  ProviderName?: string | undefined;
+  ProviderType?: IdentityProviderTypeType | undefined;
+  LastModifiedDate?: Date | undefined;
+  CreationDate?: Date | undefined;
 }
 export type ProvidersListType = ProviderDescription[];
 export interface ListIdentityProvidersResponse {
   Providers: ProviderDescription[];
-  NextToken?: string;
+  NextToken?: string | undefined;
+}
+export interface ListPointInTimeRecoveriesRequest {
+  UserPoolId: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+}
+export interface RestorationDescriptionType {
+  RestoreId?: string | undefined;
+  RestoreStatus?: RestoreStatusType | undefined;
+  RestoreTimestamp?: Date | undefined;
+}
+export type RestorationListType = RestorationDescriptionType[];
+export interface ListPointInTimeRecoveriesResponse {
+  Restorations?: RestorationDescriptionType[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ListResourceServersLimitType = number;
 export interface ListResourceServersRequest {
   UserPoolId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ResourceServersListType = ResourceServerType[];
 export interface ListResourceServersResponse {
   ResourceServers: ResourceServerType[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ListTermsRequestMaxResultsInteger = number;
 export interface ListTermsRequest {
   UserPoolId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface TermsDescriptionType {
   TermsId: string;
@@ -2119,102 +2374,110 @@ export interface TermsDescriptionType {
 export type TermsDescriptionListType = TermsDescriptionType[];
 export interface ListTermsResponse {
   Terms: TermsDescriptionType[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
-export type PoolQueryLimitType = number;
 export interface ListUserImportJobsRequest {
   UserPoolId: string;
   MaxResults: number;
-  PaginationToken?: string;
+  PaginationToken?: string | undefined;
 }
 export type UserImportJobsListType = UserImportJobType[];
 export interface ListUserImportJobsResponse {
-  UserImportJobs?: UserImportJobType[];
-  PaginationToken?: string;
+  UserImportJobs?: UserImportJobType[] | undefined;
+  PaginationToken?: string | undefined;
 }
 export type QueryLimit = number;
 export interface ListUserPoolClientsRequest {
   UserPoolId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  ClientType?: ClientTypeType | undefined;
 }
 export interface UserPoolClientDescription {
-  ClientId?: string | redacted.Redacted<string>;
-  UserPoolId?: string;
-  ClientName?: string;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  UserPoolId?: string | undefined;
+  ClientName?: string | undefined;
 }
 export type UserPoolClientListType = UserPoolClientDescription[];
 export interface ListUserPoolClientsResponse {
-  UserPoolClients?: UserPoolClientDescription[];
-  NextToken?: string;
+  UserPoolClients?: UserPoolClientDescription[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListUserPoolClientSecretsRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ClientSecretDescriptorListType = ClientSecretDescriptorType[];
 export interface ListUserPoolClientSecretsResponse {
-  ClientSecrets?: ClientSecretDescriptorType[];
-  NextToken?: string;
+  ClientSecrets?: ClientSecretDescriptorType[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListUserPoolReplicasRequest {
   UserPoolId: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type UserPoolReplicaListType = UserPoolReplicaType[];
 export interface ListUserPoolReplicasResponse {
-  UserPoolReplicas?: UserPoolReplicaType[];
-  NextToken?: string;
+  UserPoolReplicas?: UserPoolReplicaType[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListUserPoolsRequest {
-  NextToken?: string;
+  NextToken?: string | undefined;
   MaxResults: number;
 }
 export type ReplicaRegionsType = string[];
 export interface UserPoolDescriptionType {
-  Id?: string;
-  Name?: string;
-  LambdaConfig?: LambdaConfigType;
-  Status?: StatusType;
-  LastModifiedDate?: Date;
-  CreationDate?: Date;
-  ReplicaRegions?: string[];
+  Id?: string | undefined;
+  Name?: string | undefined;
+  LambdaConfig?: LambdaConfigType | undefined;
+  Status?: StatusType | undefined;
+  LastModifiedDate?: Date | undefined;
+  CreationDate?: Date | undefined;
+  ReplicaRegions?: string[] | undefined;
 }
 export type UserPoolListType = UserPoolDescriptionType[];
 export interface ListUserPoolsResponse {
-  UserPools?: UserPoolDescriptionType[];
-  NextToken?: string;
+  UserPools?: UserPoolDescriptionType[] | undefined;
+  NextToken?: string | undefined;
 }
 export type SearchedAttributeNamesListType = string[];
 export type UserFilterType = string;
 export interface ListUsersRequest {
   UserPoolId: string;
-  AttributesToGet?: string[];
-  Limit?: number;
-  PaginationToken?: string;
-  Filter?: string;
+  AttributesToGet?: string[] | undefined;
+  Limit?: number | undefined;
+  PaginationToken?: string | undefined;
+  Filter?: string | undefined;
 }
 export type UsersListType = UserType[];
 export interface ListUsersResponse {
-  Users?: UserType[];
-  PaginationToken?: string;
+  Users?: UserType[] | undefined;
+  PaginationToken?: string | undefined;
+}
+export interface ListUserSessionsRequest {
+  AccessToken: string | redacted.Redacted<string>;
+  NextToken?: string | undefined;
+}
+export interface ListUserSessionsResponse {
+  Sessions?: SessionDescriptionType[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListUsersInGroupRequest {
   UserPoolId: string;
   GroupName: string;
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListUsersInGroupResponse {
-  Users?: UserType[];
-  NextToken?: string;
+  Users?: UserType[] | undefined;
+  NextToken?: string | undefined;
 }
 export type WebAuthnCredentialsQueryLimitType = number;
 export interface ListWebAuthnCredentialsRequest {
   AccessToken: string | redacted.Redacted<string>;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type WebAuthnAuthenticatorAttachmentType = string;
 export type WebAuthnAuthenticatorTransportType = string;
@@ -2223,61 +2486,68 @@ export interface WebAuthnCredentialDescription {
   CredentialId: string;
   FriendlyCredentialName: string;
   RelyingPartyId: string;
-  AuthenticatorAttachment?: string;
+  AuthenticatorAttachment?: string | undefined;
   AuthenticatorTransports: string[];
   CreatedAt: Date;
 }
 export type WebAuthnCredentialDescriptionListType = WebAuthnCredentialDescription[];
 export interface ListWebAuthnCredentialsResponse {
   Credentials: WebAuthnCredentialDescription[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ResendConfirmationCodeRequest {
   ClientId: string | redacted.Redacted<string>;
-  SecretHash?: string | redacted.Redacted<string>;
-  UserContextData?: UserContextDataType;
+  SecretHash?: string | redacted.Redacted<string> | undefined;
+  UserContextData?: UserContextDataType | undefined;
   Username: string | redacted.Redacted<string>;
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  ClientMetadata?: { [key: string]: string | undefined };
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface ResendConfirmationCodeResponse {
-  CodeDeliveryDetails?: CodeDeliveryDetailsType;
+  CodeDeliveryDetails?: CodeDeliveryDetailsType | undefined;
 }
 export interface RespondToAuthChallengeRequest {
   ClientId: string | redacted.Redacted<string>;
   ChallengeName: ChallengeNameType;
-  Session?: string | redacted.Redacted<string>;
-  ChallengeResponses?: { [key: string]: string | undefined };
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  UserContextData?: UserContextDataType;
-  ClientMetadata?: { [key: string]: string | undefined };
+  Session?: string | redacted.Redacted<string> | undefined;
+  ChallengeResponses?: { [key: string]: string | undefined } | undefined;
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  UserContextData?: UserContextDataType | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface RespondToAuthChallengeResponse {
-  ChallengeName?: ChallengeNameType;
-  Session?: string | redacted.Redacted<string>;
-  ChallengeParameters?: { [key: string]: string | undefined };
-  AuthenticationResult?: AuthenticationResultType;
-  AvailableChallenges?: ChallengeNameType[];
+  ChallengeName?: ChallengeNameType | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
+  ChallengeParameters?: { [key: string]: string | undefined } | undefined;
+  AuthenticationResult?: AuthenticationResultType | undefined;
+  AvailableChallenges?: ChallengeNameType[] | undefined;
 }
 export interface RevokeTokenRequest {
   Token: string | redacted.Redacted<string>;
   ClientId: string | redacted.Redacted<string>;
-  ClientSecret?: string | redacted.Redacted<string>;
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
+  RevokeAssociatedSessions?: RevokeAssociatedSessionsType | undefined;
 }
 export interface RevokeTokenResponse {}
+export interface RevokeUserSessionRequest {
+  AccessToken: string | redacted.Redacted<string>;
+  SessionId: string;
+  RevokeAssociatedSessions?: RevokeAssociatedSessionsType | undefined;
+}
+export interface RevokeUserSessionResponse {}
 export interface SetLogDeliveryConfigurationRequest {
   UserPoolId: string;
   LogConfigurations: LogConfigurationType[];
 }
 export interface SetLogDeliveryConfigurationResponse {
-  LogDeliveryConfiguration?: LogDeliveryConfigurationType;
+  LogDeliveryConfiguration?: LogDeliveryConfigurationType | undefined;
 }
 export interface SetRiskConfigurationRequest {
   UserPoolId: string;
-  ClientId?: string | redacted.Redacted<string>;
-  CompromisedCredentialsRiskConfiguration?: CompromisedCredentialsRiskConfigurationType;
-  AccountTakeoverRiskConfiguration?: AccountTakeoverRiskConfigurationType;
-  RiskExceptionConfiguration?: RiskExceptionConfigurationType;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  CompromisedCredentialsRiskConfiguration?: CompromisedCredentialsRiskConfigurationType | undefined;
+  AccountTakeoverRiskConfiguration?: AccountTakeoverRiskConfigurationType | undefined;
+  RiskExceptionConfiguration?: RiskExceptionConfigurationType | undefined;
 }
 export interface SetRiskConfigurationResponse {
   RiskConfiguration: RiskConfigurationType;
@@ -2285,35 +2555,55 @@ export interface SetRiskConfigurationResponse {
 export type ImageFileType = Uint8Array;
 export interface SetUICustomizationRequest {
   UserPoolId: string;
-  ClientId?: string | redacted.Redacted<string>;
-  CSS?: string;
-  ImageFile?: Uint8Array;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  CSS?: string | undefined;
+  ImageFile?: Uint8Array | undefined;
 }
 export interface SetUICustomizationResponse {
   UICustomization: UICustomizationType;
 }
 export interface SetUserMFAPreferenceRequest {
-  SMSMfaSettings?: SMSMfaSettingsType;
-  SoftwareTokenMfaSettings?: SoftwareTokenMfaSettingsType;
-  EmailMfaSettings?: EmailMfaSettingsType;
-  WebAuthnMfaSettings?: WebAuthnMfaSettingsType;
+  SMSMfaSettings?: SMSMfaSettingsType | undefined;
+  SoftwareTokenMfaSettings?: SoftwareTokenMfaSettingsType | undefined;
+  EmailMfaSettings?: EmailMfaSettingsType | undefined;
+  WebAuthnMfaSettings?: WebAuthnMfaSettingsType | undefined;
   AccessToken: string | redacted.Redacted<string>;
 }
 export interface SetUserMFAPreferenceResponse {}
+export interface SetUserPoolClientSessionConfigurationRequest {
+  UserPoolId: string;
+  ClientId: string | redacted.Redacted<string>;
+  SSOSession: ClientSSOSessionConfigType;
+}
+export interface SetUserPoolClientSessionConfigurationResponse {
+  UserPoolId?: string | undefined;
+  ClientId?: string | redacted.Redacted<string> | undefined;
+  SSOSession?: ClientSSOSessionConfigType | undefined;
+}
 export interface SetUserPoolMfaConfigRequest {
   UserPoolId: string;
-  SmsMfaConfiguration?: SmsMfaConfigType;
-  SoftwareTokenMfaConfiguration?: SoftwareTokenMfaConfigType;
-  EmailMfaConfiguration?: EmailMfaConfigType;
-  MfaConfiguration?: UserPoolMfaType;
-  WebAuthnConfiguration?: WebAuthnConfigurationType;
+  SmsMfaConfiguration?: SmsMfaConfigType | undefined;
+  SoftwareTokenMfaConfiguration?: SoftwareTokenMfaConfigType | undefined;
+  EmailMfaConfiguration?: EmailMfaConfigType | undefined;
+  MfaConfiguration?: UserPoolMfaType | undefined;
+  WebAuthnConfiguration?: WebAuthnConfigurationType | undefined;
 }
 export interface SetUserPoolMfaConfigResponse {
-  SmsMfaConfiguration?: SmsMfaConfigType;
-  SoftwareTokenMfaConfiguration?: SoftwareTokenMfaConfigType;
-  EmailMfaConfiguration?: EmailMfaConfigType;
-  MfaConfiguration?: UserPoolMfaType;
-  WebAuthnConfiguration?: WebAuthnConfigurationType;
+  SmsMfaConfiguration?: SmsMfaConfigType | undefined;
+  SoftwareTokenMfaConfiguration?: SoftwareTokenMfaConfigType | undefined;
+  EmailMfaConfiguration?: EmailMfaConfigType | undefined;
+  MfaConfiguration?: UserPoolMfaType | undefined;
+  WebAuthnConfiguration?: WebAuthnConfigurationType | undefined;
+}
+export interface SetUserPoolSessionConfigurationRequest {
+  UserPoolId: string;
+  UserSessionTracking: UserSessionTrackingType;
+  TokenSession: UserPoolTokenSessionConfigType;
+}
+export interface SetUserPoolSessionConfigurationResponse {
+  UserPoolId?: string | undefined;
+  UserSessionTracking?: UserSessionTrackingType | undefined;
+  TokenSession?: UserPoolTokenSessionConfigType | undefined;
 }
 export interface SetUserSettingsRequest {
   AccessToken: string | redacted.Redacted<string>;
@@ -2322,27 +2612,34 @@ export interface SetUserSettingsRequest {
 export interface SetUserSettingsResponse {}
 export interface SignUpRequest {
   ClientId: string | redacted.Redacted<string>;
-  SecretHash?: string | redacted.Redacted<string>;
+  SecretHash?: string | redacted.Redacted<string> | undefined;
   Username: string | redacted.Redacted<string>;
-  Password?: string | redacted.Redacted<string>;
-  UserAttributes?: AttributeType[];
-  ValidationData?: AttributeType[];
-  AnalyticsMetadata?: AnalyticsMetadataType;
-  UserContextData?: UserContextDataType;
-  ClientMetadata?: { [key: string]: string | undefined };
+  Password?: string | redacted.Redacted<string> | undefined;
+  UserAttributes?: AttributeType[] | undefined;
+  ValidationData?: AttributeType[] | undefined;
+  AnalyticsMetadata?: AnalyticsMetadataType | undefined;
+  UserContextData?: UserContextDataType | undefined;
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface SignUpResponse {
   UserConfirmed: boolean;
-  CodeDeliveryDetails?: CodeDeliveryDetailsType;
+  CodeDeliveryDetails?: CodeDeliveryDetailsType | undefined;
   UserSub: string;
-  Session?: string | redacted.Redacted<string>;
+  Session?: string | redacted.Redacted<string> | undefined;
+}
+export interface StartPointInTimeRecoveryRequest {
+  UserPoolId: string;
+  RestoreId: string;
+}
+export interface StartPointInTimeRecoveryResponse {
+  Restoration?: RestorationType | undefined;
 }
 export interface StartUserImportJobRequest {
   UserPoolId: string;
   JobId: string;
 }
 export interface StartUserImportJobResponse {
-  UserImportJob?: UserImportJobType;
+  UserImportJob?: UserImportJobType | undefined;
 }
 export interface StartWebAuthnRegistrationRequest {
   AccessToken: string | redacted.Redacted<string>;
@@ -2355,7 +2652,7 @@ export interface StopUserImportJobRequest {
   JobId: string;
 }
 export interface StopUserImportJobResponse {
-  UserImportJob?: UserImportJobType;
+  UserImportJob?: UserImportJobType | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
@@ -2376,42 +2673,61 @@ export interface UpdateAuthEventFeedbackRequest {
   FeedbackValue: FeedbackValueType;
 }
 export interface UpdateAuthEventFeedbackResponse {}
+export interface UpdateCIMDPolicyRequest {
+  UserPoolId: string;
+  CIMDPolicyId: string;
+  ClientId: string | redacted.Redacted<string>;
+  PolicyName?: string | undefined;
+  CacheDuration?: number | undefined;
+  URLPatterns: string[];
+}
+export interface UpdateCIMDPolicyResponse {
+  CIMDPolicy: CIMDPolicyType;
+}
+export type CIMDCacheActionType = "REFRESH" | "INVALIDATE" | (string & {});
+export interface UpdateClientMetadataURLStateRequest {
+  UserPoolId: string;
+  CIMDPolicyId: string;
+  URL: string;
+  Action: CIMDCacheActionType;
+}
+export interface UpdateClientMetadataURLStateResponse {}
 export interface UpdateDeviceStatusRequest {
   AccessToken: string | redacted.Redacted<string>;
   DeviceKey: string;
-  DeviceRememberedStatus?: DeviceRememberedStatusType;
+  DeviceRememberedStatus?: DeviceRememberedStatusType | undefined;
 }
 export interface UpdateDeviceStatusResponse {}
 export interface UpdateGroupRequest {
   GroupName: string;
   UserPoolId: string;
-  Description?: string;
-  RoleArn?: string;
-  Precedence?: number;
+  Description?: string | undefined;
+  RoleArn?: string | undefined;
+  Precedence?: number | undefined;
 }
 export interface UpdateGroupResponse {
-  Group?: GroupType;
+  Group?: GroupType | undefined;
 }
 export interface UpdateIdentityProviderRequest {
   UserPoolId: string;
   ProviderName: string;
-  ProviderDetails?: { [key: string]: string | undefined };
-  AttributeMapping?: { [key: string]: string | undefined };
-  IdpIdentifiers?: string[];
-  AcrMapping?: { [key: string]: string | undefined };
+  ProviderDetails?: { [key: string]: string | undefined } | undefined;
+  AttributeMapping?: { [key: string]: string | undefined } | undefined;
+  IdpIdentifiers?: string[] | undefined;
+  AcrMapping?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateIdentityProviderResponse {
   IdentityProvider: IdentityProviderType;
 }
 export interface UpdateManagedLoginBrandingRequest {
-  UserPoolId?: string;
-  ManagedLoginBrandingId?: string;
-  UseCognitoProvidedValues?: boolean;
-  Settings?: any;
-  Assets?: AssetType[];
+  UserPoolId?: string | undefined;
+  ManagedLoginBrandingId?: string | undefined;
+  UseCognitoProvidedValues?: boolean | undefined;
+  Settings?: any | undefined;
+  Assets?: AssetType[] | undefined;
 }
 export interface UpdateManagedLoginBrandingResponse {
-  ManagedLoginBranding?: ManagedLoginBrandingType;
+  ManagedLoginBranding?: ManagedLoginBrandingType | undefined;
 }
 export interface UpdateProvisionedLimitRequest {
   LimitDefinition: LimitDefinitionType;
@@ -2424,7 +2740,7 @@ export interface UpdateResourceServerRequest {
   UserPoolId: string;
   Identifier: string;
   Name: string;
-  Scopes?: ResourceServerScopeType[];
+  Scopes?: ResourceServerScopeType[] | undefined;
 }
 export interface UpdateResourceServerResponse {
   ResourceServer: ResourceServerType;
@@ -2432,89 +2748,91 @@ export interface UpdateResourceServerResponse {
 export interface UpdateTermsRequest {
   TermsId: string;
   UserPoolId: string;
-  TermsName?: string;
-  TermsSource?: TermsSourceType;
-  Enforcement?: TermsEnforcementType;
-  Links?: { [key: string]: string | undefined };
+  TermsName?: string | undefined;
+  TermsSource?: TermsSourceType | undefined;
+  Enforcement?: TermsEnforcementType | undefined;
+  Links?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateTermsResponse {
-  Terms?: TermsType;
+  Terms?: TermsType | undefined;
 }
 export interface UpdateUserAttributesRequest {
   UserAttributes: AttributeType[];
   AccessToken: string | redacted.Redacted<string>;
-  ClientMetadata?: { [key: string]: string | undefined };
+  ClientMetadata?: { [key: string]: string | undefined } | undefined;
 }
 export type CodeDeliveryDetailsListType = CodeDeliveryDetailsType[];
 export interface UpdateUserAttributesResponse {
-  CodeDeliveryDetailsList?: CodeDeliveryDetailsType[];
+  CodeDeliveryDetailsList?: CodeDeliveryDetailsType[] | undefined;
 }
 export interface UpdateUserPoolRequest {
   UserPoolId: string;
-  Policies?: UserPoolPolicyType;
-  DeletionProtection?: DeletionProtectionType;
-  LambdaConfig?: LambdaConfigType;
-  AutoVerifiedAttributes?: VerifiedAttributeType[];
-  SmsVerificationMessage?: string;
-  EmailVerificationMessage?: string;
-  EmailVerificationSubject?: string;
-  VerificationMessageTemplate?: VerificationMessageTemplateType;
-  SmsAuthenticationMessage?: string;
-  UserAttributeUpdateSettings?: UserAttributeUpdateSettingsType;
-  MfaConfiguration?: UserPoolMfaType;
-  DeviceConfiguration?: DeviceConfigurationType;
-  EmailConfiguration?: EmailConfigurationType;
-  SmsConfiguration?: SmsConfigurationType;
-  UserPoolTags?: { [key: string]: string | undefined };
-  AdminCreateUserConfig?: AdminCreateUserConfigType;
-  UserPoolAddOns?: UserPoolAddOnsType;
-  AccountRecoverySetting?: AccountRecoverySettingType;
-  PoolName?: string;
-  UserPoolTier?: UserPoolTierType;
-  KeyConfiguration?: KeyConfigurationType;
-  IssuerConfiguration?: IssuerConfigurationType;
-  AcrConfiguration?: { [key: string]: AcrLevelConfigType | undefined };
+  Policies?: UserPoolPolicyType | undefined;
+  DeletionProtection?: DeletionProtectionType | undefined;
+  LambdaConfig?: LambdaConfigType | undefined;
+  AutoVerifiedAttributes?: VerifiedAttributeType[] | undefined;
+  SmsVerificationMessage?: string | undefined;
+  EmailVerificationMessage?: string | undefined;
+  EmailVerificationSubject?: string | undefined;
+  VerificationMessageTemplate?: VerificationMessageTemplateType | undefined;
+  SmsAuthenticationMessage?: string | undefined;
+  UserAttributeUpdateSettings?: UserAttributeUpdateSettingsType | undefined;
+  MfaConfiguration?: UserPoolMfaType | undefined;
+  DeviceConfiguration?: DeviceConfigurationType | undefined;
+  EmailConfiguration?: EmailConfigurationType | undefined;
+  SmsConfiguration?: SmsConfigurationType | undefined;
+  UserPoolTags?: { [key: string]: string | undefined } | undefined;
+  AdminCreateUserConfig?: AdminCreateUserConfigType | undefined;
+  UserPoolAddOns?: UserPoolAddOnsType | undefined;
+  DcrConfiguration?: DcrConfigurationType | undefined;
+  AccountRecoverySetting?: AccountRecoverySettingType | undefined;
+  PoolName?: string | undefined;
+  UserPoolTier?: UserPoolTierType | undefined;
+  KeyConfiguration?: KeyConfigurationType | undefined;
+  IssuerConfiguration?: IssuerConfigurationType | undefined;
+  AcrConfiguration?: { [key: string]: AcrLevelConfigType | undefined } | undefined;
 }
 export interface UpdateUserPoolResponse {}
 export interface UpdateUserPoolClientRequest {
   UserPoolId: string;
   ClientId: string | redacted.Redacted<string>;
-  ClientName?: string;
-  RefreshTokenValidity?: number;
-  AccessTokenValidity?: number;
-  IdTokenValidity?: number;
-  TokenValidityUnits?: TokenValidityUnitsType;
-  ReadAttributes?: string[];
-  WriteAttributes?: string[];
-  ExplicitAuthFlows?: ExplicitAuthFlowsType[];
-  SupportedIdentityProviders?: string[];
-  CallbackURLs?: string[];
-  LogoutURLs?: string[];
-  DefaultRedirectURI?: string;
-  AllowedOAuthFlows?: OAuthFlowType[];
-  AllowedOAuthScopes?: string[];
-  AllowedOAuthFlowsUserPoolClient?: boolean;
-  AnalyticsConfiguration?: AnalyticsConfigurationType;
-  PreventUserExistenceErrors?: PreventUserExistenceErrorTypes;
-  EnableTokenRevocation?: boolean;
-  EnablePropagateAdditionalUserContextData?: boolean;
-  AuthSessionValidity?: number;
-  RefreshTokenRotation?: RefreshTokenRotationType;
+  ClientName?: string | undefined;
+  RefreshTokenValidity?: number | undefined;
+  AccessTokenValidity?: number | undefined;
+  IdTokenValidity?: number | undefined;
+  TokenValidityUnits?: TokenValidityUnitsType | undefined;
+  ReadAttributes?: string[] | undefined;
+  WriteAttributes?: string[] | undefined;
+  ExplicitAuthFlows?: ExplicitAuthFlowsType[] | undefined;
+  SupportedIdentityProviders?: string[] | undefined;
+  CallbackURLs?: string[] | undefined;
+  LogoutURLs?: string[] | undefined;
+  DefaultRedirectURI?: string | undefined;
+  AllowedOAuthFlows?: OAuthFlowType[] | undefined;
+  AllowedOAuthScopes?: string[] | undefined;
+  AllowedOAuthFlowsUserPoolClient?: boolean | undefined;
+  AnalyticsConfiguration?: AnalyticsConfigurationType | undefined;
+  PreventUserExistenceErrors?: PreventUserExistenceErrorTypes | undefined;
+  EnableTokenRevocation?: boolean | undefined;
+  EnablePropagateAdditionalUserContextData?: boolean | undefined;
+  AuthSessionValidity?: number | undefined;
+  RefreshTokenRotation?: RefreshTokenRotationType | undefined;
+  PublishSecretsInAWSSecretsManager?: boolean | undefined;
 }
 export interface UpdateUserPoolClientResponse {
-  UserPoolClient?: UserPoolClientType;
+  UserPoolClient?: UserPoolClientType | undefined;
 }
 export interface UpdateUserPoolDomainRequest {
   Domain: string;
   UserPoolId: string;
-  ManagedLoginVersion?: number;
-  CustomDomainConfig?: CustomDomainConfigType;
-  Routing?: RoutingType;
+  ManagedLoginVersion?: number | undefined;
+  CustomDomainConfig?: CustomDomainConfigType | undefined;
+  Routing?: RoutingType | undefined;
 }
 export interface UpdateUserPoolDomainResponse {
-  ManagedLoginVersion?: number;
-  CloudFrontDomain?: string;
-  Routing?: RoutingType;
+  ManagedLoginVersion?: number | undefined;
+  CloudFrontDomain?: string | undefined;
+  Routing?: RoutingType | undefined;
 }
 export type UpdateReplicaStatusType = "ACTIVE" | "INACTIVE" | (string & {});
 export interface UpdateUserPoolReplicaRequest {
@@ -2523,19 +2841,19 @@ export interface UpdateUserPoolReplicaRequest {
   Status: UpdateReplicaStatusType;
 }
 export interface UpdateUserPoolReplicaResponse {
-  UserPoolReplica?: UserPoolReplicaType;
+  UserPoolReplica?: UserPoolReplicaType | undefined;
 }
 export type SoftwareTokenMFAUserCodeType = string | redacted.Redacted<string>;
 export interface VerifySoftwareTokenRequest {
-  AccessToken?: string | redacted.Redacted<string>;
-  Session?: string | redacted.Redacted<string>;
+  AccessToken?: string | redacted.Redacted<string> | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
   UserCode: string | redacted.Redacted<string>;
-  FriendlyDeviceName?: string;
+  FriendlyDeviceName?: string | undefined;
 }
 export type VerifySoftwareTokenResponseType = "SUCCESS" | "ERROR" | (string & {});
 export interface VerifySoftwareTokenResponse {
-  Status?: VerifySoftwareTokenResponseType;
-  Session?: string | redacted.Redacted<string>;
+  Status?: VerifySoftwareTokenResponseType | undefined;
+  Session?: string | redacted.Redacted<string> | undefined;
 }
 export interface VerifyUserAttributeRequest {
   AccessToken: string | redacted.Redacted<string>;
@@ -2570,13 +2888,13 @@ export type AddCustomAttributesError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const addCustomAttributes: API.OperationMethod<
-  AddCustomAttributesRequest,
+  AddCustomAttributesRequest & RegionInput,
   AddCustomAttributesResponse,
   AddCustomAttributesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3520, __c110, 0) as any as S.Schema<AddCustomAttributesRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AddCustomAttributesResponse>,
+  input: __S(4480, __c140, 0) as any as S.Schema<AddCustomAttributesRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AddCustomAttributesResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -2586,6 +2904,7 @@ export const addCustomAttributes: API.OperationMethod<
     TooManyRequestsException,
     UserImportInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddCustomAttributes",
@@ -2605,13 +2924,13 @@ export type AddUserPoolClientSecretError =
  * Creates a new client secret for an existing confidential user pool app client. Supports up to 2 active secrets per app client for zero-downtime credential rotation workflows.
  */
 export const addUserPoolClientSecret: API.OperationMethod<
-  AddUserPoolClientSecretRequest,
+  AddUserPoolClientSecretRequest & RegionInput,
   AddUserPoolClientSecretResponse,
   AddUserPoolClientSecretError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3616, __c113, 0) as any as S.Schema<AddUserPoolClientSecretRequest>,
-  output: __S(3617, __c113, 1) as any as S.Schema<AddUserPoolClientSecretResponse>,
+  input: __S(4576, __c143, 0) as any as S.Schema<AddUserPoolClientSecretRequest>,
+  output: __S(4577, __c143, 1) as any as S.Schema<AddUserPoolClientSecretResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2620,6 +2939,7 @@ export const addUserPoolClientSecret: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddUserPoolClientSecret",
@@ -2652,13 +2972,13 @@ export type AdminAddUserToGroupError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminAddUserToGroup: API.OperationMethod<
-  AdminAddUserToGroupRequest,
+  AdminAddUserToGroupRequest & RegionInput,
   AdminAddUserToGroupResponse,
   AdminAddUserToGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3680, __c115, 0) as any as S.Schema<AdminAddUserToGroupRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminAddUserToGroupResponse>,
+  input: __S(4640, __c145, 0) as any as S.Schema<AdminAddUserToGroupRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminAddUserToGroupResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -2668,6 +2988,7 @@ export const adminAddUserToGroup: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminAddUserToGroup",
@@ -2711,13 +3032,13 @@ export type AdminConfirmSignUpError =
  * `CreateUserPool` or `UpdateUserPool` request.
  */
 export const adminConfirmSignUp: API.OperationMethod<
-  AdminConfirmSignUpRequest,
+  AdminConfirmSignUpRequest & RegionInput,
   AdminConfirmSignUpResponse,
   AdminConfirmSignUpError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3712, __c116, 0) as any as S.Schema<AdminConfirmSignUpRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminConfirmSignUpResponse>,
+  input: __S(4672, __c146, 0) as any as S.Schema<AdminConfirmSignUpRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminConfirmSignUpResponse>,
   errors: [
     InternalErrorException,
     InvalidLambdaResponseException,
@@ -2732,6 +3053,7 @@ export const adminConfirmSignUp: API.OperationMethod<
     UserLambdaValidationException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminConfirmSignUp",
@@ -2807,13 +3129,13 @@ export type AdminCreateUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminCreateUser: API.OperationMethod<
-  AdminCreateUserRequest,
+  AdminCreateUserRequest & RegionInput,
   AdminCreateUserResponse,
   AdminCreateUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<AdminCreateUserRequest>,
-  output: __S(3777, __c118, 1) as any as S.Schema<AdminCreateUserResponse>,
+  input: __S(4736, __c148, 0) as any as S.Schema<AdminCreateUserRequest>,
+  output: __S(4737, __c148, 1) as any as S.Schema<AdminCreateUserResponse>,
   errors: [
     CodeDeliveryFailureException,
     InternalErrorException,
@@ -2833,6 +3155,7 @@ export const adminCreateUser: API.OperationMethod<
     UsernameExistsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminCreateUser",
@@ -2869,13 +3192,13 @@ export type AdminDeleteSoftwareTokenError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminDeleteSoftwareToken: API.OperationMethod<
-  AdminDeleteSoftwareTokenRequest,
+  AdminDeleteSoftwareTokenRequest & RegionInput,
   AdminDeleteSoftwareTokenResponse,
   AdminDeleteSoftwareTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3936, __c123, 0) as any as S.Schema<AdminDeleteSoftwareTokenRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminDeleteSoftwareTokenResponse>,
+  input: __S(4896, __c153, 0) as any as S.Schema<AdminDeleteSoftwareTokenRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminDeleteSoftwareTokenResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -2886,6 +3209,7 @@ export const adminDeleteSoftwareToken: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminDeleteSoftwareToken",
@@ -2916,13 +3240,13 @@ export type AdminDeleteUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminDeleteUser: API.OperationMethod<
-  AdminDeleteUserRequest,
+  AdminDeleteUserRequest & RegionInput,
   AdminDeleteUserResponse,
   AdminDeleteUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3968, __c124, 0) as any as S.Schema<AdminDeleteUserRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminDeleteUserResponse>,
+  input: __S(4928, __c154, 0) as any as S.Schema<AdminDeleteUserRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminDeleteUserResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -2932,6 +3256,7 @@ export const adminDeleteUser: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminDeleteUser",
@@ -2964,13 +3289,13 @@ export type AdminDeleteUserAttributesError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminDeleteUserAttributes: API.OperationMethod<
-  AdminDeleteUserAttributesRequest,
+  AdminDeleteUserAttributesRequest & RegionInput,
   AdminDeleteUserAttributesResponse,
   AdminDeleteUserAttributesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4000, __c125, 0) as any as S.Schema<AdminDeleteUserAttributesRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminDeleteUserAttributesResponse>,
+  input: __S(4960, __c155, 0) as any as S.Schema<AdminDeleteUserAttributesRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminDeleteUserAttributesResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -2980,6 +3305,7 @@ export const adminDeleteUserAttributes: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminDeleteUserAttributes",
@@ -3037,13 +3363,13 @@ export type AdminDisableProviderForUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminDisableProviderForUser: API.OperationMethod<
-  AdminDisableProviderForUserRequest,
+  AdminDisableProviderForUserRequest & RegionInput,
   AdminDisableProviderForUserResponse,
   AdminDisableProviderForUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4064, __c127, 0) as any as S.Schema<AdminDisableProviderForUserRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminDisableProviderForUserResponse>,
+  input: __S(5024, __c157, 0) as any as S.Schema<AdminDisableProviderForUserRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminDisableProviderForUserResponse>,
   errors: [
     AliasExistsException,
     InternalErrorException,
@@ -3054,6 +3380,7 @@ export const adminDisableProviderForUser: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminDisableProviderForUser",
@@ -3086,13 +3413,13 @@ export type AdminDisableUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminDisableUser: API.OperationMethod<
-  AdminDisableUserRequest,
+  AdminDisableUserRequest & RegionInput,
   AdminDisableUserResponse,
   AdminDisableUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4128, __c129, 0) as any as S.Schema<AdminDisableUserRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminDisableUserResponse>,
+  input: __S(5088, __c159, 0) as any as S.Schema<AdminDisableUserRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminDisableUserResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3102,6 +3429,7 @@ export const adminDisableUser: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminDisableUser",
@@ -3133,13 +3461,13 @@ export type AdminEnableUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminEnableUser: API.OperationMethod<
-  AdminEnableUserRequest,
+  AdminEnableUserRequest & RegionInput,
   AdminEnableUserResponse,
   AdminEnableUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4160, __c130, 0) as any as S.Schema<AdminEnableUserRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminEnableUserResponse>,
+  input: __S(5120, __c160, 0) as any as S.Schema<AdminEnableUserRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminEnableUserResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3149,6 +3477,7 @@ export const adminEnableUser: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminEnableUser",
@@ -3182,13 +3511,13 @@ export type AdminForgetDeviceError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminForgetDevice: API.OperationMethod<
-  AdminForgetDeviceRequest,
+  AdminForgetDeviceRequest & RegionInput,
   AdminForgetDeviceResponse,
   AdminForgetDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4192, __c131, 0) as any as S.Schema<AdminForgetDeviceRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminForgetDeviceResponse>,
+  input: __S(5152, __c161, 0) as any as S.Schema<AdminForgetDeviceRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminForgetDeviceResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3199,6 +3528,7 @@ export const adminForgetDevice: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminForgetDevice",
@@ -3230,13 +3560,13 @@ export type AdminGetDeviceError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminGetDevice: API.OperationMethod<
-  AdminGetDeviceRequest,
+  AdminGetDeviceRequest & RegionInput,
   AdminGetDeviceResponse,
   AdminGetDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4224, __c132, 0) as any as S.Schema<AdminGetDeviceRequest>,
-  output: __S(4256, __c133, 0) as any as S.Schema<AdminGetDeviceResponse>,
+  input: __S(5184, __c162, 0) as any as S.Schema<AdminGetDeviceRequest>,
+  output: __S(5216, __c163, 0) as any as S.Schema<AdminGetDeviceResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3246,6 +3576,7 @@ export const adminGetDevice: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminGetDevice",
@@ -3280,13 +3611,13 @@ export type AdminGetUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminGetUser: API.OperationMethod<
-  AdminGetUserRequest,
+  AdminGetUserRequest & RegionInput,
   AdminGetUserResponse,
   AdminGetUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4320, __c135, 0) as any as S.Schema<AdminGetUserRequest>,
-  output: __S(4321, __c135, 1) as any as S.Schema<AdminGetUserResponse>,
+  input: __S(5280, __c165, 0) as any as S.Schema<AdminGetUserRequest>,
+  output: __S(5281, __c165, 1) as any as S.Schema<AdminGetUserResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3296,6 +3627,7 @@ export const adminGetUser: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminGetUser",
@@ -3332,13 +3664,13 @@ export type AdminGetUserAuthFactorsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminGetUserAuthFactors: API.OperationMethod<
-  AdminGetUserAuthFactorsRequest,
+  AdminGetUserAuthFactorsRequest & RegionInput,
   AdminGetUserAuthFactorsResponse,
   AdminGetUserAuthFactorsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4352, __c136, 0) as any as S.Schema<AdminGetUserAuthFactorsRequest>,
-  output: __S(4384, __c137, 0) as any as S.Schema<AdminGetUserAuthFactorsResponse>,
+  input: __S(5312, __c166, 0) as any as S.Schema<AdminGetUserAuthFactorsRequest>,
+  output: __S(5344, __c167, 0) as any as S.Schema<AdminGetUserAuthFactorsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3348,6 +3680,7 @@ export const adminGetUserAuthFactors: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminGetUserAuthFactors",
@@ -3411,13 +3744,13 @@ export type AdminInitiateAuthError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminInitiateAuth: API.OperationMethod<
-  AdminInitiateAuthRequest,
+  AdminInitiateAuthRequest & RegionInput,
   AdminInitiateAuthResponse,
   AdminInitiateAuthError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4416, __c138, 0) as any as S.Schema<AdminInitiateAuthRequest>,
-  output: __S(4512, __c141, 0) as any as S.Schema<AdminInitiateAuthResponse>,
+  input: __S(5376, __c168, 0) as any as S.Schema<AdminInitiateAuthRequest>,
+  output: __S(5472, __c171, 0) as any as S.Schema<AdminInitiateAuthResponse>,
   errors: [
     FeatureUnavailableInTierException,
     InternalErrorException,
@@ -3439,6 +3772,7 @@ export const adminInitiateAuth: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminInitiateAuth",
@@ -3485,13 +3819,13 @@ export type AdminLinkProviderForUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminLinkProviderForUser: API.OperationMethod<
-  AdminLinkProviderForUserRequest,
+  AdminLinkProviderForUserRequest & RegionInput,
   AdminLinkProviderForUserResponse,
   AdminLinkProviderForUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4576, __c143, 0) as any as S.Schema<AdminLinkProviderForUserRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminLinkProviderForUserResponse>,
+  input: __S(5536, __c173, 0) as any as S.Schema<AdminLinkProviderForUserRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminLinkProviderForUserResponse>,
   errors: [
     AliasExistsException,
     InternalErrorException,
@@ -3503,6 +3837,7 @@ export const adminLinkProviderForUser: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminLinkProviderForUser",
@@ -3536,13 +3871,13 @@ export type AdminListDevicesError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminListDevices: API.OperationMethod<
-  AdminListDevicesRequest,
+  AdminListDevicesRequest & RegionInput,
   AdminListDevicesResponse,
   AdminListDevicesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4608, __c144, 0) as any as S.Schema<AdminListDevicesRequest>,
-  output: __S(4641, __c145, 1) as any as S.Schema<AdminListDevicesResponse>,
+  input: __S(5568, __c174, 0) as any as S.Schema<AdminListDevicesRequest>,
+  output: __S(5601, __c175, 1) as any as S.Schema<AdminListDevicesResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3552,6 +3887,7 @@ export const adminListDevices: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminListDevices",
@@ -3584,14 +3920,14 @@ export type AdminListGroupsForUserError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminListGroupsForUser: API.PaginatedOperationMethod<
-  AdminListGroupsForUserRequest,
+  AdminListGroupsForUserRequest & RegionInput,
   AdminListGroupsForUserResponse,
   AdminListGroupsForUserError,
   Credentials | HttpClient.HttpClient,
   GroupType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4672, __c146, 0) as any as S.Schema<AdminListGroupsForUserRequest>,
-  output: __S(4705, __c147, 1) as any as S.Schema<AdminListGroupsForUserResponse>,
+  input: __S(5632, __c176, 0) as any as S.Schema<AdminListGroupsForUserRequest>,
+  output: __S(5697, __c178, 1) as any as S.Schema<AdminListGroupsForUserResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3601,6 +3937,7 @@ export const adminListGroupsForUser: API.PaginatedOperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminListGroupsForUser",
@@ -3639,14 +3976,14 @@ export type AdminListUserAuthEventsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminListUserAuthEvents: API.PaginatedOperationMethod<
-  AdminListUserAuthEventsRequest,
+  AdminListUserAuthEventsRequest & RegionInput,
   AdminListUserAuthEventsResponse,
   AdminListUserAuthEventsError,
   Credentials | HttpClient.HttpClient,
   AuthEventType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4768, __c149, 0) as any as S.Schema<AdminListUserAuthEventsRequest>,
-  output: __S(4776, __c149, 8) as any as S.Schema<AdminListUserAuthEventsResponse>,
+  input: __S(5728, __c179, 0) as any as S.Schema<AdminListUserAuthEventsRequest>,
+  output: __S(5736, __c179, 8) as any as S.Schema<AdminListUserAuthEventsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3657,6 +3994,7 @@ export const adminListUserAuthEvents: API.PaginatedOperationMethod<
     UserNotFoundException,
     UserPoolAddOnNotEnabledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminListUserAuthEvents",
@@ -3669,6 +4007,47 @@ export const adminListUserAuthEvents: API.PaginatedOperationMethod<
   telemetry: TELEMETRY,
   span: "AdminListUserAuthEvents",
 })) as any;
+
+export type AdminListUserSessionsError =
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | UserNotFoundException
+  | CommonErrors;
+/**
+ * Lists the active sessions for a specified user as an administrator. The response
+ * includes both token sessions and SSO sessions. Only active sessions are returned;
+ * revoked and expired sessions aren't included. Amazon Cognito returns all of a user's sessions in
+ * a single page of up to 125 sessions. The results are eventually consistent, and new
+ * sessions are typically included within a few seconds.
+ */
+export const adminListUserSessions: API.OperationMethod<
+  AdminListUserSessionsRequest & RegionInput,
+  AdminListUserSessionsResponse,
+  AdminListUserSessionsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(5760, __c180, 0) as any as S.Schema<AdminListUserSessionsRequest>,
+  output: __S(5795, __c181, 3) as any as S.Schema<AdminListUserSessionsResponse>,
+  errors: [
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+    UserNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "AdminListUserSessions",
+  telemetry: TELEMETRY,
+  span: "AdminListUserSessions",
+}));
 
 export type AdminRemoveUserFromGroupError =
   | InternalErrorException
@@ -3695,13 +4074,13 @@ export type AdminRemoveUserFromGroupError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminRemoveUserFromGroup: API.OperationMethod<
-  AdminRemoveUserFromGroupRequest,
+  AdminRemoveUserFromGroupRequest & RegionInput,
   AdminRemoveUserFromGroupResponse,
   AdminRemoveUserFromGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4800, __c150, 0) as any as S.Schema<AdminRemoveUserFromGroupRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminRemoveUserFromGroupResponse>,
+  input: __S(5824, __c182, 0) as any as S.Schema<AdminRemoveUserFromGroupRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminRemoveUserFromGroupResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3711,6 +4090,7 @@ export const adminRemoveUserFromGroup: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminRemoveUserFromGroup",
@@ -3773,13 +4153,13 @@ export type AdminResetUserPasswordError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminResetUserPassword: API.OperationMethod<
-  AdminResetUserPasswordRequest,
+  AdminResetUserPasswordRequest & RegionInput,
   AdminResetUserPasswordResponse,
   AdminResetUserPasswordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4832, __c151, 0) as any as S.Schema<AdminResetUserPasswordRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminResetUserPasswordResponse>,
+  input: __S(5856, __c183, 0) as any as S.Schema<AdminResetUserPasswordRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminResetUserPasswordResponse>,
   errors: [
     InternalErrorException,
     InvalidEmailRoleAccessPolicyException,
@@ -3796,6 +4176,7 @@ export const adminResetUserPassword: API.OperationMethod<
     UserLambdaValidationException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminResetUserPassword",
@@ -3866,13 +4247,13 @@ export type AdminRespondToAuthChallengeError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminRespondToAuthChallenge: API.OperationMethod<
-  AdminRespondToAuthChallengeRequest,
+  AdminRespondToAuthChallengeRequest & RegionInput,
   AdminRespondToAuthChallengeResponse,
   AdminRespondToAuthChallengeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4864, __c152, 0) as any as S.Schema<AdminRespondToAuthChallengeRequest>,
-  output: __S(4512, __c141, 0) as any as S.Schema<AdminRespondToAuthChallengeResponse>,
+  input: __S(5888, __c184, 0) as any as S.Schema<AdminRespondToAuthChallengeRequest>,
+  output: __S(5472, __c171, 0) as any as S.Schema<AdminRespondToAuthChallengeResponse>,
   errors: [
     AliasExistsException,
     CodeMismatchException,
@@ -3898,11 +4279,52 @@ export const adminRespondToAuthChallenge: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminRespondToAuthChallenge",
   telemetry: TELEMETRY,
   span: "AdminRespondToAuthChallenge",
+}));
+
+export type AdminRevokeUserSessionError =
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | UserNotFoundException
+  | CommonErrors;
+/**
+ * Revokes a specific user session as an administrator. Amazon Cognito revokes all refresh and
+ * access tokens that are associated with the session and deletes the session record. You
+ * can revoke either a token session or an SSO session, and you can optionally cascade the
+ * revocation to linked sessions.
+ */
+export const adminRevokeUserSession: API.OperationMethod<
+  AdminRevokeUserSessionRequest & RegionInput,
+  AdminRevokeUserSessionResponse,
+  AdminRevokeUserSessionError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(5920, __c185, 0) as any as S.Schema<AdminRevokeUserSessionRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminRevokeUserSessionResponse>,
+  errors: [
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+    UserNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "AdminRevokeUserSession",
+  telemetry: TELEMETRY,
+  span: "AdminRevokeUserSession",
 }));
 
 export type AdminSetUserMFAPreferenceError =
@@ -3933,13 +4355,13 @@ export type AdminSetUserMFAPreferenceError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminSetUserMFAPreference: API.OperationMethod<
-  AdminSetUserMFAPreferenceRequest,
+  AdminSetUserMFAPreferenceRequest & RegionInput,
   AdminSetUserMFAPreferenceResponse,
   AdminSetUserMFAPreferenceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4896, __c153, 0) as any as S.Schema<AdminSetUserMFAPreferenceRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminSetUserMFAPreferenceResponse>,
+  input: __S(5952, __c186, 0) as any as S.Schema<AdminSetUserMFAPreferenceRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminSetUserMFAPreferenceResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -3950,6 +4372,7 @@ export const adminSetUserMFAPreference: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminSetUserMFAPreference",
@@ -4010,13 +4433,13 @@ export type AdminSetUserPasswordError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminSetUserPassword: API.OperationMethod<
-  AdminSetUserPasswordRequest,
+  AdminSetUserPasswordRequest & RegionInput,
   AdminSetUserPasswordResponse,
   AdminSetUserPasswordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4992, __c156, 0) as any as S.Schema<AdminSetUserPasswordRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminSetUserPasswordResponse>,
+  input: __S(6048, __c189, 0) as any as S.Schema<AdminSetUserPasswordRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminSetUserPasswordResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -4028,6 +4451,7 @@ export const adminSetUserPassword: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminSetUserPassword",
@@ -4059,13 +4483,13 @@ export type AdminSetUserSettingsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminSetUserSettings: API.OperationMethod<
-  AdminSetUserSettingsRequest,
+  AdminSetUserSettingsRequest & RegionInput,
   AdminSetUserSettingsResponse,
   AdminSetUserSettingsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5024, __c157, 0) as any as S.Schema<AdminSetUserSettingsRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminSetUserSettingsResponse>,
+  input: __S(6080, __c190, 0) as any as S.Schema<AdminSetUserSettingsRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminSetUserSettingsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -4074,6 +4498,7 @@ export const adminSetUserSettings: API.OperationMethod<
     ResourceNotFoundException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminSetUserSettings",
@@ -4115,13 +4540,13 @@ export type AdminUpdateAuthEventFeedbackError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminUpdateAuthEventFeedback: API.OperationMethod<
-  AdminUpdateAuthEventFeedbackRequest,
+  AdminUpdateAuthEventFeedbackRequest & RegionInput,
   AdminUpdateAuthEventFeedbackResponse,
   AdminUpdateAuthEventFeedbackError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5056, __c158, 0) as any as S.Schema<AdminUpdateAuthEventFeedbackRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminUpdateAuthEventFeedbackResponse>,
+  input: __S(6112, __c191, 0) as any as S.Schema<AdminUpdateAuthEventFeedbackRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminUpdateAuthEventFeedbackResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -4132,6 +4557,7 @@ export const adminUpdateAuthEventFeedback: API.OperationMethod<
     UserNotFoundException,
     UserPoolAddOnNotEnabledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminUpdateAuthEventFeedback",
@@ -4168,13 +4594,13 @@ export type AdminUpdateDeviceStatusError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminUpdateDeviceStatus: API.OperationMethod<
-  AdminUpdateDeviceStatusRequest,
+  AdminUpdateDeviceStatusRequest & RegionInput,
   AdminUpdateDeviceStatusResponse,
   AdminUpdateDeviceStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5088, __c159, 0) as any as S.Schema<AdminUpdateDeviceStatusRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminUpdateDeviceStatusResponse>,
+  input: __S(6144, __c192, 0) as any as S.Schema<AdminUpdateDeviceStatusRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminUpdateDeviceStatusResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -4185,6 +4611,7 @@ export const adminUpdateDeviceStatus: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminUpdateDeviceStatus",
@@ -4248,13 +4675,13 @@ export type AdminUpdateUserAttributesError =
  * Developer Guide.
  */
 export const adminUpdateUserAttributes: API.OperationMethod<
-  AdminUpdateUserAttributesRequest,
+  AdminUpdateUserAttributesRequest & RegionInput,
   AdminUpdateUserAttributesResponse,
   AdminUpdateUserAttributesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5120, __c160, 0) as any as S.Schema<AdminUpdateUserAttributesRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminUpdateUserAttributesResponse>,
+  input: __S(6176, __c193, 0) as any as S.Schema<AdminUpdateUserAttributesRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminUpdateUserAttributesResponse>,
   errors: [
     AliasExistsException,
     InternalErrorException,
@@ -4271,6 +4698,7 @@ export const adminUpdateUserAttributes: API.OperationMethod<
     UserLambdaValidationException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminUpdateUserAttributes",
@@ -4324,13 +4752,13 @@ export type AdminUserGlobalSignOutError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const adminUserGlobalSignOut: API.OperationMethod<
-  AdminUserGlobalSignOutRequest,
+  AdminUserGlobalSignOutRequest & RegionInput,
   AdminUserGlobalSignOutResponse,
   AdminUserGlobalSignOutError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5152, __c161, 0) as any as S.Schema<AdminUserGlobalSignOutRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<AdminUserGlobalSignOutResponse>,
+  input: __S(6208, __c194, 0) as any as S.Schema<AdminUserGlobalSignOutRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<AdminUserGlobalSignOutResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -4340,6 +4768,7 @@ export const adminUserGlobalSignOut: API.OperationMethod<
     TooManyRequestsException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdminUserGlobalSignOut",
@@ -4372,13 +4801,13 @@ export type AssociateSoftwareTokenError =
  * Authorize this action with a signed-in user's access token. It must include the scope `aws.cognito.signin.user.admin`.
  */
 export const associateSoftwareToken: API.OperationMethod<
-  AssociateSoftwareTokenRequest,
+  AssociateSoftwareTokenRequest & RegionInput,
   AssociateSoftwareTokenResponse,
   AssociateSoftwareTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5184, __c162, 0) as any as S.Schema<AssociateSoftwareTokenRequest>,
-  output: __S(5185, __c162, 1) as any as S.Schema<AssociateSoftwareTokenResponse>,
+  input: __S(6240, __c195, 0) as any as S.Schema<AssociateSoftwareTokenRequest>,
+  output: __S(6241, __c195, 1) as any as S.Schema<AssociateSoftwareTokenResponse>,
   errors: [
     ConcurrentModificationException,
     ForbiddenException,
@@ -4389,11 +4818,68 @@ export const associateSoftwareToken: API.OperationMethod<
     ResourceNotFoundException,
     SoftwareTokenMFANotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateSoftwareToken",
   telemetry: TELEMETRY,
   span: "AssociateSoftwareToken",
+}));
+
+export type CancelPointInTimeRecoveryError =
+  | ConcurrentModificationException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Cancels a point-in-time recovery of a user pool before Amazon Cognito applies any changes.
+ * You can cancel a recovery when its status is `PREVIEW_GENERATING` or
+ * `PREVIEW_GENERATED`. When you cancel a recovery, Amazon Cognito discards the
+ * recovery preview, resumes write operations in the user pool, and sets the status of
+ * the recovery to `PREVIEW_CANCELLED`. Your user pool data doesn't
+ * change.
+ *
+ * You can't cancel a recovery after you start it with a request.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const cancelPointInTimeRecovery: API.OperationMethod<
+  CancelPointInTimeRecoveryRequest & RegionInput,
+  CancelPointInTimeRecoveryResponse,
+  CancelPointInTimeRecoveryError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(6272, __c196, 0) as any as S.Schema<CancelPointInTimeRecoveryRequest>,
+  output: __S(6307, __c197, 3) as any as S.Schema<CancelPointInTimeRecoveryResponse>,
+  errors: [
+    ConcurrentModificationException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CancelPointInTimeRecovery",
+  telemetry: TELEMETRY,
+  span: "CancelPointInTimeRecovery",
 }));
 
 export type ChangePasswordError =
@@ -4422,13 +4908,13 @@ export type ChangePasswordError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const changePassword: API.OperationMethod<
-  ChangePasswordRequest,
+  ChangePasswordRequest & RegionInput,
   ChangePasswordResponse,
   ChangePasswordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5216, __c163, 0) as any as S.Schema<ChangePasswordRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<ChangePasswordResponse>,
+  input: __S(6336, __c198, 0) as any as S.Schema<ChangePasswordRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<ChangePasswordResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -4444,6 +4930,7 @@ export const changePassword: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ChangePassword",
@@ -4474,13 +4961,13 @@ export type CompleteWebAuthnRegistrationError =
  * Authorize this action with a signed-in user's access token. It must include the scope `aws.cognito.signin.user.admin`.
  */
 export const completeWebAuthnRegistration: API.OperationMethod<
-  CompleteWebAuthnRegistrationRequest,
+  CompleteWebAuthnRegistrationRequest & RegionInput,
   CompleteWebAuthnRegistrationResponse,
   CompleteWebAuthnRegistrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5248, __c164, 0) as any as S.Schema<CompleteWebAuthnRegistrationRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<CompleteWebAuthnRegistrationResponse>,
+  input: __S(6368, __c199, 0) as any as S.Schema<CompleteWebAuthnRegistrationRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<CompleteWebAuthnRegistrationResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -4497,6 +4984,7 @@ export const completeWebAuthnRegistration: API.OperationMethod<
     WebAuthnOriginNotAllowedException,
     WebAuthnRelyingPartyMismatchException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CompleteWebAuthnRegistration",
@@ -4535,13 +5023,13 @@ export type ConfirmDeviceError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const confirmDevice: API.OperationMethod<
-  ConfirmDeviceRequest,
+  ConfirmDeviceRequest & RegionInput,
   ConfirmDeviceResponse,
   ConfirmDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5281, __c165, 1) as any as S.Schema<ConfirmDeviceRequest>,
-  output: __S(5282, __c165, 2) as any as S.Schema<ConfirmDeviceResponse>,
+  input: __S(6401, __c200, 1) as any as S.Schema<ConfirmDeviceRequest>,
+  output: __S(6402, __c200, 2) as any as S.Schema<ConfirmDeviceResponse>,
   errors: [
     DeviceKeyExistsException,
     ForbiddenException,
@@ -4559,6 +5047,7 @@ export const confirmDevice: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmDevice",
@@ -4596,13 +5085,13 @@ export type ConfirmForgotPasswordError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const confirmForgotPassword: API.OperationMethod<
-  ConfirmForgotPasswordRequest,
+  ConfirmForgotPasswordRequest & RegionInput,
   ConfirmForgotPasswordResponse,
   ConfirmForgotPasswordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5312, __c166, 0) as any as S.Schema<ConfirmForgotPasswordRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<ConfirmForgotPasswordResponse>,
+  input: __S(6432, __c201, 0) as any as S.Schema<ConfirmForgotPasswordRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<ConfirmForgotPasswordResponse>,
   errors: [
     CodeMismatchException,
     ExpiredCodeException,
@@ -4623,6 +5112,7 @@ export const confirmForgotPassword: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmForgotPassword",
@@ -4666,13 +5156,13 @@ export type ConfirmSignUpError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const confirmSignUp: API.OperationMethod<
-  ConfirmSignUpRequest,
+  ConfirmSignUpRequest & RegionInput,
   ConfirmSignUpResponse,
   ConfirmSignUpError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5376, __c168, 0) as any as S.Schema<ConfirmSignUpRequest>,
-  output: __S(5377, __c168, 1) as any as S.Schema<ConfirmSignUpResponse>,
+  input: __S(6496, __c203, 0) as any as S.Schema<ConfirmSignUpRequest>,
+  output: __S(6497, __c203, 1) as any as S.Schema<ConfirmSignUpResponse>,
   errors: [
     AliasExistsException,
     CodeMismatchException,
@@ -4691,11 +5181,67 @@ export const confirmSignUp: API.OperationMethod<
     UserLambdaValidationException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfirmSignUp",
   telemetry: TELEMETRY,
   span: "ConfirmSignUp",
+}));
+
+export type CreateCIMDPolicyError =
+  | ConcurrentModificationException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | LimitExceededException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Creates a Client ID Metadata Document (CIMD) policy for an app client. A CIMD policy
+ * lets OAuth clients identify themselves to your user pool with an HTTPS URL as their
+ * client ID. Amazon Cognito retrieves the client metadata document from that URL and
+ * accepts the client only when the URL matches one of the URL patterns in the
+ * policy.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const createCIMDPolicy: API.OperationMethod<
+  CreateCIMDPolicyRequest & RegionInput,
+  CreateCIMDPolicyResponse,
+  CreateCIMDPolicyError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(6528, __c204, 0) as any as S.Schema<CreateCIMDPolicyRequest>,
+  output: __S(6561, __c205, 1) as any as S.Schema<CreateCIMDPolicyResponse>,
+  errors: [
+    ConcurrentModificationException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    LimitExceededException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateCIMDPolicy",
+  telemetry: TELEMETRY,
+  span: "CreateCIMDPolicy",
 }));
 
 export type CreateGroupError =
@@ -4723,13 +5269,13 @@ export type CreateGroupError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createGroup: API.OperationMethod<
-  CreateGroupRequest,
+  CreateGroupRequest & RegionInput,
   CreateGroupResponse,
   CreateGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5408, __c169, 0) as any as S.Schema<CreateGroupRequest>,
-  output: __S(5440, __c170, 0) as any as S.Schema<CreateGroupResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<CreateGroupRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<CreateGroupResponse>,
   errors: [
     GroupExistsException,
     InternalErrorException,
@@ -4740,6 +5286,7 @@ export const createGroup: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGroup",
@@ -4772,13 +5319,13 @@ export type CreateIdentityProviderError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createIdentityProvider: API.OperationMethod<
-  CreateIdentityProviderRequest,
+  CreateIdentityProviderRequest & RegionInput,
   CreateIdentityProviderResponse,
   CreateIdentityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5472, __c171, 0) as any as S.Schema<CreateIdentityProviderRequest>,
-  output: __S(5505, __c172, 1) as any as S.Schema<CreateIdentityProviderResponse>,
+  input: __S(64, __c2, 0) as any as S.Schema<CreateIdentityProviderRequest>,
+  output: __S(97, __c3, 1) as any as S.Schema<CreateIdentityProviderResponse>,
   errors: [
     DuplicateProviderException,
     InternalErrorException,
@@ -4788,6 +5335,7 @@ export const createIdentityProvider: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateIdentityProvider",
@@ -4835,13 +5383,13 @@ export type CreateManagedLoginBrandingError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createManagedLoginBranding: API.OperationMethod<
-  CreateManagedLoginBrandingRequest,
+  CreateManagedLoginBrandingRequest & RegionInput,
   CreateManagedLoginBrandingResponse,
   CreateManagedLoginBrandingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5536, __c173, 0) as any as S.Schema<CreateManagedLoginBrandingRequest>,
-  output: __S(5571, __c174, 3) as any as S.Schema<CreateManagedLoginBrandingResponse>,
+  input: __S(128, __c4, 0) as any as S.Schema<CreateManagedLoginBrandingRequest>,
+  output: __S(163, __c5, 3) as any as S.Schema<CreateManagedLoginBrandingResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -4853,6 +5401,7 @@ export const createManagedLoginBranding: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateManagedLoginBranding",
@@ -4885,13 +5434,13 @@ export type CreateResourceServerError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createResourceServer: API.OperationMethod<
-  CreateResourceServerRequest,
+  CreateResourceServerRequest & RegionInput,
   CreateResourceServerResponse,
   CreateResourceServerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5600, __c175, 0) as any as S.Schema<CreateResourceServerRequest>,
-  output: __S(5664, __c177, 0) as any as S.Schema<CreateResourceServerResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<CreateResourceServerRequest>,
+  output: __S(256, __c8, 0) as any as S.Schema<CreateResourceServerResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -4901,6 +5450,7 @@ export const createResourceServer: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResourceServer",
@@ -4946,13 +5496,13 @@ export type CreateTermsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createTerms: API.OperationMethod<
-  CreateTermsRequest,
+  CreateTermsRequest & RegionInput,
   CreateTermsResponse,
   CreateTermsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5696, __c178, 0) as any as S.Schema<CreateTermsRequest>,
-  output: __S(5729, __c179, 1) as any as S.Schema<CreateTermsResponse>,
+  input: __S(288, __c9, 0) as any as S.Schema<CreateTermsRequest>,
+  output: __S(321, __c10, 1) as any as S.Schema<CreateTermsResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -4964,6 +5514,7 @@ export const createTerms: API.OperationMethod<
     TermsExistsException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTerms",
@@ -4996,13 +5547,13 @@ export type CreateUserImportJobError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createUserImportJob: API.OperationMethod<
-  CreateUserImportJobRequest,
+  CreateUserImportJobRequest & RegionInput,
   CreateUserImportJobResponse,
   CreateUserImportJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateUserImportJobRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<CreateUserImportJobResponse>,
+  input: __S(352, __c11, 0) as any as S.Schema<CreateUserImportJobRequest>,
+  output: __S(416, __c13, 0) as any as S.Schema<CreateUserImportJobResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5013,6 +5564,7 @@ export const createUserImportJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUserImportJob",
@@ -5067,13 +5619,13 @@ export type CreateUserPoolError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createUserPool: API.OperationMethod<
-  CreateUserPoolRequest,
+  CreateUserPoolRequest & RegionInput,
   CreateUserPoolResponse,
   CreateUserPoolError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c3, 0) as any as S.Schema<CreateUserPoolRequest>,
-  output: __S(130, __c4, 2) as any as S.Schema<CreateUserPoolResponse>,
+  input: __S(448, __c14, 0) as any as S.Schema<CreateUserPoolRequest>,
+  output: __S(482, __c15, 2) as any as S.Schema<CreateUserPoolResponse>,
   errors: [
     FeatureUnavailableInTierException,
     InternalErrorException,
@@ -5087,6 +5639,7 @@ export const createUserPool: API.OperationMethod<
     TooManyRequestsException,
     UserPoolTaggingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUserPool",
@@ -5127,13 +5680,13 @@ export type CreateUserPoolClientError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createUserPoolClient: API.OperationMethod<
-  CreateUserPoolClientRequest,
+  CreateUserPoolClientRequest & RegionInput,
   CreateUserPoolClientResponse,
   CreateUserPoolClientError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c8, 0) as any as S.Schema<CreateUserPoolClientRequest>,
-  output: __S(292, __c9, 4) as any as S.Schema<CreateUserPoolClientResponse>,
+  input: __S(608, __c19, 0) as any as S.Schema<CreateUserPoolClientRequest>,
+  output: __S(644, __c20, 4) as any as S.Schema<CreateUserPoolClientResponse>,
   errors: [
     FeatureUnavailableInTierException,
     InternalErrorException,
@@ -5146,6 +5699,7 @@ export const createUserPoolClient: API.OperationMethod<
     ScopeDoesNotExistException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUserPoolClient",
@@ -5188,13 +5742,13 @@ export type CreateUserPoolDomainError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createUserPoolDomain: API.OperationMethod<
-  CreateUserPoolDomainRequest,
+  CreateUserPoolDomainRequest & RegionInput,
   CreateUserPoolDomainResponse,
   CreateUserPoolDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c10, 0) as any as S.Schema<CreateUserPoolDomainRequest>,
-  output: __S(384, __c12, 0) as any as S.Schema<CreateUserPoolDomainResponse>,
+  input: __S(672, __c21, 0) as any as S.Schema<CreateUserPoolDomainRequest>,
+  output: __S(736, __c23, 0) as any as S.Schema<CreateUserPoolDomainResponse>,
   errors: [
     ConcurrentModificationException,
     FeatureUnavailableInTierException,
@@ -5205,6 +5759,7 @@ export const createUserPoolDomain: API.OperationMethod<
     OperationNotEnabledException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUserPoolDomain",
@@ -5239,13 +5794,13 @@ export type CreateUserPoolReplicaError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const createUserPoolReplica: API.OperationMethod<
-  CreateUserPoolReplicaRequest,
+  CreateUserPoolReplicaRequest & RegionInput,
   CreateUserPoolReplicaResponse,
   CreateUserPoolReplicaError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c13, 0) as any as S.Schema<CreateUserPoolReplicaRequest>,
-  output: __S(480, __c15, 0) as any as S.Schema<CreateUserPoolReplicaResponse>,
+  input: __S(768, __c24, 0) as any as S.Schema<CreateUserPoolReplicaRequest>,
+  output: __S(832, __c26, 0) as any as S.Schema<CreateUserPoolReplicaResponse>,
   errors: [
     FeatureUnavailableInTierException,
     InternalErrorException,
@@ -5257,11 +5812,59 @@ export const createUserPoolReplica: API.OperationMethod<
     TooManyRequestsException,
     UserPoolTaggingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUserPoolReplica",
   telemetry: TELEMETRY,
   span: "CreateUserPoolReplica",
+}));
+
+export type DeleteCIMDPolicyError =
+  | ConcurrentModificationException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Deletes a Client ID Metadata Document (CIMD) policy.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const deleteCIMDPolicy: API.OperationMethod<
+  DeleteCIMDPolicyRequest & RegionInput,
+  DeleteCIMDPolicyResponse,
+  DeleteCIMDPolicyError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(864, __c27, 0) as any as S.Schema<DeleteCIMDPolicyRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteCIMDPolicyResponse>,
+  errors: [
+    ConcurrentModificationException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteCIMDPolicy",
+  telemetry: TELEMETRY,
+  span: "DeleteCIMDPolicy",
 }));
 
 export type DeleteGroupError =
@@ -5290,13 +5893,13 @@ export type DeleteGroupError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const deleteGroup: API.OperationMethod<
-  DeleteGroupRequest,
+  DeleteGroupRequest & RegionInput,
   DeleteGroupResponse,
   DeleteGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c16, 0) as any as S.Schema<DeleteGroupRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteGroupResponse>,
+  input: __S(896, __c28, 0) as any as S.Schema<DeleteGroupRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteGroupResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5305,6 +5908,7 @@ export const deleteGroup: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGroup",
@@ -5337,13 +5941,13 @@ export type DeleteIdentityProviderError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const deleteIdentityProvider: API.OperationMethod<
-  DeleteIdentityProviderRequest,
+  DeleteIdentityProviderRequest & RegionInput,
   DeleteIdentityProviderResponse,
   DeleteIdentityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c17, 0) as any as S.Schema<DeleteIdentityProviderRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteIdentityProviderResponse>,
+  input: __S(928, __c29, 0) as any as S.Schema<DeleteIdentityProviderRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteIdentityProviderResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -5353,6 +5957,7 @@ export const deleteIdentityProvider: API.OperationMethod<
     TooManyRequestsException,
     UnsupportedIdentityProviderException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIdentityProvider",
@@ -5386,13 +5991,13 @@ export type DeleteManagedLoginBrandingError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const deleteManagedLoginBranding: API.OperationMethod<
-  DeleteManagedLoginBrandingRequest,
+  DeleteManagedLoginBrandingRequest & RegionInput,
   DeleteManagedLoginBrandingResponse,
   DeleteManagedLoginBrandingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c18, 0) as any as S.Schema<DeleteManagedLoginBrandingRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteManagedLoginBrandingResponse>,
+  input: __S(960, __c30, 0) as any as S.Schema<DeleteManagedLoginBrandingRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteManagedLoginBrandingResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -5402,6 +6007,7 @@ export const deleteManagedLoginBranding: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteManagedLoginBranding",
@@ -5435,13 +6041,13 @@ export type DeleteResourceServerError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const deleteResourceServer: API.OperationMethod<
-  DeleteResourceServerRequest,
+  DeleteResourceServerRequest & RegionInput,
   DeleteResourceServerResponse,
   DeleteResourceServerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c19, 0) as any as S.Schema<DeleteResourceServerRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteResourceServerResponse>,
+  input: __S(992, __c31, 0) as any as S.Schema<DeleteResourceServerRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteResourceServerResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5450,6 +6056,7 @@ export const deleteResourceServer: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourceServer",
@@ -5480,13 +6087,13 @@ export type DeleteTermsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const deleteTerms: API.OperationMethod<
-  DeleteTermsRequest,
+  DeleteTermsRequest & RegionInput,
   DeleteTermsResponse,
   DeleteTermsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c20, 0) as any as S.Schema<DeleteTermsRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteTermsResponse>,
+  input: __S(1024, __c32, 0) as any as S.Schema<DeleteTermsRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteTermsResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -5496,6 +6103,7 @@ export const deleteTerms: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTerms",
@@ -5527,13 +6135,13 @@ export type DeleteUserError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const deleteUser: API.OperationMethod<
-  DeleteUserRequest,
+  DeleteUserRequest & RegionInput,
   DeleteUserResponse,
   DeleteUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<DeleteUserRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteUserResponse>,
+  input: __S(1056, __c33, 0) as any as S.Schema<DeleteUserRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteUserResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -5546,6 +6154,7 @@ export const deleteUser: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUser",
@@ -5578,13 +6187,13 @@ export type DeleteUserAttributesError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const deleteUserAttributes: API.OperationMethod<
-  DeleteUserAttributesRequest,
+  DeleteUserAttributesRequest & RegionInput,
   DeleteUserAttributesResponse,
   DeleteUserAttributesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c22, 0) as any as S.Schema<DeleteUserAttributesRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteUserAttributesResponse>,
+  input: __S(1088, __c34, 0) as any as S.Schema<DeleteUserAttributesRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteUserAttributesResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -5597,6 +6206,7 @@ export const deleteUserAttributes: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUserAttributes",
@@ -5627,13 +6237,13 @@ export type DeleteUserPoolError =
  * before all user data is permanently deleted.
  */
 export const deleteUserPool: API.OperationMethod<
-  DeleteUserPoolRequest,
+  DeleteUserPoolRequest & RegionInput,
   DeleteUserPoolResponse,
   DeleteUserPoolError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c23, 0) as any as S.Schema<DeleteUserPoolRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteUserPoolResponse>,
+  input: __S(1120, __c35, 0) as any as S.Schema<DeleteUserPoolRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteUserPoolResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5643,6 +6253,7 @@ export const deleteUserPool: API.OperationMethod<
     TooManyRequestsException,
     UserImportInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUserPool",
@@ -5664,13 +6275,13 @@ export type DeleteUserPoolClientError =
  * sign in to the associated application.
  */
 export const deleteUserPoolClient: API.OperationMethod<
-  DeleteUserPoolClientRequest,
+  DeleteUserPoolClientRequest & RegionInput,
   DeleteUserPoolClientResponse,
   DeleteUserPoolClientError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c24, 0) as any as S.Schema<DeleteUserPoolClientRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteUserPoolClientResponse>,
+  input: __S(1152, __c36, 0) as any as S.Schema<DeleteUserPoolClientRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteUserPoolClientResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -5680,6 +6291,7 @@ export const deleteUserPoolClient: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUserPoolClient",
@@ -5698,13 +6310,13 @@ export type DeleteUserPoolClientSecretError =
  * Deletes a specific client secret from a user pool app client. You cannot delete the last remaining secret for an app client.
  */
 export const deleteUserPoolClientSecret: API.OperationMethod<
-  DeleteUserPoolClientSecretRequest,
+  DeleteUserPoolClientSecretRequest & RegionInput,
   DeleteUserPoolClientSecretResponse,
   DeleteUserPoolClientSecretError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c25, 0) as any as S.Schema<DeleteUserPoolClientSecretRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteUserPoolClientSecretResponse>,
+  input: __S(1184, __c37, 0) as any as S.Schema<DeleteUserPoolClientSecretRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteUserPoolClientSecretResponse>,
   errors: [
     InternalServerException,
     InvalidParameterException,
@@ -5712,6 +6324,7 @@ export const deleteUserPoolClientSecret: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUserPoolClientSecret",
@@ -5733,13 +6346,13 @@ export type DeleteUserPoolDomainError =
  * longer available.
  */
 export const deleteUserPoolDomain: API.OperationMethod<
-  DeleteUserPoolDomainRequest,
+  DeleteUserPoolDomainRequest & RegionInput,
   DeleteUserPoolDomainResponse,
   DeleteUserPoolDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<DeleteUserPoolDomainRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteUserPoolDomainResponse>,
+  input: __S(1216, __c38, 0) as any as S.Schema<DeleteUserPoolDomainRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteUserPoolDomainResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -5748,6 +6361,7 @@ export const deleteUserPoolDomain: API.OperationMethod<
     OperationNotEnabledException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUserPoolDomain",
@@ -5778,13 +6392,13 @@ export type DeleteUserPoolReplicaError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const deleteUserPoolReplica: API.OperationMethod<
-  DeleteUserPoolReplicaRequest,
+  DeleteUserPoolReplicaRequest & RegionInput,
   DeleteUserPoolReplicaResponse,
   DeleteUserPoolReplicaError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c27, 0) as any as S.Schema<DeleteUserPoolReplicaRequest>,
-  output: __S(480, __c15, 0) as any as S.Schema<DeleteUserPoolReplicaResponse>,
+  input: __S(1248, __c39, 0) as any as S.Schema<DeleteUserPoolReplicaRequest>,
+  output: __S(832, __c26, 0) as any as S.Schema<DeleteUserPoolReplicaResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5793,6 +6407,7 @@ export const deleteUserPoolReplica: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUserPoolReplica",
@@ -5823,13 +6438,13 @@ export type DeleteWebAuthnCredentialError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const deleteWebAuthnCredential: API.OperationMethod<
-  DeleteWebAuthnCredentialRequest,
+  DeleteWebAuthnCredentialRequest & RegionInput,
   DeleteWebAuthnCredentialResponse,
   DeleteWebAuthnCredentialError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c28, 0) as any as S.Schema<DeleteWebAuthnCredentialRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<DeleteWebAuthnCredentialResponse>,
+  input: __S(1280, __c40, 0) as any as S.Schema<DeleteWebAuthnCredentialRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<DeleteWebAuthnCredentialResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -5841,11 +6456,55 @@ export const deleteWebAuthnCredential: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWebAuthnCredential",
   telemetry: TELEMETRY,
   span: "DeleteWebAuthnCredential",
+}));
+
+export type DescribeCIMDPolicyError =
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Returns the configuration of a Client ID Metadata Document (CIMD) policy.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const describeCIMDPolicy: API.OperationMethod<
+  DescribeCIMDPolicyRequest & RegionInput,
+  DescribeCIMDPolicyResponse,
+  DescribeCIMDPolicyError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1312, __c41, 0) as any as S.Schema<DescribeCIMDPolicyRequest>,
+  output: __S(6561, __c205, 1) as any as S.Schema<DescribeCIMDPolicyResponse>,
+  errors: [
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DescribeCIMDPolicy",
+  telemetry: TELEMETRY,
+  span: "DescribeCIMDPolicy",
 }));
 
 export type DescribeIdentityProviderError =
@@ -5860,13 +6519,13 @@ export type DescribeIdentityProviderError =
  * IdP.
  */
 export const describeIdentityProvider: API.OperationMethod<
-  DescribeIdentityProviderRequest,
+  DescribeIdentityProviderRequest & RegionInput,
   DescribeIdentityProviderResponse,
   DescribeIdentityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<DescribeIdentityProviderRequest>,
-  output: __S(5505, __c172, 1) as any as S.Schema<DescribeIdentityProviderResponse>,
+  input: __S(1344, __c42, 0) as any as S.Schema<DescribeIdentityProviderRequest>,
+  output: __S(97, __c3, 1) as any as S.Schema<DescribeIdentityProviderResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5874,6 +6533,7 @@ export const describeIdentityProvider: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeIdentityProvider",
@@ -5894,13 +6554,13 @@ export type DescribeManagedLoginBrandingError =
  * style.
  */
 export const describeManagedLoginBranding: API.OperationMethod<
-  DescribeManagedLoginBrandingRequest,
+  DescribeManagedLoginBrandingRequest & RegionInput,
   DescribeManagedLoginBrandingResponse,
   DescribeManagedLoginBrandingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c30, 0) as any as S.Schema<DescribeManagedLoginBrandingRequest>,
-  output: __S(5571, __c174, 3) as any as S.Schema<DescribeManagedLoginBrandingResponse>,
+  input: __S(1376, __c43, 0) as any as S.Schema<DescribeManagedLoginBrandingRequest>,
+  output: __S(163, __c5, 3) as any as S.Schema<DescribeManagedLoginBrandingResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5909,6 +6569,7 @@ export const describeManagedLoginBranding: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeManagedLoginBranding",
@@ -5929,13 +6590,13 @@ export type DescribeManagedLoginBrandingByClientError =
  * assigned to the app client.
  */
 export const describeManagedLoginBrandingByClient: API.OperationMethod<
-  DescribeManagedLoginBrandingByClientRequest,
+  DescribeManagedLoginBrandingByClientRequest & RegionInput,
   DescribeManagedLoginBrandingByClientResponse,
   DescribeManagedLoginBrandingByClientError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c31, 0) as any as S.Schema<DescribeManagedLoginBrandingByClientRequest>,
-  output: __S(5571, __c174, 3) as any as S.Schema<DescribeManagedLoginBrandingByClientResponse>,
+  input: __S(1408, __c44, 0) as any as S.Schema<DescribeManagedLoginBrandingByClientRequest>,
+  output: __S(163, __c5, 3) as any as S.Schema<DescribeManagedLoginBrandingByClientResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5944,11 +6605,63 @@ export const describeManagedLoginBrandingByClient: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeManagedLoginBrandingByClient",
   telemetry: TELEMETRY,
   span: "DescribeManagedLoginBrandingByClient",
+}));
+
+export type DescribePointInTimeRecoveryError =
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Returns details about a point-in-time recovery of a user pool, including its status
+ * and the point in time that it restores the user pool to. After Amazon Cognito generates the
+ * recovery preview, the response also includes the number of entities that the recovery
+ * creates, updates, and deletes. Review the preview before you apply the recovery with a
+ * request or discard it with a request.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const describePointInTimeRecovery: API.OperationMethod<
+  DescribePointInTimeRecoveryRequest & RegionInput,
+  DescribePointInTimeRecoveryResponse,
+  DescribePointInTimeRecoveryError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1440, __c45, 0) as any as S.Schema<DescribePointInTimeRecoveryRequest>,
+  output: __S(6307, __c197, 3) as any as S.Schema<DescribePointInTimeRecoveryResponse>,
+  errors: [
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DescribePointInTimeRecovery",
+  telemetry: TELEMETRY,
+  span: "DescribePointInTimeRecovery",
 }));
 
 export type DescribeResourceServerError =
@@ -5963,13 +6676,13 @@ export type DescribeResourceServerError =
  * Describes a resource server. For more information about resource servers, see Access control with resource servers.
  */
 export const describeResourceServer: API.OperationMethod<
-  DescribeResourceServerRequest,
+  DescribeResourceServerRequest & RegionInput,
   DescribeResourceServerResponse,
   DescribeResourceServerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<DescribeResourceServerRequest>,
-  output: __S(5664, __c177, 0) as any as S.Schema<DescribeResourceServerResponse>,
+  input: __S(1472, __c46, 0) as any as S.Schema<DescribeResourceServerRequest>,
+  output: __S(256, __c8, 0) as any as S.Schema<DescribeResourceServerResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -5978,6 +6691,7 @@ export const describeResourceServer: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeResourceServer",
@@ -6001,13 +6715,13 @@ export type DescribeRiskConfigurationError =
  * threat protection, see Threat protection.
  */
 export const describeRiskConfiguration: API.OperationMethod<
-  DescribeRiskConfigurationRequest,
+  DescribeRiskConfigurationRequest & RegionInput,
   DescribeRiskConfigurationResponse,
   DescribeRiskConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<DescribeRiskConfigurationRequest>,
-  output: __S(1097, __c34, 9) as any as S.Schema<DescribeRiskConfigurationResponse>,
+  input: __S(1504, __c47, 0) as any as S.Schema<DescribeRiskConfigurationRequest>,
+  output: __S(1545, __c48, 9) as any as S.Schema<DescribeRiskConfigurationResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6017,6 +6731,7 @@ export const describeRiskConfiguration: API.OperationMethod<
     TooManyRequestsException,
     UserPoolAddOnNotEnabledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRiskConfiguration",
@@ -6046,13 +6761,13 @@ export type DescribeTermsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const describeTerms: API.OperationMethod<
-  DescribeTermsRequest,
+  DescribeTermsRequest & RegionInput,
   DescribeTermsResponse,
   DescribeTermsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<DescribeTermsRequest>,
-  output: __S(5729, __c179, 1) as any as S.Schema<DescribeTermsResponse>,
+  input: __S(1568, __c49, 0) as any as S.Schema<DescribeTermsRequest>,
+  output: __S(321, __c10, 1) as any as S.Schema<DescribeTermsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6061,6 +6776,7 @@ export const describeTerms: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTerms",
@@ -6097,13 +6813,13 @@ export type DescribeTermsByClientError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const describeTermsByClient: API.OperationMethod<
-  DescribeTermsByClientRequest,
+  DescribeTermsByClientRequest & RegionInput,
   DescribeTermsByClientResponse,
   DescribeTermsByClientError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<DescribeTermsByClientRequest>,
-  output: __S(5729, __c179, 1) as any as S.Schema<DescribeTermsByClientResponse>,
+  input: __S(1600, __c50, 0) as any as S.Schema<DescribeTermsByClientRequest>,
+  output: __S(321, __c10, 1) as any as S.Schema<DescribeTermsByClientResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6112,6 +6828,7 @@ export const describeTermsByClient: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTermsByClient",
@@ -6131,13 +6848,13 @@ export type DescribeUserImportJobError =
  * Describes a user import job. For more information about user CSV import, see Importing users from a CSV file.
  */
 export const describeUserImportJob: API.OperationMethod<
-  DescribeUserImportJobRequest,
+  DescribeUserImportJobRequest & RegionInput,
   DescribeUserImportJobResponse,
   DescribeUserImportJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c37, 0) as any as S.Schema<DescribeUserImportJobRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DescribeUserImportJobResponse>,
+  input: __S(1632, __c51, 0) as any as S.Schema<DescribeUserImportJobRequest>,
+  output: __S(416, __c13, 0) as any as S.Schema<DescribeUserImportJobResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6146,6 +6863,7 @@ export const describeUserImportJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeUserImportJob",
@@ -6178,13 +6896,13 @@ export type DescribeUserPoolError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const describeUserPool: API.OperationMethod<
-  DescribeUserPoolRequest,
+  DescribeUserPoolRequest & RegionInput,
   DescribeUserPoolResponse,
   DescribeUserPoolError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<DescribeUserPoolRequest>,
-  output: __S(130, __c4, 2) as any as S.Schema<DescribeUserPoolResponse>,
+  input: __S(1664, __c52, 0) as any as S.Schema<DescribeUserPoolRequest>,
+  output: __S(482, __c15, 2) as any as S.Schema<DescribeUserPoolResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6194,6 +6912,7 @@ export const describeUserPool: API.OperationMethod<
     TooManyRequestsException,
     UserPoolTaggingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeUserPool",
@@ -6225,13 +6944,13 @@ export type DescribeUserPoolClientError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const describeUserPoolClient: API.OperationMethod<
-  DescribeUserPoolClientRequest,
+  DescribeUserPoolClientRequest & RegionInput,
   DescribeUserPoolClientResponse,
   DescribeUserPoolClientError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<DescribeUserPoolClientRequest>,
-  output: __S(292, __c9, 4) as any as S.Schema<DescribeUserPoolClientResponse>,
+  input: __S(1696, __c53, 0) as any as S.Schema<DescribeUserPoolClientRequest>,
+  output: __S(644, __c20, 4) as any as S.Schema<DescribeUserPoolClientResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6240,6 +6959,7 @@ export const describeUserPoolClient: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeUserPoolClient",
@@ -6274,13 +6994,13 @@ export type DescribeUserPoolDomainError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const describeUserPoolDomain: API.OperationMethod<
-  DescribeUserPoolDomainRequest,
+  DescribeUserPoolDomainRequest & RegionInput,
   DescribeUserPoolDomainResponse,
   DescribeUserPoolDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<DescribeUserPoolDomainRequest>,
-  output: __S(1282, __c40, 2) as any as S.Schema<DescribeUserPoolDomainResponse>,
+  input: __S(1728, __c54, 0) as any as S.Schema<DescribeUserPoolDomainRequest>,
+  output: __S(1730, __c54, 2) as any as S.Schema<DescribeUserPoolDomainResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6288,6 +7008,7 @@ export const describeUserPoolDomain: API.OperationMethod<
     OperationNotEnabledException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeUserPoolDomain",
@@ -6320,13 +7041,13 @@ export type ForgetDeviceError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const forgetDevice: API.OperationMethod<
-  ForgetDeviceRequest,
+  ForgetDeviceRequest & RegionInput,
   ForgetDeviceResponse,
   ForgetDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c41, 0) as any as S.Schema<ForgetDeviceRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<ForgetDeviceResponse>,
+  input: __S(1760, __c55, 0) as any as S.Schema<ForgetDeviceRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<ForgetDeviceResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -6340,6 +7061,7 @@ export const forgetDevice: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ForgetDevice",
@@ -6402,13 +7124,13 @@ export type ForgotPasswordError =
  * Developer Guide.
  */
 export const forgotPassword: API.OperationMethod<
-  ForgotPasswordRequest,
+  ForgotPasswordRequest & RegionInput,
   ForgotPasswordResponse,
   ForgotPasswordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<ForgotPasswordRequest>,
-  output: __S(1376, __c43, 0) as any as S.Schema<ForgotPasswordResponse>,
+  input: __S(1792, __c56, 0) as any as S.Schema<ForgotPasswordRequest>,
+  output: __S(1824, __c57, 0) as any as S.Schema<ForgotPasswordResponse>,
   errors: [
     CodeDeliveryFailureException,
     ForbiddenException,
@@ -6427,6 +7149,7 @@ export const forgotPassword: API.OperationMethod<
     UserLambdaValidationException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ForgotPassword",
@@ -6460,13 +7183,13 @@ export type GetClientTokenError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const getClientToken: API.OperationMethod<
-  GetClientTokenRequest,
+  GetClientTokenRequest & RegionInput,
   GetClientTokenResponse,
   GetClientTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<GetClientTokenRequest>,
-  output: __S(1442, __c45, 2) as any as S.Schema<GetClientTokenResponse>,
+  input: __S(1888, __c59, 0) as any as S.Schema<GetClientTokenRequest>,
+  output: __S(1890, __c59, 2) as any as S.Schema<GetClientTokenResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -6476,6 +7199,7 @@ export const getClientToken: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetClientToken",
@@ -6510,13 +7234,13 @@ export type GetCSVHeaderError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const getCSVHeader: API.OperationMethod<
-  GetCSVHeaderRequest,
+  GetCSVHeaderRequest & RegionInput,
   GetCSVHeaderResponse,
   GetCSVHeaderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<GetCSVHeaderRequest>,
-  output: __S(1473, __c46, 1) as any as S.Schema<GetCSVHeaderResponse>,
+  input: __S(1920, __c60, 0) as any as S.Schema<GetCSVHeaderRequest>,
+  output: __S(1921, __c60, 1) as any as S.Schema<GetCSVHeaderResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6525,11 +7249,79 @@ export const getCSVHeader: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCSVHeader",
   telemetry: TELEMETRY,
   span: "GetCSVHeader",
+}));
+
+export type GetDerivedTokenError =
+  | ForbiddenException
+  | InternalErrorException
+  | InvalidLambdaResponseException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | UnexpectedLambdaException
+  | UserLambdaValidationException
+  | UserNotFoundException
+  | CommonErrors;
+/**
+ * Exchanges an existing token for a new token that is scoped and audience-bound for a
+ * specific downstream service, following the OAuth 2.0 Token Exchange grant type. For
+ * more information about the OAuth 2.0 Token Exchange grant type, see
+ * RFC 8693 - OAuth 2.0 Token
+ * Exchange on the IETF website. Present a `SubjectToken`, the
+ * credential that you already hold, to receive a new token appropriate for calling a
+ * specific resource server or audience.
+ *
+ * If you also present an `ActorToken` that identifies an intermediary
+ * service, the issued token carries an `act` claim that identifies the
+ * intermediary, and downstream services can distinguish a user acting directly from an
+ * intermediary acting on the user's behalf. If you don't present an
+ * `ActorToken`, the issued token appears as if the user acted
+ * directly.
+ *
+ * To use this operation, you must have IAM credentials, or you must present the
+ * requesting app client's `ClientId` and, if the client has a secret,
+ * `ClientSecret`, in the request.
+ *
+ * The requesting app client must have `ALLOW_TOKEN_EXCHANGE_IMPERSONATION`
+ * or `ALLOW_TOKEN_EXCHANGE_DELEGATION` in its `ExplicitAuthFlows`
+ * (depending on whether you include an `ActorToken`), or the request
+ * fails.
+ */
+export const getDerivedToken: API.OperationMethod<
+  GetDerivedTokenRequest & RegionInput,
+  GetDerivedTokenResponse,
+  GetDerivedTokenError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1952, __c61, 0) as any as S.Schema<GetDerivedTokenRequest>,
+  output: __S(1953, __c61, 1) as any as S.Schema<GetDerivedTokenResponse>,
+  errors: [
+    ForbiddenException,
+    InternalErrorException,
+    InvalidLambdaResponseException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+    UnexpectedLambdaException,
+    UserLambdaValidationException,
+    UserNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetDerivedToken",
+  telemetry: TELEMETRY,
+  span: "GetDerivedToken",
 }));
 
 export type GetDeviceError =
@@ -6557,13 +7349,13 @@ export type GetDeviceError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const getDevice: API.OperationMethod<
-  GetDeviceRequest,
+  GetDeviceRequest & RegionInput,
   GetDeviceResponse,
   GetDeviceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<GetDeviceRequest>,
-  output: __S(4256, __c133, 0) as any as S.Schema<GetDeviceResponse>,
+  input: __S(1984, __c62, 0) as any as S.Schema<GetDeviceRequest>,
+  output: __S(5216, __c163, 0) as any as S.Schema<GetDeviceResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -6577,6 +7369,7 @@ export const getDevice: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDevice",
@@ -6609,13 +7402,13 @@ export type GetGroupError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const getGroup: API.OperationMethod<
-  GetGroupRequest,
+  GetGroupRequest & RegionInput,
   GetGroupResponse,
   GetGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c48, 0) as any as S.Schema<GetGroupRequest>,
-  output: __S(5440, __c170, 0) as any as S.Schema<GetGroupResponse>,
+  input: __S(2016, __c63, 0) as any as S.Schema<GetGroupRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<GetGroupResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6624,6 +7417,7 @@ export const getGroup: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGroup",
@@ -6644,13 +7438,13 @@ export type GetIdentityProviderByIdentifierError =
  * that IdP. For more information about IdPs, see Third-party IdP sign-in.
  */
 export const getIdentityProviderByIdentifier: API.OperationMethod<
-  GetIdentityProviderByIdentifierRequest,
+  GetIdentityProviderByIdentifierRequest & RegionInput,
   GetIdentityProviderByIdentifierResponse,
   GetIdentityProviderByIdentifierError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1568, __c49, 0) as any as S.Schema<GetIdentityProviderByIdentifierRequest>,
-  output: __S(5505, __c172, 1) as any as S.Schema<GetIdentityProviderByIdentifierResponse>,
+  input: __S(2048, __c64, 0) as any as S.Schema<GetIdentityProviderByIdentifierRequest>,
+  output: __S(97, __c3, 1) as any as S.Schema<GetIdentityProviderByIdentifierResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6658,6 +7452,7 @@ export const getIdentityProviderByIdentifier: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityProviderByIdentifier",
@@ -6687,13 +7482,13 @@ export type GetLogDeliveryConfigurationError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const getLogDeliveryConfiguration: API.OperationMethod<
-  GetLogDeliveryConfigurationRequest,
+  GetLogDeliveryConfigurationRequest & RegionInput,
   GetLogDeliveryConfigurationResponse,
   GetLogDeliveryConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<GetLogDeliveryConfigurationRequest>,
-  output: __S(1638, __c51, 6) as any as S.Schema<GetLogDeliveryConfigurationResponse>,
+  input: __S(2080, __c65, 0) as any as S.Schema<GetLogDeliveryConfigurationRequest>,
+  output: __S(2118, __c66, 6) as any as S.Schema<GetLogDeliveryConfigurationResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6701,6 +7496,7 @@ export const getLogDeliveryConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLogDeliveryConfiguration",
@@ -6729,13 +7525,13 @@ export type GetProvisionedLimitError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const getProvisionedLimit: API.OperationMethod<
-  GetProvisionedLimitRequest,
+  GetProvisionedLimitRequest & RegionInput,
   GetProvisionedLimitResponse,
   GetProvisionedLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<GetProvisionedLimitRequest>,
-  output: __S(1698, __c53, 2) as any as S.Schema<GetProvisionedLimitResponse>,
+  input: __S(2144, __c67, 0) as any as S.Schema<GetProvisionedLimitRequest>,
+  output: __S(2178, __c68, 2) as any as S.Schema<GetProvisionedLimitResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6743,6 +7539,7 @@ export const getProvisionedLimit: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProvisionedLimit",
@@ -6777,19 +7574,20 @@ export type GetSigningCertificateError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const getSigningCertificate: API.OperationMethod<
-  GetSigningCertificateRequest,
+  GetSigningCertificateRequest & RegionInput,
   GetSigningCertificateResponse,
   GetSigningCertificateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1728, __c54, 0) as any as S.Schema<GetSigningCertificateRequest>,
-  output: __S(1729, __c54, 1) as any as S.Schema<GetSigningCertificateResponse>,
+  input: __S(2208, __c69, 0) as any as S.Schema<GetSigningCertificateRequest>,
+  output: __S(2209, __c69, 1) as any as S.Schema<GetSigningCertificateResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
     OperationNotEnabledException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSigningCertificate",
@@ -6819,13 +7617,13 @@ export type GetTokensFromRefreshTokenError =
  * tokens only.
  */
 export const getTokensFromRefreshToken: API.OperationMethod<
-  GetTokensFromRefreshTokenRequest,
+  GetTokensFromRefreshTokenRequest & RegionInput,
   GetTokensFromRefreshTokenResponse,
   GetTokensFromRefreshTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<GetTokensFromRefreshTokenRequest>,
-  output: __S(1761, __c55, 1) as any as S.Schema<GetTokensFromRefreshTokenResponse>,
+  input: __S(2240, __c70, 0) as any as S.Schema<GetTokensFromRefreshTokenRequest>,
+  output: __S(2241, __c70, 1) as any as S.Schema<GetTokensFromRefreshTokenResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -6840,6 +7638,7 @@ export const getTokensFromRefreshToken: API.OperationMethod<
     UserLambdaValidationException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTokensFromRefreshToken",
@@ -6863,13 +7662,13 @@ export type GetUICustomizationError =
  * the user pool. For more information, see Hosted UI (classic) branding.
  */
 export const getUICustomization: API.OperationMethod<
-  GetUICustomizationRequest,
+  GetUICustomizationRequest & RegionInput,
   GetUICustomizationResponse,
   GetUICustomizationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<GetUICustomizationRequest>,
-  output: __S(1825, __c57, 1) as any as S.Schema<GetUICustomizationResponse>,
+  input: __S(2272, __c71, 0) as any as S.Schema<GetUICustomizationRequest>,
+  output: __S(2305, __c72, 1) as any as S.Schema<GetUICustomizationResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -6878,6 +7677,7 @@ export const getUICustomization: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUICustomization",
@@ -6908,13 +7708,13 @@ export type GetUserError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const getUser: API.OperationMethod<
-  GetUserRequest,
+  GetUserRequest & RegionInput,
   GetUserResponse,
   GetUserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<GetUserRequest>,
-  output: __S(1857, __c58, 1) as any as S.Schema<GetUserResponse>,
+  input: __S(2336, __c73, 0) as any as S.Schema<GetUserRequest>,
+  output: __S(2337, __c73, 1) as any as S.Schema<GetUserResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -6927,6 +7727,7 @@ export const getUser: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUser",
@@ -6983,13 +7784,13 @@ export type GetUserAttributeVerificationCodeError =
  * Developer Guide.
  */
 export const getUserAttributeVerificationCode: API.OperationMethod<
-  GetUserAttributeVerificationCodeRequest,
+  GetUserAttributeVerificationCodeRequest & RegionInput,
   GetUserAttributeVerificationCodeResponse,
   GetUserAttributeVerificationCodeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<GetUserAttributeVerificationCodeRequest>,
-  output: __S(1376, __c43, 0) as any as S.Schema<GetUserAttributeVerificationCodeResponse>,
+  input: __S(2368, __c74, 0) as any as S.Schema<GetUserAttributeVerificationCodeRequest>,
+  output: __S(1824, __c57, 0) as any as S.Schema<GetUserAttributeVerificationCodeResponse>,
   errors: [
     CodeDeliveryFailureException,
     ForbiddenException,
@@ -7010,6 +7811,7 @@ export const getUserAttributeVerificationCode: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUserAttributeVerificationCode",
@@ -7046,13 +7848,13 @@ export type GetUserAuthFactorsError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const getUserAuthFactors: API.OperationMethod<
-  GetUserAuthFactorsRequest,
+  GetUserAuthFactorsRequest & RegionInput,
   GetUserAuthFactorsResponse,
   GetUserAuthFactorsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c60, 0) as any as S.Schema<GetUserAuthFactorsRequest>,
-  output: __S(4384, __c137, 0) as any as S.Schema<GetUserAuthFactorsResponse>,
+  input: __S(2400, __c75, 0) as any as S.Schema<GetUserAuthFactorsRequest>,
+  output: __S(5344, __c167, 0) as any as S.Schema<GetUserAuthFactorsResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -7065,11 +7867,50 @@ export const getUserAuthFactors: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUserAuthFactors",
   telemetry: TELEMETRY,
   span: "GetUserAuthFactors",
+}));
+
+export type GetUserPoolClientSessionConfigurationError =
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Retrieves the session configuration for a user pool app client. If you have never
+ * called `SetUserPoolClientSessionConfiguration` for the app client, this
+ * operation returns the default SSO session maximum validity of `60`
+ * minutes.
+ */
+export const getUserPoolClientSessionConfiguration: API.OperationMethod<
+  GetUserPoolClientSessionConfigurationRequest & RegionInput,
+  GetUserPoolClientSessionConfigurationResponse,
+  GetUserPoolClientSessionConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2432, __c76, 0) as any as S.Schema<GetUserPoolClientSessionConfigurationRequest>,
+  output: __S(2465, __c77, 1) as any as S.Schema<GetUserPoolClientSessionConfigurationResponse>,
+  errors: [
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetUserPoolClientSessionConfiguration",
+  telemetry: TELEMETRY,
+  span: "GetUserPoolClientSessionConfiguration",
 }));
 
 export type GetUserPoolMfaConfigError =
@@ -7105,13 +7946,13 @@ export type GetUserPoolMfaConfigError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const getUserPoolMfaConfig: API.OperationMethod<
-  GetUserPoolMfaConfigRequest,
+  GetUserPoolMfaConfigRequest & RegionInput,
   GetUserPoolMfaConfigResponse,
   GetUserPoolMfaConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1952, __c61, 0) as any as S.Schema<GetUserPoolMfaConfigRequest>,
-  output: __S(1987, __c62, 3) as any as S.Schema<GetUserPoolMfaConfigResponse>,
+  input: __S(2496, __c78, 0) as any as S.Schema<GetUserPoolMfaConfigRequest>,
+  output: __S(2531, __c79, 3) as any as S.Schema<GetUserPoolMfaConfigResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7119,11 +7960,51 @@ export const getUserPoolMfaConfig: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUserPoolMfaConfig",
   telemetry: TELEMETRY,
   span: "GetUserPoolMfaConfig",
+}));
+
+export type GetUserPoolSessionConfigurationError =
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Retrieves the session tracking configuration for a user pool, including whether session
+ * tracking is enabled and the pool-wide maximum number of active token sessions for
+ * each user. If you have never called `SetUserPoolSessionConfiguration` for the
+ * user pool, this operation returns the default values: `UserSessionTracking` as
+ * `DISABLED` and a `MaxPerUser` value of `20`.
+ */
+export const getUserPoolSessionConfiguration: API.OperationMethod<
+  GetUserPoolSessionConfigurationRequest & RegionInput,
+  GetUserPoolSessionConfigurationResponse,
+  GetUserPoolSessionConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2560, __c80, 0) as any as S.Schema<GetUserPoolSessionConfigurationRequest>,
+  output: __S(2593, __c81, 1) as any as S.Schema<GetUserPoolSessionConfigurationResponse>,
+  errors: [
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetUserPoolSessionConfiguration",
+  telemetry: TELEMETRY,
+  span: "GetUserPoolSessionConfiguration",
 }));
 
 export type GlobalSignOutError =
@@ -7171,13 +8052,13 @@ export type GlobalSignOutError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const globalSignOut: API.OperationMethod<
-  GlobalSignOutRequest,
+  GlobalSignOutRequest & RegionInput,
   GlobalSignOutResponse,
   GlobalSignOutError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<GlobalSignOutRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<GlobalSignOutResponse>,
+  input: __S(2624, __c82, 0) as any as S.Schema<GlobalSignOutRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<GlobalSignOutResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -7189,6 +8070,7 @@ export const globalSignOut: API.OperationMethod<
     TooManyRequestsException,
     UserNotConfirmedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GlobalSignOut",
@@ -7247,13 +8129,13 @@ export type InitiateAuthError =
  * Developer Guide.
  */
 export const initiateAuth: API.OperationMethod<
-  InitiateAuthRequest,
+  InitiateAuthRequest & RegionInput,
   InitiateAuthResponse,
   InitiateAuthError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c64, 0) as any as S.Schema<InitiateAuthRequest>,
-  output: __S(4512, __c141, 0) as any as S.Schema<InitiateAuthResponse>,
+  input: __S(2656, __c83, 0) as any as S.Schema<InitiateAuthRequest>,
+  output: __S(5472, __c171, 0) as any as S.Schema<InitiateAuthResponse>,
   errors: [
     FeatureUnavailableInTierException,
     ForbiddenException,
@@ -7275,12 +8157,248 @@ export const initiateAuth: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "InitiateAuth",
   telemetry: TELEMETRY,
   span: "InitiateAuth",
 }));
+
+export type InitiatePointInTimeRecoveryError =
+  | ConcurrentModificationException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | LimitExceededException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Initiates a point-in-time recovery of a user pool to a time in the past that you
+ * specify. This operation is the first step of a recovery and doesn't change your
+ * user pool data. Amazon Cognito pauses write operations in the user pool and
+ * generates a recovery preview, which might not be available immediately. The preview shows the number of entities that the recovery creates, updates,
+ * and deletes. To check the status of the recovery and review the preview, make a request. When the status is
+ * `PREVIEW_GENERATED`, apply the recovery with a request or discard it with a request. The time that it takes to
+ * generate the recovery preview doesn't depend on the size of your user
+ * pool.
+ *
+ * Point-in-time recovery is a disaster recovery feature. Use it to recover from
+ * accidental or unauthorized changes that affect your user data, for example the
+ * deletion or corruption of many users. Don't use point-in-time recovery to
+ * remove users that were created recently or to revert changes to individual users.
+ * To delete or update individual users, use operations like and .
+ *
+ * While a recovery is in progress, Amazon Cognito blocks operations that write to the user pool,
+ * for example user sign-up, user creation, and attribute updates. Sign-in and read
+ * operations continue to work, with the following exceptions:
+ *
+ * - Users who must set a new password, set up MFA, or respond to a TOTP MFA
+ * challenge can't complete sign-in. Sign-in with the
+ * `NEW_PASSWORD_REQUIRED`, `MFA_SETUP`, and
+ * `SOFTWARE_TOKEN_MFA` challenges fails until the recovery
+ * ends.
+ *
+ * - Federated users can sign in only if they have previously signed in to the user
+ * pool and their attributes from the external identity provider haven't
+ * changed.
+ *
+ * - You can't create or start user import jobs. Start your import jobs
+ * after the recovery ends.
+ *
+ * If you don't start or cancel the recovery within 24 hours after you initiate it,
+ * the recovery preview expires. Amazon Cognito then resumes write operations and doesn't
+ * change your user pool data. The 24-hour period includes the time that
+ * Amazon Cognito takes to generate the recovery preview.
+ *
+ * A point-in-time recovery restores user data, including user profiles and attributes,
+ * group memberships, passwords, MFA settings, and passkeys. It doesn't restore user
+ * pool configuration, for example app clients, the attribute schema, encryption
+ * settings, or multi-Region replication settings. Users who changed their password after
+ * the recovery point keep their current password.
+ *
+ * The following requirements and limits apply to point-in-time recovery:
+ *
+ * - Your user pool must be on the Essentials or Plus feature plan. With the Essentials feature
+ * plan, you can recover your user pool to a point in time up to 1 day in the
+ * past. With the Plus feature plan, you can recover up to 14 days in the past.
+ * Your user pool must have been on the required feature plan at the recovery
+ * point. For example, to recover to a point in time 14 days ago, your user pool
+ * must have been on the Plus feature plan for the past 14 days.
+ *
+ * - The recovery point must be at least 15 minutes in the past and can't be
+ * earlier than the creation time of the user pool.
+ *
+ * - A user pool can have only one active recovery at a time.
+ *
+ * - An Amazon Web Services account can have up to five active recoveries at a time
+ * across all of its user pools. An organization in Amazon Web Services Organizations can have up
+ * to ten active recoveries at a time across all of its accounts.
+ *
+ * - You can complete one recovery of a user pool in a 24-hour period.
+ *
+ * - You can create up to three recovery previews of a user pool, ten recovery
+ * previews in an Amazon Web Services account, and 15 recovery previews in an
+ * organization in Amazon Web Services Organizations in a 24-hour period. You can create up to
+ * ten recovery previews of a user pool in a 30-day period.
+ *
+ * - You can't initiate a recovery while a user import job is in progress in
+ * your user pool. Wait for the import job to complete, or stop it with a request, and then initiate the
+ * recovery.
+ *
+ * - In a user pool with multi-Region replication, you can initiate a recovery only
+ * in the primary Amazon Web Services Region, and only after replication is complete.
+ *
+ * - If your user pool uses a customer managed key in KMS for encryption, the key
+ * must remain enabled and accessible to Amazon Cognito for the duration of the
+ * recovery.
+ *
+ * - Some user pools don't support point-in-time recovery, for example some
+ * older user pools and user pools that contain user data with characters or
+ * formats that point-in-time recovery doesn't support. If your user pool
+ * doesn't support it, Amazon Cognito returns an error when you initiate a
+ * recovery. To get help with this limitation, contact Amazon Web Services Support.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const initiatePointInTimeRecovery: API.OperationMethod<
+  InitiatePointInTimeRecoveryRequest & RegionInput,
+  InitiatePointInTimeRecoveryResponse,
+  InitiatePointInTimeRecoveryError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2688, __c84, 0) as any as S.Schema<InitiatePointInTimeRecoveryRequest>,
+  output: __S(6307, __c197, 3) as any as S.Schema<InitiatePointInTimeRecoveryResponse>,
+  errors: [
+    ConcurrentModificationException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    LimitExceededException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "InitiatePointInTimeRecovery",
+  telemetry: TELEMETRY,
+  span: "InitiatePointInTimeRecovery",
+}));
+
+export type ListCIMDPoliciesError =
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Lists the Client ID Metadata Document (CIMD) policies in a user pool.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const listCIMDPolicies: API.PaginatedOperationMethod<
+  ListCIMDPoliciesRequest & RegionInput,
+  ListCIMDPoliciesResponse,
+  ListCIMDPoliciesError,
+  Credentials | HttpClient.HttpClient,
+  CIMDPolicySummaryType
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2720, __c85, 0) as any as S.Schema<ListCIMDPoliciesRequest>,
+  output: __S(2723, __c85, 3) as any as S.Schema<ListCIMDPoliciesResponse>,
+  errors: [
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListCIMDPolicies",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "CIMDPolicies",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListCIMDPolicies",
+})) as any;
+
+export type ListClientMetadataURLsError =
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Lists the client ID metadata document URLs that Amazon Cognito has received for a
+ * Client ID Metadata Document (CIMD) policy, with the cache state of each URL.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const listClientMetadataURLs: API.PaginatedOperationMethod<
+  ListClientMetadataURLsRequest & RegionInput,
+  ListClientMetadataURLsResponse,
+  ListClientMetadataURLsError,
+  Credentials | HttpClient.HttpClient,
+  ClientMetadataURLType
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2752, __c86, 0) as any as S.Schema<ListClientMetadataURLsRequest>,
+  output: __S(2755, __c86, 3) as any as S.Schema<ListClientMetadataURLsResponse>,
+  errors: [
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListClientMetadataURLs",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "ClientMetadataURLs",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListClientMetadataURLs",
+})) as any;
 
 export type ListDevicesError =
   | ForbiddenException
@@ -7307,13 +8425,13 @@ export type ListDevicesError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const listDevices: API.OperationMethod<
-  ListDevicesRequest,
+  ListDevicesRequest & RegionInput,
   ListDevicesResponse,
   ListDevicesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<ListDevicesRequest>,
-  output: __S(4641, __c145, 1) as any as S.Schema<ListDevicesResponse>,
+  input: __S(2784, __c87, 0) as any as S.Schema<ListDevicesRequest>,
+  output: __S(5601, __c175, 1) as any as S.Schema<ListDevicesResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -7327,6 +8445,7 @@ export const listDevices: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDevices",
@@ -7356,14 +8475,14 @@ export type ListGroupsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listGroups: API.PaginatedOperationMethod<
-  ListGroupsRequest,
+  ListGroupsRequest & RegionInput,
   ListGroupsResponse,
   ListGroupsError,
   Credentials | HttpClient.HttpClient,
   GroupType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2112, __c66, 0) as any as S.Schema<ListGroupsRequest>,
-  output: __S(4705, __c147, 1) as any as S.Schema<ListGroupsResponse>,
+  input: __S(2816, __c88, 0) as any as S.Schema<ListGroupsRequest>,
+  output: __S(5697, __c178, 1) as any as S.Schema<ListGroupsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7372,6 +8491,7 @@ export const listGroups: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGroups",
@@ -7407,14 +8527,14 @@ export type ListIdentityProvidersError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listIdentityProviders: API.PaginatedOperationMethod<
-  ListIdentityProvidersRequest,
+  ListIdentityProvidersRequest & RegionInput,
   ListIdentityProvidersResponse,
   ListIdentityProvidersError,
   Credentials | HttpClient.HttpClient,
   ProviderDescription
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2144, __c67, 0) as any as S.Schema<ListIdentityProvidersRequest>,
-  output: __S(2147, __c67, 3) as any as S.Schema<ListIdentityProvidersResponse>,
+  input: __S(2848, __c89, 0) as any as S.Schema<ListIdentityProvidersRequest>,
+  output: __S(2851, __c89, 3) as any as S.Schema<ListIdentityProvidersResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7422,6 +8542,7 @@ export const listIdentityProviders: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIdentityProviders",
@@ -7434,6 +8555,55 @@ export const listIdentityProviders: API.PaginatedOperationMethod<
   telemetry: TELEMETRY,
   span: "ListIdentityProviders",
 })) as any;
+
+export type ListPointInTimeRecoveriesError =
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Lists the point-in-time recoveries of a user pool, including the active recovery
+ * and past recoveries. The response lists the most recent recoveries first and doesn't
+ * include recovery previews. To get the recovery preview of a recovery, make a request.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const listPointInTimeRecoveries: API.OperationMethod<
+  ListPointInTimeRecoveriesRequest & RegionInput,
+  ListPointInTimeRecoveriesResponse,
+  ListPointInTimeRecoveriesError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2880, __c90, 0) as any as S.Schema<ListPointInTimeRecoveriesRequest>,
+  output: __S(2883, __c90, 3) as any as S.Schema<ListPointInTimeRecoveriesResponse>,
+  errors: [
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListPointInTimeRecoveries",
+  telemetry: TELEMETRY,
+  span: "ListPointInTimeRecoveries",
+}));
 
 export type ListResourceServersError =
   | InternalErrorException
@@ -7458,14 +8628,14 @@ export type ListResourceServersError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listResourceServers: API.PaginatedOperationMethod<
-  ListResourceServersRequest,
+  ListResourceServersRequest & RegionInput,
   ListResourceServersResponse,
   ListResourceServersError,
   Credentials | HttpClient.HttpClient,
   ResourceServerType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2176, __c68, 0) as any as S.Schema<ListResourceServersRequest>,
-  output: __S(2178, __c68, 2) as any as S.Schema<ListResourceServersResponse>,
+  input: __S(2912, __c91, 0) as any as S.Schema<ListResourceServersRequest>,
+  output: __S(2914, __c91, 2) as any as S.Schema<ListResourceServersResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7474,6 +8644,7 @@ export const listResourceServers: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResourceServers",
@@ -7501,13 +8672,13 @@ export type ListTagsForResourceError =
  * resources.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c69, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(2209, __c69, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(2944, __c92, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(2945, __c92, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7516,6 +8687,7 @@ export const listTagsForResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -7545,13 +8717,13 @@ export type ListTermsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listTerms: API.OperationMethod<
-  ListTermsRequest,
+  ListTermsRequest & RegionInput,
   ListTermsResponse,
   ListTermsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<ListTermsRequest>,
-  output: __S(2243, __c70, 3) as any as S.Schema<ListTermsResponse>,
+  input: __S(2976, __c93, 0) as any as S.Schema<ListTermsRequest>,
+  output: __S(2979, __c93, 3) as any as S.Schema<ListTermsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7560,6 +8732,7 @@ export const listTerms: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTerms",
@@ -7591,13 +8764,13 @@ export type ListUserImportJobsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listUserImportJobs: API.OperationMethod<
-  ListUserImportJobsRequest,
+  ListUserImportJobsRequest & RegionInput,
   ListUserImportJobsResponse,
   ListUserImportJobsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c71, 0) as any as S.Schema<ListUserImportJobsRequest>,
-  output: __S(2274, __c71, 2) as any as S.Schema<ListUserImportJobsResponse>,
+  input: __S(3008, __c94, 0) as any as S.Schema<ListUserImportJobsRequest>,
+  output: __S(3010, __c94, 2) as any as S.Schema<ListUserImportJobsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7606,6 +8779,7 @@ export const listUserImportJobs: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUserImportJobs",
@@ -7636,14 +8810,14 @@ export type ListUserPoolClientsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listUserPoolClients: API.PaginatedOperationMethod<
-  ListUserPoolClientsRequest,
+  ListUserPoolClientsRequest & RegionInput,
   ListUserPoolClientsResponse,
   ListUserPoolClientsError,
   Credentials | HttpClient.HttpClient,
   UserPoolClientDescription
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2304, __c72, 0) as any as S.Schema<ListUserPoolClientsRequest>,
-  output: __S(2307, __c72, 3) as any as S.Schema<ListUserPoolClientsResponse>,
+  input: __S(3040, __c95, 0) as any as S.Schema<ListUserPoolClientsRequest>,
+  output: __S(3043, __c95, 3) as any as S.Schema<ListUserPoolClientsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7652,6 +8826,7 @@ export const listUserPoolClients: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUserPoolClients",
@@ -7676,13 +8851,13 @@ export type ListUserPoolClientSecretsError =
  * Lists all client secrets associated with a user pool app client. Returns metadata about the secrets. The response does not include pagination tokens as there are only 2 secrets at any given time and we return both with every ListUserPoolClientSecrets call. For security reasons, the response never reveals the actual secret value in ClientSecretValue.
  */
 export const listUserPoolClientSecrets: API.OperationMethod<
-  ListUserPoolClientSecretsRequest,
+  ListUserPoolClientSecretsRequest & RegionInput,
   ListUserPoolClientSecretsResponse,
   ListUserPoolClientSecretsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2336, __c73, 0) as any as S.Schema<ListUserPoolClientSecretsRequest>,
-  output: __S(2338, __c73, 2) as any as S.Schema<ListUserPoolClientSecretsResponse>,
+  input: __S(3072, __c96, 0) as any as S.Schema<ListUserPoolClientSecretsRequest>,
+  output: __S(3074, __c96, 2) as any as S.Schema<ListUserPoolClientSecretsResponse>,
   errors: [
     InternalServerException,
     InvalidParameterException,
@@ -7690,6 +8865,7 @@ export const listUserPoolClientSecrets: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUserPoolClientSecrets",
@@ -7721,13 +8897,13 @@ export type ListUserPoolReplicasError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listUserPoolReplicas: API.OperationMethod<
-  ListUserPoolReplicasRequest,
+  ListUserPoolReplicasRequest & RegionInput,
   ListUserPoolReplicasResponse,
   ListUserPoolReplicasError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2368, __c74, 0) as any as S.Schema<ListUserPoolReplicasRequest>,
-  output: __S(2370, __c74, 2) as any as S.Schema<ListUserPoolReplicasResponse>,
+  input: __S(3104, __c97, 0) as any as S.Schema<ListUserPoolReplicasRequest>,
+  output: __S(3106, __c97, 2) as any as S.Schema<ListUserPoolReplicasResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7736,6 +8912,7 @@ export const listUserPoolReplicas: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUserPoolReplicas",
@@ -7763,20 +8940,21 @@ export type ListUserPoolsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listUserPools: API.PaginatedOperationMethod<
-  ListUserPoolsRequest,
+  ListUserPoolsRequest & RegionInput,
   ListUserPoolsResponse,
   ListUserPoolsError,
   Credentials | HttpClient.HttpClient,
   UserPoolDescriptionType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2400, __c75, 0) as any as S.Schema<ListUserPoolsRequest>,
-  output: __S(2403, __c75, 3) as any as S.Schema<ListUserPoolsResponse>,
+  input: __S(3136, __c98, 0) as any as S.Schema<ListUserPoolsRequest>,
+  output: __S(3139, __c98, 3) as any as S.Schema<ListUserPoolsResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
     NotAuthorizedException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUserPools",
@@ -7817,14 +8995,14 @@ export type ListUsersError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listUsers: API.PaginatedOperationMethod<
-  ListUsersRequest,
+  ListUsersRequest & RegionInput,
   ListUsersResponse,
   ListUsersError,
   Credentials | HttpClient.HttpClient,
   UserType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2432, __c76, 0) as any as S.Schema<ListUsersRequest>,
-  output: __S(2433, __c76, 1) as any as S.Schema<ListUsersResponse>,
+  input: __S(3168, __c99, 0) as any as S.Schema<ListUsersRequest>,
+  output: __S(3169, __c99, 1) as any as S.Schema<ListUsersResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7833,6 +9011,7 @@ export const listUsers: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUsers",
@@ -7845,6 +9024,54 @@ export const listUsers: API.PaginatedOperationMethod<
   telemetry: TELEMETRY,
   span: "ListUsers",
 })) as any;
+
+export type ListUserSessionsError =
+  | ForbiddenException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | PasswordResetRequiredException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | UserNotConfirmedException
+  | UserNotFoundException
+  | CommonErrors;
+/**
+ * Lists the active sessions for the currently signed-in user. Amazon Cognito authorizes this
+ * operation with the user's access token and returns all of the user's active sessions
+ * across every app client in the user pool, including both token sessions and SSO
+ * sessions. The `IsCurrentSession` field identifies the session that the
+ * calling access token belongs to. The results are eventually consistent, and new
+ * sessions are typically included within a few seconds.
+ */
+export const listUserSessions: API.OperationMethod<
+  ListUserSessionsRequest & RegionInput,
+  ListUserSessionsResponse,
+  ListUserSessionsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(3232, __c101, 0) as any as S.Schema<ListUserSessionsRequest>,
+  output: __S(5795, __c181, 3) as any as S.Schema<ListUserSessionsResponse>,
+  errors: [
+    ForbiddenException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    PasswordResetRequiredException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+    UserNotConfirmedException,
+    UserNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListUserSessions",
+  telemetry: TELEMETRY,
+  span: "ListUserSessions",
+}));
 
 export type ListUsersInGroupError =
   | InternalErrorException
@@ -7869,14 +9096,14 @@ export type ListUsersInGroupError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const listUsersInGroup: API.PaginatedOperationMethod<
-  ListUsersInGroupRequest,
+  ListUsersInGroupRequest & RegionInput,
   ListUsersInGroupResponse,
   ListUsersInGroupError,
   Credentials | HttpClient.HttpClient,
   UserType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2496, __c78, 0) as any as S.Schema<ListUsersInGroupRequest>,
-  output: __S(2497, __c78, 1) as any as S.Schema<ListUsersInGroupResponse>,
+  input: __S(3264, __c102, 0) as any as S.Schema<ListUsersInGroupRequest>,
+  output: __S(3265, __c102, 1) as any as S.Schema<ListUsersInGroupResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -7885,6 +9112,7 @@ export const listUsersInGroup: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUsersInGroup",
@@ -7920,13 +9148,13 @@ export type ListWebAuthnCredentialsError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const listWebAuthnCredentials: API.OperationMethod<
-  ListWebAuthnCredentialsRequest,
+  ListWebAuthnCredentialsRequest & RegionInput,
   ListWebAuthnCredentialsResponse,
   ListWebAuthnCredentialsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2528, __c79, 0) as any as S.Schema<ListWebAuthnCredentialsRequest>,
-  output: __S(2531, __c79, 3) as any as S.Schema<ListWebAuthnCredentialsResponse>,
+  input: __S(3296, __c103, 0) as any as S.Schema<ListWebAuthnCredentialsRequest>,
+  output: __S(3299, __c103, 3) as any as S.Schema<ListWebAuthnCredentialsResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -7937,6 +9165,7 @@ export const listWebAuthnCredentials: API.OperationMethod<
     PasswordResetRequiredException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWebAuthnCredentials",
@@ -7992,13 +9221,13 @@ export type ResendConfirmationCodeError =
  * Developer Guide.
  */
 export const resendConfirmationCode: API.OperationMethod<
-  ResendConfirmationCodeRequest,
+  ResendConfirmationCodeRequest & RegionInput,
   ResendConfirmationCodeResponse,
   ResendConfirmationCodeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2560, __c80, 0) as any as S.Schema<ResendConfirmationCodeRequest>,
-  output: __S(1376, __c43, 0) as any as S.Schema<ResendConfirmationCodeResponse>,
+  input: __S(3328, __c104, 0) as any as S.Schema<ResendConfirmationCodeRequest>,
+  output: __S(1824, __c57, 0) as any as S.Schema<ResendConfirmationCodeResponse>,
   errors: [
     CodeDeliveryFailureException,
     ForbiddenException,
@@ -8017,6 +9246,7 @@ export const resendConfirmationCode: API.OperationMethod<
     UserLambdaValidationException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResendConfirmationCode",
@@ -8083,13 +9313,13 @@ export type RespondToAuthChallengeError =
  * Developer Guide.
  */
 export const respondToAuthChallenge: API.OperationMethod<
-  RespondToAuthChallengeRequest,
+  RespondToAuthChallengeRequest & RegionInput,
   RespondToAuthChallengeResponse,
   RespondToAuthChallengeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<RespondToAuthChallengeRequest>,
-  output: __S(4512, __c141, 0) as any as S.Schema<RespondToAuthChallengeResponse>,
+  input: __S(3360, __c105, 0) as any as S.Schema<RespondToAuthChallengeRequest>,
+  output: __S(5472, __c171, 0) as any as S.Schema<RespondToAuthChallengeResponse>,
   errors: [
     AliasExistsException,
     CodeMismatchException,
@@ -8116,6 +9346,7 @@ export const respondToAuthChallenge: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RespondToAuthChallenge",
@@ -8144,13 +9375,13 @@ export type RevokeTokenError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const revokeToken: API.OperationMethod<
-  RevokeTokenRequest,
+  RevokeTokenRequest & RegionInput,
   RevokeTokenResponse,
   RevokeTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2624, __c82, 0) as any as S.Schema<RevokeTokenRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<RevokeTokenResponse>,
+  input: __S(3392, __c106, 0) as any as S.Schema<RevokeTokenRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<RevokeTokenResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -8161,11 +9392,58 @@ export const revokeToken: API.OperationMethod<
     UnsupportedOperationException,
     UnsupportedTokenTypeException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RevokeToken",
   telemetry: TELEMETRY,
   span: "RevokeToken",
+}));
+
+export type RevokeUserSessionError =
+  | ForbiddenException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | PasswordResetRequiredException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | UserNotConfirmedException
+  | UserNotFoundException
+  | CommonErrors;
+/**
+ * Revokes a specific session for the currently signed-in user. Amazon Cognito authorizes this
+ * operation with the user's access token, revokes all refresh and access tokens that are
+ * associated with the session, and deletes the session record. You can't revoke the
+ * session that the calling access token belongs to.
+ */
+export const revokeUserSession: API.OperationMethod<
+  RevokeUserSessionRequest & RegionInput,
+  RevokeUserSessionResponse,
+  RevokeUserSessionError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(3424, __c107, 0) as any as S.Schema<RevokeUserSessionRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<RevokeUserSessionResponse>,
+  errors: [
+    ForbiddenException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    PasswordResetRequiredException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+    UserNotConfirmedException,
+    UserNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "RevokeUserSession",
+  telemetry: TELEMETRY,
+  span: "RevokeUserSession",
 }));
 
 export type SetLogDeliveryConfigurationError =
@@ -8183,13 +9461,13 @@ export type SetLogDeliveryConfigurationError =
  * pool logs.
  */
 export const setLogDeliveryConfiguration: API.OperationMethod<
-  SetLogDeliveryConfigurationRequest,
+  SetLogDeliveryConfigurationRequest & RegionInput,
   SetLogDeliveryConfigurationResponse,
   SetLogDeliveryConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2656, __c83, 0) as any as S.Schema<SetLogDeliveryConfigurationRequest>,
-  output: __S(1638, __c51, 6) as any as S.Schema<SetLogDeliveryConfigurationResponse>,
+  input: __S(3456, __c108, 0) as any as S.Schema<SetLogDeliveryConfigurationRequest>,
+  output: __S(2118, __c66, 6) as any as S.Schema<SetLogDeliveryConfigurationResponse>,
   errors: [
     FeatureUnavailableInTierException,
     InternalErrorException,
@@ -8198,6 +9476,7 @@ export const setLogDeliveryConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetLogDeliveryConfiguration",
@@ -8244,13 +9523,13 @@ export type SetRiskConfigurationError =
  * maintain consistency across replicas.
  */
 export const setRiskConfiguration: API.OperationMethod<
-  SetRiskConfigurationRequest,
+  SetRiskConfigurationRequest & RegionInput,
   SetRiskConfigurationResponse,
   SetRiskConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<SetRiskConfigurationRequest>,
-  output: __S(1097, __c34, 9) as any as S.Schema<SetRiskConfigurationResponse>,
+  input: __S(3488, __c109, 0) as any as S.Schema<SetRiskConfigurationRequest>,
+  output: __S(1545, __c48, 9) as any as S.Schema<SetRiskConfigurationResponse>,
   errors: [
     CodeDeliveryFailureException,
     InternalErrorException,
@@ -8262,6 +9541,7 @@ export const setRiskConfiguration: API.OperationMethod<
     TooManyRequestsException,
     UserPoolAddOnNotEnabledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetRiskConfiguration",
@@ -8297,13 +9577,13 @@ export type SetUICustomizationError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const setUICustomization: API.OperationMethod<
-  SetUICustomizationRequest,
+  SetUICustomizationRequest & RegionInput,
   SetUICustomizationResponse,
   SetUICustomizationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2720, __c85, 0) as any as S.Schema<SetUICustomizationRequest>,
-  output: __S(1825, __c57, 1) as any as S.Schema<SetUICustomizationResponse>,
+  input: __S(3520, __c110, 0) as any as S.Schema<SetUICustomizationRequest>,
+  output: __S(2305, __c72, 1) as any as S.Schema<SetUICustomizationResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -8312,6 +9592,7 @@ export const setUICustomization: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetUICustomization",
@@ -8349,13 +9630,13 @@ export type SetUserMFAPreferenceError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const setUserMFAPreference: API.OperationMethod<
-  SetUserMFAPreferenceRequest,
+  SetUserMFAPreferenceRequest & RegionInput,
   SetUserMFAPreferenceResponse,
   SetUserMFAPreferenceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2752, __c86, 0) as any as S.Schema<SetUserMFAPreferenceRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<SetUserMFAPreferenceResponse>,
+  input: __S(3552, __c111, 0) as any as S.Schema<SetUserMFAPreferenceRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<SetUserMFAPreferenceResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -8367,11 +9648,56 @@ export const setUserMFAPreference: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetUserMFAPreference",
   telemetry: TELEMETRY,
   span: "SetUserMFAPreference",
+}));
+
+export type SetUserPoolClientSessionConfigurationError =
+  | ConcurrentModificationException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Sets the session configuration for a user pool app client. The configurable
+ * client-level setting is the maximum validity period for silent reuse of an SSO session.
+ * This operation performs a full replacement of the client-level session configuration;
+ * every request parameter is required, and session tracking must be enabled for the user
+ * pool. The user pool must be in the Essentials or Plus tier. Otherwise, this operation
+ * returns a `FeatureUnavailableInTierException`.
+ */
+export const setUserPoolClientSessionConfiguration: API.OperationMethod<
+  SetUserPoolClientSessionConfigurationRequest & RegionInput,
+  SetUserPoolClientSessionConfigurationResponse,
+  SetUserPoolClientSessionConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(3584, __c112, 0) as any as S.Schema<SetUserPoolClientSessionConfigurationRequest>,
+  output: __S(2465, __c77, 1) as any as S.Schema<SetUserPoolClientSessionConfigurationResponse>,
+  errors: [
+    ConcurrentModificationException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "SetUserPoolClientSessionConfiguration",
+  telemetry: TELEMETRY,
+  span: "SetUserPoolClientSessionConfiguration",
 }));
 
 export type SetUserPoolMfaConfigError =
@@ -8408,13 +9734,13 @@ export type SetUserPoolMfaConfigError =
  * Developer Guide.
  */
 export const setUserPoolMfaConfig: API.OperationMethod<
-  SetUserPoolMfaConfigRequest,
+  SetUserPoolMfaConfigRequest & RegionInput,
   SetUserPoolMfaConfigResponse,
   SetUserPoolMfaConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2784, __c87, 0) as any as S.Schema<SetUserPoolMfaConfigRequest>,
-  output: __S(1987, __c62, 3) as any as S.Schema<SetUserPoolMfaConfigResponse>,
+  input: __S(3616, __c113, 0) as any as S.Schema<SetUserPoolMfaConfigRequest>,
+  output: __S(2531, __c79, 3) as any as S.Schema<SetUserPoolMfaConfigResponse>,
   errors: [
     ConcurrentModificationException,
     FeatureUnavailableInTierException,
@@ -8427,11 +9753,55 @@ export const setUserPoolMfaConfig: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetUserPoolMfaConfig",
   telemetry: TELEMETRY,
   span: "SetUserPoolMfaConfig",
+}));
+
+export type SetUserPoolSessionConfigurationError =
+  | ConcurrentModificationException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Enables or disables session tracking for a user pool, and sets the pool-wide maximum
+ * number of active token sessions that each user can have. This operation performs a
+ * full replacement of the pool-level session configuration; every request parameter is
+ * required. The user pool must be in the Essentials or Plus tier. Otherwise, this
+ * operation returns a `FeatureUnavailableInTierException`.
+ */
+export const setUserPoolSessionConfiguration: API.OperationMethod<
+  SetUserPoolSessionConfigurationRequest & RegionInput,
+  SetUserPoolSessionConfigurationResponse,
+  SetUserPoolSessionConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(3648, __c114, 0) as any as S.Schema<SetUserPoolSessionConfigurationRequest>,
+  output: __S(2593, __c81, 1) as any as S.Schema<SetUserPoolSessionConfigurationResponse>,
+  errors: [
+    ConcurrentModificationException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "SetUserPoolSessionConfiguration",
+  telemetry: TELEMETRY,
+  span: "SetUserPoolSessionConfiguration",
 }));
 
 export type SetUserSettingsError =
@@ -8458,13 +9828,13 @@ export type SetUserSettingsError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const setUserSettings: API.OperationMethod<
-  SetUserSettingsRequest,
+  SetUserSettingsRequest & RegionInput,
   SetUserSettingsResponse,
   SetUserSettingsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2816, __c88, 0) as any as S.Schema<SetUserSettingsRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<SetUserSettingsResponse>,
+  input: __S(3680, __c115, 0) as any as S.Schema<SetUserSettingsRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<SetUserSettingsResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -8476,6 +9846,7 @@ export const setUserSettings: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetUserSettings",
@@ -8535,13 +9906,13 @@ export type SignUpError =
  * state.
  */
 export const signUp: API.OperationMethod<
-  SignUpRequest,
+  SignUpRequest & RegionInput,
   SignUpResponse,
   SignUpError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2848, __c89, 0) as any as S.Schema<SignUpRequest>,
-  output: __S(2849, __c89, 1) as any as S.Schema<SignUpResponse>,
+  input: __S(3712, __c116, 0) as any as S.Schema<SignUpRequest>,
+  output: __S(3713, __c116, 1) as any as S.Schema<SignUpResponse>,
   errors: [
     CodeDeliveryFailureException,
     ForbiddenException,
@@ -8561,11 +9932,71 @@ export const signUp: API.OperationMethod<
     UserLambdaValidationException,
     UsernameExistsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SignUp",
   telemetry: TELEMETRY,
   span: "SignUp",
+}));
+
+export type StartPointInTimeRecoveryError =
+  | ConcurrentModificationException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Applies a point-in-time recovery to a user pool. Before you start a recovery, review
+ * the recovery preview in the response to a request. You can start a recovery when
+ * its status is `PREVIEW_GENERATED`.
+ *
+ * When you start a recovery, Amazon Cognito sets its status to `RESTORING` and
+ * restores user data in the user pool to its state at the recovery point. Write
+ * operations in the user pool remain paused until the recovery is complete. Sign-in and
+ * read operations continue to work. When the status of the recovery changes to
+ * `RESTORE_COMPLETED`, Amazon Cognito resumes write operations.
+ *
+ * You can't cancel a recovery after you start it.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const startPointInTimeRecovery: API.OperationMethod<
+  StartPointInTimeRecoveryRequest & RegionInput,
+  StartPointInTimeRecoveryResponse,
+  StartPointInTimeRecoveryError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(3744, __c117, 0) as any as S.Schema<StartPointInTimeRecoveryRequest>,
+  output: __S(6307, __c197, 3) as any as S.Schema<StartPointInTimeRecoveryResponse>,
+  errors: [
+    ConcurrentModificationException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "StartPointInTimeRecovery",
+  telemetry: TELEMETRY,
+  span: "StartPointInTimeRecovery",
 }));
 
 export type StartUserImportJobError =
@@ -8583,13 +10014,13 @@ export type StartUserImportJobError =
  * see Importing users from a CSV file.
  */
 export const startUserImportJob: API.OperationMethod<
-  StartUserImportJobRequest,
+  StartUserImportJobRequest & RegionInput,
   StartUserImportJobResponse,
   StartUserImportJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2880, __c90, 0) as any as S.Schema<StartUserImportJobRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<StartUserImportJobResponse>,
+  input: __S(3776, __c118, 0) as any as S.Schema<StartUserImportJobRequest>,
+  output: __S(416, __c13, 0) as any as S.Schema<StartUserImportJobResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -8599,6 +10030,7 @@ export const startUserImportJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartUserImportJob",
@@ -8627,13 +10059,13 @@ export type StartWebAuthnRegistrationError =
  * Authorize this action with a signed-in user's access token. It must include the scope `aws.cognito.signin.user.admin`.
  */
 export const startWebAuthnRegistration: API.OperationMethod<
-  StartWebAuthnRegistrationRequest,
+  StartWebAuthnRegistrationRequest & RegionInput,
   StartWebAuthnRegistrationResponse,
   StartWebAuthnRegistrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2912, __c91, 0) as any as S.Schema<StartWebAuthnRegistrationRequest>,
-  output: __S(2913, __c91, 1) as any as S.Schema<StartWebAuthnRegistrationResponse>,
+  input: __S(3808, __c119, 0) as any as S.Schema<StartWebAuthnRegistrationRequest>,
+  output: __S(3809, __c119, 1) as any as S.Schema<StartWebAuthnRegistrationResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -8646,6 +10078,7 @@ export const startWebAuthnRegistration: API.OperationMethod<
     WebAuthnConfigurationMissingException,
     WebAuthnNotEnabledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartWebAuthnRegistration",
@@ -8668,13 +10101,13 @@ export type StopUserImportJobError =
  * users from a CSV file, see Importing users from a CSV file.
  */
 export const stopUserImportJob: API.OperationMethod<
-  StopUserImportJobRequest,
+  StopUserImportJobRequest & RegionInput,
   StopUserImportJobResponse,
   StopUserImportJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2944, __c92, 0) as any as S.Schema<StopUserImportJobRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<StopUserImportJobResponse>,
+  input: __S(3840, __c120, 0) as any as S.Schema<StopUserImportJobRequest>,
+  output: __S(416, __c13, 0) as any as S.Schema<StopUserImportJobResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -8684,6 +10117,7 @@ export const stopUserImportJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopUserImportJob",
@@ -8719,13 +10153,13 @@ export type TagResourceError =
  * many as 50 tags.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2976, __c93, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(3872, __c121, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -8734,6 +10168,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -8753,13 +10188,13 @@ export type UntagResourceError =
  * Given tag IDs that you previously assigned to a user pool, removes them.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3008, __c94, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(3904, __c122, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -8768,6 +10203,7 @@ export const untagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -8807,13 +10243,13 @@ export type UpdateAuthEventFeedbackError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const updateAuthEventFeedback: API.OperationMethod<
-  UpdateAuthEventFeedbackRequest,
+  UpdateAuthEventFeedbackRequest & RegionInput,
   UpdateAuthEventFeedbackResponse,
   UpdateAuthEventFeedbackError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3040, __c95, 0) as any as S.Schema<UpdateAuthEventFeedbackRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<UpdateAuthEventFeedbackResponse>,
+  input: __S(3936, __c123, 0) as any as S.Schema<UpdateAuthEventFeedbackRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<UpdateAuthEventFeedbackResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -8824,11 +10260,114 @@ export const updateAuthEventFeedback: API.OperationMethod<
     UserNotFoundException,
     UserPoolAddOnNotEnabledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAuthEventFeedback",
   telemetry: TELEMETRY,
   span: "UpdateAuthEventFeedback",
+}));
+
+export type UpdateCIMDPolicyError =
+  | ConcurrentModificationException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | LimitExceededException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Updates the configuration of a Client ID Metadata Document (CIMD) policy.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const updateCIMDPolicy: API.OperationMethod<
+  UpdateCIMDPolicyRequest & RegionInput,
+  UpdateCIMDPolicyResponse,
+  UpdateCIMDPolicyError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(3968, __c124, 0) as any as S.Schema<UpdateCIMDPolicyRequest>,
+  output: __S(6561, __c205, 1) as any as S.Schema<UpdateCIMDPolicyResponse>,
+  errors: [
+    ConcurrentModificationException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    LimitExceededException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateCIMDPolicy",
+  telemetry: TELEMETRY,
+  span: "UpdateCIMDPolicy",
+}));
+
+export type UpdateClientMetadataURLStateError =
+  | CachedCIMDURLDoesNotExistException
+  | FeatureUnavailableInTierException
+  | InternalErrorException
+  | InvalidParameterException
+  | NotAuthorizedException
+  | OperationNotEnabledException
+  | ResourceNotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Changes the cache state of a client metadata document URL for a client ID metadata
+ * document (CIMD) policy. Refresh a URL to make Amazon Cognito retrieve the client
+ * metadata document again, or invalidate it to remove the cached document.
+ *
+ * Amazon Cognito evaluates Identity and Access Management (IAM) policies in requests for this API operation. For
+ * this operation, you must use IAM credentials to authorize requests, and you must
+ * grant yourself the corresponding IAM permission in a policy.
+ *
+ * **Learn more**
+ *
+ * - Signing Amazon Web Services API Requests
+ *
+ * - Using the Amazon Cognito user pools API and user pool endpoints
+ */
+export const updateClientMetadataURLState: API.OperationMethod<
+  UpdateClientMetadataURLStateRequest & RegionInput,
+  UpdateClientMetadataURLStateResponse,
+  UpdateClientMetadataURLStateError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(4000, __c125, 0) as any as S.Schema<UpdateClientMetadataURLStateRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<UpdateClientMetadataURLStateResponse>,
+  errors: [
+    CachedCIMDURLDoesNotExistException,
+    FeatureUnavailableInTierException,
+    InternalErrorException,
+    InvalidParameterException,
+    NotAuthorizedException,
+    OperationNotEnabledException,
+    ResourceNotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateClientMetadataURLState",
+  telemetry: TELEMETRY,
+  span: "UpdateClientMetadataURLState",
 }));
 
 export type UpdateDeviceStatusError =
@@ -8860,13 +10399,13 @@ export type UpdateDeviceStatusError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const updateDeviceStatus: API.OperationMethod<
-  UpdateDeviceStatusRequest,
+  UpdateDeviceStatusRequest & RegionInput,
   UpdateDeviceStatusResponse,
   UpdateDeviceStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3072, __c96, 0) as any as S.Schema<UpdateDeviceStatusRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<UpdateDeviceStatusResponse>,
+  input: __S(4032, __c126, 0) as any as S.Schema<UpdateDeviceStatusRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<UpdateDeviceStatusResponse>,
   errors: [
     ForbiddenException,
     InternalErrorException,
@@ -8880,6 +10419,7 @@ export const updateDeviceStatus: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDeviceStatus",
@@ -8910,13 +10450,13 @@ export type UpdateGroupError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateGroup: API.OperationMethod<
-  UpdateGroupRequest,
+  UpdateGroupRequest & RegionInput,
   UpdateGroupResponse,
   UpdateGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3104, __c97, 0) as any as S.Schema<UpdateGroupRequest>,
-  output: __S(5440, __c170, 0) as any as S.Schema<UpdateGroupResponse>,
+  input: __S(4064, __c127, 0) as any as S.Schema<UpdateGroupRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<UpdateGroupResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -8925,6 +10465,7 @@ export const updateGroup: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGroup",
@@ -8958,13 +10499,13 @@ export type UpdateIdentityProviderError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateIdentityProvider: API.OperationMethod<
-  UpdateIdentityProviderRequest,
+  UpdateIdentityProviderRequest & RegionInput,
   UpdateIdentityProviderResponse,
   UpdateIdentityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3136, __c98, 0) as any as S.Schema<UpdateIdentityProviderRequest>,
-  output: __S(5505, __c172, 1) as any as S.Schema<UpdateIdentityProviderResponse>,
+  input: __S(4096, __c128, 0) as any as S.Schema<UpdateIdentityProviderRequest>,
+  output: __S(97, __c3, 1) as any as S.Schema<UpdateIdentityProviderResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -8974,6 +10515,7 @@ export const updateIdentityProvider: API.OperationMethod<
     TooManyRequestsException,
     UnsupportedIdentityProviderException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateIdentityProvider",
@@ -9014,13 +10556,13 @@ export type UpdateManagedLoginBrandingError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateManagedLoginBranding: API.OperationMethod<
-  UpdateManagedLoginBrandingRequest,
+  UpdateManagedLoginBrandingRequest & RegionInput,
   UpdateManagedLoginBrandingResponse,
   UpdateManagedLoginBrandingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3168, __c99, 0) as any as S.Schema<UpdateManagedLoginBrandingRequest>,
-  output: __S(5571, __c174, 3) as any as S.Schema<UpdateManagedLoginBrandingResponse>,
+  input: __S(4128, __c129, 0) as any as S.Schema<UpdateManagedLoginBrandingRequest>,
+  output: __S(163, __c5, 3) as any as S.Schema<UpdateManagedLoginBrandingResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -9030,6 +10572,7 @@ export const updateManagedLoginBranding: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateManagedLoginBranding",
@@ -9064,13 +10607,13 @@ export type UpdateProvisionedLimitError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateProvisionedLimit: API.OperationMethod<
-  UpdateProvisionedLimitRequest,
+  UpdateProvisionedLimitRequest & RegionInput,
   UpdateProvisionedLimitResponse,
   UpdateProvisionedLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3200, __c100, 0) as any as S.Schema<UpdateProvisionedLimitRequest>,
-  output: __S(1698, __c53, 2) as any as S.Schema<UpdateProvisionedLimitResponse>,
+  input: __S(4160, __c130, 0) as any as S.Schema<UpdateProvisionedLimitRequest>,
+  output: __S(2178, __c68, 2) as any as S.Schema<UpdateProvisionedLimitResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -9079,6 +10622,7 @@ export const updateProvisionedLimit: API.OperationMethod<
     ServiceQuotaExceededException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateProvisionedLimit",
@@ -9112,13 +10656,13 @@ export type UpdateResourceServerError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateResourceServer: API.OperationMethod<
-  UpdateResourceServerRequest,
+  UpdateResourceServerRequest & RegionInput,
   UpdateResourceServerResponse,
   UpdateResourceServerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<UpdateResourceServerRequest>,
-  output: __S(5664, __c177, 0) as any as S.Schema<UpdateResourceServerResponse>,
+  input: __S(4192, __c131, 0) as any as S.Schema<UpdateResourceServerRequest>,
+  output: __S(256, __c8, 0) as any as S.Schema<UpdateResourceServerResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -9127,6 +10671,7 @@ export const updateResourceServer: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResourceServer",
@@ -9171,13 +10716,13 @@ export type UpdateTermsError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateTerms: API.OperationMethod<
-  UpdateTermsRequest,
+  UpdateTermsRequest & RegionInput,
   UpdateTermsResponse,
   UpdateTermsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3264, __c102, 0) as any as S.Schema<UpdateTermsRequest>,
-  output: __S(5729, __c179, 1) as any as S.Schema<UpdateTermsResponse>,
+  input: __S(4224, __c132, 0) as any as S.Schema<UpdateTermsRequest>,
+  output: __S(321, __c10, 1) as any as S.Schema<UpdateTermsResponse>,
   errors: [
     ConcurrentModificationException,
     InternalErrorException,
@@ -9188,6 +10733,7 @@ export const updateTerms: API.OperationMethod<
     TermsExistsException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTerms",
@@ -9249,13 +10795,13 @@ export type UpdateUserAttributesError =
  * Developer Guide.
  */
 export const updateUserAttributes: API.OperationMethod<
-  UpdateUserAttributesRequest,
+  UpdateUserAttributesRequest & RegionInput,
   UpdateUserAttributesResponse,
   UpdateUserAttributesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3296, __c103, 0) as any as S.Schema<UpdateUserAttributesRequest>,
-  output: __S(3298, __c103, 2) as any as S.Schema<UpdateUserAttributesResponse>,
+  input: __S(4256, __c133, 0) as any as S.Schema<UpdateUserAttributesRequest>,
+  output: __S(4258, __c133, 2) as any as S.Schema<UpdateUserAttributesResponse>,
   errors: [
     AliasExistsException,
     CodeDeliveryFailureException,
@@ -9278,6 +10824,7 @@ export const updateUserAttributes: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUserAttributes",
@@ -9341,13 +10888,13 @@ export type UpdateUserPoolError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateUserPool: API.OperationMethod<
-  UpdateUserPoolRequest,
+  UpdateUserPoolRequest & RegionInput,
   UpdateUserPoolResponse,
   UpdateUserPoolError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3328, __c104, 0) as any as S.Schema<UpdateUserPoolRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<UpdateUserPoolResponse>,
+  input: __S(4288, __c134, 0) as any as S.Schema<UpdateUserPoolRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<UpdateUserPoolResponse>,
   errors: [
     ConcurrentModificationException,
     FeatureUnavailableInTierException,
@@ -9364,6 +10911,7 @@ export const updateUserPool: API.OperationMethod<
     UserImportInProgressException,
     UserPoolTaggingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUserPool",
@@ -9406,13 +10954,13 @@ export type UpdateUserPoolClientError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateUserPoolClient: API.OperationMethod<
-  UpdateUserPoolClientRequest,
+  UpdateUserPoolClientRequest & RegionInput,
   UpdateUserPoolClientResponse,
   UpdateUserPoolClientError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3360, __c105, 0) as any as S.Schema<UpdateUserPoolClientRequest>,
-  output: __S(292, __c9, 4) as any as S.Schema<UpdateUserPoolClientResponse>,
+  input: __S(4320, __c135, 0) as any as S.Schema<UpdateUserPoolClientRequest>,
+  output: __S(644, __c20, 4) as any as S.Schema<UpdateUserPoolClientResponse>,
   errors: [
     ConcurrentModificationException,
     FeatureUnavailableInTierException,
@@ -9425,6 +10973,7 @@ export const updateUserPoolClient: API.OperationMethod<
     ScopeDoesNotExistException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUserPoolClient",
@@ -9477,13 +11026,13 @@ export type UpdateUserPoolDomainError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateUserPoolDomain: API.OperationMethod<
-  UpdateUserPoolDomainRequest,
+  UpdateUserPoolDomainRequest & RegionInput,
   UpdateUserPoolDomainResponse,
   UpdateUserPoolDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3392, __c106, 0) as any as S.Schema<UpdateUserPoolDomainRequest>,
-  output: __S(384, __c12, 0) as any as S.Schema<UpdateUserPoolDomainResponse>,
+  input: __S(4352, __c136, 0) as any as S.Schema<UpdateUserPoolDomainRequest>,
+  output: __S(736, __c23, 0) as any as S.Schema<UpdateUserPoolDomainResponse>,
   errors: [
     ConcurrentModificationException,
     FeatureUnavailableInTierException,
@@ -9494,6 +11043,7 @@ export const updateUserPoolDomain: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUserPoolDomain",
@@ -9525,13 +11075,13 @@ export type UpdateUserPoolReplicaError =
  * - Using the Amazon Cognito user pools API and user pool endpoints
  */
 export const updateUserPoolReplica: API.OperationMethod<
-  UpdateUserPoolReplicaRequest,
+  UpdateUserPoolReplicaRequest & RegionInput,
   UpdateUserPoolReplicaResponse,
   UpdateUserPoolReplicaError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3424, __c107, 0) as any as S.Schema<UpdateUserPoolReplicaRequest>,
-  output: __S(480, __c15, 0) as any as S.Schema<UpdateUserPoolReplicaResponse>,
+  input: __S(4384, __c137, 0) as any as S.Schema<UpdateUserPoolReplicaRequest>,
+  output: __S(832, __c26, 0) as any as S.Schema<UpdateUserPoolReplicaResponse>,
   errors: [
     InternalErrorException,
     InvalidParameterException,
@@ -9540,6 +11090,7 @@ export const updateUserPoolReplica: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUserPoolReplica",
@@ -9575,13 +11126,13 @@ export type VerifySoftwareTokenError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const verifySoftwareToken: API.OperationMethod<
-  VerifySoftwareTokenRequest,
+  VerifySoftwareTokenRequest & RegionInput,
   VerifySoftwareTokenResponse,
   VerifySoftwareTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3456, __c108, 0) as any as S.Schema<VerifySoftwareTokenRequest>,
-  output: __S(3457, __c108, 1) as any as S.Schema<VerifySoftwareTokenResponse>,
+  input: __S(4416, __c138, 0) as any as S.Schema<VerifySoftwareTokenRequest>,
+  output: __S(4417, __c138, 1) as any as S.Schema<VerifySoftwareTokenResponse>,
   errors: [
     CodeMismatchException,
     EnableSoftwareTokenMFAException,
@@ -9598,6 +11149,7 @@ export const verifySoftwareToken: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifySoftwareToken",
@@ -9638,13 +11190,13 @@ export type VerifyUserAttributeError =
  * Amazon Cognito, see Using the Amazon Cognito user pools API and user pool endpoints.
  */
 export const verifyUserAttribute: API.OperationMethod<
-  VerifyUserAttributeRequest,
+  VerifyUserAttributeRequest & RegionInput,
   VerifyUserAttributeResponse,
   VerifyUserAttributeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3488, __c109, 0) as any as S.Schema<VerifyUserAttributeRequest>,
-  output: __S(3584, __c112, 0) as any as S.Schema<VerifyUserAttributeResponse>,
+  input: __S(4448, __c139, 0) as any as S.Schema<VerifyUserAttributeRequest>,
+  output: __S(4544, __c142, 0) as any as S.Schema<VerifyUserAttributeResponse>,
   errors: [
     AliasExistsException,
     CodeMismatchException,
@@ -9661,6 +11213,7 @@ export const verifyUserAttribute: API.OperationMethod<
     UserNotConfirmedException,
     UserNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyUserAttribute",
@@ -9674,6 +11227,190 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          GroupName: S.String,
+          UserPoolId: S.String,
+          Description: S.optional(S.String),
+          RoleArn: S.optional(S.String),
+          Precedence: S.optional(S.Number),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateGroupRequest" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Group: S.optional(__S(5664, __c177, 0)) }).pipe(ns),
+      ).annotate({ identifier: "CreateGroupResponse" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          ProviderName: S.String,
+          ProviderType: S.String,
+          ProviderDetails: __S(4704, __c147, 0),
+          AttributeMapping: S.optional(__S(4704, __c147, 0)),
+          IdpIdentifiers: S.optional(__S(4992, __c156, 0)),
+          AcrMapping: S.optional(__S(4704, __c147, 0)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateIdentityProviderRequest" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.optional(S.String),
+          ProviderName: S.optional(S.String),
+          ProviderType: S.optional(S.String),
+          ProviderDetails: S.optional(__S(4704, __c147, 0)),
+          AttributeMapping: S.optional(__S(4704, __c147, 0)),
+          IdpIdentifiers: S.optional(__S(4992, __c156, 0)),
+          AcrMapping: S.optional(__S(4704, __c147, 0)),
+          LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "IdentityProviderType" });
+    case 1:
+      return S.suspend(() => S.Struct({ IdentityProvider: __S(96, __c3, 0) }).pipe(ns)).annotate({
+        identifier: "CreateIdentityProviderResponse",
+      });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          ClientId: SensitiveString,
+          UseCognitoProvidedValues: S.optional(S.Boolean),
+          Settings: S.optional(S.Any),
+          Assets: S.optional(__S(161, __c5, 1)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateManagedLoginBrandingRequest" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Category: S.String,
+          ColorMode: S.String,
+          Extension: S.String,
+          Bytes: S.optional(T.Blob),
+          ResourceId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AssetType" });
+    case 1:
+      return S.Array(__S(160, __c5, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ManagedLoginBrandingId: S.optional(S.String),
+          UserPoolId: S.optional(S.String),
+          UseCognitoProvidedValues: S.optional(S.Boolean),
+          Settings: S.optional(S.Any),
+          Assets: S.optional(__S(161, __c5, 1)),
+          CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "ManagedLoginBrandingType" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ ManagedLoginBranding: S.optional(__S(162, __c5, 2)) }).pipe(ns),
+      ).annotate({ identifier: "CreateManagedLoginBrandingResponse" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          Identifier: S.String,
+          Name: S.String,
+          Scopes: S.optional(__S(225, __c7, 1)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateResourceServerRequest" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ScopeName: S.String, ScopeDescription: S.String }),
+      ).annotate({ identifier: "ResourceServerScopeType" });
+    case 1:
+      return S.Array(__S(224, __c7, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.optional(S.String),
+          Identifier: S.optional(S.String),
+          Name: S.optional(S.String),
+          Scopes: S.optional(__S(225, __c7, 1)),
+          ManagedBy: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ResourceServerType" });
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ ResourceServer: __S(226, __c7, 2) }).pipe(ns)).annotate({
+        identifier: "CreateResourceServerResponse",
+      });
+  }
+}
+function __c9(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          ClientId: SensitiveString,
+          TermsName: S.String,
+          TermsSource: S.String,
+          Enforcement: S.String,
+          Links: S.optional(__S(4704, __c147, 0)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateTermsRequest" });
+  }
+}
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          TermsId: S.String,
+          UserPoolId: S.String,
+          ClientId: SensitiveString,
+          TermsName: S.String,
+          TermsSource: S.String,
+          Enforcement: S.String,
+          Links: __S(4704, __c147, 0),
+          CreationDate: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          LastModifiedDate: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+        }),
+      ).annotate({ identifier: "TermsType" });
+    case 1:
+      return S.suspend(() => S.Struct({ Terms: S.optional(__S(320, __c10, 0)) }).pipe(ns)).annotate(
+        { identifier: "CreateTermsResponse" },
+      );
+  }
+}
+function __c11(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           JobName: S.String,
           UserPoolId: S.String,
           CloudWatchLogsRoleArn: S.String,
@@ -9682,7 +11419,7 @@ function __c0(j: number): any {
       ).annotate({ identifier: "CreateUserImportJobRequest" });
   }
 }
-function __c1(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9705,51 +11442,52 @@ function __c1(j: number): any {
       ).annotate({ identifier: "UserImportJobType" });
   }
 }
-function __c2(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ UserImportJob: S.optional(__S(32, __c1, 0)) }).pipe(ns),
+        S.Struct({ UserImportJob: S.optional(__S(384, __c12, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateUserImportJobResponse" });
   }
 }
-function __c3(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           PoolName: S.String,
-          Policies: S.optional(__S(226, __c7, 2)),
+          Policies: S.optional(__S(578, __c18, 2)),
           DeletionProtection: S.optional(S.String),
-          LambdaConfig: S.optional(__S(193, __c6, 1)),
-          AutoVerifiedAttributes: S.optional(__S(3904, __c122, 0)),
-          AliasAttributes: S.optional(__S(3904, __c122, 0)),
-          UsernameAttributes: S.optional(__S(3904, __c122, 0)),
+          LambdaConfig: S.optional(__S(545, __c17, 1)),
+          AutoVerifiedAttributes: S.optional(__S(4864, __c152, 0)),
+          AliasAttributes: S.optional(__S(4864, __c152, 0)),
+          UsernameAttributes: S.optional(__S(4864, __c152, 0)),
           SmsVerificationMessage: S.optional(S.String),
           EmailVerificationMessage: S.optional(S.String),
           EmailVerificationSubject: S.optional(S.String),
-          VerificationMessageTemplate: S.optional(__S(227, __c7, 3)),
+          VerificationMessageTemplate: S.optional(__S(579, __c18, 3)),
           SmsAuthenticationMessage: S.optional(S.String),
           MfaConfiguration: S.optional(S.String),
-          UserAttributeUpdateSettings: S.optional(__S(228, __c7, 4)),
-          DeviceConfiguration: S.optional(__S(229, __c7, 5)),
-          EmailConfiguration: S.optional(__S(230, __c7, 6)),
-          SmsConfiguration: S.optional(__S(161, __c5, 1)),
-          UserPoolTags: S.optional(__S(3744, __c117, 0)),
-          AdminCreateUserConfig: S.optional(__S(232, __c7, 8)),
-          Schema: S.optional(__S(3555, __c111, 3)),
-          UserPoolAddOns: S.optional(__S(234, __c7, 10)),
-          UsernameConfiguration: S.optional(__S(128, __c4, 0)),
-          AccountRecoverySetting: S.optional(__S(237, __c7, 13)),
+          UserAttributeUpdateSettings: S.optional(__S(580, __c18, 4)),
+          DeviceConfiguration: S.optional(__S(581, __c18, 5)),
+          EmailConfiguration: S.optional(__S(582, __c18, 6)),
+          SmsConfiguration: S.optional(__S(513, __c16, 1)),
+          UserPoolTags: S.optional(__S(4704, __c147, 0)),
+          AdminCreateUserConfig: S.optional(__S(584, __c18, 8)),
+          Schema: S.optional(__S(4515, __c141, 3)),
+          UserPoolAddOns: S.optional(__S(586, __c18, 10)),
+          DcrConfiguration: S.optional(__S(587, __c18, 11)),
+          UsernameConfiguration: S.optional(__S(480, __c15, 0)),
+          AccountRecoverySetting: S.optional(__S(590, __c18, 14)),
           UserPoolTier: S.optional(S.String),
-          KeyConfiguration: S.optional(__S(238, __c7, 14)),
-          IssuerConfiguration: S.optional(__S(239, __c7, 15)),
-          AcrConfiguration: S.optional(__S(241, __c7, 17)),
+          KeyConfiguration: S.optional(__S(591, __c18, 15)),
+          IssuerConfiguration: S.optional(__S(592, __c18, 16)),
+          AcrConfiguration: S.optional(__S(594, __c18, 18)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateUserPoolRequest" });
   }
 }
-function __c4(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ CaseSensitive: S.Boolean })).annotate({
@@ -9760,50 +11498,51 @@ function __c4(j: number): any {
         S.Struct({
           Id: S.optional(S.String),
           Name: S.optional(S.String),
-          Policies: S.optional(__S(226, __c7, 2)),
+          Policies: S.optional(__S(578, __c18, 2)),
           DeletionProtection: S.optional(S.String),
-          LambdaConfig: S.optional(__S(193, __c6, 1)),
+          LambdaConfig: S.optional(__S(545, __c17, 1)),
           Status: S.optional(S.String),
           LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          SchemaAttributes: S.optional(__S(3555, __c111, 3)),
-          AutoVerifiedAttributes: S.optional(__S(3904, __c122, 0)),
-          AliasAttributes: S.optional(__S(3904, __c122, 0)),
-          UsernameAttributes: S.optional(__S(3904, __c122, 0)),
+          SchemaAttributes: S.optional(__S(4515, __c141, 3)),
+          AutoVerifiedAttributes: S.optional(__S(4864, __c152, 0)),
+          AliasAttributes: S.optional(__S(4864, __c152, 0)),
+          UsernameAttributes: S.optional(__S(4864, __c152, 0)),
           SmsVerificationMessage: S.optional(S.String),
           EmailVerificationMessage: S.optional(S.String),
           EmailVerificationSubject: S.optional(S.String),
-          VerificationMessageTemplate: S.optional(__S(227, __c7, 3)),
+          VerificationMessageTemplate: S.optional(__S(579, __c18, 3)),
           SmsAuthenticationMessage: S.optional(S.String),
-          UserAttributeUpdateSettings: S.optional(__S(228, __c7, 4)),
+          UserAttributeUpdateSettings: S.optional(__S(580, __c18, 4)),
           MfaConfiguration: S.optional(S.String),
-          DeviceConfiguration: S.optional(__S(229, __c7, 5)),
+          DeviceConfiguration: S.optional(__S(581, __c18, 5)),
           EstimatedNumberOfUsers: S.optional(S.Number),
-          EmailConfiguration: S.optional(__S(230, __c7, 6)),
-          SmsConfiguration: S.optional(__S(161, __c5, 1)),
-          UserPoolTags: S.optional(__S(3744, __c117, 0)),
+          EmailConfiguration: S.optional(__S(582, __c18, 6)),
+          SmsConfiguration: S.optional(__S(513, __c16, 1)),
+          UserPoolTags: S.optional(__S(4704, __c147, 0)),
           SmsConfigurationFailure: S.optional(S.String),
           EmailConfigurationFailure: S.optional(S.String),
           Domain: S.optional(S.String),
           CustomDomain: S.optional(S.String),
-          AdminCreateUserConfig: S.optional(__S(232, __c7, 8)),
-          UserPoolAddOns: S.optional(__S(234, __c7, 10)),
-          UsernameConfiguration: S.optional(__S(128, __c4, 0)),
+          AdminCreateUserConfig: S.optional(__S(584, __c18, 8)),
+          UserPoolAddOns: S.optional(__S(586, __c18, 10)),
+          DcrConfiguration: S.optional(__S(587, __c18, 11)),
+          UsernameConfiguration: S.optional(__S(480, __c15, 0)),
           Arn: S.optional(S.String),
-          AccountRecoverySetting: S.optional(__S(237, __c7, 13)),
+          AccountRecoverySetting: S.optional(__S(590, __c18, 14)),
           UserPoolTier: S.optional(S.String),
-          KeyConfiguration: S.optional(__S(238, __c7, 14)),
-          IssuerConfiguration: S.optional(__S(239, __c7, 15)),
-          AcrConfiguration: S.optional(__S(241, __c7, 17)),
+          KeyConfiguration: S.optional(__S(591, __c18, 15)),
+          IssuerConfiguration: S.optional(__S(592, __c18, 16)),
+          AcrConfiguration: S.optional(__S(594, __c18, 18)),
         }),
       ).annotate({ identifier: "UserPoolType" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ UserPool: S.optional(__S(129, __c4, 1)) }).pipe(ns),
+        S.Struct({ UserPool: S.optional(__S(481, __c15, 1)) }).pipe(ns),
       ).annotate({ identifier: "CreateUserPoolResponse" });
   }
 }
-function __c5(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9823,12 +11562,12 @@ function __c5(j: number): any {
           SnsCallerArn: S.optional(S.String),
           ExternalId: S.optional(S.String),
           SnsRegion: S.optional(S.String),
-          EumsSms: S.optional(__S(160, __c5, 0)),
+          EumsSms: S.optional(__S(512, __c16, 0)),
         }),
       ).annotate({ identifier: "SmsConfigurationType" });
   }
 }
-function __c6(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ LambdaVersion: S.String, LambdaArn: S.String })).annotate({
@@ -9847,16 +11586,16 @@ function __c6(j: number): any {
           VerifyAuthChallengeResponse: S.optional(S.String),
           PreTokenGeneration: S.optional(S.String),
           UserMigration: S.optional(S.String),
-          PreTokenGenerationConfig: S.optional(__S(192, __c6, 0)),
-          CustomSMSSender: S.optional(__S(192, __c6, 0)),
-          CustomEmailSender: S.optional(__S(192, __c6, 0)),
+          PreTokenGenerationConfig: S.optional(__S(544, __c17, 0)),
+          CustomSMSSender: S.optional(__S(544, __c17, 0)),
+          CustomEmailSender: S.optional(__S(544, __c17, 0)),
           KMSKeyID: S.optional(S.String),
-          InboundFederation: S.optional(__S(192, __c6, 0)),
+          InboundFederation: S.optional(__S(544, __c17, 0)),
         }),
       ).annotate({ identifier: "LambdaConfigType" });
   }
 }
-function __c7(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9872,13 +11611,13 @@ function __c7(j: number): any {
       ).annotate({ identifier: "PasswordPolicyType" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ AllowedFirstAuthFactors: S.optional(__S(3904, __c122, 0)) }),
+        S.Struct({ AllowedFirstAuthFactors: S.optional(__S(4864, __c152, 0)) }),
       ).annotate({ identifier: "SignInPolicyType" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          PasswordPolicy: S.optional(__S(224, __c7, 0)),
-          SignInPolicy: S.optional(__S(225, __c7, 1)),
+          PasswordPolicy: S.optional(__S(576, __c18, 0)),
+          SignInPolicy: S.optional(__S(577, __c18, 1)),
         }),
       ).annotate({ identifier: "UserPoolPolicyType" });
     case 3:
@@ -9894,7 +11633,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "VerificationMessageTemplateType" });
     case 4:
       return S.suspend(() =>
-        S.Struct({ AttributesRequireVerificationBeforeUpdate: S.optional(__S(3904, __c122, 0)) }),
+        S.Struct({ AttributesRequireVerificationBeforeUpdate: S.optional(__S(4864, __c152, 0)) }),
       ).annotate({ identifier: "UserAttributeUpdateSettingsType" });
     case 5:
       return S.suspend(() =>
@@ -9926,7 +11665,7 @@ function __c7(j: number): any {
         S.Struct({
           AllowAdminCreateUserOnly: S.optional(S.Boolean),
           UnusedAccountValidityDays: S.optional(S.Number),
-          InviteMessageTemplate: S.optional(__S(231, __c7, 7)),
+          InviteMessageTemplate: S.optional(__S(583, __c18, 7)),
         }),
       ).annotate({ identifier: "AdminCreateUserConfigType" });
     case 9:
@@ -9937,36 +11676,46 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AdvancedSecurityMode: S.String,
-          AdvancedSecurityAdditionalFlows: S.optional(__S(233, __c7, 9)),
+          AdvancedSecurityAdditionalFlows: S.optional(__S(585, __c18, 9)),
         }),
       ).annotate({ identifier: "UserPoolAddOnsType" });
     case 11:
+      return S.suspend(() =>
+        S.Struct({
+          EnableStatus: S.optional(S.String),
+          OpenDcrEnabled: S.optional(S.Boolean),
+          AuthenticatedGrantTypes: S.optional(__S(4864, __c152, 0)),
+          OpenDcrGrantTypes: S.optional(__S(4864, __c152, 0)),
+          AllowedScopes: S.optional(__S(4992, __c156, 0)),
+        }),
+      ).annotate({ identifier: "DcrConfigurationType" });
+    case 12:
       return S.suspend(() => S.Struct({ Priority: S.Number, Name: S.String })).annotate({
         identifier: "RecoveryOptionType",
       });
-    case 12:
-      return S.Array(__S(235, __c7, 11));
     case 13:
-      return S.suspend(() =>
-        S.Struct({ RecoveryMechanisms: S.optional(__S(236, __c7, 12)) }),
-      ).annotate({ identifier: "AccountRecoverySettingType" });
+      return S.Array(__S(588, __c18, 12));
     case 14:
+      return S.suspend(() =>
+        S.Struct({ RecoveryMechanisms: S.optional(__S(589, __c18, 13)) }),
+      ).annotate({ identifier: "AccountRecoverySettingType" });
+    case 15:
       return S.suspend(() =>
         S.Struct({ KeyType: S.optional(S.String), KmsKeyArn: S.optional(S.String) }),
       ).annotate({ identifier: "KeyConfigurationType" });
-    case 15:
+    case 16:
       return S.suspend(() => S.Struct({ Type: S.optional(S.String) })).annotate({
         identifier: "IssuerConfigurationType",
       });
-    case 16:
+    case 17:
       return S.suspend(() => S.Struct({ AcrValue: S.String })).annotate({
         identifier: "AcrLevelConfigType",
       });
-    case 17:
-      return S.Record(S.String, /*@__PURE__*/ __S(240, __c7, 16).pipe(S.optional));
+    case 18:
+      return S.Record(S.String, /*@__PURE__*/ __S(593, __c18, 17).pipe(S.optional));
   }
 }
-function __c8(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9978,28 +11727,29 @@ function __c8(j: number): any {
           RefreshTokenValidity: S.optional(S.Number),
           AccessTokenValidity: S.optional(S.Number),
           IdTokenValidity: S.optional(S.Number),
-          TokenValidityUnits: S.optional(__S(288, __c9, 0)),
-          ReadAttributes: S.optional(__S(4032, __c126, 0)),
-          WriteAttributes: S.optional(__S(4032, __c126, 0)),
-          ExplicitAuthFlows: S.optional(__S(3904, __c122, 0)),
-          SupportedIdentityProviders: S.optional(__S(4032, __c126, 0)),
-          CallbackURLs: S.optional(__S(4032, __c126, 0)),
-          LogoutURLs: S.optional(__S(4032, __c126, 0)),
+          TokenValidityUnits: S.optional(__S(640, __c20, 0)),
+          ReadAttributes: S.optional(__S(4992, __c156, 0)),
+          WriteAttributes: S.optional(__S(4992, __c156, 0)),
+          ExplicitAuthFlows: S.optional(__S(4864, __c152, 0)),
+          SupportedIdentityProviders: S.optional(__S(4992, __c156, 0)),
+          CallbackURLs: S.optional(__S(4992, __c156, 0)),
+          LogoutURLs: S.optional(__S(4992, __c156, 0)),
           DefaultRedirectURI: S.optional(S.String),
-          AllowedOAuthFlows: S.optional(__S(3904, __c122, 0)),
-          AllowedOAuthScopes: S.optional(__S(4032, __c126, 0)),
+          AllowedOAuthFlows: S.optional(__S(4864, __c152, 0)),
+          AllowedOAuthScopes: S.optional(__S(4992, __c156, 0)),
           AllowedOAuthFlowsUserPoolClient: S.optional(S.Boolean),
-          AnalyticsConfiguration: S.optional(__S(289, __c9, 1)),
+          AnalyticsConfiguration: S.optional(__S(641, __c20, 1)),
           PreventUserExistenceErrors: S.optional(S.String),
           EnableTokenRevocation: S.optional(S.Boolean),
           EnablePropagateAdditionalUserContextData: S.optional(S.Boolean),
           AuthSessionValidity: S.optional(S.Number),
-          RefreshTokenRotation: S.optional(__S(290, __c9, 2)),
+          RefreshTokenRotation: S.optional(__S(642, __c20, 2)),
+          PublishSecretsInAWSSecretsManager: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateUserPoolClientRequest" });
   }
 }
-function __c9(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10030,37 +11780,39 @@ function __c9(j: number): any {
           ClientName: S.optional(S.String),
           ClientId: S.optional(SensitiveString),
           ClientSecret: S.optional(SensitiveString),
+          ClientSecretArn: S.optional(S.String),
           LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           RefreshTokenValidity: S.optional(S.Number),
           AccessTokenValidity: S.optional(S.Number),
           IdTokenValidity: S.optional(S.Number),
-          TokenValidityUnits: S.optional(__S(288, __c9, 0)),
-          ReadAttributes: S.optional(__S(4032, __c126, 0)),
-          WriteAttributes: S.optional(__S(4032, __c126, 0)),
-          ExplicitAuthFlows: S.optional(__S(3904, __c122, 0)),
-          SupportedIdentityProviders: S.optional(__S(4032, __c126, 0)),
-          CallbackURLs: S.optional(__S(4032, __c126, 0)),
-          LogoutURLs: S.optional(__S(4032, __c126, 0)),
+          TokenValidityUnits: S.optional(__S(640, __c20, 0)),
+          ReadAttributes: S.optional(__S(4992, __c156, 0)),
+          WriteAttributes: S.optional(__S(4992, __c156, 0)),
+          ExplicitAuthFlows: S.optional(__S(4864, __c152, 0)),
+          SupportedIdentityProviders: S.optional(__S(4992, __c156, 0)),
+          CallbackURLs: S.optional(__S(4992, __c156, 0)),
+          LogoutURLs: S.optional(__S(4992, __c156, 0)),
           DefaultRedirectURI: S.optional(S.String),
-          AllowedOAuthFlows: S.optional(__S(3904, __c122, 0)),
-          AllowedOAuthScopes: S.optional(__S(4032, __c126, 0)),
+          AllowedOAuthFlows: S.optional(__S(4864, __c152, 0)),
+          AllowedOAuthScopes: S.optional(__S(4992, __c156, 0)),
           AllowedOAuthFlowsUserPoolClient: S.optional(S.Boolean),
-          AnalyticsConfiguration: S.optional(__S(289, __c9, 1)),
+          AnalyticsConfiguration: S.optional(__S(641, __c20, 1)),
           PreventUserExistenceErrors: S.optional(S.String),
           EnableTokenRevocation: S.optional(S.Boolean),
           EnablePropagateAdditionalUserContextData: S.optional(S.Boolean),
           AuthSessionValidity: S.optional(S.Number),
-          RefreshTokenRotation: S.optional(__S(290, __c9, 2)),
+          RefreshTokenRotation: S.optional(__S(642, __c20, 2)),
+          ClientType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UserPoolClientType" });
     case 4:
       return S.suspend(() =>
-        S.Struct({ UserPoolClient: S.optional(__S(291, __c9, 3)) }).pipe(ns),
+        S.Struct({ UserPoolClient: S.optional(__S(643, __c20, 3)) }).pipe(ns),
       ).annotate({ identifier: "CreateUserPoolClientResponse" });
   }
 }
-function __c10(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10068,13 +11820,13 @@ function __c10(j: number): any {
           Domain: S.String,
           UserPoolId: S.String,
           ManagedLoginVersion: S.optional(S.Number),
-          CustomDomainConfig: S.optional(__S(352, __c11, 0)),
-          Routing: S.optional(__S(354, __c11, 2)),
+          CustomDomainConfig: S.optional(__S(704, __c22, 0)),
+          Routing: S.optional(__S(706, __c22, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateUserPoolDomainRequest" });
   }
 }
-function __c11(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10085,36 +11837,36 @@ function __c11(j: number): any {
         S.Struct({ SecondaryRegion: S.String, PrimaryRoute53HealthCheckId: S.String }),
       ).annotate({ identifier: "FailoverType" });
     case 2:
-      return S.suspend(() => S.Struct({ Failover: S.optional(__S(353, __c11, 1)) })).annotate({
+      return S.suspend(() => S.Struct({ Failover: S.optional(__S(705, __c22, 1)) })).annotate({
         identifier: "RoutingType",
       });
   }
 }
-function __c12(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ManagedLoginVersion: S.optional(S.Number),
           CloudFrontDomain: S.optional(S.String),
-          Routing: S.optional(__S(354, __c11, 2)),
+          Routing: S.optional(__S(706, __c22, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "CreateUserPoolDomainResponse" });
   }
 }
-function __c13(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           RegionName: S.String,
-          UserPoolTags: S.optional(__S(3744, __c117, 0)),
+          UserPoolTags: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateUserPoolReplicaRequest" });
   }
 }
-function __c14(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10127,15 +11879,25 @@ function __c14(j: number): any {
       ).annotate({ identifier: "UserPoolReplicaType" });
   }
 }
-function __c15(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ UserPoolReplica: S.optional(__S(448, __c14, 0)) }).pipe(ns),
+        S.Struct({ UserPoolReplica: S.optional(__S(800, __c25, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateUserPoolReplicaResponse" });
   }
 }
-function __c16(j: number): any {
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String, CIMDPolicyId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "DeleteCIMDPolicyRequest" });
+  }
+}
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10145,7 +11907,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "DeleteGroupRequest" });
   }
 }
-function __c17(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10155,7 +11917,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "DeleteIdentityProviderRequest" });
   }
 }
-function __c18(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10165,7 +11927,7 @@ function __c18(j: number): any {
       ).annotate({ identifier: "DeleteManagedLoginBrandingRequest" });
   }
 }
-function __c19(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10175,7 +11937,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "DeleteResourceServerRequest" });
   }
 }
-function __c20(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10185,7 +11947,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "DeleteTermsRequest" });
   }
 }
-function __c21(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10195,17 +11957,17 @@ function __c21(j: number): any {
       ).annotate({ identifier: "DeleteUserRequest" });
   }
 }
-function __c22(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ UserAttributeNames: __S(4032, __c126, 0), AccessToken: SensitiveString }).pipe(
+        S.Struct({ UserAttributeNames: __S(4992, __c156, 0), AccessToken: SensitiveString }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "DeleteUserAttributesRequest" });
   }
 }
-function __c23(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10215,7 +11977,7 @@ function __c23(j: number): any {
       ).annotate({ identifier: "DeleteUserPoolRequest" });
   }
 }
-function __c24(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10225,7 +11987,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "DeleteUserPoolClientRequest" });
   }
 }
-function __c25(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10237,7 +11999,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "DeleteUserPoolClientSecretRequest" });
   }
 }
-function __c26(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10247,7 +12009,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "DeleteUserPoolDomainRequest" });
   }
 }
-function __c27(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10257,7 +12019,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "DeleteUserPoolReplicaRequest" });
   }
 }
-function __c28(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10267,7 +12029,17 @@ function __c28(j: number): any {
       ).annotate({ identifier: "DeleteWebAuthnCredentialRequest" });
   }
 }
-function __c29(j: number): any {
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String, CIMDPolicyId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "DescribeCIMDPolicyRequest" });
+  }
+}
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10277,7 +12049,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "DescribeIdentityProviderRequest" });
   }
 }
-function __c30(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10289,7 +12061,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "DescribeManagedLoginBrandingRequest" });
   }
 }
-function __c31(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10301,7 +12073,17 @@ function __c31(j: number): any {
       ).annotate({ identifier: "DescribeManagedLoginBrandingByClientRequest" });
   }
 }
-function __c32(j: number): any {
+function __c45(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String, RestoreId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "DescribePointInTimeRecoveryRequest" });
+  }
+}
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10311,7 +12093,7 @@ function __c32(j: number): any {
       ).annotate({ identifier: "DescribeResourceServerRequest" });
   }
 }
-function __c33(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10321,7 +12103,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "DescribeRiskConfigurationRequest" });
   }
 }
-function __c34(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ EventAction: S.String })).annotate({
@@ -10329,7 +12111,7 @@ function __c34(j: number): any {
       });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventFilter: S.optional(__S(3904, __c122, 0)), Actions: __S(1088, __c34, 0) }),
+        S.Struct({ EventFilter: S.optional(__S(4864, __c152, 0)), Actions: __S(1536, __c48, 0) }),
       ).annotate({ identifier: "CompromisedCredentialsRiskConfigurationType" });
     case 2:
       return S.suspend(() =>
@@ -10345,9 +12127,9 @@ function __c34(j: number): any {
           From: S.optional(S.String),
           ReplyTo: S.optional(S.String),
           SourceArn: S.String,
-          BlockEmail: S.optional(__S(1090, __c34, 2)),
-          NoActionEmail: S.optional(__S(1090, __c34, 2)),
-          MfaEmail: S.optional(__S(1090, __c34, 2)),
+          BlockEmail: S.optional(__S(1538, __c48, 2)),
+          NoActionEmail: S.optional(__S(1538, __c48, 2)),
+          MfaEmail: S.optional(__S(1538, __c48, 2)),
         }),
       ).annotate({ identifier: "NotifyConfigurationType" });
     case 4:
@@ -10357,23 +12139,23 @@ function __c34(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          LowAction: S.optional(__S(1092, __c34, 4)),
-          MediumAction: S.optional(__S(1092, __c34, 4)),
-          HighAction: S.optional(__S(1092, __c34, 4)),
+          LowAction: S.optional(__S(1540, __c48, 4)),
+          MediumAction: S.optional(__S(1540, __c48, 4)),
+          HighAction: S.optional(__S(1540, __c48, 4)),
         }),
       ).annotate({ identifier: "AccountTakeoverActionsType" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          NotifyConfiguration: S.optional(__S(1091, __c34, 3)),
-          Actions: __S(1093, __c34, 5),
+          NotifyConfiguration: S.optional(__S(1539, __c48, 3)),
+          Actions: __S(1541, __c48, 5),
         }),
       ).annotate({ identifier: "AccountTakeoverRiskConfigurationType" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          BlockedIPRangeList: S.optional(__S(4032, __c126, 0)),
-          SkippedIPRangeList: S.optional(__S(4032, __c126, 0)),
+          BlockedIPRangeList: S.optional(__S(4992, __c156, 0)),
+          SkippedIPRangeList: S.optional(__S(4992, __c156, 0)),
         }),
       ).annotate({ identifier: "RiskExceptionConfigurationType" });
     case 8:
@@ -10381,19 +12163,19 @@ function __c34(j: number): any {
         S.Struct({
           UserPoolId: S.optional(S.String),
           ClientId: S.optional(SensitiveString),
-          CompromisedCredentialsRiskConfiguration: S.optional(__S(1089, __c34, 1)),
-          AccountTakeoverRiskConfiguration: S.optional(__S(1094, __c34, 6)),
-          RiskExceptionConfiguration: S.optional(__S(1095, __c34, 7)),
+          CompromisedCredentialsRiskConfiguration: S.optional(__S(1537, __c48, 1)),
+          AccountTakeoverRiskConfiguration: S.optional(__S(1542, __c48, 6)),
+          RiskExceptionConfiguration: S.optional(__S(1543, __c48, 7)),
           LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }),
       ).annotate({ identifier: "RiskConfigurationType" });
     case 9:
       return S.suspend(() =>
-        S.Struct({ RiskConfiguration: __S(1096, __c34, 8) }).pipe(ns),
+        S.Struct({ RiskConfiguration: __S(1544, __c48, 8) }).pipe(ns),
       ).annotate({ identifier: "DescribeRiskConfigurationResponse" });
   }
 }
-function __c35(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10403,7 +12185,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "DescribeTermsRequest" });
   }
 }
-function __c36(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10413,7 +12195,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "DescribeTermsByClientRequest" });
   }
 }
-function __c37(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10423,7 +12205,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "DescribeUserImportJobRequest" });
   }
 }
-function __c38(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10433,7 +12215,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "DescribeUserPoolRequest" });
   }
 }
-function __c39(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10443,7 +12225,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "DescribeUserPoolClientRequest" });
   }
 }
-function __c40(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10461,18 +12243,18 @@ function __c40(j: number): any {
           CloudFrontDistribution: S.optional(S.String),
           Version: S.optional(S.String),
           Status: S.optional(S.String),
-          CustomDomainConfig: S.optional(__S(352, __c11, 0)),
+          CustomDomainConfig: S.optional(__S(704, __c22, 0)),
           ManagedLoginVersion: S.optional(S.Number),
-          Routing: S.optional(__S(354, __c11, 2)),
+          Routing: S.optional(__S(706, __c22, 2)),
         }),
       ).annotate({ identifier: "DomainDescriptionType" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ DomainDescription: S.optional(__S(1281, __c40, 1)) }).pipe(ns),
+        S.Struct({ DomainDescription: S.optional(__S(1729, __c54, 1)) }).pipe(ns),
       ).annotate({ identifier: "DescribeUserPoolDomainResponse" });
   }
 }
-function __c41(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10482,30 +12264,30 @@ function __c41(j: number): any {
       ).annotate({ identifier: "ForgetDeviceRequest" });
   }
 }
-function __c42(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClientId: SensitiveString,
           SecretHash: S.optional(SensitiveString),
-          UserContextData: S.optional(__S(5344, __c167, 0)),
+          UserContextData: S.optional(__S(6464, __c202, 0)),
           Username: SensitiveString,
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ForgotPasswordRequest" });
   }
 }
-function __c43(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ CodeDeliveryDetails: S.optional(__S(1408, __c44, 0)) }).pipe(ns),
+        S.Struct({ CodeDeliveryDetails: S.optional(__S(1856, __c58, 0)) }).pipe(ns),
       ).annotate({ identifier: "ForgotPasswordResponse" });
   }
 }
-function __c44(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10517,15 +12299,15 @@ function __c44(j: number): any {
       ).annotate({ identifier: "CodeDeliveryDetailsType" });
   }
 }
-function __c45(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClientId: SensitiveString,
           Secret: SensitiveString,
-          Scopes: S.optional(__S(4032, __c126, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          Scopes: S.optional(__S(4992, __c156, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetClientTokenRequest" });
     case 1:
@@ -10538,11 +12320,11 @@ function __c45(j: number): any {
       ).annotate({ identifier: "ClientAuthenticationResultType" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ ClientAuthenticationResult: S.optional(__S(1441, __c45, 1)) }).pipe(ns),
+        S.Struct({ ClientAuthenticationResult: S.optional(__S(1889, __c59, 1)) }).pipe(ns),
       ).annotate({ identifier: "GetClientTokenResponse" });
   }
 }
-function __c46(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10554,12 +12336,43 @@ function __c46(j: number): any {
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.optional(S.String),
-          CSVHeader: S.optional(__S(4032, __c126, 0)),
+          CSVHeader: S.optional(__S(4992, __c156, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "GetCSVHeaderResponse" });
   }
 }
-function __c47(j: number): any {
+function __c61(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ClientId: SensitiveString,
+          ClientSecret: S.optional(SensitiveString),
+          SubjectToken: SensitiveString,
+          SubjectTokenType: S.String,
+          SubjectTokenProviderName: S.optional(S.String),
+          ActorToken: S.optional(SensitiveString),
+          ActorTokenType: S.optional(S.String),
+          ActorTokenProviderName: S.optional(S.String),
+          Scopes: S.optional(__S(4992, __c156, 0)),
+          Audiences: S.optional(__S(4992, __c156, 0)),
+          Resources: S.optional(__S(4992, __c156, 0)),
+          RequestedTokenType: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "GetDerivedTokenRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          IssuedToken: SensitiveString,
+          IssuedTokenType: S.String,
+          TokenType: S.String,
+          ExpiresIn: S.optional(S.Number),
+          Scopes: S.optional(__S(4992, __c156, 0)),
+        }).pipe(ns),
+      ).annotate({ identifier: "GetDerivedTokenResponse" });
+  }
+}
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10569,7 +12382,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "GetDeviceRequest" });
   }
 }
-function __c48(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10579,7 +12392,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "GetGroupRequest" });
   }
 }
-function __c49(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10589,7 +12402,7 @@ function __c49(j: number): any {
       ).annotate({ identifier: "GetIdentityProviderByIdentifierRequest" });
   }
 }
-function __c50(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10599,7 +12412,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "GetLogDeliveryConfigurationRequest" });
   }
 }
-function __c51(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ LogGroupArn: S.optional(S.String) })).annotate({
@@ -10618,54 +12431,54 @@ function __c51(j: number): any {
         S.Struct({
           LogLevel: S.String,
           EventSource: S.String,
-          CloudWatchLogsConfiguration: S.optional(__S(1632, __c51, 0)),
-          S3Configuration: S.optional(__S(1633, __c51, 1)),
-          FirehoseConfiguration: S.optional(__S(1634, __c51, 2)),
+          CloudWatchLogsConfiguration: S.optional(__S(2112, __c66, 0)),
+          S3Configuration: S.optional(__S(2113, __c66, 1)),
+          FirehoseConfiguration: S.optional(__S(2114, __c66, 2)),
         }),
       ).annotate({ identifier: "LogConfigurationType" });
     case 4:
-      return S.Array(__S(1635, __c51, 3));
+      return S.Array(__S(2115, __c66, 3));
     case 5:
       return S.suspend(() =>
-        S.Struct({ UserPoolId: S.String, LogConfigurations: __S(1636, __c51, 4) }),
+        S.Struct({ UserPoolId: S.String, LogConfigurations: __S(2116, __c66, 4) }),
       ).annotate({ identifier: "LogDeliveryConfigurationType" });
     case 6:
       return S.suspend(() =>
-        S.Struct({ LogDeliveryConfiguration: S.optional(__S(1637, __c51, 5)) }).pipe(ns),
+        S.Struct({ LogDeliveryConfiguration: S.optional(__S(2117, __c66, 5)) }).pipe(ns),
       ).annotate({ identifier: "GetLogDeliveryConfigurationResponse" });
   }
 }
-function __c52(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ LimitDefinition: __S(1696, __c53, 0) }).pipe(
+        S.Struct({ LimitDefinition: __S(2176, __c68, 0) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "GetProvisionedLimitRequest" });
   }
 }
-function __c53(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ LimitClass: S.String, Attributes: __S(3744, __c117, 0) }),
+        S.Struct({ LimitClass: S.String, Attributes: __S(4704, __c147, 0) }),
       ).annotate({ identifier: "LimitDefinitionType" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          LimitDefinition: __S(1696, __c53, 0),
+          LimitDefinition: __S(2176, __c68, 0),
           ProvisionedLimitValue: S.Number,
           FreeLimitValue: S.Number,
         }),
       ).annotate({ identifier: "LimitType" });
     case 2:
-      return S.suspend(() => S.Struct({ Limit: __S(1697, __c53, 1) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ Limit: __S(2177, __c68, 1) }).pipe(ns)).annotate({
         identifier: "GetProvisionedLimitResponse",
       });
   }
 }
-function __c54(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10679,7 +12492,7 @@ function __c54(j: number): any {
       });
   }
 }
-function __c55(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10688,16 +12501,16 @@ function __c55(j: number): any {
           ClientId: SensitiveString,
           ClientSecret: S.optional(SensitiveString),
           DeviceKey: S.optional(S.String),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetTokensFromRefreshTokenRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ AuthenticationResult: S.optional(__S(4481, __c140, 1)) }).pipe(ns),
+        S.Struct({ AuthenticationResult: S.optional(__S(5441, __c170, 1)) }).pipe(ns),
       ).annotate({ identifier: "GetTokensFromRefreshTokenResponse" });
   }
 }
-function __c56(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10707,7 +12520,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "GetUICustomizationRequest" });
   }
 }
-function __c57(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10722,12 +12535,12 @@ function __c57(j: number): any {
         }),
       ).annotate({ identifier: "UICustomizationType" });
     case 1:
-      return S.suspend(() => S.Struct({ UICustomization: __S(1824, __c57, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ UICustomization: __S(2304, __c72, 0) }).pipe(ns)).annotate({
         identifier: "GetUICustomizationResponse",
       });
   }
 }
-function __c58(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10739,27 +12552,27 @@ function __c58(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Username: SensitiveString,
-          UserAttributes: __S(3841, __c120, 1),
-          MFAOptions: S.optional(__S(3873, __c121, 1)),
+          UserAttributes: __S(4801, __c150, 1),
+          MFAOptions: S.optional(__S(4833, __c151, 1)),
           PreferredMfaSetting: S.optional(S.String),
-          UserMFASettingList: S.optional(__S(4032, __c126, 0)),
+          UserMFASettingList: S.optional(__S(4992, __c156, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "GetUserResponse" });
   }
 }
-function __c59(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           AccessToken: SensitiveString,
           AttributeName: S.String,
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetUserAttributeVerificationCodeRequest" });
   }
 }
-function __c60(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10769,7 +12582,33 @@ function __c60(j: number): any {
       ).annotate({ identifier: "GetUserAuthFactorsRequest" });
   }
 }
-function __c61(j: number): any {
+function __c76(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String, ClientId: SensitiveString }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "GetUserPoolClientSessionConfigurationRequest" });
+  }
+}
+function __c77(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ MaxValidityMinutes: S.Number })).annotate({
+        identifier: "ClientSSOSessionConfigType",
+      });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.optional(S.String),
+          ClientId: S.optional(SensitiveString),
+          SSOSession: S.optional(__S(2464, __c77, 0)),
+        }).pipe(ns),
+      ).annotate({ identifier: "GetUserPoolClientSessionConfigurationResponse" });
+  }
+}
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10779,13 +12618,13 @@ function __c61(j: number): any {
       ).annotate({ identifier: "GetUserPoolMfaConfigRequest" });
   }
 }
-function __c62(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           SmsAuthenticationMessage: S.optional(S.String),
-          SmsConfiguration: S.optional(__S(161, __c5, 1)),
+          SmsConfiguration: S.optional(__S(513, __c16, 1)),
         }),
       ).annotate({ identifier: "SmsMfaConfigType" });
     case 1:
@@ -10803,16 +12642,42 @@ function __c62(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          SmsMfaConfiguration: S.optional(__S(1984, __c62, 0)),
-          SoftwareTokenMfaConfiguration: S.optional(__S(4928, __c154, 0)),
-          EmailMfaConfiguration: S.optional(__S(1985, __c62, 1)),
+          SmsMfaConfiguration: S.optional(__S(2528, __c79, 0)),
+          SoftwareTokenMfaConfiguration: S.optional(__S(5984, __c187, 0)),
+          EmailMfaConfiguration: S.optional(__S(2529, __c79, 1)),
           MfaConfiguration: S.optional(S.String),
-          WebAuthnConfiguration: S.optional(__S(1986, __c62, 2)),
+          WebAuthnConfiguration: S.optional(__S(2530, __c79, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "GetUserPoolMfaConfigResponse" });
   }
 }
-function __c63(j: number): any {
+function __c80(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "GetUserPoolSessionConfigurationRequest" });
+  }
+}
+function __c81(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ MaxPerUser: S.Number })).annotate({
+        identifier: "UserPoolTokenSessionConfigType",
+      });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.optional(S.String),
+          UserSessionTracking: S.optional(S.String),
+          TokenSession: S.optional(__S(2592, __c81, 0)),
+        }).pipe(ns),
+      ).annotate({ identifier: "GetUserPoolSessionConfigurationResponse" });
+  }
+}
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10822,23 +12687,92 @@ function __c63(j: number): any {
       ).annotate({ identifier: "GlobalSignOutRequest" });
   }
 }
-function __c64(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           AuthFlow: S.String,
-          AuthParameters: S.optional(__S(3744, __c117, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          AuthParameters: S.optional(__S(4704, __c147, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
           ClientId: SensitiveString,
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          UserContextData: S.optional(__S(5344, __c167, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          UserContextData: S.optional(__S(6464, __c202, 0)),
           Session: S.optional(SensitiveString),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "InitiateAuthRequest" });
   }
 }
-function __c65(j: number): any {
+function __c84(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          RestoreTimestamp: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "InitiatePointInTimeRecoveryRequest" });
+  }
+}
+function __c85(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          NextToken: S.optional(S.String),
+          MaxResults: S.optional(S.Number),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListCIMDPoliciesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          CIMDPolicyId: S.String,
+          ClientId: S.optional(SensitiveString),
+          PolicyName: S.String,
+          CacheDuration: S.optional(S.Number),
+          CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "CIMDPolicySummaryType" });
+    case 2:
+      return S.Array(__S(2721, __c85, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ NextToken: S.optional(S.String), CIMDPolicies: __S(2722, __c85, 2) }).pipe(ns),
+      ).annotate({ identifier: "ListCIMDPoliciesResponse" });
+  }
+}
+function __c86(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          CIMDPolicyId: S.String,
+          NextToken: S.optional(S.String),
+          MaxResults: S.optional(S.Number),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListClientMetadataURLsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          URL: S.String,
+          CachedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          ExpirationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "ClientMetadataURLType" });
+    case 2:
+      return S.Array(__S(2753, __c86, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ NextToken: S.optional(S.String), ClientMetadataURLs: __S(2754, __c86, 2) }).pipe(
+          ns,
+        ),
+      ).annotate({ identifier: "ListClientMetadataURLsResponse" });
+  }
+}
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10850,7 +12784,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "ListDevicesRequest" });
   }
 }
-function __c66(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10862,7 +12796,7 @@ function __c66(j: number): any {
       ).annotate({ identifier: "ListGroupsRequest" });
   }
 }
-function __c67(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10882,14 +12816,43 @@ function __c67(j: number): any {
         }),
       ).annotate({ identifier: "ProviderDescription" });
     case 2:
-      return S.Array(__S(2145, __c67, 1));
+      return S.Array(__S(2849, __c89, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Providers: __S(2146, __c67, 2), NextToken: S.optional(S.String) }).pipe(ns),
+        S.Struct({ Providers: __S(2850, __c89, 2), NextToken: S.optional(S.String) }).pipe(ns),
       ).annotate({ identifier: "ListIdentityProvidersResponse" });
   }
 }
-function __c68(j: number): any {
+function __c90(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          NextToken: S.optional(S.String),
+          MaxResults: S.optional(S.Number),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListPointInTimeRecoveriesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          RestoreId: S.optional(S.String),
+          RestoreStatus: S.optional(S.String),
+          RestoreTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "RestorationDescriptionType" });
+    case 2:
+      return S.Array(__S(2881, __c90, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Restorations: S.optional(__S(2882, __c90, 2)),
+          NextToken: S.optional(S.String),
+        }).pipe(ns),
+      ).annotate({ identifier: "ListPointInTimeRecoveriesResponse" });
+  }
+}
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10900,16 +12863,16 @@ function __c68(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListResourceServersRequest" });
     case 1:
-      return S.Array(__S(5634, __c176, 2));
+      return S.Array(__S(226, __c7, 2));
     case 2:
       return S.suspend(() =>
-        S.Struct({ ResourceServers: __S(2177, __c68, 1), NextToken: S.optional(S.String) }).pipe(
+        S.Struct({ ResourceServers: __S(2913, __c91, 1), NextToken: S.optional(S.String) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "ListResourceServersResponse" });
   }
 }
-function __c69(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10919,11 +12882,11 @@ function __c69(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Tags: S.optional(__S(3744, __c117, 0)) }).pipe(ns),
+        S.Struct({ Tags: S.optional(__S(4704, __c147, 0)) }).pipe(ns),
       ).annotate({ identifier: "ListTagsForResourceResponse" });
   }
 }
-function __c70(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10944,14 +12907,14 @@ function __c70(j: number): any {
         }),
       ).annotate({ identifier: "TermsDescriptionType" });
     case 2:
-      return S.Array(__S(2241, __c70, 1));
+      return S.Array(__S(2977, __c93, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Terms: __S(2242, __c70, 2), NextToken: S.optional(S.String) }).pipe(ns),
+        S.Struct({ Terms: __S(2978, __c93, 2), NextToken: S.optional(S.String) }).pipe(ns),
       ).annotate({ identifier: "ListTermsResponse" });
   }
 }
-function __c71(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10962,17 +12925,17 @@ function __c71(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListUserImportJobsRequest" });
     case 1:
-      return S.Array(__S(32, __c1, 0));
+      return S.Array(__S(384, __c12, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          UserImportJobs: S.optional(__S(2273, __c71, 1)),
+          UserImportJobs: S.optional(__S(3009, __c94, 1)),
           PaginationToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListUserImportJobsResponse" });
   }
 }
-function __c72(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10980,6 +12943,7 @@ function __c72(j: number): any {
           UserPoolId: S.String,
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
+          ClientType: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListUserPoolClientsRequest" });
     case 1:
@@ -10991,17 +12955,17 @@ function __c72(j: number): any {
         }),
       ).annotate({ identifier: "UserPoolClientDescription" });
     case 2:
-      return S.Array(__S(2305, __c72, 1));
+      return S.Array(__S(3041, __c95, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          UserPoolClients: S.optional(__S(2306, __c72, 2)),
+          UserPoolClients: S.optional(__S(3042, __c95, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListUserPoolClientsResponse" });
   }
 }
-function __c73(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11012,17 +12976,17 @@ function __c73(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListUserPoolClientSecretsRequest" });
     case 1:
-      return S.Array(__S(3648, __c114, 0));
+      return S.Array(__S(4608, __c144, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ClientSecrets: S.optional(__S(2337, __c73, 1)),
+          ClientSecrets: S.optional(__S(3073, __c96, 1)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListUserPoolClientSecretsResponse" });
   }
 }
-function __c74(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11031,17 +12995,17 @@ function __c74(j: number): any {
         ),
       ).annotate({ identifier: "ListUserPoolReplicasRequest" });
     case 1:
-      return S.Array(__S(448, __c14, 0));
+      return S.Array(__S(800, __c25, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          UserPoolReplicas: S.optional(__S(2369, __c74, 1)),
+          UserPoolReplicas: S.optional(__S(3105, __c97, 1)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListUserPoolReplicasResponse" });
   }
 }
-function __c75(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11054,31 +13018,31 @@ function __c75(j: number): any {
         S.Struct({
           Id: S.optional(S.String),
           Name: S.optional(S.String),
-          LambdaConfig: S.optional(__S(193, __c6, 1)),
+          LambdaConfig: S.optional(__S(545, __c17, 1)),
           Status: S.optional(S.String),
           LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          ReplicaRegions: S.optional(__S(4032, __c126, 0)),
+          ReplicaRegions: S.optional(__S(4992, __c156, 0)),
         }),
       ).annotate({ identifier: "UserPoolDescriptionType" });
     case 2:
-      return S.Array(__S(2401, __c75, 1));
+      return S.Array(__S(3137, __c98, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          UserPools: S.optional(__S(2402, __c75, 2)),
+          UserPools: S.optional(__S(3138, __c98, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListUserPoolsResponse" });
   }
 }
-function __c76(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
-          AttributesToGet: S.optional(__S(4032, __c126, 0)),
+          AttributesToGet: S.optional(__S(4992, __c156, 0)),
           Limit: S.optional(S.Number),
           PaginationToken: S.optional(S.String),
           Filter: S.optional(S.String),
@@ -11087,19 +13051,29 @@ function __c76(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Users: S.optional(__S(2464, __c77, 0)),
+          Users: S.optional(__S(3200, __c100, 0)),
           PaginationToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListUsersResponse" });
   }
 }
-function __c77(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(3808, __c119, 0));
+      return S.Array(__S(4768, __c149, 0));
   }
 }
-function __c78(j: number): any {
+function __c101(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ AccessToken: SensitiveString, NextToken: S.optional(S.String) }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListUserSessionsRequest" });
+  }
+}
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11112,13 +13086,13 @@ function __c78(j: number): any {
       ).annotate({ identifier: "ListUsersInGroupRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Users: S.optional(__S(2464, __c77, 0)), NextToken: S.optional(S.String) }).pipe(
+        S.Struct({ Users: S.optional(__S(3200, __c100, 0)), NextToken: S.optional(S.String) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "ListUsersInGroupResponse" });
   }
 }
-function __c79(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11135,34 +13109,34 @@ function __c79(j: number): any {
           FriendlyCredentialName: S.String,
           RelyingPartyId: S.String,
           AuthenticatorAttachment: S.optional(S.String),
-          AuthenticatorTransports: __S(4032, __c126, 0),
+          AuthenticatorTransports: __S(4992, __c156, 0),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "WebAuthnCredentialDescription" });
     case 2:
-      return S.Array(__S(2529, __c79, 1));
+      return S.Array(__S(3297, __c103, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Credentials: __S(2530, __c79, 2), NextToken: S.optional(S.String) }).pipe(ns),
+        S.Struct({ Credentials: __S(3298, __c103, 2), NextToken: S.optional(S.String) }).pipe(ns),
       ).annotate({ identifier: "ListWebAuthnCredentialsResponse" });
   }
 }
-function __c80(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClientId: SensitiveString,
           SecretHash: S.optional(SensitiveString),
-          UserContextData: S.optional(__S(5344, __c167, 0)),
+          UserContextData: S.optional(__S(6464, __c202, 0)),
           Username: SensitiveString,
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ResendConfirmationCodeRequest" });
   }
 }
-function __c81(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11170,15 +13144,15 @@ function __c81(j: number): any {
           ClientId: SensitiveString,
           ChallengeName: S.String,
           Session: S.optional(SensitiveString),
-          ChallengeResponses: S.optional(__S(3744, __c117, 0)),
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          UserContextData: S.optional(__S(5344, __c167, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          ChallengeResponses: S.optional(__S(4704, __c147, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          UserContextData: S.optional(__S(6464, __c202, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "RespondToAuthChallengeRequest" });
   }
 }
-function __c82(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11186,35 +13160,48 @@ function __c82(j: number): any {
           Token: SensitiveString,
           ClientId: SensitiveString,
           ClientSecret: S.optional(SensitiveString),
+          RevokeAssociatedSessions: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "RevokeTokenRequest" });
   }
 }
-function __c83(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ UserPoolId: S.String, LogConfigurations: __S(1636, __c51, 4) }).pipe(
+        S.Struct({
+          AccessToken: SensitiveString,
+          SessionId: S.String,
+          RevokeAssociatedSessions: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "RevokeUserSessionRequest" });
+  }
+}
+function __c108(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String, LogConfigurations: __S(2116, __c66, 4) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "SetLogDeliveryConfigurationRequest" });
   }
 }
-function __c84(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           ClientId: S.optional(SensitiveString),
-          CompromisedCredentialsRiskConfiguration: S.optional(__S(1089, __c34, 1)),
-          AccountTakeoverRiskConfiguration: S.optional(__S(1094, __c34, 6)),
-          RiskExceptionConfiguration: S.optional(__S(1095, __c34, 7)),
+          CompromisedCredentialsRiskConfiguration: S.optional(__S(1537, __c48, 1)),
+          AccountTakeoverRiskConfiguration: S.optional(__S(1542, __c48, 6)),
+          RiskExceptionConfiguration: S.optional(__S(1543, __c48, 7)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "SetRiskConfigurationRequest" });
   }
 }
-function __c85(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11227,46 +13214,70 @@ function __c85(j: number): any {
       ).annotate({ identifier: "SetUICustomizationRequest" });
   }
 }
-function __c86(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          SMSMfaSettings: S.optional(__S(4960, __c155, 0)),
-          SoftwareTokenMfaSettings: S.optional(__S(4960, __c155, 0)),
-          EmailMfaSettings: S.optional(__S(4960, __c155, 0)),
-          WebAuthnMfaSettings: S.optional(__S(4928, __c154, 0)),
+          SMSMfaSettings: S.optional(__S(6016, __c188, 0)),
+          SoftwareTokenMfaSettings: S.optional(__S(6016, __c188, 0)),
+          EmailMfaSettings: S.optional(__S(6016, __c188, 0)),
+          WebAuthnMfaSettings: S.optional(__S(5984, __c187, 0)),
           AccessToken: SensitiveString,
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "SetUserMFAPreferenceRequest" });
   }
 }
-function __c87(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
-          SmsMfaConfiguration: S.optional(__S(1984, __c62, 0)),
-          SoftwareTokenMfaConfiguration: S.optional(__S(4928, __c154, 0)),
-          EmailMfaConfiguration: S.optional(__S(1985, __c62, 1)),
+          ClientId: SensitiveString,
+          SSOSession: __S(2464, __c77, 0),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "SetUserPoolClientSessionConfigurationRequest" });
+  }
+}
+function __c113(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          SmsMfaConfiguration: S.optional(__S(2528, __c79, 0)),
+          SoftwareTokenMfaConfiguration: S.optional(__S(5984, __c187, 0)),
+          EmailMfaConfiguration: S.optional(__S(2529, __c79, 1)),
           MfaConfiguration: S.optional(S.String),
-          WebAuthnConfiguration: S.optional(__S(1986, __c62, 2)),
+          WebAuthnConfiguration: S.optional(__S(2530, __c79, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "SetUserPoolMfaConfigRequest" });
   }
 }
-function __c88(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ AccessToken: SensitiveString, MFAOptions: __S(3873, __c121, 1) }).pipe(
+        S.Struct({
+          UserPoolId: S.String,
+          UserSessionTracking: S.String,
+          TokenSession: __S(2592, __c81, 0),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "SetUserPoolSessionConfigurationRequest" });
+  }
+}
+function __c115(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ AccessToken: SensitiveString, MFAOptions: __S(4833, __c151, 1) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "SetUserSettingsRequest" });
   }
 }
-function __c89(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11275,25 +13286,35 @@ function __c89(j: number): any {
           SecretHash: S.optional(SensitiveString),
           Username: SensitiveString,
           Password: S.optional(SensitiveString),
-          UserAttributes: S.optional(__S(3841, __c120, 1)),
-          ValidationData: S.optional(__S(3841, __c120, 1)),
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          UserContextData: S.optional(__S(5344, __c167, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          UserAttributes: S.optional(__S(4801, __c150, 1)),
+          ValidationData: S.optional(__S(4801, __c150, 1)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          UserContextData: S.optional(__S(6464, __c202, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "SignUpRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
           UserConfirmed: S.Boolean,
-          CodeDeliveryDetails: S.optional(__S(1408, __c44, 0)),
+          CodeDeliveryDetails: S.optional(__S(1856, __c58, 0)),
           UserSub: S.String,
           Session: S.optional(SensitiveString),
         }).pipe(ns),
       ).annotate({ identifier: "SignUpResponse" });
   }
 }
-function __c90(j: number): any {
+function __c117(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String, RestoreId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "StartPointInTimeRecoveryRequest" });
+  }
+}
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11303,7 +13324,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "StartUserImportJobRequest" });
   }
 }
-function __c91(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11317,7 +13338,7 @@ function __c91(j: number): any {
       });
   }
 }
-function __c92(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11327,27 +13348,27 @@ function __c92(j: number): any {
       ).annotate({ identifier: "StopUserImportJobRequest" });
   }
 }
-function __c93(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceArn: S.String, Tags: __S(3744, __c117, 0) }).pipe(
+        S.Struct({ ResourceArn: S.String, Tags: __S(4704, __c147, 0) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c94(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceArn: S.String, TagKeys: __S(4032, __c126, 0) }).pipe(
+        S.Struct({ ResourceArn: S.String, TagKeys: __S(4992, __c156, 0) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c95(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11361,7 +13382,35 @@ function __c95(j: number): any {
       ).annotate({ identifier: "UpdateAuthEventFeedbackRequest" });
   }
 }
-function __c96(j: number): any {
+function __c124(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          CIMDPolicyId: S.String,
+          ClientId: SensitiveString,
+          PolicyName: S.optional(S.String),
+          CacheDuration: S.optional(S.Number),
+          URLPatterns: __S(4992, __c156, 0),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "UpdateCIMDPolicyRequest" });
+  }
+}
+function __c125(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          CIMDPolicyId: S.String,
+          URL: S.String,
+          Action: S.String,
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "UpdateClientMetadataURLStateRequest" });
+  }
+}
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11373,7 +13422,7 @@ function __c96(j: number): any {
       ).annotate({ identifier: "UpdateDeviceStatusRequest" });
   }
 }
-function __c97(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11387,22 +13436,22 @@ function __c97(j: number): any {
       ).annotate({ identifier: "UpdateGroupRequest" });
   }
 }
-function __c98(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           ProviderName: S.String,
-          ProviderDetails: S.optional(__S(3744, __c117, 0)),
-          AttributeMapping: S.optional(__S(3744, __c117, 0)),
-          IdpIdentifiers: S.optional(__S(4032, __c126, 0)),
-          AcrMapping: S.optional(__S(3744, __c117, 0)),
+          ProviderDetails: S.optional(__S(4704, __c147, 0)),
+          AttributeMapping: S.optional(__S(4704, __c147, 0)),
+          IdpIdentifiers: S.optional(__S(4992, __c156, 0)),
+          AcrMapping: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateIdentityProviderRequest" });
   }
 }
-function __c99(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11411,22 +13460,22 @@ function __c99(j: number): any {
           ManagedLoginBrandingId: S.optional(S.String),
           UseCognitoProvidedValues: S.optional(S.Boolean),
           Settings: S.optional(S.Any),
-          Assets: S.optional(__S(5569, __c174, 1)),
+          Assets: S.optional(__S(161, __c5, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateManagedLoginBrandingRequest" });
   }
 }
-function __c100(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ LimitDefinition: __S(1696, __c53, 0), RequestedLimitValue: S.Number }).pipe(
+        S.Struct({ LimitDefinition: __S(2176, __c68, 0), RequestedLimitValue: S.Number }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "UpdateProvisionedLimitRequest" });
   }
 }
-function __c101(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11434,12 +13483,12 @@ function __c101(j: number): any {
           UserPoolId: S.String,
           Identifier: S.String,
           Name: S.String,
-          Scopes: S.optional(__S(5633, __c176, 1)),
+          Scopes: S.optional(__S(225, __c7, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateResourceServerRequest" });
   }
 }
-function __c102(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11449,63 +13498,64 @@ function __c102(j: number): any {
           TermsName: S.optional(S.String),
           TermsSource: S.optional(S.String),
           Enforcement: S.optional(S.String),
-          Links: S.optional(__S(3744, __c117, 0)),
+          Links: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateTermsRequest" });
   }
 }
-function __c103(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          UserAttributes: __S(3841, __c120, 1),
+          UserAttributes: __S(4801, __c150, 1),
           AccessToken: SensitiveString,
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateUserAttributesRequest" });
     case 1:
-      return S.Array(__S(1408, __c44, 0));
+      return S.Array(__S(1856, __c58, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ CodeDeliveryDetailsList: S.optional(__S(3297, __c103, 1)) }).pipe(ns),
+        S.Struct({ CodeDeliveryDetailsList: S.optional(__S(4257, __c133, 1)) }).pipe(ns),
       ).annotate({ identifier: "UpdateUserAttributesResponse" });
   }
 }
-function __c104(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
-          Policies: S.optional(__S(226, __c7, 2)),
+          Policies: S.optional(__S(578, __c18, 2)),
           DeletionProtection: S.optional(S.String),
-          LambdaConfig: S.optional(__S(193, __c6, 1)),
-          AutoVerifiedAttributes: S.optional(__S(3904, __c122, 0)),
+          LambdaConfig: S.optional(__S(545, __c17, 1)),
+          AutoVerifiedAttributes: S.optional(__S(4864, __c152, 0)),
           SmsVerificationMessage: S.optional(S.String),
           EmailVerificationMessage: S.optional(S.String),
           EmailVerificationSubject: S.optional(S.String),
-          VerificationMessageTemplate: S.optional(__S(227, __c7, 3)),
+          VerificationMessageTemplate: S.optional(__S(579, __c18, 3)),
           SmsAuthenticationMessage: S.optional(S.String),
-          UserAttributeUpdateSettings: S.optional(__S(228, __c7, 4)),
+          UserAttributeUpdateSettings: S.optional(__S(580, __c18, 4)),
           MfaConfiguration: S.optional(S.String),
-          DeviceConfiguration: S.optional(__S(229, __c7, 5)),
-          EmailConfiguration: S.optional(__S(230, __c7, 6)),
-          SmsConfiguration: S.optional(__S(161, __c5, 1)),
-          UserPoolTags: S.optional(__S(3744, __c117, 0)),
-          AdminCreateUserConfig: S.optional(__S(232, __c7, 8)),
-          UserPoolAddOns: S.optional(__S(234, __c7, 10)),
-          AccountRecoverySetting: S.optional(__S(237, __c7, 13)),
+          DeviceConfiguration: S.optional(__S(581, __c18, 5)),
+          EmailConfiguration: S.optional(__S(582, __c18, 6)),
+          SmsConfiguration: S.optional(__S(513, __c16, 1)),
+          UserPoolTags: S.optional(__S(4704, __c147, 0)),
+          AdminCreateUserConfig: S.optional(__S(584, __c18, 8)),
+          UserPoolAddOns: S.optional(__S(586, __c18, 10)),
+          DcrConfiguration: S.optional(__S(587, __c18, 11)),
+          AccountRecoverySetting: S.optional(__S(590, __c18, 14)),
           PoolName: S.optional(S.String),
           UserPoolTier: S.optional(S.String),
-          KeyConfiguration: S.optional(__S(238, __c7, 14)),
-          IssuerConfiguration: S.optional(__S(239, __c7, 15)),
-          AcrConfiguration: S.optional(__S(241, __c7, 17)),
+          KeyConfiguration: S.optional(__S(591, __c18, 15)),
+          IssuerConfiguration: S.optional(__S(592, __c18, 16)),
+          AcrConfiguration: S.optional(__S(594, __c18, 18)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateUserPoolRequest" });
   }
 }
-function __c105(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11516,28 +13566,29 @@ function __c105(j: number): any {
           RefreshTokenValidity: S.optional(S.Number),
           AccessTokenValidity: S.optional(S.Number),
           IdTokenValidity: S.optional(S.Number),
-          TokenValidityUnits: S.optional(__S(288, __c9, 0)),
-          ReadAttributes: S.optional(__S(4032, __c126, 0)),
-          WriteAttributes: S.optional(__S(4032, __c126, 0)),
-          ExplicitAuthFlows: S.optional(__S(3904, __c122, 0)),
-          SupportedIdentityProviders: S.optional(__S(4032, __c126, 0)),
-          CallbackURLs: S.optional(__S(4032, __c126, 0)),
-          LogoutURLs: S.optional(__S(4032, __c126, 0)),
+          TokenValidityUnits: S.optional(__S(640, __c20, 0)),
+          ReadAttributes: S.optional(__S(4992, __c156, 0)),
+          WriteAttributes: S.optional(__S(4992, __c156, 0)),
+          ExplicitAuthFlows: S.optional(__S(4864, __c152, 0)),
+          SupportedIdentityProviders: S.optional(__S(4992, __c156, 0)),
+          CallbackURLs: S.optional(__S(4992, __c156, 0)),
+          LogoutURLs: S.optional(__S(4992, __c156, 0)),
           DefaultRedirectURI: S.optional(S.String),
-          AllowedOAuthFlows: S.optional(__S(3904, __c122, 0)),
-          AllowedOAuthScopes: S.optional(__S(4032, __c126, 0)),
+          AllowedOAuthFlows: S.optional(__S(4864, __c152, 0)),
+          AllowedOAuthScopes: S.optional(__S(4992, __c156, 0)),
           AllowedOAuthFlowsUserPoolClient: S.optional(S.Boolean),
-          AnalyticsConfiguration: S.optional(__S(289, __c9, 1)),
+          AnalyticsConfiguration: S.optional(__S(641, __c20, 1)),
           PreventUserExistenceErrors: S.optional(S.String),
           EnableTokenRevocation: S.optional(S.Boolean),
           EnablePropagateAdditionalUserContextData: S.optional(S.Boolean),
           AuthSessionValidity: S.optional(S.Number),
-          RefreshTokenRotation: S.optional(__S(290, __c9, 2)),
+          RefreshTokenRotation: S.optional(__S(642, __c20, 2)),
+          PublishSecretsInAWSSecretsManager: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateUserPoolClientRequest" });
   }
 }
-function __c106(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11545,13 +13596,13 @@ function __c106(j: number): any {
           Domain: S.String,
           UserPoolId: S.String,
           ManagedLoginVersion: S.optional(S.Number),
-          CustomDomainConfig: S.optional(__S(352, __c11, 0)),
-          Routing: S.optional(__S(354, __c11, 2)),
+          CustomDomainConfig: S.optional(__S(704, __c22, 0)),
+          Routing: S.optional(__S(706, __c22, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateUserPoolDomainRequest" });
   }
 }
-function __c107(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11561,7 +13612,7 @@ function __c107(j: number): any {
       ).annotate({ identifier: "UpdateUserPoolReplicaRequest" });
   }
 }
-function __c108(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11578,7 +13629,7 @@ function __c108(j: number): any {
       ).annotate({ identifier: "VerifySoftwareTokenResponse" });
   }
 }
-function __c109(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11588,17 +13639,17 @@ function __c109(j: number): any {
       ).annotate({ identifier: "VerifyUserAttributeRequest" });
   }
 }
-function __c110(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ UserPoolId: S.String, CustomAttributes: __S(3555, __c111, 3) }).pipe(
+        S.Struct({ UserPoolId: S.String, CustomAttributes: __S(4515, __c141, 3) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "AddCustomAttributesRequest" });
   }
 }
-function __c111(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11616,15 +13667,15 @@ function __c111(j: number): any {
           DeveloperOnlyAttribute: S.optional(S.Boolean),
           Mutable: S.optional(S.Boolean),
           Required: S.optional(S.Boolean),
-          NumberAttributeConstraints: S.optional(__S(3552, __c111, 0)),
-          StringAttributeConstraints: S.optional(__S(3553, __c111, 1)),
+          NumberAttributeConstraints: S.optional(__S(4512, __c141, 0)),
+          StringAttributeConstraints: S.optional(__S(4513, __c141, 1)),
         }),
       ).annotate({ identifier: "SchemaAttributeType" });
     case 3:
-      return S.Array(__S(3554, __c111, 2));
+      return S.Array(__S(4514, __c141, 2));
   }
 }
-function __c112(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
@@ -11632,7 +13683,7 @@ function __c112(j: number): any {
       });
   }
 }
-function __c113(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11644,11 +13695,11 @@ function __c113(j: number): any {
       ).annotate({ identifier: "AddUserPoolClientSecretRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClientSecretDescriptor: S.optional(__S(3648, __c114, 0)) }).pipe(ns),
+        S.Struct({ ClientSecretDescriptor: S.optional(__S(4608, __c144, 0)) }).pipe(ns),
       ).annotate({ identifier: "AddUserPoolClientSecretResponse" });
   }
 }
-function __c114(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11660,7 +13711,7 @@ function __c114(j: number): any {
       ).annotate({ identifier: "ClientSecretDescriptorType" });
   }
 }
-function __c115(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11670,89 +13721,89 @@ function __c115(j: number): any {
       ).annotate({ identifier: "AdminAddUserToGroupRequest" });
   }
 }
-function __c116(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           Username: SensitiveString,
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminConfirmSignUpRequest" });
   }
 }
-function __c117(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
   }
 }
-function __c118(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           Username: SensitiveString,
-          UserAttributes: S.optional(__S(3841, __c120, 1)),
-          ValidationData: S.optional(__S(3841, __c120, 1)),
+          UserAttributes: S.optional(__S(4801, __c150, 1)),
+          ValidationData: S.optional(__S(4801, __c150, 1)),
           TemporaryPassword: S.optional(SensitiveString),
           ForceAliasCreation: S.optional(S.Boolean),
           MessageAction: S.optional(S.String),
-          DesiredDeliveryMediums: S.optional(__S(3904, __c122, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          DesiredDeliveryMediums: S.optional(__S(4864, __c152, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminCreateUserRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ User: S.optional(__S(3808, __c119, 0)) }).pipe(ns),
+        S.Struct({ User: S.optional(__S(4768, __c149, 0)) }).pipe(ns),
       ).annotate({ identifier: "AdminCreateUserResponse" });
   }
 }
-function __c119(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Username: S.optional(SensitiveString),
-          Attributes: S.optional(__S(3841, __c120, 1)),
+          Attributes: S.optional(__S(4801, __c150, 1)),
           UserCreateDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           UserLastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Enabled: S.optional(S.Boolean),
           UserStatus: S.optional(S.String),
-          MFAOptions: S.optional(__S(3873, __c121, 1)),
+          MFAOptions: S.optional(__S(4833, __c151, 1)),
         }),
       ).annotate({ identifier: "UserType" });
   }
 }
-function __c120(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ Name: S.String, Value: S.optional(SensitiveString) }),
       ).annotate({ identifier: "AttributeType" });
     case 1:
-      return S.Array(__S(3840, __c120, 0));
+      return S.Array(__S(4800, __c150, 0));
   }
 }
-function __c121(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ DeliveryMedium: S.optional(S.String), AttributeName: S.optional(S.String) }),
       ).annotate({ identifier: "MFAOptionType" });
     case 1:
-      return S.Array(__S(3872, __c121, 0));
+      return S.Array(__S(4832, __c151, 0));
   }
 }
-function __c122(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c123(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11762,7 +13813,7 @@ function __c123(j: number): any {
       ).annotate({ identifier: "AdminDeleteSoftwareTokenRequest" });
   }
 }
-function __c124(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11772,35 +13823,35 @@ function __c124(j: number): any {
       ).annotate({ identifier: "AdminDeleteUserRequest" });
   }
 }
-function __c125(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           Username: SensitiveString,
-          UserAttributeNames: __S(4032, __c126, 0),
+          UserAttributeNames: __S(4992, __c156, 0),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminDeleteUserAttributesRequest" });
   }
 }
-function __c126(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c127(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ UserPoolId: S.String, User: __S(4096, __c128, 0) }).pipe(
+        S.Struct({ UserPoolId: S.String, User: __S(5056, __c158, 0) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "AdminDisableProviderForUserRequest" });
   }
 }
-function __c128(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11812,7 +13863,7 @@ function __c128(j: number): any {
       ).annotate({ identifier: "ProviderUserIdentifierType" });
   }
 }
-function __c129(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11822,7 +13873,7 @@ function __c129(j: number): any {
       ).annotate({ identifier: "AdminDisableUserRequest" });
   }
 }
-function __c130(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11832,7 +13883,7 @@ function __c130(j: number): any {
       ).annotate({ identifier: "AdminEnableUserRequest" });
   }
 }
-function __c131(j: number): any {
+function __c161(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11842,7 +13893,7 @@ function __c131(j: number): any {
       ).annotate({ identifier: "AdminForgetDeviceRequest" });
   }
 }
-function __c132(j: number): any {
+function __c162(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11852,21 +13903,21 @@ function __c132(j: number): any {
       ).annotate({ identifier: "AdminGetDeviceRequest" });
   }
 }
-function __c133(j: number): any {
+function __c163(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ Device: __S(4288, __c134, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ Device: __S(5248, __c164, 0) }).pipe(ns)).annotate({
         identifier: "AdminGetDeviceResponse",
       });
   }
 }
-function __c134(j: number): any {
+function __c164(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DeviceKey: S.optional(S.String),
-          DeviceAttributes: S.optional(__S(3841, __c120, 1)),
+          DeviceAttributes: S.optional(__S(4801, __c150, 1)),
           DeviceCreateDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           DeviceLastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           DeviceLastAuthenticatedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -11874,7 +13925,7 @@ function __c134(j: number): any {
       ).annotate({ identifier: "DeviceType" });
   }
 }
-function __c135(j: number): any {
+function __c165(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11886,19 +13937,19 @@ function __c135(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Username: SensitiveString,
-          UserAttributes: S.optional(__S(3841, __c120, 1)),
+          UserAttributes: S.optional(__S(4801, __c150, 1)),
           UserCreateDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           UserLastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Enabled: S.optional(S.Boolean),
           UserStatus: S.optional(S.String),
-          MFAOptions: S.optional(__S(3873, __c121, 1)),
+          MFAOptions: S.optional(__S(4833, __c151, 1)),
           PreferredMfaSetting: S.optional(S.String),
-          UserMFASettingList: S.optional(__S(4032, __c126, 0)),
+          UserMFASettingList: S.optional(__S(4992, __c156, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "AdminGetUserResponse" });
   }
 }
-function __c136(j: number): any {
+function __c166(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11908,20 +13959,20 @@ function __c136(j: number): any {
       ).annotate({ identifier: "AdminGetUserAuthFactorsRequest" });
   }
 }
-function __c137(j: number): any {
+function __c167(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Username: SensitiveString,
           PreferredMfaSetting: S.optional(S.String),
-          UserMFASettingList: S.optional(__S(4032, __c126, 0)),
-          ConfiguredUserAuthFactors: S.optional(__S(3904, __c122, 0)),
+          UserMFASettingList: S.optional(__S(4992, __c156, 0)),
+          ConfiguredUserAuthFactors: S.optional(__S(4864, __c152, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "AdminGetUserAuthFactorsResponse" });
   }
 }
-function __c138(j: number): any {
+function __c168(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11929,36 +13980,36 @@ function __c138(j: number): any {
           UserPoolId: S.String,
           ClientId: SensitiveString,
           AuthFlow: S.String,
-          AuthParameters: S.optional(__S(3744, __c117, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          ContextData: S.optional(__S(4450, __c139, 2)),
+          AuthParameters: S.optional(__S(4704, __c147, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          ContextData: S.optional(__S(5410, __c169, 2)),
           Session: S.optional(SensitiveString),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminInitiateAuthRequest" });
   }
 }
-function __c139(j: number): any {
+function __c169(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ headerName: S.optional(S.String), headerValue: S.optional(S.String) }),
       ).annotate({ identifier: "HttpHeader" });
     case 1:
-      return S.Array(__S(4448, __c139, 0));
+      return S.Array(__S(5408, __c169, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           IpAddress: S.String,
           ServerName: S.String,
           ServerPath: S.String,
-          HttpHeaders: __S(4449, __c139, 1),
+          HttpHeaders: __S(5409, __c169, 1),
           EncodedData: S.optional(S.String),
         }),
       ).annotate({ identifier: "ContextDataType" });
   }
 }
-function __c140(j: number): any {
+function __c170(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11972,26 +14023,26 @@ function __c140(j: number): any {
           TokenType: S.optional(S.String),
           RefreshToken: S.optional(SensitiveString),
           IdToken: S.optional(SensitiveString),
-          NewDeviceMetadata: S.optional(__S(4480, __c140, 0)),
+          NewDeviceMetadata: S.optional(__S(5440, __c170, 0)),
         }),
       ).annotate({ identifier: "AuthenticationResultType" });
   }
 }
-function __c141(j: number): any {
+function __c171(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ChallengeName: S.optional(S.String),
           Session: S.optional(SensitiveString),
-          ChallengeParameters: S.optional(__S(3744, __c117, 0)),
-          AuthenticationResult: S.optional(__S(4481, __c140, 1)),
-          AvailableChallenges: S.optional(__S(3904, __c122, 0)),
+          ChallengeParameters: S.optional(__S(4704, __c147, 0)),
+          AuthenticationResult: S.optional(__S(5441, __c170, 1)),
+          AvailableChallenges: S.optional(__S(4864, __c152, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "AdminInitiateAuthResponse" });
   }
 }
-function __c142(j: number): any {
+function __c172(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ AnalyticsEndpointId: S.optional(S.String) })).annotate({
@@ -11999,19 +14050,19 @@ function __c142(j: number): any {
       });
   }
 }
-function __c143(j: number): any {
+function __c173(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
-          DestinationUser: __S(4096, __c128, 0),
-          SourceUser: __S(4096, __c128, 0),
+          DestinationUser: __S(5056, __c158, 0),
+          SourceUser: __S(5056, __c158, 0),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminLinkProviderForUserRequest" });
   }
 }
-function __c144(j: number): any {
+function __c174(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12024,20 +14075,20 @@ function __c144(j: number): any {
       ).annotate({ identifier: "AdminListDevicesRequest" });
   }
 }
-function __c145(j: number): any {
+function __c175(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(4288, __c134, 0));
+      return S.Array(__S(5248, __c164, 0));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Devices: S.optional(__S(4640, __c145, 0)),
+          Devices: S.optional(__S(5600, __c175, 0)),
           PaginationToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "AdminListDevicesResponse" });
   }
 }
-function __c146(j: number): any {
+function __c176(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12050,20 +14101,7 @@ function __c146(j: number): any {
       ).annotate({ identifier: "AdminListGroupsForUserRequest" });
   }
 }
-function __c147(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(4736, __c148, 0));
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          Groups: S.optional(__S(4704, __c147, 0)),
-          NextToken: S.optional(S.String),
-        }).pipe(ns),
-      ).annotate({ identifier: "AdminListGroupsForUserResponse" });
-  }
-}
-function __c148(j: number): any {
+function __c177(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12079,7 +14117,20 @@ function __c148(j: number): any {
       ).annotate({ identifier: "GroupType" });
   }
 }
-function __c149(j: number): any {
+function __c178(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(5664, __c177, 0));
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Groups: S.optional(__S(5696, __c178, 0)),
+          NextToken: S.optional(S.String),
+        }).pipe(ns),
+      ).annotate({ identifier: "AdminListGroupsForUserResponse" });
+  }
+}
+function __c179(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12103,7 +14154,7 @@ function __c149(j: number): any {
         S.Struct({ ChallengeName: S.optional(S.String), ChallengeResponse: S.optional(S.String) }),
       ).annotate({ identifier: "ChallengeResponseType" });
     case 3:
-      return S.Array(__S(4770, __c149, 2));
+      return S.Array(__S(5730, __c179, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -12129,24 +14180,68 @@ function __c149(j: number): any {
           EventType: S.optional(S.String),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           EventResponse: S.optional(S.String),
-          EventRisk: S.optional(__S(4769, __c149, 1)),
-          ChallengeResponses: S.optional(__S(4771, __c149, 3)),
-          EventContextData: S.optional(__S(4772, __c149, 4)),
-          EventFeedback: S.optional(__S(4773, __c149, 5)),
+          EventRisk: S.optional(__S(5729, __c179, 1)),
+          ChallengeResponses: S.optional(__S(5731, __c179, 3)),
+          EventContextData: S.optional(__S(5732, __c179, 4)),
+          EventFeedback: S.optional(__S(5733, __c179, 5)),
         }),
       ).annotate({ identifier: "AuthEventType" });
     case 7:
-      return S.Array(__S(4774, __c149, 6));
+      return S.Array(__S(5734, __c179, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
-          AuthEvents: S.optional(__S(4775, __c149, 7)),
+          AuthEvents: S.optional(__S(5735, __c179, 7)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "AdminListUserAuthEventsResponse" });
   }
 }
-function __c150(j: number): any {
+function __c180(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          UserPoolId: S.String,
+          Username: SensitiveString,
+          NextToken: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "AdminListUserSessionsRequest" });
+  }
+}
+function __c181(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ City: S.optional(S.String), Country: S.optional(S.String) }),
+      ).annotate({ identifier: "SessionLocationType" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          SessionId: S.optional(S.String),
+          SessionType: S.optional(S.String),
+          ClientId: S.optional(SensitiveString),
+          CreateDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          LastActiveDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          DeviceType: S.optional(S.String),
+          LastIPAddress: S.optional(SensitiveString),
+          LastLocation: S.optional(__S(5792, __c181, 0)),
+          OriginSessionId: S.optional(S.String),
+          IsCurrentSession: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "SessionDescriptionType" });
+    case 2:
+      return S.Array(__S(5793, __c181, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Sessions: S.optional(__S(5794, __c181, 2)),
+          NextToken: S.optional(S.String),
+        }).pipe(ns),
+      ).annotate({ identifier: "AdminListUserSessionsResponse" });
+  }
+}
+function __c182(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12156,19 +14251,19 @@ function __c150(j: number): any {
       ).annotate({ identifier: "AdminRemoveUserFromGroupRequest" });
   }
 }
-function __c151(j: number): any {
+function __c183(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           Username: SensitiveString,
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminResetUserPasswordRequest" });
   }
 }
-function __c152(j: number): any {
+function __c184(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12176,31 +14271,44 @@ function __c152(j: number): any {
           UserPoolId: S.String,
           ClientId: SensitiveString,
           ChallengeName: S.String,
-          ChallengeResponses: S.optional(__S(3744, __c117, 0)),
+          ChallengeResponses: S.optional(__S(4704, __c147, 0)),
           Session: S.optional(SensitiveString),
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          ContextData: S.optional(__S(4450, __c139, 2)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          ContextData: S.optional(__S(5410, __c169, 2)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminRespondToAuthChallengeRequest" });
   }
 }
-function __c153(j: number): any {
+function __c185(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          SMSMfaSettings: S.optional(__S(4960, __c155, 0)),
-          SoftwareTokenMfaSettings: S.optional(__S(4960, __c155, 0)),
-          EmailMfaSettings: S.optional(__S(4960, __c155, 0)),
-          WebAuthnMfaSettings: S.optional(__S(4928, __c154, 0)),
+          UserPoolId: S.String,
+          Username: SensitiveString,
+          SessionId: S.String,
+          RevokeAssociatedSessions: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "AdminRevokeUserSessionRequest" });
+  }
+}
+function __c186(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SMSMfaSettings: S.optional(__S(6016, __c188, 0)),
+          SoftwareTokenMfaSettings: S.optional(__S(6016, __c188, 0)),
+          EmailMfaSettings: S.optional(__S(6016, __c188, 0)),
+          WebAuthnMfaSettings: S.optional(__S(5984, __c187, 0)),
           Username: SensitiveString,
           UserPoolId: S.String,
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminSetUserMFAPreferenceRequest" });
   }
 }
-function __c154(j: number): any {
+function __c187(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Enabled: S.optional(S.Boolean) })).annotate({
@@ -12208,7 +14316,7 @@ function __c154(j: number): any {
       });
   }
 }
-function __c155(j: number): any {
+function __c188(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12216,7 +14324,7 @@ function __c155(j: number): any {
       ).annotate({ identifier: "SMSMfaSettingsType" });
   }
 }
-function __c156(j: number): any {
+function __c189(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12229,19 +14337,19 @@ function __c156(j: number): any {
       ).annotate({ identifier: "AdminSetUserPasswordRequest" });
   }
 }
-function __c157(j: number): any {
+function __c190(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           Username: SensitiveString,
-          MFAOptions: __S(3873, __c121, 1),
+          MFAOptions: __S(4833, __c151, 1),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminSetUserSettingsRequest" });
   }
 }
-function __c158(j: number): any {
+function __c191(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12254,7 +14362,7 @@ function __c158(j: number): any {
       ).annotate({ identifier: "AdminUpdateAuthEventFeedbackRequest" });
   }
 }
-function __c159(j: number): any {
+function __c192(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12267,20 +14375,20 @@ function __c159(j: number): any {
       ).annotate({ identifier: "AdminUpdateDeviceStatusRequest" });
   }
 }
-function __c160(j: number): any {
+function __c193(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           Username: SensitiveString,
-          UserAttributes: __S(3841, __c120, 1),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          UserAttributes: __S(4801, __c150, 1),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AdminUpdateUserAttributesRequest" });
   }
 }
-function __c161(j: number): any {
+function __c194(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12290,7 +14398,7 @@ function __c161(j: number): any {
       ).annotate({ identifier: "AdminUserGlobalSignOutRequest" });
   }
 }
-function __c162(j: number): any {
+function __c195(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12308,7 +14416,46 @@ function __c162(j: number): any {
       ).annotate({ identifier: "AssociateSoftwareTokenResponse" });
   }
 }
-function __c163(j: number): any {
+function __c196(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ UserPoolId: S.String, RestoreId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "CancelPointInTimeRecoveryRequest" });
+  }
+}
+function __c197(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Entity: S.optional(S.String),
+          CreateCount: S.optional(S.Number),
+          UpdateCount: S.optional(S.Number),
+          DeleteCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "RestorePreviewType" });
+    case 1:
+      return S.Array(__S(6304, __c197, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          RestoreId: S.optional(S.String),
+          RestoreStatus: S.optional(S.String),
+          RestoreTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          TriggerTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          RestorePreview: S.optional(__S(6305, __c197, 1)),
+        }),
+      ).annotate({ identifier: "RestorationType" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ Restoration: S.optional(__S(6306, __c197, 2)) }).pipe(ns),
+      ).annotate({ identifier: "CancelPointInTimeRecoveryResponse" });
+  }
+}
+function __c198(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12320,7 +14467,7 @@ function __c163(j: number): any {
       ).annotate({ identifier: "ChangePasswordRequest" });
   }
 }
-function __c164(j: number): any {
+function __c199(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12330,7 +14477,7 @@ function __c164(j: number): any {
       ).annotate({ identifier: "CompleteWebAuthnRegistrationRequest" });
   }
 }
-function __c165(j: number): any {
+function __c200(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12341,7 +14488,7 @@ function __c165(j: number): any {
         S.Struct({
           AccessToken: SensitiveString,
           DeviceKey: S.String,
-          DeviceSecretVerifierConfig: S.optional(__S(5280, __c165, 0)),
+          DeviceSecretVerifierConfig: S.optional(__S(6400, __c200, 0)),
           DeviceName: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ConfirmDeviceRequest" });
@@ -12351,7 +14498,7 @@ function __c165(j: number): any {
       ).annotate({ identifier: "ConfirmDeviceResponse" });
   }
 }
-function __c166(j: number): any {
+function __c201(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12361,14 +14508,14 @@ function __c166(j: number): any {
           Username: SensitiveString,
           ConfirmationCode: S.String,
           Password: SensitiveString,
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          UserContextData: S.optional(__S(5344, __c167, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          UserContextData: S.optional(__S(6464, __c202, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ConfirmForgotPasswordRequest" });
   }
 }
-function __c167(j: number): any {
+function __c202(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12376,7 +14523,7 @@ function __c167(j: number): any {
       ).annotate({ identifier: "UserContextDataType" });
   }
 }
-function __c168(j: number): any {
+function __c203(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12386,9 +14533,9 @@ function __c168(j: number): any {
           Username: SensitiveString,
           ConfirmationCode: S.String,
           ForceAliasCreation: S.optional(S.Boolean),
-          AnalyticsMetadata: S.optional(__S(4544, __c142, 0)),
-          UserContextData: S.optional(__S(5344, __c167, 0)),
-          ClientMetadata: S.optional(__S(3744, __c117, 0)),
+          AnalyticsMetadata: S.optional(__S(5504, __c172, 0)),
+          UserContextData: S.optional(__S(6464, __c202, 0)),
+          ClientMetadata: S.optional(__S(4704, __c147, 0)),
           Session: S.optional(SensitiveString),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ConfirmSignUpRequest" });
@@ -12398,187 +14545,39 @@ function __c168(j: number): any {
       });
   }
 }
-function __c169(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GroupName: S.String,
-          UserPoolId: S.String,
-          Description: S.optional(S.String),
-          RoleArn: S.optional(S.String),
-          Precedence: S.optional(S.Number),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateGroupRequest" });
-  }
-}
-function __c170(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Group: S.optional(__S(4736, __c148, 0)) }).pipe(ns),
-      ).annotate({ identifier: "CreateGroupResponse" });
-  }
-}
-function __c171(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          UserPoolId: S.String,
-          ProviderName: S.String,
-          ProviderType: S.String,
-          ProviderDetails: __S(3744, __c117, 0),
-          AttributeMapping: S.optional(__S(3744, __c117, 0)),
-          IdpIdentifiers: S.optional(__S(4032, __c126, 0)),
-          AcrMapping: S.optional(__S(3744, __c117, 0)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateIdentityProviderRequest" });
-  }
-}
-function __c172(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          UserPoolId: S.optional(S.String),
-          ProviderName: S.optional(S.String),
-          ProviderType: S.optional(S.String),
-          ProviderDetails: S.optional(__S(3744, __c117, 0)),
-          AttributeMapping: S.optional(__S(3744, __c117, 0)),
-          IdpIdentifiers: S.optional(__S(4032, __c126, 0)),
-          AcrMapping: S.optional(__S(3744, __c117, 0)),
-          LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-        }),
-      ).annotate({ identifier: "IdentityProviderType" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ IdentityProvider: __S(5504, __c172, 0) }).pipe(ns),
-      ).annotate({ identifier: "CreateIdentityProviderResponse" });
-  }
-}
-function __c173(j: number): any {
+function __c204(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
           ClientId: SensitiveString,
-          UseCognitoProvidedValues: S.optional(S.Boolean),
-          Settings: S.optional(S.Any),
-          Assets: S.optional(__S(5569, __c174, 1)),
+          PolicyName: S.String,
+          CacheDuration: S.optional(S.Number),
+          URLPatterns: __S(4992, __c156, 0),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateManagedLoginBrandingRequest" });
+      ).annotate({ identifier: "CreateCIMDPolicyRequest" });
   }
 }
-function __c174(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Category: S.String,
-          ColorMode: S.String,
-          Extension: S.String,
-          Bytes: S.optional(T.Blob),
-          ResourceId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AssetType" });
-    case 1:
-      return S.Array(__S(5568, __c174, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          ManagedLoginBrandingId: S.optional(S.String),
-          UserPoolId: S.optional(S.String),
-          UseCognitoProvidedValues: S.optional(S.Boolean),
-          Settings: S.optional(S.Any),
-          Assets: S.optional(__S(5569, __c174, 1)),
-          CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-        }),
-      ).annotate({ identifier: "ManagedLoginBrandingType" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({ ManagedLoginBranding: S.optional(__S(5570, __c174, 2)) }).pipe(ns),
-      ).annotate({ identifier: "CreateManagedLoginBrandingResponse" });
-  }
-}
-function __c175(j: number): any {
+function __c205(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           UserPoolId: S.String,
-          Identifier: S.String,
-          Name: S.String,
-          Scopes: S.optional(__S(5633, __c176, 1)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateResourceServerRequest" });
-  }
-}
-function __c176(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ ScopeName: S.String, ScopeDescription: S.String }),
-      ).annotate({ identifier: "ResourceServerScopeType" });
-    case 1:
-      return S.Array(__S(5632, __c176, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          UserPoolId: S.optional(S.String),
-          Identifier: S.optional(S.String),
-          Name: S.optional(S.String),
-          Scopes: S.optional(__S(5633, __c176, 1)),
+          CIMDPolicyId: S.String,
+          ClientId: S.optional(SensitiveString),
+          PolicyName: S.String,
+          CacheDuration: S.optional(S.Number),
+          URLPatterns: S.optional(__S(4992, __c156, 0)),
+          CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          LastModifiedDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }),
-      ).annotate({ identifier: "ResourceServerType" });
-  }
-}
-function __c177(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ ResourceServer: __S(5634, __c176, 2) }).pipe(ns)).annotate({
-        identifier: "CreateResourceServerResponse",
+      ).annotate({ identifier: "CIMDPolicyType" });
+    case 1:
+      return S.suspend(() => S.Struct({ CIMDPolicy: __S(6560, __c205, 0) }).pipe(ns)).annotate({
+        identifier: "CreateCIMDPolicyResponse",
       });
-  }
-}
-function __c178(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          UserPoolId: S.String,
-          ClientId: SensitiveString,
-          TermsName: S.String,
-          TermsSource: S.String,
-          Enforcement: S.String,
-          Links: S.optional(__S(3744, __c117, 0)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateTermsRequest" });
-  }
-}
-function __c179(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          TermsId: S.String,
-          UserPoolId: S.String,
-          ClientId: SensitiveString,
-          TermsName: S.String,
-          TermsSource: S.String,
-          Enforcement: S.String,
-          Links: __S(3744, __c117, 0),
-          CreationDate: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          LastModifiedDate: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-        }),
-      ).annotate({ identifier: "TermsType" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ Terms: S.optional(__S(5728, __c179, 0)) }).pipe(ns),
-      ).annotate({ identifier: "CreateTermsResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

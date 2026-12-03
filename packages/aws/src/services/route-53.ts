@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -324,6 +326,12 @@ export class DNSSECNotFound
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
   ).pipe(C.withBadRequestError) {}
+export class FeatureNotEnabled
+  extends /*@__PURE__*/ S.TaggedError<FeatureNotEnabled>()(
+    "FeatureNotEnabled",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.HttpError(403),
+  ).pipe(C.withAuthError) {}
 export class HealthCheckAlreadyExists
   extends /*@__PURE__*/ S.TaggedError<HealthCheckAlreadyExists>()(
     "HealthCheckAlreadyExists",
@@ -336,6 +344,12 @@ export class HealthCheckInUse
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
   ).pipe(C.withBadRequestError, C.withDependencyViolationError) {}
+export class HealthCheckSourceAlreadyExists
+  extends /*@__PURE__*/ S.TaggedError<HealthCheckSourceAlreadyExists>()(
+    "HealthCheckSourceAlreadyExists",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.HttpError(409),
+  ).pipe(C.withConflictError, C.withAlreadyExistsError) {}
 export class HealthCheckVersionMismatch
   extends /*@__PURE__*/ S.TaggedError<HealthCheckVersionMismatch>()(
     "HealthCheckVersionMismatch",
@@ -386,7 +400,7 @@ export class InvalidArgument
 export class InvalidChangeBatch
   extends /*@__PURE__*/ S.TaggedError<InvalidChangeBatch>()("InvalidChangeBatch", {
     messages: /*@__PURE__*/ S.optional(
-      /*@__PURE__*/ S.suspend(() => __S(368, __c46, 0)).annotate({ identifier: "ErrorMessages" }),
+      /*@__PURE__*/ S.suspend(() => __S(1072, __c67, 0)).annotate({ identifier: "ErrorMessages" }),
     ),
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
   }) {}
@@ -423,6 +437,23 @@ export class InvalidPaginationToken
     "InvalidPaginationToken",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
+  ).pipe(C.withBadRequestError) {}
+export class InvalidResourceRecordSetProtectionBatch
+  extends /*@__PURE__*/ S.TaggedError<InvalidResourceRecordSetProtectionBatch>()(
+    "InvalidResourceRecordSetProtectionBatch",
+    {
+      message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
+      Errors: /*@__PURE__*/ S.suspend(() => __S(1089, __c68, 1)).annotate({
+        identifier: "ProtectionErrors",
+      }),
+    },
+    /*@__PURE__*/ T.all(
+      /*@__PURE__*/ T.AwsQueryError({
+        code: "InvalidResourceRecordSetProtectionBatch",
+        httpResponseCode: 400,
+      }),
+      /*@__PURE__*/ T.HttpError(400),
+    ),
   ).pipe(C.withBadRequestError) {}
 export class InvalidSigningStatus
   extends /*@__PURE__*/ S.TaggedError<InvalidSigningStatus>()("InvalidSigningStatus", {
@@ -511,6 +542,12 @@ export class NoSuchHealthCheck
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(404),
   ).pipe(C.withBadRequestError) {}
+export class NoSuchHealthCheckSource
+  extends /*@__PURE__*/ S.TaggedError<NoSuchHealthCheckSource>()(
+    "NoSuchHealthCheckSource",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.HttpError(404),
+  ).pipe(C.withBadRequestError) {}
 export class NoSuchHostedZone
   extends /*@__PURE__*/ S.TaggedError<NoSuchHostedZone>()(
     "NoSuchHostedZone",
@@ -552,7 +589,21 @@ export class PriorRequestNotComplete
     "PriorRequestNotComplete",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
-  ).pipe(C.withBadRequestError, C.withConflictError, C.withRetryableError) {}
+  ).pipe(C.withBadRequestError, C.withConflictError, C.withRetryableError, C.withThrottlingError) {}
+export class ProtectionAlreadyExists
+  extends /*@__PURE__*/ S.TaggedError<ProtectionAlreadyExists>()(
+    "ProtectionAlreadyExists",
+    {
+      message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
+      Errors: /*@__PURE__*/ S.suspend(() => __S(1089, __c68, 1)).annotate({
+        identifier: "ProtectionErrors",
+      }),
+    },
+    /*@__PURE__*/ T.all(
+      /*@__PURE__*/ T.AwsQueryError({ code: "ProtectionAlreadyExists", httpResponseCode: 409 }),
+      /*@__PURE__*/ T.HttpError(409),
+    ),
+  ).pipe(C.withConflictError, C.withAlreadyExistsError) {}
 export class PublicZoneVPCAssociation
   extends /*@__PURE__*/ S.TaggedError<PublicZoneVPCAssociation>()(
     "PublicZoneVPCAssociation",
@@ -573,6 +624,10 @@ export class ThrottlingException
   ).pipe(C.withBadRequestError, C.withThrottlingError, C.withRetryableError) {}
 export class TooManyHealthChecks
   extends /*@__PURE__*/ S.TaggedError<TooManyHealthChecks>()("TooManyHealthChecks", {
+    message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
+  }) {}
+export class TooManyHealthCheckSources
+  extends /*@__PURE__*/ S.TaggedError<TooManyHealthCheckSources>()("TooManyHealthCheckSources", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
   }) {}
 export class TooManyHostedZones
@@ -651,7 +706,7 @@ export interface ChangeInfo {
   Id: string;
   Status: ChangeStatus;
   SubmittedAt: Date;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface ActivateKeySigningKeyResponse {
   ChangeInfo: ChangeInfo;
@@ -706,14 +761,14 @@ export type VPCRegion =
   | (string & {});
 export type VPCId = string;
 export interface VPC {
-  VPCRegion?: VPCRegion;
-  VPCId?: string;
+  VPCRegion?: VPCRegion | undefined;
+  VPCId?: string | undefined;
 }
 export type AssociateVPCComment = string;
 export interface AssociateVPCWithHostedZoneRequest {
   HostedZoneId: string;
   VPC: VPC;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface AssociateVPCWithHostedZoneResponse {
   ChangeInfo: ChangeInfo;
@@ -732,7 +787,7 @@ export interface CidrCollectionChange {
 export type CidrCollectionChanges = CidrCollectionChange[];
 export interface ChangeCidrCollectionRequest {
   Id: string;
-  CollectionVersion?: number;
+  CollectionVersion?: number | undefined;
   Changes: CidrCollectionChange[];
 }
 export type ChangeId = string;
@@ -807,9 +862,9 @@ export type GeoLocationContinentCode = string;
 export type GeoLocationCountryCode = string;
 export type GeoLocationSubdivisionCode = string;
 export interface GeoLocation {
-  ContinentCode?: string;
-  CountryCode?: string;
-  SubdivisionCode?: string;
+  ContinentCode?: string | undefined;
+  CountryCode?: string | undefined;
+  SubdivisionCode?: string | undefined;
 }
 export type ResourceRecordSetFailover = "PRIMARY" | "SECONDARY" | (string & {});
 export type ResourceRecordSetMultiValueAnswer = boolean;
@@ -842,27 +897,40 @@ export interface Coordinates {
 }
 export type Bias = number;
 export interface GeoProximityLocation {
-  AWSRegion?: string;
-  LocalZoneGroup?: string;
-  Coordinates?: Coordinates;
-  Bias?: number;
+  AWSRegion?: string | undefined;
+  LocalZoneGroup?: string | undefined;
+  Coordinates?: Coordinates | undefined;
+  Bias?: number | undefined;
+}
+export type AZAffinityLocationType =
+  | "AvailabilityZone"
+  | "AvailabilityZoneGroup"
+  | "Region"
+  | "Partition"
+  | "Global"
+  | (string & {});
+export type AZAffinityLocationId = string;
+export interface AZAffinity {
+  LocationType?: AZAffinityLocationType | undefined;
+  LocationId?: string | undefined;
 }
 export interface ResourceRecordSet {
   Name: string;
   Type: RRType;
-  SetIdentifier?: string;
-  Weight?: number;
-  Region?: ResourceRecordSetRegion;
-  GeoLocation?: GeoLocation;
-  Failover?: ResourceRecordSetFailover;
-  MultiValueAnswer?: boolean;
-  TTL?: number;
-  ResourceRecords?: ResourceRecord[];
-  AliasTarget?: AliasTarget;
-  HealthCheckId?: string;
-  TrafficPolicyInstanceId?: string;
-  CidrRoutingConfig?: CidrRoutingConfig;
-  GeoProximityLocation?: GeoProximityLocation;
+  SetIdentifier?: string | undefined;
+  Weight?: number | undefined;
+  Region?: ResourceRecordSetRegion | undefined;
+  GeoLocation?: GeoLocation | undefined;
+  Failover?: ResourceRecordSetFailover | undefined;
+  MultiValueAnswer?: boolean | undefined;
+  TTL?: number | undefined;
+  ResourceRecords?: ResourceRecord[] | undefined;
+  AliasTarget?: AliasTarget | undefined;
+  HealthCheckId?: string | undefined;
+  TrafficPolicyInstanceId?: string | undefined;
+  CidrRoutingConfig?: CidrRoutingConfig | undefined;
+  GeoProximityLocation?: GeoProximityLocation | undefined;
+  AZAffinity?: AZAffinity | undefined;
 }
 export interface Change {
   Action: ChangeAction;
@@ -870,7 +938,7 @@ export interface Change {
 }
 export type Changes = Change[];
 export interface ChangeBatch {
-  Comment?: string;
+  Comment?: string | undefined;
   Changes: Change[];
 }
 export interface ChangeResourceRecordSetsRequest {
@@ -880,21 +948,21 @@ export interface ChangeResourceRecordSetsRequest {
 export interface ChangeResourceRecordSetsResponse {
   ChangeInfo: ChangeInfo;
 }
-export type TagResourceType = "healthcheck" | "hostedzone" | (string & {});
+export type TagResourceType = "healthcheck" | "hostedzone" | "healthchecksource" | (string & {});
 export type TagResourceId = string;
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export type TagKeyList = string[];
 export interface ChangeTagsForResourceRequest {
   ResourceType: TagResourceType;
   ResourceId: string;
-  AddTags?: Tag[];
-  RemoveTagKeys?: string[];
+  AddTags?: Tag[] | undefined;
+  RemoveTagKeys?: string[] | undefined;
 }
 export interface ChangeTagsForResourceResponse {}
 export type CollectionName = string;
@@ -905,15 +973,15 @@ export interface CreateCidrCollectionRequest {
 }
 export type ARN = string;
 export interface CidrCollection {
-  Arn?: string;
-  Id?: string;
-  Name?: string;
-  Version?: number;
+  Arn?: string | undefined;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Version?: number | undefined;
 }
 export type ResourceURI = string;
 export interface CreateCidrCollectionResponse {
-  Collection?: CidrCollection;
-  Location?: string;
+  Collection?: CidrCollection | undefined;
+  Location?: string | undefined;
 }
 export type HealthCheckNonce = string;
 export type IPAddress = string;
@@ -1009,25 +1077,29 @@ export type InsufficientDataHealthStatus =
   | "LastKnownStatus"
   | (string & {});
 export type RoutingControlArn = string;
+export type EndpointType = "PUBLIC" | "PRIVATE" | (string & {});
+export type HealthCheckSourceId = string;
 export interface HealthCheckConfig {
-  IPAddress?: string;
-  Port?: number;
+  IPAddress?: string | undefined;
+  Port?: number | undefined;
   Type: HealthCheckType;
-  ResourcePath?: string;
-  FullyQualifiedDomainName?: string;
-  SearchString?: string;
-  RequestInterval?: number;
-  FailureThreshold?: number;
-  MeasureLatency?: boolean;
-  Inverted?: boolean;
-  Disabled?: boolean;
-  HealthThreshold?: number;
-  ChildHealthChecks?: string[];
-  EnableSNI?: boolean;
-  Regions?: HealthCheckRegion[];
-  AlarmIdentifier?: AlarmIdentifier;
-  InsufficientDataHealthStatus?: InsufficientDataHealthStatus;
-  RoutingControlArn?: string;
+  ResourcePath?: string | undefined;
+  FullyQualifiedDomainName?: string | undefined;
+  SearchString?: string | undefined;
+  RequestInterval?: number | undefined;
+  FailureThreshold?: number | undefined;
+  MeasureLatency?: boolean | undefined;
+  Inverted?: boolean | undefined;
+  Disabled?: boolean | undefined;
+  HealthThreshold?: number | undefined;
+  ChildHealthChecks?: string[] | undefined;
+  EnableSNI?: boolean | undefined;
+  Regions?: HealthCheckRegion[] | undefined;
+  AlarmIdentifier?: AlarmIdentifier | undefined;
+  InsufficientDataHealthStatus?: InsufficientDataHealthStatus | undefined;
+  RoutingControlArn?: string | undefined;
+  EndpointType?: EndpointType | undefined;
+  HealthCheckSourceId?: string | undefined;
 }
 export interface CreateHealthCheckRequest {
   CallerReference: string;
@@ -1035,8 +1107,8 @@ export interface CreateHealthCheckRequest {
 }
 export type ServicePrincipal = string;
 export interface LinkedService {
-  ServicePrincipal?: string;
-  Description?: string;
+  ServicePrincipal?: string | undefined;
+  Description?: string | undefined;
 }
 export type HealthCheckVersion = number;
 export type EvaluationPeriods = number;
@@ -1065,32 +1137,85 @@ export interface CloudWatchAlarmConfiguration {
   MetricName: string;
   Namespace: string;
   Statistic: Statistic;
-  Dimensions?: Dimension[];
+  Dimensions?: Dimension[] | undefined;
 }
 export interface HealthCheck {
   Id: string;
   CallerReference: string;
-  LinkedService?: LinkedService;
+  LinkedService?: LinkedService | undefined;
   HealthCheckConfig: HealthCheckConfig;
   HealthCheckVersion: number;
-  CloudWatchAlarmConfiguration?: CloudWatchAlarmConfiguration;
+  CloudWatchAlarmConfiguration?: CloudWatchAlarmConfiguration | undefined;
 }
 export interface CreateHealthCheckResponse {
   HealthCheck: HealthCheck;
   Location: string;
 }
+export type SubnetId = string;
+export type AvailabilityZoneId = string;
+export type SecurityGroupId = string;
+export type SecurityGroupIdList = string[];
+export interface SubnetConfiguration {
+  SubnetId: string;
+  AvailabilityZoneId: string;
+  SecurityGroupIdList: string[];
+}
+export type SubnetConfigurationList = SubnetConfiguration[];
+export interface HealthCheckSourceConfig {
+  VpcId: string;
+  SubnetConfigurationList: SubnetConfiguration[];
+}
+export interface CreateHealthCheckSourceRequest {
+  CallerReference?: string | undefined;
+  HealthCheckSourceConfig: HealthCheckSourceConfig;
+  Tags?: Tag[] | undefined;
+}
+export type HealthCheckSourceStatus =
+  | "CREATE_PENDING"
+  | "CREATE_IN_PROGRESS"
+  | "CREATE_COMPLETED"
+  | "CREATE_FAILED"
+  | "DELETE_PENDING"
+  | "DELETE_IN_PROGRESS"
+  | "DELETE_COMPLETED"
+  | "DELETE_FAILED"
+  | (string & {});
+export interface CreateHealthCheckSourceResponse {
+  HealthCheckSourceId: string;
+  HealthCheckSourceStatus: HealthCheckSourceStatus;
+  Location: string;
+}
 export type Nonce = string;
 export type IsPrivateZone = boolean;
+export type HostedZoneTier = "STANDARD" | "ADVANCED" | (string & {});
 export interface HostedZoneConfig {
-  Comment?: string;
-  PrivateZone?: boolean;
+  Comment?: string | undefined;
+  PrivateZone?: boolean | undefined;
+  HostedZoneTier?: HostedZoneTier | undefined;
 }
+export type PublicDNSFallbackEnabled = boolean;
+export type ChangeGuardrailName =
+  | "NS_FORMAT_CHECK"
+  | "NS_DELEGATION_AUTHORITY_CHECK"
+  | "NS_OCCLUSION_CHECK"
+  | "ALIAS_TARGET_CHECK"
+  | "ACTIVE_RECORD_CHECK"
+  | "ACTIVE_DELEGATION_CHECK"
+  | (string & {});
+export type ChangeGuardrailStatus = "ENABLED" | "DISABLED" | (string & {});
+export interface ChangeGuardrail {
+  Name: ChangeGuardrailName;
+  Status: ChangeGuardrailStatus;
+}
+export type ChangeGuardrails = ChangeGuardrail[];
 export interface CreateHostedZoneRequest {
   Name: string;
-  VPC?: VPC;
+  VPC?: VPC | undefined;
   CallerReference: string;
-  HostedZoneConfig?: HostedZoneConfig;
-  DelegationSetId?: string;
+  HostedZoneConfig?: HostedZoneConfig | undefined;
+  DelegationSetId?: string | undefined;
+  EnablePublicDNSFallback?: boolean | undefined;
+  ChangeGuardrails?: ChangeGuardrail[] | undefined;
 }
 export type HostedZoneRRSetCount = number;
 export type AcceleratedRecoveryStatus =
@@ -1103,34 +1228,43 @@ export type AcceleratedRecoveryStatus =
   | "DISABLED"
   | "DISABLING_HOSTED_ZONE_LOCKED"
   | (string & {});
+export type FeatureStatus = "ENABLED" | "DISABLED" | "ENABLING" | "DISABLING" | (string & {});
+export type FeatureEnablement = "ENABLED" | "DISABLED" | (string & {});
+export interface ChangeHistoryFeature {
+  Status?: FeatureEnablement | undefined;
+  RetentionStartsAt?: Date | undefined;
+}
 export type FailureReason = string;
 export interface HostedZoneFailureReasons {
-  AcceleratedRecovery?: string;
+  AcceleratedRecovery?: string | undefined;
 }
 export interface HostedZoneFeatures {
-  AcceleratedRecoveryStatus?: AcceleratedRecoveryStatus;
-  FailureReasons?: HostedZoneFailureReasons;
+  AcceleratedRecoveryStatus?: AcceleratedRecoveryStatus | undefined;
+  PublicDNSFallbackStatus?: FeatureStatus | undefined;
+  ChangeHistory?: ChangeHistoryFeature | undefined;
+  FailureReasons?: HostedZoneFailureReasons | undefined;
+  ChangeGuardrails?: ChangeGuardrail[] | undefined;
 }
 export interface HostedZone {
   Id: string;
   Name: string;
   CallerReference: string;
-  Config?: HostedZoneConfig;
-  ResourceRecordSetCount?: number;
-  LinkedService?: LinkedService;
-  Features?: HostedZoneFeatures;
+  Config?: HostedZoneConfig | undefined;
+  ResourceRecordSetCount?: number | undefined;
+  LinkedService?: LinkedService | undefined;
+  Features?: HostedZoneFeatures | undefined;
 }
 export type DelegationSetNameServers = string[];
 export interface DelegationSet {
-  Id?: string;
-  CallerReference?: string;
+  Id?: string | undefined;
+  CallerReference?: string | undefined;
   NameServers: string[];
 }
 export interface CreateHostedZoneResponse {
   HostedZone: HostedZone;
   ChangeInfo: ChangeInfo;
-  DelegationSet?: DelegationSet;
-  VPC?: VPC;
+  DelegationSet?: DelegationSet | undefined;
+  VPC?: VPC | undefined;
   Location: string;
 }
 export type SigningKeyString = string;
@@ -1146,22 +1280,22 @@ export type SigningKeyInteger = number;
 export type SigningKeyTag = number;
 export type SigningKeyStatusMessage = string;
 export interface KeySigningKey {
-  Name?: string;
-  KmsArn?: string;
-  Flag?: number;
-  SigningAlgorithmMnemonic?: string;
-  SigningAlgorithmType?: number;
-  DigestAlgorithmMnemonic?: string;
-  DigestAlgorithmType?: number;
-  KeyTag?: number;
-  DigestValue?: string;
-  PublicKey?: string;
-  DSRecord?: string;
-  DNSKEYRecord?: string;
-  Status?: string;
-  StatusMessage?: string;
-  CreatedDate?: Date;
-  LastModifiedDate?: Date;
+  Name?: string | undefined;
+  KmsArn?: string | undefined;
+  Flag?: number | undefined;
+  SigningAlgorithmMnemonic?: string | undefined;
+  SigningAlgorithmType?: number | undefined;
+  DigestAlgorithmMnemonic?: string | undefined;
+  DigestAlgorithmType?: number | undefined;
+  KeyTag?: number | undefined;
+  DigestValue?: string | undefined;
+  PublicKey?: string | undefined;
+  DSRecord?: string | undefined;
+  DNSKEYRecord?: string | undefined;
+  Status?: string | undefined;
+  StatusMessage?: string | undefined;
+  CreatedDate?: Date | undefined;
+  LastModifiedDate?: Date | undefined;
 }
 export interface CreateKeySigningKeyResponse {
   ChangeInfo: ChangeInfo;
@@ -1183,9 +1317,20 @@ export interface CreateQueryLoggingConfigResponse {
   QueryLoggingConfig: QueryLoggingConfig;
   Location: string;
 }
+export interface ResourceRecordSetProtectionConfig {
+  RecordName: string;
+  RecordType: RRType;
+  Comment?: string | undefined;
+}
+export type ResourceRecordSetProtectionConfigBatch = ResourceRecordSetProtectionConfig[];
+export interface CreateResourceRecordSetProtectionsRequest {
+  HostedZoneId: string;
+  Protections: ResourceRecordSetProtectionConfig[];
+}
+export interface CreateResourceRecordSetProtectionsResponse {}
 export interface CreateReusableDelegationSetRequest {
   CallerReference: string;
-  HostedZoneId?: string;
+  HostedZoneId?: string | undefined;
 }
 export interface CreateReusableDelegationSetResponse {
   DelegationSet: DelegationSet;
@@ -1197,7 +1342,7 @@ export type TrafficPolicyComment = string;
 export interface CreateTrafficPolicyRequest {
   Name: string;
   Document: string;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export type TrafficPolicyId = string;
 export type TrafficPolicyVersion = number;
@@ -1207,7 +1352,7 @@ export interface TrafficPolicy {
   Name: string;
   Type: RRType;
   Document: string;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface CreateTrafficPolicyResponse {
   TrafficPolicy: TrafficPolicy;
@@ -1240,7 +1385,7 @@ export interface CreateTrafficPolicyInstanceResponse {
 export interface CreateTrafficPolicyVersionRequest {
   Id: string;
   Document: string;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface CreateTrafficPolicyVersionResponse {
   TrafficPolicy: TrafficPolicy;
@@ -1269,6 +1414,13 @@ export interface DeleteHealthCheckRequest {
   HealthCheckId: string;
 }
 export interface DeleteHealthCheckResponse {}
+export interface DeleteHealthCheckSourceRequest {
+  HealthCheckSourceId: string;
+}
+export interface DeleteHealthCheckSourceResponse {
+  HealthCheckSourceId: string;
+  HealthCheckSourceStatus: HealthCheckSourceStatus;
+}
 export interface DeleteHostedZoneRequest {
   Id: string;
 }
@@ -1286,6 +1438,16 @@ export interface DeleteQueryLoggingConfigRequest {
   Id: string;
 }
 export interface DeleteQueryLoggingConfigResponse {}
+export interface ResourceRecordSetProtectionKey {
+  RecordName: string;
+  RecordType: RRType;
+}
+export type ResourceRecordSetProtectionKeyBatch = ResourceRecordSetProtectionKey[];
+export interface DeleteResourceRecordSetProtectionsRequest {
+  HostedZoneId: string;
+  Protections: ResourceRecordSetProtectionKey[];
+}
+export interface DeleteResourceRecordSetProtectionsResponse {}
 export interface DeleteReusableDelegationSetRequest {
   Id: string;
 }
@@ -1314,7 +1476,7 @@ export type DisassociateVPCComment = string;
 export interface DisassociateVPCFromHostedZoneRequest {
   HostedZoneId: string;
   VPC: VPC;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface DisassociateVPCFromHostedZoneResponse {
   ChangeInfo: ChangeInfo;
@@ -1331,6 +1493,7 @@ export type AccountLimitType =
   | "MAX_TRAFFIC_POLICY_INSTANCES_BY_OWNER"
   | "MAX_REUSABLE_DELEGATION_SETS_BY_OWNER"
   | "MAX_TRAFFIC_POLICIES_BY_OWNER"
+  | "MAX_HEALTH_CHECK_SOURCES_BY_OWNER"
   | (string & {});
 export interface GetAccountLimitRequest {
   Type: AccountLimitType;
@@ -1362,8 +1525,8 @@ export interface GetDNSSECRequest {
 }
 export type ServeSignature = string;
 export interface DNSSECStatus {
-  ServeSignature?: string;
-  StatusMessage?: string;
+  ServeSignature?: string | undefined;
+  StatusMessage?: string | undefined;
 }
 export type KeySigningKeys = KeySigningKey[];
 export interface GetDNSSECResponse {
@@ -1371,20 +1534,20 @@ export interface GetDNSSECResponse {
   KeySigningKeys: KeySigningKey[];
 }
 export interface GetGeoLocationRequest {
-  ContinentCode?: string;
-  CountryCode?: string;
-  SubdivisionCode?: string;
+  ContinentCode?: string | undefined;
+  CountryCode?: string | undefined;
+  SubdivisionCode?: string | undefined;
 }
 export type GeoLocationContinentName = string;
 export type GeoLocationCountryName = string;
 export type GeoLocationSubdivisionName = string;
 export interface GeoLocationDetails {
-  ContinentCode?: string;
-  ContinentName?: string;
-  CountryCode?: string;
-  CountryName?: string;
-  SubdivisionCode?: string;
-  SubdivisionName?: string;
+  ContinentCode?: string | undefined;
+  ContinentName?: string | undefined;
+  CountryCode?: string | undefined;
+  CountryName?: string | undefined;
+  SubdivisionCode?: string | undefined;
+  SubdivisionName?: string | undefined;
 }
 export interface GetGeoLocationResponse {
   GeoLocationDetails: GeoLocationDetails;
@@ -1405,17 +1568,40 @@ export interface GetHealthCheckLastFailureReasonRequest {
 }
 export type Status = string;
 export interface StatusReport {
-  Status?: string;
-  CheckedTime?: Date;
+  Status?: string | undefined;
+  CheckedTime?: Date | undefined;
 }
 export interface HealthCheckObservation {
-  Region?: HealthCheckRegion;
-  IPAddress?: string;
-  StatusReport?: StatusReport;
+  Region?: HealthCheckRegion | undefined;
+  IPAddress?: string | undefined;
+  StatusReport?: StatusReport | undefined;
 }
 export type HealthCheckObservations = HealthCheckObservation[];
 export interface GetHealthCheckLastFailureReasonResponse {
   HealthCheckObservations: HealthCheckObservation[];
+}
+export interface GetHealthCheckSourceRequest {
+  HealthCheckSourceId: string;
+}
+export type HealthCheckSourceStatusReasonCode =
+  | "INSUFFICIENT_SUBNET_IPS"
+  | "EC2_LIMIT_EXCEEDED"
+  | "INVALID_SUBNET"
+  | "INVALID_SECURITY_GROUP"
+  | "INVALID_CONFIGURATION"
+  | "SLR_MISSING_OR_NOT_ASSUMABLE"
+  | "INTERNAL_ERROR"
+  | (string & {});
+export type HealthCheckSourceStatusReason = string;
+export interface HealthCheckSource {
+  HealthCheckSourceId: string;
+  HealthCheckSourceStatus: HealthCheckSourceStatus;
+  HealthCheckSourceConfig: HealthCheckSourceConfig;
+  StatusReasonCode?: HealthCheckSourceStatusReasonCode | undefined;
+  StatusReason?: string | undefined;
+}
+export interface GetHealthCheckSourceResponse {
+  HealthCheckSource: HealthCheckSource;
 }
 export interface GetHealthCheckStatusRequest {
   HealthCheckId: string;
@@ -1429,8 +1615,33 @@ export interface GetHostedZoneRequest {
 export type VPCs = VPC[];
 export interface GetHostedZoneResponse {
   HostedZone: HostedZone;
-  DelegationSet?: DelegationSet;
-  VPCs?: VPC[];
+  DelegationSet?: DelegationSet | undefined;
+  VPCs?: VPC[] | undefined;
+}
+export interface GetHostedZoneChangeBatchRequest {
+  HostedZoneId: string;
+  ChangeId: string;
+}
+export type ChangeHistoryOperation =
+  | "CreateHostedZone"
+  | "DeleteHostedZone"
+  | "ChangeResourceRecordSets"
+  | (string & {});
+export type ChangeSubmitter = string;
+export type ChangeRequestId = string;
+export type ChangeCount = number;
+export interface ChangeBatchSummary {
+  ChangeId: string;
+  Operation: ChangeHistoryOperation;
+  SubmittedAt: Date;
+  SubmittedBy?: string | undefined;
+  RequestId?: string | undefined;
+  Comment?: string | undefined;
+  ChangeCount: number;
+}
+export interface GetHostedZoneChangeBatchResponse {
+  ChangeBatchSummary: ChangeBatchSummary;
+  ChangeBatch: ChangeBatch;
 }
 export interface GetHostedZoneCountRequest {}
 export type HostedZoneCount = number;
@@ -1499,116 +1710,153 @@ export interface GetTrafficPolicyInstanceCountResponse {
 export type PaginationToken = string;
 export interface ListCidrBlocksRequest {
   CollectionId: string;
-  LocationName?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  LocationName?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface CidrBlockSummary {
-  CidrBlock?: string;
-  LocationName?: string;
+  CidrBlock?: string | undefined;
+  LocationName?: string | undefined;
 }
 export type CidrBlockSummaries = CidrBlockSummary[];
 export interface ListCidrBlocksResponse {
-  NextToken?: string;
-  CidrBlocks?: CidrBlockSummary[];
+  NextToken?: string | undefined;
+  CidrBlocks?: CidrBlockSummary[] | undefined;
 }
 export interface ListCidrCollectionsRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface CollectionSummary {
-  Arn?: string;
-  Id?: string;
-  Name?: string;
-  Version?: number;
+  Arn?: string | undefined;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Version?: number | undefined;
 }
 export type CollectionSummaries = CollectionSummary[];
 export interface ListCidrCollectionsResponse {
-  NextToken?: string;
-  CidrCollections?: CollectionSummary[];
+  NextToken?: string | undefined;
+  CidrCollections?: CollectionSummary[] | undefined;
 }
 export interface ListCidrLocationsRequest {
   CollectionId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface LocationSummary {
-  LocationName?: string;
+  LocationName?: string | undefined;
 }
 export type LocationSummaries = LocationSummary[];
 export interface ListCidrLocationsResponse {
-  NextToken?: string;
-  CidrLocations?: LocationSummary[];
+  NextToken?: string | undefined;
+  CidrLocations?: LocationSummary[] | undefined;
 }
 export interface ListGeoLocationsRequest {
-  StartContinentCode?: string;
-  StartCountryCode?: string;
-  StartSubdivisionCode?: string;
-  MaxItems?: number;
+  StartContinentCode?: string | undefined;
+  StartCountryCode?: string | undefined;
+  StartSubdivisionCode?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export type GeoLocationDetailsList = GeoLocationDetails[];
 export type PageTruncated = boolean;
 export interface ListGeoLocationsResponse {
   GeoLocationDetailsList: GeoLocationDetails[];
   IsTruncated: boolean;
-  NextContinentCode?: string;
-  NextCountryCode?: string;
-  NextSubdivisionCode?: string;
+  NextContinentCode?: string | undefined;
+  NextCountryCode?: string | undefined;
+  NextSubdivisionCode?: string | undefined;
   MaxItems: number;
 }
 export type PageMarker = string;
 export interface ListHealthChecksRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export type HealthChecks = HealthCheck[];
 export interface ListHealthChecksResponse {
-  HealthChecks?: HealthCheck[];
-  Marker?: string;
+  HealthChecks?: HealthCheck[] | undefined;
+  Marker?: string | undefined;
   IsTruncated: boolean;
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
+}
+export interface ListHealthChecksBySourceRequest {
+  HealthCheckSourceId: string;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
+}
+export interface ListHealthChecksBySourceResponse {
+  HealthChecks: HealthCheck[];
+  Marker?: string | undefined;
+  IsTruncated: boolean;
+  NextMarker?: string | undefined;
+  MaxItems: number;
+}
+export interface ListHealthCheckSourcesRequest {
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+}
+export type HealthCheckSources = HealthCheckSource[];
+export interface ListHealthCheckSourcesResponse {
+  HealthCheckSources: HealthCheckSource[];
+  NextToken?: string | undefined;
+}
+export type ChangeHistoryTimeBound = string;
+export type ChangeHistorySortOrder = "ASCENDING" | "DESCENDING" | (string & {});
+export interface ListHostedZoneChangeBatchesRequest {
+  HostedZoneId: string;
+  SubmittedAfter?: string | undefined;
+  SubmittedBefore?: string | undefined;
+  StartAfterChangeId?: string | undefined;
+  SortOrder?: ChangeHistorySortOrder | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export type ChangeBatchSummaries = ChangeBatchSummary[];
+export interface ListHostedZoneChangeBatchesResponse {
+  ChangeBatchSummaries: ChangeBatchSummary[];
+  NextToken?: string | undefined;
 }
 export type HostedZoneType = "PrivateHostedZone" | (string & {});
 export interface ListHostedZonesRequest {
-  Marker?: string;
-  MaxItems?: number;
-  DelegationSetId?: string;
-  HostedZoneType?: HostedZoneType;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
+  DelegationSetId?: string | undefined;
+  HostedZoneType?: HostedZoneType | undefined;
 }
 export type HostedZones = HostedZone[];
 export interface ListHostedZonesResponse {
-  HostedZones?: HostedZone[];
-  Marker?: string;
+  HostedZones?: HostedZone[] | undefined;
+  Marker?: string | undefined;
   IsTruncated: boolean;
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
 }
 export interface ListHostedZonesByNameRequest {
-  DNSName?: string;
-  HostedZoneId?: string;
-  MaxItems?: number;
+  DNSName?: string | undefined;
+  HostedZoneId?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ListHostedZonesByNameResponse {
-  HostedZones?: HostedZone[];
-  DNSName?: string;
-  HostedZoneId?: string;
+  HostedZones?: HostedZone[] | undefined;
+  DNSName?: string | undefined;
+  HostedZoneId?: string | undefined;
   IsTruncated: boolean;
-  NextDNSName?: string;
-  NextHostedZoneId?: string;
+  NextDNSName?: string | undefined;
+  NextHostedZoneId?: string | undefined;
   MaxItems: number;
 }
 export interface ListHostedZonesByVPCRequest {
   VPCId: string;
   VPCRegion: VPCRegion;
-  MaxItems?: number;
-  NextToken?: string;
+  MaxItems?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type AWSAccountID = string;
 export type HostedZoneOwningService = string;
 export interface HostedZoneOwner {
-  OwningAccount?: string;
-  OwningService?: string;
+  OwningAccount?: string | undefined;
+  OwningService?: string | undefined;
 }
 export interface HostedZoneSummary {
   HostedZoneId: string;
@@ -1619,44 +1867,85 @@ export type HostedZoneSummaries = HostedZoneSummary[];
 export interface ListHostedZonesByVPCResponse {
   HostedZoneSummaries: HostedZoneSummary[];
   MaxItems: number;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListQueryLoggingConfigsRequest {
-  HostedZoneId?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  HostedZoneId?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type QueryLoggingConfigs = QueryLoggingConfig[];
 export interface ListQueryLoggingConfigsResponse {
-  QueryLoggingConfigs?: QueryLoggingConfig[];
-  NextToken?: string;
+  QueryLoggingConfigs?: QueryLoggingConfig[] | undefined;
+  NextToken?: string | undefined;
+}
+export interface ListResourceRecordSetChangesRequest {
+  HostedZoneId: string;
+  RecordName?: string | undefined;
+  RecordType?: RRType | undefined;
+  SubmittedAfter?: string | undefined;
+  SubmittedBefore?: string | undefined;
+  SortOrder?: ChangeHistorySortOrder | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export interface ResourceRecordSetChange {
+  ChangeId: string;
+  Operation: ChangeHistoryOperation;
+  SubmittedAt: Date;
+  SubmittedBy?: string | undefined;
+  RequestId?: string | undefined;
+  Action: ChangeAction;
+  ResourceRecordSet: ResourceRecordSet;
+}
+export type ResourceRecordSetChanges = ResourceRecordSetChange[];
+export interface ListResourceRecordSetChangesResponse {
+  ResourceRecordSetChanges: ResourceRecordSetChange[];
+  NextToken?: string | undefined;
+}
+export interface ListResourceRecordSetProtectionsRequest {
+  HostedZoneId: string;
+  StartRecordName?: string | undefined;
+  StartRecordType?: RRType | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export interface ResourceRecordSetProtection {
+  RecordName: string;
+  RecordType: RRType;
+  Comment?: string | undefined;
+}
+export type ResourceRecordSetProtections = ResourceRecordSetProtection[];
+export interface ListResourceRecordSetProtectionsResponse {
+  ResourceRecordSetProtections: ResourceRecordSetProtection[];
+  NextToken?: string | undefined;
 }
 export interface ListResourceRecordSetsRequest {
   HostedZoneId: string;
-  StartRecordName?: string;
-  StartRecordType?: RRType;
-  StartRecordIdentifier?: string;
-  MaxItems?: number;
+  StartRecordName?: string | undefined;
+  StartRecordType?: RRType | undefined;
+  StartRecordIdentifier?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export type ResourceRecordSets = ResourceRecordSet[];
 export interface ListResourceRecordSetsResponse {
-  ResourceRecordSets?: ResourceRecordSet[];
+  ResourceRecordSets?: ResourceRecordSet[] | undefined;
   IsTruncated: boolean;
-  NextRecordName?: string;
-  NextRecordType?: RRType;
-  NextRecordIdentifier?: string;
+  NextRecordName?: string | undefined;
+  NextRecordType?: RRType | undefined;
+  NextRecordIdentifier?: string | undefined;
   MaxItems: number;
 }
 export interface ListReusableDelegationSetsRequest {
-  Marker?: string;
-  MaxItems?: number;
+  Marker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export type DelegationSets = DelegationSet[];
 export interface ListReusableDelegationSetsResponse {
   DelegationSets: DelegationSet[];
   Marker: string;
   IsTruncated: boolean;
-  NextMarker?: string;
+  NextMarker?: string | undefined;
   MaxItems: number;
 }
 export interface ListTagsForResourceRequest {
@@ -1664,9 +1953,9 @@ export interface ListTagsForResourceRequest {
   ResourceId: string;
 }
 export interface ResourceTagSet {
-  ResourceType?: TagResourceType;
-  ResourceId?: string;
-  Tags?: Tag[];
+  ResourceType?: TagResourceType | undefined;
+  ResourceId?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface ListTagsForResourceResponse {
   ResourceTagSet: ResourceTagSet;
@@ -1681,8 +1970,8 @@ export interface ListTagsForResourcesResponse {
   ResourceTagSets: ResourceTagSet[];
 }
 export interface ListTrafficPoliciesRequest {
-  TrafficPolicyIdMarker?: string;
-  MaxItems?: number;
+  TrafficPolicyIdMarker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface TrafficPolicySummary {
   Id: string;
@@ -1699,54 +1988,54 @@ export interface ListTrafficPoliciesResponse {
   MaxItems: number;
 }
 export interface ListTrafficPolicyInstancesRequest {
-  HostedZoneIdMarker?: string;
-  TrafficPolicyInstanceNameMarker?: string;
-  TrafficPolicyInstanceTypeMarker?: RRType;
-  MaxItems?: number;
+  HostedZoneIdMarker?: string | undefined;
+  TrafficPolicyInstanceNameMarker?: string | undefined;
+  TrafficPolicyInstanceTypeMarker?: RRType | undefined;
+  MaxItems?: number | undefined;
 }
 export type TrafficPolicyInstances = TrafficPolicyInstance[];
 export interface ListTrafficPolicyInstancesResponse {
   TrafficPolicyInstances: TrafficPolicyInstance[];
-  HostedZoneIdMarker?: string;
-  TrafficPolicyInstanceNameMarker?: string;
-  TrafficPolicyInstanceTypeMarker?: RRType;
+  HostedZoneIdMarker?: string | undefined;
+  TrafficPolicyInstanceNameMarker?: string | undefined;
+  TrafficPolicyInstanceTypeMarker?: RRType | undefined;
   IsTruncated: boolean;
   MaxItems: number;
 }
 export interface ListTrafficPolicyInstancesByHostedZoneRequest {
   HostedZoneId: string;
-  TrafficPolicyInstanceNameMarker?: string;
-  TrafficPolicyInstanceTypeMarker?: RRType;
-  MaxItems?: number;
+  TrafficPolicyInstanceNameMarker?: string | undefined;
+  TrafficPolicyInstanceTypeMarker?: RRType | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ListTrafficPolicyInstancesByHostedZoneResponse {
   TrafficPolicyInstances: TrafficPolicyInstance[];
-  TrafficPolicyInstanceNameMarker?: string;
-  TrafficPolicyInstanceTypeMarker?: RRType;
+  TrafficPolicyInstanceNameMarker?: string | undefined;
+  TrafficPolicyInstanceTypeMarker?: RRType | undefined;
   IsTruncated: boolean;
   MaxItems: number;
 }
 export interface ListTrafficPolicyInstancesByPolicyRequest {
   TrafficPolicyId: string;
   TrafficPolicyVersion: number;
-  HostedZoneIdMarker?: string;
-  TrafficPolicyInstanceNameMarker?: string;
-  TrafficPolicyInstanceTypeMarker?: RRType;
-  MaxItems?: number;
+  HostedZoneIdMarker?: string | undefined;
+  TrafficPolicyInstanceNameMarker?: string | undefined;
+  TrafficPolicyInstanceTypeMarker?: RRType | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ListTrafficPolicyInstancesByPolicyResponse {
   TrafficPolicyInstances: TrafficPolicyInstance[];
-  HostedZoneIdMarker?: string;
-  TrafficPolicyInstanceNameMarker?: string;
-  TrafficPolicyInstanceTypeMarker?: RRType;
+  HostedZoneIdMarker?: string | undefined;
+  TrafficPolicyInstanceNameMarker?: string | undefined;
+  TrafficPolicyInstanceTypeMarker?: RRType | undefined;
   IsTruncated: boolean;
   MaxItems: number;
 }
 export type TrafficPolicyVersionMarker = string;
 export interface ListTrafficPolicyVersionsRequest {
   Id: string;
-  TrafficPolicyVersionMarker?: string;
-  MaxItems?: number;
+  TrafficPolicyVersionMarker?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export type TrafficPolicies = TrafficPolicy[];
 export interface ListTrafficPolicyVersionsResponse {
@@ -1757,22 +2046,22 @@ export interface ListTrafficPolicyVersionsResponse {
 }
 export interface ListVPCAssociationAuthorizationsRequest {
   HostedZoneId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListVPCAssociationAuthorizationsResponse {
   HostedZoneId: string;
-  NextToken?: string;
-  VPCs?: VPC[];
+  NextToken?: string | undefined;
+  VPCs?: VPC[] | undefined;
 }
 export type SubnetMask = string;
 export interface TestDNSAnswerRequest {
   HostedZoneId: string;
   RecordName: string;
   RecordType: RRType;
-  ResolverIP?: string;
-  EDNS0ClientSubnetIP?: string;
-  EDNS0ClientSubnetMask?: string;
+  ResolverIP?: string | undefined;
+  EDNS0ClientSubnetIP?: string | undefined;
+  EDNS0ClientSubnetMask?: string | undefined;
 }
 export type Nameserver = string;
 export type RecordDataEntry = string;
@@ -1796,39 +2085,50 @@ export type ResettableElementName =
 export type ResettableElementNameList = ResettableElementName[];
 export interface UpdateHealthCheckRequest {
   HealthCheckId: string;
-  HealthCheckVersion?: number;
-  IPAddress?: string;
-  Port?: number;
-  ResourcePath?: string;
-  FullyQualifiedDomainName?: string;
-  SearchString?: string;
-  FailureThreshold?: number;
-  Inverted?: boolean;
-  Disabled?: boolean;
-  HealthThreshold?: number;
-  ChildHealthChecks?: string[];
-  EnableSNI?: boolean;
-  Regions?: HealthCheckRegion[];
-  AlarmIdentifier?: AlarmIdentifier;
-  InsufficientDataHealthStatus?: InsufficientDataHealthStatus;
-  ResetElements?: ResettableElementName[];
+  HealthCheckVersion?: number | undefined;
+  IPAddress?: string | undefined;
+  Port?: number | undefined;
+  ResourcePath?: string | undefined;
+  FullyQualifiedDomainName?: string | undefined;
+  SearchString?: string | undefined;
+  FailureThreshold?: number | undefined;
+  Inverted?: boolean | undefined;
+  Disabled?: boolean | undefined;
+  HealthThreshold?: number | undefined;
+  ChildHealthChecks?: string[] | undefined;
+  EnableSNI?: boolean | undefined;
+  Regions?: HealthCheckRegion[] | undefined;
+  AlarmIdentifier?: AlarmIdentifier | undefined;
+  InsufficientDataHealthStatus?: InsufficientDataHealthStatus | undefined;
+  ResetElements?: ResettableElementName[] | undefined;
+  HealthCheckSourceId?: string | undefined;
 }
 export interface UpdateHealthCheckResponse {
   HealthCheck: HealthCheck;
 }
 export interface UpdateHostedZoneCommentRequest {
   Id: string;
-  Comment?: string;
+  Comment?: string | undefined;
 }
 export interface UpdateHostedZoneCommentResponse {
   HostedZone: HostedZone;
 }
 export type AcceleratedRecoveryEnabled = boolean;
+export type DryRun = boolean;
 export interface UpdateHostedZoneFeaturesRequest {
   HostedZoneId: string;
-  EnableAcceleratedRecovery?: boolean;
+  EnableAcceleratedRecovery?: boolean | undefined;
+  EnablePublicDNSFallback?: boolean | undefined;
+  ChangeGuardrails?: ChangeGuardrail[] | undefined;
+  DryRun?: boolean | undefined;
 }
 export interface UpdateHostedZoneFeaturesResponse {}
+export interface UpdateHostedZoneTierRequest {
+  HostedZoneId: string;
+  HostedZoneTier: HostedZoneTier;
+  DryRun?: boolean | undefined;
+}
+export interface UpdateHostedZoneTierResponse {}
 export interface UpdateTrafficPolicyCommentRequest {
   Id: string;
   Version: number;
@@ -1848,6 +2148,14 @@ export interface UpdateTrafficPolicyInstanceResponse {
 }
 export type ErrorMessage = string;
 export type ErrorMessages = string[];
+export type ProtectionErrorCode = string;
+export interface ProtectionError {
+  RecordName: string;
+  RecordType: RRType;
+  Code: string;
+  Message: string;
+}
+export type ProtectionErrors = ProtectionError[];
 export type ActivateKeySigningKeyError =
   | ConcurrentModification
   | InvalidInput
@@ -1861,13 +2169,13 @@ export type ActivateKeySigningKeyError =
  * operation changes the KSK status to `ACTIVE`.
  */
 export const activateKeySigningKey: API.OperationMethod<
-  ActivateKeySigningKeyRequest,
+  ActivateKeySigningKeyRequest & RegionInput,
   ActivateKeySigningKeyResponse,
   ActivateKeySigningKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(376, __c47, 0) as any as S.Schema<ActivateKeySigningKeyRequest>,
-  output: __S(377, __c47, 1) as any as S.Schema<ActivateKeySigningKeyResponse>,
+  input: __S(1104, __c69, 0) as any as S.Schema<ActivateKeySigningKeyRequest>,
+  output: __S(1105, __c69, 1) as any as S.Schema<ActivateKeySigningKeyResponse>,
   errors: [
     ConcurrentModification,
     InvalidInput,
@@ -1876,6 +2184,7 @@ export const activateKeySigningKey: API.OperationMethod<
     InvalidSigningStatus,
     NoSuchKeySigningKey,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ActivateKeySigningKey",
@@ -1921,13 +2230,13 @@ export type AssociateVPCWithHostedZoneError =
  * in the *Amazon Web Services General Reference*.
  */
 export const associateVPCWithHostedZone: API.OperationMethod<
-  AssociateVPCWithHostedZoneRequest,
+  AssociateVPCWithHostedZoneRequest & RegionInput,
   AssociateVPCWithHostedZoneResponse,
   AssociateVPCWithHostedZoneError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(392, __c49, 0) as any as S.Schema<AssociateVPCWithHostedZoneRequest>,
-  output: __S(393, __c49, 1) as any as S.Schema<AssociateVPCWithHostedZoneResponse>,
+  input: __S(1136, __c71, 0) as any as S.Schema<AssociateVPCWithHostedZoneRequest>,
+  output: __S(1137, __c71, 1) as any as S.Schema<AssociateVPCWithHostedZoneResponse>,
   errors: [
     ConflictingDomainExists,
     InvalidInput,
@@ -1938,6 +2247,7 @@ export const associateVPCWithHostedZone: API.OperationMethod<
     PriorRequestNotComplete,
     PublicZoneVPCAssociation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateVPCWithHostedZone",
@@ -1976,13 +2286,13 @@ export type ChangeCidrCollectionError =
  * collection.
  */
 export const changeCidrCollection: API.OperationMethod<
-  ChangeCidrCollectionRequest,
+  ChangeCidrCollectionRequest & RegionInput,
   ChangeCidrCollectionResponse,
   ChangeCidrCollectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(411, __c51, 3) as any as S.Schema<ChangeCidrCollectionRequest>,
-  output: __S(412, __c51, 4) as any as S.Schema<ChangeCidrCollectionResponse>,
+  input: __S(1171, __c73, 3) as any as S.Schema<ChangeCidrCollectionRequest>,
+  output: __S(1172, __c73, 4) as any as S.Schema<ChangeCidrCollectionResponse>,
   errors: [
     CidrBlockInUseException,
     CidrCollectionVersionMismatchException,
@@ -1991,6 +2301,7 @@ export const changeCidrCollection: API.OperationMethod<
     LimitsExceeded,
     NoSuchCidrCollectionException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ChangeCidrCollection",
@@ -2037,6 +2348,17 @@ export type ChangeResourceRecordSetsError =
  *
  * If you try to delete the same resource record set more than once in a single
  * change batch, Route 53 returns an `InvalidChangeBatch` error.
+ *
+ * **Protected Resource Record Sets**
+ *
+ * If a resource record set protection exists for a name and type, Route 53 rejects any
+ * change in the change batch that creates, updates, or deletes a resource record set with
+ * that name and type. Because change batches are transactional, Route 53 rejects the
+ * entire request and returns an `InvalidChangeBatch` error. Route 53 identifies
+ * each protected resource record set in the error message and includes the protection's
+ * comment, if any. To make the change, first delete the protection by using
+ * `DeleteResourceRecordSetProtections`. To see which resource record sets
+ * are protected, use `ListResourceRecordSetProtections`.
  *
  * **Traffic Flow**
  *
@@ -2092,13 +2414,13 @@ export type ChangeResourceRecordSetsError =
  * see Limits in the *Amazon Route 53 Developer Guide*.
  */
 export const changeResourceRecordSets: API.OperationMethod<
-  ChangeResourceRecordSetsRequest,
+  ChangeResourceRecordSetsRequest & RegionInput,
   ChangeResourceRecordSetsResponse,
   ChangeResourceRecordSetsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(419, __c52, 3) as any as S.Schema<ChangeResourceRecordSetsRequest>,
-  output: __S(420, __c52, 4) as any as S.Schema<ChangeResourceRecordSetsResponse>,
+  input: __S(1184, __c74, 0) as any as S.Schema<ChangeResourceRecordSetsRequest>,
+  output: __S(1185, __c74, 1) as any as S.Schema<ChangeResourceRecordSetsResponse>,
   errors: [
     InvalidChangeBatch,
     InvalidInput,
@@ -2106,6 +2428,7 @@ export const changeResourceRecordSets: API.OperationMethod<
     NoSuchHostedZone,
     PriorRequestNotComplete,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ChangeResourceRecordSets",
@@ -2116,31 +2439,34 @@ export const changeResourceRecordSets: API.OperationMethod<
 export type ChangeTagsForResourceError =
   | InvalidInput
   | NoSuchHealthCheck
+  | NoSuchHealthCheckSource
   | NoSuchHostedZone
   | PriorRequestNotComplete
   | ThrottlingException
   | CommonErrors;
 /**
- * Adds, edits, or deletes tags for a health check or a hosted zone.
+ * Adds, edits, or deletes tags for a health check, a health check source, or a hosted zone.
  *
  * For information about using tags for cost allocation, see Using Cost Allocation
  * Tags in the *Billing and Cost Management User Guide*.
  */
 export const changeTagsForResource: API.OperationMethod<
-  ChangeTagsForResourceRequest,
+  ChangeTagsForResourceRequest & RegionInput,
   ChangeTagsForResourceResponse,
   ChangeTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(433, __c54, 1) as any as S.Schema<ChangeTagsForResourceRequest>,
-  output: __S(434, __c54, 2) as any as S.Schema<ChangeTagsForResourceResponse>,
+  input: __S(1233, __c77, 1) as any as S.Schema<ChangeTagsForResourceRequest>,
+  output: __S(1234, __c77, 2) as any as S.Schema<ChangeTagsForResourceResponse>,
   errors: [
     InvalidInput,
     NoSuchHealthCheck,
+    NoSuchHealthCheckSource,
     NoSuchHostedZone,
     PriorRequestNotComplete,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ChangeTagsForResource",
@@ -2158,19 +2484,20 @@ export type CreateCidrCollectionError =
  * Creates a CIDR collection in the current Amazon Web Services account.
  */
 export const createCidrCollection: API.OperationMethod<
-  CreateCidrCollectionRequest,
+  CreateCidrCollectionRequest & RegionInput,
   CreateCidrCollectionResponse,
   CreateCidrCollectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c56, 0) as any as S.Schema<CreateCidrCollectionRequest>,
-  output: __S(450, __c56, 2) as any as S.Schema<CreateCidrCollectionResponse>,
+  input: __S(1264, __c79, 0) as any as S.Schema<CreateCidrCollectionRequest>,
+  output: __S(1266, __c79, 2) as any as S.Schema<CreateCidrCollectionResponse>,
   errors: [
     CidrCollectionAlreadyExistsException,
     ConcurrentModification,
     InvalidInput,
     LimitsExceeded,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCidrCollection",
@@ -2200,9 +2527,14 @@ export type CreateHealthCheckError =
  * You can associate health checks with failover resource record sets in a private hosted
  * zone. Note the following:
  *
- * - Route 53 health checkers are outside the VPC. To check the health of an
- * endpoint within a VPC by IP address, you must assign a public IP address to the
- * instance in the VPC.
+ * - For a public health check, Route 53 health checkers are outside the VPC. To
+ * check the health of an endpoint within a VPC by IP address, you must assign a
+ * public IP address to the instance in the VPC.
+ *
+ * - To check the health of an endpoint within a VPC by using a private IP
+ * address, use a private endpoint health check (`EndpointType` of
+ * `PRIVATE`). For more information, see
+ * `CreateHealthCheckSource`.
  *
  * - You can configure a health checker to check the health of an external resource
  * that the instance relies on, such as a database server.
@@ -2217,19 +2549,52 @@ export type CreateHealthCheckError =
  * CloudWatch User Guide.
  */
 export const createHealthCheck: API.OperationMethod<
-  CreateHealthCheckRequest,
+  CreateHealthCheckRequest & RegionInput,
   CreateHealthCheckResponse,
   CreateHealthCheckError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(456, __c57, 0) as any as S.Schema<CreateHealthCheckRequest>,
-  output: __S(457, __c57, 1) as any as S.Schema<CreateHealthCheckResponse>,
+  input: __S(1280, __c80, 0) as any as S.Schema<CreateHealthCheckRequest>,
+  output: __S(1281, __c80, 1) as any as S.Schema<CreateHealthCheckResponse>,
   errors: [HealthCheckAlreadyExists, InvalidInput, TooManyHealthChecks],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHealthCheck",
   telemetry: TELEMETRY,
   span: "CreateHealthCheck",
+}));
+
+export type CreateHealthCheckSourceError =
+  | HealthCheckSourceAlreadyExists
+  | InvalidInput
+  | InvalidVPCId
+  | TooManyHealthCheckSources
+  | CommonErrors;
+/**
+ * Creates a health check source, which defines the virtual private cloud (VPC), subnets, and security groups from which Route 53 sends private endpoint health check requests. To use this operation, you must have the `route53:CreateHealthCheckSource` permission. You must also have permission to create a service-linked role.
+ *
+ * Specify a VPC, one subnet in each Availability Zone that Route 53 uses for private endpoint health checks in the Amazon Web Services Region, and one or more security groups for each subnet. The security groups must allow outbound traffic to the endpoints that you want to check.
+ *
+ * Route 53 creates a health check source asynchronously, and the initial `HealthCheckSourceStatus` is `CREATE_PENDING`. Call `GetHealthCheckSource` until the status is `CREATE_COMPLETED` before you create health checks that use the source. You can't change the configuration of a health check source after you create it.
+ *
+ * If AWS Identity and Access Management (IAM) is still deleting the Route 53 service-linked role for your account, the request fails with `InvalidInput`. Retry after the deletion completes.
+ */
+export const createHealthCheckSource: API.OperationMethod<
+  CreateHealthCheckSourceRequest & RegionInput,
+  CreateHealthCheckSourceResponse,
+  CreateHealthCheckSourceError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1328, __c83, 0) as any as S.Schema<CreateHealthCheckSourceRequest>,
+  output: __S(1329, __c83, 1) as any as S.Schema<CreateHealthCheckSourceResponse>,
+  errors: [HealthCheckSourceAlreadyExists, InvalidInput, InvalidVPCId, TooManyHealthCheckSources],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateHealthCheckSource",
+  telemetry: TELEMETRY,
+  span: "CreateHealthCheckSource",
 }));
 
 export type CreateHostedZoneError =
@@ -2301,13 +2666,13 @@ export type CreateHostedZoneError =
  * in the *Amazon Web Services General Reference*.
  */
 export const createHostedZone: API.OperationMethod<
-  CreateHostedZoneRequest,
+  CreateHostedZoneRequest & RegionInput,
   CreateHostedZoneResponse,
   CreateHostedZoneError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c60, 0) as any as S.Schema<CreateHostedZoneRequest>,
-  output: __S(481, __c60, 1) as any as S.Schema<CreateHostedZoneResponse>,
+  input: __S(1360, __c85, 0) as any as S.Schema<CreateHostedZoneRequest>,
+  output: __S(1361, __c85, 1) as any as S.Schema<CreateHostedZoneResponse>,
   errors: [
     ConflictingDomainExists,
     DelegationSetNotAvailable,
@@ -2319,6 +2684,7 @@ export const createHostedZone: API.OperationMethod<
     NoSuchDelegationSet,
     TooManyHostedZones,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHostedZone",
@@ -2343,13 +2709,13 @@ export type CreateKeySigningKeyError =
  * two KSKs per hosted zone.
  */
 export const createKeySigningKey: API.OperationMethod<
-  CreateKeySigningKeyRequest,
+  CreateKeySigningKeyRequest & RegionInput,
   CreateKeySigningKeyResponse,
   CreateKeySigningKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(504, __c63, 0) as any as S.Schema<CreateKeySigningKeyRequest>,
-  output: __S(505, __c63, 1) as any as S.Schema<CreateKeySigningKeyResponse>,
+  input: __S(1424, __c89, 0) as any as S.Schema<CreateKeySigningKeyRequest>,
+  output: __S(1425, __c89, 1) as any as S.Schema<CreateKeySigningKeyResponse>,
   errors: [
     ConcurrentModification,
     InvalidArgument,
@@ -2362,6 +2728,7 @@ export const createKeySigningKey: API.OperationMethod<
     NoSuchHostedZone,
     TooManyKeySigningKeys,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateKeySigningKey",
@@ -2521,13 +2888,13 @@ export type CreateQueryLoggingConfigError =
  * the query logging configuration. For more information, see DeleteQueryLoggingConfig.
  */
 export const createQueryLoggingConfig: API.OperationMethod<
-  CreateQueryLoggingConfigRequest,
+  CreateQueryLoggingConfigRequest & RegionInput,
   CreateQueryLoggingConfigResponse,
   CreateQueryLoggingConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(520, __c65, 0) as any as S.Schema<CreateQueryLoggingConfigRequest>,
-  output: __S(521, __c65, 1) as any as S.Schema<CreateQueryLoggingConfigResponse>,
+  input: __S(1456, __c91, 0) as any as S.Schema<CreateQueryLoggingConfigRequest>,
+  output: __S(1457, __c91, 1) as any as S.Schema<CreateQueryLoggingConfigResponse>,
   errors: [
     ConcurrentModification,
     InsufficientCloudWatchLogsResourcePolicy,
@@ -2536,11 +2903,61 @@ export const createQueryLoggingConfig: API.OperationMethod<
     NoSuchHostedZone,
     QueryLoggingConfigAlreadyExists,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateQueryLoggingConfig",
   telemetry: TELEMETRY,
   span: "CreateQueryLoggingConfig",
+}));
+
+export type CreateResourceRecordSetProtectionsError =
+  | InvalidInput
+  | InvalidResourceRecordSetProtectionBatch
+  | LimitsExceeded
+  | NoSuchHostedZone
+  | PriorRequestNotComplete
+  | ProtectionAlreadyExists
+  | CommonErrors;
+/**
+ * Creates one or more resource record set protections in a hosted zone. A protection applies to every resource record set in the hosted zone that has the specified name and type. While a protection exists, Route 53 rejects any `ChangeResourceRecordSets` request that creates, updates, or deletes a resource record set with that name and type, and returns an `InvalidChangeBatch` error. To change a protected resource record set, first delete its protection by using `DeleteResourceRecordSetProtections`.
+ *
+ * You can create a protection for a name and type that doesn't have a resource record set yet. In that case, Route 53 also rejects requests to create that resource record set.
+ *
+ * You can't delete a hosted zone that has protections. To delete the hosted zone, first delete all of its protections by using `DeleteResourceRecordSetProtections`.
+ *
+ * The request is atomic. Route 53 either creates all of the protections in the request or none of them. If one or more entries fail, the response is an error that lists the failing entries and the reason that each one failed. Route 53 checks for invalid entries before it checks for existing protections, so if any entry is invalid, the error lists only the invalid entries.
+ *
+ * The error that Route 53 returns depends on the failures:
+ *
+ * - If every entry already has a protection, Route 53 returns a `ProtectionAlreadyExists` error.
+ *
+ * - For any other combination of failures, Route 53 returns an `InvalidResourceRecordSetProtectionBatch` error.
+ *
+ * You can specify up to 100 protections in one request. The number of protections that you can have in a hosted zone is limited by a quota. If the request would exceed that quota, Route 53 returns a `LimitsExceeded` error.
+ */
+export const createResourceRecordSetProtections: API.OperationMethod<
+  CreateResourceRecordSetProtectionsRequest & RegionInput,
+  CreateResourceRecordSetProtectionsResponse,
+  CreateResourceRecordSetProtectionsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1490, __c93, 2) as any as S.Schema<CreateResourceRecordSetProtectionsRequest>,
+  output: __S(1491, __c93, 3) as any as S.Schema<CreateResourceRecordSetProtectionsResponse>,
+  errors: [
+    InvalidInput,
+    InvalidResourceRecordSetProtectionBatch,
+    LimitsExceeded,
+    NoSuchHostedZone,
+    PriorRequestNotComplete,
+    ProtectionAlreadyExists,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateResourceRecordSetProtections",
+  telemetry: TELEMETRY,
+  span: "CreateResourceRecordSetProtections",
 }));
 
 export type CreateReusableDelegationSetError =
@@ -2603,13 +3020,13 @@ export type CreateReusableDelegationSetError =
  * set.
  */
 export const createReusableDelegationSet: API.OperationMethod<
-  CreateReusableDelegationSetRequest,
+  CreateReusableDelegationSetRequest & RegionInput,
   CreateReusableDelegationSetResponse,
   CreateReusableDelegationSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(536, __c67, 0) as any as S.Schema<CreateReusableDelegationSetRequest>,
-  output: __S(537, __c67, 1) as any as S.Schema<CreateReusableDelegationSetResponse>,
+  input: __S(1504, __c94, 0) as any as S.Schema<CreateReusableDelegationSetRequest>,
+  output: __S(1505, __c94, 1) as any as S.Schema<CreateReusableDelegationSetResponse>,
   errors: [
     DelegationSetAlreadyCreated,
     DelegationSetAlreadyReusable,
@@ -2619,6 +3036,7 @@ export const createReusableDelegationSet: API.OperationMethod<
     InvalidInput,
     LimitsExceeded,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReusableDelegationSet",
@@ -2638,19 +3056,20 @@ export type CreateTrafficPolicyError =
  * www.example.com).
  */
 export const createTrafficPolicy: API.OperationMethod<
-  CreateTrafficPolicyRequest,
+  CreateTrafficPolicyRequest & RegionInput,
   CreateTrafficPolicyResponse,
   CreateTrafficPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c68, 0) as any as S.Schema<CreateTrafficPolicyRequest>,
-  output: __S(545, __c68, 1) as any as S.Schema<CreateTrafficPolicyResponse>,
+  input: __S(1520, __c95, 0) as any as S.Schema<CreateTrafficPolicyRequest>,
+  output: __S(1521, __c95, 1) as any as S.Schema<CreateTrafficPolicyResponse>,
   errors: [
     InvalidInput,
     InvalidTrafficPolicyDocument,
     TooManyTrafficPolicies,
     TrafficPolicyAlreadyExists,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrafficPolicy",
@@ -2681,13 +3100,13 @@ export type CreateTrafficPolicyInstanceError =
  * `State` response element.
  */
 export const createTrafficPolicyInstance: API.OperationMethod<
-  CreateTrafficPolicyInstanceRequest,
+  CreateTrafficPolicyInstanceRequest & RegionInput,
   CreateTrafficPolicyInstanceResponse,
   CreateTrafficPolicyInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c70, 0) as any as S.Schema<CreateTrafficPolicyInstanceRequest>,
-  output: __S(561, __c70, 1) as any as S.Schema<CreateTrafficPolicyInstanceResponse>,
+  input: __S(1552, __c97, 0) as any as S.Schema<CreateTrafficPolicyInstanceRequest>,
+  output: __S(1553, __c97, 1) as any as S.Schema<CreateTrafficPolicyInstanceResponse>,
   errors: [
     InvalidInput,
     NoSuchHostedZone,
@@ -2695,6 +3114,7 @@ export const createTrafficPolicyInstance: API.OperationMethod<
     TooManyTrafficPolicyInstances,
     TrafficPolicyInstanceAlreadyExists,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrafficPolicyInstance",
@@ -2719,13 +3139,13 @@ export type CreateTrafficPolicyVersionError =
  * need to start a new traffic policy.
  */
 export const createTrafficPolicyVersion: API.OperationMethod<
-  CreateTrafficPolicyVersionRequest,
+  CreateTrafficPolicyVersionRequest & RegionInput,
   CreateTrafficPolicyVersionResponse,
   CreateTrafficPolicyVersionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c72, 0) as any as S.Schema<CreateTrafficPolicyVersionRequest>,
-  output: __S(577, __c72, 1) as any as S.Schema<CreateTrafficPolicyVersionResponse>,
+  input: __S(1584, __c99, 0) as any as S.Schema<CreateTrafficPolicyVersionRequest>,
+  output: __S(1585, __c99, 1) as any as S.Schema<CreateTrafficPolicyVersionResponse>,
   errors: [
     ConcurrentModification,
     InvalidInput,
@@ -2733,6 +3153,7 @@ export const createTrafficPolicyVersion: API.OperationMethod<
     NoSuchTrafficPolicy,
     TooManyTrafficPolicyVersionsForCurrentPolicy,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrafficPolicyVersion",
@@ -2760,13 +3181,13 @@ export type CreateVPCAssociationAuthorizationError =
  * authorization request for each VPC.
  */
 export const createVPCAssociationAuthorization: API.OperationMethod<
-  CreateVPCAssociationAuthorizationRequest,
+  CreateVPCAssociationAuthorizationRequest & RegionInput,
   CreateVPCAssociationAuthorizationResponse,
   CreateVPCAssociationAuthorizationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(584, __c73, 0) as any as S.Schema<CreateVPCAssociationAuthorizationRequest>,
-  output: __S(585, __c73, 1) as any as S.Schema<CreateVPCAssociationAuthorizationResponse>,
+  input: __S(1600, __c100, 0) as any as S.Schema<CreateVPCAssociationAuthorizationRequest>,
+  output: __S(1601, __c100, 1) as any as S.Schema<CreateVPCAssociationAuthorizationResponse>,
   errors: [
     ConcurrentModification,
     InvalidInput,
@@ -2774,6 +3195,7 @@ export const createVPCAssociationAuthorization: API.OperationMethod<
     NoSuchHostedZone,
     TooManyVPCAssociationAuthorizations,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVPCAssociationAuthorization",
@@ -2795,13 +3217,13 @@ export type DeactivateKeySigningKeyError =
  * This operation changes the KSK status to `INACTIVE`.
  */
 export const deactivateKeySigningKey: API.OperationMethod<
-  DeactivateKeySigningKeyRequest,
+  DeactivateKeySigningKeyRequest & RegionInput,
   DeactivateKeySigningKeyResponse,
   DeactivateKeySigningKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c74, 0) as any as S.Schema<DeactivateKeySigningKeyRequest>,
-  output: __S(593, __c74, 1) as any as S.Schema<DeactivateKeySigningKeyResponse>,
+  input: __S(1616, __c101, 0) as any as S.Schema<DeactivateKeySigningKeyRequest>,
+  output: __S(1617, __c101, 1) as any as S.Schema<DeactivateKeySigningKeyResponse>,
   errors: [
     ConcurrentModification,
     InvalidInput,
@@ -2811,6 +3233,7 @@ export const deactivateKeySigningKey: API.OperationMethod<
     KeySigningKeyInUse,
     NoSuchKeySigningKey,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeactivateKeySigningKey",
@@ -2829,19 +3252,20 @@ export type DeleteCidrCollectionError =
  * must be empty before it can be deleted.
  */
 export const deleteCidrCollection: API.OperationMethod<
-  DeleteCidrCollectionRequest,
+  DeleteCidrCollectionRequest & RegionInput,
   DeleteCidrCollectionResponse,
   DeleteCidrCollectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(600, __c75, 0) as any as S.Schema<DeleteCidrCollectionRequest>,
-  output: __S(601, __c75, 1) as any as S.Schema<DeleteCidrCollectionResponse>,
+  input: __S(1632, __c102, 0) as any as S.Schema<DeleteCidrCollectionRequest>,
+  output: __S(1633, __c102, 1) as any as S.Schema<DeleteCidrCollectionResponse>,
   errors: [
     CidrCollectionInUseException,
     ConcurrentModification,
     InvalidInput,
     NoSuchCidrCollectionException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCidrCollection",
@@ -2872,19 +3296,49 @@ export type DeleteHealthCheckError =
  * several hours before the health check is deleted from Route 53.
  */
 export const deleteHealthCheck: API.OperationMethod<
-  DeleteHealthCheckRequest,
+  DeleteHealthCheckRequest & RegionInput,
   DeleteHealthCheckResponse,
   DeleteHealthCheckError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c76, 0) as any as S.Schema<DeleteHealthCheckRequest>,
-  output: __S(609, __c76, 1) as any as S.Schema<DeleteHealthCheckResponse>,
+  input: __S(1648, __c103, 0) as any as S.Schema<DeleteHealthCheckRequest>,
+  output: __S(1649, __c103, 1) as any as S.Schema<DeleteHealthCheckResponse>,
   errors: [HealthCheckInUse, InvalidInput, NoSuchHealthCheck],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteHealthCheck",
   telemetry: TELEMETRY,
   span: "DeleteHealthCheck",
+}));
+
+export type DeleteHealthCheckSourceError =
+  | InvalidInput
+  | NoSuchHealthCheckSource
+  | PriorRequestNotComplete
+  | CommonErrors;
+/**
+ * Deletes a health check source. Before you delete a health check source, delete or update any health checks that reference it. Otherwise, the request fails with `InvalidInput`. The request also fails with `InvalidInput` if the status of the health check source is `CREATE_PENDING` or `CREATE_IN_PROGRESS`. Wait until the status is `CREATE_COMPLETED` or `CREATE_FAILED`, and then try again.
+ *
+ * Route 53 deletes a health check source asynchronously, and the initial `HealthCheckSourceStatus` is `DELETE_PENDING`. Call `GetHealthCheckSource` to track progress. After the deletion completes, `GetHealthCheckSource` returns `NoSuchHealthCheckSource` and the health check source no longer appears in the results of `ListHealthCheckSources`. If you delete a health check source that is already deleted, the request fails with `NoSuchHealthCheckSource`.
+ *
+ * To use this operation, you must have the `route53:DeleteHealthCheckSource` permission. You must also have permission to create a service-linked role.
+ */
+export const deleteHealthCheckSource: API.OperationMethod<
+  DeleteHealthCheckSourceRequest & RegionInput,
+  DeleteHealthCheckSourceResponse,
+  DeleteHealthCheckSourceError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1664, __c104, 0) as any as S.Schema<DeleteHealthCheckSourceRequest>,
+  output: __S(1665, __c104, 1) as any as S.Schema<DeleteHealthCheckSourceResponse>,
+  errors: [InvalidInput, NoSuchHealthCheckSource, PriorRequestNotComplete],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteHealthCheckSource",
+  telemetry: TELEMETRY,
+  span: "DeleteHealthCheckSource",
 }));
 
 export type DeleteHostedZoneError =
@@ -2930,6 +3384,10 @@ export type DeleteHostedZoneError =
  * `HostedZoneNotEmpty` error. For information about deleting records, see
  * ChangeResourceRecordSets.
  *
+ * You also can't delete a hosted zone that has resource record set protections. To see
+ * the protections in a hosted zone, use `ListResourceRecordSetProtections`. To
+ * delete them, use `DeleteResourceRecordSetProtections`.
+ *
  * To verify that the hosted zone has been deleted, do one of the following:
  *
  * - Use the `GetHostedZone` action to request information about the
@@ -2939,13 +3397,13 @@ export type DeleteHostedZoneError =
  * associated with the current Amazon Web Services account.
  */
 export const deleteHostedZone: API.OperationMethod<
-  DeleteHostedZoneRequest,
+  DeleteHostedZoneRequest & RegionInput,
   DeleteHostedZoneResponse,
   DeleteHostedZoneError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(616, __c77, 0) as any as S.Schema<DeleteHostedZoneRequest>,
-  output: __S(617, __c77, 1) as any as S.Schema<DeleteHostedZoneResponse>,
+  input: __S(1680, __c105, 0) as any as S.Schema<DeleteHostedZoneRequest>,
+  output: __S(1681, __c105, 1) as any as S.Schema<DeleteHostedZoneResponse>,
   errors: [
     HostedZoneNotEmpty,
     InvalidDomainName,
@@ -2953,6 +3411,7 @@ export const deleteHostedZone: API.OperationMethod<
     NoSuchHostedZone,
     PriorRequestNotComplete,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteHostedZone",
@@ -2979,13 +3438,13 @@ export type DeleteKeySigningKeyError =
  * status.
  */
 export const deleteKeySigningKey: API.OperationMethod<
-  DeleteKeySigningKeyRequest,
+  DeleteKeySigningKeyRequest & RegionInput,
   DeleteKeySigningKeyResponse,
   DeleteKeySigningKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c78, 0) as any as S.Schema<DeleteKeySigningKeyRequest>,
-  output: __S(625, __c78, 1) as any as S.Schema<DeleteKeySigningKeyResponse>,
+  input: __S(1696, __c106, 0) as any as S.Schema<DeleteKeySigningKeyRequest>,
+  output: __S(1697, __c106, 1) as any as S.Schema<DeleteKeySigningKeyResponse>,
   errors: [
     ConcurrentModification,
     InvalidInput,
@@ -2994,6 +3453,7 @@ export const deleteKeySigningKey: API.OperationMethod<
     InvalidSigningStatus,
     NoSuchKeySigningKey,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteKeySigningKey",
@@ -3014,19 +3474,55 @@ export type DeleteQueryLoggingConfigError =
  * For more information about DNS query logs, see CreateQueryLoggingConfig.
  */
 export const deleteQueryLoggingConfig: API.OperationMethod<
-  DeleteQueryLoggingConfigRequest,
+  DeleteQueryLoggingConfigRequest & RegionInput,
   DeleteQueryLoggingConfigResponse,
   DeleteQueryLoggingConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(632, __c79, 0) as any as S.Schema<DeleteQueryLoggingConfigRequest>,
-  output: __S(633, __c79, 1) as any as S.Schema<DeleteQueryLoggingConfigResponse>,
+  input: __S(1712, __c107, 0) as any as S.Schema<DeleteQueryLoggingConfigRequest>,
+  output: __S(1713, __c107, 1) as any as S.Schema<DeleteQueryLoggingConfigResponse>,
   errors: [ConcurrentModification, InvalidInput, NoSuchQueryLoggingConfig],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteQueryLoggingConfig",
   telemetry: TELEMETRY,
   span: "DeleteQueryLoggingConfig",
+}));
+
+export type DeleteResourceRecordSetProtectionsError =
+  | InvalidInput
+  | InvalidResourceRecordSetProtectionBatch
+  | NoSuchHostedZone
+  | PriorRequestNotComplete
+  | CommonErrors;
+/**
+ * Deletes one or more resource record set protections from a hosted zone. After a protection is deleted, you can change the resource record sets that have that name and type by using `ChangeResourceRecordSets`.
+ *
+ * The request is atomic. Route 53 either deletes all of the protections in the request or none of them. If one or more entries fail, for example because no protection exists for the specified name and type, Route 53 returns an `InvalidResourceRecordSetProtectionBatch` error that lists the failing entries and the reason that each one failed.
+ *
+ * You can specify up to 100 protections in one request.
+ */
+export const deleteResourceRecordSetProtections: API.OperationMethod<
+  DeleteResourceRecordSetProtectionsRequest & RegionInput,
+  DeleteResourceRecordSetProtectionsResponse,
+  DeleteResourceRecordSetProtectionsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1730, __c108, 2) as any as S.Schema<DeleteResourceRecordSetProtectionsRequest>,
+  output: __S(1731, __c108, 3) as any as S.Schema<DeleteResourceRecordSetProtectionsResponse>,
+  errors: [
+    InvalidInput,
+    InvalidResourceRecordSetProtectionBatch,
+    NoSuchHostedZone,
+    PriorRequestNotComplete,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteResourceRecordSetProtections",
+  telemetry: TELEMETRY,
+  span: "DeleteResourceRecordSetProtections",
 }));
 
 export type DeleteReusableDelegationSetError =
@@ -3046,14 +3542,15 @@ export type DeleteReusableDelegationSetError =
  * delegation set that you want to delete.
  */
 export const deleteReusableDelegationSet: API.OperationMethod<
-  DeleteReusableDelegationSetRequest,
+  DeleteReusableDelegationSetRequest & RegionInput,
   DeleteReusableDelegationSetResponse,
   DeleteReusableDelegationSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c80, 0) as any as S.Schema<DeleteReusableDelegationSetRequest>,
-  output: __S(641, __c80, 1) as any as S.Schema<DeleteReusableDelegationSetResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<DeleteReusableDelegationSetRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<DeleteReusableDelegationSetResponse>,
   errors: [DelegationSetInUse, DelegationSetNotReusable, InvalidInput, NoSuchDelegationSet],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteReusableDelegationSet",
@@ -3082,14 +3579,15 @@ export type DeleteTrafficPolicyError =
  * including the traffic policy document, by running GetTrafficPolicy.
  */
 export const deleteTrafficPolicy: API.OperationMethod<
-  DeleteTrafficPolicyRequest,
+  DeleteTrafficPolicyRequest & RegionInput,
   DeleteTrafficPolicyResponse,
   DeleteTrafficPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(648, __c81, 0) as any as S.Schema<DeleteTrafficPolicyRequest>,
-  output: __S(649, __c81, 1) as any as S.Schema<DeleteTrafficPolicyResponse>,
+  input: __S(16, __c1, 0) as any as S.Schema<DeleteTrafficPolicyRequest>,
+  output: __S(17, __c1, 1) as any as S.Schema<DeleteTrafficPolicyResponse>,
   errors: [ConcurrentModification, InvalidInput, NoSuchTrafficPolicy, TrafficPolicyInUse],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTrafficPolicy",
@@ -3110,14 +3608,15 @@ export type DeleteTrafficPolicyInstanceError =
  * records.
  */
 export const deleteTrafficPolicyInstance: API.OperationMethod<
-  DeleteTrafficPolicyInstanceRequest,
+  DeleteTrafficPolicyInstanceRequest & RegionInput,
   DeleteTrafficPolicyInstanceResponse,
   DeleteTrafficPolicyInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c82, 0) as any as S.Schema<DeleteTrafficPolicyInstanceRequest>,
-  output: __S(657, __c82, 1) as any as S.Schema<DeleteTrafficPolicyInstanceResponse>,
+  input: __S(32, __c2, 0) as any as S.Schema<DeleteTrafficPolicyInstanceRequest>,
+  output: __S(33, __c2, 1) as any as S.Schema<DeleteTrafficPolicyInstanceResponse>,
   errors: [InvalidInput, NoSuchTrafficPolicyInstance, PriorRequestNotComplete],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTrafficPolicyInstance",
@@ -3146,13 +3645,13 @@ export type DeleteVPCAssociationAuthorizationError =
  * `DisassociateVPCFromHostedZone`.
  */
 export const deleteVPCAssociationAuthorization: API.OperationMethod<
-  DeleteVPCAssociationAuthorizationRequest,
+  DeleteVPCAssociationAuthorizationRequest & RegionInput,
   DeleteVPCAssociationAuthorizationResponse,
   DeleteVPCAssociationAuthorizationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(664, __c83, 0) as any as S.Schema<DeleteVPCAssociationAuthorizationRequest>,
-  output: __S(665, __c83, 1) as any as S.Schema<DeleteVPCAssociationAuthorizationResponse>,
+  input: __S(48, __c3, 0) as any as S.Schema<DeleteVPCAssociationAuthorizationRequest>,
+  output: __S(49, __c3, 1) as any as S.Schema<DeleteVPCAssociationAuthorizationResponse>,
   errors: [
     ConcurrentModification,
     InvalidInput,
@@ -3160,6 +3659,7 @@ export const deleteVPCAssociationAuthorization: API.OperationMethod<
     NoSuchHostedZone,
     VPCAssociationAuthorizationNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVPCAssociationAuthorization",
@@ -3182,13 +3682,13 @@ export type DisableHostedZoneDNSSECError =
  * key-signing keys (KSKs) that are active in the hosted zone.
  */
 export const disableHostedZoneDNSSEC: API.OperationMethod<
-  DisableHostedZoneDNSSECRequest,
+  DisableHostedZoneDNSSECRequest & RegionInput,
   DisableHostedZoneDNSSECResponse,
   DisableHostedZoneDNSSECError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c84, 0) as any as S.Schema<DisableHostedZoneDNSSECRequest>,
-  output: __S(673, __c84, 1) as any as S.Schema<DisableHostedZoneDNSSECResponse>,
+  input: __S(64, __c4, 0) as any as S.Schema<DisableHostedZoneDNSSECRequest>,
+  output: __S(65, __c4, 1) as any as S.Schema<DisableHostedZoneDNSSECResponse>,
   errors: [
     ConcurrentModification,
     DNSSECNotFound,
@@ -3199,6 +3699,7 @@ export const disableHostedZoneDNSSEC: API.OperationMethod<
     KeySigningKeyInParentDSRecord,
     NoSuchHostedZone,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableHostedZoneDNSSEC",
@@ -3253,13 +3754,13 @@ export type DisassociateVPCFromHostedZoneError =
  * in the *Amazon Web Services General Reference*.
  */
 export const disassociateVPCFromHostedZone: API.OperationMethod<
-  DisassociateVPCFromHostedZoneRequest,
+  DisassociateVPCFromHostedZoneRequest & RegionInput,
   DisassociateVPCFromHostedZoneResponse,
   DisassociateVPCFromHostedZoneError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(680, __c85, 0) as any as S.Schema<DisassociateVPCFromHostedZoneRequest>,
-  output: __S(681, __c85, 1) as any as S.Schema<DisassociateVPCFromHostedZoneResponse>,
+  input: __S(80, __c5, 0) as any as S.Schema<DisassociateVPCFromHostedZoneRequest>,
+  output: __S(81, __c5, 1) as any as S.Schema<DisassociateVPCFromHostedZoneResponse>,
   errors: [
     InvalidInput,
     InvalidVPCId,
@@ -3267,6 +3768,7 @@ export const disassociateVPCFromHostedZone: API.OperationMethod<
     NoSuchHostedZone,
     VPCAssociationNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateVPCFromHostedZone",
@@ -3289,13 +3791,13 @@ export type EnableHostedZoneDNSSECError =
  * Enables DNSSEC signing in a specific hosted zone.
  */
 export const enableHostedZoneDNSSEC: API.OperationMethod<
-  EnableHostedZoneDNSSECRequest,
+  EnableHostedZoneDNSSECRequest & RegionInput,
   EnableHostedZoneDNSSECResponse,
   EnableHostedZoneDNSSECError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c86, 0) as any as S.Schema<EnableHostedZoneDNSSECRequest>,
-  output: __S(689, __c86, 1) as any as S.Schema<EnableHostedZoneDNSSECResponse>,
+  input: __S(96, __c6, 0) as any as S.Schema<EnableHostedZoneDNSSECRequest>,
+  output: __S(97, __c6, 1) as any as S.Schema<EnableHostedZoneDNSSECResponse>,
   errors: [
     ConcurrentModification,
     DNSSECNotFound,
@@ -3307,6 +3809,7 @@ export const enableHostedZoneDNSSEC: API.OperationMethod<
     KeySigningKeyWithActiveStatusNotFound,
     NoSuchHostedZone,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableHostedZoneDNSSEC",
@@ -3327,14 +3830,15 @@ export type GetAccountLimitError = InvalidInput | CommonErrors;
  * the Amazon Web Services Management Console and open the Trusted Advisor console at https://console.aws.amazon.com/trustedadvisor/. Then choose **Service limits** in the navigation pane.
  */
 export const getAccountLimit: API.OperationMethod<
-  GetAccountLimitRequest,
+  GetAccountLimitRequest & RegionInput,
   GetAccountLimitResponse,
   GetAccountLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(696, __c87, 0) as any as S.Schema<GetAccountLimitRequest>,
-  output: __S(698, __c87, 2) as any as S.Schema<GetAccountLimitResponse>,
+  input: __S(112, __c7, 0) as any as S.Schema<GetAccountLimitRequest>,
+  output: __S(114, __c7, 2) as any as S.Schema<GetAccountLimitResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccountLimit",
@@ -3355,14 +3859,15 @@ export type GetChangeError = InvalidInput | NoSuchChange | CommonErrors;
  * DNS servers managing the hosted zone.
  */
 export const getChange: API.OperationMethod<
-  GetChangeRequest,
+  GetChangeRequest & RegionInput,
   GetChangeResponse,
   GetChangeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c88, 0) as any as S.Schema<GetChangeRequest>,
-  output: __S(705, __c88, 1) as any as S.Schema<GetChangeResponse>,
+  input: __S(128, __c8, 0) as any as S.Schema<GetChangeRequest>,
+  output: __S(129, __c8, 1) as any as S.Schema<GetChangeResponse>,
   errors: [InvalidInput, NoSuchChange],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetChange",
@@ -3382,14 +3887,15 @@ export type GetCheckerIpRangesError = CommonErrors;
  * Guide.
  */
 export const getCheckerIpRanges: API.OperationMethod<
-  GetCheckerIpRangesRequest,
+  GetCheckerIpRangesRequest & RegionInput,
   GetCheckerIpRangesResponse,
   GetCheckerIpRangesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(712, __c89, 0) as any as S.Schema<GetCheckerIpRangesRequest>,
-  output: __S(714, __c89, 2) as any as S.Schema<GetCheckerIpRangesResponse>,
+  input: __S(144, __c9, 0) as any as S.Schema<GetCheckerIpRangesRequest>,
+  output: __S(146, __c9, 2) as any as S.Schema<GetCheckerIpRangesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCheckerIpRanges",
@@ -3403,14 +3909,15 @@ export type GetDNSSECError = InvalidArgument | InvalidInput | NoSuchHostedZone |
  * keys (KSKs) in the hosted zone.
  */
 export const getDNSSEC: API.OperationMethod<
-  GetDNSSECRequest,
+  GetDNSSECRequest & RegionInput,
   GetDNSSECResponse,
   GetDNSSECError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<GetDNSSECRequest>,
-  output: __S(3, __c0, 3) as any as S.Schema<GetDNSSECResponse>,
+  input: __S(160, __c10, 0) as any as S.Schema<GetDNSSECRequest>,
+  output: __S(163, __c10, 3) as any as S.Schema<GetDNSSECResponse>,
   errors: [InvalidArgument, InvalidInput, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDNSSEC",
@@ -3446,14 +3953,15 @@ export type GetGeoLocationError = InvalidInput | NoSuchGeoLocation | CommonError
  * code
  */
 export const getGeoLocation: API.OperationMethod<
-  GetGeoLocationRequest,
+  GetGeoLocationRequest & RegionInput,
   GetGeoLocationResponse,
   GetGeoLocationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c1, 0) as any as S.Schema<GetGeoLocationRequest>,
-  output: __S(9, __c1, 1) as any as S.Schema<GetGeoLocationResponse>,
+  input: __S(176, __c11, 0) as any as S.Schema<GetGeoLocationRequest>,
+  output: __S(177, __c11, 1) as any as S.Schema<GetGeoLocationResponse>,
   errors: [InvalidInput, NoSuchGeoLocation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGeoLocation",
@@ -3470,14 +3978,15 @@ export type GetHealthCheckError =
  * Gets information about a specified health check.
  */
 export const getHealthCheck: API.OperationMethod<
-  GetHealthCheckRequest,
+  GetHealthCheckRequest & RegionInput,
   GetHealthCheckResponse,
   GetHealthCheckError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c3, 0) as any as S.Schema<GetHealthCheckRequest>,
-  output: __S(25, __c3, 1) as any as S.Schema<GetHealthCheckResponse>,
+  input: __S(208, __c13, 0) as any as S.Schema<GetHealthCheckRequest>,
+  output: __S(209, __c13, 1) as any as S.Schema<GetHealthCheckResponse>,
   errors: [IncompatibleVersion, InvalidInput, NoSuchHealthCheck],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHealthCheck",
@@ -3490,14 +3999,15 @@ export type GetHealthCheckCountError = CommonErrors;
  * Retrieves the number of health checks that are associated with the current Amazon Web Services account.
  */
 export const getHealthCheckCount: API.OperationMethod<
-  GetHealthCheckCountRequest,
+  GetHealthCheckCountRequest & RegionInput,
   GetHealthCheckCountResponse,
   GetHealthCheckCountError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c4, 0) as any as S.Schema<GetHealthCheckCountRequest>,
-  output: __S(33, __c4, 1) as any as S.Schema<GetHealthCheckCountResponse>,
+  input: __S(224, __c14, 0) as any as S.Schema<GetHealthCheckCountRequest>,
+  output: __S(225, __c14, 1) as any as S.Schema<GetHealthCheckCountResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHealthCheckCount",
@@ -3510,19 +4020,41 @@ export type GetHealthCheckLastFailureReasonError = InvalidInput | NoSuchHealthCh
  * Gets the reason that a specified health check failed most recently.
  */
 export const getHealthCheckLastFailureReason: API.OperationMethod<
-  GetHealthCheckLastFailureReasonRequest,
+  GetHealthCheckLastFailureReasonRequest & RegionInput,
   GetHealthCheckLastFailureReasonResponse,
   GetHealthCheckLastFailureReasonError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(40, __c5, 0) as any as S.Schema<GetHealthCheckLastFailureReasonRequest>,
-  output: __S(41, __c5, 1) as any as S.Schema<GetHealthCheckLastFailureReasonResponse>,
+  input: __S(240, __c15, 0) as any as S.Schema<GetHealthCheckLastFailureReasonRequest>,
+  output: __S(241, __c15, 1) as any as S.Schema<GetHealthCheckLastFailureReasonResponse>,
   errors: [InvalidInput, NoSuchHealthCheck],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHealthCheckLastFailureReason",
   telemetry: TELEMETRY,
   span: "GetHealthCheckLastFailureReason",
+}));
+
+export type GetHealthCheckSourceError = InvalidInput | NoSuchHealthCheckSource | CommonErrors;
+/**
+ * Gets information about a specified health check source, including its status and the virtual private cloud (VPC), subnets, and security groups that it uses.
+ */
+export const getHealthCheckSource: API.OperationMethod<
+  GetHealthCheckSourceRequest & RegionInput,
+  GetHealthCheckSourceResponse,
+  GetHealthCheckSourceError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(272, __c17, 0) as any as S.Schema<GetHealthCheckSourceRequest>,
+  output: __S(273, __c17, 1) as any as S.Schema<GetHealthCheckSourceResponse>,
+  errors: [InvalidInput, NoSuchHealthCheckSource],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetHealthCheckSource",
+  telemetry: TELEMETRY,
+  span: "GetHealthCheckSource",
 }));
 
 export type GetHealthCheckStatusError = InvalidInput | NoSuchHealthCheck | CommonErrors;
@@ -3534,14 +4066,15 @@ export type GetHealthCheckStatusError = InvalidInput | NoSuchHealthCheck | Commo
  * actionable responses.
  */
 export const getHealthCheckStatus: API.OperationMethod<
-  GetHealthCheckStatusRequest,
+  GetHealthCheckStatusRequest & RegionInput,
   GetHealthCheckStatusResponse,
   GetHealthCheckStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(56, __c7, 0) as any as S.Schema<GetHealthCheckStatusRequest>,
-  output: __S(57, __c7, 1) as any as S.Schema<GetHealthCheckStatusResponse>,
+  input: __S(304, __c19, 0) as any as S.Schema<GetHealthCheckStatusRequest>,
+  output: __S(305, __c19, 1) as any as S.Schema<GetHealthCheckStatusResponse>,
   errors: [InvalidInput, NoSuchHealthCheck],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHealthCheckStatus",
@@ -3558,14 +4091,15 @@ export type GetHostedZoneError = InvalidInput | NoSuchHostedZone | CommonErrors;
  * associations by Route 53 Profiles. To get the associations to a Profile, call the ListProfileAssociations API.
  */
 export const getHostedZone: API.OperationMethod<
-  GetHostedZoneRequest,
+  GetHostedZoneRequest & RegionInput,
   GetHostedZoneResponse,
   GetHostedZoneError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c8, 0) as any as S.Schema<GetHostedZoneRequest>,
-  output: __S(65, __c8, 1) as any as S.Schema<GetHostedZoneResponse>,
+  input: __S(320, __c20, 0) as any as S.Schema<GetHostedZoneRequest>,
+  output: __S(321, __c20, 1) as any as S.Schema<GetHostedZoneResponse>,
   errors: [InvalidInput, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHostedZone",
@@ -3573,19 +4107,48 @@ export const getHostedZone: API.OperationMethod<
   span: "GetHostedZone",
 }));
 
+export type GetHostedZoneChangeBatchError =
+  | FeatureNotEnabled
+  | InvalidInput
+  | NoSuchChange
+  | NoSuchHostedZone
+  | CommonErrors;
+/**
+ * Returns one change batch from the change history of a hosted zone, including every change in the batch. Each resource record set is in the same form that `ListResourceRecordSets` returns. For example, the name is in lowercase and ends with a dot. For an `UPSERT` or a `DELETE`, the response doesn't contain the values that the resource record set had before the change.
+ *
+ * If the change batch isn't in the hosted zone's retained change history, for example because it's in another hosted zone, it expired, or it's from before `RetentionStartsAt`, Route 53 returns a `NoSuchChange` error. If Change History isn't turned on for the hosted zone, Route 53 returns a `FeatureNotEnabled` error.
+ */
+export const getHostedZoneChangeBatch: API.OperationMethod<
+  GetHostedZoneChangeBatchRequest & RegionInput,
+  GetHostedZoneChangeBatchResponse,
+  GetHostedZoneChangeBatchError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(352, __c22, 0) as any as S.Schema<GetHostedZoneChangeBatchRequest>,
+  output: __S(353, __c22, 1) as any as S.Schema<GetHostedZoneChangeBatchResponse>,
+  errors: [FeatureNotEnabled, InvalidInput, NoSuchChange, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetHostedZoneChangeBatch",
+  telemetry: TELEMETRY,
+  span: "GetHostedZoneChangeBatch",
+}));
+
 export type GetHostedZoneCountError = InvalidInput | CommonErrors;
 /**
  * Retrieves the number of hosted zones that are associated with the current Amazon Web Services account.
  */
 export const getHostedZoneCount: API.OperationMethod<
-  GetHostedZoneCountRequest,
+  GetHostedZoneCountRequest & RegionInput,
   GetHostedZoneCountResponse,
   GetHostedZoneCountError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c10, 0) as any as S.Schema<GetHostedZoneCountRequest>,
-  output: __S(81, __c10, 1) as any as S.Schema<GetHostedZoneCountResponse>,
+  input: __S(384, __c24, 0) as any as S.Schema<GetHostedZoneCountRequest>,
+  output: __S(385, __c24, 1) as any as S.Schema<GetHostedZoneCountResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHostedZoneCount",
@@ -3607,14 +4170,15 @@ export type GetHostedZoneLimitError =
  * open a case.
  */
 export const getHostedZoneLimit: API.OperationMethod<
-  GetHostedZoneLimitRequest,
+  GetHostedZoneLimitRequest & RegionInput,
   GetHostedZoneLimitResponse,
   GetHostedZoneLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(88, __c11, 0) as any as S.Schema<GetHostedZoneLimitRequest>,
-  output: __S(90, __c11, 2) as any as S.Schema<GetHostedZoneLimitResponse>,
+  input: __S(400, __c25, 0) as any as S.Schema<GetHostedZoneLimitRequest>,
+  output: __S(402, __c25, 2) as any as S.Schema<GetHostedZoneLimitResponse>,
   errors: [HostedZoneNotPrivate, InvalidInput, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHostedZoneLimit",
@@ -3630,14 +4194,15 @@ export type GetQueryLoggingConfigError = InvalidInput | NoSuchQueryLoggingConfig
  * Queries.
  */
 export const getQueryLoggingConfig: API.OperationMethod<
-  GetQueryLoggingConfigRequest,
+  GetQueryLoggingConfigRequest & RegionInput,
   GetQueryLoggingConfigResponse,
   GetQueryLoggingConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c12, 0) as any as S.Schema<GetQueryLoggingConfigRequest>,
-  output: __S(97, __c12, 1) as any as S.Schema<GetQueryLoggingConfigResponse>,
+  input: __S(416, __c26, 0) as any as S.Schema<GetQueryLoggingConfigRequest>,
+  output: __S(417, __c26, 1) as any as S.Schema<GetQueryLoggingConfigResponse>,
   errors: [InvalidInput, NoSuchQueryLoggingConfig],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetQueryLoggingConfig",
@@ -3655,14 +4220,15 @@ export type GetReusableDelegationSetError =
  * name servers that are assigned to the delegation set.
  */
 export const getReusableDelegationSet: API.OperationMethod<
-  GetReusableDelegationSetRequest,
+  GetReusableDelegationSetRequest & RegionInput,
   GetReusableDelegationSetResponse,
   GetReusableDelegationSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(104, __c13, 0) as any as S.Schema<GetReusableDelegationSetRequest>,
-  output: __S(105, __c13, 1) as any as S.Schema<GetReusableDelegationSetResponse>,
+  input: __S(432, __c27, 0) as any as S.Schema<GetReusableDelegationSetRequest>,
+  output: __S(433, __c27, 1) as any as S.Schema<GetReusableDelegationSetResponse>,
   errors: [DelegationSetNotReusable, InvalidInput, NoSuchDelegationSet],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReusableDelegationSet",
@@ -3680,14 +4246,15 @@ export type GetReusableDelegationSetLimitError = InvalidInput | NoSuchDelegation
  * open a case.
  */
 export const getReusableDelegationSetLimit: API.OperationMethod<
-  GetReusableDelegationSetLimitRequest,
+  GetReusableDelegationSetLimitRequest & RegionInput,
   GetReusableDelegationSetLimitResponse,
   GetReusableDelegationSetLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c14, 0) as any as S.Schema<GetReusableDelegationSetLimitRequest>,
-  output: __S(114, __c14, 2) as any as S.Schema<GetReusableDelegationSetLimitResponse>,
+  input: __S(448, __c28, 0) as any as S.Schema<GetReusableDelegationSetLimitRequest>,
+  output: __S(450, __c28, 2) as any as S.Schema<GetReusableDelegationSetLimitResponse>,
   errors: [InvalidInput, NoSuchDelegationSet],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReusableDelegationSetLimit",
@@ -3703,14 +4270,15 @@ export type GetTrafficPolicyError = InvalidInput | NoSuchTrafficPolicy | CommonE
  * `GetTrafficPolicy`, see DeleteTrafficPolicy.
  */
 export const getTrafficPolicy: API.OperationMethod<
-  GetTrafficPolicyRequest,
+  GetTrafficPolicyRequest & RegionInput,
   GetTrafficPolicyResponse,
   GetTrafficPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(120, __c15, 0) as any as S.Schema<GetTrafficPolicyRequest>,
-  output: __S(121, __c15, 1) as any as S.Schema<GetTrafficPolicyResponse>,
+  input: __S(464, __c29, 0) as any as S.Schema<GetTrafficPolicyRequest>,
+  output: __S(465, __c29, 1) as any as S.Schema<GetTrafficPolicyResponse>,
   errors: [InvalidInput, NoSuchTrafficPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrafficPolicy",
@@ -3734,14 +4302,15 @@ export type GetTrafficPolicyInstanceError =
  * records.
  */
 export const getTrafficPolicyInstance: API.OperationMethod<
-  GetTrafficPolicyInstanceRequest,
+  GetTrafficPolicyInstanceRequest & RegionInput,
   GetTrafficPolicyInstanceResponse,
   GetTrafficPolicyInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c16, 0) as any as S.Schema<GetTrafficPolicyInstanceRequest>,
-  output: __S(129, __c16, 1) as any as S.Schema<GetTrafficPolicyInstanceResponse>,
+  input: __S(480, __c30, 0) as any as S.Schema<GetTrafficPolicyInstanceRequest>,
+  output: __S(481, __c30, 1) as any as S.Schema<GetTrafficPolicyInstanceResponse>,
   errors: [InvalidInput, NoSuchTrafficPolicyInstance],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrafficPolicyInstance",
@@ -3755,14 +4324,15 @@ export type GetTrafficPolicyInstanceCountError = CommonErrors;
  * Amazon Web Services account.
  */
 export const getTrafficPolicyInstanceCount: API.OperationMethod<
-  GetTrafficPolicyInstanceCountRequest,
+  GetTrafficPolicyInstanceCountRequest & RegionInput,
   GetTrafficPolicyInstanceCountResponse,
   GetTrafficPolicyInstanceCountError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(136, __c17, 0) as any as S.Schema<GetTrafficPolicyInstanceCountRequest>,
-  output: __S(137, __c17, 1) as any as S.Schema<GetTrafficPolicyInstanceCountResponse>,
+  input: __S(496, __c31, 0) as any as S.Schema<GetTrafficPolicyInstanceCountRequest>,
+  output: __S(497, __c31, 1) as any as S.Schema<GetTrafficPolicyInstanceCountResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrafficPolicyInstanceCount",
@@ -3779,15 +4349,16 @@ export type ListCidrBlocksError =
  * Returns a paginated list of location objects and their CIDR blocks.
  */
 export const listCidrBlocks: API.PaginatedOperationMethod<
-  ListCidrBlocksRequest,
+  ListCidrBlocksRequest & RegionInput,
   ListCidrBlocksResponse,
   ListCidrBlocksError,
   Credentials | HttpClient.HttpClient,
   CidrBlockSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(144, __c18, 0) as any as S.Schema<ListCidrBlocksRequest>,
-  output: __S(147, __c18, 3) as any as S.Schema<ListCidrBlocksResponse>,
+  input: __S(512, __c32, 0) as any as S.Schema<ListCidrBlocksRequest>,
+  output: __S(515, __c32, 3) as any as S.Schema<ListCidrBlocksResponse>,
   errors: [InvalidInput, NoSuchCidrCollectionException, NoSuchCidrLocationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCidrBlocks",
@@ -3807,15 +4378,16 @@ export type ListCidrCollectionsError = InvalidInput | CommonErrors;
  * (metadata only).
  */
 export const listCidrCollections: API.PaginatedOperationMethod<
-  ListCidrCollectionsRequest,
+  ListCidrCollectionsRequest & RegionInput,
   ListCidrCollectionsResponse,
   ListCidrCollectionsError,
   Credentials | HttpClient.HttpClient,
   CollectionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(152, __c19, 0) as any as S.Schema<ListCidrCollectionsRequest>,
-  output: __S(155, __c19, 3) as any as S.Schema<ListCidrCollectionsResponse>,
+  input: __S(528, __c33, 0) as any as S.Schema<ListCidrCollectionsRequest>,
+  output: __S(531, __c33, 3) as any as S.Schema<ListCidrCollectionsResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCidrCollections",
@@ -3835,15 +4407,16 @@ export type ListCidrLocationsError = InvalidInput | NoSuchCidrCollectionExceptio
  * does not include CIDR blocks).
  */
 export const listCidrLocations: API.PaginatedOperationMethod<
-  ListCidrLocationsRequest,
+  ListCidrLocationsRequest & RegionInput,
   ListCidrLocationsResponse,
   ListCidrLocationsError,
   Credentials | HttpClient.HttpClient,
   LocationSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(160, __c20, 0) as any as S.Schema<ListCidrLocationsRequest>,
-  output: __S(163, __c20, 3) as any as S.Schema<ListCidrLocationsResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<ListCidrLocationsRequest>,
+  output: __S(547, __c34, 3) as any as S.Schema<ListCidrLocationsResponse>,
   errors: [InvalidInput, NoSuchCidrCollectionException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCidrLocations",
@@ -3873,14 +4446,15 @@ export type ListGeoLocationsError = InvalidInput | CommonErrors;
  * type.
  */
 export const listGeoLocations: API.OperationMethod<
-  ListGeoLocationsRequest,
+  ListGeoLocationsRequest & RegionInput,
   ListGeoLocationsResponse,
   ListGeoLocationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(168, __c21, 0) as any as S.Schema<ListGeoLocationsRequest>,
-  output: __S(170, __c21, 2) as any as S.Schema<ListGeoLocationsResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<ListGeoLocationsRequest>,
+  output: __S(562, __c35, 2) as any as S.Schema<ListGeoLocationsResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGeoLocations",
@@ -3893,15 +4467,16 @@ export type ListHealthChecksError = IncompatibleVersion | InvalidInput | CommonE
  * Retrieve a list of the health checks that are associated with the current Amazon Web Services account.
  */
 export const listHealthChecks: API.PaginatedOperationMethod<
-  ListHealthChecksRequest,
+  ListHealthChecksRequest & RegionInput,
   ListHealthChecksResponse,
   ListHealthChecksError,
   Credentials | HttpClient.HttpClient,
   HealthCheck
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<ListHealthChecksRequest>,
-  output: __S(178, __c22, 2) as any as S.Schema<ListHealthChecksResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<ListHealthChecksRequest>,
+  output: __S(577, __c36, 1) as any as S.Schema<ListHealthChecksResponse>,
   errors: [IncompatibleVersion, InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListHealthChecks",
@@ -3913,6 +4488,105 @@ export const listHealthChecks: API.PaginatedOperationMethod<
   } as const,
   telemetry: TELEMETRY,
   span: "ListHealthChecks",
+})) as any;
+
+export type ListHealthChecksBySourceError = InvalidInput | NoSuchHealthCheckSource | CommonErrors;
+/**
+ * Retrieves a list of the health checks that use a specified health check source.
+ *
+ * Results are paginated. If `IsTruncated` is `true`, specify the `NextMarker` value for `marker` to get more results.
+ */
+export const listHealthChecksBySource: API.PaginatedOperationMethod<
+  ListHealthChecksBySourceRequest & RegionInput,
+  ListHealthChecksBySourceResponse,
+  ListHealthChecksBySourceError,
+  Credentials | HttpClient.HttpClient,
+  HealthCheck
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(608, __c38, 0) as any as S.Schema<ListHealthChecksBySourceRequest>,
+  output: __S(609, __c38, 1) as any as S.Schema<ListHealthChecksBySourceResponse>,
+  errors: [InvalidInput, NoSuchHealthCheckSource],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListHealthChecksBySource",
+  pagination: {
+    inputToken: "Marker",
+    outputToken: "NextMarker",
+    items: "HealthChecks",
+    pageSize: "MaxItems",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListHealthChecksBySource",
+})) as any;
+
+export type ListHealthCheckSourcesError = InvalidInput | CommonErrors;
+/**
+ * Retrieves a list of the health check sources that are associated with the current Amazon Web Services account.
+ *
+ * Results are paginated. To get more results, specify the `NextToken` value from the previous response for `NextToken`.
+ */
+export const listHealthCheckSources: API.PaginatedOperationMethod<
+  ListHealthCheckSourcesRequest & RegionInput,
+  ListHealthCheckSourcesResponse,
+  ListHealthCheckSourcesError,
+  Credentials | HttpClient.HttpClient,
+  HealthCheckSource
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(624, __c39, 0) as any as S.Schema<ListHealthCheckSourcesRequest>,
+  output: __S(626, __c39, 2) as any as S.Schema<ListHealthCheckSourcesResponse>,
+  errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListHealthCheckSources",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "HealthCheckSources",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListHealthCheckSources",
+})) as any;
+
+export type ListHostedZoneChangeBatchesError =
+  | FeatureNotEnabled
+  | InvalidInput
+  | InvalidPaginationToken
+  | NoSuchHostedZone
+  | CommonErrors;
+/**
+ * Lists the change batches in an Amazon Route 53 hosted zone. For each change batch, the response contains its change ID, the operation that submitted it, and when and by whom it was submitted. It also contains the request ID, the comment if there is one, and the number of changes. Use this list to review who changed the hosted zone and when.
+ *
+ * Each change batch records one `ChangeResourceRecordSets` or `CreateHostedZone` request. A `CreateHostedZone` change batch has a `ChangeCount` of 0.
+ *
+ * You can read a change batch for 365 days after it was submitted, but not from before the `RetentionStartsAt` time that `GetHostedZone` returns in `Features/ChangeHistory`. If Change History isn't turned on for the hosted zone, Route 53 returns a `FeatureNotEnabled` error.
+ *
+ * Results are paginated. To get the next page, use the `NextToken` value from the response. To get the changes in a change batch, use `GetHostedZoneChangeBatch`.
+ */
+export const listHostedZoneChangeBatches: API.PaginatedOperationMethod<
+  ListHostedZoneChangeBatchesRequest & RegionInput,
+  ListHostedZoneChangeBatchesResponse,
+  ListHostedZoneChangeBatchesError,
+  Credentials | HttpClient.HttpClient,
+  ChangeBatchSummary
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(640, __c40, 0) as any as S.Schema<ListHostedZoneChangeBatchesRequest>,
+  output: __S(642, __c40, 2) as any as S.Schema<ListHostedZoneChangeBatchesResponse>,
+  errors: [FeatureNotEnabled, InvalidInput, InvalidPaginationToken, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListHostedZoneChangeBatches",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "ChangeBatchSummaries",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListHostedZoneChangeBatches",
 })) as any;
 
 export type ListHostedZonesError =
@@ -3930,15 +4604,16 @@ export type ListHostedZonesError =
  * up to 100.
  */
 export const listHostedZones: API.PaginatedOperationMethod<
-  ListHostedZonesRequest,
+  ListHostedZonesRequest & RegionInput,
   ListHostedZonesResponse,
   ListHostedZonesError,
   Credentials | HttpClient.HttpClient,
   HostedZone
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(184, __c23, 0) as any as S.Schema<ListHostedZonesRequest>,
-  output: __S(185, __c23, 1) as any as S.Schema<ListHostedZonesResponse>,
+  input: __S(656, __c41, 0) as any as S.Schema<ListHostedZonesRequest>,
+  output: __S(657, __c41, 1) as any as S.Schema<ListHostedZonesResponse>,
   errors: [DelegationSetNotReusable, InvalidInput, NoSuchDelegationSet],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListHostedZones",
@@ -4009,14 +4684,15 @@ export type ListHostedZonesByNameError = InvalidDomainName | InvalidInput | Comm
  * `hostedzoneid` parameters, respectively.
  */
 export const listHostedZonesByName: API.OperationMethod<
-  ListHostedZonesByNameRequest,
+  ListHostedZonesByNameRequest & RegionInput,
   ListHostedZonesByNameResponse,
   ListHostedZonesByNameError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(200, __c25, 0) as any as S.Schema<ListHostedZonesByNameRequest>,
-  output: __S(201, __c25, 1) as any as S.Schema<ListHostedZonesByNameResponse>,
+  input: __S(688, __c43, 0) as any as S.Schema<ListHostedZonesByNameRequest>,
+  output: __S(689, __c43, 1) as any as S.Schema<ListHostedZonesByNameResponse>,
   errors: [InvalidDomainName, InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListHostedZonesByName",
@@ -4060,14 +4736,15 @@ export type ListHostedZonesByVPCError = InvalidInput | InvalidPaginationToken | 
  * in the *Amazon Web Services General Reference*.
  */
 export const listHostedZonesByVPC: API.OperationMethod<
-  ListHostedZonesByVPCRequest,
+  ListHostedZonesByVPCRequest & RegionInput,
   ListHostedZonesByVPCResponse,
   ListHostedZonesByVPCError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c26, 0) as any as S.Schema<ListHostedZonesByVPCRequest>,
-  output: __S(212, __c26, 4) as any as S.Schema<ListHostedZonesByVPCResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<ListHostedZonesByVPCRequest>,
+  output: __S(708, __c44, 4) as any as S.Schema<ListHostedZonesByVPCResponse>,
   errors: [InvalidInput, InvalidPaginationToken],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListHostedZonesByVPC",
@@ -4090,15 +4767,16 @@ export type ListQueryLoggingConfigsError =
  * the *Amazon Route 53 Developer Guide*.
  */
 export const listQueryLoggingConfigs: API.PaginatedOperationMethod<
-  ListQueryLoggingConfigsRequest,
+  ListQueryLoggingConfigsRequest & RegionInput,
   ListQueryLoggingConfigsResponse,
   ListQueryLoggingConfigsError,
   Credentials | HttpClient.HttpClient,
   QueryLoggingConfig
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(216, __c27, 0) as any as S.Schema<ListQueryLoggingConfigsRequest>,
-  output: __S(218, __c27, 2) as any as S.Schema<ListQueryLoggingConfigsResponse>,
+  input: __S(720, __c45, 0) as any as S.Schema<ListQueryLoggingConfigsRequest>,
+  output: __S(722, __c45, 2) as any as S.Schema<ListQueryLoggingConfigsResponse>,
   errors: [InvalidInput, InvalidPaginationToken, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListQueryLoggingConfigs",
@@ -4110,6 +4788,79 @@ export const listQueryLoggingConfigs: API.PaginatedOperationMethod<
   } as const,
   telemetry: TELEMETRY,
   span: "ListQueryLoggingConfigs",
+})) as any;
+
+export type ListResourceRecordSetChangesError =
+  | FeatureNotEnabled
+  | InvalidInput
+  | InvalidPaginationToken
+  | NoSuchHostedZone
+  | CommonErrors;
+/**
+ * Lists the individual changes in the change history of a hosted zone. Each entry is one change, with the full resource record set that the change wrote or deleted. To list only the changes to the resource record sets that have a specific name and type, specify `RecordName` and `RecordType`. Weighted, latency, and other resource record sets that have the same name and type appear as separate entries, each with its `SetIdentifier`.
+ *
+ * A change can take a few seconds to appear in `ListResourceRecordSetChanges` after it appears in `ListHostedZoneChangeBatches`. For a complete, ordered list of changes, use `ListHostedZoneChangeBatches`.
+ *
+ * Results are paginated. To get the next page, use the `NextToken` value from the response.
+ *
+ * If Change History isn't turned on for the hosted zone, Route 53 returns a `FeatureNotEnabled` error.
+ */
+export const listResourceRecordSetChanges: API.PaginatedOperationMethod<
+  ListResourceRecordSetChangesRequest & RegionInput,
+  ListResourceRecordSetChangesResponse,
+  ListResourceRecordSetChangesError,
+  Credentials | HttpClient.HttpClient,
+  ResourceRecordSetChange
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(736, __c46, 0) as any as S.Schema<ListResourceRecordSetChangesRequest>,
+  output: __S(739, __c46, 3) as any as S.Schema<ListResourceRecordSetChangesResponse>,
+  errors: [FeatureNotEnabled, InvalidInput, InvalidPaginationToken, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListResourceRecordSetChanges",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "ResourceRecordSetChanges",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListResourceRecordSetChanges",
+})) as any;
+
+export type ListResourceRecordSetProtectionsError =
+  | InvalidInput
+  | InvalidPaginationToken
+  | NoSuchHostedZone
+  | CommonErrors;
+/**
+ * Lists the resource record set protections in a hosted zone. We recommend using pagination to ensure that the operation returns quickly and successfully.
+ *
+ * If the response includes a `NextToken` element, there are more protections to list. To get the next page of results, submit another request and specify the value of `NextToken` in the `NextToken` parameter.
+ */
+export const listResourceRecordSetProtections: API.PaginatedOperationMethod<
+  ListResourceRecordSetProtectionsRequest & RegionInput,
+  ListResourceRecordSetProtectionsResponse,
+  ListResourceRecordSetProtectionsError,
+  Credentials | HttpClient.HttpClient,
+  ResourceRecordSetProtection
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(752, __c47, 0) as any as S.Schema<ListResourceRecordSetProtectionsRequest>,
+  output: __S(755, __c47, 3) as any as S.Schema<ListResourceRecordSetProtectionsResponse>,
+  errors: [InvalidInput, InvalidPaginationToken, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListResourceRecordSetProtections",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "ResourceRecordSetProtections",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListResourceRecordSetProtections",
 })) as any;
 
 export type ListResourceRecordSetsError = InvalidInput | NoSuchHostedZone | CommonErrors;
@@ -4186,14 +4937,15 @@ export type ListResourceRecordSetsError = InvalidInput | NoSuchHostedZone | Comm
  * `StartRecordIdentifier`.
  */
 export const listResourceRecordSets: API.OperationMethod<
-  ListResourceRecordSetsRequest,
+  ListResourceRecordSetsRequest & RegionInput,
   ListResourceRecordSetsResponse,
   ListResourceRecordSetsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c28, 0) as any as S.Schema<ListResourceRecordSetsRequest>,
-  output: __S(226, __c28, 2) as any as S.Schema<ListResourceRecordSetsResponse>,
+  input: __S(768, __c48, 0) as any as S.Schema<ListResourceRecordSetsRequest>,
+  output: __S(770, __c48, 2) as any as S.Schema<ListResourceRecordSetsResponse>,
   errors: [InvalidInput, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResourceRecordSets",
@@ -4207,14 +4959,15 @@ export type ListReusableDelegationSetsError = InvalidInput | CommonErrors;
  * Amazon Web Services account.
  */
 export const listReusableDelegationSets: API.OperationMethod<
-  ListReusableDelegationSetsRequest,
+  ListReusableDelegationSetsRequest & RegionInput,
   ListReusableDelegationSetsResponse,
   ListReusableDelegationSetsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(232, __c29, 0) as any as S.Schema<ListReusableDelegationSetsRequest>,
-  output: __S(234, __c29, 2) as any as S.Schema<ListReusableDelegationSetsResponse>,
+  input: __S(784, __c49, 0) as any as S.Schema<ListReusableDelegationSetsRequest>,
+  output: __S(786, __c49, 2) as any as S.Schema<ListReusableDelegationSetsResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReusableDelegationSets",
@@ -4225,6 +4978,7 @@ export const listReusableDelegationSets: API.OperationMethod<
 export type ListTagsForResourceError =
   | InvalidInput
   | NoSuchHealthCheck
+  | NoSuchHealthCheckSource
   | NoSuchHostedZone
   | PriorRequestNotComplete
   | ThrottlingException
@@ -4236,20 +4990,22 @@ export type ListTagsForResourceError =
  * Tags in the *Billing and Cost Management User Guide*.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c30, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(241, __c30, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(800, __c50, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(801, __c50, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     InvalidInput,
     NoSuchHealthCheck,
+    NoSuchHealthCheckSource,
     NoSuchHostedZone,
     PriorRequestNotComplete,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -4260,6 +5016,7 @@ export const listTagsForResource: API.OperationMethod<
 export type ListTagsForResourcesError =
   | InvalidInput
   | NoSuchHealthCheck
+  | NoSuchHealthCheckSource
   | NoSuchHostedZone
   | PriorRequestNotComplete
   | ThrottlingException
@@ -4271,20 +5028,22 @@ export type ListTagsForResourcesError =
  * Tags in the *Billing and Cost Management User Guide*.
  */
 export const listTagsForResources: API.OperationMethod<
-  ListTagsForResourcesRequest,
+  ListTagsForResourcesRequest & RegionInput,
   ListTagsForResourcesResponse,
   ListTagsForResourcesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(257, __c32, 1) as any as S.Schema<ListTagsForResourcesRequest>,
-  output: __S(259, __c32, 3) as any as S.Schema<ListTagsForResourcesResponse>,
+  input: __S(833, __c52, 1) as any as S.Schema<ListTagsForResourcesRequest>,
+  output: __S(835, __c52, 3) as any as S.Schema<ListTagsForResourcesResponse>,
   errors: [
     InvalidInput,
     NoSuchHealthCheck,
+    NoSuchHealthCheckSource,
     NoSuchHostedZone,
     PriorRequestNotComplete,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResources",
@@ -4302,14 +5061,15 @@ export type ListTrafficPoliciesError = InvalidInput | CommonErrors;
  * `ListTrafficPolicies`, see DeleteTrafficPolicy.
  */
 export const listTrafficPolicies: API.OperationMethod<
-  ListTrafficPoliciesRequest,
+  ListTrafficPoliciesRequest & RegionInput,
   ListTrafficPoliciesResponse,
   ListTrafficPoliciesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(264, __c33, 0) as any as S.Schema<ListTrafficPoliciesRequest>,
-  output: __S(267, __c33, 3) as any as S.Schema<ListTrafficPoliciesResponse>,
+  input: __S(848, __c53, 0) as any as S.Schema<ListTrafficPoliciesRequest>,
+  output: __S(851, __c53, 3) as any as S.Schema<ListTrafficPoliciesResponse>,
   errors: [InvalidInput],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTrafficPolicies",
@@ -4335,14 +5095,15 @@ export type ListTrafficPolicyInstancesError =
  * of up to 100.
  */
 export const listTrafficPolicyInstances: API.OperationMethod<
-  ListTrafficPolicyInstancesRequest,
+  ListTrafficPolicyInstancesRequest & RegionInput,
   ListTrafficPolicyInstancesResponse,
   ListTrafficPolicyInstancesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c34, 0) as any as S.Schema<ListTrafficPolicyInstancesRequest>,
-  output: __S(273, __c34, 1) as any as S.Schema<ListTrafficPolicyInstancesResponse>,
+  input: __S(864, __c54, 0) as any as S.Schema<ListTrafficPolicyInstancesRequest>,
+  output: __S(865, __c54, 1) as any as S.Schema<ListTrafficPolicyInstancesResponse>,
   errors: [InvalidInput, NoSuchTrafficPolicyInstance],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTrafficPolicyInstances",
@@ -4370,14 +5131,15 @@ export type ListTrafficPolicyInstancesByHostedZoneError =
  * of up to 100.
  */
 export const listTrafficPolicyInstancesByHostedZone: API.OperationMethod<
-  ListTrafficPolicyInstancesByHostedZoneRequest,
+  ListTrafficPolicyInstancesByHostedZoneRequest & RegionInput,
   ListTrafficPolicyInstancesByHostedZoneResponse,
   ListTrafficPolicyInstancesByHostedZoneError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c36, 0) as any as S.Schema<ListTrafficPolicyInstancesByHostedZoneRequest>,
-  output: __S(289, __c36, 1) as any as S.Schema<ListTrafficPolicyInstancesByHostedZoneResponse>,
+  input: __S(896, __c56, 0) as any as S.Schema<ListTrafficPolicyInstancesByHostedZoneRequest>,
+  output: __S(897, __c56, 1) as any as S.Schema<ListTrafficPolicyInstancesByHostedZoneResponse>,
   errors: [InvalidInput, NoSuchHostedZone, NoSuchTrafficPolicyInstance],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTrafficPolicyInstancesByHostedZone",
@@ -4405,14 +5167,15 @@ export type ListTrafficPolicyInstancesByPolicyError =
  * of up to 100.
  */
 export const listTrafficPolicyInstancesByPolicy: API.OperationMethod<
-  ListTrafficPolicyInstancesByPolicyRequest,
+  ListTrafficPolicyInstancesByPolicyRequest & RegionInput,
   ListTrafficPolicyInstancesByPolicyResponse,
   ListTrafficPolicyInstancesByPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(296, __c37, 0) as any as S.Schema<ListTrafficPolicyInstancesByPolicyRequest>,
-  output: __S(297, __c37, 1) as any as S.Schema<ListTrafficPolicyInstancesByPolicyResponse>,
+  input: __S(912, __c57, 0) as any as S.Schema<ListTrafficPolicyInstancesByPolicyRequest>,
+  output: __S(913, __c57, 1) as any as S.Schema<ListTrafficPolicyInstancesByPolicyResponse>,
   errors: [InvalidInput, NoSuchTrafficPolicy, NoSuchTrafficPolicyInstance],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTrafficPolicyInstancesByPolicy",
@@ -4428,14 +5191,15 @@ export type ListTrafficPolicyVersionsError = InvalidInput | NoSuchTrafficPolicy 
  * `VersionNumber`.
  */
 export const listTrafficPolicyVersions: API.OperationMethod<
-  ListTrafficPolicyVersionsRequest,
+  ListTrafficPolicyVersionsRequest & RegionInput,
   ListTrafficPolicyVersionsResponse,
   ListTrafficPolicyVersionsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c38, 0) as any as S.Schema<ListTrafficPolicyVersionsRequest>,
-  output: __S(306, __c38, 2) as any as S.Schema<ListTrafficPolicyVersionsResponse>,
+  input: __S(928, __c58, 0) as any as S.Schema<ListTrafficPolicyVersionsRequest>,
+  output: __S(930, __c58, 2) as any as S.Schema<ListTrafficPolicyVersionsResponse>,
   errors: [InvalidInput, NoSuchTrafficPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTrafficPolicyVersions",
@@ -4457,14 +5221,15 @@ export type ListVPCAssociationAuthorizationsError =
  * element for each VPC that can be associated with the hosted zone.
  */
 export const listVPCAssociationAuthorizations: API.OperationMethod<
-  ListVPCAssociationAuthorizationsRequest,
+  ListVPCAssociationAuthorizationsRequest & RegionInput,
   ListVPCAssociationAuthorizationsResponse,
   ListVPCAssociationAuthorizationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(312, __c39, 0) as any as S.Schema<ListVPCAssociationAuthorizationsRequest>,
-  output: __S(313, __c39, 1) as any as S.Schema<ListVPCAssociationAuthorizationsResponse>,
+  input: __S(944, __c59, 0) as any as S.Schema<ListVPCAssociationAuthorizationsRequest>,
+  output: __S(945, __c59, 1) as any as S.Schema<ListVPCAssociationAuthorizationsResponse>,
   errors: [InvalidInput, InvalidPaginationToken, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVPCAssociationAuthorizations",
@@ -4486,14 +5251,15 @@ export type TestDNSAnswerError = InvalidInput | NoSuchHostedZone | CommonErrors;
  * returned.
  */
 export const testDNSAnswer: API.OperationMethod<
-  TestDNSAnswerRequest,
+  TestDNSAnswerRequest & RegionInput,
   TestDNSAnswerResponse,
   TestDNSAnswerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c40, 0) as any as S.Schema<TestDNSAnswerRequest>,
-  output: __S(322, __c40, 2) as any as S.Schema<TestDNSAnswerResponse>,
+  input: __S(960, __c60, 0) as any as S.Schema<TestDNSAnswerRequest>,
+  output: __S(962, __c60, 2) as any as S.Schema<TestDNSAnswerResponse>,
   errors: [InvalidInput, NoSuchHostedZone],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TestDNSAnswer",
@@ -4514,14 +5280,15 @@ export type UpdateHealthCheckError =
  * Developer Guide.
  */
 export const updateHealthCheck: API.OperationMethod<
-  UpdateHealthCheckRequest,
+  UpdateHealthCheckRequest & RegionInput,
   UpdateHealthCheckResponse,
   UpdateHealthCheckError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(329, __c41, 1) as any as S.Schema<UpdateHealthCheckRequest>,
-  output: __S(330, __c41, 2) as any as S.Schema<UpdateHealthCheckResponse>,
+  input: __S(977, __c61, 1) as any as S.Schema<UpdateHealthCheckRequest>,
+  output: __S(978, __c61, 2) as any as S.Schema<UpdateHealthCheckResponse>,
   errors: [HealthCheckVersionMismatch, InvalidInput, NoSuchHealthCheck],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateHealthCheck",
@@ -4538,14 +5305,15 @@ export type UpdateHostedZoneCommentError =
  * Updates the comment for a specified hosted zone.
  */
 export const updateHostedZoneComment: API.OperationMethod<
-  UpdateHostedZoneCommentRequest,
+  UpdateHostedZoneCommentRequest & RegionInput,
   UpdateHostedZoneCommentResponse,
   UpdateHostedZoneCommentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c42, 0) as any as S.Schema<UpdateHostedZoneCommentRequest>,
-  output: __S(337, __c42, 1) as any as S.Schema<UpdateHostedZoneCommentResponse>,
+  input: __S(992, __c62, 0) as any as S.Schema<UpdateHostedZoneCommentRequest>,
+  output: __S(993, __c62, 1) as any as S.Schema<UpdateHostedZoneCommentResponse>,
   errors: [InvalidInput, NoSuchHostedZone, PriorRequestNotComplete],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateHostedZoneComment",
@@ -4560,24 +5328,56 @@ export type UpdateHostedZoneFeaturesError =
   | PriorRequestNotComplete
   | CommonErrors;
 /**
- * Updates the features configuration for a hosted zone. This operation allows you to enable or disable specific features for your hosted zone, such as accelerated recovery.
+ * Updates the features configuration for a hosted zone. This operation allows you to enable or disable specific features for your hosted zone, such as accelerated recovery and public DNS fallback.
  *
  * Accelerated recovery enables you to update DNS records in your public hosted zone even when the us-east-1 region is unavailable.
+ *
+ * Public DNS fallback enables Route 53 to retry a query against public DNS when a query for a domain name in a private hosted zone matches no existing name (`NXDOMAIN`). Fallback does not occur when the name exists but has no record of the requested type. Public DNS fallback is supported only for private hosted zones.
  */
 export const updateHostedZoneFeatures: API.OperationMethod<
-  UpdateHostedZoneFeaturesRequest,
+  UpdateHostedZoneFeaturesRequest & RegionInput,
   UpdateHostedZoneFeaturesResponse,
   UpdateHostedZoneFeaturesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(344, __c43, 0) as any as S.Schema<UpdateHostedZoneFeaturesRequest>,
-  output: __S(345, __c43, 1) as any as S.Schema<UpdateHostedZoneFeaturesResponse>,
+  input: __S(1008, __c63, 0) as any as S.Schema<UpdateHostedZoneFeaturesRequest>,
+  output: __S(1009, __c63, 1) as any as S.Schema<UpdateHostedZoneFeaturesResponse>,
   errors: [InvalidInput, LimitsExceeded, NoSuchHostedZone, PriorRequestNotComplete],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateHostedZoneFeatures",
   telemetry: TELEMETRY,
   span: "UpdateHostedZoneFeatures",
+}));
+
+export type UpdateHostedZoneTierError =
+  | InvalidInput
+  | NoSuchHostedZone
+  | PriorRequestNotComplete
+  | CommonErrors;
+/**
+ * Changes the tier of a hosted zone. The tier determines which features the hosted zone includes and which optional features you can turn on. For pricing information, see Amazon Route 53 pricing on the AWS website.
+ *
+ * When the hosted zone moves to a new tier, Route 53 turns on the features that the new tier includes. Route 53 also disables any enabled features that the new tier doesn't include.
+ *
+ * Before you move a hosted zone to a tier that doesn't offer an optional feature that you turned on, turn off that feature. You can't change the tier of a hosted zone that uses a CloudFront flat-rate pricing plan.
+ */
+export const updateHostedZoneTier: API.OperationMethod<
+  UpdateHostedZoneTierRequest & RegionInput,
+  UpdateHostedZoneTierResponse,
+  UpdateHostedZoneTierError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1024, __c64, 0) as any as S.Schema<UpdateHostedZoneTierRequest>,
+  output: __S(1025, __c64, 1) as any as S.Schema<UpdateHostedZoneTierResponse>,
+  errors: [InvalidInput, NoSuchHostedZone, PriorRequestNotComplete],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateHostedZoneTier",
+  telemetry: TELEMETRY,
+  span: "UpdateHostedZoneTier",
 }));
 
 export type UpdateTrafficPolicyCommentError =
@@ -4589,14 +5389,15 @@ export type UpdateTrafficPolicyCommentError =
  * Updates the comment for a specified traffic policy version.
  */
 export const updateTrafficPolicyComment: API.OperationMethod<
-  UpdateTrafficPolicyCommentRequest,
+  UpdateTrafficPolicyCommentRequest & RegionInput,
   UpdateTrafficPolicyCommentResponse,
   UpdateTrafficPolicyCommentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<UpdateTrafficPolicyCommentRequest>,
-  output: __S(353, __c44, 1) as any as S.Schema<UpdateTrafficPolicyCommentResponse>,
+  input: __S(1040, __c65, 0) as any as S.Schema<UpdateTrafficPolicyCommentRequest>,
+  output: __S(1041, __c65, 1) as any as S.Schema<UpdateTrafficPolicyCommentResponse>,
   errors: [ConcurrentModification, InvalidInput, NoSuchTrafficPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTrafficPolicyComment",
@@ -4637,13 +5438,13 @@ export type UpdateTrafficPolicyInstanceError =
  * with the root resource record set name.
  */
 export const updateTrafficPolicyInstance: API.OperationMethod<
-  UpdateTrafficPolicyInstanceRequest,
+  UpdateTrafficPolicyInstanceRequest & RegionInput,
   UpdateTrafficPolicyInstanceResponse,
   UpdateTrafficPolicyInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(360, __c45, 0) as any as S.Schema<UpdateTrafficPolicyInstanceRequest>,
-  output: __S(361, __c45, 1) as any as S.Schema<UpdateTrafficPolicyInstanceResponse>,
+  input: __S(1056, __c66, 0) as any as S.Schema<UpdateTrafficPolicyInstanceRequest>,
+  output: __S(1057, __c66, 1) as any as S.Schema<UpdateTrafficPolicyInstanceResponse>,
   errors: [
     ConflictingTypes,
     InvalidInput,
@@ -4651,6 +5452,7 @@ export const updateTrafficPolicyInstance: API.OperationMethod<
     NoSuchTrafficPolicyInstance,
     PriorRequestNotComplete,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTrafficPolicyInstance",
@@ -4660,6 +5462,248 @@ export const updateTrafficPolicyInstance: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Id: S.String.pipe(T.HttpLabel("Id")) }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "DELETE", uri: "/2013-04-01/delegationset/{Id}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteReusableDelegationSetRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
+        identifier: "DeleteReusableDelegationSetResponse",
+      });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Id: S.String.pipe(T.HttpLabel("Id")),
+          Version: S.Number.pipe(T.HttpLabel("Version")),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "DELETE", uri: "/2013-04-01/trafficpolicy/{Id}/{Version}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteTrafficPolicyRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
+        identifier: "DeleteTrafficPolicyResponse",
+      });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Id: S.String.pipe(T.HttpLabel("Id")) }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "DELETE", uri: "/2013-04-01/trafficpolicyinstance/{Id}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteTrafficPolicyInstanceRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
+        identifier: "DeleteTrafficPolicyInstanceResponse",
+      });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          VPC: __S(1152, __c72, 0),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({
+              method: "POST",
+              uri: "/2013-04-01/hostedzone/{HostedZoneId}/deauthorizevpcassociation",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteVPCAssociationAuthorizationRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
+        identifier: "DeleteVPCAssociationAuthorizationResponse",
+      });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")) }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "POST", uri: "/2013-04-01/hostedzone/{HostedZoneId}/disable-dnssec" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DisableHostedZoneDNSSECRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
+        identifier: "DisableHostedZoneDNSSECResponse",
+      });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          VPC: __S(1152, __c72, 0),
+          Comment: S.optional(S.String),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({
+              method: "POST",
+              uri: "/2013-04-01/hostedzone/{HostedZoneId}/disassociatevpc",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DisassociateVPCFromHostedZoneRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
+        identifier: "DisassociateVPCFromHostedZoneResponse",
+      });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")) }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "POST", uri: "/2013-04-01/hostedzone/{HostedZoneId}/enable-dnssec" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "EnableHostedZoneDNSSECRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
+        identifier: "EnableHostedZoneDNSSECResponse",
+      });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Type: S.String.pipe(T.HttpLabel("Type")) }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/accountlimit/{Type}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetAccountLimitRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ Type: S.String, Value: S.Number })).annotate({
+        identifier: "AccountLimit",
+      });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ Limit: __S(113, __c7, 1), Count: S.Number }).pipe(ns),
+      ).annotate({ identifier: "GetAccountLimitResponse" });
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Id: S.String.pipe(T.HttpLabel("Id")) }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/change/{Id}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetChangeRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
+        identifier: "GetChangeResponse",
+      });
+  }
+}
+function __c9(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({}).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/checkeripranges" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetCheckerIpRangesRequest" });
+    case 1:
+      return S.Array(S.String);
+    case 2:
+      return S.suspend(() => S.Struct({ CheckerIpRanges: __S(145, __c9, 1) }).pipe(ns)).annotate({
+        identifier: "GetCheckerIpRangesResponse",
+      });
+  }
+}
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4680,14 +5724,14 @@ function __c0(j: number): any {
         S.Struct({ ServeSignature: S.optional(S.String), StatusMessage: S.optional(S.String) }),
       ).annotate({ identifier: "DNSSECStatus" });
     case 2:
-      return S.Array(__S(512, __c64, 0));
+      return S.Array(__S(1440, __c90, 0));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Status: __S(1, __c0, 1), KeySigningKeys: __S(2, __c0, 2) }).pipe(ns),
+        S.Struct({ Status: __S(161, __c10, 1), KeySigningKeys: __S(162, __c10, 2) }).pipe(ns),
       ).annotate({ identifier: "GetDNSSECResponse" });
   }
 }
-function __c1(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4708,12 +5752,12 @@ function __c1(j: number): any {
         ),
       ).annotate({ identifier: "GetGeoLocationRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ GeoLocationDetails: __S(16, __c2, 0) }).pipe(ns)).annotate({
-        identifier: "GetGeoLocationResponse",
-      });
+      return S.suspend(() =>
+        S.Struct({ GeoLocationDetails: __S(192, __c12, 0) }).pipe(ns),
+      ).annotate({ identifier: "GetGeoLocationResponse" });
   }
 }
-function __c2(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4728,7 +5772,7 @@ function __c2(j: number): any {
       ).annotate({ identifier: "GeoLocationDetails" });
   }
 }
-function __c3(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4745,12 +5789,12 @@ function __c3(j: number): any {
         ),
       ).annotate({ identifier: "GetHealthCheckRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ HealthCheck: __S(471, __c58, 7) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ HealthCheck: __S(1303, __c81, 7) }).pipe(ns)).annotate({
         identifier: "GetHealthCheckResponse",
       });
   }
 }
-function __c4(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4772,7 +5816,7 @@ function __c4(j: number): any {
       });
   }
 }
-function __c5(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4793,11 +5837,11 @@ function __c5(j: number): any {
       ).annotate({ identifier: "GetHealthCheckLastFailureReasonRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ HealthCheckObservations: __S(50, __c6, 2) }).pipe(ns),
+        S.Struct({ HealthCheckObservations: __S(258, __c16, 2) }).pipe(ns),
       ).annotate({ identifier: "GetHealthCheckLastFailureReasonResponse" });
   }
 }
-function __c6(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4808,18 +5852,54 @@ function __c6(j: number): any {
         S.Struct({
           Region: S.optional(S.String),
           IPAddress: S.optional(S.String),
-          StatusReport: S.optional(__S(48, __c6, 0)),
+          StatusReport: S.optional(__S(256, __c16, 0)),
         }),
       ).annotate({ identifier: "HealthCheckObservation" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(49, __c6, 1)
+        /*@__PURE__*/ __S(257, __c16, 1)
           .pipe(/*@__PURE__*/ T.XmlName("HealthCheckObservation"))
           .annotate({ identifier: "HealthCheckObservation" }),
       );
   }
 }
-function __c7(j: number): any {
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ HealthCheckSourceId: S.String.pipe(T.HttpLabel("HealthCheckSourceId")) }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/healthchecksource/{HealthCheckSourceId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetHealthCheckSourceRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ HealthCheckSource: __S(288, __c18, 0) }).pipe(ns)).annotate(
+        { identifier: "GetHealthCheckSourceResponse" },
+      );
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HealthCheckSourceId: S.String,
+          HealthCheckSourceStatus: S.String,
+          HealthCheckSourceConfig: __S(1347, __c84, 3),
+          StatusReasonCode: S.optional(S.String),
+          StatusReason: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "HealthCheckSource" });
+  }
+}
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4837,11 +5917,11 @@ function __c7(j: number): any {
       ).annotate({ identifier: "GetHealthCheckStatusRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ HealthCheckObservations: __S(50, __c6, 2) }).pipe(ns),
+        S.Struct({ HealthCheckObservations: __S(258, __c16, 2) }).pipe(ns),
       ).annotate({ identifier: "GetHealthCheckStatusResponse" });
   }
 }
-function __c8(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4860,24 +5940,70 @@ function __c8(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          HostedZone: __S(491, __c61, 3),
-          DelegationSet: S.optional(__S(497, __c62, 1)),
-          VPCs: S.optional(__S(72, __c9, 0)),
+          HostedZone: __S(1380, __c86, 4),
+          DelegationSet: S.optional(__S(1409, __c88, 1)),
+          VPCs: S.optional(__S(336, __c21, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "GetHostedZoneResponse" });
   }
 }
-function __c9(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.Array(
-        /*@__PURE__*/ __S(400, __c50, 0)
+        /*@__PURE__*/ __S(1152, __c72, 0)
           .pipe(/*@__PURE__*/ T.XmlName("VPC"))
           .annotate({ identifier: "VPC" }),
       );
   }
 }
-function __c10(j: number): any {
+function __c22(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          ChangeId: S.String.pipe(T.HttpLabel("ChangeId")),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({
+              method: "GET",
+              uri: "/2013-04-01/hostedzone/{HostedZoneId}/changebatches/{ChangeId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetHostedZoneChangeBatchRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ ChangeBatchSummary: __S(368, __c23, 0), ChangeBatch: __S(1202, __c75, 2) }).pipe(
+          ns,
+        ),
+      ).annotate({ identifier: "GetHostedZoneChangeBatchResponse" });
+  }
+}
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ChangeId: S.String,
+          Operation: S.String,
+          SubmittedAt: T.DateFromString,
+          SubmittedBy: S.optional(S.String),
+          RequestId: S.optional(S.String),
+          Comment: S.optional(S.String),
+          ChangeCount: S.Number,
+        }),
+      ).annotate({ identifier: "ChangeBatchSummary" });
+  }
+}
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4899,7 +6025,7 @@ function __c10(j: number): any {
       });
   }
 }
-function __c11(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4924,11 +6050,11 @@ function __c11(j: number): any {
       });
     case 2:
       return S.suspend(() =>
-        S.Struct({ Limit: __S(89, __c11, 1), Count: S.Number }).pipe(ns),
+        S.Struct({ Limit: __S(401, __c25, 1), Count: S.Number }).pipe(ns),
       ).annotate({ identifier: "GetHostedZoneLimitResponse" });
   }
 }
-function __c12(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4946,11 +6072,11 @@ function __c12(j: number): any {
       ).annotate({ identifier: "GetQueryLoggingConfigRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ QueryLoggingConfig: __S(528, __c66, 0) }).pipe(ns),
+        S.Struct({ QueryLoggingConfig: __S(1472, __c92, 0) }).pipe(ns),
       ).annotate({ identifier: "GetQueryLoggingConfigResponse" });
   }
 }
-function __c13(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4967,12 +6093,12 @@ function __c13(j: number): any {
         ),
       ).annotate({ identifier: "GetReusableDelegationSetRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ DelegationSet: __S(497, __c62, 1) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ DelegationSet: __S(1409, __c88, 1) }).pipe(ns)).annotate({
         identifier: "GetReusableDelegationSetResponse",
       });
   }
 }
-function __c14(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5000,11 +6126,11 @@ function __c14(j: number): any {
       });
     case 2:
       return S.suspend(() =>
-        S.Struct({ Limit: __S(113, __c14, 1), Count: S.Number }).pipe(ns),
+        S.Struct({ Limit: __S(449, __c28, 1), Count: S.Number }).pipe(ns),
       ).annotate({ identifier: "GetReusableDelegationSetLimitResponse" });
   }
 }
-function __c15(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5024,12 +6150,12 @@ function __c15(j: number): any {
         ),
       ).annotate({ identifier: "GetTrafficPolicyRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ TrafficPolicy: __S(552, __c69, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ TrafficPolicy: __S(1536, __c96, 0) }).pipe(ns)).annotate({
         identifier: "GetTrafficPolicyResponse",
       });
   }
 }
-function __c16(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5047,11 +6173,11 @@ function __c16(j: number): any {
       ).annotate({ identifier: "GetTrafficPolicyInstanceRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ TrafficPolicyInstance: __S(568, __c71, 0) }).pipe(ns),
+        S.Struct({ TrafficPolicyInstance: __S(1568, __c98, 0) }).pipe(ns),
       ).annotate({ identifier: "GetTrafficPolicyInstanceResponse" });
   }
 }
-function __c17(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5073,7 +6199,7 @@ function __c17(j: number): any {
       });
   }
 }
-function __c18(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5099,17 +6225,17 @@ function __c18(j: number): any {
         S.Struct({ CidrBlock: S.optional(S.String), LocationName: S.optional(S.String) }),
       ).annotate({ identifier: "CidrBlockSummary" });
     case 2:
-      return S.Array(__S(145, __c18, 1));
+      return S.Array(__S(513, __c32, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          CidrBlocks: S.optional(__S(146, __c18, 2)),
+          CidrBlocks: S.optional(__S(514, __c32, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "ListCidrBlocksResponse" });
   }
 }
-function __c19(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5138,17 +6264,17 @@ function __c19(j: number): any {
         }),
       ).annotate({ identifier: "CollectionSummary" });
     case 2:
-      return S.Array(__S(153, __c19, 1));
+      return S.Array(__S(529, __c33, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          CidrCollections: S.optional(__S(154, __c19, 2)),
+          CidrCollections: S.optional(__S(530, __c33, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "ListCidrCollectionsResponse" });
   }
 }
-function __c20(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5173,17 +6299,17 @@ function __c20(j: number): any {
         identifier: "LocationSummary",
       });
     case 2:
-      return S.Array(__S(161, __c20, 1));
+      return S.Array(__S(545, __c34, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          CidrLocations: S.optional(__S(162, __c20, 2)),
+          CidrLocations: S.optional(__S(546, __c34, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "ListCidrLocationsResponse" });
   }
 }
-function __c21(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5206,14 +6332,14 @@ function __c21(j: number): any {
       ).annotate({ identifier: "ListGeoLocationsRequest" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(16, __c2, 0)
+        /*@__PURE__*/ __S(192, __c12, 0)
           .pipe(/*@__PURE__*/ T.XmlName("GeoLocationDetails"))
           .annotate({ identifier: "GeoLocationDetails" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          GeoLocationDetailsList: __S(169, __c21, 1),
+          GeoLocationDetailsList: __S(561, __c35, 1),
           IsTruncated: S.Boolean,
           NextContinentCode: S.optional(S.String),
           NextCountryCode: S.optional(S.String),
@@ -5223,7 +6349,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "ListGeoLocationsResponse" });
   }
 }
-function __c22(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5243,15 +6369,9 @@ function __c22(j: number): any {
         ),
       ).annotate({ identifier: "ListHealthChecksRequest" });
     case 1:
-      return S.Array(
-        /*@__PURE__*/ __S(471, __c58, 7)
-          .pipe(/*@__PURE__*/ T.XmlName("HealthCheck"))
-          .annotate({ identifier: "HealthCheck" }),
-      );
-    case 2:
       return S.suspend(() =>
         S.Struct({
-          HealthChecks: S.optional(__S(177, __c22, 1)),
+          HealthChecks: S.optional(__S(592, __c37, 0)),
           Marker: S.optional(S.String),
           IsTruncated: S.Boolean,
           NextMarker: S.optional(S.String),
@@ -5260,7 +6380,121 @@ function __c22(j: number): any {
       ).annotate({ identifier: "ListHealthChecksResponse" });
   }
 }
-function __c23(j: number): any {
+function __c37(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(
+        /*@__PURE__*/ __S(1303, __c81, 7)
+          .pipe(/*@__PURE__*/ T.XmlName("HealthCheck"))
+          .annotate({ identifier: "HealthCheck" }),
+      );
+  }
+}
+function __c38(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HealthCheckSourceId: S.String.pipe(T.HttpLabel("HealthCheckSourceId")),
+          Marker: S.optional(S.String).pipe(T.HttpQuery("marker")),
+          MaxItems: S.optional(S.Number).pipe(T.HttpQuery("maxitems")),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/healthchecks/source/{HealthCheckSourceId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListHealthChecksBySourceRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          HealthChecks: __S(592, __c37, 0),
+          Marker: S.optional(S.String),
+          IsTruncated: S.Boolean,
+          NextMarker: S.optional(S.String),
+          MaxItems: S.Number,
+        }).pipe(ns),
+      ).annotate({ identifier: "ListHealthChecksBySourceResponse" });
+  }
+}
+function __c39(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nexttoken")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxresults")),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/healthchecksource" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListHealthCheckSourcesRequest" });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(288, __c18, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("HealthCheckSource"))
+          .annotate({ identifier: "HealthCheckSource" }),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ HealthCheckSources: __S(625, __c39, 1), NextToken: S.optional(S.String) }).pipe(
+          ns,
+        ),
+      ).annotate({ identifier: "ListHealthCheckSourcesResponse" });
+  }
+}
+function __c40(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          SubmittedAfter: S.optional(S.String).pipe(T.HttpQuery("submittedafter")),
+          SubmittedBefore: S.optional(S.String).pipe(T.HttpQuery("submittedbefore")),
+          StartAfterChangeId: S.optional(S.String).pipe(T.HttpQuery("startafterchangeid")),
+          SortOrder: S.optional(S.String).pipe(T.HttpQuery("sortorder")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxresults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nexttoken")),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/hostedzone/{HostedZoneId}/changebatches" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListHostedZoneChangeBatchesRequest" });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(368, __c23, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("ChangeBatchSummary"))
+          .annotate({ identifier: "ChangeBatchSummary" }),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ChangeBatchSummaries: __S(641, __c40, 1),
+          NextToken: S.optional(S.String),
+        }).pipe(ns),
+      ).annotate({ identifier: "ListHostedZoneChangeBatchesResponse" });
+  }
+}
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5284,7 +6518,7 @@ function __c23(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          HostedZones: S.optional(__S(192, __c24, 0)),
+          HostedZones: S.optional(__S(672, __c42, 0)),
           Marker: S.optional(S.String),
           IsTruncated: S.Boolean,
           NextMarker: S.optional(S.String),
@@ -5293,17 +6527,17 @@ function __c23(j: number): any {
       ).annotate({ identifier: "ListHostedZonesResponse" });
   }
 }
-function __c24(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.Array(
-        /*@__PURE__*/ __S(491, __c61, 3)
+        /*@__PURE__*/ __S(1380, __c86, 4)
           .pipe(/*@__PURE__*/ T.XmlName("HostedZone"))
           .annotate({ identifier: "HostedZone" }),
       );
   }
 }
-function __c25(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5326,7 +6560,7 @@ function __c25(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          HostedZones: S.optional(__S(192, __c24, 0)),
+          HostedZones: S.optional(__S(672, __c42, 0)),
           DNSName: S.optional(S.String),
           HostedZoneId: S.optional(S.String),
           IsTruncated: S.Boolean,
@@ -5337,7 +6571,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "ListHostedZonesByNameResponse" });
   }
 }
-function __c26(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5364,25 +6598,25 @@ function __c26(j: number): any {
       ).annotate({ identifier: "HostedZoneOwner" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ HostedZoneId: S.String, Name: S.String, Owner: __S(209, __c26, 1) }),
+        S.Struct({ HostedZoneId: S.String, Name: S.String, Owner: __S(705, __c44, 1) }),
       ).annotate({ identifier: "HostedZoneSummary" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(210, __c26, 2)
+        /*@__PURE__*/ __S(706, __c44, 2)
           .pipe(/*@__PURE__*/ T.XmlName("HostedZoneSummary"))
           .annotate({ identifier: "HostedZoneSummary" }),
       );
     case 4:
       return S.suspend(() =>
         S.Struct({
-          HostedZoneSummaries: __S(211, __c26, 3),
+          HostedZoneSummaries: __S(707, __c44, 3),
           MaxItems: S.Number,
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListHostedZonesByVPCResponse" });
   }
 }
-function __c27(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5404,20 +6638,113 @@ function __c27(j: number): any {
       ).annotate({ identifier: "ListQueryLoggingConfigsRequest" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(528, __c66, 0)
+        /*@__PURE__*/ __S(1472, __c92, 0)
           .pipe(/*@__PURE__*/ T.XmlName("QueryLoggingConfig"))
           .annotate({ identifier: "QueryLoggingConfig" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          QueryLoggingConfigs: S.optional(__S(217, __c27, 1)),
+          QueryLoggingConfigs: S.optional(__S(721, __c45, 1)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListQueryLoggingConfigsResponse" });
   }
 }
-function __c28(j: number): any {
+function __c46(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          RecordName: S.optional(S.String).pipe(T.HttpQuery("recordname")),
+          RecordType: S.optional(S.String).pipe(T.HttpQuery("recordtype")),
+          SubmittedAfter: S.optional(S.String).pipe(T.HttpQuery("submittedafter")),
+          SubmittedBefore: S.optional(S.String).pipe(T.HttpQuery("submittedbefore")),
+          SortOrder: S.optional(S.String).pipe(T.HttpQuery("sortorder")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxresults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nexttoken")),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/hostedzone/{HostedZoneId}/rrsetchanges" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListResourceRecordSetChangesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ChangeId: S.String,
+          Operation: S.String,
+          SubmittedAt: T.DateFromString,
+          SubmittedBy: S.optional(S.String),
+          RequestId: S.optional(S.String),
+          Action: S.String,
+          ResourceRecordSet: __S(1224, __c76, 8),
+        }),
+      ).annotate({ identifier: "ResourceRecordSetChange" });
+    case 2:
+      return S.Array(
+        /*@__PURE__*/ __S(737, __c46, 1)
+          .pipe(/*@__PURE__*/ T.XmlName("ResourceRecordSetChange"))
+          .annotate({ identifier: "ResourceRecordSetChange" }),
+      );
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceRecordSetChanges: __S(738, __c46, 2),
+          NextToken: S.optional(S.String),
+        }).pipe(ns),
+      ).annotate({ identifier: "ListResourceRecordSetChangesResponse" });
+  }
+}
+function __c47(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          StartRecordName: S.optional(S.String).pipe(T.HttpQuery("name")),
+          StartRecordType: S.optional(S.String).pipe(T.HttpQuery("type")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxresults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("nexttoken")),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "GET", uri: "/2013-04-01/hostedzone/{HostedZoneId}/rrsetprotection" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListResourceRecordSetProtectionsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ RecordName: S.String, RecordType: S.String, Comment: S.optional(S.String) }),
+      ).annotate({ identifier: "ResourceRecordSetProtection" });
+    case 2:
+      return S.Array(
+        /*@__PURE__*/ __S(753, __c47, 1)
+          .pipe(/*@__PURE__*/ T.XmlName("ResourceRecordSetProtection"))
+          .annotate({ identifier: "ResourceRecordSetProtection" }),
+      );
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceRecordSetProtections: __S(754, __c47, 2),
+          NextToken: S.optional(S.String),
+        }).pipe(ns),
+      ).annotate({ identifier: "ListResourceRecordSetProtectionsResponse" });
+  }
+}
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5441,14 +6768,14 @@ function __c28(j: number): any {
       ).annotate({ identifier: "ListResourceRecordSetsRequest" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(431, __c53, 7)
+        /*@__PURE__*/ __S(1224, __c76, 8)
           .pipe(/*@__PURE__*/ T.XmlName("ResourceRecordSet"))
           .annotate({ identifier: "ResourceRecordSet" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ResourceRecordSets: S.optional(__S(225, __c28, 1)),
+          ResourceRecordSets: S.optional(__S(769, __c48, 1)),
           IsTruncated: S.Boolean,
           NextRecordName: S.optional(S.String),
           NextRecordType: S.optional(S.String),
@@ -5458,7 +6785,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "ListResourceRecordSetsResponse" });
   }
 }
-function __c29(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5479,14 +6806,14 @@ function __c29(j: number): any {
       ).annotate({ identifier: "ListReusableDelegationSetsRequest" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(497, __c62, 1)
+        /*@__PURE__*/ __S(1409, __c88, 1)
           .pipe(/*@__PURE__*/ T.XmlName("DelegationSet"))
           .annotate({ identifier: "DelegationSet" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          DelegationSets: __S(233, __c29, 1),
+          DelegationSets: __S(785, __c49, 1),
           Marker: S.String,
           IsTruncated: S.Boolean,
           NextMarker: S.optional(S.String),
@@ -5495,7 +6822,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "ListReusableDelegationSetsResponse" });
   }
 }
-function __c30(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5515,24 +6842,24 @@ function __c30(j: number): any {
         ),
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ ResourceTagSet: __S(248, __c31, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ ResourceTagSet: __S(816, __c51, 0) }).pipe(ns)).annotate({
         identifier: "ListTagsForResourceResponse",
       });
   }
 }
-function __c31(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ResourceType: S.optional(S.String),
           ResourceId: S.optional(S.String),
-          Tags: S.optional(__S(441, __c55, 1)),
+          Tags: S.optional(__S(1249, __c78, 1)),
         }),
       ).annotate({ identifier: "ResourceTagSet" });
   }
 }
-function __c32(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("ResourceId")));
@@ -5540,7 +6867,7 @@ function __c32(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ResourceType: S.String.pipe(T.HttpLabel("ResourceType")),
-          ResourceIds: __S(256, __c32, 0),
+          ResourceIds: __S(832, __c52, 0),
         }).pipe(
           T.all(
             ns,
@@ -5555,17 +6882,17 @@ function __c32(j: number): any {
       ).annotate({ identifier: "ListTagsForResourcesRequest" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(248, __c31, 0)
+        /*@__PURE__*/ __S(816, __c51, 0)
           .pipe(/*@__PURE__*/ T.XmlName("ResourceTagSet"))
           .annotate({ identifier: "ResourceTagSet" }),
       );
     case 3:
-      return S.suspend(() => S.Struct({ ResourceTagSets: __S(258, __c32, 2) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ ResourceTagSets: __S(834, __c52, 2) }).pipe(ns)).annotate({
         identifier: "ListTagsForResourcesResponse",
       });
   }
 }
-function __c33(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5596,14 +6923,14 @@ function __c33(j: number): any {
       ).annotate({ identifier: "TrafficPolicySummary" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(265, __c33, 1)
+        /*@__PURE__*/ __S(849, __c53, 1)
           .pipe(/*@__PURE__*/ T.XmlName("TrafficPolicySummary"))
           .annotate({ identifier: "TrafficPolicySummary" }),
       );
     case 3:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicySummaries: __S(266, __c33, 2),
+          TrafficPolicySummaries: __S(850, __c53, 2),
           IsTruncated: S.Boolean,
           TrafficPolicyIdMarker: S.String,
           MaxItems: S.Number,
@@ -5611,7 +6938,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "ListTrafficPoliciesResponse" });
   }
 }
-function __c34(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5639,7 +6966,7 @@ function __c34(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicyInstances: __S(280, __c35, 0),
+          TrafficPolicyInstances: __S(880, __c55, 0),
           HostedZoneIdMarker: S.optional(S.String),
           TrafficPolicyInstanceNameMarker: S.optional(S.String),
           TrafficPolicyInstanceTypeMarker: S.optional(S.String),
@@ -5649,17 +6976,17 @@ function __c34(j: number): any {
       ).annotate({ identifier: "ListTrafficPolicyInstancesResponse" });
   }
 }
-function __c35(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.Array(
-        /*@__PURE__*/ __S(568, __c71, 0)
+        /*@__PURE__*/ __S(1568, __c98, 0)
           .pipe(/*@__PURE__*/ T.XmlName("TrafficPolicyInstance"))
           .annotate({ identifier: "TrafficPolicyInstance" }),
       );
   }
 }
-function __c36(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5687,7 +7014,7 @@ function __c36(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicyInstances: __S(280, __c35, 0),
+          TrafficPolicyInstances: __S(880, __c55, 0),
           TrafficPolicyInstanceNameMarker: S.optional(S.String),
           TrafficPolicyInstanceTypeMarker: S.optional(S.String),
           IsTruncated: S.Boolean,
@@ -5696,7 +7023,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "ListTrafficPolicyInstancesByHostedZoneResponse" });
   }
 }
-function __c37(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5726,7 +7053,7 @@ function __c37(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicyInstances: __S(280, __c35, 0),
+          TrafficPolicyInstances: __S(880, __c55, 0),
           HostedZoneIdMarker: S.optional(S.String),
           TrafficPolicyInstanceNameMarker: S.optional(S.String),
           TrafficPolicyInstanceTypeMarker: S.optional(S.String),
@@ -5736,7 +7063,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "ListTrafficPolicyInstancesByPolicyResponse" });
   }
 }
-function __c38(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5760,14 +7087,14 @@ function __c38(j: number): any {
       ).annotate({ identifier: "ListTrafficPolicyVersionsRequest" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(552, __c69, 0)
+        /*@__PURE__*/ __S(1536, __c96, 0)
           .pipe(/*@__PURE__*/ T.XmlName("TrafficPolicy"))
           .annotate({ identifier: "TrafficPolicy" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicies: __S(305, __c38, 1),
+          TrafficPolicies: __S(929, __c58, 1),
           IsTruncated: S.Boolean,
           TrafficPolicyVersionMarker: S.String,
           MaxItems: S.Number,
@@ -5775,7 +7102,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "ListTrafficPolicyVersionsResponse" });
   }
 }
-function __c39(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5803,12 +7130,12 @@ function __c39(j: number): any {
         S.Struct({
           HostedZoneId: S.String,
           NextToken: S.optional(S.String),
-          VPCs: S.optional(__S(72, __c9, 0)),
+          VPCs: S.optional(__S(336, __c21, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "ListVPCAssociationAuthorizationsResponse" });
   }
 }
-function __c40(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5839,14 +7166,14 @@ function __c40(j: number): any {
           Nameserver: S.String,
           RecordName: S.String,
           RecordType: S.String,
-          RecordData: __S(321, __c40, 1),
+          RecordData: __S(961, __c60, 1),
           ResponseCode: S.String,
           Protocol: S.String,
         }).pipe(ns),
       ).annotate({ identifier: "TestDNSAnswerResponse" });
   }
 }
-function __c41(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("ResettableElementName")));
@@ -5864,12 +7191,13 @@ function __c41(j: number): any {
           Inverted: S.optional(S.Boolean),
           Disabled: S.optional(S.Boolean),
           HealthThreshold: S.optional(S.Number),
-          ChildHealthChecks: S.optional(__S(464, __c58, 0)),
+          ChildHealthChecks: S.optional(__S(1296, __c81, 0)),
           EnableSNI: S.optional(S.Boolean),
-          Regions: S.optional(__S(465, __c58, 1)),
-          AlarmIdentifier: S.optional(__S(466, __c58, 2)),
+          Regions: S.optional(__S(1297, __c81, 1)),
+          AlarmIdentifier: S.optional(__S(1298, __c81, 2)),
           InsufficientDataHealthStatus: S.optional(S.String),
-          ResetElements: S.optional(__S(328, __c41, 0)),
+          ResetElements: S.optional(__S(976, __c61, 0)),
+          HealthCheckSourceId: S.optional(S.String),
         }).pipe(
           T.all(
             ns,
@@ -5883,12 +7211,12 @@ function __c41(j: number): any {
         ),
       ).annotate({ identifier: "UpdateHealthCheckRequest" });
     case 2:
-      return S.suspend(() => S.Struct({ HealthCheck: __S(471, __c58, 7) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ HealthCheck: __S(1303, __c81, 7) }).pipe(ns)).annotate({
         identifier: "UpdateHealthCheckResponse",
       });
   }
 }
-function __c42(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5905,18 +7233,21 @@ function __c42(j: number): any {
         ),
       ).annotate({ identifier: "UpdateHostedZoneCommentRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ HostedZone: __S(491, __c61, 3) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ HostedZone: __S(1380, __c86, 4) }).pipe(ns)).annotate({
         identifier: "UpdateHostedZoneCommentResponse",
       });
   }
 }
-function __c43(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
           EnableAcceleratedRecovery: S.optional(S.Boolean),
+          EnablePublicDNSFallback: S.optional(S.Boolean),
+          ChangeGuardrails: S.optional(__S(1393, __c87, 1)),
+          DryRun: S.optional(S.Boolean),
         }).pipe(
           T.all(
             ns,
@@ -5935,7 +7266,33 @@ function __c43(j: number): any {
       });
   }
 }
-function __c44(j: number): any {
+function __c64(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          HostedZoneTier: S.String,
+          DryRun: S.optional(S.Boolean),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "POST", uri: "/2013-04-01/hostedzone/{HostedZoneId}/tier" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateHostedZoneTierRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
+        identifier: "UpdateHostedZoneTierResponse",
+      });
+  }
+}
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5956,12 +7313,12 @@ function __c44(j: number): any {
         ),
       ).annotate({ identifier: "UpdateTrafficPolicyCommentRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ TrafficPolicy: __S(552, __c69, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ TrafficPolicy: __S(1536, __c96, 0) }).pipe(ns)).annotate({
         identifier: "UpdateTrafficPolicyCommentResponse",
       });
   }
 }
-function __c45(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5984,17 +7341,31 @@ function __c45(j: number): any {
       ).annotate({ identifier: "UpdateTrafficPolicyInstanceRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ TrafficPolicyInstance: __S(568, __c71, 0) }).pipe(ns),
+        S.Struct({ TrafficPolicyInstance: __S(1568, __c98, 0) }).pipe(ns),
       ).annotate({ identifier: "UpdateTrafficPolicyInstanceResponse" });
   }
 }
-function __c46(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Message")));
   }
 }
-function __c47(j: number): any {
+function __c68(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ RecordName: S.String, RecordType: S.String, Code: S.String, Message: S.String }),
+      ).annotate({ identifier: "ProtectionError" });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(1088, __c68, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("ProtectionError"))
+          .annotate({ identifier: "ProtectionError" }),
+      );
+  }
+}
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6017,12 +7388,12 @@ function __c47(j: number): any {
         ),
       ).annotate({ identifier: "ActivateKeySigningKeyRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
         identifier: "ActivateKeySigningKeyResponse",
       });
   }
 }
-function __c48(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6035,13 +7406,13 @@ function __c48(j: number): any {
       ).annotate({ identifier: "ChangeInfo" });
   }
 }
-function __c49(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
-          VPC: __S(400, __c50, 0),
+          VPC: __S(1152, __c72, 0),
           Comment: S.optional(S.String),
         }).pipe(
           T.all(
@@ -6056,12 +7427,12 @@ function __c49(j: number): any {
         ),
       ).annotate({ identifier: "AssociateVPCWithHostedZoneRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
         identifier: "AssociateVPCWithHostedZoneResponse",
       });
   }
 }
-function __c50(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6069,22 +7440,22 @@ function __c50(j: number): any {
       ).annotate({ identifier: "VPC" });
   }
 }
-function __c51(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Cidr")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ LocationName: S.String, Action: S.String, CidrList: __S(408, __c51, 0) }),
+        S.Struct({ LocationName: S.String, Action: S.String, CidrList: __S(1168, __c73, 0) }),
       ).annotate({ identifier: "CidrCollectionChange" });
     case 2:
-      return S.Array(__S(409, __c51, 1));
+      return S.Array(__S(1169, __c73, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Id: S.String.pipe(T.HttpLabel("Id")),
           CollectionVersion: S.optional(S.Number),
-          Changes: __S(410, __c51, 2),
+          Changes: __S(1170, __c73, 2),
         }).pipe(
           T.all(
             ns,
@@ -6103,27 +7474,13 @@ function __c51(j: number): any {
       });
   }
 }
-function __c52(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Action: S.String, ResourceRecordSet: __S(431, __c53, 7) }),
-      ).annotate({ identifier: "Change" });
-    case 1:
-      return S.Array(
-        /*@__PURE__*/ __S(416, __c52, 0)
-          .pipe(/*@__PURE__*/ T.XmlName("Change"))
-          .annotate({ identifier: "Change" }),
-      );
-    case 2:
-      return S.suspend(() =>
-        S.Struct({ Comment: S.optional(S.String), Changes: __S(417, __c52, 1) }),
-      ).annotate({ identifier: "ChangeBatch" });
-    case 3:
-      return S.suspend(() =>
         S.Struct({
           HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
-          ChangeBatch: __S(418, __c52, 2),
+          ChangeBatch: __S(1202, __c75, 2),
         }).pipe(
           T.all(
             ns,
@@ -6136,13 +7493,31 @@ function __c52(j: number): any {
           ),
         ),
       ).annotate({ identifier: "ChangeResourceRecordSetsRequest" });
-    case 4:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
+    case 1:
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
         identifier: "ChangeResourceRecordSetsResponse",
       });
   }
 }
-function __c53(j: number): any {
+function __c75(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Action: S.String, ResourceRecordSet: __S(1224, __c76, 8) }),
+      ).annotate({ identifier: "Change" });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(1200, __c75, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("Change"))
+          .annotate({ identifier: "Change" }),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ Comment: S.optional(S.String), Changes: __S(1201, __c75, 1) }),
+      ).annotate({ identifier: "ChangeBatch" });
+  }
+}
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6158,7 +7533,7 @@ function __c53(j: number): any {
       });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(425, __c53, 1)
+        /*@__PURE__*/ __S(1217, __c76, 1)
           .pipe(/*@__PURE__*/ T.XmlName("ResourceRecord"))
           .annotate({ identifier: "ResourceRecord" }),
       );
@@ -6179,11 +7554,15 @@ function __c53(j: number): any {
         S.Struct({
           AWSRegion: S.optional(S.String),
           LocalZoneGroup: S.optional(S.String),
-          Coordinates: S.optional(__S(429, __c53, 5)),
+          Coordinates: S.optional(__S(1221, __c76, 5)),
           Bias: S.optional(S.Number),
         }),
       ).annotate({ identifier: "GeoProximityLocation" });
     case 7:
+      return S.suspend(() =>
+        S.Struct({ LocationType: S.optional(S.String), LocationId: S.optional(S.String) }),
+      ).annotate({ identifier: "AZAffinity" });
+    case 8:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
@@ -6191,21 +7570,22 @@ function __c53(j: number): any {
           SetIdentifier: S.optional(S.String),
           Weight: S.optional(S.Number),
           Region: S.optional(S.String),
-          GeoLocation: S.optional(__S(424, __c53, 0)),
+          GeoLocation: S.optional(__S(1216, __c76, 0)),
           Failover: S.optional(S.String),
           MultiValueAnswer: S.optional(S.Boolean),
           TTL: S.optional(S.Number),
-          ResourceRecords: S.optional(__S(426, __c53, 2)),
-          AliasTarget: S.optional(__S(427, __c53, 3)),
+          ResourceRecords: S.optional(__S(1218, __c76, 2)),
+          AliasTarget: S.optional(__S(1219, __c76, 3)),
           HealthCheckId: S.optional(S.String),
           TrafficPolicyInstanceId: S.optional(S.String),
-          CidrRoutingConfig: S.optional(__S(428, __c53, 4)),
-          GeoProximityLocation: S.optional(__S(430, __c53, 6)),
+          CidrRoutingConfig: S.optional(__S(1220, __c76, 4)),
+          GeoProximityLocation: S.optional(__S(1222, __c76, 6)),
+          AZAffinity: S.optional(__S(1223, __c76, 7)),
         }),
       ).annotate({ identifier: "ResourceRecordSet" });
   }
 }
-function __c54(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Key")));
@@ -6214,8 +7594,8 @@ function __c54(j: number): any {
         S.Struct({
           ResourceType: S.String.pipe(T.HttpLabel("ResourceType")),
           ResourceId: S.String.pipe(T.HttpLabel("ResourceId")),
-          AddTags: S.optional(__S(441, __c55, 1)),
-          RemoveTagKeys: S.optional(__S(432, __c54, 0)),
+          AddTags: S.optional(__S(1249, __c78, 1)),
+          RemoveTagKeys: S.optional(__S(1232, __c77, 0)),
         }).pipe(
           T.all(
             ns,
@@ -6234,7 +7614,7 @@ function __c54(j: number): any {
       });
   }
 }
-function __c55(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6242,13 +7622,13 @@ function __c55(j: number): any {
       ).annotate({ identifier: "Tag" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(440, __c55, 0)
+        /*@__PURE__*/ __S(1248, __c78, 0)
           .pipe(/*@__PURE__*/ T.XmlName("Tag"))
           .annotate({ identifier: "Tag" }),
       );
   }
 }
-function __c56(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6276,17 +7656,17 @@ function __c56(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Collection: S.optional(__S(449, __c56, 1)),
+          Collection: S.optional(__S(1265, __c79, 1)),
           Location: S.optional(S.String).pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateCidrCollectionResponse" });
   }
 }
-function __c57(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ CallerReference: S.String, HealthCheckConfig: __S(467, __c58, 3) }).pipe(
+        S.Struct({ CallerReference: S.String, HealthCheckConfig: __S(1299, __c81, 3) }).pipe(
           T.all(
             ns,
             T.Http({ method: "POST", uri: "/2013-04-01/healthcheck" }),
@@ -6301,13 +7681,13 @@ function __c57(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          HealthCheck: __S(471, __c58, 7),
+          HealthCheck: __S(1303, __c81, 7),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateHealthCheckResponse" });
   }
 }
-function __c58(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("ChildHealthCheck")));
@@ -6332,12 +7712,14 @@ function __c58(j: number): any {
           Inverted: S.optional(S.Boolean),
           Disabled: S.optional(S.Boolean),
           HealthThreshold: S.optional(S.Number),
-          ChildHealthChecks: S.optional(__S(464, __c58, 0)),
+          ChildHealthChecks: S.optional(__S(1296, __c81, 0)),
           EnableSNI: S.optional(S.Boolean),
-          Regions: S.optional(__S(465, __c58, 1)),
-          AlarmIdentifier: S.optional(__S(466, __c58, 2)),
+          Regions: S.optional(__S(1297, __c81, 1)),
+          AlarmIdentifier: S.optional(__S(1298, __c81, 2)),
           InsufficientDataHealthStatus: S.optional(S.String),
           RoutingControlArn: S.optional(S.String),
+          EndpointType: S.optional(S.String),
+          HealthCheckSourceId: S.optional(S.String),
         }),
       ).annotate({ identifier: "HealthCheckConfig" });
     case 4:
@@ -6346,7 +7728,7 @@ function __c58(j: number): any {
       });
     case 5:
       return S.Array(
-        /*@__PURE__*/ __S(468, __c58, 4)
+        /*@__PURE__*/ __S(1300, __c81, 4)
           .pipe(/*@__PURE__*/ T.XmlName("Dimension"))
           .annotate({ identifier: "Dimension" }),
       );
@@ -6360,7 +7742,7 @@ function __c58(j: number): any {
           MetricName: S.String,
           Namespace: S.String,
           Statistic: S.String,
-          Dimensions: S.optional(__S(469, __c58, 5)),
+          Dimensions: S.optional(__S(1301, __c81, 5)),
         }),
       ).annotate({ identifier: "CloudWatchAlarmConfiguration" });
     case 7:
@@ -6368,15 +7750,15 @@ function __c58(j: number): any {
         S.Struct({
           Id: S.String,
           CallerReference: S.String,
-          LinkedService: S.optional(__S(472, __c59, 0)),
-          HealthCheckConfig: __S(467, __c58, 3),
+          LinkedService: S.optional(__S(1312, __c82, 0)),
+          HealthCheckConfig: __S(1299, __c81, 3),
           HealthCheckVersion: S.Number,
-          CloudWatchAlarmConfiguration: S.optional(__S(470, __c58, 6)),
+          CloudWatchAlarmConfiguration: S.optional(__S(1302, __c81, 6)),
         }),
       ).annotate({ identifier: "HealthCheck" });
   }
 }
-function __c59(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6384,16 +7766,72 @@ function __c59(j: number): any {
       ).annotate({ identifier: "LinkedService" });
   }
 }
-function __c60(j: number): any {
+function __c83(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CallerReference: S.optional(S.String).pipe(T.IdempotencyToken()),
+          HealthCheckSourceConfig: __S(1347, __c84, 3),
+          Tags: S.optional(__S(1249, __c78, 1)),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({ method: "POST", uri: "/2013-04-01/healthchecksource" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateHealthCheckSourceRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          HealthCheckSourceId: S.String,
+          HealthCheckSourceStatus: S.String,
+          Location: S.String.pipe(T.HttpHeader("Location")),
+        }).pipe(ns),
+      ).annotate({ identifier: "CreateHealthCheckSourceResponse" });
+  }
+}
+function __c84(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("SecurityGroupId")));
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          SubnetId: S.String,
+          AvailabilityZoneId: S.String,
+          SecurityGroupIdList: __S(1344, __c84, 0),
+        }),
+      ).annotate({ identifier: "SubnetConfiguration" });
+    case 2:
+      return S.Array(
+        /*@__PURE__*/ __S(1345, __c84, 1)
+          .pipe(/*@__PURE__*/ T.XmlName("SubnetConfiguration"))
+          .annotate({ identifier: "SubnetConfiguration" }),
+      );
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ VpcId: S.String, SubnetConfigurationList: __S(1346, __c84, 2) }),
+      ).annotate({ identifier: "HealthCheckSourceConfig" });
+  }
+}
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
-          VPC: S.optional(__S(400, __c50, 0)),
+          VPC: S.optional(__S(1152, __c72, 0)),
           CallerReference: S.String,
-          HostedZoneConfig: S.optional(__S(488, __c61, 0)),
+          HostedZoneConfig: S.optional(__S(1376, __c86, 0)),
           DelegationSetId: S.optional(S.String),
+          EnablePublicDNSFallback: S.optional(S.Boolean),
+          ChangeGuardrails: S.optional(__S(1393, __c87, 1)),
         }).pipe(
           T.all(
             ns,
@@ -6409,47 +7847,72 @@ function __c60(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          HostedZone: __S(491, __c61, 3),
-          ChangeInfo: __S(384, __c48, 0),
-          DelegationSet: S.optional(__S(497, __c62, 1)),
-          VPC: S.optional(__S(400, __c50, 0)),
+          HostedZone: __S(1380, __c86, 4),
+          ChangeInfo: __S(1120, __c70, 0),
+          DelegationSet: S.optional(__S(1409, __c88, 1)),
+          VPC: S.optional(__S(1152, __c72, 0)),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateHostedZoneResponse" });
   }
 }
-function __c61(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Comment: S.optional(S.String), PrivateZone: S.optional(S.Boolean) }),
+        S.Struct({
+          Comment: S.optional(S.String),
+          PrivateZone: S.optional(S.Boolean),
+          HostedZoneTier: S.optional(S.String),
+        }),
       ).annotate({ identifier: "HostedZoneConfig" });
     case 1:
+      return S.suspend(() =>
+        S.Struct({ Status: S.optional(S.String), RetentionStartsAt: S.optional(T.DateFromString) }),
+      ).annotate({ identifier: "ChangeHistoryFeature" });
+    case 2:
       return S.suspend(() => S.Struct({ AcceleratedRecovery: S.optional(S.String) })).annotate({
         identifier: "HostedZoneFailureReasons",
       });
-    case 2:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           AcceleratedRecoveryStatus: S.optional(S.String),
-          FailureReasons: S.optional(__S(489, __c61, 1)),
+          PublicDNSFallbackStatus: S.optional(S.String),
+          ChangeHistory: S.optional(__S(1377, __c86, 1)),
+          FailureReasons: S.optional(__S(1378, __c86, 2)),
+          ChangeGuardrails: S.optional(__S(1393, __c87, 1)),
         }),
       ).annotate({ identifier: "HostedZoneFeatures" });
-    case 3:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           Id: S.String,
           Name: S.String,
           CallerReference: S.String,
-          Config: S.optional(__S(488, __c61, 0)),
+          Config: S.optional(__S(1376, __c86, 0)),
           ResourceRecordSetCount: S.optional(S.Number),
-          LinkedService: S.optional(__S(472, __c59, 0)),
-          Features: S.optional(__S(490, __c61, 2)),
+          LinkedService: S.optional(__S(1312, __c82, 0)),
+          Features: S.optional(__S(1379, __c86, 3)),
         }),
       ).annotate({ identifier: "HostedZone" });
   }
 }
-function __c62(j: number): any {
+function __c87(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Name: S.String, Status: S.String })).annotate({
+        identifier: "ChangeGuardrail",
+      });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(1392, __c87, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("ChangeGuardrail"))
+          .annotate({ identifier: "ChangeGuardrail" }),
+      );
+  }
+}
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("NameServer")));
@@ -6458,12 +7921,12 @@ function __c62(j: number): any {
         S.Struct({
           Id: S.optional(S.String),
           CallerReference: S.optional(S.String),
-          NameServers: __S(496, __c62, 0),
+          NameServers: __S(1408, __c88, 0),
         }),
       ).annotate({ identifier: "DelegationSet" });
   }
 }
-function __c63(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6488,14 +7951,14 @@ function __c63(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ChangeInfo: __S(384, __c48, 0),
-          KeySigningKey: __S(512, __c64, 0),
+          ChangeInfo: __S(1120, __c70, 0),
+          KeySigningKey: __S(1440, __c90, 0),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateKeySigningKeyResponse" });
   }
 }
-function __c64(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6520,7 +7983,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "KeySigningKey" });
   }
 }
-function __c65(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6539,13 +8002,13 @@ function __c65(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          QueryLoggingConfig: __S(528, __c66, 0),
+          QueryLoggingConfig: __S(1472, __c92, 0),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateQueryLoggingConfigResponse" });
   }
 }
-function __c66(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6553,7 +8016,45 @@ function __c66(j: number): any {
       ).annotate({ identifier: "QueryLoggingConfig" });
   }
 }
-function __c67(j: number): any {
+function __c93(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ RecordName: S.String, RecordType: S.String, Comment: S.optional(S.String) }),
+      ).annotate({ identifier: "ResourceRecordSetProtectionConfig" });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(1488, __c93, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("ResourceRecordSetProtectionConfig"))
+          .annotate({ identifier: "ResourceRecordSetProtectionConfig" }),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
+          Protections: __S(1489, __c93, 1),
+        }).pipe(
+          T.all(
+            ns,
+            T.Http({
+              method: "POST",
+              uri: "/2013-04-01/hostedzone/{HostedZoneId}/rrsetprotection",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateResourceRecordSetProtectionsRequest" });
+    case 3:
+      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
+        identifier: "CreateResourceRecordSetProtectionsResponse",
+      });
+  }
+}
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6572,13 +8073,13 @@ function __c67(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DelegationSet: __S(497, __c62, 1),
+          DelegationSet: __S(1409, __c88, 1),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateReusableDelegationSetResponse" });
   }
 }
-function __c68(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6597,13 +8098,13 @@ function __c68(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicy: __S(552, __c69, 0),
+          TrafficPolicy: __S(1536, __c96, 0),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateTrafficPolicyResponse" });
   }
 }
-function __c69(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6618,7 +8119,7 @@ function __c69(j: number): any {
       ).annotate({ identifier: "TrafficPolicy" });
   }
 }
-function __c70(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6643,13 +8144,13 @@ function __c70(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicyInstance: __S(568, __c71, 0),
+          TrafficPolicyInstance: __S(1568, __c98, 0),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateTrafficPolicyInstanceResponse" });
   }
 }
-function __c71(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6667,7 +8168,7 @@ function __c71(j: number): any {
       ).annotate({ identifier: "TrafficPolicyInstance" });
   }
 }
-function __c72(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6690,19 +8191,19 @@ function __c72(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TrafficPolicy: __S(552, __c69, 0),
+          TrafficPolicy: __S(1536, __c96, 0),
           Location: S.String.pipe(T.HttpHeader("Location")),
         }).pipe(ns),
       ).annotate({ identifier: "CreateTrafficPolicyVersionResponse" });
   }
 }
-function __c73(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
-          VPC: __S(400, __c50, 0),
+          VPC: __S(1152, __c72, 0),
         }).pipe(
           T.all(
             ns,
@@ -6720,11 +8221,11 @@ function __c73(j: number): any {
       ).annotate({ identifier: "CreateVPCAssociationAuthorizationRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ HostedZoneId: S.String, VPC: __S(400, __c50, 0) }).pipe(ns),
+        S.Struct({ HostedZoneId: S.String, VPC: __S(1152, __c72, 0) }).pipe(ns),
       ).annotate({ identifier: "CreateVPCAssociationAuthorizationResponse" });
   }
 }
-function __c74(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6747,12 +8248,12 @@ function __c74(j: number): any {
         ),
       ).annotate({ identifier: "DeactivateKeySigningKeyRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
         identifier: "DeactivateKeySigningKeyResponse",
       });
   }
 }
-function __c75(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6774,7 +8275,7 @@ function __c75(j: number): any {
       });
   }
 }
-function __c76(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6796,7 +8297,32 @@ function __c76(j: number): any {
       });
   }
 }
-function __c77(j: number): any {
+function __c104(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ HealthCheckSourceId: S.String.pipe(T.HttpLabel("HealthCheckSourceId")) }).pipe(
+          T.all(
+            ns,
+            T.Http({
+              method: "DELETE",
+              uri: "/2013-04-01/healthchecksource/{HealthCheckSourceId}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteHealthCheckSourceRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ HealthCheckSourceId: S.String, HealthCheckSourceStatus: S.String }).pipe(ns),
+      ).annotate({ identifier: "DeleteHealthCheckSourceResponse" });
+  }
+}
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6813,12 +8339,12 @@ function __c77(j: number): any {
         ),
       ).annotate({ identifier: "DeleteHostedZoneRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
         identifier: "DeleteHostedZoneResponse",
       });
   }
 }
-function __c78(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6838,12 +8364,12 @@ function __c78(j: number): any {
         ),
       ).annotate({ identifier: "DeleteKeySigningKeyRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
+      return S.suspend(() => S.Struct({ ChangeInfo: __S(1120, __c70, 0) }).pipe(ns)).annotate({
         identifier: "DeleteKeySigningKeyResponse",
       });
   }
 }
-function __c79(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6865,88 +8391,29 @@ function __c79(j: number): any {
       });
   }
 }
-function __c80(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({ Id: S.String.pipe(T.HttpLabel("Id")) }).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "DELETE", uri: "/2013-04-01/delegationset/{Id}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "DeleteReusableDelegationSetRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
-        identifier: "DeleteReusableDelegationSetResponse",
+      return S.suspend(() => S.Struct({ RecordName: S.String, RecordType: S.String })).annotate({
+        identifier: "ResourceRecordSetProtectionKey",
       });
-  }
-}
-function __c81(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Id: S.String.pipe(T.HttpLabel("Id")),
-          Version: S.Number.pipe(T.HttpLabel("Version")),
-        }).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "DELETE", uri: "/2013-04-01/trafficpolicy/{Id}/{Version}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "DeleteTrafficPolicyRequest" });
     case 1:
-      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
-        identifier: "DeleteTrafficPolicyResponse",
-      });
-  }
-}
-function __c82(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Id: S.String.pipe(T.HttpLabel("Id")) }).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "DELETE", uri: "/2013-04-01/trafficpolicyinstance/{Id}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "DeleteTrafficPolicyInstanceRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
-        identifier: "DeleteTrafficPolicyInstanceResponse",
-      });
-  }
-}
-function __c83(j: number): any {
-  switch (j) {
-    case 0:
+      return S.Array(
+        /*@__PURE__*/ __S(1728, __c108, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("ResourceRecordSetProtectionKey"))
+          .annotate({ identifier: "ResourceRecordSetProtectionKey" }),
+      );
+    case 2:
       return S.suspend(() =>
         S.Struct({
           HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
-          VPC: __S(400, __c50, 0),
+          Protections: __S(1729, __c108, 1),
         }).pipe(
           T.all(
             ns,
             T.Http({
               method: "POST",
-              uri: "/2013-04-01/hostedzone/{HostedZoneId}/deauthorizevpcassociation",
+              uri: "/2013-04-01/hostedzone/{HostedZoneId}/rrsetprotection/delete",
             }),
             svc,
             auth,
@@ -6955,155 +8422,10 @@ function __c83(j: number): any {
             rules,
           ),
         ),
-      ).annotate({ identifier: "DeleteVPCAssociationAuthorizationRequest" });
-    case 1:
+      ).annotate({ identifier: "DeleteResourceRecordSetProtectionsRequest" });
+    case 3:
       return S.suspend(() => S.Struct({}).pipe(ns)).annotate({
-        identifier: "DeleteVPCAssociationAuthorizationResponse",
-      });
-  }
-}
-function __c84(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")) }).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "POST", uri: "/2013-04-01/hostedzone/{HostedZoneId}/disable-dnssec" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "DisableHostedZoneDNSSECRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
-        identifier: "DisableHostedZoneDNSSECResponse",
-      });
-  }
-}
-function __c85(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")),
-          VPC: __S(400, __c50, 0),
-          Comment: S.optional(S.String),
-        }).pipe(
-          T.all(
-            ns,
-            T.Http({
-              method: "POST",
-              uri: "/2013-04-01/hostedzone/{HostedZoneId}/disassociatevpc",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "DisassociateVPCFromHostedZoneRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
-        identifier: "DisassociateVPCFromHostedZoneResponse",
-      });
-  }
-}
-function __c86(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ HostedZoneId: S.String.pipe(T.HttpLabel("HostedZoneId")) }).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "POST", uri: "/2013-04-01/hostedzone/{HostedZoneId}/enable-dnssec" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "EnableHostedZoneDNSSECRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
-        identifier: "EnableHostedZoneDNSSECResponse",
-      });
-  }
-}
-function __c87(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Type: S.String.pipe(T.HttpLabel("Type")) }).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "GET", uri: "/2013-04-01/accountlimit/{Type}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "GetAccountLimitRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({ Type: S.String, Value: S.Number })).annotate({
-        identifier: "AccountLimit",
-      });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({ Limit: __S(697, __c87, 1), Count: S.Number }).pipe(ns),
-      ).annotate({ identifier: "GetAccountLimitResponse" });
-  }
-}
-function __c88(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Id: S.String.pipe(T.HttpLabel("Id")) }).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "GET", uri: "/2013-04-01/change/{Id}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "GetChangeRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({ ChangeInfo: __S(384, __c48, 0) }).pipe(ns)).annotate({
-        identifier: "GetChangeResponse",
-      });
-  }
-}
-function __c89(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({}).pipe(
-          T.all(
-            ns,
-            T.Http({ method: "GET", uri: "/2013-04-01/checkeripranges" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "GetCheckerIpRangesRequest" });
-    case 1:
-      return S.Array(S.String);
-    case 2:
-      return S.suspend(() => S.Struct({ CheckerIpRanges: __S(713, __c89, 1) }).pipe(ns)).annotate({
-        identifier: "GetCheckerIpRangesResponse",
+        identifier: "DeleteResourceRecordSetProtectionsResponse",
       });
   }
 }

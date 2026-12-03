@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -50,7 +50,7 @@ export interface ConnectSerialPortRequest {
 /** Returns a connection string to the serial port of the resource. */
 export interface SerialPortConnectResult {
   /** Connection string to the serial port of the resource. */
-  connectionString?: string | Redacted.Redacted<string>;
+  connectionString?: string | Redacted.Redacted<string> | undefined;
 }
 /** Specifies whether the port is enabled for a serial console connection. */
 export type SerialPortState = "enabled" | "disabled";
@@ -59,9 +59,9 @@ export type SerialPortConnectionState = "active" | "inactive";
 /** The properties of the serial port. */
 export interface SerialPortProperties {
   /** Specifies whether the port is enabled for a serial console connection. */
-  state?: SerialPortState | (string & {});
+  state?: SerialPortState | (string & {}) | undefined;
   /** Specifies whether the port is currently active. */
-  connectionState?: SerialPortConnectionState | (string & {});
+  connectionState?: SerialPortConnectionState | (string & {}) | undefined;
 }
 export interface CreateSerialPortRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -77,7 +77,7 @@ export interface CreateSerialPortRequest {
   /** The name of the serial port to connect to. */
   serialPort: string;
   /** The properties of the serial port. */
-  properties?: SerialPortProperties;
+  properties?: SerialPortProperties | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -86,29 +86,29 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 export interface CreateSerialPortResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the serial port. */
-  properties?: SerialPortProperties;
+  properties?: SerialPortProperties | undefined;
 }
 export interface DeleteSerialPortRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -133,11 +133,11 @@ export interface DisableConsoleRequest {
 }
 export interface DisableSerialConsoleResultProperties {
   /** Whether or not Serial Console is disabled. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 /** Returns whether or not Serial Console is disabled. */
 export interface DisableSerialConsoleResult {
-  properties?: DisableSerialConsoleResultProperties;
+  properties?: DisableSerialConsoleResultProperties | undefined;
 }
 export interface EnableConsoleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -148,7 +148,7 @@ export interface EnableConsoleRequest {
 export type EnableSerialConsoleResultProperties = DisableSerialConsoleResultProperties;
 /** Returns whether or not Serial Console is disabled (enabled). */
 export interface EnableSerialConsoleResult {
-  properties?: DisableSerialConsoleResultProperties;
+  properties?: DisableSerialConsoleResultProperties | undefined;
 }
 export interface GetConsoleStatusRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -159,7 +159,7 @@ export interface GetConsoleStatusRequest {
 export type SerialConsoleStatusProperties = DisableSerialConsoleResultProperties;
 /** Returns whether or not Serial Console is disabled. */
 export interface SerialConsoleStatus {
-  properties?: DisableSerialConsoleResultProperties;
+  properties?: DisableSerialConsoleResultProperties | undefined;
 }
 export interface GetSerialPortRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -177,34 +177,34 @@ export interface GetSerialPortRequest {
 }
 export interface GetSerialPortResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the serial port. */
-  properties?: SerialPortProperties;
+  properties?: SerialPortProperties | undefined;
 }
 export interface ListOperationsRequest {}
 export interface SerialConsoleOperationsValueItemDisplay {
-  provider?: string;
-  resource?: string;
-  operation?: string;
-  description?: string;
+  provider?: string | undefined;
+  resource?: string | undefined;
+  operation?: string | undefined;
+  description?: string | undefined;
 }
 export interface SerialConsoleOperationsValueItem {
-  name?: string;
-  isDataAction?: string;
-  display?: SerialConsoleOperationsValueItemDisplay;
+  name?: string | undefined;
+  isDataAction?: string | undefined;
+  display?: SerialConsoleOperationsValueItemDisplay | undefined;
 }
 /** A list of Serial Console operations */
 export type SerialConsoleOperationsValueList = Array<SerialConsoleOperationsValueItem>;
 /** Serial Console operations */
 export interface SerialConsoleOperations {
   /** A list of Serial Console operations */
-  value?: SerialConsoleOperationsValueList;
+  value?: SerialConsoleOperationsValueList | undefined;
 }
 export interface ListSerialPortBySubscriptionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -213,22 +213,22 @@ export interface ListSerialPortBySubscriptionsRequest {
 /** Represents the serial port of the parent resource. */
 export interface SerialPort {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the serial port. */
-  properties?: SerialPortProperties;
+  properties?: SerialPortProperties | undefined;
 }
 /** The list of serial ports. */
 export type SerialPortListResultValueList = Array<SerialPort>;
 /** The list serial ports operation response. */
 export interface SerialPortListResult {
   /** The list of serial ports. */
-  value?: SerialPortListResultValueList;
+  value?: SerialPortListResultValueList | undefined;
 }
 export interface ListSerialPortsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -252,7 +252,8 @@ export const ConnectSerialPort: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<ConnectSerialPortRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<SerialPortConnectResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -269,7 +270,8 @@ export const CreateSerialPort: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8, __c1, 0) as any as S.Schema<CreateSerialPortRequest>,
   output: __S(18, __c2, 2) as any as S.Schema<CreateSerialPortResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -286,7 +288,8 @@ export const DeleteSerialPort: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c3, 0) as any as S.Schema<DeleteSerialPortRequest>,
   output: __S(25, __c3, 1) as any as S.Schema<DeleteSerialPortResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -303,7 +306,8 @@ export const DisableConsole: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c4, 0) as any as S.Schema<DisableConsoleRequest>,
   output: __S(41, __c5, 1) as any as S.Schema<DisableSerialConsoleResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -320,7 +324,8 @@ export const EnableConsole: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c6, 0) as any as S.Schema<EnableConsoleRequest>,
   output: __S(41, __c5, 1) as any as S.Schema<EnableSerialConsoleResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -337,7 +342,8 @@ export const GetConsoleStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c7, 0) as any as S.Schema<GetConsoleStatusRequest>,
   output: __S(41, __c5, 1) as any as S.Schema<SerialConsoleStatus>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -354,7 +360,8 @@ export const GetSerialPort: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<GetSerialPortRequest>,
   output: __S(18, __c2, 2) as any as S.Schema<GetSerialPortResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -371,7 +378,8 @@ export const ListOperations: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(72, __c9, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(76, __c9, 4) as any as S.Schema<SerialConsoleOperations>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -388,7 +396,8 @@ export const ListSerialPortBySubscriptions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c10, 0) as any as S.Schema<ListSerialPortBySubscriptionsRequest>,
   output: __S(89, __c11, 1) as any as S.Schema<SerialPortListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -405,7 +414,8 @@ export const ListSerialPorts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(96, __c12, 0) as any as S.Schema<ListSerialPortsRequest>,
   output: __S(89, __c11, 1) as any as S.Schema<SerialPortListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,

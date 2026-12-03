@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials as Creds } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -119,7 +121,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidResourceArn
   extends /*@__PURE__*/ S.TaggedError<InvalidResourceArn>()(
     "InvalidResourceArn",
@@ -134,7 +136,7 @@ export class RequestThrottledException
     "RequestThrottledException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withBadRequestError, C.withThrottlingError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -157,8 +159,8 @@ export interface CancelJobRunRequest {
   virtualClusterId: string;
 }
 export interface CancelJobRunResponse {
-  id?: string;
-  virtualClusterId?: string;
+  id?: string | undefined;
+  virtualClusterId?: string | undefined;
 }
 export type ResourceNameString = string;
 export type ClientToken = string;
@@ -168,28 +170,28 @@ export type String1024 = string;
 export type SensitivePropertiesMap = { [key: string]: string | undefined };
 export interface Configuration {
   classification: string;
-  properties?: { [key: string]: string | undefined };
-  configurations?: Configuration[];
+  properties?: { [key: string]: string | undefined } | undefined;
+  configurations?: Configuration[] | undefined;
 }
 export type ConfigurationList = Configuration[];
 export type TemplateParameter = string;
 export type String256 = string;
 export interface ParametricCloudWatchMonitoringConfiguration {
-  logGroupName?: string;
-  logStreamNamePrefix?: string;
+  logGroupName?: string | undefined;
+  logStreamNamePrefix?: string | undefined;
 }
 export type UriString = string;
 export interface ParametricS3MonitoringConfiguration {
-  logUri?: string;
+  logUri?: string | undefined;
 }
 export interface ParametricMonitoringConfiguration {
-  persistentAppUI?: string;
-  cloudWatchMonitoringConfiguration?: ParametricCloudWatchMonitoringConfiguration;
-  s3MonitoringConfiguration?: ParametricS3MonitoringConfiguration;
+  persistentAppUI?: string | undefined;
+  cloudWatchMonitoringConfiguration?: ParametricCloudWatchMonitoringConfiguration | undefined;
+  s3MonitoringConfiguration?: ParametricS3MonitoringConfiguration | undefined;
 }
 export interface ParametricConfigurationOverrides {
-  applicationConfiguration?: Configuration[];
-  monitoringConfiguration?: ParametricMonitoringConfiguration;
+  applicationConfiguration?: Configuration[] | undefined;
+  monitoringConfiguration?: ParametricMonitoringConfiguration | undefined;
 }
 export type EntryPointPath = string | redacted.Redacted<string>;
 export type EntryPointArgument = string | redacted.Redacted<string>;
@@ -197,23 +199,23 @@ export type EntryPointArguments = (string | redacted.Redacted<string>)[];
 export type SparkSubmitParameters = string | redacted.Redacted<string>;
 export interface SparkSubmitJobDriver {
   entryPoint: string | redacted.Redacted<string>;
-  entryPointArguments?: (string | redacted.Redacted<string>)[];
-  sparkSubmitParameters?: string | redacted.Redacted<string>;
+  entryPointArguments?: (string | redacted.Redacted<string>)[] | undefined;
+  sparkSubmitParameters?: string | redacted.Redacted<string> | undefined;
 }
 export type SparkSqlParameters = string | redacted.Redacted<string>;
 export interface SparkSqlJobDriver {
-  entryPoint?: string | redacted.Redacted<string>;
-  sparkSqlParameters?: string | redacted.Redacted<string>;
+  entryPoint?: string | redacted.Redacted<string> | undefined;
+  sparkSqlParameters?: string | redacted.Redacted<string> | undefined;
 }
 export interface JobDriver {
-  sparkSubmitJobDriver?: SparkSubmitJobDriver;
-  sparkSqlJobDriver?: SparkSqlJobDriver;
+  sparkSubmitJobDriver?: SparkSubmitJobDriver | undefined;
+  sparkSqlJobDriver?: SparkSqlJobDriver | undefined;
 }
 export type TemplateParameterName = string;
 export type TemplateParameterDataType = "NUMBER" | "STRING" | (string & {});
 export interface TemplateParameterConfiguration {
-  type?: TemplateParameterDataType;
-  defaultValue?: string;
+  type?: TemplateParameterDataType | undefined;
+  defaultValue?: string | undefined;
 }
 export type TemplateParameterConfigurationMap = {
   [key: string]: TemplateParameterConfiguration | undefined;
@@ -224,25 +226,27 @@ export type TagMap = { [key: string]: string | undefined };
 export interface JobTemplateData {
   executionRoleArn: string;
   releaseLabel: string;
-  configurationOverrides?: ParametricConfigurationOverrides;
+  configurationOverrides?: ParametricConfigurationOverrides | undefined;
   jobDriver: JobDriver;
-  parameterConfiguration?: { [key: string]: TemplateParameterConfiguration | undefined };
-  jobTags?: { [key: string]: string | undefined };
+  parameterConfiguration?:
+    | { [key: string]: TemplateParameterConfiguration | undefined }
+    | undefined;
+  jobTags?: { [key: string]: string | undefined } | undefined;
 }
 export type KmsKeyArn = string;
 export interface CreateJobTemplateRequest {
   name: string;
-  clientToken: string;
+  clientToken?: string | undefined;
   jobTemplateData: JobTemplateData;
-  tags?: { [key: string]: string | undefined };
-  kmsKeyArn?: string;
+  tags?: { [key: string]: string | undefined } | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export type JobTemplateArn = string;
 export interface CreateJobTemplateResponse {
-  id?: string;
-  name?: string;
-  arn?: string;
-  createdAt?: Date;
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
+  createdAt?: Date | undefined;
 }
 export type EndpointType = string;
 export type ReleaseLabel = string;
@@ -250,18 +254,18 @@ export type IAMRoleArn = string;
 export type ACMCertArn = string;
 export type AllowAWSToRetainLogs = "ENABLED" | "DISABLED" | (string & {});
 export interface ManagedLogs {
-  allowAWSToRetainLogs?: AllowAWSToRetainLogs;
-  encryptionKeyArn?: string;
+  allowAWSToRetainLogs?: AllowAWSToRetainLogs | undefined;
+  encryptionKeyArn?: string | undefined;
 }
 export type PersistentAppUI = "ENABLED" | "DISABLED" | (string & {});
 export type LogGroupName = string;
 export interface CloudWatchMonitoringConfiguration {
   logGroupName: string;
-  logStreamNamePrefix?: string;
+  logStreamNamePrefix?: string | undefined;
 }
 export interface S3MonitoringConfiguration {
   logUri: string;
-  encryptionKeyArn?: string;
+  encryptionKeyArn?: string | undefined;
 }
 export type RotationSize = string;
 export type MaxFilesToKeep = number;
@@ -270,15 +274,15 @@ export interface ContainerLogRotationConfiguration {
   maxFilesToKeep: number;
 }
 export interface MonitoringConfiguration {
-  managedLogs?: ManagedLogs;
-  persistentAppUI?: PersistentAppUI;
-  cloudWatchMonitoringConfiguration?: CloudWatchMonitoringConfiguration;
-  s3MonitoringConfiguration?: S3MonitoringConfiguration;
-  containerLogRotationConfiguration?: ContainerLogRotationConfiguration;
+  managedLogs?: ManagedLogs | undefined;
+  persistentAppUI?: PersistentAppUI | undefined;
+  cloudWatchMonitoringConfiguration?: CloudWatchMonitoringConfiguration | undefined;
+  s3MonitoringConfiguration?: S3MonitoringConfiguration | undefined;
+  containerLogRotationConfiguration?: ContainerLogRotationConfiguration | undefined;
 }
 export interface ConfigurationOverrides {
-  applicationConfiguration?: Configuration[];
-  monitoringConfiguration?: MonitoringConfiguration;
+  applicationConfiguration?: Configuration[] | undefined;
+  monitoringConfiguration?: MonitoringConfiguration | undefined;
 }
 export type SessionIdleTimeoutInMinutes = number;
 export interface CreateManagedEndpointRequest {
@@ -287,138 +291,138 @@ export interface CreateManagedEndpointRequest {
   type: string;
   releaseLabel: string;
   executionRoleArn: string;
-  certificateArn?: string;
-  configurationOverrides?: ConfigurationOverrides;
-  clientToken: string;
-  tags?: { [key: string]: string | undefined };
-  sessionIdleTimeoutInMinutes?: number;
+  certificateArn?: string | undefined;
+  configurationOverrides?: ConfigurationOverrides | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  sessionIdleTimeoutInMinutes?: number | undefined;
 }
 export type EndpointArn = string;
 export interface CreateManagedEndpointResponse {
-  id?: string;
-  name?: string;
-  arn?: string;
-  virtualClusterId?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
+  virtualClusterId?: string | undefined;
 }
 export type ContainerProviderType = "EKS" | (string & {});
 export type ClusterId = string;
 export type KubernetesNamespace = string;
 export type NodeLabelString = string;
 export interface EksInfo {
-  namespace?: string;
-  nodeLabel?: string;
+  namespace?: string | undefined;
+  nodeLabel?: string | undefined;
 }
 export type ContainerInfo = { eksInfo: EksInfo };
 export interface ContainerProvider {
   type: ContainerProviderType;
   id: string;
-  info?: ContainerInfo;
+  info?: ContainerInfo | undefined;
 }
 export type SessionTagValue = string;
 export interface SecureNamespaceInfo {
-  clusterId?: string;
-  namespace?: string;
+  clusterId?: string | undefined;
+  namespace?: string | undefined;
 }
 export interface LakeFormationConfiguration {
-  authorizedSessionTagValue?: string;
-  secureNamespaceInfo?: SecureNamespaceInfo;
-  queryEngineRoleArn?: string;
+  authorizedSessionTagValue?: string | undefined;
+  secureNamespaceInfo?: SecureNamespaceInfo | undefined;
+  queryEngineRoleArn?: string | undefined;
 }
 export type CertificateProviderType = "PEM" | (string & {});
 export type SecretsManagerArn = string;
 export interface TLSCertificateConfiguration {
-  certificateProviderType?: CertificateProviderType;
-  publicCertificateSecretArn?: string;
-  privateCertificateSecretArn?: string;
+  certificateProviderType?: CertificateProviderType | undefined;
+  publicCertificateSecretArn?: string | undefined;
+  privateCertificateSecretArn?: string | undefined;
 }
 export interface InTransitEncryptionConfiguration {
-  tlsCertificateConfiguration?: TLSCertificateConfiguration;
+  tlsCertificateConfiguration?: TLSCertificateConfiguration | undefined;
 }
 export interface EncryptionConfiguration {
-  inTransitEncryptionConfiguration?: InTransitEncryptionConfiguration;
+  inTransitEncryptionConfiguration?: InTransitEncryptionConfiguration | undefined;
 }
 export interface AuthorizationConfiguration {
-  lakeFormationConfiguration?: LakeFormationConfiguration;
-  encryptionConfiguration?: EncryptionConfiguration;
+  lakeFormationConfiguration?: LakeFormationConfiguration | undefined;
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export type IdentityCenterInstanceARN = string;
 export type EmrIdentityCenterApplicationARN = string;
 export interface IdentityCenterConfiguration {
-  enableIdentityCenter?: boolean;
-  identityCenterApplicationAssignmentRequired?: boolean;
-  identityCenterInstanceARN?: string;
-  emrIdentityCenterApplicationARN?: string;
+  enableIdentityCenter?: boolean | undefined;
+  identityCenterApplicationAssignmentRequired?: boolean | undefined;
+  identityCenterInstanceARN?: string | undefined;
+  emrIdentityCenterApplicationARN?: string | undefined;
 }
 export interface IAMConfiguration {
-  systemRole?: string;
+  systemRole?: string | undefined;
 }
 export interface AuthenticationConfiguration {
-  identityCenterConfiguration?: IdentityCenterConfiguration;
-  iamConfiguration?: IAMConfiguration;
+  identityCenterConfiguration?: IdentityCenterConfiguration | undefined;
+  iamConfiguration?: IAMConfiguration | undefined;
 }
 export interface SecurityConfigurationData {
-  authorizationConfiguration?: AuthorizationConfiguration;
-  authenticationConfiguration?: AuthenticationConfiguration;
+  authorizationConfiguration?: AuthorizationConfiguration | undefined;
+  authenticationConfiguration?: AuthenticationConfiguration | undefined;
 }
 export interface CreateSecurityConfigurationRequest {
-  clientToken: string;
+  clientToken?: string | undefined;
   name: string;
-  containerProvider?: ContainerProvider;
+  containerProvider?: ContainerProvider | undefined;
   securityConfigurationData: SecurityConfigurationData;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type SecurityConfigurationArn = string;
 export interface CreateSecurityConfigurationResponse {
-  id?: string;
-  name?: string;
-  arn?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
 }
 export type InQueueJobLimitInteger = number;
 export type JobLimitInteger = number;
 export interface SchedulerConfiguration {
-  maxInQueueJobRuns?: number;
-  maxConcurrentJobRuns?: number;
+  maxInQueueJobRuns?: number | undefined;
+  maxConcurrentJobRuns?: number | undefined;
 }
 export interface CreateVirtualClusterRequest {
   name: string;
   containerProvider: ContainerProvider;
-  clientToken: string;
-  tags?: { [key: string]: string | undefined };
-  securityConfigurationId?: string;
-  sessionEnabled?: boolean;
-  schedulerConfiguration?: SchedulerConfiguration;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  securityConfigurationId?: string | undefined;
+  sessionEnabled?: boolean | undefined;
+  schedulerConfiguration?: SchedulerConfiguration | undefined;
 }
 export type VirtualClusterArn = string;
 export interface CreateVirtualClusterResponse {
-  id?: string;
-  name?: string;
-  arn?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
 }
 export interface DeleteJobTemplateRequest {
   id: string;
 }
 export interface DeleteJobTemplateResponse {
-  id?: string;
+  id?: string | undefined;
 }
 export interface DeleteManagedEndpointRequest {
   id: string;
   virtualClusterId: string;
 }
 export interface DeleteManagedEndpointResponse {
-  id?: string;
-  virtualClusterId?: string;
+  id?: string | undefined;
+  virtualClusterId?: string | undefined;
 }
 export interface DeleteSecurityConfigurationRequest {
   id: string;
 }
 export interface DeleteSecurityConfigurationResponse {
-  id?: string;
+  id?: string | undefined;
 }
 export interface DeleteVirtualClusterRequest {
   id: string;
 }
 export interface DeleteVirtualClusterResponse {
-  id?: string;
+  id?: string | undefined;
 }
 export interface DescribeJobRunRequest {
   id: string;
@@ -449,45 +453,45 @@ export interface RetryPolicyExecution {
   currentAttemptCount: number;
 }
 export interface JobRun {
-  id?: string;
-  name?: string;
-  virtualClusterId?: string;
-  arn?: string;
-  state?: JobRunState;
-  clientToken?: string;
-  executionRoleArn?: string;
-  releaseLabel?: string;
-  configurationOverrides?: ConfigurationOverrides;
-  jobDriver?: JobDriver;
-  createdAt?: Date;
-  createdBy?: string;
-  finishedAt?: Date;
-  stateDetails?: string;
-  failureReason?: FailureReason;
-  tags?: { [key: string]: string | undefined };
-  retryPolicyConfiguration?: RetryPolicyConfiguration;
-  retryPolicyExecution?: RetryPolicyExecution;
+  id?: string | undefined;
+  name?: string | undefined;
+  virtualClusterId?: string | undefined;
+  arn?: string | undefined;
+  state?: JobRunState | undefined;
+  clientToken?: string | undefined;
+  executionRoleArn?: string | undefined;
+  releaseLabel?: string | undefined;
+  configurationOverrides?: ConfigurationOverrides | undefined;
+  jobDriver?: JobDriver | undefined;
+  createdAt?: Date | undefined;
+  createdBy?: string | undefined;
+  finishedAt?: Date | undefined;
+  stateDetails?: string | undefined;
+  failureReason?: FailureReason | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  retryPolicyConfiguration?: RetryPolicyConfiguration | undefined;
+  retryPolicyExecution?: RetryPolicyExecution | undefined;
 }
 export interface DescribeJobRunResponse {
-  jobRun?: JobRun;
+  jobRun?: JobRun | undefined;
 }
 export interface DescribeJobTemplateRequest {
   id: string;
 }
 export type String2048 = string;
 export interface JobTemplate {
-  name?: string;
-  id?: string;
-  arn?: string;
-  createdAt?: Date;
-  createdBy?: string;
-  tags?: { [key: string]: string | undefined };
+  name?: string | undefined;
+  id?: string | undefined;
+  arn?: string | undefined;
+  createdAt?: Date | undefined;
+  createdBy?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
   jobTemplateData: JobTemplateData;
-  kmsKeyArn?: string;
-  decryptionError?: string;
+  kmsKeyArn?: string | undefined;
+  decryptionError?: string | undefined;
 }
 export interface DescribeJobTemplateResponse {
-  jobTemplate?: JobTemplate;
+  jobTemplate?: JobTemplate | undefined;
 }
 export interface DescribeManagedEndpointRequest {
   id: string;
@@ -502,49 +506,49 @@ export type EndpointState =
   | (string & {});
 export type Base64Encoded = string;
 export interface Certificate {
-  certificateArn?: string;
-  certificateData?: string;
+  certificateArn?: string | undefined;
+  certificateData?: string | undefined;
 }
 export type SubnetIds = string[];
 export interface Endpoint {
-  id?: string;
-  name?: string;
-  arn?: string;
-  virtualClusterId?: string;
-  type?: string;
-  state?: EndpointState;
-  releaseLabel?: string;
-  executionRoleArn?: string;
-  certificateArn?: string;
-  certificateAuthority?: Certificate;
-  configurationOverrides?: ConfigurationOverrides;
-  serverUrl?: string;
-  authProxyUrl?: string;
-  createdAt?: Date;
-  securityGroup?: string;
-  subnetIds?: string[];
-  stateDetails?: string;
-  failureReason?: FailureReason;
-  tags?: { [key: string]: string | undefined };
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
+  virtualClusterId?: string | undefined;
+  type?: string | undefined;
+  state?: EndpointState | undefined;
+  releaseLabel?: string | undefined;
+  executionRoleArn?: string | undefined;
+  certificateArn?: string | undefined;
+  certificateAuthority?: Certificate | undefined;
+  configurationOverrides?: ConfigurationOverrides | undefined;
+  serverUrl?: string | undefined;
+  authProxyUrl?: string | undefined;
+  createdAt?: Date | undefined;
+  securityGroup?: string | undefined;
+  subnetIds?: string[] | undefined;
+  stateDetails?: string | undefined;
+  failureReason?: FailureReason | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 const Endpoint = /*@__PURE__*/ __L.at(__c39, 11) as any as S.Schema<Endpoint>;
 export interface DescribeManagedEndpointResponse {
-  endpoint?: Endpoint;
+  endpoint?: Endpoint | undefined;
 }
 export interface DescribeSecurityConfigurationRequest {
   id: string;
 }
 export interface SecurityConfiguration {
-  id?: string;
-  name?: string;
-  arn?: string;
-  createdAt?: Date;
-  createdBy?: string;
-  securityConfigurationData?: SecurityConfigurationData;
-  tags?: { [key: string]: string | undefined };
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
+  createdAt?: Date | undefined;
+  createdBy?: string | undefined;
+  securityConfigurationData?: SecurityConfigurationData | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface DescribeSecurityConfigurationResponse {
-  securityConfiguration?: SecurityConfiguration;
+  securityConfiguration?: SecurityConfiguration | undefined;
 }
 export interface DescribeVirtualClusterRequest {
   id: string;
@@ -554,27 +558,32 @@ export type VirtualClusterState =
   | "TERMINATING"
   | "TERMINATED"
   | "ARRESTED"
+  | "SUBMITTED"
+  | "BOOTSTRAPPING"
+  | "TERMINATED_WITH_ERRORS"
   | (string & {});
 export type NonNegativeInteger = number;
 export interface SchedulerStatus {
-  currentInQueueJobRuns?: number;
-  currentConcurrentJobRuns?: number;
+  currentInQueueJobRuns?: number | undefined;
+  currentConcurrentJobRuns?: number | undefined;
 }
 export interface VirtualCluster {
-  id?: string;
-  name?: string;
-  arn?: string;
-  state?: VirtualClusterState;
-  containerProvider?: ContainerProvider;
-  createdAt?: Date;
-  tags?: { [key: string]: string | undefined };
-  securityConfigurationId?: string;
-  sessionEnabled?: boolean;
-  schedulerConfiguration?: SchedulerConfiguration;
-  schedulerStatus?: SchedulerStatus;
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
+  state?: VirtualClusterState | undefined;
+  containerProvider?: ContainerProvider | undefined;
+  createdAt?: Date | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  securityConfigurationId?: string | undefined;
+  sessionEnabled?: boolean | undefined;
+  schedulerConfiguration?: SchedulerConfiguration | undefined;
+  schedulerStatus?: SchedulerStatus | undefined;
+  stateDetails?: string | undefined;
+  failureReason?: FailureReason | undefined;
 }
 export interface DescribeVirtualClusterResponse {
-  virtualCluster?: VirtualCluster;
+  virtualCluster?: VirtualCluster | undefined;
 }
 export type CredentialType = string;
 export type LogContext = string;
@@ -583,114 +592,114 @@ export interface GetManagedEndpointSessionCredentialsRequest {
   virtualClusterIdentifier: string;
   executionRoleArn: string;
   credentialType: string;
-  durationInSeconds?: number;
-  logContext?: string;
-  clientToken?: string;
+  durationInSeconds?: number | undefined;
+  logContext?: string | undefined;
+  clientToken?: string | undefined;
 }
 export type Token = string | redacted.Redacted<string>;
 export type Credentials = { token: string | redacted.Redacted<string> };
 export interface GetManagedEndpointSessionCredentialsResponse {
-  id?: string;
-  credentials?: Credentials;
-  endpointCredentials?: Credentials;
-  expiresAt?: Date;
+  id?: string | undefined;
+  credentials?: Credentials | undefined;
+  endpointCredentials?: Credentials | undefined;
+  expiresAt?: Date | undefined;
 }
 export type JobRunStates = JobRunState[];
 export type NextToken = string;
 export interface ListJobRunsRequest {
   virtualClusterId: string;
-  createdBefore?: Date;
-  createdAfter?: Date;
-  name?: string;
-  states?: JobRunState[];
-  maxResults?: number;
-  nextToken?: string;
+  createdBefore?: Date | undefined;
+  createdAfter?: Date | undefined;
+  name?: string | undefined;
+  states?: JobRunState[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type JobRuns = JobRun[];
 export interface ListJobRunsResponse {
-  jobRuns?: JobRun[];
-  nextToken?: string;
+  jobRuns?: JobRun[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListJobTemplatesRequest {
-  createdAfter?: Date;
-  createdBefore?: Date;
-  maxResults?: number;
-  nextToken?: string;
+  createdAfter?: Date | undefined;
+  createdBefore?: Date | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type JobTemplates = JobTemplate[];
 export interface ListJobTemplatesResponse {
-  templates?: JobTemplate[];
-  nextToken?: string;
+  templates?: JobTemplate[] | undefined;
+  nextToken?: string | undefined;
 }
 export type EndpointTypes = string[];
 export type EndpointStates = EndpointState[];
 export interface ListManagedEndpointsRequest {
   virtualClusterId: string;
-  createdBefore?: Date;
-  createdAfter?: Date;
-  types?: string[];
-  states?: EndpointState[];
-  maxResults?: number;
-  nextToken?: string;
+  createdBefore?: Date | undefined;
+  createdAfter?: Date | undefined;
+  types?: string[] | undefined;
+  states?: EndpointState[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type Endpoints = Endpoint[];
 export interface ListManagedEndpointsResponse {
-  endpoints?: Endpoint[];
-  nextToken?: string;
+  endpoints?: Endpoint[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListSecurityConfigurationsRequest {
-  createdAfter?: Date;
-  createdBefore?: Date;
-  maxResults?: number;
-  nextToken?: string;
+  createdAfter?: Date | undefined;
+  createdBefore?: Date | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type SecurityConfigurations = SecurityConfiguration[];
 export interface ListSecurityConfigurationsResponse {
-  securityConfigurations?: SecurityConfiguration[];
-  nextToken?: string;
+  securityConfigurations?: SecurityConfiguration[] | undefined;
+  nextToken?: string | undefined;
 }
 export type RsiArn = string;
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type VirtualClusterStates = VirtualClusterState[];
 export interface ListVirtualClustersRequest {
-  containerProviderId?: string;
-  containerProviderType?: ContainerProviderType;
-  createdAfter?: Date;
-  createdBefore?: Date;
-  states?: VirtualClusterState[];
-  maxResults?: number;
-  nextToken?: string;
-  eksAccessEntryIntegrated?: boolean;
+  containerProviderId?: string | undefined;
+  containerProviderType?: ContainerProviderType | undefined;
+  createdAfter?: Date | undefined;
+  createdBefore?: Date | undefined;
+  states?: VirtualClusterState[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  eksAccessEntryIntegrated?: boolean | undefined;
 }
 export type VirtualClusters = VirtualCluster[];
 export interface ListVirtualClustersResponse {
-  virtualClusters?: VirtualCluster[];
-  nextToken?: string;
+  virtualClusters?: VirtualCluster[] | undefined;
+  nextToken?: string | undefined;
 }
 export type TemplateParameterInputMap = { [key: string]: string | undefined };
 export interface StartJobRunRequest {
-  name?: string;
+  name?: string | undefined;
   virtualClusterId: string;
-  clientToken: string;
-  executionRoleArn?: string;
-  releaseLabel?: string;
-  jobDriver?: JobDriver;
-  configurationOverrides?: ConfigurationOverrides;
-  tags?: { [key: string]: string | undefined };
-  jobTemplateId?: string;
-  jobTemplateParameters?: { [key: string]: string | undefined };
-  retryPolicyConfiguration?: RetryPolicyConfiguration;
+  clientToken?: string | undefined;
+  executionRoleArn?: string | undefined;
+  releaseLabel?: string | undefined;
+  jobDriver?: JobDriver | undefined;
+  configurationOverrides?: ConfigurationOverrides | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  jobTemplateId?: string | undefined;
+  jobTemplateParameters?: { [key: string]: string | undefined } | undefined;
+  retryPolicyConfiguration?: RetryPolicyConfiguration | undefined;
 }
 export interface StartJobRunResponse {
-  id?: string;
-  name?: string;
-  arn?: string;
-  virtualClusterId?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  arn?: string | undefined;
+  virtualClusterId?: string | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -705,11 +714,11 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateVirtualClusterRequest {
   id: string;
-  schedulerConfiguration?: SchedulerConfiguration;
-  clientToken: string;
+  schedulerConfiguration?: SchedulerConfiguration | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateVirtualClusterResponse {
-  virtualCluster?: VirtualCluster;
+  virtualCluster?: VirtualCluster | undefined;
 }
 export type CancelJobRunError =
   | InternalServerException
@@ -721,7 +730,7 @@ export type CancelJobRunError =
  * SparkSQL query, that you submit to Amazon EMR on EKS.
  */
 export const cancelJobRun: API.OperationMethod<
-  CancelJobRunRequest,
+  CancelJobRunRequest & RegionInput,
   CancelJobRunResponse,
   CancelJobRunError,
   Creds | HttpClient.HttpClient
@@ -729,6 +738,7 @@ export const cancelJobRun: API.OperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<CancelJobRunRequest>,
   output: __S(608, __c38, 0) as any as S.Schema<CancelJobRunResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelJobRun",
@@ -749,7 +759,7 @@ export type CreateJobTemplateError =
  * API request.
  */
 export const createJobTemplate: API.OperationMethod<
-  CreateJobTemplateRequest,
+  CreateJobTemplateRequest & RegionInput,
   CreateJobTemplateResponse,
   CreateJobTemplateError,
   Creds | HttpClient.HttpClient
@@ -762,6 +772,7 @@ export const createJobTemplate: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateJobTemplate",
@@ -780,7 +791,7 @@ export type CreateManagedEndpointError =
  * communicate with your virtual cluster.
  */
 export const createManagedEndpoint: API.OperationMethod<
-  CreateManagedEndpointRequest,
+  CreateManagedEndpointRequest & RegionInput,
   CreateManagedEndpointResponse,
   CreateManagedEndpointError,
   Creds | HttpClient.HttpClient
@@ -793,6 +804,7 @@ export const createManagedEndpoint: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateManagedEndpoint",
@@ -812,7 +824,7 @@ export type CreateSecurityConfigurationError =
  * to re-use a security setup each time you create a virtual cluster.
  */
 export const createSecurityConfiguration: API.OperationMethod<
-  CreateSecurityConfigurationRequest,
+  CreateSecurityConfigurationRequest & RegionInput,
   CreateSecurityConfigurationResponse,
   CreateSecurityConfigurationError,
   Creds | HttpClient.HttpClient
@@ -820,6 +832,7 @@ export const createSecurityConfiguration: API.OperationMethod<
   input: __S(32, __c2, 0) as any as S.Schema<CreateSecurityConfigurationRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<CreateSecurityConfigurationResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSecurityConfiguration",
@@ -842,7 +855,7 @@ export type CreateVirtualClusterError =
  * Kubernetes namespaces to meet your requirements.
  */
 export const createVirtualCluster: API.OperationMethod<
-  CreateVirtualClusterRequest,
+  CreateVirtualClusterRequest & RegionInput,
   CreateVirtualClusterResponse,
   CreateVirtualClusterError,
   Creds | HttpClient.HttpClient
@@ -857,6 +870,7 @@ export const createVirtualCluster: API.OperationMethod<
     TooManyRequestsException,
     EksClusterConnectionUpdating,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVirtualCluster",
@@ -876,7 +890,7 @@ export type DeleteJobTemplateError =
  * API request.
  */
 export const deleteJobTemplate: API.OperationMethod<
-  DeleteJobTemplateRequest,
+  DeleteJobTemplateRequest & RegionInput,
   DeleteJobTemplateResponse,
   DeleteJobTemplateError,
   Creds | HttpClient.HttpClient
@@ -884,6 +898,7 @@ export const deleteJobTemplate: API.OperationMethod<
   input: __S(128, __c8, 0) as any as S.Schema<DeleteJobTemplateRequest>,
   output: __S(144, __c9, 0) as any as S.Schema<DeleteJobTemplateResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteJobTemplate",
@@ -901,7 +916,7 @@ export type DeleteManagedEndpointError =
  * communicate with your virtual cluster.
  */
 export const deleteManagedEndpoint: API.OperationMethod<
-  DeleteManagedEndpointRequest,
+  DeleteManagedEndpointRequest & RegionInput,
   DeleteManagedEndpointResponse,
   DeleteManagedEndpointError,
   Creds | HttpClient.HttpClient
@@ -909,6 +924,7 @@ export const deleteManagedEndpoint: API.OperationMethod<
   input: __S(160, __c10, 0) as any as S.Schema<DeleteManagedEndpointRequest>,
   output: __S(608, __c38, 0) as any as S.Schema<DeleteManagedEndpointResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteManagedEndpoint",
@@ -924,7 +940,7 @@ export type DeleteSecurityConfigurationError =
  * Deletes a security configuration.
  */
 export const deleteSecurityConfiguration: API.OperationMethod<
-  DeleteSecurityConfigurationRequest,
+  DeleteSecurityConfigurationRequest & RegionInput,
   DeleteSecurityConfigurationResponse,
   DeleteSecurityConfigurationError,
   Creds | HttpClient.HttpClient
@@ -932,6 +948,7 @@ export const deleteSecurityConfiguration: API.OperationMethod<
   input: __S(176, __c11, 0) as any as S.Schema<DeleteSecurityConfigurationRequest>,
   output: __S(144, __c9, 0) as any as S.Schema<DeleteSecurityConfigurationResponse>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSecurityConfiguration",
@@ -951,7 +968,7 @@ export type DeleteVirtualClusterError =
  * Kubernetes namespaces to meet your requirements.
  */
 export const deleteVirtualCluster: API.OperationMethod<
-  DeleteVirtualClusterRequest,
+  DeleteVirtualClusterRequest & RegionInput,
   DeleteVirtualClusterResponse,
   DeleteVirtualClusterError,
   Creds | HttpClient.HttpClient
@@ -959,6 +976,7 @@ export const deleteVirtualCluster: API.OperationMethod<
   input: __S(192, __c12, 0) as any as S.Schema<DeleteVirtualClusterRequest>,
   output: __S(144, __c9, 0) as any as S.Schema<DeleteVirtualClusterResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVirtualCluster",
@@ -977,7 +995,7 @@ export type DescribeJobRunError =
  * Spark jar, PySpark script, or SparkSQL query, that you submit to Amazon EMR on EKS.
  */
 export const describeJobRun: API.OperationMethod<
-  DescribeJobRunRequest,
+  DescribeJobRunRequest & RegionInput,
   DescribeJobRunResponse,
   DescribeJobRunError,
   Creds | HttpClient.HttpClient
@@ -990,6 +1008,7 @@ export const describeJobRun: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeJobRun",
@@ -1010,7 +1029,7 @@ export type DescribeJobTemplateError =
  * certain values in StartJobRun API request.
  */
 export const describeJobTemplate: API.OperationMethod<
-  DescribeJobTemplateRequest,
+  DescribeJobTemplateRequest & RegionInput,
   DescribeJobTemplateResponse,
   DescribeJobTemplateError,
   Creds | HttpClient.HttpClient
@@ -1023,6 +1042,7 @@ export const describeJobTemplate: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeJobTemplate",
@@ -1041,7 +1061,7 @@ export type DescribeManagedEndpointError =
  * that connects Amazon EMR Studio to Amazon EMR on EKS so that Amazon EMR Studio can communicate with your virtual cluster.
  */
 export const describeManagedEndpoint: API.OperationMethod<
-  DescribeManagedEndpointRequest,
+  DescribeManagedEndpointRequest & RegionInput,
   DescribeManagedEndpointResponse,
   DescribeManagedEndpointError,
   Creds | HttpClient.HttpClient
@@ -1054,6 +1074,7 @@ export const describeManagedEndpoint: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeManagedEndpoint",
@@ -1075,7 +1096,7 @@ export type DescribeSecurityConfigurationError =
  * create a virtual cluster.
  */
 export const describeSecurityConfiguration: API.OperationMethod<
-  DescribeSecurityConfigurationRequest,
+  DescribeSecurityConfigurationRequest & RegionInput,
   DescribeSecurityConfigurationResponse,
   DescribeSecurityConfigurationError,
   Creds | HttpClient.HttpClient
@@ -1088,6 +1109,7 @@ export const describeSecurityConfiguration: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSecurityConfiguration",
@@ -1110,7 +1132,7 @@ export type DescribeVirtualClusterError =
  * requirements.
  */
 export const describeVirtualCluster: API.OperationMethod<
-  DescribeVirtualClusterRequest,
+  DescribeVirtualClusterRequest & RegionInput,
   DescribeVirtualClusterResponse,
   DescribeVirtualClusterError,
   Creds | HttpClient.HttpClient
@@ -1123,6 +1145,7 @@ export const describeVirtualCluster: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeVirtualCluster",
@@ -1141,7 +1164,7 @@ export type GetManagedEndpointSessionCredentialsError =
  * Generate a session token to connect to a managed endpoint.
  */
 export const getManagedEndpointSessionCredentials: API.OperationMethod<
-  GetManagedEndpointSessionCredentialsRequest,
+  GetManagedEndpointSessionCredentialsRequest & RegionInput,
   GetManagedEndpointSessionCredentialsResponse,
   GetManagedEndpointSessionCredentialsError,
   Creds | HttpClient.HttpClient
@@ -1155,6 +1178,7 @@ export const getManagedEndpointSessionCredentials: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetManagedEndpointSessionCredentials",
@@ -1172,7 +1196,7 @@ export type ListJobRunsError =
  * Spark jar, PySpark script, or SparkSQL query, that you submit to Amazon EMR on EKS.
  */
 export const listJobRuns: API.PaginatedOperationMethod<
-  ListJobRunsRequest,
+  ListJobRunsRequest & RegionInput,
   ListJobRunsResponse,
   ListJobRunsError,
   Creds | HttpClient.HttpClient,
@@ -1181,6 +1205,7 @@ export const listJobRuns: API.PaginatedOperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<ListJobRunsRequest>,
   output: __S(402, __c25, 2) as any as S.Schema<ListJobRunsResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListJobRuns",
@@ -1206,7 +1231,7 @@ export type ListJobTemplatesError =
  * certain values in StartJobRun API request.
  */
 export const listJobTemplates: API.PaginatedOperationMethod<
-  ListJobTemplatesRequest,
+  ListJobTemplatesRequest & RegionInput,
   ListJobTemplatesResponse,
   ListJobTemplatesError,
   Creds | HttpClient.HttpClient,
@@ -1215,6 +1240,7 @@ export const listJobTemplates: API.PaginatedOperationMethod<
   input: __S(432, __c27, 0) as any as S.Schema<ListJobTemplatesRequest>,
   output: __S(434, __c27, 2) as any as S.Schema<ListJobTemplatesResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListJobTemplates",
@@ -1238,7 +1264,7 @@ export type ListManagedEndpointsError =
  * that connects Amazon EMR Studio to Amazon EMR on EKS so that Amazon EMR Studio can communicate with your virtual cluster.
  */
 export const listManagedEndpoints: API.PaginatedOperationMethod<
-  ListManagedEndpointsRequest,
+  ListManagedEndpointsRequest & RegionInput,
   ListManagedEndpointsResponse,
   ListManagedEndpointsError,
   Creds | HttpClient.HttpClient,
@@ -1247,6 +1273,7 @@ export const listManagedEndpoints: API.PaginatedOperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<ListManagedEndpointsRequest>,
   output: __S(450, __c28, 2) as any as S.Schema<ListManagedEndpointsResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListManagedEndpoints",
@@ -1273,7 +1300,7 @@ export type ListSecurityConfigurationsError =
  * cluster.
  */
 export const listSecurityConfigurations: API.PaginatedOperationMethod<
-  ListSecurityConfigurationsRequest,
+  ListSecurityConfigurationsRequest & RegionInput,
   ListSecurityConfigurationsResponse,
   ListSecurityConfigurationsError,
   Creds | HttpClient.HttpClient,
@@ -1282,6 +1309,7 @@ export const listSecurityConfigurations: API.PaginatedOperationMethod<
   input: __S(464, __c29, 0) as any as S.Schema<ListSecurityConfigurationsRequest>,
   output: __S(466, __c29, 2) as any as S.Schema<ListSecurityConfigurationsResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSecurityConfigurations",
@@ -1305,7 +1333,7 @@ export type ListTagsForResourceError =
  * Lists the tags assigned to the resources.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Creds | HttpClient.HttpClient
@@ -1318,6 +1346,7 @@ export const listTagsForResource: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1339,7 +1368,7 @@ export type ListVirtualClustersError =
  * requirements.
  */
 export const listVirtualClusters: API.PaginatedOperationMethod<
-  ListVirtualClustersRequest,
+  ListVirtualClustersRequest & RegionInput,
   ListVirtualClustersResponse,
   ListVirtualClustersError,
   Creds | HttpClient.HttpClient,
@@ -1348,6 +1377,7 @@ export const listVirtualClusters: API.PaginatedOperationMethod<
   input: __S(496, __c31, 0) as any as S.Schema<ListVirtualClustersRequest>,
   output: __S(498, __c31, 2) as any as S.Schema<ListVirtualClustersResponse>,
   errors: [InternalServerException, ValidationException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVirtualClusters",
@@ -1372,7 +1402,7 @@ export type StartJobRunError =
  * SparkSQL query, that you submit to Amazon EMR on EKS.
  */
 export const startJobRun: API.OperationMethod<
-  StartJobRunRequest,
+  StartJobRunRequest & RegionInput,
   StartJobRunResponse,
   StartJobRunError,
   Creds | HttpClient.HttpClient
@@ -1385,6 +1415,7 @@ export const startJobRun: API.OperationMethod<
     ValidationException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartJobRun",
@@ -1411,7 +1442,7 @@ export type TagResourceError =
  * you add.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Creds | HttpClient.HttpClient
@@ -1425,6 +1456,7 @@ export const tagResource: API.OperationMethod<
     TooManyRequestsException,
     InvalidResourceArn,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1443,7 +1475,7 @@ export type UntagResourceError =
  * Removes tags from resources.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Creds | HttpClient.HttpClient
@@ -1457,6 +1489,7 @@ export const untagResource: API.OperationMethod<
     TooManyRequestsException,
     InvalidResourceArn,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1476,7 +1509,7 @@ export type UpdateVirtualClusterError =
  * Kubernetes namespaces to meet your requirements.
  */
 export const updateVirtualCluster: API.OperationMethod<
-  UpdateVirtualClusterRequest,
+  UpdateVirtualClusterRequest & RegionInput,
   UpdateVirtualClusterResponse,
   UpdateVirtualClusterError,
   Creds | HttpClient.HttpClient
@@ -1484,6 +1517,7 @@ export const updateVirtualCluster: API.OperationMethod<
   input: __S(576, __c36, 0) as any as S.Schema<UpdateVirtualClusterRequest>,
   output: __S(368, __c23, 0) as any as S.Schema<UpdateVirtualClusterResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVirtualCluster",
@@ -1504,7 +1538,7 @@ function __c0(j: number): any {
           executionRoleArn: S.String,
           certificateArn: S.optional(S.String),
           configurationOverrides: S.optional(__S(632, __c39, 8)),
-          clientToken: S.String.pipe(T.IdempotencyToken()),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           tags: S.optional(__S(624, __c39, 0)),
           sessionIdleTimeoutInMinutes: S.optional(S.Number),
         }).pipe(
@@ -1538,7 +1572,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clientToken: S.String.pipe(T.IdempotencyToken()),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           name: S.String,
           containerProvider: S.optional(__S(66, __c4, 2)),
           securityConfigurationData: __S(89, __c5, 9),
@@ -1655,7 +1689,7 @@ function __c6(j: number): any {
         S.Struct({
           name: S.String,
           containerProvider: __S(66, __c4, 2),
-          clientToken: S.String.pipe(T.IdempotencyToken()),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           tags: S.optional(__S(624, __c39, 0)),
           securityConfigurationId: S.optional(S.String),
           sessionEnabled: S.optional(S.Boolean),
@@ -1952,6 +1986,8 @@ function __c22(j: number): any {
           sessionEnabled: S.optional(S.Boolean),
           schedulerConfiguration: S.optional(__S(112, __c7, 0)),
           schedulerStatus: S.optional(__S(352, __c22, 0)),
+          stateDetails: S.optional(S.String),
+          failureReason: S.optional(S.String),
         }),
       ).annotate({ identifier: "VirtualCluster" });
   }
@@ -2201,7 +2237,7 @@ function __c32(j: number): any {
         S.Struct({
           name: S.optional(S.String),
           virtualClusterId: S.String.pipe(T.HttpLabel("virtualClusterId")),
-          clientToken: S.String.pipe(T.IdempotencyToken()),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           executionRoleArn: S.optional(S.String),
           releaseLabel: S.optional(S.String),
           jobDriver: S.optional(__S(659, __c41, 3)),
@@ -2276,7 +2312,7 @@ function __c36(j: number): any {
         S.Struct({
           id: S.String.pipe(T.HttpLabel("id")),
           schedulerConfiguration: S.optional(__S(112, __c7, 0)),
-          clientToken: S.String.pipe(T.IdempotencyToken()),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/virtualclusters/{id}" }),
@@ -2412,7 +2448,7 @@ function __c40(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          clientToken: S.String.pipe(T.IdempotencyToken()),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           jobTemplateData: __S(678, __c42, 6),
           tags: S.optional(__S(624, __c39, 0)),
           kmsKeyArn: S.optional(S.String),

@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -105,7 +107,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -132,10 +134,10 @@ export type RoleArn = string;
 export interface CreateSlackChannelConfigurationRequest {
   teamId: string;
   channelId: string;
-  channelName?: string;
-  notifyOnCreateOrReopenCase?: boolean;
-  notifyOnAddCorrespondenceToCase?: boolean;
-  notifyOnResolveCase?: boolean;
+  channelName?: string | undefined;
+  notifyOnCreateOrReopenCase?: boolean | undefined;
+  notifyOnAddCorrespondenceToCase?: boolean | undefined;
+  notifyOnResolveCase?: boolean | undefined;
   notifyOnCaseSeverity: string;
   channelRoleArn: string;
 }
@@ -154,40 +156,40 @@ export interface DeleteSlackWorkspaceConfigurationResult {}
 export interface GetAccountAliasRequest {}
 export type AwsAccountAlias = string;
 export interface GetAccountAliasResult {
-  accountAlias?: string;
+  accountAlias?: string | undefined;
 }
 export type PaginationToken = string;
 export interface ListSlackChannelConfigurationsRequest {
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface SlackChannelConfiguration {
   teamId: string;
   channelId: string;
-  channelName?: string;
-  notifyOnCreateOrReopenCase?: boolean;
-  notifyOnAddCorrespondenceToCase?: boolean;
-  notifyOnResolveCase?: boolean;
-  notifyOnCaseSeverity?: string;
-  channelRoleArn?: string;
+  channelName?: string | undefined;
+  notifyOnCreateOrReopenCase?: boolean | undefined;
+  notifyOnAddCorrespondenceToCase?: boolean | undefined;
+  notifyOnResolveCase?: boolean | undefined;
+  notifyOnCaseSeverity?: string | undefined;
+  channelRoleArn?: string | undefined;
 }
 export type SlackChannelConfigurationList = SlackChannelConfiguration[];
 export interface ListSlackChannelConfigurationsResult {
-  nextToken?: string;
+  nextToken?: string | undefined;
   slackChannelConfigurations: SlackChannelConfiguration[];
 }
 export interface ListSlackWorkspaceConfigurationsRequest {
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type TeamName = string;
 export interface SlackWorkspaceConfiguration {
   teamId: string;
-  teamName?: string;
-  allowOrganizationMemberAccount?: boolean;
+  teamName?: string | undefined;
+  allowOrganizationMemberAccount?: boolean | undefined;
 }
 export type SlackWorkspaceConfigurationList = SlackWorkspaceConfiguration[];
 export interface ListSlackWorkspaceConfigurationsResult {
-  nextToken?: string;
-  slackWorkspaceConfigurations?: SlackWorkspaceConfiguration[];
+  nextToken?: string | undefined;
+  slackWorkspaceConfigurations?: SlackWorkspaceConfiguration[] | undefined;
 }
 export interface PutAccountAliasRequest {
   accountAlias: string;
@@ -198,29 +200,29 @@ export interface RegisterSlackWorkspaceForOrganizationRequest {
 }
 export type AccountType = string;
 export interface RegisterSlackWorkspaceForOrganizationResult {
-  teamId?: string;
-  teamName?: string;
-  accountType?: string;
+  teamId?: string | undefined;
+  teamName?: string | undefined;
+  accountType?: string | undefined;
 }
 export interface UpdateSlackChannelConfigurationRequest {
   teamId: string;
   channelId: string;
-  channelName?: string;
-  notifyOnCreateOrReopenCase?: boolean;
-  notifyOnAddCorrespondenceToCase?: boolean;
-  notifyOnResolveCase?: boolean;
-  notifyOnCaseSeverity?: string;
-  channelRoleArn?: string;
+  channelName?: string | undefined;
+  notifyOnCreateOrReopenCase?: boolean | undefined;
+  notifyOnAddCorrespondenceToCase?: boolean | undefined;
+  notifyOnResolveCase?: boolean | undefined;
+  notifyOnCaseSeverity?: string | undefined;
+  channelRoleArn?: string | undefined;
 }
 export interface UpdateSlackChannelConfigurationResult {
-  teamId?: string;
-  channelId?: string;
-  channelName?: string;
-  notifyOnCreateOrReopenCase?: boolean;
-  notifyOnAddCorrespondenceToCase?: boolean;
-  notifyOnResolveCase?: boolean;
-  notifyOnCaseSeverity?: string;
-  channelRoleArn?: string;
+  teamId?: string | undefined;
+  channelId?: string | undefined;
+  channelName?: string | undefined;
+  notifyOnCreateOrReopenCase?: boolean | undefined;
+  notifyOnAddCorrespondenceToCase?: boolean | undefined;
+  notifyOnResolveCase?: boolean | undefined;
+  notifyOnCaseSeverity?: string | undefined;
+  channelRoleArn?: string | undefined;
 }
 export type ErrorMessage = string;
 export type CreateSlackChannelConfigurationError =
@@ -248,7 +250,7 @@ export type CreateSlackChannelConfigurationError =
  * join private channels.
  */
 export const createSlackChannelConfiguration: API.OperationMethod<
-  CreateSlackChannelConfigurationRequest,
+  CreateSlackChannelConfigurationRequest & RegionInput,
   CreateSlackChannelConfigurationResult,
   CreateSlackChannelConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -262,6 +264,7 @@ export const createSlackChannelConfiguration: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSlackChannelConfiguration",
@@ -279,7 +282,7 @@ export type DeleteAccountAliasError =
  * Amazon Web Services Support Center. The alias also appears in Slack messages from the Amazon Web Services Support App.
  */
 export const deleteAccountAlias: API.OperationMethod<
-  DeleteAccountAliasRequest,
+  DeleteAccountAliasRequest & RegionInput,
   DeleteAccountAliasResult,
   DeleteAccountAliasError,
   Credentials | HttpClient.HttpClient
@@ -287,6 +290,7 @@ export const deleteAccountAlias: API.OperationMethod<
   input: __S(32, __c8, 0) as any as S.Schema<DeleteAccountAliasRequest>,
   output: __S(28, __c7, 0) as any as S.Schema<DeleteAccountAliasResult>,
   errors: [AccessDeniedException, InternalServerException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccountAlias",
@@ -306,7 +310,7 @@ export type DeleteSlackChannelConfigurationError =
  * delete your Slack channel.
  */
 export const deleteSlackChannelConfiguration: API.OperationMethod<
-  DeleteSlackChannelConfigurationRequest,
+  DeleteSlackChannelConfigurationRequest & RegionInput,
   DeleteSlackChannelConfigurationResult,
   DeleteSlackChannelConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -320,6 +324,7 @@ export const deleteSlackChannelConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSlackChannelConfiguration",
@@ -339,7 +344,7 @@ export type DeleteSlackWorkspaceConfigurationError =
  * delete your Slack workspace.
  */
 export const deleteSlackWorkspaceConfiguration: API.OperationMethod<
-  DeleteSlackWorkspaceConfigurationRequest,
+  DeleteSlackWorkspaceConfigurationRequest & RegionInput,
   DeleteSlackWorkspaceConfigurationResult,
   DeleteSlackWorkspaceConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -353,6 +358,7 @@ export const deleteSlackWorkspaceConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSlackWorkspaceConfiguration",
@@ -366,7 +372,7 @@ export type GetAccountAliasError = InternalServerException | CommonErrors;
  * the Amazon Web Services Support Center. The alias also appears in Slack messages from the Amazon Web Services Support App.
  */
 export const getAccountAlias: API.OperationMethod<
-  GetAccountAliasRequest,
+  GetAccountAliasRequest & RegionInput,
   GetAccountAliasResult,
   GetAccountAliasError,
   Credentials | HttpClient.HttpClient
@@ -374,6 +380,7 @@ export const getAccountAlias: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<GetAccountAliasRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<GetAccountAliasResult>,
   errors: [InternalServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccountAlias",
@@ -389,7 +396,7 @@ export type ListSlackChannelConfigurationsError =
  * Lists the Slack channel configurations for an Amazon Web Services account.
  */
 export const listSlackChannelConfigurations: API.PaginatedOperationMethod<
-  ListSlackChannelConfigurationsRequest,
+  ListSlackChannelConfigurationsRequest & RegionInput,
   ListSlackChannelConfigurationsResult,
   ListSlackChannelConfigurationsError,
   Credentials | HttpClient.HttpClient,
@@ -398,6 +405,7 @@ export const listSlackChannelConfigurations: API.PaginatedOperationMethod<
   input: __S(4, __c1, 0) as any as S.Schema<ListSlackChannelConfigurationsRequest>,
   output: __S(7, __c1, 3) as any as S.Schema<ListSlackChannelConfigurationsResult>,
   errors: [AccessDeniedException, InternalServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSlackChannelConfigurations",
@@ -414,7 +422,7 @@ export type ListSlackWorkspaceConfigurationsError =
  * Lists the Slack workspace configurations for an Amazon Web Services account.
  */
 export const listSlackWorkspaceConfigurations: API.PaginatedOperationMethod<
-  ListSlackWorkspaceConfigurationsRequest,
+  ListSlackWorkspaceConfigurationsRequest & RegionInput,
   ListSlackWorkspaceConfigurationsResult,
   ListSlackWorkspaceConfigurationsError,
   Credentials | HttpClient.HttpClient,
@@ -423,6 +431,7 @@ export const listSlackWorkspaceConfigurations: API.PaginatedOperationMethod<
   input: __S(8, __c2, 0) as any as S.Schema<ListSlackWorkspaceConfigurationsRequest>,
   output: __S(11, __c2, 3) as any as S.Schema<ListSlackWorkspaceConfigurationsResult>,
   errors: [AccessDeniedException, InternalServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSlackWorkspaceConfigurations",
@@ -442,7 +451,7 @@ export type PutAccountAliasError =
  * Amazon Web Services Support App.
  */
 export const putAccountAlias: API.OperationMethod<
-  PutAccountAliasRequest,
+  PutAccountAliasRequest & RegionInput,
   PutAccountAliasResult,
   PutAccountAliasError,
   Credentials | HttpClient.HttpClient
@@ -450,6 +459,7 @@ export const putAccountAlias: API.OperationMethod<
   input: __S(12, __c3, 0) as any as S.Schema<PutAccountAliasRequest>,
   output: __S(28, __c7, 0) as any as S.Schema<PutAccountAliasResult>,
   errors: [AccessDeniedException, InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAccountAlias",
@@ -492,7 +502,7 @@ export type RegisterSlackWorkspaceForOrganizationError =
  * more information, see Configuring a Slack channel.
  */
 export const registerSlackWorkspaceForOrganization: API.OperationMethod<
-  RegisterSlackWorkspaceForOrganizationRequest,
+  RegisterSlackWorkspaceForOrganizationRequest & RegionInput,
   RegisterSlackWorkspaceForOrganizationResult,
   RegisterSlackWorkspaceForOrganizationError,
   Credentials | HttpClient.HttpClient
@@ -506,6 +516,7 @@ export const registerSlackWorkspaceForOrganization: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterSlackWorkspaceForOrganization",
@@ -524,7 +535,7 @@ export type UpdateSlackChannelConfigurationError =
  * Updates the configuration for a Slack channel, such as case update notifications.
  */
 export const updateSlackChannelConfiguration: API.OperationMethod<
-  UpdateSlackChannelConfigurationRequest,
+  UpdateSlackChannelConfigurationRequest & RegionInput,
   UpdateSlackChannelConfigurationResult,
   UpdateSlackChannelConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -538,6 +549,7 @@ export const updateSlackChannelConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSlackChannelConfiguration",

@@ -23,17 +23,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.tailscale.api#GetPolicyFileDetailsResponseWarningsList",
-      "value": {
-        "type": "list",
-        "member": {
-          "target": "smithy.api#String"
-        }
-      }
-    },
-    {
-      "op": "add",
-      "path": "/shapes/com.tailscale.api#GetPolicyFileDetailsResponseErrorsList",
+      "path": "/shapes/com.tailscale.api#GetPolicyFileDetailsResponseMessageList",
       "value": {
         "type": "list",
         "member": {
@@ -55,7 +45,7 @@
             }
           },
           "warnings": {
-            "target": "com.tailscale.api#GetPolicyFileDetailsResponseWarningsList",
+            "target": "com.tailscale.api#GetPolicyFileDetailsResponseMessageList",
             "traits": {
               "smithy.api#required": {},
               "com.distilled.openapi#nullable": {},
@@ -63,7 +53,7 @@
             }
           },
           "errors": {
-            "target": "com.tailscale.api#GetPolicyFileDetailsResponseErrorsList",
+            "target": "com.tailscale.api#GetPolicyFileDetailsResponseMessageList",
             "traits": {
               "smithy.api#required": {},
               "com.distilled.openapi#nullable": {},
@@ -94,20 +84,7 @@
         "output": {
           "target": "com.tailscale.api#GetPolicyFileDetailsResponse"
         },
-        "errors": [
-          {
-            "target": "com.tailscale.api#BadRequest"
-          },
-          {
-            "target": "com.tailscale.api#Forbidden"
-          },
-          {
-            "target": "com.tailscale.api#NotFound"
-          },
-          {
-            "target": "com.tailscale.api#TailnetNotFound"
-          }
-        ],
+        "errors": [],
         "traits": {
           "smithy.api#http": {
             "method": "GET",
@@ -117,6 +94,16 @@
           "smithy.api#documentation": "Get policy file details\n\nRetrieves the current policy file for the given tailnet with `details=true`: the HuJSON text base64-encoded as `acl`, with the `warnings` and `errors` Tailscale found in it. The response also includes the `ETag` header.\n\nOAuth Scope: `policy_file:read`."
         }
       }
+    },
+    {
+      "op": "copy",
+      "from": "/shapes/com.tailscale.api#GetPolicyFile/errors",
+      "path": "/shapes/com.tailscale.api#GetPolicyFileDetails/errors"
+    },
+    {
+      "op": "copy",
+      "from": "/shapes/com.tailscale.api#GetPolicyFile/traits/distilled.errors#bodies",
+      "path": "/shapes/com.tailscale.api#GetPolicyFileDetails/traits/distilled.errors#bodies"
     }
   ]
 }

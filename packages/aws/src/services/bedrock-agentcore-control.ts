@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -130,7 +132,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceLimitExceededException
   extends /*@__PURE__*/ S.TaggedError<ResourceLimitExceededException>()(
     "ResourceLimitExceededException",
@@ -182,7 +184,7 @@ export class ThrottlingException
     "ThrottlingException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class UnauthorizedException
   extends /*@__PURE__*/ S.TaggedError<UnauthorizedException>()(
     "UnauthorizedException",
@@ -198,7 +200,7 @@ export class ValidationException
         identifier: "ValidationExceptionReason",
       }),
       fieldList: /*@__PURE__*/ S.optional(
-        /*@__PURE__*/ S.suspend(() => __S(1953, __c61, 1)).annotate({
+        /*@__PURE__*/ S.suspend(() => __S(1985, __c62, 1)).annotate({
           identifier: "ValidationExceptionFieldList",
         }),
       ),
@@ -217,11 +219,11 @@ export interface S3Source {
   s3Uri: string;
 }
 export type DataSourceType =
-  | { inlineExamples: InlineExamplesSource; s3Source?: never }
-  | { inlineExamples?: never; s3Source: S3Source };
+  | { inlineExamples: InlineExamplesSource; s3Source?: undefined }
+  | { inlineExamples?: undefined; s3Source: S3Source };
 export interface AddDatasetExamplesRequest {
   datasetId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   source: DataSourceType;
 }
 export type DatasetArn = string;
@@ -259,21 +261,21 @@ export interface RateConfig {
 export type RateConfigs = RateConfig[];
 export interface LimitEntry {
   dimensions: { [key: string]: string | undefined };
-  requests?: RateConfig[];
-  tokens?: RateConfig[];
-  connections?: RateConfig[];
+  requests?: RateConfig[] | undefined;
+  tokens?: RateConfig[] | undefined;
+  connections?: RateConfig[] | undefined;
 }
 export type LimitEntries = LimitEntry[];
 export interface BatchPutLimitEntry {
-  rateLimitId?: string;
-  description?: string;
+  rateLimitId?: string | undefined;
+  description?: string | undefined;
   dimensionKeys: string[];
   entries: LimitEntry[];
 }
 export type BatchPutLimitEntries = BatchPutLimitEntry[];
 export interface BatchPutGatewayRateLimitsRequest {
   gatewayIdentifier: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   rateLimits: BatchPutLimitEntry[];
 }
 export type GatewayRateLimitStatus =
@@ -285,7 +287,7 @@ export type GatewayRateLimitStatus =
 export interface GatewayRateLimitDetail {
   rateLimitId: string;
   gatewayIdentifier: string;
-  description?: string;
+  description?: string | undefined;
   dimensionKeys: string[];
   entries: LimitEntry[];
   status: GatewayRateLimitStatus;
@@ -304,7 +306,7 @@ export interface ContainerConfiguration {
 export interface S3Location {
   bucket: string;
   prefix: string;
-  versionId?: string;
+  versionId?: string | undefined;
 }
 export type Code = { s3: S3Location };
 export type AgentManagedRuntimeType =
@@ -323,8 +325,8 @@ export interface CodeConfiguration {
   entryPoint: string[];
 }
 export type AgentRuntimeArtifact =
-  | { containerConfiguration: ContainerConfiguration; codeConfiguration?: never }
-  | { containerConfiguration?: never; codeConfiguration: CodeConfiguration };
+  | { containerConfiguration: ContainerConfiguration; codeConfiguration?: undefined }
+  | { containerConfiguration?: undefined; codeConfiguration: CodeConfiguration };
 export type RoleArn = string;
 export type NetworkMode = "PUBLIC" | "VPC" | (string & {});
 export type SecurityGroupId = string;
@@ -334,11 +336,11 @@ export type Subnets = string[];
 export interface VpcConfig {
   securityGroups: string[];
   subnets: string[];
-  requireServiceS3Endpoint?: boolean;
+  requireServiceS3Endpoint?: boolean | undefined;
 }
 export interface NetworkConfiguration {
   networkMode: NetworkMode;
-  networkModeConfig?: VpcConfig;
+  networkModeConfig?: VpcConfig | undefined;
 }
 export type Description = string | redacted.Redacted<string>;
 export type DiscoveryUrl = string;
@@ -354,8 +356,8 @@ export type InboundTokenClaimValueType = "STRING" | "STRING_ARRAY" | (string & {
 export type MatchValueString = string;
 export type MatchValueStringList = string[];
 export type ClaimMatchValueType =
-  | { matchValueString: string; matchValueStringList?: never }
-  | { matchValueString?: never; matchValueStringList: string[] };
+  | { matchValueString: string; matchValueStringList?: undefined }
+  | { matchValueString?: undefined; matchValueStringList: string[] };
 export type ClaimMatchOperatorType = "EQUALS" | "CONTAINS" | "CONTAINS_ANY" | (string & {});
 export interface AuthorizingClaimMatchValueType {
   claimMatchValue: ClaimMatchValueType;
@@ -382,19 +384,33 @@ export interface ManagedVpcResource {
   vpcIdentifier: string;
   subnetIds: string[];
   endpointIpAddressType: EndpointIpAddressType;
-  securityGroupIds?: string[];
-  tags?: { [key: string]: string | undefined };
-  routingDomain?: string;
+  securityGroupIds?: string[] | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  routingDomain?: string | undefined;
 }
 export type PrivateEndpoint =
-  | { selfManagedLatticeResource: SelfManagedLatticeResource; managedVpcResource?: never }
-  | { selfManagedLatticeResource?: never; managedVpcResource: ManagedVpcResource };
+  | { selfManagedLatticeResource: SelfManagedLatticeResource; managedVpcResource?: undefined }
+  | { selfManagedLatticeResource?: undefined; managedVpcResource: ManagedVpcResource };
 export type PrivateEndpointOverrideDomain = string;
 export interface PrivateEndpointOverride {
   domain: string;
   privateEndpoint: PrivateEndpoint;
 }
 export type PrivateEndpointOverrides = PrivateEndpointOverride[];
+export type CertificateS3Uri = string;
+export type CertificateBucketOwnerAccountId = string;
+export interface S3CertificateConfiguration {
+  uri: string;
+  bucketOwnerAccountId?: string | undefined;
+}
+export type CertificateSecretArn = string;
+export interface SecretsManagerCertificateConfiguration {
+  secretArn: string;
+}
+export type CertificateConfiguration =
+  | { s3: S3CertificateConfiguration; secretsManager?: undefined }
+  | { s3?: undefined; secretsManager: SecretsManagerCertificateConfiguration };
+export type CertificateConfigurationList = CertificateConfiguration[];
 export type BedrockAgentcoreResourceArn = string;
 export interface HostingEnvironment {
   arn: string;
@@ -403,31 +419,51 @@ export type HostingEnvironmentListType = HostingEnvironment[];
 export type WorkloadIdentityNameType = string;
 export type WorkloadIdentityNameListType = string[];
 export interface AllowedWorkloadConfiguration {
-  hostingEnvironments?: HostingEnvironment[];
-  workloadIdentities?: string[];
+  hostingEnvironments?: HostingEnvironment[] | undefined;
+  workloadIdentities?: string[] | undefined;
 }
 export interface CustomJWTAuthorizerConfiguration {
   discoveryUrl: string;
-  allowedAudience?: string[];
-  allowedClients?: string[];
-  allowedScopes?: string[];
-  advertisedScopeMapping?: { [key: string]: string | undefined };
-  customClaims?: CustomClaimValidationType[];
-  privateEndpoint?: PrivateEndpoint;
-  privateEndpointOverrides?: PrivateEndpointOverride[];
-  allowedWorkloadConfiguration?: AllowedWorkloadConfiguration;
+  allowedAudience?: string[] | undefined;
+  allowedClients?: string[] | undefined;
+  allowedScopes?: string[] | undefined;
+  advertisedScopeMapping?: { [key: string]: string | undefined } | undefined;
+  customClaims?: CustomClaimValidationType[] | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  privateEndpointOverrides?: PrivateEndpointOverride[] | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
+  allowedWorkloadConfiguration?: AllowedWorkloadConfiguration | undefined;
 }
 export type AuthorizerConfiguration = { customJWTAuthorizer: CustomJWTAuthorizerConfiguration };
 export type HeaderName = string;
 export type RequestHeaderAllowlist = string[];
 export type RequestHeaderConfiguration = { requestHeaderAllowlist: string[] };
 export type ServerProtocol = "MCP" | "HTTP" | "A2A" | "AGUI" | (string & {});
+export type ServerPort = number;
+export type ServerPath = string;
 export interface ProtocolConfiguration {
   serverProtocol: ServerProtocol;
+  port?: number | undefined;
+  path?: string | undefined;
 }
 export interface LifecycleConfiguration {
-  idleRuntimeSessionTimeout?: number;
-  maxLifetime?: number;
+  idleRuntimeSessionTimeout?: number | undefined;
+  maxLifetime?: number | undefined;
+}
+export type LifecycleHookPath = string;
+export interface HttpPostLifecycleHookAction {
+  path: string;
+  port?: number | undefined;
+}
+export type LifecycleHookAction = { httpPost: HttpPostLifecycleHookAction };
+export interface LifecycleHook {
+  action: LifecycleHookAction;
+}
+export interface BuildLifecycleHooks {
+  warmup?: LifecycleHook | undefined;
+}
+export interface RuntimeHooksConfiguration {
+  build?: BuildLifecycleHooks | undefined;
 }
 export type EnvironmentVariableKey = string;
 export type EnvironmentVariableValue = string;
@@ -451,58 +487,106 @@ export interface CapacityProviderVolumeConfiguration {
   volumeName: string;
   mountPath: string;
 }
+export interface S3BucketMountConfiguration {
+  bucket: string;
+  mountPath: string;
+  prefix?: string | undefined;
+  s3BucketOwner?: string | undefined;
+  s3BucketRegion?: string | undefined;
+}
 export type FilesystemConfiguration =
   | {
       sessionStorage: SessionStorageConfiguration;
-      s3FilesAccessPoint?: never;
-      efsAccessPoint?: never;
-      capacityProviderVolume?: never;
+      s3FilesAccessPoint?: undefined;
+      efsAccessPoint?: undefined;
+      capacityProviderVolume?: undefined;
+      s3BucketMount?: undefined;
     }
   | {
-      sessionStorage?: never;
+      sessionStorage?: undefined;
       s3FilesAccessPoint: S3FilesAccessPointConfiguration;
-      efsAccessPoint?: never;
-      capacityProviderVolume?: never;
+      efsAccessPoint?: undefined;
+      capacityProviderVolume?: undefined;
+      s3BucketMount?: undefined;
     }
   | {
-      sessionStorage?: never;
-      s3FilesAccessPoint?: never;
+      sessionStorage?: undefined;
+      s3FilesAccessPoint?: undefined;
       efsAccessPoint: EfsAccessPointConfiguration;
-      capacityProviderVolume?: never;
+      capacityProviderVolume?: undefined;
+      s3BucketMount?: undefined;
     }
   | {
-      sessionStorage?: never;
-      s3FilesAccessPoint?: never;
-      efsAccessPoint?: never;
+      sessionStorage?: undefined;
+      s3FilesAccessPoint?: undefined;
+      efsAccessPoint?: undefined;
       capacityProviderVolume: CapacityProviderVolumeConfiguration;
+      s3BucketMount?: undefined;
+    }
+  | {
+      sessionStorage?: undefined;
+      s3FilesAccessPoint?: undefined;
+      efsAccessPoint?: undefined;
+      capacityProviderVolume?: undefined;
+      s3BucketMount: S3BucketMountConfiguration;
     };
 export type FilesystemConfigurations = FilesystemConfiguration[];
 export type CapacityProviderArn = string;
-export interface CapacityProviderConfiguration {
-  capacityProviderArn?: string;
+export type PrivilegeMode = "STANDARD" | "PRIVILEGED" | (string & {});
+export interface LinuxOperatingSystemConfiguration {
+  privilegeMode?: PrivilegeMode | undefined;
 }
+export type OperatingSystemConfiguration = { linux: LinuxOperatingSystemConfiguration };
+export interface CapacityProviderConfiguration {
+  capacityProviderArn?: string | undefined;
+  operatingSystemConfiguration?: OperatingSystemConfiguration | undefined;
+}
+export type AgentRuntimeArchitecture = "ARM64" | "X86_64" | (string & {});
+export interface CpuConfiguration {
+  architecture: AgentRuntimeArchitecture;
+}
+export type CpuConfigurations = CpuConfiguration[];
 export type PlatformVersion = string;
+export type Port = number;
+export interface PortRange {
+  from: number;
+  to: number;
+}
+export type AllowedPort =
+  | { port: number; portRange?: undefined }
+  | { port?: undefined; portRange: PortRange };
+export type AllowedPorts = AllowedPort[];
+export interface ResourceConfiguration {
+  minimumMemoryInMiB: number;
+}
+export type ResourceConfigurations = ResourceConfiguration[];
+export type WorkloadIdentityTemplateArn = string;
 export interface CreateAgentRuntimeRequest {
   agentRuntimeName: string;
   agentRuntimeArtifact: AgentRuntimeArtifact;
   roleArn: string;
-  networkConfiguration?: NetworkConfiguration;
-  clientToken?: string;
-  description?: string | redacted.Redacted<string>;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  requestHeaderConfiguration?: RequestHeaderConfiguration;
-  protocolConfiguration?: ProtocolConfiguration;
-  lifecycleConfiguration?: LifecycleConfiguration;
-  environmentVariables?: { [key: string]: string | undefined };
-  filesystemConfigurations?: FilesystemConfiguration[];
-  capacityProviderConfiguration?: CapacityProviderConfiguration;
-  tags?: { [key: string]: string | undefined };
-  platformVersion?: string;
+  networkConfiguration?: NetworkConfiguration | undefined;
+  clientToken?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  requestHeaderConfiguration?: RequestHeaderConfiguration | undefined;
+  protocolConfiguration?: ProtocolConfiguration | undefined;
+  lifecycleConfiguration?: LifecycleConfiguration | undefined;
+  hooksConfiguration?: RuntimeHooksConfiguration | undefined;
+  environmentVariables?: { [key: string]: string | undefined } | undefined;
+  filesystemConfigurations?: FilesystemConfiguration[] | undefined;
+  capacityProviderConfiguration?: CapacityProviderConfiguration | undefined;
+  cpuConfigurations?: CpuConfiguration[] | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  platformVersion?: string | undefined;
+  allowedPorts?: AllowedPort[] | undefined;
+  resourceConfigurations?: ResourceConfiguration[] | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export type AgentRuntimeArn = string;
 export type WorkloadIdentityArn = string;
 export interface WorkloadIdentityDetails {
-  workloadIdentityArn?: string;
+  workloadIdentityArn?: string | undefined;
 }
 export type AgentRuntimeId = string;
 export type AgentRuntimeVersion = string;
@@ -517,7 +601,8 @@ export type AgentRuntimeStatus =
   | (string & {});
 export interface CreateAgentRuntimeResponse {
   agentRuntimeArn: string;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
   agentRuntimeId: string;
   agentRuntimeVersion: string;
   createdAt: Date;
@@ -528,10 +613,10 @@ export type AgentEndpointDescription = string;
 export interface CreateAgentRuntimeEndpointRequest {
   agentRuntimeId: string;
   name: string | redacted.Redacted<string>;
-  agentRuntimeVersion?: string;
-  description?: string;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  agentRuntimeVersion?: string | undefined;
+  description?: string | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type AgentRuntimeEndpointArn = string;
 export type AgentRuntimeEndpointStatus =
@@ -547,8 +632,8 @@ export interface CreateAgentRuntimeEndpointResponse {
   targetVersion: string;
   agentRuntimeEndpointArn: string;
   agentRuntimeArn: string;
-  agentRuntimeId?: string;
-  endpointName?: string | redacted.Redacted<string>;
+  agentRuntimeId?: string | undefined;
+  endpointName?: string | redacted.Redacted<string> | undefined;
   status: AgentRuntimeEndpointStatus;
   createdAt: Date;
 }
@@ -563,10 +648,10 @@ export interface SecretReference {
 export type SecretSourceType = "MANAGED" | "EXTERNAL" | (string & {});
 export interface CreateApiKeyCredentialProviderRequest {
   name: string;
-  apiKey?: string | redacted.Redacted<string>;
-  apiKeySecretConfig?: SecretReference;
-  apiKeySecretSource?: SecretSourceType;
-  tags?: { [key: string]: string | undefined };
+  apiKey?: string | redacted.Redacted<string> | undefined;
+  apiKeySecretConfig?: SecretReference | undefined;
+  apiKeySecretSource?: SecretSourceType | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type SecretArn = string;
 export interface Secret {
@@ -575,8 +660,8 @@ export interface Secret {
 export type ApiKeyCredentialProviderArnType = string;
 export interface CreateApiKeyCredentialProviderResponse {
   apiKeySecretArn: Secret;
-  apiKeySecretJsonKey?: string;
-  apiKeySecretSource?: SecretSourceType;
+  apiKeySecretJsonKey?: string | undefined;
+  apiKeySecretSource?: SecretSourceType | undefined;
   name: string;
   credentialProviderArn: string;
 }
@@ -584,11 +669,11 @@ export type SandboxName = string;
 export type BrowserNetworkMode = "PUBLIC" | "VPC" | (string & {});
 export interface BrowserNetworkConfiguration {
   networkMode: BrowserNetworkMode;
-  vpcConfig?: VpcConfig;
+  vpcConfig?: VpcConfig | undefined;
 }
 export interface RecordingConfig {
-  enabled?: boolean;
-  s3Location?: S3Location;
+  enabled?: boolean | undefined;
+  s3Location?: S3Location | undefined;
 }
 export interface BrowserSigningConfigInput {
   enabled: boolean;
@@ -597,7 +682,7 @@ export type ResourceLocation = { s3: S3Location };
 export type BrowserEnterprisePolicyType = "MANAGED" | "RECOMMENDED" | (string & {});
 export interface BrowserEnterprisePolicy {
   location: ResourceLocation;
-  type?: BrowserEnterprisePolicyType;
+  type?: BrowserEnterprisePolicyType | undefined;
 }
 export type BrowserEnterprisePolicies = BrowserEnterprisePolicy[];
 export type ToolSecretArn = string;
@@ -622,21 +707,21 @@ export interface EfsConfiguration {
   fileSystemArn: string;
 }
 export type ToolsFileSystemConfiguration =
-  | { s3FilesConfiguration: S3FilesConfiguration; efsConfiguration?: never }
-  | { s3FilesConfiguration?: never; efsConfiguration: EfsConfiguration };
+  | { s3FilesConfiguration: S3FilesConfiguration; efsConfiguration?: undefined }
+  | { s3FilesConfiguration?: undefined; efsConfiguration: EfsConfiguration };
 export type ToolsFileSystemConfigurations = ToolsFileSystemConfiguration[];
 export interface CreateBrowserRequest {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  executionRoleArn?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  executionRoleArn?: string | undefined;
   networkConfiguration: BrowserNetworkConfiguration;
-  recording?: RecordingConfig;
-  browserSigning?: BrowserSigningConfigInput;
-  enterprisePolicies?: BrowserEnterprisePolicy[];
-  certificates?: Certificate[];
-  filesystemConfigurations?: ToolsFileSystemConfiguration[];
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  recording?: RecordingConfig | undefined;
+  browserSigning?: BrowserSigningConfigInput | undefined;
+  enterprisePolicies?: BrowserEnterprisePolicy[] | undefined;
+  certificates?: Certificate[] | undefined;
+  filesystemConfigurations?: ToolsFileSystemConfiguration[] | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type BrowserId = string;
 export type BrowserArn = string;
@@ -657,9 +742,9 @@ export interface CreateBrowserResponse {
 export type BrowserProfileName = string;
 export interface CreateBrowserProfileRequest {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  description?: string | redacted.Redacted<string> | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type BrowserProfileId = string;
 export type BrowserProfileArn = string;
@@ -699,20 +784,20 @@ export type VolumeSizeGiB = number;
 export type EbsVolumeInitializationRate = number;
 export type EbsCardIndex = number;
 export interface EphemeralEBSVolumeConfiguration {
-  volumeType?: EbsVolumeType;
-  iops?: number;
-  throughput?: number;
-  encrypted?: boolean;
-  kmsKeyId?: string;
-  snapshotId?: string;
-  volumeSize?: number;
-  volumeInitializationRate?: number;
-  ebsCardIndex?: number;
+  volumeType?: EbsVolumeType | undefined;
+  iops?: number | undefined;
+  throughput?: number | undefined;
+  encrypted?: boolean | undefined;
+  kmsKeyId?: string | undefined;
+  snapshotId?: string | undefined;
+  volumeSize?: number | undefined;
+  volumeInitializationRate?: number | undefined;
+  ebsCardIndex?: number | undefined;
 }
 export interface EphemeralBlockDeviceMapping {
-  deviceName?: string;
-  virtualName?: string;
-  ebs?: EphemeralEBSVolumeConfiguration;
+  deviceName?: string | undefined;
+  virtualName?: string | undefined;
+  ebs?: EphemeralEBSVolumeConfiguration | undefined;
 }
 export type EphemeralBlockDeviceMappingList = EphemeralBlockDeviceMapping[];
 export type Monitoring = "BASIC" | "DETAILED" | (string & {});
@@ -729,25 +814,30 @@ export type CapacityReservationPreference =
 export type CapacityReservationId = string;
 export type CapacityReservationResourceGroupArn = string;
 export interface CapacityReservationTarget {
-  capacityReservationId?: string;
-  capacityReservationResourceGroupArn?: string;
+  capacityReservationId?: string | undefined;
+  capacityReservationResourceGroupArn?: string | undefined;
 }
 export interface CapacityReservationSpecification {
-  capacityReservationPreference?: CapacityReservationPreference;
-  capacityReservationTarget?: CapacityReservationTarget;
+  capacityReservationPreference?: CapacityReservationPreference | undefined;
+  capacityReservationTarget?: CapacityReservationTarget | undefined;
 }
 export type SSHKeyName = string;
 export type InstanceProfileArn = string;
+export type NestedVirtualization = "ENABLED" | "DISABLED" | (string & {});
+export interface CpuOptions {
+  nestedVirtualization?: NestedVirtualization | undefined;
+}
 export interface LaunchParameters {
   operatingSystem: OperatingSystem;
   instanceRequirements: InstanceRequirements;
-  ephemeralVolumes?: EphemeralBlockDeviceMapping[];
-  monitoring?: Monitoring;
-  licenseSpecifications?: LicenseSpecification[];
-  capacityReservationSpecification?: CapacityReservationSpecification;
-  sshKeyName?: string;
-  instanceProfileArn?: string;
-  propagatedTags?: { [key: string]: string | undefined };
+  ephemeralVolumes?: EphemeralBlockDeviceMapping[] | undefined;
+  monitoring?: Monitoring | undefined;
+  licenseSpecifications?: LicenseSpecification[] | undefined;
+  capacityReservationSpecification?: CapacityReservationSpecification | undefined;
+  sshKeyName?: string | undefined;
+  instanceProfileArn?: string | undefined;
+  propagatedTags?: { [key: string]: string | undefined } | undefined;
+  cpuOptions?: CpuOptions | undefined;
 }
 export type LaunchTemplateSource = { launchParameters: LaunchParameters };
 export type SubnetIdList = string[];
@@ -760,41 +850,41 @@ export type VolumeName = string;
 export interface EbsVolumeConfiguration {
   name: string;
   sizeGiB: number;
-  volumeType?: EbsVolumeType;
-  iops?: number;
-  throughput?: number;
-  encrypted?: boolean;
-  kmsKeyId?: string;
-  snapshotId?: string;
+  volumeType?: EbsVolumeType | undefined;
+  iops?: number | undefined;
+  throughput?: number | undefined;
+  encrypted?: boolean | undefined;
+  kmsKeyId?: string | undefined;
+  snapshotId?: string | undefined;
 }
 export type VolumeConfiguration = { ebsConfiguration: EbsVolumeConfiguration };
 export type VolumeConfigurationList = VolumeConfiguration[];
 export interface InstanceLifecycleConfiguration {
-  idleInstanceTimeout?: number;
-  maxLifetime?: number;
+  idleInstanceTimeout?: number | undefined;
+  maxLifetime?: number | undefined;
 }
 export interface RootVolumeConfiguration {
-  volumeType?: EbsVolumeType;
-  iops?: number;
-  throughput?: number;
-  encrypted?: boolean;
-  kmsKeyId?: string;
-  freeSpaceGiB?: number;
+  volumeType?: EbsVolumeType | undefined;
+  iops?: number | undefined;
+  throughput?: number | undefined;
+  encrypted?: boolean | undefined;
+  kmsKeyId?: string | undefined;
+  freeSpaceGiB?: number | undefined;
 }
 export interface Ec2Configuration {
   launchTemplateSource: LaunchTemplateSource;
   vpcConfiguration: VpcConfiguration;
-  volumes?: VolumeConfiguration[];
-  lifecycleConfiguration?: InstanceLifecycleConfiguration;
-  rootVolume?: RootVolumeConfiguration;
+  volumes?: VolumeConfiguration[] | undefined;
+  lifecycleConfiguration?: InstanceLifecycleConfiguration | undefined;
+  rootVolume?: RootVolumeConfiguration | undefined;
 }
 export type ComputeConfiguration = { ec2Configuration: Ec2Configuration };
 export interface CreateCapacityProviderInput {
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   permissionsConfiguration: PermissionsConfiguration;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
   computeConfiguration: ComputeConfiguration;
 }
 export type CapacityProviderId = string;
@@ -816,17 +906,17 @@ export interface CreateCapacityProviderOutput {
 export type CodeInterpreterNetworkMode = "PUBLIC" | "SANDBOX" | "VPC" | (string & {});
 export interface CodeInterpreterNetworkConfiguration {
   networkMode: CodeInterpreterNetworkMode;
-  vpcConfig?: VpcConfig;
+  vpcConfig?: VpcConfig | undefined;
 }
 export interface CreateCodeInterpreterRequest {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  executionRoleArn?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  executionRoleArn?: string | undefined;
   networkConfiguration: CodeInterpreterNetworkConfiguration;
-  certificates?: Certificate[];
-  filesystemConfigurations?: ToolsFileSystemConfiguration[];
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  certificates?: Certificate[] | undefined;
+  filesystemConfigurations?: ToolsFileSystemConfiguration[] | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type CodeInterpreterId = string;
 export type CodeInterpreterArn = string;
@@ -854,19 +944,19 @@ export type ComponentConfigurationMap = { [key: string]: ComponentConfiguration 
 export type BranchName = string;
 export interface VersionCreatedBySource {
   name: string;
-  arn?: string;
+  arn?: string | undefined;
 }
 export type KmsKeyArn = string;
 export interface CreateConfigurationBundleRequest {
-  clientToken?: string;
+  clientToken?: string | undefined;
   bundleName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   components: { [key: string]: ComponentConfiguration | undefined };
-  branchName?: string;
-  commitMessage?: string;
-  createdBy?: VersionCreatedBySource;
-  kmsKeyArn?: string;
-  tags?: { [key: string]: string | undefined };
+  branchName?: string | undefined;
+  commitMessage?: string | undefined;
+  createdBy?: VersionCreatedBySource | undefined;
+  kmsKeyArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ConfigurationBundleArn = string;
 export type ConfigurationBundleId = string;
@@ -883,7 +973,7 @@ export type AllowedAudienceType = string;
 export interface ConsentPortalIdpConfig {
   credentialProviderArn: string;
   scopes: string[];
-  audience?: string;
+  audience?: string | undefined;
 }
 export type ConsentPortalNameType = string;
 export type ConsentPortalSourceIdentifierType = string;
@@ -899,8 +989,8 @@ export interface CreateConsentPortalRequest {
   idpConfig: ConsentPortalIdpConfig;
   name: string;
   sources: ConsentPortalSource[];
-  description?: string;
-  tags?: { [key: string]: string | undefined };
+  description?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ConsentPortalArnType = string;
 export type ConsentPortalIdType = string;
@@ -919,13 +1009,13 @@ export interface CreateConsentPortalResponse {
   consentPortalArn: string;
   consentPortalId: string;
   createdAt: Date;
-  description?: string;
+  description?: string | undefined;
   executionRoleArn: string;
   idpConfig: ConsentPortalIdpConfig;
   name: string;
-  portalUrl?: string;
+  portalUrl?: string | undefined;
   status: ConsentPortalStatus;
-  statusReason?: string;
+  statusReason?: string | undefined;
   updatedAt: Date;
 }
 export type DatasetName = string;
@@ -935,13 +1025,13 @@ export type DatasetSchemaType =
   | "THIRD_PARTY_EVALUATION_V1"
   | (string & {});
 export interface CreateDatasetRequest {
-  clientToken?: string;
+  clientToken?: string | undefined;
   datasetName: string;
-  description?: string;
-  source: DataSourceType;
-  schemaType: DatasetSchemaType;
-  kmsKeyArn?: string;
-  tags?: { [key: string]: string | undefined };
+  description?: string | undefined;
+  source?: DataSourceType | undefined;
+  schemaType?: DatasetSchemaType | undefined;
+  kmsKeyArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateDatasetResponse {
   datasetArn: string;
@@ -951,7 +1041,7 @@ export interface CreateDatasetResponse {
 }
 export interface CreateDatasetVersionRequest {
   datasetId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export type DatasetVersion = string;
 export interface CreateDatasetVersionResponse {
@@ -975,41 +1065,57 @@ export interface CategoricalScaleDefinition {
   label: string;
 }
 export type CategoricalScaleDefinitions = CategoricalScaleDefinition[];
+export type EvaluationDimensionName = string;
+export type EvaluationDimensionInstruction = string | redacted.Redacted<string>;
+export type DimensionRatingScale =
+  | { numerical: NumericalScaleDefinition[]; categorical?: undefined }
+  | { numerical?: undefined; categorical: CategoricalScaleDefinition[] };
+export interface EvaluationDimension {
+  dimensionName: string;
+  dimensionInstruction: string | redacted.Redacted<string>;
+  dimensionRatingScale: DimensionRatingScale;
+}
+export type EvaluationDimensions = EvaluationDimension[];
 export type RatingScale =
-  | { numerical: NumericalScaleDefinition[]; categorical?: never }
-  | { numerical?: never; categorical: CategoricalScaleDefinition[] };
+  | { numerical: NumericalScaleDefinition[]; categorical?: undefined; multiDimensional?: undefined }
+  | {
+      numerical?: undefined;
+      categorical: CategoricalScaleDefinition[];
+      multiDimensional?: undefined;
+    }
+  | { numerical?: undefined; categorical?: undefined; multiDimensional: EvaluationDimension[] };
 export type ModelId = string;
 export type NonEmptyString = string;
 export type NonEmptyStringList = string[];
 export interface InferenceConfiguration {
-  maxTokens?: number;
-  temperature?: number;
-  topP?: number;
-  stopSequences?: string[];
+  maxTokens?: number | undefined;
+  temperature?: number | undefined;
+  topP?: number | undefined;
+  stopSequences?: string[] | undefined;
 }
 export type AdditionalModelRequestFields = unknown;
 export interface BedrockEvaluatorModelConfig {
   modelId: string;
-  inferenceConfig?: InferenceConfiguration;
-  additionalModelRequestFields?: any;
+  inferenceConfig?: InferenceConfiguration | undefined;
+  additionalModelRequestFields?: any | undefined;
 }
 export interface ReasoningConfiguration {
-  effort?: string;
+  effort?: string | undefined;
 }
 export interface OpenResponsesEvaluatorModelConfig {
   modelId: string;
-  maxOutputTokens?: number;
-  temperature?: number;
-  topP?: number;
-  reasoning?: ReasoningConfiguration;
+  maxOutputTokens?: number | undefined;
+  temperature?: number | undefined;
+  topP?: number | undefined;
+  reasoning?: ReasoningConfiguration | undefined;
 }
 export type EvaluatorModelConfig =
   | {
       bedrockEvaluatorModelConfig: BedrockEvaluatorModelConfig;
-      responsesEvaluatorModelConfig?: never;
+      responsesEvaluatorModelConfig?: undefined;
     }
   | {
-      bedrockEvaluatorModelConfig?: never;
+      bedrockEvaluatorModelConfig?: undefined;
       responsesEvaluatorModelConfig: OpenResponsesEvaluatorModelConfig;
     };
 export interface LlmAsAJudgeEvaluatorConfig {
@@ -1020,7 +1126,7 @@ export interface LlmAsAJudgeEvaluatorConfig {
 export type LambdaArn = string;
 export interface LambdaEvaluatorConfig {
   lambdaArn: string;
-  lambdaTimeoutInSeconds?: number;
+  lambdaTimeoutInSeconds?: number | undefined;
 }
 export type CodeBasedEvaluatorConfig = { lambdaConfig: LambdaEvaluatorConfig };
 export type EvaluatorId = string;
@@ -1029,18 +1135,18 @@ export interface DerivedEvaluatorConfig {
   modelConfig: EvaluatorModelConfig;
 }
 export type EvaluatorConfig =
-  | { llmAsAJudge: LlmAsAJudgeEvaluatorConfig; codeBased?: never; derived?: never }
-  | { llmAsAJudge?: never; codeBased: CodeBasedEvaluatorConfig; derived?: never }
-  | { llmAsAJudge?: never; codeBased?: never; derived: DerivedEvaluatorConfig };
+  | { llmAsAJudge: LlmAsAJudgeEvaluatorConfig; codeBased?: undefined; derived?: undefined }
+  | { llmAsAJudge?: undefined; codeBased: CodeBasedEvaluatorConfig; derived?: undefined }
+  | { llmAsAJudge?: undefined; codeBased?: undefined; derived: DerivedEvaluatorConfig };
 export type EvaluatorLevel = "TOOL_CALL" | "TRACE" | "SESSION" | (string & {});
 export interface CreateEvaluatorRequest {
-  clientToken?: string;
+  clientToken?: string | undefined;
   evaluatorName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   evaluatorConfig: EvaluatorConfig;
   level: EvaluatorLevel;
-  kmsKeyArn?: string;
-  tags?: { [key: string]: string | undefined };
+  kmsKeyArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type CustomEvaluatorArn = string;
 export type EvaluatorStatus =
@@ -1065,18 +1171,18 @@ export type McpSupportedVersions = string[];
 export type McpInstructions = string | redacted.Redacted<string>;
 export type SearchType = "SEMANTIC" | (string & {});
 export interface SessionConfiguration {
-  sessionTimeoutInSeconds?: number;
+  sessionTimeoutInSeconds?: number | undefined;
 }
 export interface StreamingConfiguration {
-  enableResponseStreaming?: boolean;
+  enableResponseStreaming?: boolean | undefined;
 }
 export interface MCPGatewayConfiguration {
-  supportedVersions?: string[];
-  instructions?: string | redacted.Redacted<string>;
-  searchType?: SearchType;
-  sessionConfiguration?: SessionConfiguration;
-  streamingConfiguration?: StreamingConfiguration;
-  disableMcpListToolsPagination?: boolean;
+  supportedVersions?: string[] | undefined;
+  instructions?: string | redacted.Redacted<string> | undefined;
+  searchType?: SearchType | undefined;
+  sessionConfiguration?: SessionConfiguration | undefined;
+  streamingConfiguration?: StreamingConfiguration | undefined;
+  disableMcpListToolsPagination?: boolean | undefined;
 }
 export type GatewayProtocolConfiguration = { mcp: MCPGatewayConfiguration };
 export type AuthorizerType =
@@ -1100,12 +1206,19 @@ export interface InterceptorPayloadFilter {
 }
 export interface InterceptorInputConfiguration {
   passRequestHeaders: boolean;
-  payloadFilter?: InterceptorPayloadFilter;
+  payloadFilter?: InterceptorPayloadFilter | undefined;
+}
+export type ResponseInterceptionMode = "BUFFERED" | "STREAM" | (string & {});
+export type MaxEventsPerInvocation = number;
+export interface ResponseStreamingConfiguration {
+  maxEventsPerInvocation?: number | undefined;
 }
 export interface GatewayInterceptorConfiguration {
   interceptor: InterceptorConfiguration;
   interceptionPoints: GatewayInterceptionPoint[];
-  inputConfiguration?: InterceptorInputConfiguration;
+  inputConfiguration?: InterceptorInputConfiguration | undefined;
+  responseInterceptionMode?: ResponseInterceptionMode | undefined;
+  responseStreamingConfiguration?: ResponseStreamingConfiguration | undefined;
 }
 export type GatewayInterceptorConfigurations = GatewayInterceptorConfiguration[];
 export type GatewayPolicyEngineArn = string;
@@ -1115,20 +1228,28 @@ export interface GatewayPolicyEngineConfiguration {
   mode: GatewayPolicyEngineMode;
 }
 export type ExceptionLevel = "DEBUG" | (string & {});
+export type PublicDomainName = string;
+export type PublicDomainNameList = string[];
+export interface DomainOverride {
+  defaultDomain: string;
+  alternateDomains?: string[] | undefined;
+}
 export interface CreateGatewayRequest {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  clientToken?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  clientToken?: string | undefined;
   roleArn: string;
-  protocolType?: GatewayProtocolType;
-  protocolConfiguration?: GatewayProtocolConfiguration;
+  protocolType?: GatewayProtocolType | undefined;
+  protocolConfiguration?: GatewayProtocolConfiguration | undefined;
   authorizerType: AuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  kmsKeyArn?: string;
-  interceptorConfigurations?: GatewayInterceptorConfiguration[];
-  policyEngineConfiguration?: GatewayPolicyEngineConfiguration;
-  exceptionLevel?: ExceptionLevel;
-  tags?: { [key: string]: string | undefined };
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  kmsKeyArn?: string | undefined;
+  interceptorConfigurations?: GatewayInterceptorConfiguration[] | undefined;
+  policyEngineConfiguration?: GatewayPolicyEngineConfiguration | undefined;
+  exceptionLevel?: ExceptionLevel | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  domainOverride?: DomainOverride | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export type GatewayArn = string;
 export type GatewayId = string;
@@ -1144,52 +1265,54 @@ export type GatewayStatus =
 export type StatusReason = string;
 export type StatusReasons = string[];
 export interface LambdaTransformConfiguration {
-  arn?: string;
+  arn?: string | undefined;
 }
 export interface CustomTransformConfiguration {
-  lambda?: LambdaTransformConfiguration;
+  lambda?: LambdaTransformConfiguration | undefined;
 }
 export type WebAclArn = string;
 export type WafFailureMode = "FAIL_CLOSE" | "FAIL_OPEN" | (string & {});
 export interface WafConfiguration {
-  failureMode?: WafFailureMode;
+  failureMode?: WafFailureMode | undefined;
 }
 export interface CreateGatewayResponse {
   gatewayArn: string;
   gatewayId: string;
-  gatewayUrl?: string;
+  gatewayUrl?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
   status: GatewayStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  roleArn?: string;
-  protocolType?: GatewayProtocolType;
-  protocolConfiguration?: GatewayProtocolConfiguration;
+  description?: string | redacted.Redacted<string> | undefined;
+  roleArn?: string | undefined;
+  protocolType?: GatewayProtocolType | undefined;
+  protocolConfiguration?: GatewayProtocolConfiguration | undefined;
   authorizerType: AuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  kmsKeyArn?: string;
-  customTransformConfiguration?: CustomTransformConfiguration;
-  interceptorConfigurations?: GatewayInterceptorConfiguration[];
-  policyEngineConfiguration?: GatewayPolicyEngineConfiguration;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
-  exceptionLevel?: ExceptionLevel;
-  webAclArn?: string;
-  wafConfiguration?: WafConfiguration;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  kmsKeyArn?: string | undefined;
+  customTransformConfiguration?: CustomTransformConfiguration | undefined;
+  interceptorConfigurations?: GatewayInterceptorConfiguration[] | undefined;
+  policyEngineConfiguration?: GatewayPolicyEngineConfiguration | undefined;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
+  exceptionLevel?: ExceptionLevel | undefined;
+  webAclArn?: string | undefined;
+  wafConfiguration?: WafConfiguration | undefined;
+  domainOverride?: DomainOverride | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export interface CreateGatewayRateLimitRequest {
   gatewayIdentifier: string;
-  clientToken?: string;
-  rateLimitId?: string;
-  description?: string;
+  clientToken?: string | undefined;
+  rateLimitId?: string | undefined;
+  description?: string | undefined;
   dimensionKeys: string[];
   entries: LimitEntry[];
 }
 export interface CreateGatewayRateLimitResponse {
   rateLimitId: string;
   gatewayIdentifier: string;
-  description?: string;
+  description?: string | undefined;
   dimensionKeys: string[];
   entries: LimitEntry[];
   status: GatewayRateLimitStatus;
@@ -1201,7 +1324,7 @@ export type IamPrincipalArn = string;
 export type PrincipalMatchOperator = "StringEquals" | "StringLike" | (string & {});
 export interface IamPrincipal {
   arn: string;
-  operator?: PrincipalMatchOperator;
+  operator?: PrincipalMatchOperator | undefined;
 }
 export type MatchPrincipalEntry = { iamPrincipal: IamPrincipal };
 export type MatchPrincipalEntries = MatchPrincipalEntry[];
@@ -1213,9 +1336,20 @@ export type MatchPathPatterns = string[];
 export interface MatchPaths {
   anyOf: string[];
 }
+export type ModelPattern = string;
+export type MatchOperator = "StringEquals" | "StringLike" | (string & {});
+export interface MatchModelEntry {
+  value: string;
+  operator?: MatchOperator | undefined;
+}
+export type MatchModelEntries = MatchModelEntry[];
+export interface MatchModels {
+  anyOf: MatchModelEntry[];
+}
 export type Condition =
-  | { matchPrincipals: MatchPrincipals; matchPaths?: never }
-  | { matchPrincipals?: never; matchPaths: MatchPaths };
+  | { matchPrincipals: MatchPrincipals; matchPaths?: undefined; matchModels?: undefined }
+  | { matchPrincipals?: undefined; matchPaths: MatchPaths; matchModels?: undefined }
+  | { matchPrincipals?: undefined; matchPaths?: undefined; matchModels: MatchModels };
 export type Conditions = Condition[];
 export type GatewayConfigurationBundleArn = string;
 export interface StaticOverride {
@@ -1233,46 +1367,80 @@ export interface TrafficSplitEntry {
   name: string;
   weight: number;
   configurationBundle: ConfigurationBundleReference;
-  description?: string;
-  metadata?: { [key: string]: string | undefined };
+  description?: string | undefined;
+  metadata?: { [key: string]: string | undefined } | undefined;
 }
 export type TrafficSplitEntries = TrafficSplitEntry[];
 export interface WeightedOverride {
   trafficSplit: TrafficSplitEntry[];
 }
 export type ConfigurationBundleAction =
-  | { staticOverride: StaticOverride; weightedOverride?: never }
-  | { staticOverride?: never; weightedOverride: WeightedOverride };
+  | { staticOverride: StaticOverride; weightedOverride?: undefined }
+  | { staticOverride?: undefined; weightedOverride: WeightedOverride };
 export type TargetName = string | redacted.Redacted<string>;
+export type ConcreteModelId = string;
+export type ErrorStatusCodePattern = string;
+export type ErrorStatusCodePatterns = string[];
+export type FallbackError =
+  | "CONNECTION_ERROR"
+  | "FIRST_BYTE_TIMEOUT"
+  | "UNROUTABLE"
+  | (string & {});
+export type FallbackErrors = FallbackError[];
+export interface FallbackTriggers {
+  statusCodes?: string[] | undefined;
+  errors?: FallbackError[] | undefined;
+}
+export type CircuitBreakerMode = "ENABLED" | "DISABLED" | (string & {});
+export interface CircuitBreakerConfiguration {
+  mode?: CircuitBreakerMode | undefined;
+}
+export interface FallbackTarget {
+  targetName: string | redacted.Redacted<string>;
+  model?: string | undefined;
+  triggerOn?: FallbackTriggers | undefined;
+  firstByteTimeoutMilliseconds?: number | undefined;
+}
+export type TargetFallbacks = FallbackTarget[];
+export interface Fallback {
+  triggerOn?: FallbackTriggers | undefined;
+  firstByteTimeoutMilliseconds?: number | undefined;
+  circuitBreaker?: CircuitBreakerConfiguration | undefined;
+  targetFallback: FallbackTarget[];
+}
 export interface StaticRoute {
   targetName: string | redacted.Redacted<string>;
+  model?: string | undefined;
+  fallback?: Fallback | undefined;
 }
 export interface TargetTrafficSplitEntry {
+  targetName: string | redacted.Redacted<string>;
+  model?: string | undefined;
+  fallback?: Fallback | undefined;
   name: string;
   weight: number;
-  targetName: string | redacted.Redacted<string>;
-  description?: string;
-  metadata?: { [key: string]: string | undefined };
+  description?: string | undefined;
+  metadata?: { [key: string]: string | undefined } | undefined;
 }
 export type TargetTrafficSplitEntries = TargetTrafficSplitEntry[];
 export interface WeightedRoute {
   trafficSplit: TargetTrafficSplitEntry[];
 }
 export type RouteToTargetAction =
-  | { staticRoute: StaticRoute; weightedRoute?: never }
-  | { staticRoute?: never; weightedRoute: WeightedRoute };
+  | { staticRoute: StaticRoute; weightedRoute?: undefined }
+  | { staticRoute?: undefined; weightedRoute: WeightedRoute };
 export type Action =
-  | { configurationBundle: ConfigurationBundleAction; routeToTarget?: never }
-  | { configurationBundle?: never; routeToTarget: RouteToTargetAction };
+  | { configurationBundle: ConfigurationBundleAction; routeToTarget?: undefined }
+  | { configurationBundle?: undefined; routeToTarget: RouteToTargetAction };
 export type Actions = Action[];
 export type GatewayRuleDescription = string;
 export interface CreateGatewayRuleRequest {
   gatewayIdentifier: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   priority: number;
-  conditions?: Condition[];
+  conditions?: Condition[] | undefined;
   actions: Action[];
-  description?: string;
+  description?: string | undefined;
 }
 export type GatewayRuleId = string;
 export type GatewayRuleStatus = "CREATING" | "ACTIVE" | "UPDATING" | "DELETING" | (string & {});
@@ -1283,24 +1451,24 @@ export interface CreateGatewayRuleResponse {
   ruleId: string;
   gatewayArn: string;
   priority: number;
-  conditions?: Condition[];
+  conditions?: Condition[] | undefined;
   actions: Action[];
-  description?: string;
+  description?: string | undefined;
   createdAt: Date;
   status: GatewayRuleStatus;
-  system?: SystemManagedBlock;
+  system?: SystemManagedBlock | undefined;
 }
 export type TargetDescription = string | redacted.Redacted<string>;
 export type S3BucketUri = string;
 export type AwsAccountId = string;
 export interface S3Configuration {
-  uri?: string;
-  bucketOwnerAccountId?: string;
+  uri?: string | undefined;
+  bucketOwnerAccountId?: string | undefined;
 }
 export type InlinePayload = string | redacted.Redacted<string>;
 export type ApiSchemaConfiguration =
-  | { s3: S3Configuration; inlinePayload?: never }
-  | { s3?: never; inlinePayload: string | redacted.Redacted<string> };
+  | { s3: S3Configuration; inlinePayload?: undefined }
+  | { s3?: undefined; inlinePayload: string | redacted.Redacted<string> };
 export type SchemaType =
   | "string"
   | "number"
@@ -1313,35 +1481,35 @@ export type SchemaProperties = { [key: string]: SchemaDefinition | undefined };
 export type RequiredProperties = string[];
 export interface SchemaDefinition {
   type: SchemaType;
-  properties?: { [key: string]: SchemaDefinition | undefined };
-  required?: string[];
-  items?: SchemaDefinition;
-  description?: string;
+  properties?: { [key: string]: SchemaDefinition | undefined } | undefined;
+  required?: string[] | undefined;
+  items?: SchemaDefinition | undefined;
+  description?: string | undefined;
 }
 export interface ToolDefinition {
   name: string;
   description: string;
   inputSchema: SchemaDefinition;
-  outputSchema?: SchemaDefinition;
+  outputSchema?: SchemaDefinition | undefined;
 }
 export type ToolDefinitions = ToolDefinition[];
 export type ToolSchema =
-  | { s3: S3Configuration; inlinePayload?: never }
-  | { s3?: never; inlinePayload: ToolDefinition[] };
+  | { s3: S3Configuration; inlinePayload?: undefined }
+  | { s3?: undefined; inlinePayload: ToolDefinition[] };
 export interface McpLambdaTargetConfiguration {
   lambdaArn: string;
   toolSchema: ToolSchema;
 }
 export type McpToolSchemaConfiguration =
-  | { s3: S3Configuration; inlinePayload?: never }
-  | { s3?: never; inlinePayload: string | redacted.Redacted<string> };
+  | { s3: S3Configuration; inlinePayload?: undefined }
+  | { s3?: undefined; inlinePayload: string | redacted.Redacted<string> };
 export type ListingMode = "DEFAULT" | "DYNAMIC" | (string & {});
 export type TargetResourcePriority = number;
 export interface McpServerTargetConfiguration {
   endpoint: string;
-  mcpToolSchema?: McpToolSchemaConfiguration;
-  listingMode?: ListingMode;
-  resourcePriority?: number;
+  mcpToolSchema?: McpToolSchemaConfiguration | undefined;
+  listingMode?: ListingMode | undefined;
+  resourcePriority?: number | undefined;
 }
 export type RestApiMethod =
   | "GET"
@@ -1354,7 +1522,7 @@ export type RestApiMethod =
   | (string & {});
 export interface ApiGatewayToolOverride {
   name: string;
-  description?: string;
+  description?: string | undefined;
   path: string;
   method: RestApiMethod;
 }
@@ -1366,7 +1534,7 @@ export interface ApiGatewayToolFilter {
 }
 export type ApiGatewayToolFilters = ApiGatewayToolFilter[];
 export interface ApiGatewayToolConfiguration {
-  toolOverrides?: ApiGatewayToolOverride[];
+  toolOverrides?: ApiGatewayToolOverride[] | undefined;
   toolFilters: ApiGatewayToolFilter[];
 }
 export interface ApiGatewayTargetConfiguration {
@@ -1378,74 +1546,74 @@ export type ConnectorId = string;
 export type ConnectorVersion = string;
 export interface ConnectorSource {
   connectorId: string;
-  version?: string;
+  version?: string | undefined;
 }
 export type EnabledConnectors = string[];
 export interface ConnectorParameterOverride {
   path: string;
-  description?: string;
-  visible?: boolean;
+  description?: string | undefined;
+  visible?: boolean | undefined;
 }
 export type ConnectorParameterOverrides = ConnectorParameterOverride[];
 export interface ConnectorConfiguration {
   name: string;
-  description?: string;
-  parameterValues?: any;
-  parameterOverrides?: ConnectorParameterOverride[];
+  description?: string | undefined;
+  parameterValues?: any | undefined;
+  parameterOverrides?: ConnectorParameterOverride[] | undefined;
 }
 export type ConnectorConfigurations = ConnectorConfiguration[];
 export interface ConnectorTargetConfiguration {
   source: ConnectorSource;
-  enabled?: string[];
-  configurations?: ConnectorConfiguration[];
+  enabled?: string[] | undefined;
+  configurations?: ConnectorConfiguration[] | undefined;
 }
 export type McpTargetConfiguration =
   | {
       openApiSchema: ApiSchemaConfiguration;
-      smithyModel?: never;
-      lambda?: never;
-      mcpServer?: never;
-      apiGateway?: never;
-      connector?: never;
+      smithyModel?: undefined;
+      lambda?: undefined;
+      mcpServer?: undefined;
+      apiGateway?: undefined;
+      connector?: undefined;
     }
   | {
-      openApiSchema?: never;
+      openApiSchema?: undefined;
       smithyModel: ApiSchemaConfiguration;
-      lambda?: never;
-      mcpServer?: never;
-      apiGateway?: never;
-      connector?: never;
+      lambda?: undefined;
+      mcpServer?: undefined;
+      apiGateway?: undefined;
+      connector?: undefined;
     }
   | {
-      openApiSchema?: never;
-      smithyModel?: never;
+      openApiSchema?: undefined;
+      smithyModel?: undefined;
       lambda: McpLambdaTargetConfiguration;
-      mcpServer?: never;
-      apiGateway?: never;
-      connector?: never;
+      mcpServer?: undefined;
+      apiGateway?: undefined;
+      connector?: undefined;
     }
   | {
-      openApiSchema?: never;
-      smithyModel?: never;
-      lambda?: never;
+      openApiSchema?: undefined;
+      smithyModel?: undefined;
+      lambda?: undefined;
       mcpServer: McpServerTargetConfiguration;
-      apiGateway?: never;
-      connector?: never;
+      apiGateway?: undefined;
+      connector?: undefined;
     }
   | {
-      openApiSchema?: never;
-      smithyModel?: never;
-      lambda?: never;
-      mcpServer?: never;
+      openApiSchema?: undefined;
+      smithyModel?: undefined;
+      lambda?: undefined;
+      mcpServer?: undefined;
       apiGateway: ApiGatewayTargetConfiguration;
-      connector?: never;
+      connector?: undefined;
     }
   | {
-      openApiSchema?: never;
-      smithyModel?: never;
-      lambda?: never;
-      mcpServer?: never;
-      apiGateway?: never;
+      openApiSchema?: undefined;
+      smithyModel?: undefined;
+      lambda?: undefined;
+      mcpServer?: undefined;
+      apiGateway?: undefined;
       connector: ConnectorTargetConfiguration;
     };
 export type RuntimeArn = string;
@@ -1455,8 +1623,8 @@ export interface HttpApiSchemaConfiguration {
 }
 export interface RuntimeTargetConfiguration {
   arn: string;
-  qualifier?: string;
-  schema?: HttpApiSchemaConfiguration;
+  qualifier?: string | undefined;
+  schema?: HttpApiSchemaConfiguration | undefined;
 }
 export type PassthroughEndpoint = string;
 export type PassthroughProtocolType = "MCP" | "A2A" | "INFERENCE" | "CUSTOM" | (string & {});
@@ -1465,8 +1633,8 @@ export type CompositeIdentifierEntry = string;
 export type CompositeIdentifierList = string[];
 export interface StickinessConfiguration {
   identifier: string;
-  timeout?: number;
-  compositeIdentifier?: string[];
+  timeout?: number | undefined;
+  compositeIdentifier?: string[] | undefined;
 }
 export type StaticQueryParameterName = string;
 export type StaticQueryParameterValue = string | redacted.Redacted<string>;
@@ -1480,10 +1648,12 @@ export type StaticQueryParameterConflictResolution =
 export interface PassthroughTargetConfiguration {
   endpoint: string;
   protocolType: PassthroughProtocolType;
-  schema?: HttpApiSchemaConfiguration;
-  stickinessConfiguration?: StickinessConfiguration;
-  staticQueryParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
-  staticQueryParameterConflictResolution?: StaticQueryParameterConflictResolution;
+  schema?: HttpApiSchemaConfiguration | undefined;
+  stickinessConfiguration?: StickinessConfiguration | undefined;
+  staticQueryParameters?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
+  staticQueryParameterConflictResolution?: StaticQueryParameterConflictResolution | undefined;
 }
 export interface HttpConnectorSource {
   connectorId: string;
@@ -1493,12 +1663,20 @@ export type ConnectorParameterValue = string;
 export type HttpConnectorParameters = { [key: string]: string | undefined };
 export interface HttpConnectorTargetConfiguration {
   source: HttpConnectorSource;
-  parameters?: { [key: string]: string | undefined };
+  parameters?: { [key: string]: string | undefined } | undefined;
 }
 export type HttpTargetConfiguration =
-  | { agentcoreRuntime: RuntimeTargetConfiguration; passthrough?: never; connector?: never }
-  | { agentcoreRuntime?: never; passthrough: PassthroughTargetConfiguration; connector?: never }
-  | { agentcoreRuntime?: never; passthrough?: never; connector: HttpConnectorTargetConfiguration };
+  | { agentcoreRuntime: RuntimeTargetConfiguration; passthrough?: undefined; connector?: undefined }
+  | {
+      agentcoreRuntime?: undefined;
+      passthrough: PassthroughTargetConfiguration;
+      connector?: undefined;
+    }
+  | {
+      agentcoreRuntime?: undefined;
+      passthrough?: undefined;
+      connector: HttpConnectorTargetConfiguration;
+    };
 export type InferenceConnectorId = string;
 export interface InferenceConnectorSource {
   connectorId: string;
@@ -1507,42 +1685,42 @@ export interface InferenceConnectorTargetConfiguration {
   source: InferenceConnectorSource;
 }
 export interface ProviderPrefix {
-  strip?: boolean;
-  separator?: string;
+  strip?: boolean | undefined;
+  separator?: string | undefined;
 }
 export interface ModelMapping {
-  providerPrefix?: ProviderPrefix;
+  providerPrefix?: ProviderPrefix | undefined;
 }
 export type InferenceOperationPath = string;
-export type ModelPattern = string;
 export interface ModelEntry {
   model: string;
 }
 export type ModelEntries = ModelEntry[];
 export interface InferenceOperationConfiguration {
   path: string;
-  providerPath?: string;
-  models?: ModelEntry[];
+  providerPath?: string | undefined;
+  models?: ModelEntry[] | undefined;
 }
 export type InferenceOperationConfigurations = InferenceOperationConfiguration[];
 export interface InferenceProviderTargetConfiguration {
   endpoint: string;
-  modelMapping?: ModelMapping;
-  operations?: InferenceOperationConfiguration[];
+  modelMapping?: ModelMapping | undefined;
+  operations?: InferenceOperationConfiguration[] | undefined;
 }
 export type InferenceTargetConfiguration =
-  | { connector: InferenceConnectorTargetConfiguration; provider?: never }
-  | { connector?: never; provider: InferenceProviderTargetConfiguration };
+  | { connector: InferenceConnectorTargetConfiguration; provider?: undefined }
+  | { connector?: undefined; provider: InferenceProviderTargetConfiguration };
 export type TargetConfiguration =
-  | { mcp: McpTargetConfiguration; http?: never; inference?: never }
-  | { mcp?: never; http: HttpTargetConfiguration; inference?: never }
-  | { mcp?: never; http?: never; inference: InferenceTargetConfiguration };
+  | { mcp: McpTargetConfiguration; http?: undefined; inference?: undefined }
+  | { mcp?: undefined; http: HttpTargetConfiguration; inference?: undefined }
+  | { mcp?: undefined; http?: undefined; inference: InferenceTargetConfiguration };
 export type CredentialProviderType =
   | "GATEWAY_IAM_ROLE"
   | "OAUTH"
   | "API_KEY"
   | "CALLER_IAM_CREDENTIALS"
   | "JWT_PASSTHROUGH"
+  | "JWT_SVID"
   | (string & {});
 export type OAuthCredentialProviderArn = string;
 export type OAuthScope = string;
@@ -1561,9 +1739,9 @@ export type OAuthDefaultReturnUrl = string;
 export interface OAuthCredentialProvider {
   providerArn: string;
   scopes: string[];
-  customParameters?: { [key: string]: string | redacted.Redacted<string> | undefined };
-  grantType?: OAuthGrantType;
-  defaultReturnUrl?: string;
+  customParameters?: { [key: string]: string | redacted.Redacted<string> | undefined } | undefined;
+  grantType?: OAuthGrantType | undefined;
+  defaultReturnUrl?: string | undefined;
 }
 export type ApiKeyCredentialProviderArn = string;
 export type ApiKeyCredentialParameterName = string;
@@ -1571,33 +1749,49 @@ export type ApiKeyCredentialPrefix = string;
 export type ApiKeyCredentialLocation = "HEADER" | "QUERY_PARAMETER" | (string & {});
 export interface GatewayApiKeyCredentialProvider {
   providerArn: string;
-  credentialParameterName?: string;
-  credentialPrefix?: string;
-  credentialLocation?: ApiKeyCredentialLocation;
+  credentialParameterName?: string | undefined;
+  credentialPrefix?: string | undefined;
+  credentialLocation?: ApiKeyCredentialLocation | undefined;
 }
 export interface IamCredentialProvider {
   service: string;
-  region?: string;
+  region?: string | undefined;
+}
+export type JWTSvidAudience = string;
+export type JWTSvidAudienceList = string[];
+export type SvidSigningAlgorithm = "RS256" | "ES384" | (string & {});
+export interface SvidCredentialProvider {
+  audiences?: string[] | undefined;
+  signingAlgorithm?: SvidSigningAlgorithm | undefined;
 }
 export type CredentialProvider =
   | {
       oauthCredentialProvider: OAuthCredentialProvider;
-      apiKeyCredentialProvider?: never;
-      iamCredentialProvider?: never;
+      apiKeyCredentialProvider?: undefined;
+      iamCredentialProvider?: undefined;
+      svidCredentialProvider?: undefined;
     }
   | {
-      oauthCredentialProvider?: never;
+      oauthCredentialProvider?: undefined;
       apiKeyCredentialProvider: GatewayApiKeyCredentialProvider;
-      iamCredentialProvider?: never;
+      iamCredentialProvider?: undefined;
+      svidCredentialProvider?: undefined;
     }
   | {
-      oauthCredentialProvider?: never;
-      apiKeyCredentialProvider?: never;
+      oauthCredentialProvider?: undefined;
+      apiKeyCredentialProvider?: undefined;
       iamCredentialProvider: IamCredentialProvider;
+      svidCredentialProvider?: undefined;
+    }
+  | {
+      oauthCredentialProvider?: undefined;
+      apiKeyCredentialProvider?: undefined;
+      iamCredentialProvider?: undefined;
+      svidCredentialProvider: SvidCredentialProvider;
     };
 export interface CredentialProviderConfiguration {
   credentialProviderType: CredentialProviderType;
-  credentialProvider?: CredentialProvider;
+  credentialProvider?: CredentialProvider | undefined;
 }
 export type CredentialProviderConfigurations = CredentialProviderConfiguration[];
 export type HttpHeaderName = string;
@@ -1606,34 +1800,20 @@ export type HttpQueryParameterName = string;
 export type AllowedQueryParameters = string[];
 export type AllowedResponseHeaders = string[];
 export interface MetadataConfiguration {
-  allowedRequestHeaders?: string[];
-  allowedQueryParameters?: string[];
-  allowedResponseHeaders?: string[];
+  allowedRequestHeaders?: string[] | undefined;
+  allowedQueryParameters?: string[] | undefined;
+  allowedResponseHeaders?: string[] | undefined;
 }
-export type CertificateS3Uri = string;
-export type CertificateBucketOwnerAccountId = string;
-export interface S3CertificateConfiguration {
-  uri: string;
-  bucketOwnerAccountId?: string;
-}
-export type CertificateSecretArn = string;
-export interface SecretsManagerCertificateConfiguration {
-  secretArn: string;
-}
-export type CertificateConfiguration =
-  | { s3: S3CertificateConfiguration; secretsManager?: never }
-  | { s3?: never; secretsManager: SecretsManagerCertificateConfiguration };
-export type CertificateConfigurationList = CertificateConfiguration[];
 export interface CreateGatewayTargetRequest {
   gatewayIdentifier: string;
-  name?: string | redacted.Redacted<string>;
-  description?: string | redacted.Redacted<string>;
-  clientToken?: string;
+  name?: string | redacted.Redacted<string> | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
+  clientToken?: string | undefined;
   targetConfiguration: TargetConfiguration;
-  credentialProviderConfigurations?: CredentialProviderConfiguration[];
-  metadataConfiguration?: MetadataConfiguration;
-  privateEndpoint?: PrivateEndpoint;
-  certificateConfigurations?: CertificateConfiguration[];
+  credentialProviderConfigurations?: CredentialProviderConfiguration[] | undefined;
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
 }
 export type TargetId = string;
 export type TargetStatus =
@@ -1653,14 +1833,14 @@ export type DomainName = string;
 export type ResourceGatewayArn = string;
 export type ResourceAssociationArn = string;
 export interface ManagedResourceDetails {
-  domain?: string;
-  resourceGatewayArn?: string;
-  resourceAssociationArn?: string;
+  domain?: string | undefined;
+  resourceGatewayArn?: string | undefined;
+  resourceAssociationArn?: string | undefined;
 }
 export type PrivateEndpointManagedResources = ManagedResourceDetails[];
 export interface OAuth2AuthorizationData {
   authorizationUrl: string;
-  userId?: string;
+  userId?: string | undefined;
 }
 export type AuthorizationData = { oauth2: OAuth2AuthorizationData };
 export type TargetProtocolType = "MCP" | "HTTP" | (string & {});
@@ -1670,24 +1850,24 @@ export interface CreateGatewayTargetResponse {
   createdAt: Date;
   updatedAt: Date;
   status: TargetStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
   name: string | redacted.Redacted<string>;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   targetConfiguration: TargetConfiguration;
   credentialProviderConfigurations: CredentialProviderConfiguration[];
-  lastSynchronizedAt?: Date;
-  metadataConfiguration?: MetadataConfiguration;
-  privateEndpoint?: PrivateEndpoint;
-  privateEndpointManagedResources?: ManagedResourceDetails[];
-  authorizationData?: AuthorizationData;
-  protocolType?: TargetProtocolType;
-  certificateConfigurations?: CertificateConfiguration[];
+  lastSynchronizedAt?: Date | undefined;
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  privateEndpointManagedResources?: ManagedResourceDetails[] | undefined;
+  authorizationData?: AuthorizationData | undefined;
+  protocolType?: TargetProtocolType | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
 }
 export type HarnessName = string;
 export interface HarnessAgentCoreRuntimeEnvironmentRequest {
-  lifecycleConfiguration?: LifecycleConfiguration;
-  networkConfiguration?: NetworkConfiguration;
-  filesystemConfigurations?: FilesystemConfiguration[];
+  lifecycleConfiguration?: LifecycleConfiguration | undefined;
+  networkConfiguration?: NetworkConfiguration | undefined;
+  filesystemConfigurations?: FilesystemConfiguration[] | undefined;
 }
 export type HarnessEnvironmentProviderRequest = {
   agentCoreRuntimeEnvironment: HarnessAgentCoreRuntimeEnvironmentRequest;
@@ -1703,11 +1883,11 @@ export type HarnessBedrockApiFormat =
   | (string & {});
 export interface HarnessBedrockModelConfig {
   modelId: string;
-  maxTokens?: number;
-  temperature?: number;
-  topP?: number;
-  apiFormat?: HarnessBedrockApiFormat;
-  additionalParams?: any;
+  maxTokens?: number | undefined;
+  temperature?: number | undefined;
+  topP?: number | undefined;
+  apiFormat?: HarnessBedrockApiFormat | undefined;
+  additionalParams?: any | undefined;
 }
 export type ApiKeyArn = string;
 export type HarnessOpenAiApiBase = string | redacted.Redacted<string>;
@@ -1715,56 +1895,56 @@ export type HarnessOpenAiApiFormat = "chat_completions" | "responses" | (string 
 export interface HarnessOpenAiModelConfig {
   modelId: string;
   apiKeyArn: string;
-  apiBase?: string | redacted.Redacted<string>;
-  maxTokens?: number;
-  temperature?: number;
-  topP?: number;
-  apiFormat?: HarnessOpenAiApiFormat;
-  additionalParams?: any;
+  apiBase?: string | redacted.Redacted<string> | undefined;
+  maxTokens?: number | undefined;
+  temperature?: number | undefined;
+  topP?: number | undefined;
+  apiFormat?: HarnessOpenAiApiFormat | undefined;
+  additionalParams?: any | undefined;
 }
 export type TopK = number;
 export interface HarnessGeminiModelConfig {
   modelId: string;
   apiKeyArn: string;
-  maxTokens?: number;
-  temperature?: number;
-  topP?: number;
-  topK?: number;
-  additionalParams?: any;
+  maxTokens?: number | undefined;
+  temperature?: number | undefined;
+  topP?: number | undefined;
+  topK?: number | undefined;
+  additionalParams?: any | undefined;
 }
 export type HarnessLiteLlmApiBase = string | redacted.Redacted<string>;
 export interface HarnessLiteLlmModelConfig {
   modelId: string;
-  apiKeyArn?: string;
-  apiBase?: string | redacted.Redacted<string>;
-  maxTokens?: number;
-  temperature?: number;
-  topP?: number;
-  additionalParams?: any;
+  apiKeyArn?: string | undefined;
+  apiBase?: string | redacted.Redacted<string> | undefined;
+  maxTokens?: number | undefined;
+  temperature?: number | undefined;
+  topP?: number | undefined;
+  additionalParams?: any | undefined;
 }
 export type HarnessModelConfiguration =
   | {
       bedrockModelConfig: HarnessBedrockModelConfig;
-      openAiModelConfig?: never;
-      geminiModelConfig?: never;
-      liteLlmModelConfig?: never;
+      openAiModelConfig?: undefined;
+      geminiModelConfig?: undefined;
+      liteLlmModelConfig?: undefined;
     }
   | {
-      bedrockModelConfig?: never;
+      bedrockModelConfig?: undefined;
       openAiModelConfig: HarnessOpenAiModelConfig;
-      geminiModelConfig?: never;
-      liteLlmModelConfig?: never;
+      geminiModelConfig?: undefined;
+      liteLlmModelConfig?: undefined;
     }
   | {
-      bedrockModelConfig?: never;
-      openAiModelConfig?: never;
+      bedrockModelConfig?: undefined;
+      openAiModelConfig?: undefined;
       geminiModelConfig: HarnessGeminiModelConfig;
-      liteLlmModelConfig?: never;
+      liteLlmModelConfig?: undefined;
     }
   | {
-      bedrockModelConfig?: never;
-      openAiModelConfig?: never;
-      geminiModelConfig?: never;
+      bedrockModelConfig?: undefined;
+      openAiModelConfig?: undefined;
+      geminiModelConfig?: undefined;
       liteLlmModelConfig: HarnessLiteLlmModelConfig;
     };
 export type SensitiveText = string | redacted.Redacted<string>;
@@ -1782,21 +1962,25 @@ export type HarnessRemoteMcpUrl = string | redacted.Redacted<string>;
 export type HttpHeaderKey = string;
 export type HttpHeaderValue = string;
 export type HttpHeadersMap = { [key: string]: string | undefined };
+export type HarnessRemoteMcpOutboundAuth =
+  | { awsIam: IamCredentialProvider; none?: undefined }
+  | { awsIam?: undefined; none: Record<string, never> };
 export interface HarnessRemoteMcpConfig {
   url: string | redacted.Redacted<string>;
-  headers?: { [key: string]: string | undefined };
+  headers?: { [key: string]: string | undefined } | undefined;
+  outboundAuth?: HarnessRemoteMcpOutboundAuth | undefined;
 }
 export type HarnessBrowserArn = string;
 export interface HarnessAgentCoreBrowserConfig {
-  browserArn?: string;
+  browserArn?: string | undefined;
 }
 export type HarnessGatewayOutboundAuth =
-  | { awsIam: Record<string, never>; none?: never; oauth?: never }
-  | { awsIam?: never; none: Record<string, never>; oauth?: never }
-  | { awsIam?: never; none?: never; oauth: OAuthCredentialProvider };
+  | { awsIam: Record<string, never>; none?: undefined; oauth?: undefined }
+  | { awsIam?: undefined; none: Record<string, never>; oauth?: undefined }
+  | { awsIam?: undefined; none?: undefined; oauth: OAuthCredentialProvider };
 export interface HarnessAgentCoreGatewayConfig {
   gatewayArn: string;
-  outboundAuth?: HarnessGatewayOutboundAuth;
+  outboundAuth?: HarnessGatewayOutboundAuth | undefined;
 }
 export type HarnessInlineFunctionDescription = string | redacted.Redacted<string>;
 export interface HarnessInlineFunctionConfig {
@@ -1805,48 +1989,48 @@ export interface HarnessInlineFunctionConfig {
 }
 export type HarnessCodeInterpreterArn = string;
 export interface HarnessAgentCoreCodeInterpreterConfig {
-  codeInterpreterArn?: string;
+  codeInterpreterArn?: string | undefined;
 }
 export type HarnessToolConfiguration =
   | {
       remoteMcp: HarnessRemoteMcpConfig;
-      agentCoreBrowser?: never;
-      agentCoreGateway?: never;
-      inlineFunction?: never;
-      agentCoreCodeInterpreter?: never;
+      agentCoreBrowser?: undefined;
+      agentCoreGateway?: undefined;
+      inlineFunction?: undefined;
+      agentCoreCodeInterpreter?: undefined;
     }
   | {
-      remoteMcp?: never;
+      remoteMcp?: undefined;
       agentCoreBrowser: HarnessAgentCoreBrowserConfig;
-      agentCoreGateway?: never;
-      inlineFunction?: never;
-      agentCoreCodeInterpreter?: never;
+      agentCoreGateway?: undefined;
+      inlineFunction?: undefined;
+      agentCoreCodeInterpreter?: undefined;
     }
   | {
-      remoteMcp?: never;
-      agentCoreBrowser?: never;
+      remoteMcp?: undefined;
+      agentCoreBrowser?: undefined;
       agentCoreGateway: HarnessAgentCoreGatewayConfig;
-      inlineFunction?: never;
-      agentCoreCodeInterpreter?: never;
+      inlineFunction?: undefined;
+      agentCoreCodeInterpreter?: undefined;
     }
   | {
-      remoteMcp?: never;
-      agentCoreBrowser?: never;
-      agentCoreGateway?: never;
+      remoteMcp?: undefined;
+      agentCoreBrowser?: undefined;
+      agentCoreGateway?: undefined;
       inlineFunction: HarnessInlineFunctionConfig;
-      agentCoreCodeInterpreter?: never;
+      agentCoreCodeInterpreter?: undefined;
     }
   | {
-      remoteMcp?: never;
-      agentCoreBrowser?: never;
-      agentCoreGateway?: never;
-      inlineFunction?: never;
+      remoteMcp?: undefined;
+      agentCoreBrowser?: undefined;
+      agentCoreGateway?: undefined;
+      inlineFunction?: undefined;
       agentCoreCodeInterpreter: HarnessAgentCoreCodeInterpreterConfig;
     };
 export interface HarnessTool {
   type: HarnessToolType;
-  name?: string;
-  config?: HarnessToolConfiguration;
+  name?: string | undefined;
+  config?: HarnessToolConfiguration | undefined;
 }
 export type HarnessTools = HarnessTool[];
 export type HarnessSkillPath = string;
@@ -1857,40 +2041,42 @@ export interface HarnessSkillS3Source {
 export type HarnessSkillGitUrl = string;
 export interface HarnessSkillGitAuth {
   credentialArn: string;
-  username?: string;
+  username?: string | undefined;
 }
 export interface HarnessSkillGitSource {
   url: string;
-  path?: string;
-  auth?: HarnessSkillGitAuth;
+  path?: string | undefined;
+  auth?: HarnessSkillGitAuth | undefined;
 }
 export type HarnessAwsSkillPath = string;
 export type HarnessAwsSkillPaths = string[];
 export interface HarnessSkillAwsSkillsSource {
-  paths?: string[];
+  paths?: string[] | undefined;
 }
 export type HarnessSkill =
-  | { path: string; s3?: never; git?: never; awsSkills?: never }
-  | { path?: never; s3: HarnessSkillS3Source; git?: never; awsSkills?: never }
-  | { path?: never; s3?: never; git: HarnessSkillGitSource; awsSkills?: never }
-  | { path?: never; s3?: never; git?: never; awsSkills: HarnessSkillAwsSkillsSource };
+  | { path: string; s3?: undefined; git?: undefined; awsSkills?: undefined }
+  | { path?: undefined; s3: HarnessSkillS3Source; git?: undefined; awsSkills?: undefined }
+  | { path?: undefined; s3?: undefined; git: HarnessSkillGitSource; awsSkills?: undefined }
+  | { path?: undefined; s3?: undefined; git?: undefined; awsSkills: HarnessSkillAwsSkillsSource };
 export type HarnessSkills = HarnessSkill[];
 export type HarnessAllowedTool = string;
 export type HarnessAllowedTools = string[];
 export type MemoryArn = string;
 export interface HarnessAgentCoreMemoryRetrievalConfig {
-  topK?: number;
-  relevanceScore?: number;
-  strategyId?: string;
+  topK?: number | undefined;
+  relevanceScore?: number | undefined;
+  strategyId?: string | undefined;
 }
 export type HarnessAgentCoreMemoryRetrievalConfigs = {
   [key: string]: HarnessAgentCoreMemoryRetrievalConfig | undefined;
 };
 export interface HarnessAgentCoreMemoryConfiguration {
   arn: string;
-  actorId?: string;
-  messagesCount?: number;
-  retrievalConfig?: { [key: string]: HarnessAgentCoreMemoryRetrievalConfig | undefined };
+  actorId?: string | undefined;
+  messagesCount?: number | undefined;
+  retrievalConfig?:
+    | { [key: string]: HarnessAgentCoreMemoryRetrievalConfig | undefined }
+    | undefined;
 }
 export type HarnessManagedMemoryStrategyType =
   | "SEMANTIC"
@@ -1900,51 +2086,51 @@ export type HarnessManagedMemoryStrategyType =
   | (string & {});
 export type HarnessManagedMemoryStrategyList = HarnessManagedMemoryStrategyType[];
 export interface HarnessManagedMemoryConfiguration {
-  arn?: string;
-  strategies?: HarnessManagedMemoryStrategyType[];
-  eventExpiryDuration?: number;
-  encryptionKeyArn?: string;
+  arn?: string | undefined;
+  strategies?: HarnessManagedMemoryStrategyType[] | undefined;
+  eventExpiryDuration?: number | undefined;
+  encryptionKeyArn?: string | undefined;
 }
 export interface HarnessDisabledMemoryConfiguration {}
 export type HarnessMemoryConfiguration =
   | {
       agentCoreMemoryConfiguration: HarnessAgentCoreMemoryConfiguration;
-      managedMemoryConfiguration?: never;
-      disabled?: never;
+      managedMemoryConfiguration?: undefined;
+      disabled?: undefined;
     }
   | {
-      agentCoreMemoryConfiguration?: never;
+      agentCoreMemoryConfiguration?: undefined;
       managedMemoryConfiguration: HarnessManagedMemoryConfiguration;
-      disabled?: never;
+      disabled?: undefined;
     }
   | {
-      agentCoreMemoryConfiguration?: never;
-      managedMemoryConfiguration?: never;
+      agentCoreMemoryConfiguration?: undefined;
+      managedMemoryConfiguration?: undefined;
       disabled: HarnessDisabledMemoryConfiguration;
     };
 export type HarnessTruncationStrategy = "sliding_window" | "summarization" | "none" | (string & {});
 export interface HarnessSlidingWindowConfiguration {
-  messagesCount?: number;
+  messagesCount?: number | undefined;
 }
 export interface HarnessSummarizationConfiguration {
-  summaryRatio?: number;
-  preserveRecentMessages?: number;
-  summarizationSystemPrompt?: string;
+  summaryRatio?: number | undefined;
+  preserveRecentMessages?: number | undefined;
+  summarizationSystemPrompt?: string | undefined;
 }
 export type HarnessTruncationStrategyConfiguration =
-  | { slidingWindow: HarnessSlidingWindowConfiguration; summarization?: never }
-  | { slidingWindow?: never; summarization: HarnessSummarizationConfiguration };
+  | { slidingWindow: HarnessSlidingWindowConfiguration; summarization?: undefined }
+  | { slidingWindow?: undefined; summarization: HarnessSummarizationConfiguration };
 export interface HarnessTruncationConfiguration {
   strategy: HarnessTruncationStrategy;
-  config?: HarnessTruncationStrategyConfiguration;
+  config?: HarnessTruncationStrategyConfiguration | undefined;
 }
 export type HarnessHookName = string;
 export type HarnessLambdaFunctionArn = string;
 export type HarnessHookFailureMode = "allow" | "deny" | (string & {});
 export interface HarnessHookLambdaTarget {
   arn: string;
-  timeoutSeconds?: number;
-  failureMode?: HarnessHookFailureMode;
+  timeoutSeconds?: number | undefined;
+  failureMode?: HarnessHookFailureMode | undefined;
 }
 export type HarnessSnsTopicArn = string;
 export interface HarnessHookSnsTarget {
@@ -1955,9 +2141,9 @@ export interface HarnessHookEventBridgeTarget {
   arn: string;
 }
 export type HarnessHookTarget =
-  | { lambda: HarnessHookLambdaTarget; sns?: never; eventBridge?: never }
-  | { lambda?: never; sns: HarnessHookSnsTarget; eventBridge?: never }
-  | { lambda?: never; sns?: never; eventBridge: HarnessHookEventBridgeTarget };
+  | { lambda: HarnessHookLambdaTarget; sns?: undefined; eventBridge?: undefined }
+  | { lambda?: undefined; sns: HarnessHookSnsTarget; eventBridge?: undefined }
+  | { lambda?: undefined; sns?: undefined; eventBridge: HarnessHookEventBridgeTarget };
 export interface HarnessBeforeInvocationHook {
   name: string;
   target: HarnessHookTarget;
@@ -1977,49 +2163,49 @@ export interface HarnessAfterToolCallHook {
 export type HarnessHook =
   | {
       beforeInvocation: HarnessBeforeInvocationHook;
-      afterInvocation?: never;
-      beforeToolCall?: never;
-      afterToolCall?: never;
+      afterInvocation?: undefined;
+      beforeToolCall?: undefined;
+      afterToolCall?: undefined;
     }
   | {
-      beforeInvocation?: never;
+      beforeInvocation?: undefined;
       afterInvocation: HarnessAfterInvocationHook;
-      beforeToolCall?: never;
-      afterToolCall?: never;
+      beforeToolCall?: undefined;
+      afterToolCall?: undefined;
     }
   | {
-      beforeInvocation?: never;
-      afterInvocation?: never;
+      beforeInvocation?: undefined;
+      afterInvocation?: undefined;
       beforeToolCall: HarnessBeforeToolCallHook;
-      afterToolCall?: never;
+      afterToolCall?: undefined;
     }
   | {
-      beforeInvocation?: never;
-      afterInvocation?: never;
-      beforeToolCall?: never;
+      beforeInvocation?: undefined;
+      afterInvocation?: undefined;
+      beforeToolCall?: undefined;
       afterToolCall: HarnessAfterToolCallHook;
     };
 export type HarnessHooks = HarnessHook[];
 export interface CreateHarnessRequest {
   harnessName: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   executionRoleArn: string;
-  environment?: HarnessEnvironmentProviderRequest;
-  environmentArtifact?: HarnessEnvironmentArtifact;
-  environmentVariables?: { [key: string]: string | undefined };
-  authorizerConfiguration?: AuthorizerConfiguration;
-  model?: HarnessModelConfiguration;
-  systemPrompt?: HarnessSystemContentBlock[];
-  tools?: HarnessTool[];
-  skills?: HarnessSkill[];
-  allowedTools?: string[];
-  memory?: HarnessMemoryConfiguration;
-  truncation?: HarnessTruncationConfiguration;
-  hooks?: HarnessHook[];
-  maxIterations?: number;
-  maxTokens?: number;
-  timeoutSeconds?: number;
-  tags?: { [key: string]: string | undefined };
+  environment?: HarnessEnvironmentProviderRequest | undefined;
+  environmentArtifact?: HarnessEnvironmentArtifact | undefined;
+  environmentVariables?: { [key: string]: string | undefined } | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  model?: HarnessModelConfiguration | undefined;
+  systemPrompt?: HarnessSystemContentBlock[] | undefined;
+  tools?: HarnessTool[] | undefined;
+  skills?: HarnessSkill[] | undefined;
+  allowedTools?: string[] | undefined;
+  memory?: HarnessMemoryConfiguration | undefined;
+  truncation?: HarnessTruncationConfiguration | undefined;
+  hooks?: HarnessHook[] | undefined;
+  maxIterations?: number | undefined;
+  maxTokens?: number | undefined;
+  timeoutSeconds?: number | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type HarnessId = string;
 export type HarnessArn = string;
@@ -2039,7 +2225,7 @@ export interface HarnessAgentCoreRuntimeEnvironment {
   agentRuntimeId: string;
   lifecycleConfiguration: LifecycleConfiguration;
   networkConfiguration: NetworkConfiguration;
-  filesystemConfigurations?: FilesystemConfiguration[];
+  filesystemConfigurations?: FilesystemConfiguration[] | undefined;
 }
 export type HarnessEnvironmentProvider = {
   agentCoreRuntimeEnvironment: HarnessAgentCoreRuntimeEnvironment;
@@ -2049,7 +2235,7 @@ export interface Harness {
   harnessName: string;
   arn: string;
   status: HarnessStatus;
-  harnessVersion?: string;
+  harnessVersion?: string | undefined;
   executionRoleArn: string;
   createdAt: Date;
   updatedAt: Date;
@@ -2060,15 +2246,15 @@ export interface Harness {
   allowedTools: string[];
   truncation: HarnessTruncationConfiguration;
   environment: HarnessEnvironmentProvider;
-  environmentArtifact?: HarnessEnvironmentArtifact;
-  environmentVariables?: { [key: string]: string | undefined };
-  authorizerConfiguration?: AuthorizerConfiguration;
-  memory?: HarnessMemoryConfiguration;
-  hooks?: HarnessHook[];
-  maxIterations?: number;
-  maxTokens?: number;
-  timeoutSeconds?: number;
-  failureReason?: string;
+  environmentArtifact?: HarnessEnvironmentArtifact | undefined;
+  environmentVariables?: { [key: string]: string | undefined } | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  memory?: HarnessMemoryConfiguration | undefined;
+  hooks?: HarnessHook[] | undefined;
+  maxIterations?: number | undefined;
+  maxTokens?: number | undefined;
+  timeoutSeconds?: number | undefined;
+  failureReason?: string | undefined;
 }
 export interface CreateHarnessResponse {
   harness: Harness;
@@ -2078,10 +2264,10 @@ export type HarnessEndpointDescription = string;
 export interface CreateHarnessEndpointRequest {
   harnessId: string;
   endpointName: string;
-  targetVersion?: string;
-  description?: string;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  targetVersion?: string | undefined;
+  description?: string | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type HarnessEndpointArn = string;
 export type HarnessEndpointStatus =
@@ -2101,10 +2287,10 @@ export interface HarnessEndpoint {
   status: HarnessEndpointStatus;
   createdAt: Date;
   updatedAt: Date;
-  liveVersion?: string;
-  targetVersion?: string;
-  description?: string;
-  failureReason?: string;
+  liveVersion?: string | undefined;
+  targetVersion?: string | undefined;
+  description?: string | undefined;
+  failureReason?: string | undefined;
 }
 export interface CreateHarnessEndpointResponse {
   endpoint: HarnessEndpoint;
@@ -2126,57 +2312,73 @@ export interface StringValidation {
 export type AllowedStringListValue = string;
 export type AllowedStringListValuesList = string[];
 export interface StringListValidation {
-  allowedValues?: string[];
-  maxItems?: number;
+  allowedValues?: string[] | undefined;
+  maxItems?: number | undefined;
 }
 export interface NumberValidation {
-  minValue?: number;
-  maxValue?: number;
+  minValue?: number | undefined;
+  maxValue?: number | undefined;
 }
 export type Validation =
-  | { stringValidation: StringValidation; stringListValidation?: never; numberValidation?: never }
   | {
-      stringValidation?: never;
-      stringListValidation: StringListValidation;
-      numberValidation?: never;
+      stringValidation: StringValidation;
+      stringListValidation?: undefined;
+      numberValidation?: undefined;
     }
-  | { stringValidation?: never; stringListValidation?: never; numberValidation: NumberValidation };
+  | {
+      stringValidation?: undefined;
+      stringListValidation: StringListValidation;
+      numberValidation?: undefined;
+    }
+  | {
+      stringValidation?: undefined;
+      stringListValidation?: undefined;
+      numberValidation: NumberValidation;
+    };
 export interface LlmExtractionConfig {
-  llmExtractionInstruction?: string | redacted.Redacted<string>;
+  llmExtractionInstruction?: string | redacted.Redacted<string> | undefined;
   definition: string | redacted.Redacted<string>;
-  validation?: Validation;
+  validation?: Validation | undefined;
 }
 export type ExtractionConfig = { llmExtractionConfig: LlmExtractionConfig };
 export interface MetadataSchemaEntry {
   key: string;
-  type?: MetadataValueType;
-  extractionType?: ExtractionType;
-  extractionConfig?: ExtractionConfig;
+  type?: MetadataValueType | undefined;
+  extractionType?: ExtractionType | undefined;
+  extractionConfig?: ExtractionConfig | undefined;
 }
 export type MetadataSchemaList = MetadataSchemaEntry[];
 export interface MemoryRecordSchema {
-  metadataSchema?: MetadataSchemaEntry[];
+  metadataSchema?: MetadataSchemaEntry[] | undefined;
 }
+export type RecordExpiryDurationDays = number;
+export type RecordExpiryAction = "REMOVE" | (string & {});
+export type RecordExpirySpecification =
+  | { recordExpiryDurationDays: number; action?: undefined }
+  | { recordExpiryDurationDays?: undefined; action: RecordExpiryAction };
 export interface SemanticMemoryStrategyInput {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  memoryRecordSchema?: MemoryRecordSchema;
+  description?: string | redacted.Redacted<string> | undefined;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
+  recordExpirySpecification?: RecordExpirySpecification | undefined;
 }
 export interface SummaryMemoryStrategyInput {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  memoryRecordSchema?: MemoryRecordSchema;
+  description?: string | redacted.Redacted<string> | undefined;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
+  recordExpirySpecification?: RecordExpirySpecification | undefined;
 }
 export interface UserPreferenceMemoryStrategyInput {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  memoryRecordSchema?: MemoryRecordSchema;
+  description?: string | redacted.Redacted<string> | undefined;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
+  recordExpirySpecification?: RecordExpirySpecification | undefined;
 }
 export type Prompt = string | redacted.Redacted<string>;
 export interface SemanticOverrideExtractionConfigurationInput {
@@ -2188,15 +2390,15 @@ export interface SemanticOverrideConsolidationConfigurationInput {
   modelId: string;
 }
 export interface SemanticOverrideConfigurationInput {
-  extraction?: SemanticOverrideExtractionConfigurationInput;
-  consolidation?: SemanticOverrideConsolidationConfigurationInput;
+  extraction?: SemanticOverrideExtractionConfigurationInput | undefined;
+  consolidation?: SemanticOverrideConsolidationConfigurationInput | undefined;
 }
 export interface SummaryOverrideConsolidationConfigurationInput {
   appendToPrompt: string | redacted.Redacted<string>;
   modelId: string;
 }
 export interface SummaryOverrideConfigurationInput {
-  consolidation?: SummaryOverrideConsolidationConfigurationInput;
+  consolidation?: SummaryOverrideConsolidationConfigurationInput | undefined;
 }
 export interface UserPreferenceOverrideExtractionConfigurationInput {
   appendToPrompt: string | redacted.Redacted<string>;
@@ -2207,8 +2409,8 @@ export interface UserPreferenceOverrideConsolidationConfigurationInput {
   modelId: string;
 }
 export interface UserPreferenceOverrideConfigurationInput {
-  extraction?: UserPreferenceOverrideExtractionConfigurationInput;
-  consolidation?: UserPreferenceOverrideConsolidationConfigurationInput;
+  extraction?: UserPreferenceOverrideExtractionConfigurationInput | undefined;
+  consolidation?: UserPreferenceOverrideConsolidationConfigurationInput | undefined;
 }
 export interface EpisodicOverrideExtractionConfigurationInput {
   appendToPrompt: string | redacted.Redacted<string>;
@@ -2221,38 +2423,38 @@ export interface EpisodicOverrideConsolidationConfigurationInput {
 export interface EpisodicOverrideReflectionConfigurationInput {
   appendToPrompt: string | redacted.Redacted<string>;
   modelId: string;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  memoryRecordSchema?: MemoryRecordSchema;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
 }
 export interface EpisodicOverrideConfigurationInput {
-  extraction?: EpisodicOverrideExtractionConfigurationInput;
-  consolidation?: EpisodicOverrideConsolidationConfigurationInput;
-  reflection?: EpisodicOverrideReflectionConfigurationInput;
+  extraction?: EpisodicOverrideExtractionConfigurationInput | undefined;
+  consolidation?: EpisodicOverrideConsolidationConfigurationInput | undefined;
+  reflection?: EpisodicOverrideReflectionConfigurationInput | undefined;
 }
 export interface MessageBasedTriggerInput {
-  messageCount?: number;
+  messageCount?: number | undefined;
 }
 export interface TokenBasedTriggerInput {
-  tokenCount?: number;
+  tokenCount?: number | undefined;
 }
 export interface TimeBasedTriggerInput {
-  idleSessionTimeout?: number;
+  idleSessionTimeout?: number | undefined;
 }
 export type TriggerConditionInput =
   | {
       messageBasedTrigger: MessageBasedTriggerInput;
-      tokenBasedTrigger?: never;
-      timeBasedTrigger?: never;
+      tokenBasedTrigger?: undefined;
+      timeBasedTrigger?: undefined;
     }
   | {
-      messageBasedTrigger?: never;
+      messageBasedTrigger?: undefined;
       tokenBasedTrigger: TokenBasedTriggerInput;
-      timeBasedTrigger?: never;
+      timeBasedTrigger?: undefined;
     }
   | {
-      messageBasedTrigger?: never;
-      tokenBasedTrigger?: never;
+      messageBasedTrigger?: undefined;
+      tokenBasedTrigger?: undefined;
       timeBasedTrigger: TimeBasedTriggerInput;
     };
 export type TriggerConditionInputList = TriggerConditionInput[];
@@ -2261,101 +2463,103 @@ export interface InvocationConfigurationInput {
   payloadDeliveryBucketName: string;
 }
 export interface SelfManagedConfigurationInput {
-  triggerConditions?: TriggerConditionInput[];
+  triggerConditions?: TriggerConditionInput[] | undefined;
   invocationConfiguration: InvocationConfigurationInput;
-  historicalContextWindowSize?: number;
+  historicalContextWindowSize?: number | undefined;
 }
 export type CustomConfigurationInput =
   | {
       semanticOverride: SemanticOverrideConfigurationInput;
-      summaryOverride?: never;
-      userPreferenceOverride?: never;
-      episodicOverride?: never;
-      selfManagedConfiguration?: never;
+      summaryOverride?: undefined;
+      userPreferenceOverride?: undefined;
+      episodicOverride?: undefined;
+      selfManagedConfiguration?: undefined;
     }
   | {
-      semanticOverride?: never;
+      semanticOverride?: undefined;
       summaryOverride: SummaryOverrideConfigurationInput;
-      userPreferenceOverride?: never;
-      episodicOverride?: never;
-      selfManagedConfiguration?: never;
+      userPreferenceOverride?: undefined;
+      episodicOverride?: undefined;
+      selfManagedConfiguration?: undefined;
     }
   | {
-      semanticOverride?: never;
-      summaryOverride?: never;
+      semanticOverride?: undefined;
+      summaryOverride?: undefined;
       userPreferenceOverride: UserPreferenceOverrideConfigurationInput;
-      episodicOverride?: never;
-      selfManagedConfiguration?: never;
+      episodicOverride?: undefined;
+      selfManagedConfiguration?: undefined;
     }
   | {
-      semanticOverride?: never;
-      summaryOverride?: never;
-      userPreferenceOverride?: never;
+      semanticOverride?: undefined;
+      summaryOverride?: undefined;
+      userPreferenceOverride?: undefined;
       episodicOverride: EpisodicOverrideConfigurationInput;
-      selfManagedConfiguration?: never;
+      selfManagedConfiguration?: undefined;
     }
   | {
-      semanticOverride?: never;
-      summaryOverride?: never;
-      userPreferenceOverride?: never;
-      episodicOverride?: never;
+      semanticOverride?: undefined;
+      summaryOverride?: undefined;
+      userPreferenceOverride?: undefined;
+      episodicOverride?: undefined;
       selfManagedConfiguration: SelfManagedConfigurationInput;
     };
 export interface CustomMemoryStrategyInput {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  configuration?: CustomConfigurationInput;
-  memoryRecordSchema?: MemoryRecordSchema;
+  description?: string | redacted.Redacted<string> | undefined;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  configuration?: CustomConfigurationInput | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
+  recordExpirySpecification?: RecordExpirySpecification | undefined;
 }
 export interface EpisodicReflectionConfigurationInput {
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  memoryRecordSchema?: MemoryRecordSchema;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
 }
 export interface EpisodicMemoryStrategyInput {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  reflectionConfiguration?: EpisodicReflectionConfigurationInput;
-  memoryRecordSchema?: MemoryRecordSchema;
+  description?: string | redacted.Redacted<string> | undefined;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  reflectionConfiguration?: EpisodicReflectionConfigurationInput | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
+  recordExpirySpecification?: RecordExpirySpecification | undefined;
 }
 export type MemoryStrategyInput =
   | {
       semanticMemoryStrategy: SemanticMemoryStrategyInput;
-      summaryMemoryStrategy?: never;
-      userPreferenceMemoryStrategy?: never;
-      customMemoryStrategy?: never;
-      episodicMemoryStrategy?: never;
+      summaryMemoryStrategy?: undefined;
+      userPreferenceMemoryStrategy?: undefined;
+      customMemoryStrategy?: undefined;
+      episodicMemoryStrategy?: undefined;
     }
   | {
-      semanticMemoryStrategy?: never;
+      semanticMemoryStrategy?: undefined;
       summaryMemoryStrategy: SummaryMemoryStrategyInput;
-      userPreferenceMemoryStrategy?: never;
-      customMemoryStrategy?: never;
-      episodicMemoryStrategy?: never;
+      userPreferenceMemoryStrategy?: undefined;
+      customMemoryStrategy?: undefined;
+      episodicMemoryStrategy?: undefined;
     }
   | {
-      semanticMemoryStrategy?: never;
-      summaryMemoryStrategy?: never;
+      semanticMemoryStrategy?: undefined;
+      summaryMemoryStrategy?: undefined;
       userPreferenceMemoryStrategy: UserPreferenceMemoryStrategyInput;
-      customMemoryStrategy?: never;
-      episodicMemoryStrategy?: never;
+      customMemoryStrategy?: undefined;
+      episodicMemoryStrategy?: undefined;
     }
   | {
-      semanticMemoryStrategy?: never;
-      summaryMemoryStrategy?: never;
-      userPreferenceMemoryStrategy?: never;
+      semanticMemoryStrategy?: undefined;
+      summaryMemoryStrategy?: undefined;
+      userPreferenceMemoryStrategy?: undefined;
       customMemoryStrategy: CustomMemoryStrategyInput;
-      episodicMemoryStrategy?: never;
+      episodicMemoryStrategy?: undefined;
     }
   | {
-      semanticMemoryStrategy?: never;
-      summaryMemoryStrategy?: never;
-      userPreferenceMemoryStrategy?: never;
-      customMemoryStrategy?: never;
+      semanticMemoryStrategy?: undefined;
+      summaryMemoryStrategy?: undefined;
+      userPreferenceMemoryStrategy?: undefined;
+      customMemoryStrategy?: undefined;
       episodicMemoryStrategy: EpisodicMemoryStrategyInput;
     };
 export type MemoryStrategyInputList = MemoryStrategyInput[];
@@ -2369,19 +2573,19 @@ export type NamespaceAllowedValue = string;
 export type NamespaceAllowedValuesList = string[];
 export type NamespaceRegexPattern = string;
 export interface NamespaceKeyValidation {
-  allowedValues?: string[];
-  regexPattern?: string;
+  allowedValues?: string[] | undefined;
+  regexPattern?: string | undefined;
 }
 export interface NamespaceKeyEntry {
   key: string;
-  validation?: NamespaceKeyValidation;
+  validation?: NamespaceKeyValidation | undefined;
 }
 export type NamespaceKeysList = NamespaceKeyEntry[];
 export type ContentType = "MEMORY_RECORDS" | (string & {});
 export type ContentLevel = "METADATA_ONLY" | "FULL_CONTENT" | (string & {});
 export interface ContentConfiguration {
   type: ContentType;
-  level?: ContentLevel;
+  level?: ContentLevel | undefined;
 }
 export type ContentConfigurationList = ContentConfiguration[];
 export interface KinesisResource {
@@ -2394,17 +2598,17 @@ export interface StreamDeliveryResources {
   resources: StreamDeliveryResource[];
 }
 export interface CreateMemoryInput {
-  clientToken?: string;
+  clientToken?: string | undefined;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  encryptionKeyArn?: string;
-  memoryExecutionRoleArn?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  encryptionKeyArn?: string | undefined;
+  memoryExecutionRoleArn?: string | undefined;
   eventExpiryDuration: number;
-  memoryStrategies?: MemoryStrategyInput[];
-  indexedKeys?: IndexedKey[];
-  namespaceKeys?: NamespaceKeyEntry[];
-  streamDeliveryResources?: StreamDeliveryResources;
-  tags?: { [key: string]: string | undefined };
+  memoryStrategies?: MemoryStrategyInput[] | undefined;
+  indexedKeys?: IndexedKey[] | undefined;
+  namespaceKeys?: NamespaceKeyEntry[] | undefined;
+  streamDeliveryResources?: StreamDeliveryResources | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type MemoryId = string;
 export type MemoryStatus =
@@ -2437,17 +2641,17 @@ export interface EpisodicExtractionOverride {
 export type CustomExtractionConfiguration =
   | {
       semanticExtractionOverride: SemanticExtractionOverride;
-      userPreferenceExtractionOverride?: never;
-      episodicExtractionOverride?: never;
+      userPreferenceExtractionOverride?: undefined;
+      episodicExtractionOverride?: undefined;
     }
   | {
-      semanticExtractionOverride?: never;
+      semanticExtractionOverride?: undefined;
       userPreferenceExtractionOverride: UserPreferenceExtractionOverride;
-      episodicExtractionOverride?: never;
+      episodicExtractionOverride?: undefined;
     }
   | {
-      semanticExtractionOverride?: never;
-      userPreferenceExtractionOverride?: never;
+      semanticExtractionOverride?: undefined;
+      userPreferenceExtractionOverride?: undefined;
       episodicExtractionOverride: EpisodicExtractionOverride;
     };
 export type ExtractionConfiguration = {
@@ -2472,26 +2676,26 @@ export interface EpisodicConsolidationOverride {
 export type CustomConsolidationConfiguration =
   | {
       semanticConsolidationOverride: SemanticConsolidationOverride;
-      summaryConsolidationOverride?: never;
-      userPreferenceConsolidationOverride?: never;
-      episodicConsolidationOverride?: never;
+      summaryConsolidationOverride?: undefined;
+      userPreferenceConsolidationOverride?: undefined;
+      episodicConsolidationOverride?: undefined;
     }
   | {
-      semanticConsolidationOverride?: never;
+      semanticConsolidationOverride?: undefined;
       summaryConsolidationOverride: SummaryConsolidationOverride;
-      userPreferenceConsolidationOverride?: never;
-      episodicConsolidationOverride?: never;
+      userPreferenceConsolidationOverride?: undefined;
+      episodicConsolidationOverride?: undefined;
     }
   | {
-      semanticConsolidationOverride?: never;
-      summaryConsolidationOverride?: never;
+      semanticConsolidationOverride?: undefined;
+      summaryConsolidationOverride?: undefined;
       userPreferenceConsolidationOverride: UserPreferenceConsolidationOverride;
-      episodicConsolidationOverride?: never;
+      episodicConsolidationOverride?: undefined;
     }
   | {
-      semanticConsolidationOverride?: never;
-      summaryConsolidationOverride?: never;
-      userPreferenceConsolidationOverride?: never;
+      semanticConsolidationOverride?: undefined;
+      summaryConsolidationOverride?: undefined;
+      userPreferenceConsolidationOverride?: undefined;
       episodicConsolidationOverride: EpisodicConsolidationOverride;
     };
 export type ConsolidationConfiguration = {
@@ -2500,44 +2704,52 @@ export type ConsolidationConfiguration = {
 export interface EpisodicReflectionOverride {
   appendToPrompt: string | redacted.Redacted<string>;
   modelId: string;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  memoryRecordSchema?: MemoryRecordSchema;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
 }
 export type CustomReflectionConfiguration = {
   episodicReflectionOverride: EpisodicReflectionOverride;
 };
 export interface EpisodicReflectionConfiguration {
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  memoryRecordSchema?: MemoryRecordSchema;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
 }
 export type ReflectionConfiguration =
   | {
       customReflectionConfiguration: CustomReflectionConfiguration;
-      episodicReflectionConfiguration?: never;
+      episodicReflectionConfiguration?: undefined;
     }
   | {
-      customReflectionConfiguration?: never;
+      customReflectionConfiguration?: undefined;
       episodicReflectionConfiguration: EpisodicReflectionConfiguration;
     };
 export interface MessageBasedTrigger {
-  messageCount?: number;
+  messageCount?: number | undefined;
 }
 export interface TokenBasedTrigger {
-  tokenCount?: number;
+  tokenCount?: number | undefined;
 }
 export interface TimeBasedTrigger {
-  idleSessionTimeout?: number;
+  idleSessionTimeout?: number | undefined;
 }
 export type TriggerCondition =
   | {
       messageBasedTrigger: MessageBasedTrigger;
-      tokenBasedTrigger?: never;
-      timeBasedTrigger?: never;
+      tokenBasedTrigger?: undefined;
+      timeBasedTrigger?: undefined;
     }
-  | { messageBasedTrigger?: never; tokenBasedTrigger: TokenBasedTrigger; timeBasedTrigger?: never }
-  | { messageBasedTrigger?: never; tokenBasedTrigger?: never; timeBasedTrigger: TimeBasedTrigger };
+  | {
+      messageBasedTrigger?: undefined;
+      tokenBasedTrigger: TokenBasedTrigger;
+      timeBasedTrigger?: undefined;
+    }
+  | {
+      messageBasedTrigger?: undefined;
+      tokenBasedTrigger?: undefined;
+      timeBasedTrigger: TimeBasedTrigger;
+    };
 export type TriggerConditionsList = TriggerCondition[];
 export interface InvocationConfiguration {
   topicArn: string;
@@ -2549,11 +2761,11 @@ export interface SelfManagedConfiguration {
   historicalContextWindowSize: number;
 }
 export interface StrategyConfiguration {
-  type?: OverrideType;
-  extraction?: ExtractionConfiguration;
-  consolidation?: ConsolidationConfiguration;
-  reflection?: ReflectionConfiguration;
-  selfManagedConfiguration?: SelfManagedConfiguration;
+  type?: OverrideType | undefined;
+  extraction?: ExtractionConfiguration | undefined;
+  consolidation?: ConsolidationConfiguration | undefined;
+  reflection?: ReflectionConfiguration | undefined;
+  selfManagedConfiguration?: SelfManagedConfiguration | undefined;
 }
 export type MemoryStrategyType =
   | "SEMANTIC"
@@ -2566,37 +2778,38 @@ export type MemoryStrategyStatus = "CREATING" | "ACTIVE" | "DELETING" | "FAILED"
 export interface MemoryStrategy {
   strategyId: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  configuration?: StrategyConfiguration;
+  description?: string | redacted.Redacted<string> | undefined;
+  configuration?: StrategyConfiguration | undefined;
   type: MemoryStrategyType;
   namespaces: string[];
   namespaceTemplates: string[];
-  createdAt?: Date;
-  updatedAt?: Date;
-  status?: MemoryStrategyStatus;
-  memoryRecordSchema?: MemoryRecordSchema;
+  createdAt?: Date | undefined;
+  updatedAt?: Date | undefined;
+  status?: MemoryStrategyStatus | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
+  recordExpiryDurationDays?: number | undefined;
 }
 export type MemoryStrategyList = MemoryStrategy[];
 export interface Memory {
   arn: string;
   id: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  encryptionKeyArn?: string;
-  memoryExecutionRoleArn?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  encryptionKeyArn?: string | undefined;
+  memoryExecutionRoleArn?: string | undefined;
   eventExpiryDuration: number;
   status: MemoryStatus;
-  failureReason?: string;
+  failureReason?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
-  strategies?: MemoryStrategy[];
-  indexedKeys?: IndexedKey[];
-  namespaceKeys?: NamespaceKeyEntry[];
-  streamDeliveryResources?: StreamDeliveryResources;
-  managedByResourceArn?: string;
+  strategies?: MemoryStrategy[] | undefined;
+  indexedKeys?: IndexedKey[] | undefined;
+  namespaceKeys?: NamespaceKeyEntry[] | undefined;
+  streamDeliveryResources?: StreamDeliveryResources | undefined;
+  managedByResourceArn?: string | undefined;
 }
 export interface CreateMemoryOutput {
-  memory?: Memory;
+  memory?: Memory | undefined;
 }
 export type CredentialProviderVendorType =
   | "GoogleOauth2"
@@ -2637,12 +2850,12 @@ export interface Oauth2AuthorizationServerMetadata {
   issuer: string;
   authorizationEndpoint: string;
   tokenEndpoint: string;
-  responseTypes?: string[];
-  tokenEndpointAuthMethods?: string[];
+  responseTypes?: string[] | undefined;
+  tokenEndpointAuthMethods?: string[] | undefined;
 }
 export type Oauth2Discovery =
-  | { discoveryUrl: string; authorizationServerMetadata?: never }
-  | { discoveryUrl?: never; authorizationServerMetadata: Oauth2AuthorizationServerMetadata };
+  | { discoveryUrl: string; authorizationServerMetadata?: undefined }
+  | { discoveryUrl?: undefined; authorizationServerMetadata: Oauth2AuthorizationServerMetadata };
 export type DefaultClientIdType = string;
 export type DefaultClientSecretType = string | redacted.Redacted<string>;
 export type OnBehalfOfTokenExchangeGrantTypeType =
@@ -2654,11 +2867,16 @@ export type ScopeType = string;
 export type ScopesListType = string[];
 export interface TokenExchangeGrantTypeConfigType {
   actorTokenContent: ActorTokenContentType;
-  actorTokenScopes?: string[];
+  actorTokenScopes?: string[] | undefined;
+}
+export type OnBehalfOfClientAuthenticationMethod = "NO_CLIENT" | (string & {});
+export interface OnBehalfOfAuthenticationConfig {
+  clientAuthenticationMethod: OnBehalfOfClientAuthenticationMethod;
 }
 export interface OnBehalfOfTokenExchangeConfigType {
   grantType: OnBehalfOfTokenExchangeGrantTypeType;
-  tokenExchangeGrantTypeConfig?: TokenExchangeGrantTypeConfigType;
+  tokenExchangeGrantTypeConfig?: TokenExchangeGrantTypeConfigType | undefined;
+  onBehalfOfAuthenticationConfig?: OnBehalfOfAuthenticationConfig | undefined;
 }
 export type ClientAuthenticationMethodType =
   | "CLIENT_SECRET_BASIC"
@@ -2675,323 +2893,329 @@ export type AdditionalClaimName = string;
 export type AdditionalClaimValue = string | redacted.Redacted<string>;
 export type AdditionalClaims = { [key: string]: string | redacted.Redacted<string> | undefined };
 export interface PrivateKeyJwtConfig {
-  privateKeySource?: PrivateKeySource;
-  signingAlgorithm?: SigningAlgorithm;
-  additionalHeaderClaims?: { [key: string]: string | redacted.Redacted<string> | undefined };
-  additionalPayloadClaims?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  privateKeySource?: PrivateKeySource | undefined;
+  signingAlgorithm?: SigningAlgorithm | undefined;
+  additionalHeaderClaims?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
+  additionalPayloadClaims?:
+    | { [key: string]: string | redacted.Redacted<string> | undefined }
+    | undefined;
 }
 export interface CustomOauth2ProviderConfigInput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
-  onBehalfOfTokenExchangeConfig?: OnBehalfOfTokenExchangeConfigType;
-  clientAuthenticationMethod?: ClientAuthenticationMethodType;
-  privateKeyJwtConfig?: PrivateKeyJwtConfig;
-  privateEndpoint?: PrivateEndpoint;
-  privateEndpointOverrides?: PrivateEndpointOverride[];
+  clientId?: string | undefined;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
+  onBehalfOfTokenExchangeConfig?: OnBehalfOfTokenExchangeConfigType | undefined;
+  clientAuthenticationMethod?: ClientAuthenticationMethodType | undefined;
+  privateKeyJwtConfig?: PrivateKeyJwtConfig | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  privateEndpointOverrides?: PrivateEndpointOverride[] | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
 }
 export type ClientIdType = string;
 export interface GoogleOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
 }
 export interface GithubOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
 }
 export interface SlackOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
 }
 export interface SalesforceOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
 }
 export type TenantIdType = string;
 export interface MicrosoftOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
-  tenantId?: string;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
+  tenantId?: string | undefined;
 }
 export interface AtlassianOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
 }
 export interface LinkedinOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
 }
 export interface IncludedOauth2ProviderConfigInput {
   clientId: string;
-  clientSecret?: string | redacted.Redacted<string>;
-  clientSecretConfig?: SecretReference;
-  clientSecretSource?: SecretSourceType;
-  issuer?: string;
-  authorizationEndpoint?: string;
-  tokenEndpoint?: string;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
+  issuer?: string | undefined;
+  authorizationEndpoint?: string | undefined;
+  tokenEndpoint?: string | undefined;
 }
 export type Oauth2ProviderConfigInput =
   | {
       customOauth2ProviderConfig: CustomOauth2ProviderConfigInput;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
       googleOauth2ProviderConfig: GoogleOauth2ProviderConfigInput;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
       githubOauth2ProviderConfig: GithubOauth2ProviderConfigInput;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
       slackOauth2ProviderConfig: SlackOauth2ProviderConfigInput;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
       salesforceOauth2ProviderConfig: SalesforceOauth2ProviderConfigInput;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
       microsoftOauth2ProviderConfig: MicrosoftOauth2ProviderConfigInput;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
       atlassianOauth2ProviderConfig: AtlassianOauth2ProviderConfigInput;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
       linkedinOauth2ProviderConfig: LinkedinOauth2ProviderConfigInput;
-      includedOauth2ProviderConfig?: never;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
       includedOauth2ProviderConfig: IncludedOauth2ProviderConfigInput;
     };
 export interface CreateOauth2CredentialProviderRequest {
   name: string;
   credentialProviderVendor: CredentialProviderVendorType;
   oauth2ProviderConfigInput: Oauth2ProviderConfigInput;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type CredentialProviderArnType = string;
 export interface CustomOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
-  onBehalfOfTokenExchangeConfig?: OnBehalfOfTokenExchangeConfigType;
-  clientAuthenticationMethod?: ClientAuthenticationMethodType;
-  privateEndpoint?: PrivateEndpoint;
-  privateEndpointOverrides?: PrivateEndpointOverride[];
-  privateKeyJwtConfig?: PrivateKeyJwtConfig;
+  clientId?: string | undefined;
+  onBehalfOfTokenExchangeConfig?: OnBehalfOfTokenExchangeConfigType | undefined;
+  clientAuthenticationMethod?: ClientAuthenticationMethodType | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  privateEndpointOverrides?: PrivateEndpointOverride[] | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
+  privateKeyJwtConfig?: PrivateKeyJwtConfig | undefined;
 }
 export interface GoogleOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export interface GithubOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export interface SlackOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export interface SalesforceOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export interface MicrosoftOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export interface AtlassianOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export interface LinkedinOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export interface IncludedOauth2ProviderConfigOutput {
   oauthDiscovery: Oauth2Discovery;
-  clientId?: string;
+  clientId?: string | undefined;
 }
 export type Oauth2ProviderConfigOutput =
   | {
       customOauth2ProviderConfig: CustomOauth2ProviderConfigOutput;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
       googleOauth2ProviderConfig: GoogleOauth2ProviderConfigOutput;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
       githubOauth2ProviderConfig: GithubOauth2ProviderConfigOutput;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
       slackOauth2ProviderConfig: SlackOauth2ProviderConfigOutput;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
       salesforceOauth2ProviderConfig: SalesforceOauth2ProviderConfigOutput;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
       microsoftOauth2ProviderConfig: MicrosoftOauth2ProviderConfigOutput;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
       atlassianOauth2ProviderConfig: AtlassianOauth2ProviderConfigOutput;
-      linkedinOauth2ProviderConfig?: never;
-      includedOauth2ProviderConfig?: never;
+      linkedinOauth2ProviderConfig?: undefined;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
       linkedinOauth2ProviderConfig: LinkedinOauth2ProviderConfigOutput;
-      includedOauth2ProviderConfig?: never;
+      includedOauth2ProviderConfig?: undefined;
     }
   | {
-      customOauth2ProviderConfig?: never;
-      googleOauth2ProviderConfig?: never;
-      githubOauth2ProviderConfig?: never;
-      slackOauth2ProviderConfig?: never;
-      salesforceOauth2ProviderConfig?: never;
-      microsoftOauth2ProviderConfig?: never;
-      atlassianOauth2ProviderConfig?: never;
-      linkedinOauth2ProviderConfig?: never;
+      customOauth2ProviderConfig?: undefined;
+      googleOauth2ProviderConfig?: undefined;
+      githubOauth2ProviderConfig?: undefined;
+      slackOauth2ProviderConfig?: undefined;
+      salesforceOauth2ProviderConfig?: undefined;
+      microsoftOauth2ProviderConfig?: undefined;
+      atlassianOauth2ProviderConfig?: undefined;
+      linkedinOauth2ProviderConfig?: undefined;
       includedOauth2ProviderConfig: IncludedOauth2ProviderConfigOutput;
     };
 export type Status =
@@ -3005,13 +3229,13 @@ export type Status =
   | (string & {});
 export interface CreateOauth2CredentialProviderResponse {
   clientSecretArn: Secret;
-  clientSecretJsonKey?: string;
-  clientSecretSource?: SecretSourceType;
+  clientSecretJsonKey?: string | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
   name: string;
   credentialProviderArn: string;
-  callbackUrl?: string;
-  oauth2ProviderConfigOutput?: Oauth2ProviderConfigOutput;
-  status?: Status;
+  callbackUrl?: string | undefined;
+  oauth2ProviderConfigOutput?: Oauth2ProviderConfigOutput | undefined;
+  status?: Status | undefined;
 }
 export type EvaluationConfigName = string;
 export type EvaluationConfigDescription = string | redacted.Redacted<string>;
@@ -3030,9 +3254,9 @@ export type FilterOperator =
   | "NotContains"
   | (string & {});
 export type FilterValue =
-  | { stringValue: string; doubleValue?: never; booleanValue?: never }
-  | { stringValue?: never; doubleValue: number; booleanValue?: never }
-  | { stringValue?: never; doubleValue?: never; booleanValue: boolean };
+  | { stringValue: string; doubleValue?: undefined; booleanValue?: undefined }
+  | { stringValue?: undefined; doubleValue: number; booleanValue?: undefined }
+  | { stringValue?: undefined; doubleValue?: undefined; booleanValue: boolean };
 export interface Filter {
   key: string;
   operator: FilterOperator;
@@ -3044,8 +3268,8 @@ export interface SessionConfig {
 }
 export interface Rule {
   samplingConfig: SamplingConfig;
-  filters?: Filter[];
-  sessionConfig?: SessionConfig;
+  filters?: Filter[] | undefined;
+  sessionConfig?: SessionConfig | undefined;
 }
 export type LogGroupName = string;
 export type LogGroupNamesList = string[];
@@ -3054,8 +3278,8 @@ export type LogGroupNamePrefixList = string[];
 export type ServiceName = string;
 export type ServiceNamesList = string[];
 export interface CloudWatchLogsInputConfig {
-  logGroupNames?: string[];
-  logGroupNamePrefixes?: string[];
+  logGroupNames?: string[] | undefined;
+  logGroupNamePrefixes?: string[] | undefined;
   serviceNames: string[];
 }
 export type DataSourceConfig = { cloudWatchLogs: CloudWatchLogsInputConfig };
@@ -3075,26 +3299,26 @@ export type OptionalLogGroupName = string;
 export type MetricsNamespace = string;
 export type ResultDestination = "DEDICATED_LOG_GROUP" | "SOURCE_LOG_GROUP" | (string & {});
 export interface CloudWatchOutputConfig {
-  logGroupName?: string;
-  metricsNamespace?: string;
-  resultDestination?: ResultDestination;
+  logGroupName?: string | undefined;
+  metricsNamespace?: string | undefined;
+  resultDestination?: ResultDestination | undefined;
 }
 export interface OutputConfig {
   cloudWatchConfig: CloudWatchOutputConfig;
 }
 export interface CreateOnlineEvaluationConfigRequest {
-  clientToken?: string;
+  clientToken?: string | undefined;
   onlineEvaluationConfigName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   rule: Rule;
   dataSourceConfig: DataSourceConfig;
-  evaluators?: EvaluatorReference[];
-  insights?: Insight[];
-  clusteringConfig?: ClusteringConfig;
-  outputConfig?: OutputConfig;
+  evaluators?: EvaluatorReference[] | undefined;
+  insights?: Insight[] | undefined;
+  clusteringConfig?: ClusteringConfig | undefined;
+  outputConfig?: OutputConfig | undefined;
   evaluationExecutionRoleArn: string;
   enableOnCreate: boolean;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type OnlineEvaluationConfigArn = string;
 export type OnlineEvaluationConfigId = string;
@@ -3112,32 +3336,88 @@ export interface CreateOnlineEvaluationConfigResponse {
   onlineEvaluationConfigArn: string;
   onlineEvaluationConfigId: string;
   createdAt: Date;
-  outputConfig?: OutputConfig;
+  outputConfig?: OutputConfig | undefined;
   status: OnlineEvaluationConfigStatus;
   executionStatus: OnlineEvaluationExecutionStatus;
-  failureReason?: string;
+  failureReason?: string | undefined;
 }
 export type PaymentManagerId = string;
 export type PaymentConnectorName = string;
 export type PaymentsDescription = string;
-export type PaymentConnectorType = "CoinbaseCDP" | "StripePrivy" | (string & {});
+export type PaymentConnectorType =
+  | "CoinbaseCDP"
+  | "StripePrivy"
+  | "Stripe"
+  | "PayPal"
+  | "AmazonPay"
+  | "AwsBilling"
+  | (string & {});
 export type PaymentCredentialProviderArn = string;
 export interface PaymentCredentialProviderConfiguration {
   credentialProviderArn: string;
 }
+export interface AwsBillingConnectorConfiguration {
+  iamRoleArn: string;
+}
 export type CredentialsProviderConfiguration =
-  | { coinbaseCDP: PaymentCredentialProviderConfiguration; stripePrivy?: never }
-  | { coinbaseCDP?: never; stripePrivy: PaymentCredentialProviderConfiguration };
+  | {
+      coinbaseCDP: PaymentCredentialProviderConfiguration;
+      stripePrivy?: undefined;
+      stripe?: undefined;
+      payPal?: undefined;
+      amazonPay?: undefined;
+      awsBilling?: undefined;
+    }
+  | {
+      coinbaseCDP?: undefined;
+      stripePrivy: PaymentCredentialProviderConfiguration;
+      stripe?: undefined;
+      payPal?: undefined;
+      amazonPay?: undefined;
+      awsBilling?: undefined;
+    }
+  | {
+      coinbaseCDP?: undefined;
+      stripePrivy?: undefined;
+      stripe: PaymentCredentialProviderConfiguration;
+      payPal?: undefined;
+      amazonPay?: undefined;
+      awsBilling?: undefined;
+    }
+  | {
+      coinbaseCDP?: undefined;
+      stripePrivy?: undefined;
+      stripe?: undefined;
+      payPal: PaymentCredentialProviderConfiguration;
+      amazonPay?: undefined;
+      awsBilling?: undefined;
+    }
+  | {
+      coinbaseCDP?: undefined;
+      stripePrivy?: undefined;
+      stripe?: undefined;
+      payPal?: undefined;
+      amazonPay: PaymentCredentialProviderConfiguration;
+      awsBilling?: undefined;
+    }
+  | {
+      coinbaseCDP?: undefined;
+      stripePrivy?: undefined;
+      stripe?: undefined;
+      payPal?: undefined;
+      amazonPay?: undefined;
+      awsBilling: AwsBillingConnectorConfiguration;
+    };
 export type CredentialsProviderConfigurations = CredentialsProviderConfiguration[];
 export type PaymentConnectorProvisionMode = "MANUAL" | "QUICK_CREATE" | (string & {});
 export interface CreatePaymentConnectorRequest {
   paymentManagerId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   type: PaymentConnectorType;
-  credentialProviderConfigurations: CredentialsProviderConfiguration[];
-  provisionMode?: PaymentConnectorProvisionMode;
-  clientToken?: string;
+  credentialProviderConfigurations?: CredentialsProviderConfiguration[] | undefined;
+  provisionMode?: PaymentConnectorProvisionMode | undefined;
+  clientToken?: string | undefined;
 }
 export type PaymentConnectorId = string;
 export type PaymentConnectorStatus =
@@ -3163,20 +3443,26 @@ export interface CreatePaymentConnectorResponse {
   credentialProviderConfigurations: CredentialsProviderConfiguration[];
   createdAt: Date;
   status: PaymentConnectorStatus;
-  authorizationUrl?: string;
+  authorizationUrl?: string | undefined;
 }
-export type PaymentCredentialProviderVendorType = "CoinbaseCDP" | "StripePrivy" | (string & {});
+export type PaymentCredentialProviderVendorType =
+  | "CoinbaseCDP"
+  | "StripePrivy"
+  | "Stripe"
+  | "PayPal"
+  | "AmazonPay"
+  | (string & {});
 export type CoinbaseCdpApiKeyIdType = string;
 export type DefaultCoinbaseCdpApiKeySecretType = string | redacted.Redacted<string>;
 export type DefaultCoinbaseCdpWalletSecretType = string | redacted.Redacted<string>;
 export interface CoinbaseCdpConfigurationInput {
   apiKeyId: string;
-  apiKeySecret?: string | redacted.Redacted<string>;
-  apiKeySecretSource?: SecretSourceType;
-  apiKeySecretConfig?: SecretReference;
-  walletSecret?: string | redacted.Redacted<string>;
-  walletSecretSource?: SecretSourceType;
-  walletSecretConfig?: SecretReference;
+  apiKeySecret?: string | redacted.Redacted<string> | undefined;
+  apiKeySecretSource?: SecretSourceType | undefined;
+  apiKeySecretConfig?: SecretReference | undefined;
+  walletSecret?: string | redacted.Redacted<string> | undefined;
+  walletSecretSource?: SecretSourceType | undefined;
+  walletSecretConfig?: SecretReference | undefined;
 }
 export type StripePrivyAppIdType = string;
 export type DefaultStripePrivyAppSecretType = string | redacted.Redacted<string>;
@@ -3184,46 +3470,168 @@ export type DefaultStripePrivyAuthorizationPrivateKeyType = string | redacted.Re
 export type StripePrivyAuthorizationIdType = string;
 export interface StripePrivyConfigurationInput {
   appId: string;
-  appSecret?: string | redacted.Redacted<string>;
-  appSecretSource?: SecretSourceType;
-  appSecretConfig?: SecretReference;
-  authorizationPrivateKey?: string | redacted.Redacted<string>;
-  authorizationPrivateKeySource?: SecretSourceType;
-  authorizationPrivateKeyConfig?: SecretReference;
+  appSecret?: string | redacted.Redacted<string> | undefined;
+  appSecretSource?: SecretSourceType | undefined;
+  appSecretConfig?: SecretReference | undefined;
+  authorizationPrivateKey?: string | redacted.Redacted<string> | undefined;
+  authorizationPrivateKeySource?: SecretSourceType | undefined;
+  authorizationPrivateKeyConfig?: SecretReference | undefined;
   authorizationId: string;
 }
+export type DefaultStripeRestrictedKeyType = string | redacted.Redacted<string>;
+export type StripePublishableKeyType = string;
+export interface StripeConfigurationInput {
+  restrictedKey?: string | redacted.Redacted<string> | undefined;
+  restrictedKeySource?: SecretSourceType | undefined;
+  restrictedKeyConfig?: SecretReference | undefined;
+  publishableKey?: string | undefined;
+}
+export type PayPalClientIdType = string;
+export type DefaultPayPalClientSecretType = string | redacted.Redacted<string>;
+export type PayPalEnvironmentType = "LIVE" | "SANDBOX" | (string & {});
+export interface PayPalConfigurationInput {
+  clientId: string;
+  clientSecret?: string | redacted.Redacted<string> | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
+  clientSecretConfig?: SecretReference | undefined;
+  environment: PayPalEnvironmentType;
+}
+export type AmazonPayMerchantIdType = string;
+export type AmazonPayStoreIdType = string;
+export type DefaultAmazonPayAuthorizationTokenType = string | redacted.Redacted<string>;
+export type AmazonPayEnvironmentType = "LIVE" | "SANDBOX" | (string & {});
+export type AmazonPayRegionType = "NA" | "EU" | (string & {});
+export interface AmazonPayConfigurationInput {
+  merchantId: string;
+  storeId: string;
+  authorizationToken?: string | redacted.Redacted<string> | undefined;
+  authorizationTokenSource?: SecretSourceType | undefined;
+  authorizationTokenConfig?: SecretReference | undefined;
+  environment: AmazonPayEnvironmentType;
+  amazonPayRegion: AmazonPayRegionType;
+}
 export type PaymentProviderConfigurationInput =
-  | { coinbaseCdpConfiguration: CoinbaseCdpConfigurationInput; stripePrivyConfiguration?: never }
-  | { coinbaseCdpConfiguration?: never; stripePrivyConfiguration: StripePrivyConfigurationInput };
+  | {
+      coinbaseCdpConfiguration: CoinbaseCdpConfigurationInput;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration?: undefined;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration: StripePrivyConfigurationInput;
+      stripeConfiguration?: undefined;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration: StripeConfigurationInput;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration?: undefined;
+      payPalConfiguration: PayPalConfigurationInput;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration?: undefined;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration: AmazonPayConfigurationInput;
+    };
 export interface CreatePaymentCredentialProviderRequest {
   name: string;
   credentialProviderVendor: PaymentCredentialProviderVendorType;
   providerConfigurationInput: PaymentProviderConfigurationInput;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type PaymentCredentialProviderArnType = string;
 export interface CoinbaseCdpConfigurationOutput {
   apiKeyId: string;
   apiKeySecretArn: Secret;
-  apiKeySecretJsonKey?: string;
-  apiKeySecretSource?: SecretSourceType;
+  apiKeySecretJsonKey?: string | undefined;
+  apiKeySecretSource?: SecretSourceType | undefined;
   walletSecretArn: Secret;
-  walletSecretJsonKey?: string;
-  walletSecretSource?: SecretSourceType;
+  walletSecretJsonKey?: string | undefined;
+  walletSecretSource?: SecretSourceType | undefined;
 }
 export interface StripePrivyConfigurationOutput {
   appId: string;
   appSecretArn: Secret;
-  appSecretJsonKey?: string;
-  appSecretSource?: SecretSourceType;
+  appSecretJsonKey?: string | undefined;
+  appSecretSource?: SecretSourceType | undefined;
   authorizationPrivateKeyArn: Secret;
-  authorizationPrivateKeyJsonKey?: string;
-  authorizationPrivateKeySource?: SecretSourceType;
+  authorizationPrivateKeyJsonKey?: string | undefined;
+  authorizationPrivateKeySource?: SecretSourceType | undefined;
   authorizationId: string;
 }
+export type StripeConnectedAccountIdType = string;
+export interface StripeConfigurationOutput {
+  restrictedKeyArn: Secret;
+  restrictedKeyJsonKey?: string | undefined;
+  restrictedKeySource?: SecretSourceType | undefined;
+  connectedAccountId?: string | undefined;
+  publishableKey?: string | undefined;
+}
+export interface PayPalConfigurationOutput {
+  clientId: string;
+  clientSecretArn: Secret;
+  clientSecretJsonKey?: string | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
+  environment: PayPalEnvironmentType;
+}
+export interface AmazonPayConfigurationOutput {
+  merchantId: string;
+  storeId: string;
+  authorizationTokenArn: Secret;
+  authorizationTokenJsonKey?: string | undefined;
+  authorizationTokenSource?: SecretSourceType | undefined;
+  environment: AmazonPayEnvironmentType;
+  amazonPayRegion?: AmazonPayRegionType | undefined;
+}
 export type PaymentProviderConfigurationOutput =
-  | { coinbaseCdpConfiguration: CoinbaseCdpConfigurationOutput; stripePrivyConfiguration?: never }
-  | { coinbaseCdpConfiguration?: never; stripePrivyConfiguration: StripePrivyConfigurationOutput };
+  | {
+      coinbaseCdpConfiguration: CoinbaseCdpConfigurationOutput;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration?: undefined;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration: StripePrivyConfigurationOutput;
+      stripeConfiguration?: undefined;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration: StripeConfigurationOutput;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration?: undefined;
+      payPalConfiguration: PayPalConfigurationOutput;
+      amazonPayConfiguration?: undefined;
+    }
+  | {
+      coinbaseCdpConfiguration?: undefined;
+      stripePrivyConfiguration?: undefined;
+      stripeConfiguration?: undefined;
+      payPalConfiguration?: undefined;
+      amazonPayConfiguration: AmazonPayConfigurationOutput;
+    };
 export interface CreatePaymentCredentialProviderResponse {
   name: string;
   credentialProviderVendor: PaymentCredentialProviderVendorType;
@@ -3234,13 +3642,13 @@ export type PaymentManagerName = string;
 export type PaymentsAuthorizerType = "CUSTOM_JWT" | "AWS_IAM" | (string & {});
 export interface CreatePaymentManagerRequest {
   name: string;
-  description?: string;
+  description?: string | undefined;
   authorizerType: PaymentsAuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
   roleArn: string;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
-  kmsKeyArn?: string;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export type PaymentManagerArn = string;
 export type PaymentManagerStatus =
@@ -3257,13 +3665,13 @@ export interface CreatePaymentManagerResponse {
   paymentManagerId: string;
   name: string;
   authorizerType: PaymentsAuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
   roleArn: string;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
   createdAt: Date;
   status: PaymentManagerStatus;
-  tags?: { [key: string]: string | undefined };
-  kmsKeyArn?: string;
+  tags?: { [key: string]: string | undefined } | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export type PolicyName = string;
 export type Statement = string;
@@ -3279,19 +3687,19 @@ export interface PolicyStatement {
   statement: string;
 }
 export type PolicyDefinition =
-  | { cedar: CedarPolicy; policyGeneration?: never; policy?: never }
-  | { cedar?: never; policyGeneration: PolicyGenerationDetails; policy?: never }
-  | { cedar?: never; policyGeneration?: never; policy: PolicyStatement };
+  | { cedar: CedarPolicy; policyGeneration?: undefined; policy?: undefined }
+  | { cedar?: undefined; policyGeneration: PolicyGenerationDetails; policy?: undefined }
+  | { cedar?: undefined; policyGeneration?: undefined; policy: PolicyStatement };
 export type PolicyValidationMode = "FAIL_ON_ANY_FINDINGS" | "IGNORE_ALL_FINDINGS" | (string & {});
 export type EnforcementMode = "ACTIVE" | "LOG_ONLY" | (string & {});
 export interface CreatePolicyRequest {
   name: string;
   definition: PolicyDefinition;
-  description?: string | redacted.Redacted<string>;
-  validationMode?: PolicyValidationMode;
-  enforcementMode?: EnforcementMode;
+  description?: string | redacted.Redacted<string> | undefined;
+  validationMode?: PolicyValidationMode | undefined;
+  enforcementMode?: EnforcementMode | undefined;
   policyEngineId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export type PolicyArn = string;
 export type PolicyStatus =
@@ -3312,18 +3720,37 @@ export interface CreatePolicyResponse {
   updatedAt: Date;
   policyArn: string;
   status: PolicyStatus;
-  enforcementMode?: EnforcementMode;
+  enforcementMode?: EnforcementMode | undefined;
   definition: PolicyDefinition;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
 }
 export type PolicyEngineName = string;
+export type PolicyInformationProviderTemplateId = string;
+export interface PolicyInformationProviderApiKeyCredentialProvider {
+  arn: string;
+}
+export interface PolicyInformationProviderIamCredentials {}
+export type PolicyInformationProviderCredentialProvider =
+  | { apiKey: PolicyInformationProviderApiKeyCredentialProvider; iam?: undefined }
+  | { apiKey?: undefined; iam: PolicyInformationProviderIamCredentials };
+export type PolicyInformationProviderUrl = string;
+export interface CreatePolicyInformationProviderConfiguration {
+  credentialProvider: PolicyInformationProviderCredentialProvider;
+  url?: string | undefined;
+}
+export type CreatePolicyInformationProviderConfigurations = {
+  [key: string]: CreatePolicyInformationProviderConfiguration | undefined;
+};
 export interface CreatePolicyEngineRequest {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  clientToken?: string;
-  encryptionKeyArn?: string;
-  tags?: { [key: string]: string | undefined };
+  description?: string | redacted.Redacted<string> | undefined;
+  clientToken?: string | undefined;
+  encryptionKeyArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  policyInformationProviderConfiguration?:
+    | { [key: string]: CreatePolicyInformationProviderConfiguration | undefined }
+    | undefined;
 }
 export type PolicyEngineArn = string;
 export type PolicyEngineStatus =
@@ -3335,6 +3762,55 @@ export type PolicyEngineStatus =
   | "UPDATE_FAILED"
   | "DELETE_FAILED"
   | (string & {});
+export type PolicyInformationProviderSettingName = string;
+export type PolicyInformationProviderSettings = { [key: string]: any | undefined };
+export type PolicyInformationProviderCapabilityName = string;
+export type PolicyInformationProviderParameterTypeName =
+  | "string"
+  | "integer"
+  | "long"
+  | "bool"
+  | "decimal"
+  | "set"
+  | "record"
+  | (string & {});
+export type PolicyInformationProviderFields = {
+  [key: string]: PolicyInformationProviderParameterType | undefined;
+};
+export type PolicyInformationProviderRequiredFields = string[];
+export interface PolicyInformationProviderParameterType {
+  parameterType: PolicyInformationProviderParameterTypeName;
+  items?: PolicyInformationProviderParameterType | undefined;
+  fields?: { [key: string]: PolicyInformationProviderParameterType | undefined } | undefined;
+  required?: string[] | undefined;
+}
+export type PolicyInformationProviderParameterTypes = PolicyInformationProviderParameterType[];
+export type PolicyInformationProviderMethodName = string;
+export interface PolicyInformationProviderMethod {
+  inputType: PolicyInformationProviderParameterType;
+  argumentTypes: PolicyInformationProviderParameterType[];
+  outputType: PolicyInformationProviderParameterType;
+}
+export type PolicyInformationProviderMethods = {
+  [key: string]: PolicyInformationProviderMethod | undefined;
+};
+export interface PolicyInformationProviderCapability {
+  argumentTypes: PolicyInformationProviderParameterType[];
+  outputType: PolicyInformationProviderParameterType;
+  availableMethods?: { [key: string]: PolicyInformationProviderMethod | undefined } | undefined;
+}
+export type PolicyInformationProviderCapabilities = {
+  [key: string]: PolicyInformationProviderCapability | undefined;
+};
+export interface PolicyInformationProviderConfiguration {
+  credentialProvider: PolicyInformationProviderCredentialProvider;
+  url: string;
+  settings: { [key: string]: any | undefined };
+  providerCapabilities: { [key: string]: PolicyInformationProviderCapability | undefined };
+}
+export type PolicyInformationProviderConfigurations = {
+  [key: string]: PolicyInformationProviderConfiguration | undefined;
+};
 export interface CreatePolicyEngineResponse {
   policyEngineId: string;
   name: string;
@@ -3342,22 +3818,25 @@ export interface CreatePolicyEngineResponse {
   updatedAt: Date;
   policyEngineArn: string;
   status: PolicyEngineStatus;
-  encryptionKeyArn?: string;
-  description?: string | redacted.Redacted<string>;
+  encryptionKeyArn?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
+  policyInformationProviderConfiguration?:
+    | { [key: string]: PolicyInformationProviderConfiguration | undefined }
+    | undefined;
 }
 export type RegistryName = string;
 export type RegistryAuthorizerType = "CUSTOM_JWT" | "AWS_IAM" | (string & {});
 export interface ApprovalConfiguration {
-  autoApproval?: boolean;
+  autoApproval?: boolean | undefined;
 }
 export interface CreateRegistryRequest {
   name: string;
-  description?: string | redacted.Redacted<string>;
-  authorizerType?: RegistryAuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  clientToken?: string;
-  approvalConfiguration?: ApprovalConfiguration;
+  description?: string | redacted.Redacted<string> | undefined;
+  authorizerType?: RegistryAuthorizerType | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  clientToken?: string | undefined;
+  approvalConfiguration?: ApprovalConfiguration | undefined;
 }
 export type RegistryArn = string;
 export interface CreateRegistryResponse {
@@ -3369,43 +3848,43 @@ export type DescriptorType = "MCP" | "A2A" | "CUSTOM" | "AGENT_SKILLS" | (string
 export type SchemaVersion = string;
 export type InlineContent = string;
 export interface ServerDefinition {
-  schemaVersion?: string;
-  inlineContent?: string;
+  schemaVersion?: string | undefined;
+  inlineContent?: string | undefined;
 }
 export interface ToolsDefinition {
-  protocolVersion?: string;
-  inlineContent?: string;
+  protocolVersion?: string | undefined;
+  inlineContent?: string | undefined;
 }
 export interface McpDescriptor {
-  server?: ServerDefinition;
-  tools?: ToolsDefinition;
+  server?: ServerDefinition | undefined;
+  tools?: ToolsDefinition | undefined;
 }
 export interface AgentCardDefinition {
-  schemaVersion?: string;
-  inlineContent?: string;
+  schemaVersion?: string | undefined;
+  inlineContent?: string | undefined;
 }
 export interface A2aDescriptor {
-  agentCard?: AgentCardDefinition;
+  agentCard?: AgentCardDefinition | undefined;
 }
 export interface CustomDescriptor {
-  inlineContent?: string;
+  inlineContent?: string | undefined;
 }
 export interface SkillMdDefinition {
-  inlineContent?: string;
+  inlineContent?: string | undefined;
 }
 export interface SkillDefinition {
-  schemaVersion?: string;
-  inlineContent?: string;
+  schemaVersion?: string | undefined;
+  inlineContent?: string | undefined;
 }
 export interface AgentSkillsDescriptor {
-  skillMd?: SkillMdDefinition;
-  skillDefinition?: SkillDefinition;
+  skillMd?: SkillMdDefinition | undefined;
+  skillDefinition?: SkillDefinition | undefined;
 }
 export interface Descriptors {
-  mcp?: McpDescriptor;
-  a2a?: A2aDescriptor;
-  custom?: CustomDescriptor;
-  agentSkills?: AgentSkillsDescriptor;
+  mcp?: McpDescriptor | undefined;
+  a2a?: A2aDescriptor | undefined;
+  custom?: CustomDescriptor | undefined;
+  agentSkills?: AgentSkillsDescriptor | undefined;
 }
 export type RegistryRecordVersion = string;
 export type SynchronizationType = "URL" | (string & {});
@@ -3417,24 +3896,27 @@ export type ScopeList = string[];
 export type CustomParameterMap = { [key: string]: string | undefined };
 export interface RegistryRecordOAuthCredentialProvider {
   providerArn: string;
-  grantType?: RegistryRecordOAuthGrantType;
-  scopes?: string[];
-  customParameters?: { [key: string]: string | undefined };
+  grantType?: RegistryRecordOAuthGrantType | undefined;
+  scopes?: string[] | undefined;
+  customParameters?: { [key: string]: string | undefined } | undefined;
 }
 export type IamRoleArn = string;
 export type IamSigningServiceName = string;
 export type IamSigningRegion = string;
 export interface RegistryRecordIamCredentialProvider {
-  roleArn?: string;
-  service?: string;
-  region?: string;
+  roleArn?: string | undefined;
+  service?: string | undefined;
+  region?: string | undefined;
 }
 export type RegistryRecordCredentialProviderUnion =
   | {
       oauthCredentialProvider: RegistryRecordOAuthCredentialProvider;
-      iamCredentialProvider?: never;
+      iamCredentialProvider?: undefined;
     }
-  | { oauthCredentialProvider?: never; iamCredentialProvider: RegistryRecordIamCredentialProvider };
+  | {
+      oauthCredentialProvider?: undefined;
+      iamCredentialProvider: RegistryRecordIamCredentialProvider;
+    };
 export interface RegistryRecordCredentialProviderConfiguration {
   credentialProviderType: RegistryRecordCredentialProviderType;
   credentialProvider: RegistryRecordCredentialProviderUnion;
@@ -3443,21 +3925,21 @@ export type RegistryRecordCredentialProviderConfigurationList =
   RegistryRecordCredentialProviderConfiguration[];
 export interface FromUrlSynchronizationConfiguration {
   url: string;
-  credentialProviderConfigurations?: RegistryRecordCredentialProviderConfiguration[];
+  credentialProviderConfigurations?: RegistryRecordCredentialProviderConfiguration[] | undefined;
 }
 export interface SynchronizationConfiguration {
-  fromUrl?: FromUrlSynchronizationConfiguration;
+  fromUrl?: FromUrlSynchronizationConfiguration | undefined;
 }
 export interface CreateRegistryRecordRequest {
   registryId: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   descriptorType: DescriptorType;
-  descriptors?: Descriptors;
-  recordVersion?: string;
-  synchronizationType?: SynchronizationType;
-  synchronizationConfiguration?: SynchronizationConfiguration;
-  clientToken?: string;
+  descriptors?: Descriptors | undefined;
+  recordVersion?: string | undefined;
+  synchronizationType?: SynchronizationType | undefined;
+  synchronizationConfiguration?: SynchronizationConfiguration | undefined;
+  clientToken?: string | undefined;
 }
 export type RegistryRecordArn = string;
 export type RegistryRecordStatus =
@@ -3479,34 +3961,34 @@ export type ResourceOauth2ReturnUrlType = string;
 export type ResourceOauth2ReturnUrlListType = string[];
 export interface CreateWorkloadIdentityRequest {
   name: string;
-  allowedResourceOauth2ReturnUrls?: string[];
-  tags?: { [key: string]: string | undefined };
+  allowedResourceOauth2ReturnUrls?: string[] | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type WorkloadIdentityArnType = string;
 export interface CreateWorkloadIdentityResponse {
   name: string;
   workloadIdentityArn: string;
-  allowedResourceOauth2ReturnUrls?: string[];
+  allowedResourceOauth2ReturnUrls?: string[] | undefined;
 }
 export interface DeleteAgentRuntimeRequest {
   agentRuntimeId: string;
-  agentRuntimeVersion?: string;
-  clientToken?: string;
+  agentRuntimeVersion?: string | undefined;
+  clientToken?: string | undefined;
 }
 export interface DeleteAgentRuntimeResponse {
   status: AgentRuntimeStatus;
-  agentRuntimeId?: string;
-  agentRuntimeVersion?: string;
+  agentRuntimeId?: string | undefined;
+  agentRuntimeVersion?: string | undefined;
 }
 export interface DeleteAgentRuntimeEndpointRequest {
   agentRuntimeId: string;
   endpointName: string | redacted.Redacted<string>;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteAgentRuntimeEndpointResponse {
   status: AgentRuntimeEndpointStatus;
-  agentRuntimeId?: string;
-  endpointName?: string | redacted.Redacted<string>;
+  agentRuntimeId?: string | undefined;
+  endpointName?: string | redacted.Redacted<string> | undefined;
 }
 export interface DeleteApiKeyCredentialProviderRequest {
   name: string;
@@ -3514,7 +3996,7 @@ export interface DeleteApiKeyCredentialProviderRequest {
 export interface DeleteApiKeyCredentialProviderResponse {}
 export interface DeleteBrowserRequest {
   browserId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteBrowserResponse {
   browserId: string;
@@ -3523,18 +4005,18 @@ export interface DeleteBrowserResponse {
 }
 export interface DeleteBrowserProfileRequest {
   profileId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteBrowserProfileResponse {
   profileId: string;
   profileArn: string;
   status: BrowserProfileStatus;
   lastUpdatedAt: Date;
-  lastSavedAt?: Date;
+  lastSavedAt?: Date | undefined;
 }
 export interface DeleteCapacityProviderInput {
   capacityProviderId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteCapacityProviderOutput {
   capacityProviderId: string;
@@ -3542,7 +4024,7 @@ export interface DeleteCapacityProviderOutput {
 }
 export interface DeleteCodeInterpreterRequest {
   codeInterpreterId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteCodeInterpreterResponse {
   codeInterpreterId: string;
@@ -3573,7 +4055,7 @@ export interface DeleteConsentPortalRequest {
 export interface DeleteConsentPortalResponse {}
 export interface DeleteDatasetRequest {
   datasetId: string;
-  datasetVersion?: string;
+  datasetVersion?: string | undefined;
 }
 export interface DeleteDatasetResponse {
   datasetArn: string;
@@ -3584,7 +4066,7 @@ export interface DeleteDatasetResponse {
 }
 export interface DeleteDatasetExamplesRequest {
   datasetId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   exampleIds: string[];
 }
 export interface DeleteDatasetExamplesResponse {
@@ -3609,7 +4091,7 @@ export interface DeleteGatewayRequest {
 export interface DeleteGatewayResponse {
   gatewayId: string;
   status: GatewayStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
 }
 export interface DeleteGatewayRateLimitRequest {
   gatewayIdentifier: string;
@@ -3635,31 +4117,31 @@ export interface DeleteGatewayTargetResponse {
   gatewayArn: string;
   targetId: string;
   status: TargetStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
 }
 export interface DeleteHarnessRequest {
   harnessId: string;
-  clientToken?: string;
-  deleteManagedMemory?: boolean;
+  clientToken?: string | undefined;
+  deleteManagedMemory?: boolean | undefined;
 }
 export interface DeleteHarnessResponse {
-  harness?: Harness;
+  harness?: Harness | undefined;
 }
 export interface DeleteHarnessEndpointRequest {
   harnessId: string;
   endpointName: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteHarnessEndpointResponse {
   endpoint: HarnessEndpoint;
 }
 export interface DeleteMemoryInput {
-  clientToken?: string;
+  clientToken?: string | undefined;
   memoryId: string;
 }
 export interface DeleteMemoryOutput {
   memoryId: string;
-  status?: MemoryStatus;
+  status?: MemoryStatus | undefined;
 }
 export interface DeleteOauth2CredentialProviderRequest {
   name: string;
@@ -3676,11 +4158,11 @@ export interface DeleteOnlineEvaluationConfigResponse {
 export interface DeletePaymentConnectorRequest {
   paymentManagerId: string;
   paymentConnectorId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeletePaymentConnectorResponse {
   status: PaymentConnectorStatus;
-  paymentConnectorId?: string;
+  paymentConnectorId?: string | undefined;
 }
 export interface DeletePaymentCredentialProviderRequest {
   name: string;
@@ -3688,11 +4170,11 @@ export interface DeletePaymentCredentialProviderRequest {
 export interface DeletePaymentCredentialProviderResponse {}
 export interface DeletePaymentManagerRequest {
   paymentManagerId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeletePaymentManagerResponse {
   status: PaymentManagerStatus;
-  paymentManagerId?: string;
+  paymentManagerId?: string | undefined;
 }
 export interface DeletePolicyRequest {
   policyEngineId: string;
@@ -3706,9 +4188,9 @@ export interface DeletePolicyResponse {
   updatedAt: Date;
   policyArn: string;
   status: PolicyStatus;
-  enforcementMode?: EnforcementMode;
+  enforcementMode?: EnforcementMode | undefined;
   definition: PolicyDefinition;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
 }
 export interface DeletePolicyEngineRequest {
@@ -3721,9 +4203,12 @@ export interface DeletePolicyEngineResponse {
   updatedAt: Date;
   policyEngineArn: string;
   status: PolicyEngineStatus;
-  encryptionKeyArn?: string;
-  description?: string | redacted.Redacted<string>;
+  encryptionKeyArn?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
+  policyInformationProviderConfiguration?:
+    | { [key: string]: PolicyInformationProviderConfiguration | undefined }
+    | undefined;
 }
 export interface DeleteRegistryRequest {
   registryId: string;
@@ -3754,13 +4239,44 @@ export interface DeleteWorkloadIdentityRequest {
   name: string;
 }
 export interface DeleteWorkloadIdentityResponse {}
+export type AgentInsightStoreId = string;
+export interface GetAgentInsightStoreRequest {
+  agentInsightStoreId: string;
+}
+export type AgentInsightStoreArn = string;
+export type AgentInsightStoreStatus = "ACTIVE" | "UPDATING" | "INACTIVE" | "ERROR" | (string & {});
+export type AgentInsightStoreEnablementStatus = "ENABLED" | "DISABLED" | (string & {});
+export type AgentInsightStoreEncryptionMode =
+  | "AWS_OWNED_KMS_KEY"
+  | "CUSTOMER_MANAGED_KMS"
+  | (string & {});
+export interface AgentInsightStoreEncryptionConfiguration {
+  mode: AgentInsightStoreEncryptionMode;
+  kmsKeyArn?: string | undefined;
+}
+export type AgentInsightStoreFailureReason = string | redacted.Redacted<string>;
+export interface GetAgentInsightStoreResponse {
+  agentInsightStoreArn: string;
+  agentInsightStoreId: string;
+  status: AgentInsightStoreStatus;
+  enablementStatus: AgentInsightStoreEnablementStatus;
+  encryptionConfiguration: AgentInsightStoreEncryptionConfiguration;
+  createdAt: Date;
+  updatedAt: Date;
+  failureReason?: string | redacted.Redacted<string> | undefined;
+}
 export interface GetAgentRuntimeRequest {
   agentRuntimeId: string;
-  agentRuntimeVersion?: string;
+  agentRuntimeVersion?: string | undefined;
 }
 export interface RuntimeMetadataConfiguration {
   requireMMDSV2: boolean;
 }
+export type AgentRuntimeQuarantineStatus =
+  | "QUARANTINING"
+  | "QUARANTINED"
+  | "UNQUARANTINING"
+  | (string & {});
 export interface GetAgentRuntimeResponse {
   agentRuntimeArn: string;
   agentRuntimeName: string;
@@ -3769,23 +4285,29 @@ export interface GetAgentRuntimeResponse {
   createdAt: Date;
   lastUpdatedAt: Date;
   roleArn: string;
-  networkConfiguration?: NetworkConfiguration;
+  networkConfiguration?: NetworkConfiguration | undefined;
   status: AgentRuntimeStatus;
   lifecycleConfiguration: LifecycleConfiguration;
-  failureReason?: string;
-  description?: string | redacted.Redacted<string>;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
-  agentRuntimeArtifact?: AgentRuntimeArtifact;
-  protocolConfiguration?: ProtocolConfiguration;
-  environmentVariables?: { [key: string]: string | undefined };
-  authorizerConfiguration?: AuthorizerConfiguration;
-  requestHeaderConfiguration?: RequestHeaderConfiguration;
-  metadataConfiguration?: RuntimeMetadataConfiguration;
-  filesystemConfigurations?: FilesystemConfiguration[];
-  capacityProviderConfiguration?: CapacityProviderConfiguration & {
-    capacityProviderArn: CapacityProviderArn;
-  };
-  platformVersion?: string;
+  hooksConfiguration?: RuntimeHooksConfiguration | undefined;
+  failureReason?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
+  agentRuntimeArtifact?: AgentRuntimeArtifact | undefined;
+  protocolConfiguration?: ProtocolConfiguration | undefined;
+  environmentVariables?: { [key: string]: string | undefined } | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  requestHeaderConfiguration?: RequestHeaderConfiguration | undefined;
+  metadataConfiguration?: RuntimeMetadataConfiguration | undefined;
+  filesystemConfigurations?: FilesystemConfiguration[] | undefined;
+  capacityProviderConfiguration?:
+    | (CapacityProviderConfiguration & { capacityProviderArn: CapacityProviderArn })
+    | undefined;
+  platformVersion?: string | undefined;
+  allowedPorts?: AllowedPort[] | undefined;
+  resourceConfigurations?: ResourceConfiguration[] | undefined;
+  cpuConfigurations?: CpuConfiguration[] | undefined;
+  quarantineStatus?: AgentRuntimeQuarantineStatus | undefined;
 }
 export interface GetAgentRuntimeEndpointRequest {
   agentRuntimeId: string;
@@ -3793,25 +4315,26 @@ export interface GetAgentRuntimeEndpointRequest {
 }
 export type AgentRuntimeEndpointId = string;
 export interface GetAgentRuntimeEndpointResponse {
-  liveVersion?: string;
-  targetVersion?: string;
+  liveVersion?: string | undefined;
+  targetVersion?: string | undefined;
   agentRuntimeEndpointArn: string;
   agentRuntimeArn: string;
-  description?: string;
+  description?: string | undefined;
   status: AgentRuntimeEndpointStatus;
   createdAt: Date;
   lastUpdatedAt: Date;
-  failureReason?: string;
+  failureReason?: string | undefined;
   name: string | redacted.Redacted<string>;
   id: string;
+  quarantineStatus?: AgentRuntimeQuarantineStatus | undefined;
 }
 export interface GetApiKeyCredentialProviderRequest {
   name: string;
 }
 export interface GetApiKeyCredentialProviderResponse {
   apiKeySecretArn: Secret;
-  apiKeySecretJsonKey?: string;
-  apiKeySecretSource?: SecretSourceType;
+  apiKeySecretJsonKey?: string | undefined;
+  apiKeySecretSource?: SecretSourceType | undefined;
   name: string;
   credentialProviderArn: string;
   createdTime: Date;
@@ -3827,16 +4350,16 @@ export interface GetBrowserResponse {
   browserId: string;
   browserArn: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  executionRoleArn?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  executionRoleArn?: string | undefined;
   networkConfiguration: BrowserNetworkConfiguration;
-  recording?: RecordingConfig;
-  browserSigning?: BrowserSigningConfigOutput;
-  enterprisePolicies?: BrowserEnterprisePolicy[];
-  certificates?: Certificate[];
-  filesystemConfigurations?: ToolsFileSystemConfiguration[];
+  recording?: RecordingConfig | undefined;
+  browserSigning?: BrowserSigningConfigOutput | undefined;
+  enterprisePolicies?: BrowserEnterprisePolicy[] | undefined;
+  certificates?: Certificate[] | undefined;
+  filesystemConfigurations?: ToolsFileSystemConfiguration[] | undefined;
   status: BrowserStatus;
-  failureReason?: string;
+  failureReason?: string | undefined;
   createdAt: Date;
   lastUpdatedAt: Date;
 }
@@ -3848,13 +4371,13 @@ export interface GetBrowserProfileResponse {
   profileId: string;
   profileArn: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   status: BrowserProfileStatus;
   createdAt: Date;
   lastUpdatedAt: Date;
-  lastSavedAt?: Date;
-  lastSavedBrowserSessionId?: string;
-  lastSavedBrowserId?: string;
+  lastSavedAt?: Date | undefined;
+  lastSavedBrowserSessionId?: string | undefined;
+  lastSavedBrowserId?: string | undefined;
 }
 export interface GetCapacityProviderInput {
   capacityProviderId: string;
@@ -3870,9 +4393,9 @@ export interface GetCapacityProviderOutput {
   capacityProviderArn: string;
   name: string;
   status: CapacityProviderStatus;
-  description?: string | redacted.Redacted<string>;
-  statusCode?: CapacityProviderStatusCode;
-  statusReason?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  statusCode?: CapacityProviderStatusCode | undefined;
+  statusReason?: string | undefined;
   permissionsConfiguration: PermissionsConfiguration;
   computeConfiguration: ComputeConfiguration;
   createdAt: Date;
@@ -3885,38 +4408,38 @@ export interface GetCodeInterpreterResponse {
   codeInterpreterId: string;
   codeInterpreterArn: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  executionRoleArn?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  executionRoleArn?: string | undefined;
   networkConfiguration: CodeInterpreterNetworkConfiguration;
   status: CodeInterpreterStatus;
-  certificates?: Certificate[];
-  filesystemConfigurations?: ToolsFileSystemConfiguration[];
-  failureReason?: string;
+  certificates?: Certificate[] | undefined;
+  filesystemConfigurations?: ToolsFileSystemConfiguration[] | undefined;
+  failureReason?: string | undefined;
   createdAt: Date;
   lastUpdatedAt: Date;
 }
 export interface GetConfigurationBundleRequest {
   bundleId: string;
-  branchName?: string;
+  branchName?: string | undefined;
 }
 export type ConfigurationBundleVersionList = string[];
 export interface VersionLineageMetadata {
-  parentVersionIds?: string[];
-  branchName?: string;
-  createdBy?: VersionCreatedBySource;
-  commitMessage?: string;
+  parentVersionIds?: string[] | undefined;
+  branchName?: string | undefined;
+  createdBy?: VersionCreatedBySource | undefined;
+  commitMessage?: string | undefined;
 }
 export interface GetConfigurationBundleResponse {
   bundleArn: string;
   bundleId: string;
   bundleName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   versionId: string;
   components: { [key: string]: ComponentConfiguration | undefined };
-  lineageMetadata?: VersionLineageMetadata;
+  lineageMetadata?: VersionLineageMetadata | undefined;
   createdAt: Date;
   updatedAt: Date;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
 }
 export interface GetConfigurationBundleVersionRequest {
   bundleId: string;
@@ -3926,13 +4449,13 @@ export interface GetConfigurationBundleVersionResponse {
   bundleArn: string;
   bundleId: string;
   bundleName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   versionId: string;
   components: { [key: string]: ComponentConfiguration | undefined };
-  lineageMetadata?: VersionLineageMetadata;
+  lineageMetadata?: VersionLineageMetadata | undefined;
   createdAt: Date;
   versionCreatedAt: Date;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
 }
 export interface GetConsentPortalRequest {
   consentPortalIdentifier: string;
@@ -3942,43 +4465,49 @@ export interface GetConsentPortalResponse {
   consentPortalArn: string;
   consentPortalId: string;
   createdAt: Date;
-  description?: string;
+  description?: string | undefined;
   executionRoleArn: string;
   idpConfig: ConsentPortalIdpConfig;
   name: string;
-  portalUrl?: string;
+  portalUrl?: string | undefined;
   status: ConsentPortalStatus;
-  statusReason?: string;
+  statusReason?: string | undefined;
   updatedAt: Date;
 }
 export interface GetDatasetRequest {
   datasetId: string;
-  datasetVersion?: string;
+  datasetVersion?: string | undefined;
 }
 export type DraftStatus = "MODIFIED" | "UNMODIFIED" | (string & {});
+export interface ExampleCountByField {
+  turns: number;
+  input: number;
+  actorProfile: number;
+}
 export type DownloadUrl = string | redacted.Redacted<string>;
 export interface GetDatasetResponse {
   datasetArn: string;
   datasetId: string;
   datasetVersion: string;
   datasetName: string;
-  description?: string;
+  description?: string | undefined;
   status: DatasetStatus;
-  draftStatus?: DraftStatus;
-  failureReason?: string;
-  schemaType: DatasetSchemaType;
-  kmsKeyArn?: string;
+  draftStatus?: DraftStatus | undefined;
+  failureReason?: string | undefined;
+  schemaType?: DatasetSchemaType | undefined;
+  kmsKeyArn?: string | undefined;
   exampleCount: number;
-  downloadUrl?: string | redacted.Redacted<string>;
-  downloadUrlExpiresAt?: Date;
+  exampleCountByField?: ExampleCountByField | undefined;
+  downloadUrl?: string | redacted.Redacted<string> | undefined;
+  downloadUrlExpiresAt?: Date | undefined;
   createdAt: Date;
   updatedAt: Date;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type IncludedData = "ALL_DATA" | "METADATA_ONLY" | (string & {});
 export interface GetEvaluatorRequest {
   evaluatorId: string;
-  includedData?: IncludedData;
+  includedData?: IncludedData | undefined;
 }
 export type EvaluatorName = string;
 export type EvaluatorType =
@@ -3993,16 +4522,16 @@ export interface GetEvaluatorResponse {
   evaluatorArn: string;
   evaluatorId: string;
   evaluatorName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   evaluatorConfig: EvaluatorConfig;
-  evaluatorType?: EvaluatorType;
-  provider?: Provider;
+  evaluatorType?: EvaluatorType | undefined;
+  provider?: Provider | undefined;
   level: EvaluatorLevel;
   status: EvaluatorStatus;
   createdAt: Date;
   updatedAt: Date;
-  lockedForModification?: boolean;
-  kmsKeyArn?: string;
+  lockedForModification?: boolean | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export interface GetGatewayRequest {
   gatewayIdentifier: string;
@@ -4010,26 +4539,28 @@ export interface GetGatewayRequest {
 export interface GetGatewayResponse {
   gatewayArn: string;
   gatewayId: string;
-  gatewayUrl?: string;
+  gatewayUrl?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
   status: GatewayStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  roleArn?: string;
-  protocolType?: GatewayProtocolType;
-  protocolConfiguration?: GatewayProtocolConfiguration;
+  description?: string | redacted.Redacted<string> | undefined;
+  roleArn?: string | undefined;
+  protocolType?: GatewayProtocolType | undefined;
+  protocolConfiguration?: GatewayProtocolConfiguration | undefined;
   authorizerType: AuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  kmsKeyArn?: string;
-  customTransformConfiguration?: CustomTransformConfiguration;
-  interceptorConfigurations?: GatewayInterceptorConfiguration[];
-  policyEngineConfiguration?: GatewayPolicyEngineConfiguration;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
-  exceptionLevel?: ExceptionLevel;
-  webAclArn?: string;
-  wafConfiguration?: WafConfiguration;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  kmsKeyArn?: string | undefined;
+  customTransformConfiguration?: CustomTransformConfiguration | undefined;
+  interceptorConfigurations?: GatewayInterceptorConfiguration[] | undefined;
+  policyEngineConfiguration?: GatewayPolicyEngineConfiguration | undefined;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
+  exceptionLevel?: ExceptionLevel | undefined;
+  webAclArn?: string | undefined;
+  wafConfiguration?: WafConfiguration | undefined;
+  domainOverride?: DomainOverride | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export interface GetGatewayRateLimitRequest {
   gatewayIdentifier: string;
@@ -4038,7 +4569,7 @@ export interface GetGatewayRateLimitRequest {
 export interface GetGatewayRateLimitResponse {
   rateLimitId: string;
   gatewayIdentifier: string;
-  description?: string;
+  description?: string | undefined;
   dimensionKeys: string[];
   entries: LimitEntry[];
   status: GatewayRateLimitStatus;
@@ -4053,13 +4584,13 @@ export interface GetGatewayRuleResponse {
   ruleId: string;
   gatewayArn: string;
   priority: number;
-  conditions?: Condition[];
+  conditions?: Condition[] | undefined;
   actions: Action[];
-  description?: string;
+  description?: string | undefined;
   createdAt: Date;
   status: GatewayRuleStatus;
-  system?: SystemManagedBlock;
-  updatedAt?: Date;
+  system?: SystemManagedBlock | undefined;
+  updatedAt?: Date | undefined;
 }
 export interface GetGatewayTargetRequest {
   gatewayIdentifier: string;
@@ -4071,22 +4602,22 @@ export interface GetGatewayTargetResponse {
   createdAt: Date;
   updatedAt: Date;
   status: TargetStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
   name: string | redacted.Redacted<string>;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   targetConfiguration: TargetConfiguration;
   credentialProviderConfigurations: CredentialProviderConfiguration[];
-  lastSynchronizedAt?: Date;
-  metadataConfiguration?: MetadataConfiguration;
-  privateEndpoint?: PrivateEndpoint;
-  privateEndpointManagedResources?: ManagedResourceDetails[];
-  authorizationData?: AuthorizationData;
-  protocolType?: TargetProtocolType;
-  certificateConfigurations?: CertificateConfiguration[];
+  lastSynchronizedAt?: Date | undefined;
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  privateEndpointManagedResources?: ManagedResourceDetails[] | undefined;
+  authorizationData?: AuthorizationData | undefined;
+  protocolType?: TargetProtocolType | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
 }
 export interface GetHarnessRequest {
   harnessId: string;
-  harnessVersion?: string;
+  harnessVersion?: string | undefined;
 }
 export interface GetHarnessResponse {
   harness: Harness;
@@ -4101,7 +4632,7 @@ export interface GetHarnessEndpointResponse {
 export type MemoryView = "full" | "without_decryption" | (string & {});
 export interface GetMemoryInput {
   memoryId: string;
-  view?: MemoryView;
+  view?: MemoryView | undefined;
 }
 export interface GetMemoryOutput {
   memory: Memory;
@@ -4111,17 +4642,17 @@ export interface GetOauth2CredentialProviderRequest {
 }
 export interface GetOauth2CredentialProviderResponse {
   clientSecretArn: Secret;
-  clientSecretJsonKey?: string;
-  clientSecretSource?: SecretSourceType;
+  clientSecretJsonKey?: string | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
   name: string;
   credentialProviderArn: string;
   credentialProviderVendor: CredentialProviderVendorType;
-  callbackUrl?: string;
+  callbackUrl?: string | undefined;
   oauth2ProviderConfigOutput: Oauth2ProviderConfigOutput;
   createdTime: Date;
   lastUpdatedTime: Date;
-  status?: Status;
-  failureReason?: string;
+  status?: Status | undefined;
+  failureReason?: string | undefined;
 }
 export interface GetOnlineEvaluationConfigRequest {
   onlineEvaluationConfigId: string;
@@ -4130,19 +4661,19 @@ export interface GetOnlineEvaluationConfigResponse {
   onlineEvaluationConfigArn: string;
   onlineEvaluationConfigId: string;
   onlineEvaluationConfigName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   rule: Rule;
   dataSourceConfig: DataSourceConfig;
-  evaluators?: EvaluatorReference[];
-  insights?: Insight[];
-  clusteringConfig?: ClusteringConfig;
-  outputConfig?: OutputConfig;
-  evaluationExecutionRoleArn?: string;
+  evaluators?: EvaluatorReference[] | undefined;
+  insights?: Insight[] | undefined;
+  clusteringConfig?: ClusteringConfig | undefined;
+  outputConfig?: OutputConfig | undefined;
+  evaluationExecutionRoleArn?: string | undefined;
   status: OnlineEvaluationConfigStatus;
   executionStatus: OnlineEvaluationExecutionStatus;
   createdAt: Date;
   updatedAt: Date;
-  failureReason?: string;
+  failureReason?: string | undefined;
 }
 export interface GetPaymentConnectorRequest {
   paymentManagerId: string;
@@ -4151,15 +4682,15 @@ export interface GetPaymentConnectorRequest {
 export interface GetPaymentConnectorResponse {
   paymentConnectorId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   type: PaymentConnectorType;
-  provisionMode?: PaymentConnectorProvisionMode;
+  provisionMode?: PaymentConnectorProvisionMode | undefined;
   credentialProviderConfigurations: CredentialsProviderConfiguration[];
   createdAt: Date;
   lastUpdatedAt: Date;
   status: PaymentConnectorStatus;
-  authorizationUrl?: string;
-  credentialsUpdatedAt?: Date;
+  authorizationUrl?: string | undefined;
+  credentialsUpdatedAt?: Date | undefined;
 }
 export interface GetPaymentCredentialProviderRequest {
   name: string;
@@ -4171,7 +4702,7 @@ export interface GetPaymentCredentialProviderResponse {
   providerConfigurationOutput: PaymentProviderConfigurationOutput;
   createdTime: Date;
   lastUpdatedTime: Date;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetPaymentManagerRequest {
   paymentManagerId: string;
@@ -4180,16 +4711,16 @@ export interface GetPaymentManagerResponse {
   paymentManagerArn: string;
   paymentManagerId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   authorizerType: PaymentsAuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
   roleArn: string;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
   createdAt: Date;
   lastUpdatedAt: Date;
   status: PaymentManagerStatus;
-  tags?: { [key: string]: string | undefined };
-  kmsKeyArn?: string;
+  tags?: { [key: string]: string | undefined } | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export interface GetPolicyRequest {
   policyEngineId: string;
@@ -4203,9 +4734,9 @@ export interface GetPolicyResponse {
   updatedAt: Date;
   policyArn: string;
   status: PolicyStatus;
-  enforcementMode?: EnforcementMode;
+  enforcementMode?: EnforcementMode | undefined;
   definition: PolicyDefinition;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
 }
 export interface GetPolicyEngineRequest {
@@ -4218,9 +4749,12 @@ export interface GetPolicyEngineResponse {
   updatedAt: Date;
   policyEngineArn: string;
   status: PolicyEngineStatus;
-  encryptionKeyArn?: string;
-  description?: string | redacted.Redacted<string>;
+  encryptionKeyArn?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
+  policyInformationProviderConfiguration?:
+    | { [key: string]: PolicyInformationProviderConfiguration | undefined }
+    | undefined;
 }
 export interface GetPolicyEngineSummaryRequest {
   policyEngineId: string;
@@ -4232,7 +4766,7 @@ export interface GetPolicyEngineSummaryResponse {
   updatedAt: Date;
   policyEngineArn: string;
   status: PolicyEngineStatus;
-  encryptionKeyArn?: string;
+  encryptionKeyArn?: string | undefined;
 }
 export interface GetPolicyGenerationRequest {
   policyGenerationId: string;
@@ -4256,7 +4790,7 @@ export interface GetPolicyGenerationResponse {
   createdAt: Date;
   updatedAt: Date;
   status: PolicyGenerationStatus;
-  findings?: string;
+  findings?: string | undefined;
   statusReasons: string[];
 }
 export interface GetPolicyGenerationSummaryRequest {
@@ -4272,7 +4806,7 @@ export interface GetPolicyGenerationSummaryResponse {
   createdAt: Date;
   updatedAt: Date;
   status: PolicyGenerationStatus;
-  findings?: string;
+  findings?: string | undefined;
 }
 export interface GetPolicySummaryRequest {
   policyEngineId: string;
@@ -4286,7 +4820,7 @@ export interface GetPolicySummaryResponse {
   updatedAt: Date;
   policyArn: string;
   status: PolicyStatus;
-  enforcementMode?: EnforcementMode;
+  enforcementMode?: EnforcementMode | undefined;
 }
 export interface GetRegistryRequest {
   registryId: string;
@@ -4294,14 +4828,14 @@ export interface GetRegistryRequest {
 export type RegistryId = string;
 export interface GetRegistryResponse {
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   registryId: string;
   registryArn: string;
-  authorizerType?: RegistryAuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  approvalConfiguration?: ApprovalConfiguration;
+  authorizerType?: RegistryAuthorizerType | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  approvalConfiguration?: ApprovalConfiguration | undefined;
   status: RegistryStatus;
-  statusReason?: string;
+  statusReason?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -4315,32 +4849,32 @@ export interface GetRegistryRecordResponse {
   recordArn: string;
   recordId: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   descriptorType: DescriptorType;
   descriptors: Descriptors;
-  recordVersion?: string;
+  recordVersion?: string | undefined;
   status: RegistryRecordStatus;
   createdAt: Date;
   updatedAt: Date;
-  statusReason?: string;
-  synchronizationType?: SynchronizationType;
-  synchronizationConfiguration?: SynchronizationConfiguration;
+  statusReason?: string | undefined;
+  synchronizationType?: SynchronizationType | undefined;
+  synchronizationConfiguration?: SynchronizationConfiguration | undefined;
 }
 export interface GetResourcePolicyRequest {
   resourceArn: string;
 }
 export type ResourcePolicyBody = string;
 export interface GetResourcePolicyResponse {
-  policy?: string;
+  policy?: string | undefined;
 }
 export type TokenVaultIdType = string;
 export interface GetTokenVaultRequest {
-  tokenVaultId?: string;
+  tokenVaultId?: string | undefined;
 }
 export type KeyType = "CustomerManagedKey" | "ServiceManagedKey" | (string & {});
 export interface KmsConfiguration {
   keyType: KeyType;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
 }
 export interface GetTokenVaultResponse {
   tokenVaultId: string;
@@ -4353,37 +4887,55 @@ export interface GetWorkloadIdentityRequest {
 export interface GetWorkloadIdentityResponse {
   name: string;
   workloadIdentityArn: string;
-  allowedResourceOauth2ReturnUrls?: string[];
+  allowedResourceOauth2ReturnUrls?: string[] | undefined;
   createdTime: Date;
   lastUpdatedTime: Date;
+}
+export interface ListAgentInsightStoresRequest {
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+}
+export interface AgentInsightStoreSummary {
+  agentInsightStoreArn: string;
+  agentInsightStoreId: string;
+  status: AgentInsightStoreStatus;
+  enablementStatus: AgentInsightStoreEnablementStatus;
+  encryptionConfiguration: AgentInsightStoreEncryptionConfiguration;
+  createdAt: Date;
+  updatedAt: Date;
+}
+export type AgentInsightStoreSummaryList = AgentInsightStoreSummary[];
+export interface ListAgentInsightStoresResponse {
+  agentInsightStores: AgentInsightStoreSummary[];
+  nextToken?: string | undefined;
 }
 export type MaxResults = number;
 export type NextToken = string;
 export interface ListAgentRuntimeEndpointsRequest {
   agentRuntimeId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface AgentRuntimeEndpoint {
   name: string | redacted.Redacted<string>;
-  liveVersion?: string;
-  targetVersion?: string;
+  liveVersion?: string | undefined;
+  targetVersion?: string | undefined;
   agentRuntimeEndpointArn: string;
   agentRuntimeArn: string;
   status: AgentRuntimeEndpointStatus;
   id: string;
-  description?: string;
+  description?: string | undefined;
   createdAt: Date;
   lastUpdatedAt: Date;
 }
 export type AgentRuntimeEndpoints = AgentRuntimeEndpoint[];
 export interface ListAgentRuntimeEndpointsResponse {
   runtimeEndpoints: AgentRuntimeEndpoint[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListAgentRuntimesRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface AgentRuntime {
   agentRuntimeArn: string;
@@ -4397,21 +4949,21 @@ export interface AgentRuntime {
 export type AgentRuntimes = AgentRuntime[];
 export interface ListAgentRuntimesResponse {
   agentRuntimes: AgentRuntime[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListAgentRuntimeVersionsRequest {
   agentRuntimeId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListAgentRuntimeVersionsResponse {
   agentRuntimes: AgentRuntime[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListAgentRuntimeVersionsByCapacityProviderInput {
   capacityProviderId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface AgentRuntimeVersionSummary {
   agentRuntimeArn: string;
@@ -4421,11 +4973,11 @@ export interface AgentRuntimeVersionSummary {
 export type AgentRuntimeVersionSummaryList = AgentRuntimeVersionSummary[];
 export interface ListAgentRuntimeVersionsByCapacityProviderOutput {
   agentRuntimes: AgentRuntimeVersionSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListApiKeyCredentialProvidersRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ApiKeyCredentialProviderItem {
   name: string;
@@ -4436,53 +4988,53 @@ export interface ApiKeyCredentialProviderItem {
 export type ApiKeyCredentialProviders = ApiKeyCredentialProviderItem[];
 export interface ListApiKeyCredentialProvidersResponse {
   credentialProviders: ApiKeyCredentialProviderItem[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListBrowserProfilesRequest {
-  maxResults?: number;
-  nextToken?: string;
-  name?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  name?: string | undefined;
 }
 export interface BrowserProfileSummary {
   profileId: string;
   profileArn: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   status: BrowserProfileStatus;
   createdAt: Date;
   lastUpdatedAt: Date;
-  lastSavedAt?: Date;
-  lastSavedBrowserSessionId?: string;
-  lastSavedBrowserId?: string;
+  lastSavedAt?: Date | undefined;
+  lastSavedBrowserSessionId?: string | undefined;
+  lastSavedBrowserId?: string | undefined;
 }
 export type BrowserProfileSummaries = BrowserProfileSummary[];
 export interface ListBrowserProfilesResponse {
   profileSummaries: BrowserProfileSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type ResourceType = "SYSTEM" | "CUSTOM" | (string & {});
 export interface ListBrowsersRequest {
-  maxResults?: number;
-  nextToken?: string;
-  type?: ResourceType;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  type?: ResourceType | undefined;
 }
 export interface BrowserSummary {
   browserId: string;
   browserArn: string;
-  name?: string;
-  description?: string | redacted.Redacted<string>;
+  name?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   status: BrowserStatus;
   createdAt: Date;
-  lastUpdatedAt?: Date;
+  lastUpdatedAt?: Date | undefined;
 }
 export type BrowserSummaries = BrowserSummary[];
 export interface ListBrowsersResponse {
   browserSummaries: BrowserSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListCapacityProvidersInput {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface CapacityProviderSummary {
   capacityProviderId: string;
@@ -4494,220 +5046,250 @@ export interface CapacityProviderSummary {
 export type CapacityProviderList = CapacityProviderSummary[];
 export interface ListCapacityProvidersOutput {
   capacityProviders: CapacityProviderSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListCodeInterpretersRequest {
-  maxResults?: number;
-  nextToken?: string;
-  type?: ResourceType;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  type?: ResourceType | undefined;
 }
 export interface CodeInterpreterSummary {
   codeInterpreterId: string;
   codeInterpreterArn: string;
-  name?: string;
-  description?: string | redacted.Redacted<string>;
+  name?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   status: CodeInterpreterStatus;
   createdAt: Date;
-  lastUpdatedAt?: Date;
+  lastUpdatedAt?: Date | undefined;
 }
 export type CodeInterpreterSummaries = CodeInterpreterSummary[];
 export interface ListCodeInterpretersResponse {
   codeInterpreterSummaries: CodeInterpreterSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListConfigurationBundlesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ConfigurationBundleSummary {
   bundleArn: string;
   bundleId: string;
   bundleName: string;
-  description?: string | redacted.Redacted<string>;
-  createdAt?: Date;
+  description?: string | redacted.Redacted<string> | undefined;
+  createdAt?: Date | undefined;
 }
 export type ConfigurationBundleSummaryList = ConfigurationBundleSummary[];
 export interface ListConfigurationBundlesResponse {
   bundles: ConfigurationBundleSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface VersionFilter {
-  branchName?: string;
-  createdByName?: string;
-  latestPerBranch?: boolean;
+  branchName?: string | undefined;
+  createdByName?: string | undefined;
+  latestPerBranch?: boolean | undefined;
 }
 export interface ListConfigurationBundleVersionsRequest {
   bundleId: string;
-  nextToken?: string;
-  maxResults?: number;
-  filter?: VersionFilter;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  filter?: VersionFilter | undefined;
 }
 export interface ConfigurationBundleVersionSummary {
   bundleArn: string;
   bundleId: string;
   versionId: string;
-  lineageMetadata?: VersionLineageMetadata;
+  lineageMetadata?: VersionLineageMetadata | undefined;
   versionCreatedAt: Date;
 }
 export type ConfigurationBundleVersionSummaryList = ConfigurationBundleVersionSummary[];
 export interface ListConfigurationBundleVersionsResponse {
   versions: ConfigurationBundleVersionSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListConsentPortalsRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ConsentPortalSummary {
   sources: ConsentPortalSource[];
   consentPortalArn: string;
   consentPortalId: string;
   createdAt: Date;
-  description?: string;
+  description?: string | undefined;
   name: string;
-  portalUrl?: string;
+  portalUrl?: string | undefined;
   status: ConsentPortalStatus;
   updatedAt: Date;
 }
 export type ConsentPortalSummaries = ConsentPortalSummary[];
 export interface ListConsentPortalsResponse {
   consentPortals: ConsentPortalSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
+}
+export type DatasetGenerationId = string;
+export type DatasetGenerationIdList = string[];
+export type ExampleField = "TURNS" | "INPUT" | "ACTOR_PROFILE" | (string & {});
+export type ExampleFieldList = ExampleField[];
+export interface ExampleFieldCondition {
+  anyOf?: ExampleField[] | undefined;
+}
+export type ExampleFieldConditionList = ExampleFieldCondition[];
+export interface ListDatasetExamplesFilter {
+  generationIds?: string[] | undefined;
+  exampleFields?: ExampleFieldCondition[] | undefined;
 }
 export interface ListDatasetExamplesRequest {
   datasetId: string;
-  datasetVersion?: string;
-  maxResults?: number;
-  nextToken?: string;
+  datasetVersion?: string | undefined;
+  filter?: ListDatasetExamplesFilter | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListDatasetExamplesResponse {
   datasetArn: string;
   datasetId: string;
   datasetVersion: string;
   examples: any[];
-  nextToken?: string;
+  nextToken?: string | undefined;
+}
+export interface ExampleCountByFieldCondition {
+  anyOf?: ExampleField[] | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+}
+export type ExampleCountByFieldConditionList = ExampleCountByFieldCondition[];
+export interface ListDatasetsFilter {
+  exampleCountByField?: ExampleCountByFieldCondition[] | undefined;
 }
 export interface ListDatasetsRequest {
-  nextToken?: string;
-  maxResults?: number;
+  filter?: ListDatasetsFilter | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DatasetSummary {
   datasetArn: string;
   datasetId: string;
   datasetName: string;
-  description?: string;
+  description?: string | undefined;
   status: DatasetStatus;
-  draftStatus?: DraftStatus;
-  schemaType: DatasetSchemaType;
+  draftStatus?: DraftStatus | undefined;
+  schemaType?: DatasetSchemaType | undefined;
   exampleCount: number;
+  exampleCountByField?: ExampleCountByField | undefined;
   createdAt: Date;
   updatedAt: Date;
 }
 export type DatasetSummaryList = DatasetSummary[];
 export interface ListDatasetsResponse {
   datasets: DatasetSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
+}
+export interface ListDatasetVersionsFilter {
+  exampleCountByField?: ExampleCountByFieldCondition[] | undefined;
 }
 export interface ListDatasetVersionsRequest {
   datasetId: string;
-  nextToken?: string;
-  maxResults?: number;
+  filter?: ListDatasetVersionsFilter | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DatasetVersionSummary {
   datasetVersion: string;
   exampleCount: number;
+  exampleCountByField?: ExampleCountByField | undefined;
   createdAt: Date;
 }
 export type DatasetVersionSummaryList = DatasetVersionSummary[];
 export interface ListDatasetVersionsResponse {
   versions: DatasetVersionSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListEvaluatorsRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface EvaluatorSummary {
   evaluatorArn: string;
   evaluatorId: string;
   evaluatorName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   evaluatorType: EvaluatorType;
-  provider?: Provider;
-  level?: EvaluatorLevel;
+  provider?: Provider | undefined;
+  level?: EvaluatorLevel | undefined;
   status: EvaluatorStatus;
   createdAt: Date;
   updatedAt: Date;
-  lockedForModification?: boolean;
-  kmsKeyArn?: string;
+  lockedForModification?: boolean | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export type EvaluatorSummaryList = EvaluatorSummary[];
 export interface ListEvaluatorsResponse {
   evaluators: EvaluatorSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type GatewayRateLimitMaxResults = number;
 export type GatewayRateLimitNextToken = string;
 export interface ListGatewayRateLimitsRequest {
   gatewayIdentifier: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListGatewayRateLimitsResponse {
   rateLimits: GatewayRateLimitDetail[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type GatewayRuleMaxResults = number;
 export type GatewayRuleNextToken = string;
 export interface ListGatewayRulesRequest {
   gatewayIdentifier: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface GatewayRuleDetail {
   ruleId: string;
   gatewayArn: string;
   priority: number;
-  conditions?: Condition[];
+  conditions?: Condition[] | undefined;
   actions: Action[];
-  description?: string;
+  description?: string | undefined;
   createdAt: Date;
   status: GatewayRuleStatus;
-  system?: SystemManagedBlock;
-  updatedAt?: Date;
+  system?: SystemManagedBlock | undefined;
+  updatedAt?: Date | undefined;
 }
 export type GatewayRules = GatewayRuleDetail[];
 export interface ListGatewayRulesResponse {
   gatewayRules: GatewayRuleDetail[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type GatewayMaxResults = number;
 export type GatewayNextToken = string;
 export interface ListGatewaysRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface GatewaySummary {
   gatewayId: string;
   name: string;
   status: GatewayStatus;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   createdAt: Date;
   updatedAt: Date;
   authorizerType: AuthorizerType;
-  protocolType?: GatewayProtocolType;
+  protocolType?: GatewayProtocolType | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export type GatewaySummaries = GatewaySummary[];
 export interface ListGatewaysResponse {
   items: GatewaySummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type TargetMaxResults = number;
 export type TargetNextToken = string;
 export interface ListGatewayTargetsRequest {
   gatewayIdentifier: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type TargetType =
   | "OPEN_API_SCHEMA"
@@ -4725,33 +5307,33 @@ export interface TargetSummary {
   targetId: string;
   name: string | redacted.Redacted<string>;
   status: TargetStatus;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   createdAt: Date;
   updatedAt: Date;
-  resourcePriority?: number;
-  lastSynchronizedAt?: Date;
-  authorizationData?: AuthorizationData;
-  targetType?: TargetType;
-  listingMode?: ListingMode;
+  resourcePriority?: number | undefined;
+  lastSynchronizedAt?: Date | undefined;
+  authorizationData?: AuthorizationData | undefined;
+  targetType?: TargetType | undefined;
+  listingMode?: ListingMode | undefined;
 }
 export type TargetSummaries = TargetSummary[];
 export interface ListGatewayTargetsResponse {
   items: TargetSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListHarnessEndpointsRequest {
   harnessId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type HarnessEndpoints = HarnessEndpoint[];
 export interface ListHarnessEndpointsResponse {
   endpoints: HarnessEndpoint[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListHarnessesRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface HarnessSummary {
   harnessId: string;
@@ -4760,17 +5342,17 @@ export interface HarnessSummary {
   status: HarnessStatus;
   createdAt: Date;
   updatedAt: Date;
-  harnessVersion?: string;
+  harnessVersion?: string | undefined;
 }
 export type HarnessSummaries = HarnessSummary[];
 export interface ListHarnessesResponse {
   harnesses: HarnessSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListHarnessVersionsRequest {
   harnessId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface HarnessVersionSummary {
   harnessId: string;
@@ -4780,33 +5362,33 @@ export interface HarnessVersionSummary {
   status: HarnessStatus;
   createdAt: Date;
   updatedAt: Date;
-  failureReason?: string;
+  failureReason?: string | undefined;
 }
 export type HarnessVersionSummaries = HarnessVersionSummary[];
 export interface ListHarnessVersionsResponse {
   harnessVersions: HarnessVersionSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListMemoriesInput {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface MemorySummary {
-  arn?: string;
-  id?: string;
-  status?: MemoryStatus;
+  arn?: string | undefined;
+  id?: string | undefined;
+  status?: MemoryStatus | undefined;
   createdAt: Date;
   updatedAt: Date;
-  managedByResourceArn?: string;
+  managedByResourceArn?: string | undefined;
 }
 export type MemorySummaryList = MemorySummary[];
 export interface ListMemoriesOutput {
   memories: MemorySummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListOauth2CredentialProvidersRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface Oauth2CredentialProviderItem {
   name: string;
@@ -4818,51 +5400,51 @@ export interface Oauth2CredentialProviderItem {
 export type Oauth2CredentialProviders = Oauth2CredentialProviderItem[];
 export interface ListOauth2CredentialProvidersResponse {
   credentialProviders: Oauth2CredentialProviderItem[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListOnlineEvaluationConfigsRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface OnlineEvaluationConfigSummary {
   onlineEvaluationConfigArn: string;
   onlineEvaluationConfigId: string;
   onlineEvaluationConfigName: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   status: OnlineEvaluationConfigStatus;
   executionStatus: OnlineEvaluationExecutionStatus;
   createdAt: Date;
   updatedAt: Date;
-  failureReason?: string;
-  insights?: Insight[];
-  clusteringConfig?: ClusteringConfig;
+  failureReason?: string | undefined;
+  insights?: Insight[] | undefined;
+  clusteringConfig?: ClusteringConfig | undefined;
 }
 export type OnlineEvaluationConfigSummaryList = OnlineEvaluationConfigSummary[];
 export interface ListOnlineEvaluationConfigsResponse {
   onlineEvaluationConfigs: OnlineEvaluationConfigSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPaymentConnectorsRequest {
   paymentManagerId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface PaymentConnectorSummary {
   paymentConnectorId: string;
   name: string;
   type: PaymentConnectorType;
-  provisionMode?: PaymentConnectorProvisionMode;
+  provisionMode?: PaymentConnectorProvisionMode | undefined;
   status: PaymentConnectorStatus;
   lastUpdatedAt: Date;
 }
 export type PaymentConnectorSummaries = PaymentConnectorSummary[];
 export interface ListPaymentConnectorsResponse {
   paymentConnectors: PaymentConnectorSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPaymentCredentialProvidersRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface PaymentCredentialProviderItem {
   name: string;
@@ -4874,34 +5456,34 @@ export interface PaymentCredentialProviderItem {
 export type PaymentCredentialProviders = PaymentCredentialProviderItem[];
 export interface ListPaymentCredentialProvidersResponse {
   credentialProviders: PaymentCredentialProviderItem[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPaymentManagersRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface PaymentManagerSummary {
   paymentManagerArn: string;
   paymentManagerId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   authorizerType: PaymentsAuthorizerType;
   roleArn: string;
   status: PaymentManagerStatus;
-  createdAt?: Date;
+  createdAt?: Date | undefined;
   lastUpdatedAt: Date;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
 }
 export type PaymentManagerSummaries = PaymentManagerSummary[];
 export interface ListPaymentManagersResponse {
   paymentManagers: PaymentManagerSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPoliciesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
   policyEngineId: string;
-  targetResourceScope?: string;
+  targetResourceScope?: string | undefined;
 }
 export interface Policy {
   policyId: string;
@@ -4911,19 +5493,19 @@ export interface Policy {
   updatedAt: Date;
   policyArn: string;
   status: PolicyStatus;
-  enforcementMode?: EnforcementMode;
+  enforcementMode?: EnforcementMode | undefined;
   definition: PolicyDefinition;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
 }
 export type Policies = Policy[];
 export interface ListPoliciesResponse {
   policies: Policy[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPolicyEnginesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface PolicyEngine {
   policyEngineId: string;
@@ -4932,18 +5514,21 @@ export interface PolicyEngine {
   updatedAt: Date;
   policyEngineArn: string;
   status: PolicyEngineStatus;
-  encryptionKeyArn?: string;
-  description?: string | redacted.Redacted<string>;
+  encryptionKeyArn?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
+  policyInformationProviderConfiguration?:
+    | { [key: string]: PolicyInformationProviderConfiguration | undefined }
+    | undefined;
 }
 export type PolicyEngines = PolicyEngine[];
 export interface ListPolicyEnginesResponse {
   policyEngines: PolicyEngine[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPolicyEngineSummariesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface PolicyEngineSummary {
   policyEngineId: string;
@@ -4952,18 +5537,18 @@ export interface PolicyEngineSummary {
   updatedAt: Date;
   policyEngineArn: string;
   status: PolicyEngineStatus;
-  encryptionKeyArn?: string;
+  encryptionKeyArn?: string | undefined;
 }
 export type PolicyEngineSummaryList = PolicyEngineSummary[];
 export interface ListPolicyEngineSummariesResponse {
   policyEngines: PolicyEngineSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPolicyGenerationAssetsRequest {
   policyGenerationId: string;
   policyEngineId: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type NaturalLanguage = string;
 export type FindingType =
@@ -4976,24 +5561,24 @@ export type FindingType =
   | "DENY_NONE"
   | (string & {});
 export interface Finding {
-  type?: FindingType;
-  description?: string;
+  type?: FindingType | undefined;
+  description?: string | undefined;
 }
 export type Findings = Finding[];
 export interface PolicyGenerationAsset {
   policyGenerationAssetId: string;
-  definition?: PolicyDefinition;
+  definition?: PolicyDefinition | undefined;
   rawTextFragment: string;
   findings: Finding[];
 }
 export type PolicyGenerationAssets = PolicyGenerationAsset[];
 export interface ListPolicyGenerationAssetsResponse {
-  policyGenerationAssets?: PolicyGenerationAsset[];
-  nextToken?: string;
+  policyGenerationAssets?: PolicyGenerationAsset[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListPolicyGenerationsRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
   policyEngineId: string;
 }
 export interface PolicyGeneration {
@@ -5005,17 +5590,17 @@ export interface PolicyGeneration {
   createdAt: Date;
   updatedAt: Date;
   status: PolicyGenerationStatus;
-  findings?: string;
+  findings?: string | undefined;
   statusReasons: string[];
 }
 export type PolicyGenerations = PolicyGeneration[];
 export interface ListPolicyGenerationsResponse {
   policyGenerations: PolicyGeneration[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPolicyGenerationSummariesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
   policyEngineId: string;
 }
 export interface PolicyGenerationSummary {
@@ -5027,18 +5612,18 @@ export interface PolicyGenerationSummary {
   createdAt: Date;
   updatedAt: Date;
   status: PolicyGenerationStatus;
-  findings?: string;
+  findings?: string | undefined;
 }
 export type PolicyGenerationSummaryList = PolicyGenerationSummary[];
 export interface ListPolicyGenerationSummariesResponse {
   policyGenerations: PolicyGenerationSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPolicySummariesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
   policyEngineId: string;
-  targetResourceScope?: string;
+  targetResourceScope?: string | undefined;
 }
 export interface PolicySummary {
   policyId: string;
@@ -5048,49 +5633,49 @@ export interface PolicySummary {
   updatedAt: Date;
   policyArn: string;
   status: PolicyStatus;
-  enforcementMode?: EnforcementMode;
+  enforcementMode?: EnforcementMode | undefined;
 }
 export type PolicySummaryList = PolicySummary[];
 export interface ListPolicySummariesResponse {
   policies: PolicySummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListRegistriesRequest {
-  maxResults?: number;
-  nextToken?: string;
-  status?: RegistryStatus;
-  authorizerType?: RegistryAuthorizerType;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  status?: RegistryStatus | undefined;
+  authorizerType?: RegistryAuthorizerType | undefined;
 }
 export interface RegistrySummary {
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   registryId: string;
   registryArn: string;
-  authorizerType?: RegistryAuthorizerType;
+  authorizerType?: RegistryAuthorizerType | undefined;
   status: RegistryStatus;
-  statusReason?: string;
+  statusReason?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
 }
 export type RegistrySummaryList = RegistrySummary[];
 export interface ListRegistriesResponse {
   registries: RegistrySummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListRegistryRecordsRequest {
   registryId: string;
-  maxResults?: number;
-  nextToken?: string;
-  name?: string;
-  status?: RegistryRecordStatus;
-  descriptorType?: DescriptorType;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  name?: string | undefined;
+  status?: RegistryRecordStatus | undefined;
+  descriptorType?: DescriptorType | undefined;
 }
 export interface RegistryRecordSummary {
   registryArn: string;
   recordArn: string;
   recordId: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   descriptorType: DescriptorType;
   recordVersion: string;
   status: RegistryRecordStatus;
@@ -5100,18 +5685,18 @@ export interface RegistryRecordSummary {
 export type RegistryRecordSummaryList = RegistryRecordSummary[];
 export interface ListRegistryRecordsResponse {
   registryRecords: RegistryRecordSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type TaggableResourcesArn = string;
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface ListWorkloadIdentitiesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface WorkloadIdentityType {
   name: string;
@@ -5120,7 +5705,7 @@ export interface WorkloadIdentityType {
 export type WorkloadIdentityList = WorkloadIdentityType[];
 export interface ListWorkloadIdentitiesResponse {
   workloadIdentities: WorkloadIdentityType[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface PutResourcePolicyRequest {
   resourceArn: string;
@@ -5128,6 +5713,14 @@ export interface PutResourcePolicyRequest {
 }
 export interface PutResourcePolicyResponse {
   policy: string;
+}
+export interface ResetTokenVaultKeyMaterialRequest {
+  tokenVaultId: string;
+}
+export interface ResetTokenVaultKeyMaterialResponse {
+  tokenVaultId: string;
+  kmsConfiguration: KmsConfiguration;
+  lastModifiedDate: Date;
 }
 export type CoinbaseCdpSecret = "API_KEY" | "WALLET_SECRET" | (string & {});
 export type CoinbaseCdpSecrets = CoinbaseCdpSecret[];
@@ -5139,7 +5732,7 @@ export interface RotatePaymentConnectorCredentialsRequest {
   paymentManagerId: string;
   paymentConnectorId: string;
   credentialsToRotate: CredentialRotationConfig;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface RotatePaymentConnectorCredentialsResponse {
   paymentConnectorId: string;
@@ -5148,7 +5741,7 @@ export interface RotatePaymentConnectorCredentialsResponse {
   status: PaymentConnectorStatus;
 }
 export interface SetTokenVaultCMKRequest {
-  tokenVaultId?: string;
+  tokenVaultId?: string | undefined;
   kmsConfiguration: KmsConfiguration;
 }
 export interface SetTokenVaultCMKResponse {
@@ -5162,7 +5755,7 @@ export interface StartPolicyGenerationRequest {
   resource: Resource;
   content: Content;
   name: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface StartPolicyGenerationResponse {
   policyEngineId: string;
@@ -5173,7 +5766,7 @@ export interface StartPolicyGenerationResponse {
   createdAt: Date;
   updatedAt: Date;
   status: PolicyGenerationStatus;
-  findings?: string;
+  findings?: string | undefined;
   statusReasons: string[];
 }
 export interface SubmitRegistryRecordForApprovalRequest {
@@ -5198,22 +5791,22 @@ export interface GatewayTarget {
   createdAt: Date;
   updatedAt: Date;
   status: TargetStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
   name: string | redacted.Redacted<string>;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   targetConfiguration: TargetConfiguration;
   credentialProviderConfigurations: CredentialProviderConfiguration[];
-  lastSynchronizedAt?: Date;
-  metadataConfiguration?: MetadataConfiguration;
-  privateEndpoint?: PrivateEndpoint;
-  privateEndpointManagedResources?: ManagedResourceDetails[];
-  authorizationData?: AuthorizationData;
-  protocolType?: TargetProtocolType;
-  certificateConfigurations?: CertificateConfiguration[];
+  lastSynchronizedAt?: Date | undefined;
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  privateEndpointManagedResources?: ManagedResourceDetails[] | undefined;
+  authorizationData?: AuthorizationData | undefined;
+  protocolType?: TargetProtocolType | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
 }
 export type GatewayTargetList = GatewayTarget[];
 export interface SynchronizeGatewayTargetsResponse {
-  targets?: GatewayTarget[];
+  targets?: GatewayTarget[] | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -5226,27 +5819,47 @@ export interface UntagResourceRequest {
   tagKeys: string[];
 }
 export interface UntagResourceResponse {}
+export interface UpdateAgentInsightStoreRequest {
+  clientToken?: string | undefined;
+  agentInsightStoreId: string;
+  enablementStatus?: AgentInsightStoreEnablementStatus | undefined;
+  encryptionConfiguration?: AgentInsightStoreEncryptionConfiguration | undefined;
+}
+export interface UpdateAgentInsightStoreResponse {
+  agentInsightStoreArn: string;
+  agentInsightStoreId: string;
+  status: AgentInsightStoreStatus;
+  enablementStatus: AgentInsightStoreEnablementStatus;
+  updatedAt: Date;
+  failureReason?: string | redacted.Redacted<string> | undefined;
+}
 export interface UpdateAgentRuntimeRequest {
   agentRuntimeId: string;
   agentRuntimeArtifact: AgentRuntimeArtifact;
   roleArn: string;
-  networkConfiguration?: NetworkConfiguration;
-  description?: string | redacted.Redacted<string>;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  requestHeaderConfiguration?: RequestHeaderConfiguration;
-  protocolConfiguration?: ProtocolConfiguration;
-  lifecycleConfiguration?: LifecycleConfiguration;
-  metadataConfiguration?: RuntimeMetadataConfiguration;
-  environmentVariables?: { [key: string]: string | undefined };
-  filesystemConfigurations?: FilesystemConfiguration[];
-  capacityProviderConfiguration?: CapacityProviderConfiguration;
-  platformVersion?: string;
-  clientToken?: string;
+  networkConfiguration?: NetworkConfiguration | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  requestHeaderConfiguration?: RequestHeaderConfiguration | undefined;
+  protocolConfiguration?: ProtocolConfiguration | undefined;
+  lifecycleConfiguration?: LifecycleConfiguration | undefined;
+  hooksConfiguration?: RuntimeHooksConfiguration | undefined;
+  metadataConfiguration?: RuntimeMetadataConfiguration | undefined;
+  environmentVariables?: { [key: string]: string | undefined } | undefined;
+  filesystemConfigurations?: FilesystemConfiguration[] | undefined;
+  capacityProviderConfiguration?: CapacityProviderConfiguration | undefined;
+  platformVersion?: string | undefined;
+  allowedPorts?: AllowedPort[] | undefined;
+  resourceConfigurations?: ResourceConfiguration[] | undefined;
+  clientToken?: string | undefined;
+  cpuConfigurations?: CpuConfiguration[] | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export interface UpdateAgentRuntimeResponse {
   agentRuntimeArn: string;
   agentRuntimeId: string;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
   agentRuntimeVersion: string;
   createdAt: Date;
   lastUpdatedAt: Date;
@@ -5255,13 +5868,13 @@ export interface UpdateAgentRuntimeResponse {
 export interface UpdateAgentRuntimeEndpointRequest {
   agentRuntimeId: string;
   endpointName: string | redacted.Redacted<string>;
-  agentRuntimeVersion?: string;
-  description?: string;
-  clientToken?: string;
+  agentRuntimeVersion?: string | undefined;
+  description?: string | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateAgentRuntimeEndpointResponse {
-  liveVersion?: string;
-  targetVersion?: string;
+  liveVersion?: string | undefined;
+  targetVersion?: string | undefined;
   agentRuntimeEndpointArn: string;
   agentRuntimeArn: string;
   status: AgentRuntimeEndpointStatus;
@@ -5270,26 +5883,26 @@ export interface UpdateAgentRuntimeEndpointResponse {
 }
 export interface UpdateApiKeyCredentialProviderRequest {
   name: string;
-  apiKey?: string | redacted.Redacted<string>;
-  apiKeySecretConfig?: SecretReference;
-  apiKeySecretSource?: SecretSourceType;
+  apiKey?: string | redacted.Redacted<string> | undefined;
+  apiKeySecretConfig?: SecretReference | undefined;
+  apiKeySecretSource?: SecretSourceType | undefined;
 }
 export interface UpdateApiKeyCredentialProviderResponse {
   apiKeySecretArn: Secret;
-  apiKeySecretJsonKey?: string;
-  apiKeySecretSource?: SecretSourceType;
+  apiKeySecretJsonKey?: string | undefined;
+  apiKeySecretSource?: SecretSourceType | undefined;
   name: string;
   credentialProviderArn: string;
   createdTime: Date;
   lastUpdatedTime: Date;
 }
 export interface UpdatedDescription {
-  optionalValue?: string | redacted.Redacted<string>;
+  optionalValue?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateCapacityProviderInput {
   capacityProviderId: string;
-  description?: UpdatedDescription;
-  clientToken?: string;
+  description?: UpdatedDescription | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateCapacityProviderOutput {
   capacityProviderId: string;
@@ -5300,16 +5913,16 @@ export interface UpdateCapacityProviderOutput {
   lastUpdatedAt: Date;
 }
 export interface UpdateConfigurationBundleRequest {
-  clientToken?: string;
+  clientToken?: string | undefined;
   bundleId: string;
-  bundleName?: string;
-  description?: string | redacted.Redacted<string>;
-  components?: { [key: string]: ComponentConfiguration | undefined };
+  bundleName?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
+  components?: { [key: string]: ComponentConfiguration | undefined } | undefined;
   parentVersionIds: string[];
-  branchName?: string;
+  branchName?: string | undefined;
   commitMessage: string;
-  createdBy?: VersionCreatedBySource;
-  kmsKeyArn?: string;
+  createdBy?: VersionCreatedBySource | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export interface UpdateConfigurationBundleResponse {
   bundleArn: string;
@@ -5319,28 +5932,28 @@ export interface UpdateConfigurationBundleResponse {
 }
 export interface UpdateConsentPortalRequest {
   consentPortalIdentifier: string;
-  executionRoleArn?: string;
-  idpConfig?: ConsentPortalIdpConfig;
-  description?: string;
+  executionRoleArn?: string | undefined;
+  idpConfig?: ConsentPortalIdpConfig | undefined;
+  description?: string | undefined;
 }
 export interface UpdateConsentPortalResponse {
   sources: ConsentPortalSource[];
   consentPortalArn: string;
   consentPortalId: string;
   createdAt: Date;
-  description?: string;
+  description?: string | undefined;
   executionRoleArn: string;
   idpConfig: ConsentPortalIdpConfig;
   name: string;
-  portalUrl?: string;
+  portalUrl?: string | undefined;
   status: ConsentPortalStatus;
-  statusReason?: string;
+  statusReason?: string | undefined;
   updatedAt: Date;
 }
 export interface UpdateDatasetRequest {
   datasetId: string;
-  clientToken?: string;
-  description?: string;
+  clientToken?: string | undefined;
+  description?: string | undefined;
 }
 export interface UpdateDatasetResponse {
   datasetArn: string;
@@ -5349,7 +5962,7 @@ export interface UpdateDatasetResponse {
 }
 export interface UpdateDatasetExamplesRequest {
   datasetId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   examples: any[];
 }
 export interface UpdateDatasetExamplesResponse {
@@ -5360,12 +5973,12 @@ export interface UpdateDatasetExamplesResponse {
   updatedAt: Date;
 }
 export interface UpdateEvaluatorRequest {
-  clientToken?: string;
+  clientToken?: string | undefined;
   evaluatorId: string;
-  description?: string | redacted.Redacted<string>;
-  evaluatorConfig?: EvaluatorConfig;
-  level?: EvaluatorLevel;
-  kmsKeyArn?: string;
+  description?: string | redacted.Redacted<string> | undefined;
+  evaluatorConfig?: EvaluatorConfig | undefined;
+  level?: EvaluatorLevel | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export interface UpdateEvaluatorResponse {
   evaluatorArn: string;
@@ -5376,53 +5989,57 @@ export interface UpdateEvaluatorResponse {
 export interface UpdateGatewayRequest {
   gatewayIdentifier: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   roleArn: string;
-  protocolType?: GatewayProtocolType;
-  protocolConfiguration?: GatewayProtocolConfiguration;
+  protocolType?: GatewayProtocolType | undefined;
+  protocolConfiguration?: GatewayProtocolConfiguration | undefined;
   authorizerType: AuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  kmsKeyArn?: string;
-  customTransformConfiguration?: CustomTransformConfiguration;
-  interceptorConfigurations?: GatewayInterceptorConfiguration[];
-  policyEngineConfiguration?: GatewayPolicyEngineConfiguration;
-  exceptionLevel?: ExceptionLevel;
-  wafConfiguration?: WafConfiguration;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  kmsKeyArn?: string | undefined;
+  customTransformConfiguration?: CustomTransformConfiguration | undefined;
+  interceptorConfigurations?: GatewayInterceptorConfiguration[] | undefined;
+  policyEngineConfiguration?: GatewayPolicyEngineConfiguration | undefined;
+  exceptionLevel?: ExceptionLevel | undefined;
+  wafConfiguration?: WafConfiguration | undefined;
+  domainOverride?: DomainOverride | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export interface UpdateGatewayResponse {
   gatewayArn: string;
   gatewayId: string;
-  gatewayUrl?: string;
+  gatewayUrl?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
   status: GatewayStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
   name: string;
-  description?: string | redacted.Redacted<string>;
-  roleArn?: string;
-  protocolType?: GatewayProtocolType;
-  protocolConfiguration?: GatewayProtocolConfiguration;
+  description?: string | redacted.Redacted<string> | undefined;
+  roleArn?: string | undefined;
+  protocolType?: GatewayProtocolType | undefined;
+  protocolConfiguration?: GatewayProtocolConfiguration | undefined;
   authorizerType: AuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  kmsKeyArn?: string;
-  customTransformConfiguration?: CustomTransformConfiguration;
-  interceptorConfigurations?: GatewayInterceptorConfiguration[];
-  policyEngineConfiguration?: GatewayPolicyEngineConfiguration;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
-  exceptionLevel?: ExceptionLevel;
-  webAclArn?: string;
-  wafConfiguration?: WafConfiguration;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  kmsKeyArn?: string | undefined;
+  customTransformConfiguration?: CustomTransformConfiguration | undefined;
+  interceptorConfigurations?: GatewayInterceptorConfiguration[] | undefined;
+  policyEngineConfiguration?: GatewayPolicyEngineConfiguration | undefined;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
+  exceptionLevel?: ExceptionLevel | undefined;
+  webAclArn?: string | undefined;
+  wafConfiguration?: WafConfiguration | undefined;
+  domainOverride?: DomainOverride | undefined;
+  workloadIdentityTemplateArn?: string | undefined;
 }
 export interface UpdateGatewayRateLimitRequest {
   gatewayIdentifier: string;
   rateLimitId: string;
-  description?: string;
+  description?: string | undefined;
   entries: LimitEntry[];
 }
 export interface UpdateGatewayRateLimitResponse {
   rateLimitId: string;
   gatewayIdentifier: string;
-  description?: string;
+  description?: string | undefined;
   dimensionKeys: string[];
   entries: LimitEntry[];
   status: GatewayRateLimitStatus;
@@ -5432,33 +6049,33 @@ export interface UpdateGatewayRateLimitResponse {
 export interface UpdateGatewayRuleRequest {
   gatewayIdentifier: string;
   ruleId: string;
-  priority?: number;
-  conditions?: Condition[];
-  actions?: Action[];
-  description?: string;
+  priority?: number | undefined;
+  conditions?: Condition[] | undefined;
+  actions?: Action[] | undefined;
+  description?: string | undefined;
 }
 export interface UpdateGatewayRuleResponse {
   ruleId: string;
   gatewayArn: string;
   priority: number;
-  conditions?: Condition[];
+  conditions?: Condition[] | undefined;
   actions: Action[];
-  description?: string;
+  description?: string | undefined;
   createdAt: Date;
   status: GatewayRuleStatus;
-  system?: SystemManagedBlock;
-  updatedAt?: Date;
+  system?: SystemManagedBlock | undefined;
+  updatedAt?: Date | undefined;
 }
 export interface UpdateGatewayTargetRequest {
   gatewayIdentifier: string;
   targetId: string;
-  name?: string | redacted.Redacted<string>;
-  description?: string | redacted.Redacted<string>;
+  name?: string | redacted.Redacted<string> | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   targetConfiguration: TargetConfiguration;
-  credentialProviderConfigurations?: CredentialProviderConfiguration[];
-  metadataConfiguration?: MetadataConfiguration;
-  privateEndpoint?: PrivateEndpoint;
-  certificateConfigurations?: CertificateConfiguration[];
+  credentialProviderConfigurations?: CredentialProviderConfiguration[] | undefined;
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
 }
 export interface UpdateGatewayTargetResponse {
   gatewayArn: string;
@@ -5466,47 +6083,47 @@ export interface UpdateGatewayTargetResponse {
   createdAt: Date;
   updatedAt: Date;
   status: TargetStatus;
-  statusReasons?: string[];
+  statusReasons?: string[] | undefined;
   name: string | redacted.Redacted<string>;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   targetConfiguration: TargetConfiguration;
   credentialProviderConfigurations: CredentialProviderConfiguration[];
-  lastSynchronizedAt?: Date;
-  metadataConfiguration?: MetadataConfiguration;
-  privateEndpoint?: PrivateEndpoint;
-  privateEndpointManagedResources?: ManagedResourceDetails[];
-  authorizationData?: AuthorizationData;
-  protocolType?: TargetProtocolType;
-  certificateConfigurations?: CertificateConfiguration[];
+  lastSynchronizedAt?: Date | undefined;
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  privateEndpoint?: PrivateEndpoint | undefined;
+  privateEndpointManagedResources?: ManagedResourceDetails[] | undefined;
+  authorizationData?: AuthorizationData | undefined;
+  protocolType?: TargetProtocolType | undefined;
+  certificateConfigurations?: CertificateConfiguration[] | undefined;
 }
 export interface UpdatedHarnessEnvironmentArtifact {
-  optionalValue?: HarnessEnvironmentArtifact;
+  optionalValue?: HarnessEnvironmentArtifact | undefined;
 }
 export interface UpdatedAuthorizerConfiguration {
-  optionalValue?: AuthorizerConfiguration;
+  optionalValue?: AuthorizerConfiguration | undefined;
 }
 export interface UpdatedHarnessMemoryConfiguration {
-  optionalValue?: HarnessMemoryConfiguration;
+  optionalValue?: HarnessMemoryConfiguration | undefined;
 }
 export interface UpdateHarnessRequest {
   harnessId: string;
-  clientToken?: string;
-  executionRoleArn?: string;
-  environment?: HarnessEnvironmentProviderRequest;
-  environmentArtifact?: UpdatedHarnessEnvironmentArtifact;
-  environmentVariables?: { [key: string]: string | undefined };
-  authorizerConfiguration?: UpdatedAuthorizerConfiguration;
-  model?: HarnessModelConfiguration;
-  systemPrompt?: HarnessSystemContentBlock[];
-  tools?: HarnessTool[];
-  skills?: HarnessSkill[];
-  allowedTools?: string[];
-  memory?: UpdatedHarnessMemoryConfiguration;
-  truncation?: HarnessTruncationConfiguration;
-  hooks?: HarnessHook[];
-  maxIterations?: number;
-  maxTokens?: number;
-  timeoutSeconds?: number;
+  clientToken?: string | undefined;
+  executionRoleArn?: string | undefined;
+  environment?: HarnessEnvironmentProviderRequest | undefined;
+  environmentArtifact?: UpdatedHarnessEnvironmentArtifact | undefined;
+  environmentVariables?: { [key: string]: string | undefined } | undefined;
+  authorizerConfiguration?: UpdatedAuthorizerConfiguration | undefined;
+  model?: HarnessModelConfiguration | undefined;
+  systemPrompt?: HarnessSystemContentBlock[] | undefined;
+  tools?: HarnessTool[] | undefined;
+  skills?: HarnessSkill[] | undefined;
+  allowedTools?: string[] | undefined;
+  memory?: UpdatedHarnessMemoryConfiguration | undefined;
+  truncation?: HarnessTruncationConfiguration | undefined;
+  hooks?: HarnessHook[] | undefined;
+  maxIterations?: number | undefined;
+  maxTokens?: number | undefined;
+  timeoutSeconds?: number | undefined;
 }
 export interface UpdateHarnessResponse {
   harness: Harness;
@@ -5514,9 +6131,9 @@ export interface UpdateHarnessResponse {
 export interface UpdateHarnessEndpointRequest {
   harnessId: string;
   endpointName: string;
-  targetVersion?: string;
-  description?: string;
-  clientToken?: string;
+  targetVersion?: string | undefined;
+  description?: string | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateHarnessEndpointResponse {
   endpoint: HarnessEndpoint;
@@ -5524,17 +6141,17 @@ export interface UpdateHarnessEndpointResponse {
 export type CustomExtractionConfigurationInput =
   | {
       semanticExtractionOverride: SemanticOverrideExtractionConfigurationInput;
-      userPreferenceExtractionOverride?: never;
-      episodicExtractionOverride?: never;
+      userPreferenceExtractionOverride?: undefined;
+      episodicExtractionOverride?: undefined;
     }
   | {
-      semanticExtractionOverride?: never;
+      semanticExtractionOverride?: undefined;
       userPreferenceExtractionOverride: UserPreferenceOverrideExtractionConfigurationInput;
-      episodicExtractionOverride?: never;
+      episodicExtractionOverride?: undefined;
     }
   | {
-      semanticExtractionOverride?: never;
-      userPreferenceExtractionOverride?: never;
+      semanticExtractionOverride?: undefined;
+      userPreferenceExtractionOverride?: undefined;
       episodicExtractionOverride: EpisodicOverrideExtractionConfigurationInput;
     };
 export type ModifyExtractionConfiguration = {
@@ -5543,26 +6160,26 @@ export type ModifyExtractionConfiguration = {
 export type CustomConsolidationConfigurationInput =
   | {
       semanticConsolidationOverride: SemanticOverrideConsolidationConfigurationInput;
-      summaryConsolidationOverride?: never;
-      userPreferenceConsolidationOverride?: never;
-      episodicConsolidationOverride?: never;
+      summaryConsolidationOverride?: undefined;
+      userPreferenceConsolidationOverride?: undefined;
+      episodicConsolidationOverride?: undefined;
     }
   | {
-      semanticConsolidationOverride?: never;
+      semanticConsolidationOverride?: undefined;
       summaryConsolidationOverride: SummaryOverrideConsolidationConfigurationInput;
-      userPreferenceConsolidationOverride?: never;
-      episodicConsolidationOverride?: never;
+      userPreferenceConsolidationOverride?: undefined;
+      episodicConsolidationOverride?: undefined;
     }
   | {
-      semanticConsolidationOverride?: never;
-      summaryConsolidationOverride?: never;
+      semanticConsolidationOverride?: undefined;
+      summaryConsolidationOverride?: undefined;
       userPreferenceConsolidationOverride: UserPreferenceOverrideConsolidationConfigurationInput;
-      episodicConsolidationOverride?: never;
+      episodicConsolidationOverride?: undefined;
     }
   | {
-      semanticConsolidationOverride?: never;
-      summaryConsolidationOverride?: never;
-      userPreferenceConsolidationOverride?: never;
+      semanticConsolidationOverride?: undefined;
+      summaryConsolidationOverride?: undefined;
+      userPreferenceConsolidationOverride?: undefined;
       episodicConsolidationOverride: EpisodicOverrideConsolidationConfigurationInput;
     };
 export type ModifyConsolidationConfiguration = {
@@ -5574,34 +6191,35 @@ export type CustomReflectionConfigurationInput = {
 export type ModifyReflectionConfiguration =
   | {
       episodicReflectionConfiguration: EpisodicReflectionConfigurationInput;
-      customReflectionConfiguration?: never;
+      customReflectionConfiguration?: undefined;
     }
   | {
-      episodicReflectionConfiguration?: never;
+      episodicReflectionConfiguration?: undefined;
       customReflectionConfiguration: CustomReflectionConfigurationInput;
     };
 export interface ModifyInvocationConfigurationInput {
-  topicArn?: string;
-  payloadDeliveryBucketName?: string;
+  topicArn?: string | undefined;
+  payloadDeliveryBucketName?: string | undefined;
 }
 export interface ModifySelfManagedConfiguration {
-  triggerConditions?: TriggerConditionInput[];
-  invocationConfiguration?: ModifyInvocationConfigurationInput;
-  historicalContextWindowSize?: number;
+  triggerConditions?: TriggerConditionInput[] | undefined;
+  invocationConfiguration?: ModifyInvocationConfigurationInput | undefined;
+  historicalContextWindowSize?: number | undefined;
 }
 export interface ModifyStrategyConfiguration {
-  extraction?: ModifyExtractionConfiguration;
-  consolidation?: ModifyConsolidationConfiguration;
-  reflection?: ModifyReflectionConfiguration;
-  selfManagedConfiguration?: ModifySelfManagedConfiguration;
+  extraction?: ModifyExtractionConfiguration | undefined;
+  consolidation?: ModifyConsolidationConfiguration | undefined;
+  reflection?: ModifyReflectionConfiguration | undefined;
+  selfManagedConfiguration?: ModifySelfManagedConfiguration | undefined;
 }
 export interface ModifyMemoryStrategyInput {
   memoryStrategyId: string;
-  description?: string | redacted.Redacted<string>;
-  namespaces?: string[];
-  namespaceTemplates?: string[];
-  configuration?: ModifyStrategyConfiguration;
-  memoryRecordSchema?: MemoryRecordSchema;
+  description?: string | redacted.Redacted<string> | undefined;
+  namespaces?: string[] | undefined;
+  namespaceTemplates?: string[] | undefined;
+  configuration?: ModifyStrategyConfiguration | undefined;
+  memoryRecordSchema?: MemoryRecordSchema | undefined;
+  recordExpirySpecification?: RecordExpirySpecification | undefined;
 }
 export type ModifyMemoryStrategiesList = ModifyMemoryStrategyInput[];
 export interface DeleteMemoryStrategyInput {
@@ -5609,23 +6227,23 @@ export interface DeleteMemoryStrategyInput {
 }
 export type DeleteMemoryStrategiesList = DeleteMemoryStrategyInput[];
 export interface ModifyMemoryStrategies {
-  addMemoryStrategies?: MemoryStrategyInput[];
-  modifyMemoryStrategies?: ModifyMemoryStrategyInput[];
-  deleteMemoryStrategies?: DeleteMemoryStrategyInput[];
+  addMemoryStrategies?: MemoryStrategyInput[] | undefined;
+  modifyMemoryStrategies?: ModifyMemoryStrategyInput[] | undefined;
+  deleteMemoryStrategies?: DeleteMemoryStrategyInput[] | undefined;
 }
 export interface UpdateMemoryInput {
-  clientToken?: string;
+  clientToken?: string | undefined;
   memoryId: string;
-  description?: string | redacted.Redacted<string>;
-  eventExpiryDuration?: number;
-  memoryExecutionRoleArn?: string;
-  memoryStrategies?: ModifyMemoryStrategies;
-  addIndexedKeys?: IndexedKey[];
-  namespaceKeys?: NamespaceKeyEntry[];
-  streamDeliveryResources?: StreamDeliveryResources;
+  description?: string | redacted.Redacted<string> | undefined;
+  eventExpiryDuration?: number | undefined;
+  memoryExecutionRoleArn?: string | undefined;
+  memoryStrategies?: ModifyMemoryStrategies | undefined;
+  addIndexedKeys?: IndexedKey[] | undefined;
+  namespaceKeys?: NamespaceKeyEntry[] | undefined;
+  streamDeliveryResources?: StreamDeliveryResources | undefined;
 }
 export interface UpdateMemoryOutput {
-  memory?: Memory;
+  memory?: Memory | undefined;
 }
 export interface UpdateOauth2CredentialProviderRequest {
   name: string;
@@ -5634,29 +6252,29 @@ export interface UpdateOauth2CredentialProviderRequest {
 }
 export interface UpdateOauth2CredentialProviderResponse {
   clientSecretArn: Secret;
-  clientSecretJsonKey?: string;
-  clientSecretSource?: SecretSourceType;
+  clientSecretJsonKey?: string | undefined;
+  clientSecretSource?: SecretSourceType | undefined;
   name: string;
   credentialProviderVendor: CredentialProviderVendorType;
   credentialProviderArn: string;
-  callbackUrl?: string;
+  callbackUrl?: string | undefined;
   oauth2ProviderConfigOutput: Oauth2ProviderConfigOutput;
   createdTime: Date;
   lastUpdatedTime: Date;
-  status?: Status;
+  status?: Status | undefined;
 }
 export interface UpdateOnlineEvaluationConfigRequest {
-  clientToken?: string;
+  clientToken?: string | undefined;
   onlineEvaluationConfigId: string;
-  description?: string | redacted.Redacted<string>;
-  rule?: Rule;
-  dataSourceConfig?: DataSourceConfig;
-  evaluators?: EvaluatorReference[];
-  insights?: Insight[];
-  clusteringConfig?: ClusteringConfig;
-  outputConfig?: OutputConfig;
-  evaluationExecutionRoleArn?: string;
-  executionStatus?: OnlineEvaluationExecutionStatus;
+  description?: string | redacted.Redacted<string> | undefined;
+  rule?: Rule | undefined;
+  dataSourceConfig?: DataSourceConfig | undefined;
+  evaluators?: EvaluatorReference[] | undefined;
+  insights?: Insight[] | undefined;
+  clusteringConfig?: ClusteringConfig | undefined;
+  outputConfig?: OutputConfig | undefined;
+  evaluationExecutionRoleArn?: string | undefined;
+  executionStatus?: OnlineEvaluationExecutionStatus | undefined;
 }
 export interface UpdateOnlineEvaluationConfigResponse {
   onlineEvaluationConfigArn: string;
@@ -5664,15 +6282,15 @@ export interface UpdateOnlineEvaluationConfigResponse {
   updatedAt: Date;
   status: OnlineEvaluationConfigStatus;
   executionStatus: OnlineEvaluationExecutionStatus;
-  failureReason?: string;
+  failureReason?: string | undefined;
 }
 export interface UpdatePaymentConnectorRequest {
   paymentManagerId: string;
   paymentConnectorId: string;
-  description?: string;
-  type?: PaymentConnectorType;
-  credentialProviderConfigurations?: CredentialsProviderConfiguration[];
-  clientToken?: string;
+  description?: string | undefined;
+  type?: PaymentConnectorType | undefined;
+  credentialProviderConfigurations?: CredentialsProviderConfiguration[] | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdatePaymentConnectorResponse {
   paymentConnectorId: string;
@@ -5682,7 +6300,7 @@ export interface UpdatePaymentConnectorResponse {
   credentialProviderConfigurations: CredentialsProviderConfiguration[];
   lastUpdatedAt: Date;
   status: PaymentConnectorStatus;
-  authorizationUrl?: string;
+  authorizationUrl?: string | undefined;
 }
 export interface UpdatePaymentCredentialProviderRequest {
   name: string;
@@ -5699,12 +6317,12 @@ export interface UpdatePaymentCredentialProviderResponse {
 }
 export interface UpdatePaymentManagerRequest {
   paymentManagerId: string;
-  description?: string;
-  authorizerType?: PaymentsAuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  roleArn?: string;
-  clientToken?: string;
-  kmsKeyArn?: string;
+  description?: string | undefined;
+  authorizerType?: PaymentsAuthorizerType | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  roleArn?: string | undefined;
+  clientToken?: string | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export interface UpdatePaymentManagerResponse {
   paymentManagerArn: string;
@@ -5712,18 +6330,18 @@ export interface UpdatePaymentManagerResponse {
   name: string;
   authorizerType: PaymentsAuthorizerType;
   roleArn: string;
-  workloadIdentityDetails?: WorkloadIdentityDetails;
+  workloadIdentityDetails?: WorkloadIdentityDetails | undefined;
   lastUpdatedAt: Date;
   status: PaymentManagerStatus;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
 }
 export interface UpdatePolicyRequest {
   policyEngineId: string;
   policyId: string;
-  description?: UpdatedDescription;
-  definition?: PolicyDefinition;
-  validationMode?: PolicyValidationMode;
-  enforcementMode?: EnforcementMode;
+  description?: UpdatedDescription | undefined;
+  definition?: PolicyDefinition | undefined;
+  validationMode?: PolicyValidationMode | undefined;
+  enforcementMode?: EnforcementMode | undefined;
 }
 export interface UpdatePolicyResponse {
   policyId: string;
@@ -5733,14 +6351,30 @@ export interface UpdatePolicyResponse {
   updatedAt: Date;
   policyArn: string;
   status: PolicyStatus;
-  enforcementMode?: EnforcementMode;
+  enforcementMode?: EnforcementMode | undefined;
   definition: PolicyDefinition;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
 }
+export interface UpdatedPolicyInformationProviderUrl {
+  optionalValue?: string | undefined;
+}
+export interface UpdatePolicyInformationProviderConfiguration {
+  credentialProvider?: PolicyInformationProviderCredentialProvider | undefined;
+  url?: UpdatedPolicyInformationProviderUrl | undefined;
+}
+export interface UpdatedPolicyInformationProviderConfiguration {
+  providerConfiguration?: UpdatePolicyInformationProviderConfiguration | undefined;
+}
+export type UpdatePolicyInformationProviderConfigurations = {
+  [key: string]: UpdatedPolicyInformationProviderConfiguration | undefined;
+};
 export interface UpdatePolicyEngineRequest {
   policyEngineId: string;
-  description?: UpdatedDescription;
+  description?: UpdatedDescription | undefined;
+  policyInformationProviderConfiguration?:
+    | { [key: string]: UpdatedPolicyInformationProviderConfiguration | undefined }
+    | undefined;
 }
 export interface UpdatePolicyEngineResponse {
   policyEngineId: string;
@@ -5749,107 +6383,110 @@ export interface UpdatePolicyEngineResponse {
   updatedAt: Date;
   policyEngineArn: string;
   status: PolicyEngineStatus;
-  encryptionKeyArn?: string;
-  description?: string | redacted.Redacted<string>;
+  encryptionKeyArn?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   statusReasons: string[];
+  policyInformationProviderConfiguration?:
+    | { [key: string]: PolicyInformationProviderConfiguration | undefined }
+    | undefined;
 }
 export interface UpdatedApprovalConfiguration {
-  optionalValue?: ApprovalConfiguration;
+  optionalValue?: ApprovalConfiguration | undefined;
 }
 export interface UpdateRegistryRequest {
   registryId: string;
-  name?: string;
-  description?: UpdatedDescription;
-  authorizerConfiguration?: UpdatedAuthorizerConfiguration;
-  approvalConfiguration?: UpdatedApprovalConfiguration;
+  name?: string | undefined;
+  description?: UpdatedDescription | undefined;
+  authorizerConfiguration?: UpdatedAuthorizerConfiguration | undefined;
+  approvalConfiguration?: UpdatedApprovalConfiguration | undefined;
 }
 export interface UpdateRegistryResponse {
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   registryId: string;
   registryArn: string;
-  authorizerType?: RegistryAuthorizerType;
-  authorizerConfiguration?: AuthorizerConfiguration;
-  approvalConfiguration?: ApprovalConfiguration;
+  authorizerType?: RegistryAuthorizerType | undefined;
+  authorizerConfiguration?: AuthorizerConfiguration | undefined;
+  approvalConfiguration?: ApprovalConfiguration | undefined;
   status: RegistryStatus;
-  statusReason?: string;
+  statusReason?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
 }
 export interface UpdatedServerDefinition {
-  optionalValue?: ServerDefinition;
+  optionalValue?: ServerDefinition | undefined;
 }
 export interface UpdatedToolsDefinition {
-  optionalValue?: ToolsDefinition;
+  optionalValue?: ToolsDefinition | undefined;
 }
 export interface UpdatedMcpDescriptorFields {
-  server?: UpdatedServerDefinition;
-  tools?: UpdatedToolsDefinition;
+  server?: UpdatedServerDefinition | undefined;
+  tools?: UpdatedToolsDefinition | undefined;
 }
 export interface UpdatedMcpDescriptor {
-  optionalValue?: UpdatedMcpDescriptorFields;
+  optionalValue?: UpdatedMcpDescriptorFields | undefined;
 }
 export interface UpdatedA2aDescriptor {
-  optionalValue?: A2aDescriptor;
+  optionalValue?: A2aDescriptor | undefined;
 }
 export interface UpdatedCustomDescriptor {
-  optionalValue?: CustomDescriptor;
+  optionalValue?: CustomDescriptor | undefined;
 }
 export interface UpdatedSkillMdDefinition {
-  optionalValue?: SkillMdDefinition;
+  optionalValue?: SkillMdDefinition | undefined;
 }
 export interface UpdatedSkillDefinition {
-  optionalValue?: SkillDefinition;
+  optionalValue?: SkillDefinition | undefined;
 }
 export interface UpdatedAgentSkillsDescriptorFields {
-  skillMd?: UpdatedSkillMdDefinition;
-  skillDefinition?: UpdatedSkillDefinition;
+  skillMd?: UpdatedSkillMdDefinition | undefined;
+  skillDefinition?: UpdatedSkillDefinition | undefined;
 }
 export interface UpdatedAgentSkillsDescriptor {
-  optionalValue?: UpdatedAgentSkillsDescriptorFields;
+  optionalValue?: UpdatedAgentSkillsDescriptorFields | undefined;
 }
 export interface UpdatedDescriptorsUnion {
-  mcp?: UpdatedMcpDescriptor;
-  a2a?: UpdatedA2aDescriptor;
-  custom?: UpdatedCustomDescriptor;
-  agentSkills?: UpdatedAgentSkillsDescriptor;
+  mcp?: UpdatedMcpDescriptor | undefined;
+  a2a?: UpdatedA2aDescriptor | undefined;
+  custom?: UpdatedCustomDescriptor | undefined;
+  agentSkills?: UpdatedAgentSkillsDescriptor | undefined;
 }
 export interface UpdatedDescriptors {
-  optionalValue?: UpdatedDescriptorsUnion;
+  optionalValue?: UpdatedDescriptorsUnion | undefined;
 }
 export interface UpdatedSynchronizationType {
-  optionalValue?: SynchronizationType;
+  optionalValue?: SynchronizationType | undefined;
 }
 export interface UpdatedSynchronizationConfiguration {
-  optionalValue?: SynchronizationConfiguration;
+  optionalValue?: SynchronizationConfiguration | undefined;
 }
 export interface UpdateRegistryRecordRequest {
   registryId: string;
   recordId: string;
-  name?: string;
-  description?: UpdatedDescription;
-  descriptorType?: DescriptorType;
-  descriptors?: UpdatedDescriptors;
-  recordVersion?: string;
-  synchronizationType?: UpdatedSynchronizationType;
-  synchronizationConfiguration?: UpdatedSynchronizationConfiguration;
-  triggerSynchronization?: boolean;
+  name?: string | undefined;
+  description?: UpdatedDescription | undefined;
+  descriptorType?: DescriptorType | undefined;
+  descriptors?: UpdatedDescriptors | undefined;
+  recordVersion?: string | undefined;
+  synchronizationType?: UpdatedSynchronizationType | undefined;
+  synchronizationConfiguration?: UpdatedSynchronizationConfiguration | undefined;
+  triggerSynchronization?: boolean | undefined;
 }
 export interface UpdateRegistryRecordResponse {
   registryArn: string;
   recordArn: string;
   recordId: string;
   name: string;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   descriptorType: DescriptorType;
   descriptors: Descriptors;
-  recordVersion?: string;
+  recordVersion?: string | undefined;
   status: RegistryRecordStatus;
   createdAt: Date;
   updatedAt: Date;
-  statusReason?: string;
-  synchronizationType?: SynchronizationType;
-  synchronizationConfiguration?: SynchronizationConfiguration;
+  statusReason?: string | undefined;
+  synchronizationType?: SynchronizationType | undefined;
+  synchronizationConfiguration?: SynchronizationConfiguration | undefined;
 }
 export interface UpdateRegistryRecordStatusRequest {
   registryId: string;
@@ -5867,12 +6504,12 @@ export interface UpdateRegistryRecordStatusResponse {
 }
 export interface UpdateWorkloadIdentityRequest {
   name: string;
-  allowedResourceOauth2ReturnUrls?: string[];
+  allowedResourceOauth2ReturnUrls?: string[] | undefined;
 }
 export interface UpdateWorkloadIdentityResponse {
   name: string;
   workloadIdentityArn: string;
-  allowedResourceOauth2ReturnUrls?: string[];
+  allowedResourceOauth2ReturnUrls?: string[] | undefined;
   createdTime: Date;
   lastUpdatedTime: Date;
 }
@@ -5902,13 +6539,13 @@ export type AddDatasetExamplesError =
  * Adds examples to the dataset's DRAFT. All examples are validated against the dataset's schema type before any writes occur. If any example fails validation, the entire batch is rejected (all-or-nothing semantics).
  */
 export const addDatasetExamples: API.OperationMethod<
-  AddDatasetExamplesRequest,
+  AddDatasetExamplesRequest & RegionInput,
   AddDatasetExamplesResponse,
   AddDatasetExamplesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2304, __c72, 0) as any as S.Schema<AddDatasetExamplesRequest>,
-  output: __S(2305, __c72, 1) as any as S.Schema<AddDatasetExamplesResponse>,
+  input: __S(2336, __c73, 0) as any as S.Schema<AddDatasetExamplesRequest>,
+  output: __S(2337, __c73, 1) as any as S.Schema<AddDatasetExamplesResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5918,6 +6555,7 @@ export const addDatasetExamples: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddDatasetExamples",
@@ -5938,13 +6576,13 @@ export type BatchPutGatewayRateLimitsError =
  * Atomically creates or updates multiple rate limits for a gateway. The operation updates existing limits with matching keys and creates new limits for new keys. If the operation fails, the service applies no changes. Retry the request after resolving the issue.
  */
 export const batchPutGatewayRateLimits: API.OperationMethod<
-  BatchPutGatewayRateLimitsRequest,
+  BatchPutGatewayRateLimitsRequest & RegionInput,
   BatchPutGatewayRateLimitsResponse,
   BatchPutGatewayRateLimitsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2786, __c87, 2) as any as S.Schema<BatchPutGatewayRateLimitsRequest>,
-  output: __S(2787, __c87, 3) as any as S.Schema<BatchPutGatewayRateLimitsResponse>,
+  input: __S(2818, __c88, 2) as any as S.Schema<BatchPutGatewayRateLimitsRequest>,
+  output: __S(2819, __c88, 3) as any as S.Schema<BatchPutGatewayRateLimitsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5954,6 +6592,7 @@ export const batchPutGatewayRateLimits: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchPutGatewayRateLimits",
@@ -5973,13 +6612,13 @@ export type CreateAgentRuntimeError =
  * Creates an Amazon Bedrock AgentCore Runtime.
  */
 export const createAgentRuntime: API.OperationMethod<
-  CreateAgentRuntimeRequest,
+  CreateAgentRuntimeRequest & RegionInput,
   CreateAgentRuntimeResponse,
   CreateAgentRuntimeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3264, __c102, 0) as any as S.Schema<CreateAgentRuntimeRequest>,
-  output: __S(3265, __c102, 1) as any as S.Schema<CreateAgentRuntimeResponse>,
+  input: __S(3296, __c103, 0) as any as S.Schema<CreateAgentRuntimeRequest>,
+  output: __S(3297, __c103, 1) as any as S.Schema<CreateAgentRuntimeResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -5988,6 +6627,7 @@ export const createAgentRuntime: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAgentRuntime",
@@ -6008,13 +6648,13 @@ export type CreateAgentRuntimeEndpointError =
  * Creates an AgentCore Runtime endpoint.
  */
 export const createAgentRuntimeEndpoint: API.OperationMethod<
-  CreateAgentRuntimeEndpointRequest,
+  CreateAgentRuntimeEndpointRequest & RegionInput,
   CreateAgentRuntimeEndpointResponse,
   CreateAgentRuntimeEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<CreateAgentRuntimeEndpointRequest>,
-  output: __S(3777, __c118, 1) as any as S.Schema<CreateAgentRuntimeEndpointResponse>,
+  input: __S(3968, __c124, 0) as any as S.Schema<CreateAgentRuntimeEndpointRequest>,
+  output: __S(3969, __c124, 1) as any as S.Schema<CreateAgentRuntimeEndpointResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6024,6 +6664,7 @@ export const createAgentRuntimeEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAgentRuntimeEndpoint",
@@ -6048,13 +6689,13 @@ export type CreateApiKeyCredentialProviderError =
  * Creates a new API key credential provider.
  */
 export const createApiKeyCredentialProvider: API.OperationMethod<
-  CreateApiKeyCredentialProviderRequest,
+  CreateApiKeyCredentialProviderRequest & RegionInput,
   CreateApiKeyCredentialProviderResponse,
   CreateApiKeyCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3808, __c119, 0) as any as S.Schema<CreateApiKeyCredentialProviderRequest>,
-  output: __S(3809, __c119, 1) as any as S.Schema<CreateApiKeyCredentialProviderResponse>,
+  input: __S(4032, __c126, 0) as any as S.Schema<CreateApiKeyCredentialProviderRequest>,
+  output: __S(4033, __c126, 1) as any as S.Schema<CreateApiKeyCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6068,6 +6709,7 @@ export const createApiKeyCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApiKeyCredentialProvider",
@@ -6087,13 +6729,13 @@ export type CreateBrowserError =
  * Creates a custom browser.
  */
 export const createBrowser: API.OperationMethod<
-  CreateBrowserRequest,
+  CreateBrowserRequest & RegionInput,
   CreateBrowserResponse,
   CreateBrowserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3904, __c122, 0) as any as S.Schema<CreateBrowserRequest>,
-  output: __S(3905, __c122, 1) as any as S.Schema<CreateBrowserResponse>,
+  input: __S(4096, __c128, 0) as any as S.Schema<CreateBrowserRequest>,
+  output: __S(4097, __c128, 1) as any as S.Schema<CreateBrowserResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6102,6 +6744,7 @@ export const createBrowser: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBrowser",
@@ -6121,13 +6764,13 @@ export type CreateBrowserProfileError =
  * Creates a browser profile in Amazon Bedrock AgentCore. A browser profile stores persistent browser data such as cookies, local storage, session storage, and browsing history that can be saved from browser sessions and reused in subsequent sessions.
  */
 export const createBrowserProfile: API.OperationMethod<
-  CreateBrowserProfileRequest,
+  CreateBrowserProfileRequest & RegionInput,
   CreateBrowserProfileResponse,
   CreateBrowserProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4000, __c125, 0) as any as S.Schema<CreateBrowserProfileRequest>,
-  output: __S(4001, __c125, 1) as any as S.Schema<CreateBrowserProfileResponse>,
+  input: __S(4192, __c131, 0) as any as S.Schema<CreateBrowserProfileRequest>,
+  output: __S(4193, __c131, 1) as any as S.Schema<CreateBrowserProfileResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6136,6 +6779,7 @@ export const createBrowserProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBrowserProfile",
@@ -6159,13 +6803,13 @@ export type CreateCapacityProviderError =
  * The capacity provider name must be unique within your account. After you create the capacity provider, it enters a `CREATING` state and transitions to `READY` when it is available for use.
  */
 export const createCapacityProvider: API.OperationMethod<
-  CreateCapacityProviderInput,
+  CreateCapacityProviderInput & RegionInput,
   CreateCapacityProviderOutput,
   CreateCapacityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4032, __c126, 0) as any as S.Schema<CreateCapacityProviderInput>,
-  output: __S(4033, __c126, 1) as any as S.Schema<CreateCapacityProviderOutput>,
+  input: __S(4224, __c132, 0) as any as S.Schema<CreateCapacityProviderInput>,
+  output: __S(4225, __c132, 1) as any as S.Schema<CreateCapacityProviderOutput>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6176,6 +6820,7 @@ export const createCapacityProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCapacityProvider",
@@ -6195,13 +6840,13 @@ export type CreateCodeInterpreterError =
  * Creates a custom code interpreter.
  */
 export const createCodeInterpreter: API.OperationMethod<
-  CreateCodeInterpreterRequest,
+  CreateCodeInterpreterRequest & RegionInput,
   CreateCodeInterpreterResponse,
   CreateCodeInterpreterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4096, __c128, 0) as any as S.Schema<CreateCodeInterpreterRequest>,
-  output: __S(4097, __c128, 1) as any as S.Schema<CreateCodeInterpreterResponse>,
+  input: __S(4288, __c134, 0) as any as S.Schema<CreateCodeInterpreterRequest>,
+  output: __S(4289, __c134, 1) as any as S.Schema<CreateCodeInterpreterResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6210,6 +6855,7 @@ export const createCodeInterpreter: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCodeInterpreter",
@@ -6229,13 +6875,13 @@ export type CreateConfigurationBundleError =
  * Creates a new configuration bundle resource. A configuration bundle stores versioned component configurations for agent evaluation workflows.
  */
 export const createConfigurationBundle: API.OperationMethod<
-  CreateConfigurationBundleRequest,
+  CreateConfigurationBundleRequest & RegionInput,
   CreateConfigurationBundleResponse,
   CreateConfigurationBundleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4128, __c129, 0) as any as S.Schema<CreateConfigurationBundleRequest>,
-  output: __S(4129, __c129, 1) as any as S.Schema<CreateConfigurationBundleResponse>,
+  input: __S(4320, __c135, 0) as any as S.Schema<CreateConfigurationBundleRequest>,
+  output: __S(4321, __c135, 1) as any as S.Schema<CreateConfigurationBundleResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6244,6 +6890,7 @@ export const createConfigurationBundle: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConfigurationBundle",
@@ -6265,13 +6912,13 @@ export type CreateConsentPortalError =
  * Creates a new consent portal.
  */
 export const createConsentPortal: API.OperationMethod<
-  CreateConsentPortalRequest,
+  CreateConsentPortalRequest & RegionInput,
   CreateConsentPortalResponse,
   CreateConsentPortalError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4224, __c132, 0) as any as S.Schema<CreateConsentPortalRequest>,
-  output: __S(4289, __c134, 1) as any as S.Schema<CreateConsentPortalResponse>,
+  input: __S(4416, __c138, 0) as any as S.Schema<CreateConsentPortalRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateConsentPortalResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6282,6 +6929,7 @@ export const createConsentPortal: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConsentPortal",
@@ -6301,13 +6949,13 @@ export type CreateDatasetError =
  * Creates a new dataset resource asynchronously. Returns immediately with status CREATING. Poll `GetDataset` until status transitions to ACTIVE or CREATE_FAILED.
  */
 export const createDataset: API.OperationMethod<
-  CreateDatasetRequest,
+  CreateDatasetRequest & RegionInput,
   CreateDatasetResponse,
   CreateDatasetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4320, __c135, 0) as any as S.Schema<CreateDatasetRequest>,
-  output: __S(4321, __c135, 1) as any as S.Schema<CreateDatasetResponse>,
+  input: __S(4512, __c141, 0) as any as S.Schema<CreateDatasetRequest>,
+  output: __S(4513, __c141, 1) as any as S.Schema<CreateDatasetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6316,6 +6964,7 @@ export const createDataset: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDataset",
@@ -6336,13 +6985,13 @@ export type CreateDatasetVersionError =
  * Publishes the current DRAFT as a new numbered version. The DRAFT is preserved and remains editable after publishing. Returns immediately with status UPDATING. Poll `GetDataset` until status transitions to ACTIVE or UPDATE_FAILED.
  */
 export const createDatasetVersion: API.OperationMethod<
-  CreateDatasetVersionRequest,
+  CreateDatasetVersionRequest & RegionInput,
   CreateDatasetVersionResponse,
   CreateDatasetVersionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4352, __c136, 0) as any as S.Schema<CreateDatasetVersionRequest>,
-  output: __S(4353, __c136, 1) as any as S.Schema<CreateDatasetVersionResponse>,
+  input: __S(4544, __c142, 0) as any as S.Schema<CreateDatasetVersionRequest>,
+  output: __S(4545, __c142, 1) as any as S.Schema<CreateDatasetVersionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6352,6 +7001,7 @@ export const createDatasetVersion: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDatasetVersion",
@@ -6371,13 +7021,13 @@ export type CreateEvaluatorError =
  * Creates a custom evaluator for agent quality assessment. Custom evaluators can use either LLM-as-a-Judge configurations with user-defined prompts, rating scales, and model settings, or code-based configurations with customer-managed Lambda functions to evaluate agent performance at tool call, trace, or session levels.
  */
 export const createEvaluator: API.OperationMethod<
-  CreateEvaluatorRequest,
+  CreateEvaluatorRequest & RegionInput,
   CreateEvaluatorResponse,
   CreateEvaluatorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4384, __c137, 0) as any as S.Schema<CreateEvaluatorRequest>,
-  output: __S(4385, __c137, 1) as any as S.Schema<CreateEvaluatorResponse>,
+  input: __S(4576, __c143, 0) as any as S.Schema<CreateEvaluatorRequest>,
+  output: __S(4577, __c143, 1) as any as S.Schema<CreateEvaluatorResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6386,6 +7036,7 @@ export const createEvaluator: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEvaluator",
@@ -6407,13 +7058,13 @@ export type CreateGatewayError =
  * If you specify `CUSTOM_JWT` as the `authorizerType`, you must provide an `authorizerConfiguration`.
  */
 export const createGateway: API.OperationMethod<
-  CreateGatewayRequest,
+  CreateGatewayRequest & RegionInput,
   CreateGatewayResponse,
   CreateGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4448, __c139, 0) as any as S.Schema<CreateGatewayRequest>,
-  output: __S(4527, __c141, 15) as any as S.Schema<CreateGatewayResponse>,
+  input: __S(4640, __c145, 0) as any as S.Schema<CreateGatewayRequest>,
+  output: __S(4721, __c147, 17) as any as S.Schema<CreateGatewayResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6422,6 +7073,7 @@ export const createGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGateway",
@@ -6442,13 +7094,13 @@ export type CreateGatewayRateLimitError =
  * Creates a rate limit for a gateway. Rate limits define throttling rules for each dimension that control request rates, token consumption rates, and concurrent connections through the gateway.
  */
 export const createGatewayRateLimit: API.OperationMethod<
-  CreateGatewayRateLimitRequest,
+  CreateGatewayRateLimitRequest & RegionInput,
   CreateGatewayRateLimitResponse,
   CreateGatewayRateLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4544, __c142, 0) as any as S.Schema<CreateGatewayRateLimitRequest>,
-  output: __S(2884, __c90, 4) as any as S.Schema<CreateGatewayRateLimitResponse>,
+  input: __S(4736, __c148, 0) as any as S.Schema<CreateGatewayRateLimitRequest>,
+  output: __S(2916, __c91, 4) as any as S.Schema<CreateGatewayRateLimitResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6458,6 +7110,7 @@ export const createGatewayRateLimit: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGatewayRateLimit",
@@ -6478,13 +7131,13 @@ export type CreateGatewayRuleError =
  * Creates a rule for a gateway. Rules define conditions and actions that control how requests are routed and processed through the gateway, including principal-based access control and path-based routing.
  */
 export const createGatewayRule: API.OperationMethod<
-  CreateGatewayRuleRequest,
+  CreateGatewayRuleRequest & RegionInput,
   CreateGatewayRuleResponse,
   CreateGatewayRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4576, __c143, 0) as any as S.Schema<CreateGatewayRuleRequest>,
-  output: __S(4577, __c143, 1) as any as S.Schema<CreateGatewayRuleResponse>,
+  input: __S(4768, __c149, 0) as any as S.Schema<CreateGatewayRuleRequest>,
+  output: __S(4769, __c149, 1) as any as S.Schema<CreateGatewayRuleResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6494,6 +7147,7 @@ export const createGatewayRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGatewayRule",
@@ -6514,13 +7168,13 @@ export type CreateGatewayTargetError =
  * Creates a target for a gateway. A target defines an endpoint that the gateway can connect to.
  */
 export const createGatewayTarget: API.OperationMethod<
-  CreateGatewayTargetRequest,
+  CreateGatewayTargetRequest & RegionInput,
   CreateGatewayTargetResponse,
   CreateGatewayTargetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4640, __c145, 0) as any as S.Schema<CreateGatewayTargetRequest>,
-  output: __S(4818, __c150, 18) as any as S.Schema<CreateGatewayTargetResponse>,
+  input: __S(4832, __c151, 0) as any as S.Schema<CreateGatewayTargetRequest>,
+  output: __S(5007, __c156, 15) as any as S.Schema<CreateGatewayTargetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6530,6 +7184,7 @@ export const createGatewayTarget: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGatewayTarget",
@@ -6549,13 +7204,13 @@ export type CreateHarnessError =
  * Operation to create a harness.
  */
 export const createHarness: API.OperationMethod<
-  CreateHarnessRequest,
+  CreateHarnessRequest & RegionInput,
   CreateHarnessResponse,
   CreateHarnessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4832, __c151, 0) as any as S.Schema<CreateHarnessRequest>,
-  output: __S(4992, __c156, 0) as any as S.Schema<CreateHarnessResponse>,
+  input: __S(5024, __c157, 0) as any as S.Schema<CreateHarnessRequest>,
+  output: __S(5184, __c162, 0) as any as S.Schema<CreateHarnessResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6564,6 +7219,7 @@ export const createHarness: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHarness",
@@ -6584,13 +7240,13 @@ export type CreateHarnessEndpointError =
  * Operation to create a harness endpoint.
  */
 export const createHarnessEndpoint: API.OperationMethod<
-  CreateHarnessEndpointRequest,
+  CreateHarnessEndpointRequest & RegionInput,
   CreateHarnessEndpointResponse,
   CreateHarnessEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5024, __c157, 0) as any as S.Schema<CreateHarnessEndpointRequest>,
-  output: __S(5088, __c159, 0) as any as S.Schema<CreateHarnessEndpointResponse>,
+  input: __S(5216, __c163, 0) as any as S.Schema<CreateHarnessEndpointRequest>,
+  output: __S(5280, __c165, 0) as any as S.Schema<CreateHarnessEndpointResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6600,6 +7256,7 @@ export const createHarnessEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHarnessEndpoint",
@@ -6620,13 +7277,13 @@ export type CreateMemoryError =
  * Creates a new Amazon Bedrock AgentCore Memory resource.
  */
 export const createMemory: API.OperationMethod<
-  CreateMemoryInput,
+  CreateMemoryInput & RegionInput,
   CreateMemoryOutput,
   CreateMemoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5120, __c160, 0) as any as S.Schema<CreateMemoryInput>,
-  output: __S(5162, __c161, 10) as any as S.Schema<CreateMemoryOutput>,
+  input: __S(5312, __c166, 0) as any as S.Schema<CreateMemoryInput>,
+  output: __S(5355, __c167, 11) as any as S.Schema<CreateMemoryOutput>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6636,6 +7293,7 @@ export const createMemory: API.OperationMethod<
     ThrottledException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMemory",
@@ -6660,13 +7318,13 @@ export type CreateOauth2CredentialProviderError =
  * Creates a new OAuth2 credential provider.
  */
 export const createOauth2CredentialProvider: API.OperationMethod<
-  CreateOauth2CredentialProviderRequest,
+  CreateOauth2CredentialProviderRequest & RegionInput,
   CreateOauth2CredentialProviderResponse,
   CreateOauth2CredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5248, __c164, 0) as any as S.Schema<CreateOauth2CredentialProviderRequest>,
-  output: __S(5249, __c164, 1) as any as S.Schema<CreateOauth2CredentialProviderResponse>,
+  input: __S(5440, __c170, 0) as any as S.Schema<CreateOauth2CredentialProviderRequest>,
+  output: __S(5441, __c170, 1) as any as S.Schema<CreateOauth2CredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6680,6 +7338,7 @@ export const createOauth2CredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateOauth2CredentialProvider",
@@ -6699,13 +7358,13 @@ export type CreateOnlineEvaluationConfigError =
  * Creates an online evaluation configuration for continuous monitoring of agent performance. Online evaluation automatically samples live traffic from CloudWatch logs at specified rates and applies evaluators to assess agent quality in production.
  */
 export const createOnlineEvaluationConfig: API.OperationMethod<
-  CreateOnlineEvaluationConfigRequest,
+  CreateOnlineEvaluationConfigRequest & RegionInput,
   CreateOnlineEvaluationConfigResponse,
   CreateOnlineEvaluationConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5344, __c167, 0) as any as S.Schema<CreateOnlineEvaluationConfigRequest>,
-  output: __S(5345, __c167, 1) as any as S.Schema<CreateOnlineEvaluationConfigResponse>,
+  input: __S(5536, __c173, 0) as any as S.Schema<CreateOnlineEvaluationConfigRequest>,
+  output: __S(5537, __c173, 1) as any as S.Schema<CreateOnlineEvaluationConfigResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6714,6 +7373,7 @@ export const createOnlineEvaluationConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateOnlineEvaluationConfig",
@@ -6735,13 +7395,13 @@ export type CreatePaymentConnectorError =
  * Creates a new payment connector for a payment manager. A payment connector integrates with a supported payment provider to enable payment processing capabilities.
  */
 export const createPaymentConnector: API.OperationMethod<
-  CreatePaymentConnectorRequest,
+  CreatePaymentConnectorRequest & RegionInput,
   CreatePaymentConnectorResponse,
   CreatePaymentConnectorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5440, __c170, 0) as any as S.Schema<CreatePaymentConnectorRequest>,
-  output: __S(5441, __c170, 1) as any as S.Schema<CreatePaymentConnectorResponse>,
+  input: __S(5632, __c176, 0) as any as S.Schema<CreatePaymentConnectorRequest>,
+  output: __S(5633, __c176, 1) as any as S.Schema<CreatePaymentConnectorResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6752,6 +7412,7 @@ export const createPaymentConnector: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePaymentConnector",
@@ -6776,13 +7437,13 @@ export type CreatePaymentCredentialProviderError =
  * Creates a new payment credential provider for storing authentication credentials used by payment connectors to communicate with external payment providers.
  */
 export const createPaymentCredentialProvider: API.OperationMethod<
-  CreatePaymentCredentialProviderRequest,
+  CreatePaymentCredentialProviderRequest & RegionInput,
   CreatePaymentCredentialProviderResponse,
   CreatePaymentCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5504, __c172, 0) as any as S.Schema<CreatePaymentCredentialProviderRequest>,
-  output: __S(5505, __c172, 1) as any as S.Schema<CreatePaymentCredentialProviderResponse>,
+  input: __S(5696, __c178, 0) as any as S.Schema<CreatePaymentCredentialProviderRequest>,
+  output: __S(5697, __c178, 1) as any as S.Schema<CreatePaymentCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6796,6 +7457,7 @@ export const createPaymentCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePaymentCredentialProvider",
@@ -6817,13 +7479,13 @@ export type CreatePaymentManagerError =
  * If you specify `CUSTOM_JWT` as the `authorizerType`, you must provide an `authorizerConfiguration`.
  */
 export const createPaymentManager: API.OperationMethod<
-  CreatePaymentManagerRequest,
+  CreatePaymentManagerRequest & RegionInput,
   CreatePaymentManagerResponse,
   CreatePaymentManagerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5600, __c175, 0) as any as S.Schema<CreatePaymentManagerRequest>,
-  output: __S(5601, __c175, 1) as any as S.Schema<CreatePaymentManagerResponse>,
+  input: __S(5792, __c181, 0) as any as S.Schema<CreatePaymentManagerRequest>,
+  output: __S(5793, __c181, 1) as any as S.Schema<CreatePaymentManagerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6832,6 +7494,7 @@ export const createPaymentManager: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePaymentManager",
@@ -6854,13 +7517,13 @@ export type CreatePolicyError =
  * If the new policy is a temporal policy, creating it invalidates the policy engine's active temporal sessions. For more information about temporal policy sessions, see session-based temporal policies. The policy engine returns an HTTP 409 `ConflictException` to in-flight sessions. To resume, you must start a new session with a new session ID.
  */
 export const createPolicy: API.OperationMethod<
-  CreatePolicyRequest,
+  CreatePolicyRequest & RegionInput,
   CreatePolicyResponse,
   CreatePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5632, __c176, 0) as any as S.Schema<CreatePolicyRequest>,
-  output: __S(5696, __c178, 0) as any as S.Schema<CreatePolicyResponse>,
+  input: __S(5824, __c182, 0) as any as S.Schema<CreatePolicyRequest>,
+  output: __S(5888, __c184, 0) as any as S.Schema<CreatePolicyResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6870,6 +7533,7 @@ export const createPolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePolicy",
@@ -6881,6 +7545,7 @@ export type CreatePolicyEngineError =
   | AccessDeniedException
   | ConflictException
   | InternalServerException
+  | ResourceNotFoundException
   | ServiceQuotaExceededException
   | ThrottlingException
   | ValidationException
@@ -6889,21 +7554,23 @@ export type CreatePolicyEngineError =
  * Creates a new policy engine within the AgentCore Policy system. A policy engine is a collection of policies that evaluates and authorizes agent tool calls. When associated with Gateways (each Gateway can be associated with at most one policy engine, but multiple Gateways can be associated with the same engine), the policy engine intercepts all agent requests and determines whether to allow or deny each action based on the defined policies. This is an asynchronous operation. Use the GetPolicyEngine operation to poll the `status` field to track completion.
  */
 export const createPolicyEngine: API.OperationMethod<
-  CreatePolicyEngineRequest,
+  CreatePolicyEngineRequest & RegionInput,
   CreatePolicyEngineResponse,
   CreatePolicyEngineError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5728, __c179, 0) as any as S.Schema<CreatePolicyEngineRequest>,
-  output: __S(5760, __c180, 0) as any as S.Schema<CreatePolicyEngineResponse>,
+  input: __S(5922, __c185, 2) as any as S.Schema<CreatePolicyEngineRequest>,
+  output: __S(5963, __c186, 11) as any as S.Schema<CreatePolicyEngineResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
     InternalServerException,
+    ResourceNotFoundException,
     ServiceQuotaExceededException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePolicyEngine",
@@ -6925,13 +7592,13 @@ export type CreateRegistryError =
  * If you specify `CUSTOM_JWT` as the `authorizerType`, you must provide an `authorizerConfiguration`.
  */
 export const createRegistry: API.OperationMethod<
-  CreateRegistryRequest,
+  CreateRegistryRequest & RegionInput,
   CreateRegistryResponse,
   CreateRegistryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5792, __c181, 0) as any as S.Schema<CreateRegistryRequest>,
-  output: __S(5793, __c181, 1) as any as S.Schema<CreateRegistryResponse>,
+  input: __S(5984, __c187, 0) as any as S.Schema<CreateRegistryRequest>,
+  output: __S(5985, __c187, 1) as any as S.Schema<CreateRegistryResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6940,6 +7607,7 @@ export const createRegistry: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRegistry",
@@ -6962,13 +7630,13 @@ export type CreateRegistryRecordError =
  * The record is processed asynchronously and returns HTTP 202 Accepted.
  */
 export const createRegistryRecord: API.OperationMethod<
-  CreateRegistryRecordRequest,
+  CreateRegistryRecordRequest & RegionInput,
   CreateRegistryRecordResponse,
   CreateRegistryRecordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5856, __c183, 0) as any as S.Schema<CreateRegistryRecordRequest>,
-  output: __S(5857, __c183, 1) as any as S.Schema<CreateRegistryRecordResponse>,
+  input: __S(6048, __c189, 0) as any as S.Schema<CreateRegistryRecordRequest>,
+  output: __S(6049, __c189, 1) as any as S.Schema<CreateRegistryRecordResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -6978,6 +7646,7 @@ export const createRegistryRecord: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRegistryRecord",
@@ -6987,6 +7656,7 @@ export const createRegistryRecord: API.OperationMethod<
 
 export type CreateWorkloadIdentityError =
   | AccessDeniedException
+  | ConflictException
   | InternalServerException
   | ResourceNotFoundException
   | ThrottlingException
@@ -6997,21 +7667,23 @@ export type CreateWorkloadIdentityError =
  * Creates a new workload identity.
  */
 export const createWorkloadIdentity: API.OperationMethod<
-  CreateWorkloadIdentityRequest,
+  CreateWorkloadIdentityRequest & RegionInput,
   CreateWorkloadIdentityResponse,
   CreateWorkloadIdentityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5920, __c185, 0) as any as S.Schema<CreateWorkloadIdentityRequest>,
-  output: __S(5921, __c185, 1) as any as S.Schema<CreateWorkloadIdentityResponse>,
+  input: __S(6112, __c191, 0) as any as S.Schema<CreateWorkloadIdentityRequest>,
+  output: __S(6113, __c191, 1) as any as S.Schema<CreateWorkloadIdentityResponse>,
   errors: [
     AccessDeniedException,
+    ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWorkloadIdentity",
@@ -7030,13 +7702,13 @@ export type DeleteAgentRuntimeError =
  * Deletes an Amazon Bedrock AgentCore Runtime, or a single version of an AgentCore Runtime when you provide the version qualifier.
  */
 export const deleteAgentRuntime: API.OperationMethod<
-  DeleteAgentRuntimeRequest,
+  DeleteAgentRuntimeRequest & RegionInput,
   DeleteAgentRuntimeResponse,
   DeleteAgentRuntimeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5952, __c186, 0) as any as S.Schema<DeleteAgentRuntimeRequest>,
-  output: __S(5953, __c186, 1) as any as S.Schema<DeleteAgentRuntimeResponse>,
+  input: __S(6144, __c192, 0) as any as S.Schema<DeleteAgentRuntimeRequest>,
+  output: __S(6145, __c192, 1) as any as S.Schema<DeleteAgentRuntimeResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7044,6 +7716,7 @@ export const deleteAgentRuntime: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAgentRuntime",
@@ -7062,13 +7735,13 @@ export type DeleteAgentRuntimeEndpointError =
  * Deletes an AgentCore Runtime endpoint.
  */
 export const deleteAgentRuntimeEndpoint: API.OperationMethod<
-  DeleteAgentRuntimeEndpointRequest,
+  DeleteAgentRuntimeEndpointRequest & RegionInput,
   DeleteAgentRuntimeEndpointResponse,
   DeleteAgentRuntimeEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5984, __c187, 0) as any as S.Schema<DeleteAgentRuntimeEndpointRequest>,
-  output: __S(5985, __c187, 1) as any as S.Schema<DeleteAgentRuntimeEndpointResponse>,
+  input: __S(6176, __c193, 0) as any as S.Schema<DeleteAgentRuntimeEndpointRequest>,
+  output: __S(6177, __c193, 1) as any as S.Schema<DeleteAgentRuntimeEndpointResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7076,6 +7749,7 @@ export const deleteAgentRuntimeEndpoint: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAgentRuntimeEndpoint",
@@ -7095,13 +7769,13 @@ export type DeleteApiKeyCredentialProviderError =
  * Deletes an API key credential provider.
  */
 export const deleteApiKeyCredentialProvider: API.OperationMethod<
-  DeleteApiKeyCredentialProviderRequest,
+  DeleteApiKeyCredentialProviderRequest & RegionInput,
   DeleteApiKeyCredentialProviderResponse,
   DeleteApiKeyCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6016, __c188, 0) as any as S.Schema<DeleteApiKeyCredentialProviderRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<DeleteApiKeyCredentialProviderResponse>,
+  input: __S(6208, __c194, 0) as any as S.Schema<DeleteApiKeyCredentialProviderRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<DeleteApiKeyCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -7110,6 +7784,7 @@ export const deleteApiKeyCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApiKeyCredentialProvider",
@@ -7130,13 +7805,13 @@ export type DeleteBrowserError =
  * Deletes a custom browser.
  */
 export const deleteBrowser: API.OperationMethod<
-  DeleteBrowserRequest,
+  DeleteBrowserRequest & RegionInput,
   DeleteBrowserResponse,
   DeleteBrowserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6048, __c189, 0) as any as S.Schema<DeleteBrowserRequest>,
-  output: __S(6049, __c189, 1) as any as S.Schema<DeleteBrowserResponse>,
+  input: __S(6240, __c195, 0) as any as S.Schema<DeleteBrowserRequest>,
+  output: __S(6241, __c195, 1) as any as S.Schema<DeleteBrowserResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7146,6 +7821,7 @@ export const deleteBrowser: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBrowser",
@@ -7165,13 +7841,13 @@ export type DeleteBrowserProfileError =
  * Deletes a browser profile.
  */
 export const deleteBrowserProfile: API.OperationMethod<
-  DeleteBrowserProfileRequest,
+  DeleteBrowserProfileRequest & RegionInput,
   DeleteBrowserProfileResponse,
   DeleteBrowserProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6080, __c190, 0) as any as S.Schema<DeleteBrowserProfileRequest>,
-  output: __S(6081, __c190, 1) as any as S.Schema<DeleteBrowserProfileResponse>,
+  input: __S(6272, __c196, 0) as any as S.Schema<DeleteBrowserProfileRequest>,
+  output: __S(6273, __c196, 1) as any as S.Schema<DeleteBrowserProfileResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7180,6 +7856,7 @@ export const deleteBrowserProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBrowserProfile",
@@ -7200,13 +7877,13 @@ export type DeleteCapacityProviderError =
  * Deletes a capacity provider. Before you delete a capacity provider, disassociate all agent runtimes and runtime versions that reference it. If any references remain, the operation fails.
  */
 export const deleteCapacityProvider: API.OperationMethod<
-  DeleteCapacityProviderInput,
+  DeleteCapacityProviderInput & RegionInput,
   DeleteCapacityProviderOutput,
   DeleteCapacityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6112, __c191, 0) as any as S.Schema<DeleteCapacityProviderInput>,
-  output: __S(6113, __c191, 1) as any as S.Schema<DeleteCapacityProviderOutput>,
+  input: __S(6304, __c197, 0) as any as S.Schema<DeleteCapacityProviderInput>,
+  output: __S(6305, __c197, 1) as any as S.Schema<DeleteCapacityProviderOutput>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7216,6 +7893,7 @@ export const deleteCapacityProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCapacityProvider",
@@ -7236,13 +7914,13 @@ export type DeleteCodeInterpreterError =
  * Deletes a custom code interpreter.
  */
 export const deleteCodeInterpreter: API.OperationMethod<
-  DeleteCodeInterpreterRequest,
+  DeleteCodeInterpreterRequest & RegionInput,
   DeleteCodeInterpreterResponse,
   DeleteCodeInterpreterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6144, __c192, 0) as any as S.Schema<DeleteCodeInterpreterRequest>,
-  output: __S(6145, __c192, 1) as any as S.Schema<DeleteCodeInterpreterResponse>,
+  input: __S(6336, __c198, 0) as any as S.Schema<DeleteCodeInterpreterRequest>,
+  output: __S(6337, __c198, 1) as any as S.Schema<DeleteCodeInterpreterResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7252,6 +7930,7 @@ export const deleteCodeInterpreter: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCodeInterpreter",
@@ -7271,13 +7950,13 @@ export type DeleteConfigurationBundleError =
  * Deletes a configuration bundle and all of its versions.
  */
 export const deleteConfigurationBundle: API.OperationMethod<
-  DeleteConfigurationBundleRequest,
+  DeleteConfigurationBundleRequest & RegionInput,
   DeleteConfigurationBundleResponse,
   DeleteConfigurationBundleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6176, __c193, 0) as any as S.Schema<DeleteConfigurationBundleRequest>,
-  output: __S(6177, __c193, 1) as any as S.Schema<DeleteConfigurationBundleResponse>,
+  input: __S(6368, __c199, 0) as any as S.Schema<DeleteConfigurationBundleRequest>,
+  output: __S(6369, __c199, 1) as any as S.Schema<DeleteConfigurationBundleResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7286,6 +7965,7 @@ export const deleteConfigurationBundle: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfigurationBundle",
@@ -7306,13 +7986,13 @@ export type DeleteConsentPortalError =
  * Deletes a consent portal.
  */
 export const deleteConsentPortal: API.OperationMethod<
-  DeleteConsentPortalRequest,
+  DeleteConsentPortalRequest & RegionInput,
   DeleteConsentPortalResponse,
   DeleteConsentPortalError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6208, __c194, 0) as any as S.Schema<DeleteConsentPortalRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<DeleteConsentPortalResponse>,
+  input: __S(6400, __c200, 0) as any as S.Schema<DeleteConsentPortalRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<DeleteConsentPortalResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7322,6 +8002,7 @@ export const deleteConsentPortal: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConsentPortal",
@@ -7341,13 +8022,13 @@ export type DeleteDatasetError =
  * Deletes a dataset version or an entire dataset asynchronously. If `datasetVersion` is absent, deletes all versions and the dataset record itself. If provided, deletes only that specific version.
  */
 export const deleteDataset: API.OperationMethod<
-  DeleteDatasetRequest,
+  DeleteDatasetRequest & RegionInput,
   DeleteDatasetResponse,
   DeleteDatasetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6240, __c195, 0) as any as S.Schema<DeleteDatasetRequest>,
-  output: __S(6241, __c195, 1) as any as S.Schema<DeleteDatasetResponse>,
+  input: __S(6432, __c201, 0) as any as S.Schema<DeleteDatasetRequest>,
+  output: __S(6433, __c201, 1) as any as S.Schema<DeleteDatasetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7356,6 +8037,7 @@ export const deleteDataset: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDataset",
@@ -7375,13 +8057,13 @@ export type DeleteDatasetExamplesError =
  * Deletes specific examples by ID from DRAFT. All example IDs are validated before any deletes occur. If any ID does not exist in DRAFT, the entire batch is rejected (all-or-nothing semantics).
  */
 export const deleteDatasetExamples: API.OperationMethod<
-  DeleteDatasetExamplesRequest,
+  DeleteDatasetExamplesRequest & RegionInput,
   DeleteDatasetExamplesResponse,
   DeleteDatasetExamplesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6272, __c196, 0) as any as S.Schema<DeleteDatasetExamplesRequest>,
-  output: __S(6273, __c196, 1) as any as S.Schema<DeleteDatasetExamplesResponse>,
+  input: __S(6464, __c202, 0) as any as S.Schema<DeleteDatasetExamplesRequest>,
+  output: __S(6465, __c202, 1) as any as S.Schema<DeleteDatasetExamplesResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7390,6 +8072,7 @@ export const deleteDatasetExamples: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDatasetExamples",
@@ -7409,13 +8092,13 @@ export type DeleteEvaluatorError =
  * Deletes a custom evaluator. Builtin evaluators cannot be deleted. The evaluator must not be referenced by any active online evaluation configurations.
  */
 export const deleteEvaluator: API.OperationMethod<
-  DeleteEvaluatorRequest,
+  DeleteEvaluatorRequest & RegionInput,
   DeleteEvaluatorResponse,
   DeleteEvaluatorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6304, __c197, 0) as any as S.Schema<DeleteEvaluatorRequest>,
-  output: __S(6305, __c197, 1) as any as S.Schema<DeleteEvaluatorResponse>,
+  input: __S(6496, __c203, 0) as any as S.Schema<DeleteEvaluatorRequest>,
+  output: __S(6497, __c203, 1) as any as S.Schema<DeleteEvaluatorResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7424,6 +8107,7 @@ export const deleteEvaluator: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEvaluator",
@@ -7443,13 +8127,13 @@ export type DeleteGatewayError =
  * Deletes a gateway.
  */
 export const deleteGateway: API.OperationMethod<
-  DeleteGatewayRequest,
+  DeleteGatewayRequest & RegionInput,
   DeleteGatewayResponse,
   DeleteGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6336, __c198, 0) as any as S.Schema<DeleteGatewayRequest>,
-  output: __S(6337, __c198, 1) as any as S.Schema<DeleteGatewayResponse>,
+  input: __S(6528, __c204, 0) as any as S.Schema<DeleteGatewayRequest>,
+  output: __S(6529, __c204, 1) as any as S.Schema<DeleteGatewayResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7458,6 +8142,7 @@ export const deleteGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGateway",
@@ -7477,13 +8162,13 @@ export type DeleteGatewayRateLimitError =
  * Deletes a gateway rate limit.
  */
 export const deleteGatewayRateLimit: API.OperationMethod<
-  DeleteGatewayRateLimitRequest,
+  DeleteGatewayRateLimitRequest & RegionInput,
   DeleteGatewayRateLimitResponse,
   DeleteGatewayRateLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6368, __c199, 0) as any as S.Schema<DeleteGatewayRateLimitRequest>,
-  output: __S(6369, __c199, 1) as any as S.Schema<DeleteGatewayRateLimitResponse>,
+  input: __S(6560, __c205, 0) as any as S.Schema<DeleteGatewayRateLimitRequest>,
+  output: __S(6561, __c205, 1) as any as S.Schema<DeleteGatewayRateLimitResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7492,6 +8177,7 @@ export const deleteGatewayRateLimit: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGatewayRateLimit",
@@ -7511,13 +8197,13 @@ export type DeleteGatewayRuleError =
  * Deletes a gateway rule.
  */
 export const deleteGatewayRule: API.OperationMethod<
-  DeleteGatewayRuleRequest,
+  DeleteGatewayRuleRequest & RegionInput,
   DeleteGatewayRuleResponse,
   DeleteGatewayRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6400, __c200, 0) as any as S.Schema<DeleteGatewayRuleRequest>,
-  output: __S(6401, __c200, 1) as any as S.Schema<DeleteGatewayRuleResponse>,
+  input: __S(6592, __c206, 0) as any as S.Schema<DeleteGatewayRuleRequest>,
+  output: __S(6593, __c206, 1) as any as S.Schema<DeleteGatewayRuleResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7526,6 +8212,7 @@ export const deleteGatewayRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGatewayRule",
@@ -7547,13 +8234,13 @@ export type DeleteGatewayTargetError =
  * You cannot delete a target that is in a pending authorization state (`CREATE_PENDING_AUTH`, `UPDATE_PENDING_AUTH`, or `SYNCHRONIZE_PENDING_AUTH`). Wait for the authorization to complete or fail before deleting the target.
  */
 export const deleteGatewayTarget: API.OperationMethod<
-  DeleteGatewayTargetRequest,
+  DeleteGatewayTargetRequest & RegionInput,
   DeleteGatewayTargetResponse,
   DeleteGatewayTargetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6432, __c201, 0) as any as S.Schema<DeleteGatewayTargetRequest>,
-  output: __S(6433, __c201, 1) as any as S.Schema<DeleteGatewayTargetResponse>,
+  input: __S(6624, __c207, 0) as any as S.Schema<DeleteGatewayTargetRequest>,
+  output: __S(6625, __c207, 1) as any as S.Schema<DeleteGatewayTargetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7562,6 +8249,7 @@ export const deleteGatewayTarget: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGatewayTarget",
@@ -7581,13 +8269,13 @@ export type DeleteHarnessError =
  * Operation to delete a Harness.
  */
 export const deleteHarness: API.OperationMethod<
-  DeleteHarnessRequest,
+  DeleteHarnessRequest & RegionInput,
   DeleteHarnessResponse,
   DeleteHarnessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6464, __c202, 0) as any as S.Schema<DeleteHarnessRequest>,
-  output: __S(6465, __c202, 1) as any as S.Schema<DeleteHarnessResponse>,
+  input: __S(6656, __c208, 0) as any as S.Schema<DeleteHarnessRequest>,
+  output: __S(6657, __c208, 1) as any as S.Schema<DeleteHarnessResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7596,6 +8284,7 @@ export const deleteHarness: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteHarness",
@@ -7615,13 +8304,13 @@ export type DeleteHarnessEndpointError =
  * Operation to delete a harness endpoint.
  */
 export const deleteHarnessEndpoint: API.OperationMethod<
-  DeleteHarnessEndpointRequest,
+  DeleteHarnessEndpointRequest & RegionInput,
   DeleteHarnessEndpointResponse,
   DeleteHarnessEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6496, __c203, 0) as any as S.Schema<DeleteHarnessEndpointRequest>,
-  output: __S(5088, __c159, 0) as any as S.Schema<DeleteHarnessEndpointResponse>,
+  input: __S(6688, __c209, 0) as any as S.Schema<DeleteHarnessEndpointRequest>,
+  output: __S(5280, __c165, 0) as any as S.Schema<DeleteHarnessEndpointResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7630,6 +8319,7 @@ export const deleteHarnessEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteHarnessEndpoint",
@@ -7649,13 +8339,13 @@ export type DeleteMemoryError =
  * Deletes an Amazon Bedrock AgentCore Memory resource. When you delete a memory resource, it is permanently removed.
  */
 export const deleteMemory: API.OperationMethod<
-  DeleteMemoryInput,
+  DeleteMemoryInput & RegionInput,
   DeleteMemoryOutput,
   DeleteMemoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6528, __c204, 0) as any as S.Schema<DeleteMemoryInput>,
-  output: __S(6529, __c204, 1) as any as S.Schema<DeleteMemoryOutput>,
+  input: __S(6720, __c210, 0) as any as S.Schema<DeleteMemoryInput>,
+  output: __S(6721, __c210, 1) as any as S.Schema<DeleteMemoryOutput>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7664,6 +8354,7 @@ export const deleteMemory: API.OperationMethod<
     ThrottledException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMemory",
@@ -7684,13 +8375,13 @@ export type DeleteOauth2CredentialProviderError =
  * Deletes an OAuth2 credential provider.
  */
 export const deleteOauth2CredentialProvider: API.OperationMethod<
-  DeleteOauth2CredentialProviderRequest,
+  DeleteOauth2CredentialProviderRequest & RegionInput,
   DeleteOauth2CredentialProviderResponse,
   DeleteOauth2CredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6560, __c205, 0) as any as S.Schema<DeleteOauth2CredentialProviderRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<DeleteOauth2CredentialProviderResponse>,
+  input: __S(6752, __c211, 0) as any as S.Schema<DeleteOauth2CredentialProviderRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<DeleteOauth2CredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7700,6 +8391,7 @@ export const deleteOauth2CredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOauth2CredentialProvider",
@@ -7719,13 +8411,13 @@ export type DeleteOnlineEvaluationConfigError =
  * Deletes an online evaluation configuration and stops any ongoing evaluation processes associated with it.
  */
 export const deleteOnlineEvaluationConfig: API.OperationMethod<
-  DeleteOnlineEvaluationConfigRequest,
+  DeleteOnlineEvaluationConfigRequest & RegionInput,
   DeleteOnlineEvaluationConfigResponse,
   DeleteOnlineEvaluationConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6592, __c206, 0) as any as S.Schema<DeleteOnlineEvaluationConfigRequest>,
-  output: __S(6593, __c206, 1) as any as S.Schema<DeleteOnlineEvaluationConfigResponse>,
+  input: __S(6784, __c212, 0) as any as S.Schema<DeleteOnlineEvaluationConfigRequest>,
+  output: __S(6785, __c212, 1) as any as S.Schema<DeleteOnlineEvaluationConfigResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7734,6 +8426,7 @@ export const deleteOnlineEvaluationConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOnlineEvaluationConfig",
@@ -7752,13 +8445,13 @@ export type DeletePaymentConnectorError =
  * Deletes a payment connector.
  */
 export const deletePaymentConnector: API.OperationMethod<
-  DeletePaymentConnectorRequest,
+  DeletePaymentConnectorRequest & RegionInput,
   DeletePaymentConnectorResponse,
   DeletePaymentConnectorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6624, __c207, 0) as any as S.Schema<DeletePaymentConnectorRequest>,
-  output: __S(6625, __c207, 1) as any as S.Schema<DeletePaymentConnectorResponse>,
+  input: __S(6816, __c213, 0) as any as S.Schema<DeletePaymentConnectorRequest>,
+  output: __S(6817, __c213, 1) as any as S.Schema<DeletePaymentConnectorResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7766,6 +8459,7 @@ export const deletePaymentConnector: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePaymentConnector",
@@ -7785,13 +8479,13 @@ export type DeletePaymentCredentialProviderError =
  * Deletes a payment credential provider and its associated stored credentials.
  */
 export const deletePaymentCredentialProvider: API.OperationMethod<
-  DeletePaymentCredentialProviderRequest,
+  DeletePaymentCredentialProviderRequest & RegionInput,
   DeletePaymentCredentialProviderResponse,
   DeletePaymentCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6656, __c208, 0) as any as S.Schema<DeletePaymentCredentialProviderRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<DeletePaymentCredentialProviderResponse>,
+  input: __S(6848, __c214, 0) as any as S.Schema<DeletePaymentCredentialProviderRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<DeletePaymentCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -7800,6 +8494,7 @@ export const deletePaymentCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePaymentCredentialProvider",
@@ -7818,13 +8513,13 @@ export type DeletePaymentManagerError =
  * Deletes a payment manager. All payment connectors associated with the payment manager must be deleted before the payment manager can be deleted. This operation initiates the deletion process asynchronously.
  */
 export const deletePaymentManager: API.OperationMethod<
-  DeletePaymentManagerRequest,
+  DeletePaymentManagerRequest & RegionInput,
   DeletePaymentManagerResponse,
   DeletePaymentManagerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6688, __c209, 0) as any as S.Schema<DeletePaymentManagerRequest>,
-  output: __S(6689, __c209, 1) as any as S.Schema<DeletePaymentManagerResponse>,
+  input: __S(6880, __c215, 0) as any as S.Schema<DeletePaymentManagerRequest>,
+  output: __S(6881, __c215, 1) as any as S.Schema<DeletePaymentManagerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7832,6 +8527,7 @@ export const deletePaymentManager: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePaymentManager",
@@ -7851,13 +8547,13 @@ export type DeletePolicyError =
  * Deletes an existing policy from the AgentCore Policy system. Once deleted, the policy can no longer be used for agent behavior control and all references to it become invalid. This is an asynchronous operation. Use the `GetPolicy` operation to poll the `status` field to track completion.
  */
 export const deletePolicy: API.OperationMethod<
-  DeletePolicyRequest,
+  DeletePolicyRequest & RegionInput,
   DeletePolicyResponse,
   DeletePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6720, __c210, 0) as any as S.Schema<DeletePolicyRequest>,
-  output: __S(5696, __c178, 0) as any as S.Schema<DeletePolicyResponse>,
+  input: __S(6912, __c216, 0) as any as S.Schema<DeletePolicyRequest>,
+  output: __S(5888, __c184, 0) as any as S.Schema<DeletePolicyResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7866,6 +8562,7 @@ export const deletePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePolicy",
@@ -7885,13 +8582,13 @@ export type DeletePolicyEngineError =
  * Deletes an existing policy engine from the AgentCore Policy system. The policy engine must not have any associated policies before deletion. Once deleted, the policy engine and all its configurations become unavailable for policy management and evaluation. This is an asynchronous operation. Use the `GetPolicyEngine` operation to poll the `status` field to track completion.
  */
 export const deletePolicyEngine: API.OperationMethod<
-  DeletePolicyEngineRequest,
+  DeletePolicyEngineRequest & RegionInput,
   DeletePolicyEngineResponse,
   DeletePolicyEngineError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6752, __c211, 0) as any as S.Schema<DeletePolicyEngineRequest>,
-  output: __S(5760, __c180, 0) as any as S.Schema<DeletePolicyEngineResponse>,
+  input: __S(6944, __c217, 0) as any as S.Schema<DeletePolicyEngineRequest>,
+  output: __S(5963, __c186, 11) as any as S.Schema<DeletePolicyEngineResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7900,6 +8597,7 @@ export const deletePolicyEngine: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePolicyEngine",
@@ -7919,13 +8617,13 @@ export type DeleteRegistryError =
  * Deletes a registry. The registry must contain zero records before it can be deleted. This operation initiates the deletion process asynchronously.
  */
 export const deleteRegistry: API.OperationMethod<
-  DeleteRegistryRequest,
+  DeleteRegistryRequest & RegionInput,
   DeleteRegistryResponse,
   DeleteRegistryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6784, __c212, 0) as any as S.Schema<DeleteRegistryRequest>,
-  output: __S(6785, __c212, 1) as any as S.Schema<DeleteRegistryResponse>,
+  input: __S(6976, __c218, 0) as any as S.Schema<DeleteRegistryRequest>,
+  output: __S(6977, __c218, 1) as any as S.Schema<DeleteRegistryResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7934,6 +8632,7 @@ export const deleteRegistry: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRegistry",
@@ -7953,13 +8652,13 @@ export type DeleteRegistryRecordError =
  * Deletes a registry record. The record's status transitions to `DELETING` and the record is removed asynchronously.
  */
 export const deleteRegistryRecord: API.OperationMethod<
-  DeleteRegistryRecordRequest,
+  DeleteRegistryRecordRequest & RegionInput,
   DeleteRegistryRecordResponse,
   DeleteRegistryRecordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6816, __c213, 0) as any as S.Schema<DeleteRegistryRecordRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<DeleteRegistryRecordResponse>,
+  input: __S(7008, __c219, 0) as any as S.Schema<DeleteRegistryRecordRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<DeleteRegistryRecordResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -7968,6 +8667,7 @@ export const deleteRegistryRecord: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRegistryRecord",
@@ -7988,13 +8688,13 @@ export type DeleteResourcePolicyError =
  * This feature is currently available only for AgentCore Runtime and Gateway.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyRequest,
+  DeleteResourcePolicyRequest & RegionInput,
   DeleteResourcePolicyResponse,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6848, __c214, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<DeleteResourcePolicyResponse>,
+  input: __S(7040, __c220, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<DeleteResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8002,6 +8702,7 @@ export const deleteResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
@@ -8021,13 +8722,13 @@ export type DeleteWorkloadIdentityError =
  * Deletes a workload identity.
  */
 export const deleteWorkloadIdentity: API.OperationMethod<
-  DeleteWorkloadIdentityRequest,
+  DeleteWorkloadIdentityRequest & RegionInput,
   DeleteWorkloadIdentityResponse,
   DeleteWorkloadIdentityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6880, __c215, 0) as any as S.Schema<DeleteWorkloadIdentityRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<DeleteWorkloadIdentityResponse>,
+  input: __S(7072, __c221, 0) as any as S.Schema<DeleteWorkloadIdentityRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<DeleteWorkloadIdentityResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8036,11 +8737,47 @@ export const deleteWorkloadIdentity: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWorkloadIdentity",
   telemetry: TELEMETRY,
   span: "DeleteWorkloadIdentity",
+}));
+
+export type GetAgentInsightStoreError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the account's service-defined default Agent Insight Store. The
+ * logical default exists for every enrolled account; its backing state may be
+ * initialized on first access.
+ */
+export const getAgentInsightStore: API.OperationMethod<
+  GetAgentInsightStoreRequest & RegionInput,
+  GetAgentInsightStoreResponse,
+  GetAgentInsightStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(7104, __c222, 0) as any as S.Schema<GetAgentInsightStoreRequest>,
+  output: __S(7105, __c222, 1) as any as S.Schema<GetAgentInsightStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetAgentInsightStore",
+  telemetry: TELEMETRY,
+  span: "GetAgentInsightStore",
 }));
 
 export type GetAgentRuntimeError =
@@ -8054,13 +8791,13 @@ export type GetAgentRuntimeError =
  * Gets an Amazon Bedrock AgentCore Runtime.
  */
 export const getAgentRuntime: API.OperationMethod<
-  GetAgentRuntimeRequest,
+  GetAgentRuntimeRequest & RegionInput,
   GetAgentRuntimeResponse,
   GetAgentRuntimeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6912, __c216, 0) as any as S.Schema<GetAgentRuntimeRequest>,
-  output: __S(6913, __c216, 1) as any as S.Schema<GetAgentRuntimeResponse>,
+  input: __S(7168, __c224, 0) as any as S.Schema<GetAgentRuntimeRequest>,
+  output: __S(7169, __c224, 1) as any as S.Schema<GetAgentRuntimeResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8068,6 +8805,7 @@ export const getAgentRuntime: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAgentRuntime",
@@ -8086,13 +8824,13 @@ export type GetAgentRuntimeEndpointError =
  * Gets information about an Amazon Secure AgentEndpoint.
  */
 export const getAgentRuntimeEndpoint: API.OperationMethod<
-  GetAgentRuntimeEndpointRequest,
+  GetAgentRuntimeEndpointRequest & RegionInput,
   GetAgentRuntimeEndpointResponse,
   GetAgentRuntimeEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6976, __c218, 0) as any as S.Schema<GetAgentRuntimeEndpointRequest>,
-  output: __S(6977, __c218, 1) as any as S.Schema<GetAgentRuntimeEndpointResponse>,
+  input: __S(7232, __c226, 0) as any as S.Schema<GetAgentRuntimeEndpointRequest>,
+  output: __S(7233, __c226, 1) as any as S.Schema<GetAgentRuntimeEndpointResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8100,6 +8838,7 @@ export const getAgentRuntimeEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAgentRuntimeEndpoint",
@@ -8120,13 +8859,13 @@ export type GetApiKeyCredentialProviderError =
  * Retrieves information about an API key credential provider.
  */
 export const getApiKeyCredentialProvider: API.OperationMethod<
-  GetApiKeyCredentialProviderRequest,
+  GetApiKeyCredentialProviderRequest & RegionInput,
   GetApiKeyCredentialProviderResponse,
   GetApiKeyCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7008, __c219, 0) as any as S.Schema<GetApiKeyCredentialProviderRequest>,
-  output: __S(7040, __c220, 0) as any as S.Schema<GetApiKeyCredentialProviderResponse>,
+  input: __S(7264, __c227, 0) as any as S.Schema<GetApiKeyCredentialProviderRequest>,
+  output: __S(7296, __c228, 0) as any as S.Schema<GetApiKeyCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     DecryptionFailure,
@@ -8136,6 +8875,7 @@ export const getApiKeyCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApiKeyCredentialProvider",
@@ -8154,13 +8894,13 @@ export type GetBrowserError =
  * Gets information about a custom browser.
  */
 export const getBrowser: API.OperationMethod<
-  GetBrowserRequest,
+  GetBrowserRequest & RegionInput,
   GetBrowserResponse,
   GetBrowserError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7072, __c221, 0) as any as S.Schema<GetBrowserRequest>,
-  output: __S(7073, __c221, 1) as any as S.Schema<GetBrowserResponse>,
+  input: __S(7328, __c229, 0) as any as S.Schema<GetBrowserRequest>,
+  output: __S(7329, __c229, 1) as any as S.Schema<GetBrowserResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8168,6 +8908,7 @@ export const getBrowser: API.OperationMethod<
     ServiceQuotaExceededException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBrowser",
@@ -8186,13 +8927,13 @@ export type GetBrowserProfileError =
  * Gets information about a browser profile.
  */
 export const getBrowserProfile: API.OperationMethod<
-  GetBrowserProfileRequest,
+  GetBrowserProfileRequest & RegionInput,
   GetBrowserProfileResponse,
   GetBrowserProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7104, __c222, 0) as any as S.Schema<GetBrowserProfileRequest>,
-  output: __S(7136, __c223, 0) as any as S.Schema<GetBrowserProfileResponse>,
+  input: __S(7360, __c230, 0) as any as S.Schema<GetBrowserProfileRequest>,
+  output: __S(7392, __c231, 0) as any as S.Schema<GetBrowserProfileResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8200,6 +8941,7 @@ export const getBrowserProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBrowserProfile",
@@ -8218,13 +8960,13 @@ export type GetCapacityProviderError =
  * Retrieves information about a capacity provider, including its status, permissions configuration, and compute configuration.
  */
 export const getCapacityProvider: API.OperationMethod<
-  GetCapacityProviderInput,
+  GetCapacityProviderInput & RegionInput,
   GetCapacityProviderOutput,
   GetCapacityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7168, __c224, 0) as any as S.Schema<GetCapacityProviderInput>,
-  output: __S(7169, __c224, 1) as any as S.Schema<GetCapacityProviderOutput>,
+  input: __S(7424, __c232, 0) as any as S.Schema<GetCapacityProviderInput>,
+  output: __S(7425, __c232, 1) as any as S.Schema<GetCapacityProviderOutput>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8232,6 +8974,7 @@ export const getCapacityProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCapacityProvider",
@@ -8250,13 +8993,13 @@ export type GetCodeInterpreterError =
  * Gets information about a custom code interpreter.
  */
 export const getCodeInterpreter: API.OperationMethod<
-  GetCodeInterpreterRequest,
+  GetCodeInterpreterRequest & RegionInput,
   GetCodeInterpreterResponse,
   GetCodeInterpreterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7200, __c225, 0) as any as S.Schema<GetCodeInterpreterRequest>,
-  output: __S(7201, __c225, 1) as any as S.Schema<GetCodeInterpreterResponse>,
+  input: __S(7456, __c233, 0) as any as S.Schema<GetCodeInterpreterRequest>,
+  output: __S(7457, __c233, 1) as any as S.Schema<GetCodeInterpreterResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8264,6 +9007,7 @@ export const getCodeInterpreter: API.OperationMethod<
     ServiceQuotaExceededException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCodeInterpreter",
@@ -8282,13 +9026,13 @@ export type GetConfigurationBundleError =
  * Gets the latest version of a configuration bundle. By default, returns the latest version on the mainline branch. Use `GetConfigurationBundleVersion` to retrieve a specific historical version.
  */
 export const getConfigurationBundle: API.OperationMethod<
-  GetConfigurationBundleRequest,
+  GetConfigurationBundleRequest & RegionInput,
   GetConfigurationBundleResponse,
   GetConfigurationBundleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7232, __c226, 0) as any as S.Schema<GetConfigurationBundleRequest>,
-  output: __S(7233, __c226, 1) as any as S.Schema<GetConfigurationBundleResponse>,
+  input: __S(7488, __c234, 0) as any as S.Schema<GetConfigurationBundleRequest>,
+  output: __S(7489, __c234, 1) as any as S.Schema<GetConfigurationBundleResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8296,6 +9040,7 @@ export const getConfigurationBundle: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConfigurationBundle",
@@ -8314,13 +9059,13 @@ export type GetConfigurationBundleVersionError =
  * Gets a specific version of a configuration bundle by its version identifier.
  */
 export const getConfigurationBundleVersion: API.OperationMethod<
-  GetConfigurationBundleVersionRequest,
+  GetConfigurationBundleVersionRequest & RegionInput,
   GetConfigurationBundleVersionResponse,
   GetConfigurationBundleVersionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7296, __c228, 0) as any as S.Schema<GetConfigurationBundleVersionRequest>,
-  output: __S(7297, __c228, 1) as any as S.Schema<GetConfigurationBundleVersionResponse>,
+  input: __S(7552, __c236, 0) as any as S.Schema<GetConfigurationBundleVersionRequest>,
+  output: __S(7553, __c236, 1) as any as S.Schema<GetConfigurationBundleVersionResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8328,6 +9073,7 @@ export const getConfigurationBundleVersion: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConfigurationBundleVersion",
@@ -8347,13 +9093,13 @@ export type GetConsentPortalError =
  * Retrieves information about a consent portal.
  */
 export const getConsentPortal: API.OperationMethod<
-  GetConsentPortalRequest,
+  GetConsentPortalRequest & RegionInput,
   GetConsentPortalResponse,
   GetConsentPortalError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7328, __c229, 0) as any as S.Schema<GetConsentPortalRequest>,
-  output: __S(4289, __c134, 1) as any as S.Schema<GetConsentPortalResponse>,
+  input: __S(7584, __c237, 0) as any as S.Schema<GetConsentPortalRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<GetConsentPortalResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8362,6 +9108,7 @@ export const getConsentPortal: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConsentPortal",
@@ -8381,13 +9128,13 @@ export type GetDatasetError =
  * Retrieves dataset metadata. Use the `datasetVersion` query parameter to retrieve a specific version's metadata. If absent, defaults to DRAFT. For paginated example content, use `ListDatasetExamples`.
  */
 export const getDataset: API.OperationMethod<
-  GetDatasetRequest,
+  GetDatasetRequest & RegionInput,
   GetDatasetResponse,
   GetDatasetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7360, __c230, 0) as any as S.Schema<GetDatasetRequest>,
-  output: __S(7361, __c230, 1) as any as S.Schema<GetDatasetResponse>,
+  input: __S(7616, __c238, 0) as any as S.Schema<GetDatasetRequest>,
+  output: __S(7617, __c238, 1) as any as S.Schema<GetDatasetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -8396,6 +9143,7 @@ export const getDataset: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDataset",
@@ -8414,13 +9162,13 @@ export type GetEvaluatorError =
  * Retrieves detailed information about an evaluator, including its configuration, status, and metadata. Works with both built-in and custom evaluators.
  */
 export const getEvaluator: API.OperationMethod<
-  GetEvaluatorRequest,
+  GetEvaluatorRequest & RegionInput,
   GetEvaluatorResponse,
   GetEvaluatorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7392, __c231, 0) as any as S.Schema<GetEvaluatorRequest>,
-  output: __S(7393, __c231, 1) as any as S.Schema<GetEvaluatorResponse>,
+  input: __S(7680, __c240, 0) as any as S.Schema<GetEvaluatorRequest>,
+  output: __S(7681, __c240, 1) as any as S.Schema<GetEvaluatorResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8428,6 +9176,7 @@ export const getEvaluator: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEvaluator",
@@ -8446,13 +9195,13 @@ export type GetGatewayError =
  * Retrieves information about a specific Gateway.
  */
 export const getGateway: API.OperationMethod<
-  GetGatewayRequest,
+  GetGatewayRequest & RegionInput,
   GetGatewayResponse,
   GetGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7424, __c232, 0) as any as S.Schema<GetGatewayRequest>,
-  output: __S(4527, __c141, 15) as any as S.Schema<GetGatewayResponse>,
+  input: __S(7712, __c241, 0) as any as S.Schema<GetGatewayRequest>,
+  output: __S(4721, __c147, 17) as any as S.Schema<GetGatewayResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8460,6 +9209,7 @@ export const getGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGateway",
@@ -8478,13 +9228,13 @@ export type GetGatewayRateLimitError =
  * Retrieves information about a gateway rate limit.
  */
 export const getGatewayRateLimit: API.OperationMethod<
-  GetGatewayRateLimitRequest,
+  GetGatewayRateLimitRequest & RegionInput,
   GetGatewayRateLimitResponse,
   GetGatewayRateLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7456, __c233, 0) as any as S.Schema<GetGatewayRateLimitRequest>,
-  output: __S(2884, __c90, 4) as any as S.Schema<GetGatewayRateLimitResponse>,
+  input: __S(7744, __c242, 0) as any as S.Schema<GetGatewayRateLimitRequest>,
+  output: __S(2916, __c91, 4) as any as S.Schema<GetGatewayRateLimitResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8492,6 +9242,7 @@ export const getGatewayRateLimit: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGatewayRateLimit",
@@ -8510,13 +9261,13 @@ export type GetGatewayRuleError =
  * Retrieves detailed information about a specific gateway rule.
  */
 export const getGatewayRule: API.OperationMethod<
-  GetGatewayRuleRequest,
+  GetGatewayRuleRequest & RegionInput,
   GetGatewayRuleResponse,
   GetGatewayRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7488, __c234, 0) as any as S.Schema<GetGatewayRuleRequest>,
-  output: __S(7520, __c235, 0) as any as S.Schema<GetGatewayRuleResponse>,
+  input: __S(7776, __c243, 0) as any as S.Schema<GetGatewayRuleRequest>,
+  output: __S(7808, __c244, 0) as any as S.Schema<GetGatewayRuleResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8524,6 +9275,7 @@ export const getGatewayRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGatewayRule",
@@ -8542,13 +9294,13 @@ export type GetGatewayTargetError =
  * Retrieves information about a specific gateway target.
  */
 export const getGatewayTarget: API.OperationMethod<
-  GetGatewayTargetRequest,
+  GetGatewayTargetRequest & RegionInput,
   GetGatewayTargetResponse,
   GetGatewayTargetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7552, __c236, 0) as any as S.Schema<GetGatewayTargetRequest>,
-  output: __S(4818, __c150, 18) as any as S.Schema<GetGatewayTargetResponse>,
+  input: __S(7840, __c245, 0) as any as S.Schema<GetGatewayTargetRequest>,
+  output: __S(5007, __c156, 15) as any as S.Schema<GetGatewayTargetResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8556,6 +9308,7 @@ export const getGatewayTarget: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGatewayTarget",
@@ -8574,13 +9327,13 @@ export type GetHarnessError =
  * Operation to get a single harness.
  */
 export const getHarness: API.OperationMethod<
-  GetHarnessRequest,
+  GetHarnessRequest & RegionInput,
   GetHarnessResponse,
   GetHarnessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7584, __c237, 0) as any as S.Schema<GetHarnessRequest>,
-  output: __S(4992, __c156, 0) as any as S.Schema<GetHarnessResponse>,
+  input: __S(7872, __c246, 0) as any as S.Schema<GetHarnessRequest>,
+  output: __S(5184, __c162, 0) as any as S.Schema<GetHarnessResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8588,6 +9341,7 @@ export const getHarness: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHarness",
@@ -8606,13 +9360,13 @@ export type GetHarnessEndpointError =
  * Operation to get a single harness endpoint.
  */
 export const getHarnessEndpoint: API.OperationMethod<
-  GetHarnessEndpointRequest,
+  GetHarnessEndpointRequest & RegionInput,
   GetHarnessEndpointResponse,
   GetHarnessEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7616, __c238, 0) as any as S.Schema<GetHarnessEndpointRequest>,
-  output: __S(5088, __c159, 0) as any as S.Schema<GetHarnessEndpointResponse>,
+  input: __S(7904, __c247, 0) as any as S.Schema<GetHarnessEndpointRequest>,
+  output: __S(5280, __c165, 0) as any as S.Schema<GetHarnessEndpointResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8620,6 +9374,7 @@ export const getHarnessEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetHarnessEndpoint",
@@ -8638,13 +9393,13 @@ export type GetMemoryError =
  * Retrieve an existing Amazon Bedrock AgentCore Memory resource.
  */
 export const getMemory: API.OperationMethod<
-  GetMemoryInput,
+  GetMemoryInput & RegionInput,
   GetMemoryOutput,
   GetMemoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7648, __c239, 0) as any as S.Schema<GetMemoryInput>,
-  output: __S(7649, __c239, 1) as any as S.Schema<GetMemoryOutput>,
+  input: __S(7936, __c248, 0) as any as S.Schema<GetMemoryInput>,
+  output: __S(7937, __c248, 1) as any as S.Schema<GetMemoryOutput>,
   errors: [
     AccessDeniedException,
     ResourceNotFoundException,
@@ -8652,6 +9407,7 @@ export const getMemory: API.OperationMethod<
     ThrottledException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMemory",
@@ -8672,13 +9428,13 @@ export type GetOauth2CredentialProviderError =
  * Retrieves information about an OAuth2 credential provider.
  */
 export const getOauth2CredentialProvider: API.OperationMethod<
-  GetOauth2CredentialProviderRequest,
+  GetOauth2CredentialProviderRequest & RegionInput,
   GetOauth2CredentialProviderResponse,
   GetOauth2CredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7680, __c240, 0) as any as S.Schema<GetOauth2CredentialProviderRequest>,
-  output: __S(7681, __c240, 1) as any as S.Schema<GetOauth2CredentialProviderResponse>,
+  input: __S(7968, __c249, 0) as any as S.Schema<GetOauth2CredentialProviderRequest>,
+  output: __S(7969, __c249, 1) as any as S.Schema<GetOauth2CredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     DecryptionFailure,
@@ -8688,6 +9444,7 @@ export const getOauth2CredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOauth2CredentialProvider",
@@ -8706,13 +9463,13 @@ export type GetOnlineEvaluationConfigError =
  * Retrieves detailed information about an online evaluation configuration, including its rules, data sources, evaluators, and execution status.
  */
 export const getOnlineEvaluationConfig: API.OperationMethod<
-  GetOnlineEvaluationConfigRequest,
+  GetOnlineEvaluationConfigRequest & RegionInput,
   GetOnlineEvaluationConfigResponse,
   GetOnlineEvaluationConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7712, __c241, 0) as any as S.Schema<GetOnlineEvaluationConfigRequest>,
-  output: __S(7713, __c241, 1) as any as S.Schema<GetOnlineEvaluationConfigResponse>,
+  input: __S(8000, __c250, 0) as any as S.Schema<GetOnlineEvaluationConfigRequest>,
+  output: __S(8001, __c250, 1) as any as S.Schema<GetOnlineEvaluationConfigResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8720,6 +9477,7 @@ export const getOnlineEvaluationConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOnlineEvaluationConfig",
@@ -8738,13 +9496,13 @@ export type GetPaymentConnectorError =
  * Retrieves information about a specific payment connector.
  */
 export const getPaymentConnector: API.OperationMethod<
-  GetPaymentConnectorRequest,
+  GetPaymentConnectorRequest & RegionInput,
   GetPaymentConnectorResponse,
   GetPaymentConnectorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7744, __c242, 0) as any as S.Schema<GetPaymentConnectorRequest>,
-  output: __S(7745, __c242, 1) as any as S.Schema<GetPaymentConnectorResponse>,
+  input: __S(8032, __c251, 0) as any as S.Schema<GetPaymentConnectorRequest>,
+  output: __S(8033, __c251, 1) as any as S.Schema<GetPaymentConnectorResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8752,6 +9510,7 @@ export const getPaymentConnector: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPaymentConnector",
@@ -8772,13 +9531,13 @@ export type GetPaymentCredentialProviderError =
  * Retrieves information about a specific payment credential provider.
  */
 export const getPaymentCredentialProvider: API.OperationMethod<
-  GetPaymentCredentialProviderRequest,
+  GetPaymentCredentialProviderRequest & RegionInput,
   GetPaymentCredentialProviderResponse,
   GetPaymentCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(7776, __c243, 0) as any as S.Schema<GetPaymentCredentialProviderRequest>,
-  output: __S(7777, __c243, 1) as any as S.Schema<GetPaymentCredentialProviderResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<GetPaymentCredentialProviderRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<GetPaymentCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     DecryptionFailure,
@@ -8788,6 +9547,7 @@ export const getPaymentCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPaymentCredentialProvider",
@@ -8806,13 +9566,13 @@ export type GetPaymentManagerError =
  * Retrieves information about a specific payment manager.
  */
 export const getPaymentManager: API.OperationMethod<
-  GetPaymentManagerRequest,
+  GetPaymentManagerRequest & RegionInput,
   GetPaymentManagerResponse,
   GetPaymentManagerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<GetPaymentManagerRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<GetPaymentManagerResponse>,
+  input: __S(32, __c1, 0) as any as S.Schema<GetPaymentManagerRequest>,
+  output: __S(33, __c1, 1) as any as S.Schema<GetPaymentManagerResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8820,6 +9580,7 @@ export const getPaymentManager: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPaymentManager",
@@ -8838,13 +9599,13 @@ export type GetPolicyError =
  * Retrieves detailed information about a specific policy within the AgentCore Policy system. This operation returns the complete policy definition, metadata, and current status, allowing administrators to review and manage policy configurations.
  */
 export const getPolicy: API.OperationMethod<
-  GetPolicyRequest,
+  GetPolicyRequest & RegionInput,
   GetPolicyResponse,
   GetPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c1, 0) as any as S.Schema<GetPolicyRequest>,
-  output: __S(5696, __c178, 0) as any as S.Schema<GetPolicyResponse>,
+  input: __S(64, __c2, 0) as any as S.Schema<GetPolicyRequest>,
+  output: __S(5888, __c184, 0) as any as S.Schema<GetPolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8852,6 +9613,7 @@ export const getPolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPolicy",
@@ -8870,13 +9632,13 @@ export type GetPolicyEngineError =
  * Retrieves detailed information about a specific policy engine within the AgentCore Policy system. This operation returns the complete policy engine configuration, metadata, and current status, allowing administrators to review and manage policy engine settings.
  */
 export const getPolicyEngine: API.OperationMethod<
-  GetPolicyEngineRequest,
+  GetPolicyEngineRequest & RegionInput,
   GetPolicyEngineResponse,
   GetPolicyEngineError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c2, 0) as any as S.Schema<GetPolicyEngineRequest>,
-  output: __S(5760, __c180, 0) as any as S.Schema<GetPolicyEngineResponse>,
+  input: __S(96, __c3, 0) as any as S.Schema<GetPolicyEngineRequest>,
+  output: __S(5963, __c186, 11) as any as S.Schema<GetPolicyEngineResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8884,6 +9646,7 @@ export const getPolicyEngine: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPolicyEngine",
@@ -8902,13 +9665,13 @@ export type GetPolicyEngineSummaryError =
  * Retrieves a metadata-only summary of a specific policy engine without decrypting customer content. This lightweight read operation returns resource identifiers, status, timestamps, and the encryption key ARN, but does not include the description or status reasons. Because this operation does not require access to the customer's KMS key, it is suitable for resource discovery, inventory, and integration scenarios where only metadata is needed.
  */
 export const getPolicyEngineSummary: API.OperationMethod<
-  GetPolicyEngineSummaryRequest,
+  GetPolicyEngineSummaryRequest & RegionInput,
   GetPolicyEngineSummaryResponse,
   GetPolicyEngineSummaryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c3, 0) as any as S.Schema<GetPolicyEngineSummaryRequest>,
-  output: __S(128, __c4, 0) as any as S.Schema<GetPolicyEngineSummaryResponse>,
+  input: __S(128, __c4, 0) as any as S.Schema<GetPolicyEngineSummaryRequest>,
+  output: __S(160, __c5, 0) as any as S.Schema<GetPolicyEngineSummaryResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8916,6 +9679,7 @@ export const getPolicyEngineSummary: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPolicyEngineSummary",
@@ -8934,13 +9698,13 @@ export type GetPolicyGenerationError =
  * Retrieves information about a policy generation request within the AgentCore Policy system. Policy generation converts natural language descriptions into Dogwood policy statements using AI-powered translation, enabling non-technical users to create policies.
  */
 export const getPolicyGeneration: API.OperationMethod<
-  GetPolicyGenerationRequest,
+  GetPolicyGenerationRequest & RegionInput,
   GetPolicyGenerationResponse,
   GetPolicyGenerationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c5, 0) as any as S.Schema<GetPolicyGenerationRequest>,
-  output: __S(224, __c7, 0) as any as S.Schema<GetPolicyGenerationResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<GetPolicyGenerationRequest>,
+  output: __S(256, __c8, 0) as any as S.Schema<GetPolicyGenerationResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8948,6 +9712,7 @@ export const getPolicyGeneration: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPolicyGeneration",
@@ -8966,13 +9731,13 @@ export type GetPolicyGenerationSummaryError =
  * Retrieves a metadata-only summary of a specific policy generation request without decrypting customer content. This lightweight read operation returns resource identifiers, status, timestamps, and findings, but does not include status reasons. Because this operation does not require access to the customer's KMS key, it is suitable for resource discovery, inventory, and integration scenarios where only metadata is needed.
  */
 export const getPolicyGenerationSummary: API.OperationMethod<
-  GetPolicyGenerationSummaryRequest,
+  GetPolicyGenerationSummaryRequest & RegionInput,
   GetPolicyGenerationSummaryResponse,
   GetPolicyGenerationSummaryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c8, 0) as any as S.Schema<GetPolicyGenerationSummaryRequest>,
-  output: __S(288, __c9, 0) as any as S.Schema<GetPolicyGenerationSummaryResponse>,
+  input: __S(288, __c9, 0) as any as S.Schema<GetPolicyGenerationSummaryRequest>,
+  output: __S(320, __c10, 0) as any as S.Schema<GetPolicyGenerationSummaryResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -8980,6 +9745,7 @@ export const getPolicyGenerationSummary: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPolicyGenerationSummary",
@@ -8998,13 +9764,13 @@ export type GetPolicySummaryError =
  * Retrieves a metadata-only summary of a specific policy without decrypting customer content. This lightweight read operation returns resource identifiers, status, and timestamps, but does not include the policy definition, description, or status reasons. Because this operation does not require access to the customer's KMS key, it is suitable for resource discovery, inventory, and integration scenarios where only metadata is needed.
  */
 export const getPolicySummary: API.OperationMethod<
-  GetPolicySummaryRequest,
+  GetPolicySummaryRequest & RegionInput,
   GetPolicySummaryResponse,
   GetPolicySummaryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c10, 0) as any as S.Schema<GetPolicySummaryRequest>,
-  output: __S(352, __c11, 0) as any as S.Schema<GetPolicySummaryResponse>,
+  input: __S(352, __c11, 0) as any as S.Schema<GetPolicySummaryRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<GetPolicySummaryResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9012,6 +9778,7 @@ export const getPolicySummary: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPolicySummary",
@@ -9030,13 +9797,13 @@ export type GetRegistryError =
  * Retrieves information about a specific registry.
  */
 export const getRegistry: API.OperationMethod<
-  GetRegistryRequest,
+  GetRegistryRequest & RegionInput,
   GetRegistryResponse,
   GetRegistryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c12, 0) as any as S.Schema<GetRegistryRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<GetRegistryResponse>,
+  input: __S(416, __c13, 0) as any as S.Schema<GetRegistryRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<GetRegistryResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9044,6 +9811,7 @@ export const getRegistry: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRegistry",
@@ -9063,13 +9831,13 @@ export type GetRegistryRecordError =
  * Retrieves information about a specific registry record.
  */
 export const getRegistryRecord: API.OperationMethod<
-  GetRegistryRecordRequest,
+  GetRegistryRecordRequest & RegionInput,
   GetRegistryRecordResponse,
   GetRegistryRecordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c14, 0) as any as S.Schema<GetRegistryRecordRequest>,
-  output: __S(480, __c15, 0) as any as S.Schema<GetRegistryRecordResponse>,
+  input: __S(480, __c15, 0) as any as S.Schema<GetRegistryRecordRequest>,
+  output: __S(512, __c16, 0) as any as S.Schema<GetRegistryRecordResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -9078,6 +9846,7 @@ export const getRegistryRecord: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRegistryRecord",
@@ -9098,13 +9867,13 @@ export type GetResourcePolicyError =
  * This feature is currently available only for AgentCore Runtime and Gateway.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyRequest,
+  GetResourcePolicyRequest & RegionInput,
   GetResourcePolicyResponse,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c16, 0) as any as S.Schema<GetResourcePolicyRequest>,
-  output: __S(513, __c16, 1) as any as S.Schema<GetResourcePolicyResponse>,
+  input: __S(544, __c17, 0) as any as S.Schema<GetResourcePolicyRequest>,
+  output: __S(545, __c17, 1) as any as S.Schema<GetResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9112,6 +9881,7 @@ export const getResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -9131,13 +9901,13 @@ export type GetTokenVaultError =
  * Retrieves information about a token vault.
  */
 export const getTokenVault: API.OperationMethod<
-  GetTokenVaultRequest,
+  GetTokenVaultRequest & RegionInput,
   GetTokenVaultResponse,
   GetTokenVaultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c17, 0) as any as S.Schema<GetTokenVaultRequest>,
-  output: __S(577, __c18, 1) as any as S.Schema<GetTokenVaultResponse>,
+  input: __S(576, __c18, 0) as any as S.Schema<GetTokenVaultRequest>,
+  output: __S(609, __c19, 1) as any as S.Schema<GetTokenVaultResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9146,6 +9916,7 @@ export const getTokenVault: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTokenVault",
@@ -9165,13 +9936,13 @@ export type GetWorkloadIdentityError =
  * Retrieves information about a workload identity.
  */
 export const getWorkloadIdentity: API.OperationMethod<
-  GetWorkloadIdentityRequest,
+  GetWorkloadIdentityRequest & RegionInput,
   GetWorkloadIdentityResponse,
   GetWorkloadIdentityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c19, 0) as any as S.Schema<GetWorkloadIdentityRequest>,
-  output: __S(640, __c20, 0) as any as S.Schema<GetWorkloadIdentityResponse>,
+  input: __S(640, __c20, 0) as any as S.Schema<GetWorkloadIdentityRequest>,
+  output: __S(672, __c21, 0) as any as S.Schema<GetWorkloadIdentityResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9180,12 +9951,52 @@ export const getWorkloadIdentity: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWorkloadIdentity",
   telemetry: TELEMETRY,
   span: "GetWorkloadIdentity",
 }));
+
+export type ListAgentInsightStoresError =
+  | AccessDeniedException
+  | InternalServerException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Lists the account's service-defined default Agent Insight Store. The
+ * singleton backing state may be initialized on first access.
+ */
+export const listAgentInsightStores: API.PaginatedOperationMethod<
+  ListAgentInsightStoresRequest & RegionInput,
+  ListAgentInsightStoresResponse,
+  ListAgentInsightStoresError,
+  Credentials | HttpClient.HttpClient,
+  AgentInsightStoreSummary
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(704, __c22, 0) as any as S.Schema<ListAgentInsightStoresRequest>,
+  output: __S(707, __c22, 3) as any as S.Schema<ListAgentInsightStoresResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListAgentInsightStores",
+  pagination: {
+    inputToken: "nextToken",
+    outputToken: "nextToken",
+    items: "agentInsightStores",
+    pageSize: "maxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListAgentInsightStores",
+})) as any;
 
 export type ListAgentRuntimeEndpointsError =
   | AccessDeniedException
@@ -9197,20 +10008,21 @@ export type ListAgentRuntimeEndpointsError =
  * Lists all endpoints for a specific Amazon Secure Agent.
  */
 export const listAgentRuntimeEndpoints: API.PaginatedOperationMethod<
-  ListAgentRuntimeEndpointsRequest,
+  ListAgentRuntimeEndpointsRequest & RegionInput,
   ListAgentRuntimeEndpointsResponse,
   ListAgentRuntimeEndpointsError,
   Credentials | HttpClient.HttpClient,
   AgentRuntimeEndpoint
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<ListAgentRuntimeEndpointsRequest>,
-  output: __S(675, __c21, 3) as any as S.Schema<ListAgentRuntimeEndpointsResponse>,
+  input: __S(736, __c23, 0) as any as S.Schema<ListAgentRuntimeEndpointsRequest>,
+  output: __S(739, __c23, 3) as any as S.Schema<ListAgentRuntimeEndpointsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAgentRuntimeEndpoints",
@@ -9234,20 +10046,21 @@ export type ListAgentRuntimesError =
  * Lists all Amazon Secure Agents in your account.
  */
 export const listAgentRuntimes: API.PaginatedOperationMethod<
-  ListAgentRuntimesRequest,
+  ListAgentRuntimesRequest & RegionInput,
   ListAgentRuntimesResponse,
   ListAgentRuntimesError,
   Credentials | HttpClient.HttpClient,
   AgentRuntime
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(704, __c22, 0) as any as S.Schema<ListAgentRuntimesRequest>,
-  output: __S(738, __c23, 2) as any as S.Schema<ListAgentRuntimesResponse>,
+  input: __S(768, __c24, 0) as any as S.Schema<ListAgentRuntimesRequest>,
+  output: __S(802, __c25, 2) as any as S.Schema<ListAgentRuntimesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAgentRuntimes",
@@ -9272,14 +10085,14 @@ export type ListAgentRuntimeVersionsError =
  * Lists all versions of a specific Amazon Secure Agent.
  */
 export const listAgentRuntimeVersions: API.PaginatedOperationMethod<
-  ListAgentRuntimeVersionsRequest,
+  ListAgentRuntimeVersionsRequest & RegionInput,
   ListAgentRuntimeVersionsResponse,
   ListAgentRuntimeVersionsError,
   Credentials | HttpClient.HttpClient,
   AgentRuntime
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(768, __c24, 0) as any as S.Schema<ListAgentRuntimeVersionsRequest>,
-  output: __S(738, __c23, 2) as any as S.Schema<ListAgentRuntimeVersionsResponse>,
+  input: __S(832, __c26, 0) as any as S.Schema<ListAgentRuntimeVersionsRequest>,
+  output: __S(802, __c25, 2) as any as S.Schema<ListAgentRuntimeVersionsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9287,6 +10100,7 @@ export const listAgentRuntimeVersions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAgentRuntimeVersions",
@@ -9310,20 +10124,21 @@ export type ListAgentRuntimeVersionsByCapacityProviderError =
  * Lists the agent runtime versions that are associated with a capacity provider. Use this operation to identify the runtimes you must disassociate before you can delete the capacity provider. Results are paginated; use the `nextToken` parameter to retrieve additional results.
  */
 export const listAgentRuntimeVersionsByCapacityProvider: API.PaginatedOperationMethod<
-  ListAgentRuntimeVersionsByCapacityProviderInput,
+  ListAgentRuntimeVersionsByCapacityProviderInput & RegionInput,
   ListAgentRuntimeVersionsByCapacityProviderOutput,
   ListAgentRuntimeVersionsByCapacityProviderError,
   Credentials | HttpClient.HttpClient,
   AgentRuntimeVersionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(800, __c25, 0) as any as S.Schema<ListAgentRuntimeVersionsByCapacityProviderInput>,
-  output: __S(803, __c25, 3) as any as S.Schema<ListAgentRuntimeVersionsByCapacityProviderOutput>,
+  input: __S(864, __c27, 0) as any as S.Schema<ListAgentRuntimeVersionsByCapacityProviderInput>,
+  output: __S(867, __c27, 3) as any as S.Schema<ListAgentRuntimeVersionsByCapacityProviderOutput>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAgentRuntimeVersionsByCapacityProvider",
@@ -9349,14 +10164,14 @@ export type ListApiKeyCredentialProvidersError =
  * Lists all API key credential providers in your account.
  */
 export const listApiKeyCredentialProviders: API.PaginatedOperationMethod<
-  ListApiKeyCredentialProvidersRequest,
+  ListApiKeyCredentialProvidersRequest & RegionInput,
   ListApiKeyCredentialProvidersResponse,
   ListApiKeyCredentialProvidersError,
   Credentials | HttpClient.HttpClient,
   ApiKeyCredentialProviderItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<ListApiKeyCredentialProvidersRequest>,
-  output: __S(835, __c26, 3) as any as S.Schema<ListApiKeyCredentialProvidersResponse>,
+  input: __S(896, __c28, 0) as any as S.Schema<ListApiKeyCredentialProvidersRequest>,
+  output: __S(899, __c28, 3) as any as S.Schema<ListApiKeyCredentialProvidersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9365,6 +10180,7 @@ export const listApiKeyCredentialProviders: API.PaginatedOperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApiKeyCredentialProviders",
@@ -9388,20 +10204,21 @@ export type ListBrowserProfilesError =
  * Lists all browser profiles in your account.
  */
 export const listBrowserProfiles: API.PaginatedOperationMethod<
-  ListBrowserProfilesRequest,
+  ListBrowserProfilesRequest & RegionInput,
   ListBrowserProfilesResponse,
   ListBrowserProfilesError,
   Credentials | HttpClient.HttpClient,
   BrowserProfileSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(864, __c27, 0) as any as S.Schema<ListBrowserProfilesRequest>,
-  output: __S(866, __c27, 2) as any as S.Schema<ListBrowserProfilesResponse>,
+  input: __S(928, __c29, 0) as any as S.Schema<ListBrowserProfilesRequest>,
+  output: __S(930, __c29, 2) as any as S.Schema<ListBrowserProfilesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBrowserProfiles",
@@ -9425,20 +10242,21 @@ export type ListBrowsersError =
  * Lists all custom browsers in your account.
  */
 export const listBrowsers: API.PaginatedOperationMethod<
-  ListBrowsersRequest,
+  ListBrowsersRequest & RegionInput,
   ListBrowsersResponse,
   ListBrowsersError,
   Credentials | HttpClient.HttpClient,
   BrowserSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(896, __c28, 0) as any as S.Schema<ListBrowsersRequest>,
-  output: __S(899, __c28, 3) as any as S.Schema<ListBrowsersResponse>,
+  input: __S(960, __c30, 0) as any as S.Schema<ListBrowsersRequest>,
+  output: __S(963, __c30, 3) as any as S.Schema<ListBrowsersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBrowsers",
@@ -9462,20 +10280,21 @@ export type ListCapacityProvidersError =
  * Lists the capacity providers in your account and returns summary information for each one. To retrieve the full configuration for a specific capacity provider, use `GetCapacityProvider`. Results are paginated; use the `nextToken` parameter to retrieve additional results.
  */
 export const listCapacityProviders: API.PaginatedOperationMethod<
-  ListCapacityProvidersInput,
+  ListCapacityProvidersInput & RegionInput,
   ListCapacityProvidersOutput,
   ListCapacityProvidersError,
   Credentials | HttpClient.HttpClient,
   CapacityProviderSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<ListCapacityProvidersInput>,
-  output: __S(931, __c29, 3) as any as S.Schema<ListCapacityProvidersOutput>,
+  input: __S(992, __c31, 0) as any as S.Schema<ListCapacityProvidersInput>,
+  output: __S(995, __c31, 3) as any as S.Schema<ListCapacityProvidersOutput>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCapacityProviders",
@@ -9499,20 +10318,21 @@ export type ListCodeInterpretersError =
  * Lists all custom code interpreters in your account.
  */
 export const listCodeInterpreters: API.PaginatedOperationMethod<
-  ListCodeInterpretersRequest,
+  ListCodeInterpretersRequest & RegionInput,
   ListCodeInterpretersResponse,
   ListCodeInterpretersError,
   Credentials | HttpClient.HttpClient,
   CodeInterpreterSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(960, __c30, 0) as any as S.Schema<ListCodeInterpretersRequest>,
-  output: __S(963, __c30, 3) as any as S.Schema<ListCodeInterpretersResponse>,
+  input: __S(1024, __c32, 0) as any as S.Schema<ListCodeInterpretersRequest>,
+  output: __S(1027, __c32, 3) as any as S.Schema<ListCodeInterpretersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCodeInterpreters",
@@ -9536,20 +10356,21 @@ export type ListConfigurationBundlesError =
  * Lists all configuration bundles in the account.
  */
 export const listConfigurationBundles: API.PaginatedOperationMethod<
-  ListConfigurationBundlesRequest,
+  ListConfigurationBundlesRequest & RegionInput,
   ListConfigurationBundlesResponse,
   ListConfigurationBundlesError,
   Credentials | HttpClient.HttpClient,
   ConfigurationBundleSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(992, __c31, 0) as any as S.Schema<ListConfigurationBundlesRequest>,
-  output: __S(995, __c31, 3) as any as S.Schema<ListConfigurationBundlesResponse>,
+  input: __S(1056, __c33, 0) as any as S.Schema<ListConfigurationBundlesRequest>,
+  output: __S(1059, __c33, 3) as any as S.Schema<ListConfigurationBundlesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationBundles",
@@ -9574,14 +10395,14 @@ export type ListConfigurationBundleVersionsError =
  * Lists all versions of a configuration bundle, with optional filtering by branch name or creation source.
  */
 export const listConfigurationBundleVersions: API.PaginatedOperationMethod<
-  ListConfigurationBundleVersionsRequest,
+  ListConfigurationBundleVersionsRequest & RegionInput,
   ListConfigurationBundleVersionsResponse,
   ListConfigurationBundleVersionsError,
   Credentials | HttpClient.HttpClient,
   ConfigurationBundleVersionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1025, __c32, 1) as any as S.Schema<ListConfigurationBundleVersionsRequest>,
-  output: __S(1028, __c32, 4) as any as S.Schema<ListConfigurationBundleVersionsResponse>,
+  input: __S(1089, __c34, 1) as any as S.Schema<ListConfigurationBundleVersionsRequest>,
+  output: __S(1092, __c34, 4) as any as S.Schema<ListConfigurationBundleVersionsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9589,6 +10410,7 @@ export const listConfigurationBundleVersions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationBundleVersions",
@@ -9613,14 +10435,14 @@ export type ListConsentPortalsError =
  * Lists all of the consent portals in your account.
  */
 export const listConsentPortals: API.PaginatedOperationMethod<
-  ListConsentPortalsRequest,
+  ListConsentPortalsRequest & RegionInput,
   ListConsentPortalsResponse,
   ListConsentPortalsError,
   Credentials | HttpClient.HttpClient,
   ConsentPortalSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<ListConsentPortalsRequest>,
-  output: __S(1059, __c33, 3) as any as S.Schema<ListConsentPortalsResponse>,
+  input: __S(1120, __c35, 0) as any as S.Schema<ListConsentPortalsRequest>,
+  output: __S(1123, __c35, 3) as any as S.Schema<ListConsentPortalsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9628,6 +10450,7 @@ export const listConsentPortals: API.PaginatedOperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConsentPortals",
@@ -9650,17 +10473,17 @@ export type ListDatasetExamplesError =
   | ValidationException
   | CommonErrors;
 /**
- * Returns paginated examples from the dataset. The server embeds the resolved version in the pagination token. Once pagination begins, all subsequent pages are pinned to that version regardless of concurrent mutations.
+ * Returns paginated examples from the dataset. The server embeds the resolved version in the pagination token. Once pagination begins, all subsequent pages are pinned to that version regardless of concurrent mutations. A request with a pagination token can omit `datasetVersion`. If it sets a version that differs from the token's version, the request fails with a `ValidationException`.
  */
 export const listDatasetExamples: API.PaginatedOperationMethod<
-  ListDatasetExamplesRequest,
+  ListDatasetExamplesRequest & RegionInput,
   ListDatasetExamplesResponse,
   ListDatasetExamplesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<ListDatasetExamplesRequest>,
-  output: __S(1089, __c34, 1) as any as S.Schema<ListDatasetExamplesResponse>,
+  input: __S(1155, __c36, 3) as any as S.Schema<ListDatasetExamplesRequest>,
+  output: __S(1156, __c36, 4) as any as S.Schema<ListDatasetExamplesResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -9669,6 +10492,7 @@ export const listDatasetExamples: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasetExamples",
@@ -9692,20 +10516,21 @@ export type ListDatasetsError =
  * Lists all datasets in the caller's account, paginated.
  */
 export const listDatasets: API.PaginatedOperationMethod<
-  ListDatasetsRequest,
+  ListDatasetsRequest & RegionInput,
   ListDatasetsResponse,
   ListDatasetsError,
   Credentials | HttpClient.HttpClient,
   DatasetSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<ListDatasetsRequest>,
-  output: __S(1123, __c35, 3) as any as S.Schema<ListDatasetsResponse>,
+  input: __S(1184, __c37, 0) as any as S.Schema<ListDatasetsRequest>,
+  output: __S(1187, __c37, 3) as any as S.Schema<ListDatasetsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasets",
@@ -9730,14 +10555,14 @@ export type ListDatasetVersionsError =
  * Lists all published versions of a dataset, sorted by version number descending (newest first). Does not include the DRAFT working copy.
  */
 export const listDatasetVersions: API.PaginatedOperationMethod<
-  ListDatasetVersionsRequest,
+  ListDatasetVersionsRequest & RegionInput,
   ListDatasetVersionsResponse,
   ListDatasetVersionsError,
   Credentials | HttpClient.HttpClient,
   DatasetVersionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<ListDatasetVersionsRequest>,
-  output: __S(1155, __c36, 3) as any as S.Schema<ListDatasetVersionsResponse>,
+  input: __S(1248, __c39, 0) as any as S.Schema<ListDatasetVersionsRequest>,
+  output: __S(1251, __c39, 3) as any as S.Schema<ListDatasetVersionsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9745,6 +10570,7 @@ export const listDatasetVersions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasetVersions",
@@ -9768,20 +10594,21 @@ export type ListEvaluatorsError =
  * Lists all available evaluators, including both builtin evaluators provided by the service and custom evaluators created by the user.
  */
 export const listEvaluators: API.PaginatedOperationMethod<
-  ListEvaluatorsRequest,
+  ListEvaluatorsRequest & RegionInput,
   ListEvaluatorsResponse,
   ListEvaluatorsError,
   Credentials | HttpClient.HttpClient,
   EvaluatorSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1184, __c37, 0) as any as S.Schema<ListEvaluatorsRequest>,
-  output: __S(1187, __c37, 3) as any as S.Schema<ListEvaluatorsResponse>,
+  input: __S(1280, __c40, 0) as any as S.Schema<ListEvaluatorsRequest>,
+  output: __S(1283, __c40, 3) as any as S.Schema<ListEvaluatorsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEvaluators",
@@ -9806,14 +10633,14 @@ export type ListGatewayRateLimitsError =
  * Lists all rate limits for a gateway. Results are paginated. Use the `nextToken` parameter to retrieve additional results.
  */
 export const listGatewayRateLimits: API.PaginatedOperationMethod<
-  ListGatewayRateLimitsRequest,
+  ListGatewayRateLimitsRequest & RegionInput,
   ListGatewayRateLimitsResponse,
   ListGatewayRateLimitsError,
   Credentials | HttpClient.HttpClient,
   GatewayRateLimitDetail
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<ListGatewayRateLimitsRequest>,
-  output: __S(1217, __c38, 1) as any as S.Schema<ListGatewayRateLimitsResponse>,
+  input: __S(1312, __c41, 0) as any as S.Schema<ListGatewayRateLimitsRequest>,
+  output: __S(1313, __c41, 1) as any as S.Schema<ListGatewayRateLimitsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9821,6 +10648,7 @@ export const listGatewayRateLimits: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGatewayRateLimits",
@@ -9845,14 +10673,14 @@ export type ListGatewayRulesError =
  * Lists all rules for a gateway.
  */
 export const listGatewayRules: API.PaginatedOperationMethod<
-  ListGatewayRulesRequest,
+  ListGatewayRulesRequest & RegionInput,
   ListGatewayRulesResponse,
   ListGatewayRulesError,
   Credentials | HttpClient.HttpClient,
   GatewayRuleDetail
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<ListGatewayRulesRequest>,
-  output: __S(1250, __c39, 2) as any as S.Schema<ListGatewayRulesResponse>,
+  input: __S(1344, __c42, 0) as any as S.Schema<ListGatewayRulesRequest>,
+  output: __S(1346, __c42, 2) as any as S.Schema<ListGatewayRulesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9860,6 +10688,7 @@ export const listGatewayRules: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGatewayRules",
@@ -9883,20 +10712,21 @@ export type ListGatewaysError =
  * Lists all gateways in the account.
  */
 export const listGateways: API.PaginatedOperationMethod<
-  ListGatewaysRequest,
+  ListGatewaysRequest & RegionInput,
   ListGatewaysResponse,
   ListGatewaysError,
   Credentials | HttpClient.HttpClient,
   GatewaySummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<ListGatewaysRequest>,
-  output: __S(1283, __c40, 3) as any as S.Schema<ListGatewaysResponse>,
+  input: __S(1376, __c43, 0) as any as S.Schema<ListGatewaysRequest>,
+  output: __S(1379, __c43, 3) as any as S.Schema<ListGatewaysResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGateways",
@@ -9921,14 +10751,14 @@ export type ListGatewayTargetsError =
  * Lists all targets for a specific gateway.
  */
 export const listGatewayTargets: API.PaginatedOperationMethod<
-  ListGatewayTargetsRequest,
+  ListGatewayTargetsRequest & RegionInput,
   ListGatewayTargetsResponse,
   ListGatewayTargetsError,
   Credentials | HttpClient.HttpClient,
   TargetSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1312, __c41, 0) as any as S.Schema<ListGatewayTargetsRequest>,
-  output: __S(1315, __c41, 3) as any as S.Schema<ListGatewayTargetsResponse>,
+  input: __S(1408, __c44, 0) as any as S.Schema<ListGatewayTargetsRequest>,
+  output: __S(1411, __c44, 3) as any as S.Schema<ListGatewayTargetsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9936,6 +10766,7 @@ export const listGatewayTargets: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGatewayTargets",
@@ -9960,14 +10791,14 @@ export type ListHarnessEndpointsError =
  * Operation to list the endpoints of a harness.
  */
 export const listHarnessEndpoints: API.PaginatedOperationMethod<
-  ListHarnessEndpointsRequest,
+  ListHarnessEndpointsRequest & RegionInput,
   ListHarnessEndpointsResponse,
   ListHarnessEndpointsError,
   Credentials | HttpClient.HttpClient,
   HarnessEndpoint
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<ListHarnessEndpointsRequest>,
-  output: __S(1346, __c42, 2) as any as S.Schema<ListHarnessEndpointsResponse>,
+  input: __S(1440, __c45, 0) as any as S.Schema<ListHarnessEndpointsRequest>,
+  output: __S(1442, __c45, 2) as any as S.Schema<ListHarnessEndpointsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -9975,6 +10806,7 @@ export const listHarnessEndpoints: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListHarnessEndpoints",
@@ -9998,20 +10830,21 @@ export type ListHarnessesError =
  * Operation to list harnesses.
  */
 export const listHarnesses: API.PaginatedOperationMethod<
-  ListHarnessesRequest,
+  ListHarnessesRequest & RegionInput,
   ListHarnessesResponse,
   ListHarnessesError,
   Credentials | HttpClient.HttpClient,
   HarnessSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<ListHarnessesRequest>,
-  output: __S(1379, __c43, 3) as any as S.Schema<ListHarnessesResponse>,
+  input: __S(1472, __c46, 0) as any as S.Schema<ListHarnessesRequest>,
+  output: __S(1475, __c46, 3) as any as S.Schema<ListHarnessesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListHarnesses",
@@ -10036,14 +10869,14 @@ export type ListHarnessVersionsError =
  * Operation to list the versions of a Harness.
  */
 export const listHarnessVersions: API.PaginatedOperationMethod<
-  ListHarnessVersionsRequest,
+  ListHarnessVersionsRequest & RegionInput,
   ListHarnessVersionsResponse,
   ListHarnessVersionsError,
   Credentials | HttpClient.HttpClient,
   HarnessVersionSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<ListHarnessVersionsRequest>,
-  output: __S(1411, __c44, 3) as any as S.Schema<ListHarnessVersionsResponse>,
+  input: __S(1504, __c47, 0) as any as S.Schema<ListHarnessVersionsRequest>,
+  output: __S(1507, __c47, 3) as any as S.Schema<ListHarnessVersionsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10051,6 +10884,7 @@ export const listHarnessVersions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListHarnessVersions",
@@ -10075,14 +10909,14 @@ export type ListMemoriesError =
  * Lists the available Amazon Bedrock AgentCore Memory resources in the current Amazon Web Services Region.
  */
 export const listMemories: API.PaginatedOperationMethod<
-  ListMemoriesInput,
+  ListMemoriesInput & RegionInput,
   ListMemoriesOutput,
   ListMemoriesError,
   Credentials | HttpClient.HttpClient,
   MemorySummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<ListMemoriesInput>,
-  output: __S(1443, __c45, 3) as any as S.Schema<ListMemoriesOutput>,
+  input: __S(1536, __c48, 0) as any as S.Schema<ListMemoriesInput>,
+  output: __S(1539, __c48, 3) as any as S.Schema<ListMemoriesOutput>,
   errors: [
     AccessDeniedException,
     ResourceNotFoundException,
@@ -10090,6 +10924,7 @@ export const listMemories: API.PaginatedOperationMethod<
     ThrottledException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMemories",
@@ -10115,14 +10950,14 @@ export type ListOauth2CredentialProvidersError =
  * Lists all OAuth2 credential providers in your account.
  */
 export const listOauth2CredentialProviders: API.PaginatedOperationMethod<
-  ListOauth2CredentialProvidersRequest,
+  ListOauth2CredentialProvidersRequest & RegionInput,
   ListOauth2CredentialProvidersResponse,
   ListOauth2CredentialProvidersError,
   Credentials | HttpClient.HttpClient,
   Oauth2CredentialProviderItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<ListOauth2CredentialProvidersRequest>,
-  output: __S(1506, __c47, 2) as any as S.Schema<ListOauth2CredentialProvidersResponse>,
+  input: __S(1568, __c49, 0) as any as S.Schema<ListOauth2CredentialProvidersRequest>,
+  output: __S(1602, __c50, 2) as any as S.Schema<ListOauth2CredentialProvidersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10131,6 +10966,7 @@ export const listOauth2CredentialProviders: API.PaginatedOperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOauth2CredentialProviders",
@@ -10154,20 +10990,21 @@ export type ListOnlineEvaluationConfigsError =
  * Lists all online evaluation configurations in the account, providing summary information about each configuration's status and settings.
  */
 export const listOnlineEvaluationConfigs: API.PaginatedOperationMethod<
-  ListOnlineEvaluationConfigsRequest,
+  ListOnlineEvaluationConfigsRequest & RegionInput,
   ListOnlineEvaluationConfigsResponse,
   ListOnlineEvaluationConfigsError,
   Credentials | HttpClient.HttpClient,
   OnlineEvaluationConfigSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1536, __c48, 0) as any as S.Schema<ListOnlineEvaluationConfigsRequest>,
-  output: __S(1539, __c48, 3) as any as S.Schema<ListOnlineEvaluationConfigsResponse>,
+  input: __S(1632, __c51, 0) as any as S.Schema<ListOnlineEvaluationConfigsRequest>,
+  output: __S(1635, __c51, 3) as any as S.Schema<ListOnlineEvaluationConfigsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOnlineEvaluationConfigs",
@@ -10191,20 +11028,21 @@ export type ListPaymentConnectorsError =
  * Lists all payment connectors for a specified payment manager.
  */
 export const listPaymentConnectors: API.PaginatedOperationMethod<
-  ListPaymentConnectorsRequest,
+  ListPaymentConnectorsRequest & RegionInput,
   ListPaymentConnectorsResponse,
   ListPaymentConnectorsError,
   Credentials | HttpClient.HttpClient,
   PaymentConnectorSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1568, __c49, 0) as any as S.Schema<ListPaymentConnectorsRequest>,
-  output: __S(1571, __c49, 3) as any as S.Schema<ListPaymentConnectorsResponse>,
+  input: __S(1664, __c52, 0) as any as S.Schema<ListPaymentConnectorsRequest>,
+  output: __S(1667, __c52, 3) as any as S.Schema<ListPaymentConnectorsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPaymentConnectors",
@@ -10230,14 +11068,14 @@ export type ListPaymentCredentialProvidersError =
  * Lists all payment credential providers in the account.
  */
 export const listPaymentCredentialProviders: API.PaginatedOperationMethod<
-  ListPaymentCredentialProvidersRequest,
+  ListPaymentCredentialProvidersRequest & RegionInput,
   ListPaymentCredentialProvidersResponse,
   ListPaymentCredentialProvidersError,
   Credentials | HttpClient.HttpClient,
   PaymentCredentialProviderItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<ListPaymentCredentialProvidersRequest>,
-  output: __S(1506, __c47, 2) as any as S.Schema<ListPaymentCredentialProvidersResponse>,
+  input: __S(1696, __c53, 0) as any as S.Schema<ListPaymentCredentialProvidersRequest>,
+  output: __S(1602, __c50, 2) as any as S.Schema<ListPaymentCredentialProvidersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10246,6 +11084,7 @@ export const listPaymentCredentialProviders: API.PaginatedOperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPaymentCredentialProviders",
@@ -10269,20 +11108,21 @@ export type ListPaymentManagersError =
  * Lists all payment managers in the account.
  */
 export const listPaymentManagers: API.PaginatedOperationMethod<
-  ListPaymentManagersRequest,
+  ListPaymentManagersRequest & RegionInput,
   ListPaymentManagersResponse,
   ListPaymentManagersError,
   Credentials | HttpClient.HttpClient,
   PaymentManagerSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<ListPaymentManagersRequest>,
-  output: __S(1635, __c51, 3) as any as S.Schema<ListPaymentManagersResponse>,
+  input: __S(1728, __c54, 0) as any as S.Schema<ListPaymentManagersRequest>,
+  output: __S(1731, __c54, 3) as any as S.Schema<ListPaymentManagersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPaymentManagers",
@@ -10307,14 +11147,14 @@ export type ListPoliciesError =
  * Retrieves a list of policies within the AgentCore Policy engine. This operation supports pagination and filtering to help administrators manage and discover policies across policy engines. Results can be filtered by policy engine or resource associations.
  */
 export const listPolicies: API.PaginatedOperationMethod<
-  ListPoliciesRequest,
+  ListPoliciesRequest & RegionInput,
   ListPoliciesResponse,
   ListPoliciesError,
   Credentials | HttpClient.HttpClient,
   Policy
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<ListPoliciesRequest>,
-  output: __S(1666, __c52, 2) as any as S.Schema<ListPoliciesResponse>,
+  input: __S(1760, __c55, 0) as any as S.Schema<ListPoliciesRequest>,
+  output: __S(1762, __c55, 2) as any as S.Schema<ListPoliciesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10322,6 +11162,7 @@ export const listPolicies: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicies",
@@ -10345,20 +11186,21 @@ export type ListPolicyEnginesError =
  * Retrieves a list of policy engines within the AgentCore Policy system. This operation supports pagination to help administrators discover and manage policy engines across their account. Each policy engine serves as a container for related policies.
  */
 export const listPolicyEngines: API.PaginatedOperationMethod<
-  ListPolicyEnginesRequest,
+  ListPolicyEnginesRequest & RegionInput,
   ListPolicyEnginesResponse,
   ListPolicyEnginesError,
   Credentials | HttpClient.HttpClient,
   PolicyEngine
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<ListPolicyEnginesRequest>,
-  output: __S(1698, __c53, 2) as any as S.Schema<ListPolicyEnginesResponse>,
+  input: __S(1792, __c56, 0) as any as S.Schema<ListPolicyEnginesRequest>,
+  output: __S(1794, __c56, 2) as any as S.Schema<ListPolicyEnginesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicyEngines",
@@ -10382,20 +11224,21 @@ export type ListPolicyEngineSummariesError =
  * Retrieves a paginated list of metadata-only policy engine summaries without decrypting customer content. This lightweight read operation returns resource identifiers, status, and timestamps for each policy engine, but does not include descriptions or status reasons. Because this operation does not require access to the customer's KMS key, it is suitable for resource discovery, inventory, and integration scenarios where only metadata is needed.
  */
 export const listPolicyEngineSummaries: API.PaginatedOperationMethod<
-  ListPolicyEngineSummariesRequest,
+  ListPolicyEngineSummariesRequest & RegionInput,
   ListPolicyEngineSummariesResponse,
   ListPolicyEngineSummariesError,
   Credentials | HttpClient.HttpClient,
   PolicyEngineSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1728, __c54, 0) as any as S.Schema<ListPolicyEngineSummariesRequest>,
-  output: __S(1730, __c54, 2) as any as S.Schema<ListPolicyEngineSummariesResponse>,
+  input: __S(1824, __c57, 0) as any as S.Schema<ListPolicyEngineSummariesRequest>,
+  output: __S(1826, __c57, 2) as any as S.Schema<ListPolicyEngineSummariesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicyEngineSummaries",
@@ -10420,14 +11263,14 @@ export type ListPolicyGenerationAssetsError =
  * Retrieves a list of generated policy assets from a policy generation request within the AgentCore Policy system. This operation returns the actual Dogwood policies and related artifacts produced by the AI-powered policy generation process, allowing users to review and select from multiple generated policy options.
  */
 export const listPolicyGenerationAssets: API.PaginatedOperationMethod<
-  ListPolicyGenerationAssetsRequest,
+  ListPolicyGenerationAssetsRequest & RegionInput,
   ListPolicyGenerationAssetsResponse,
   ListPolicyGenerationAssetsError,
   Credentials | HttpClient.HttpClient,
   PolicyGenerationAsset
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<ListPolicyGenerationAssetsRequest>,
-  output: __S(1765, __c55, 5) as any as S.Schema<ListPolicyGenerationAssetsResponse>,
+  input: __S(1856, __c58, 0) as any as S.Schema<ListPolicyGenerationAssetsRequest>,
+  output: __S(1861, __c58, 5) as any as S.Schema<ListPolicyGenerationAssetsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10435,6 +11278,7 @@ export const listPolicyGenerationAssets: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicyGenerationAssets",
@@ -10459,14 +11303,14 @@ export type ListPolicyGenerationsError =
  * Retrieves a list of policy generation requests within the AgentCore Policy system. This operation supports pagination and filtering to help track and manage AI-powered policy generation operations.
  */
 export const listPolicyGenerations: API.PaginatedOperationMethod<
-  ListPolicyGenerationsRequest,
+  ListPolicyGenerationsRequest & RegionInput,
   ListPolicyGenerationsResponse,
   ListPolicyGenerationsError,
   Credentials | HttpClient.HttpClient,
   PolicyGeneration
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<ListPolicyGenerationsRequest>,
-  output: __S(1794, __c56, 2) as any as S.Schema<ListPolicyGenerationsResponse>,
+  input: __S(1888, __c59, 0) as any as S.Schema<ListPolicyGenerationsRequest>,
+  output: __S(1890, __c59, 2) as any as S.Schema<ListPolicyGenerationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10474,6 +11318,7 @@ export const listPolicyGenerations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicyGenerations",
@@ -10498,14 +11343,14 @@ export type ListPolicyGenerationSummariesError =
  * Retrieves a paginated list of metadata-only policy generation summaries within a policy engine without decrypting customer content. This lightweight read operation returns resource identifiers, status, timestamps, and findings for each policy generation, but does not include status reasons. Because this operation does not require access to the customer's KMS key, it is suitable for resource discovery, inventory, and integration scenarios where only metadata is needed.
  */
 export const listPolicyGenerationSummaries: API.PaginatedOperationMethod<
-  ListPolicyGenerationSummariesRequest,
+  ListPolicyGenerationSummariesRequest & RegionInput,
   ListPolicyGenerationSummariesResponse,
   ListPolicyGenerationSummariesError,
   Credentials | HttpClient.HttpClient,
   PolicyGenerationSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<ListPolicyGenerationSummariesRequest>,
-  output: __S(1826, __c57, 2) as any as S.Schema<ListPolicyGenerationSummariesResponse>,
+  input: __S(1920, __c60, 0) as any as S.Schema<ListPolicyGenerationSummariesRequest>,
+  output: __S(1922, __c60, 2) as any as S.Schema<ListPolicyGenerationSummariesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10513,6 +11358,7 @@ export const listPolicyGenerationSummaries: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicyGenerationSummaries",
@@ -10537,14 +11383,14 @@ export type ListPolicySummariesError =
  * Retrieves a paginated list of metadata-only policy summaries within a policy engine without decrypting customer content. This lightweight read operation returns resource identifiers, status, and timestamps for each policy, but does not include policy definitions, descriptions, or status reasons. Because this operation does not require access to the customer's KMS key, it is suitable for resource discovery, inventory, and integration scenarios where only metadata is needed.
  */
 export const listPolicySummaries: API.PaginatedOperationMethod<
-  ListPolicySummariesRequest,
+  ListPolicySummariesRequest & RegionInput,
   ListPolicySummariesResponse,
   ListPolicySummariesError,
   Credentials | HttpClient.HttpClient,
   PolicySummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<ListPolicySummariesRequest>,
-  output: __S(1858, __c58, 2) as any as S.Schema<ListPolicySummariesResponse>,
+  input: __S(1952, __c61, 0) as any as S.Schema<ListPolicySummariesRequest>,
+  output: __S(1954, __c61, 2) as any as S.Schema<ListPolicySummariesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10552,6 +11398,7 @@ export const listPolicySummaries: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPolicySummaries",
@@ -10575,20 +11422,21 @@ export type ListRegistriesError =
  * Lists all registries in the account. You can optionally filter results by status using the `status` parameter, or by authorizer type using the `authorizerType` parameter.
  */
 export const listRegistries: API.PaginatedOperationMethod<
-  ListRegistriesRequest,
+  ListRegistriesRequest & RegionInput,
   ListRegistriesResponse,
   ListRegistriesError,
   Credentials | HttpClient.HttpClient,
   RegistrySummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<ListRegistriesRequest>,
-  output: __S(1891, __c59, 3) as any as S.Schema<ListRegistriesResponse>,
+  input: __S(2016, __c63, 0) as any as S.Schema<ListRegistriesRequest>,
+  output: __S(2019, __c63, 3) as any as S.Schema<ListRegistriesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRegistries",
@@ -10614,14 +11462,14 @@ export type ListRegistryRecordsError =
  * Lists registry records within a registry. You can optionally filter results using the `name`, `status`, and `descriptorType` parameters. When multiple filters are specified, they are combined using AND logic.
  */
 export const listRegistryRecords: API.PaginatedOperationMethod<
-  ListRegistryRecordsRequest,
+  ListRegistryRecordsRequest & RegionInput,
   ListRegistryRecordsResponse,
   ListRegistryRecordsError,
   Credentials | HttpClient.HttpClient,
   RegistryRecordSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1920, __c60, 0) as any as S.Schema<ListRegistryRecordsRequest>,
-  output: __S(1923, __c60, 3) as any as S.Schema<ListRegistryRecordsResponse>,
+  input: __S(2048, __c64, 0) as any as S.Schema<ListRegistryRecordsRequest>,
+  output: __S(2051, __c64, 3) as any as S.Schema<ListRegistryRecordsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -10630,6 +11478,7 @@ export const listRegistryRecords: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRegistryRecords",
@@ -10656,13 +11505,13 @@ export type ListTagsForResourceError =
  * This feature is currently available only for AgentCore Runtime, Browser, Browser Profile, Code Interpreter tool, and Gateway.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1984, __c62, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(1985, __c62, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(2080, __c65, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(2081, __c65, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10670,6 +11519,7 @@ export const listTagsForResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -10689,14 +11539,14 @@ export type ListWorkloadIdentitiesError =
  * Lists all workload identities in your account.
  */
 export const listWorkloadIdentities: API.PaginatedOperationMethod<
-  ListWorkloadIdentitiesRequest,
+  ListWorkloadIdentitiesRequest & RegionInput,
   ListWorkloadIdentitiesResponse,
   ListWorkloadIdentitiesError,
   Credentials | HttpClient.HttpClient,
   WorkloadIdentityType
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<ListWorkloadIdentitiesRequest>,
-  output: __S(2019, __c63, 3) as any as S.Schema<ListWorkloadIdentitiesResponse>,
+  input: __S(2112, __c66, 0) as any as S.Schema<ListWorkloadIdentitiesRequest>,
+  output: __S(2115, __c66, 3) as any as S.Schema<ListWorkloadIdentitiesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10705,6 +11555,7 @@ export const listWorkloadIdentities: API.PaginatedOperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWorkloadIdentities",
@@ -10731,13 +11582,13 @@ export type PutResourcePolicyError =
  * This feature is currently available only for AgentCore Runtime and Gateway.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyRequest,
+  PutResourcePolicyRequest & RegionInput,
   PutResourcePolicyResponse,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c64, 0) as any as S.Schema<PutResourcePolicyRequest>,
-  output: __S(2049, __c64, 1) as any as S.Schema<PutResourcePolicyResponse>,
+  input: __S(2144, __c67, 0) as any as S.Schema<PutResourcePolicyRequest>,
+  output: __S(2145, __c67, 1) as any as S.Schema<PutResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10745,11 +11596,53 @@ export const putResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
   telemetry: TELEMETRY,
   span: "PutResourcePolicy",
+}));
+
+export type ResetTokenVaultKeyMaterialError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | UnauthorizedException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Resets the key material for a token vault whose customer managed KMS key has been deleted, and re-encrypts the token vault with an Amazon Web Services managed key so that you can use the token vault again.
+ *
+ * This operation can't be undone. The reset permanently deletes the OAuth2 access tokens and refresh tokens stored in the token vault, including tokens obtained through all supported flows. After the reset, your agents must complete these flows again to get new tokens, and for user-delegated flows your users must authorize access again. The reset doesn't delete your credential providers or their configuration.
+ *
+ * You can reset a token vault only if its customer managed key has been deleted. If the key still exists, including when it's disabled or scheduled for deletion, this operation returns a `ValidationException`. To use the token vault again, enable the key or cancel its scheduled deletion in KMS. To switch to a different key, use `SetTokenVaultCMK`.
+ */
+export const resetTokenVaultKeyMaterial: API.OperationMethod<
+  ResetTokenVaultKeyMaterialRequest & RegionInput,
+  ResetTokenVaultKeyMaterialResponse,
+  ResetTokenVaultKeyMaterialError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2176, __c68, 0) as any as S.Schema<ResetTokenVaultKeyMaterialRequest>,
+  output: __S(609, __c19, 1) as any as S.Schema<ResetTokenVaultKeyMaterialResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    UnauthorizedException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ResetTokenVaultKeyMaterial",
+  telemetry: TELEMETRY,
+  span: "ResetTokenVaultKeyMaterial",
 }));
 
 export type RotatePaymentConnectorCredentialsError =
@@ -10770,13 +11663,13 @@ export type RotatePaymentConnectorCredentialsError =
  * Rotation replaces the credential on the connector's credential provider, so every payment connector that uses that provider is affected. Replace any copy of the previous credential that you use outside AgentCore.
  */
 export const rotatePaymentConnectorCredentials: API.OperationMethod<
-  RotatePaymentConnectorCredentialsRequest,
+  RotatePaymentConnectorCredentialsRequest & RegionInput,
   RotatePaymentConnectorCredentialsResponse,
   RotatePaymentConnectorCredentialsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2082, __c65, 2) as any as S.Schema<RotatePaymentConnectorCredentialsRequest>,
-  output: __S(2083, __c65, 3) as any as S.Schema<RotatePaymentConnectorCredentialsResponse>,
+  input: __S(2210, __c69, 2) as any as S.Schema<RotatePaymentConnectorCredentialsRequest>,
+  output: __S(2211, __c69, 3) as any as S.Schema<RotatePaymentConnectorCredentialsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -10785,6 +11678,7 @@ export const rotatePaymentConnectorCredentials: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RotatePaymentConnectorCredentials",
@@ -10795,6 +11689,7 @@ export const rotatePaymentConnectorCredentials: API.OperationMethod<
 export type SetTokenVaultCMKError =
   | AccessDeniedException
   | ConcurrentModificationException
+  | ConflictException
   | InternalServerException
   | ResourceNotFoundException
   | ThrottlingException
@@ -10805,22 +11700,24 @@ export type SetTokenVaultCMKError =
  * Sets the customer master key (CMK) for a token vault.
  */
 export const setTokenVaultCMK: API.OperationMethod<
-  SetTokenVaultCMKRequest,
+  SetTokenVaultCMKRequest & RegionInput,
   SetTokenVaultCMKResponse,
   SetTokenVaultCMKError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2112, __c66, 0) as any as S.Schema<SetTokenVaultCMKRequest>,
-  output: __S(577, __c18, 1) as any as S.Schema<SetTokenVaultCMKResponse>,
+  input: __S(2240, __c70, 0) as any as S.Schema<SetTokenVaultCMKRequest>,
+  output: __S(609, __c19, 1) as any as S.Schema<SetTokenVaultCMKResponse>,
   errors: [
     AccessDeniedException,
     ConcurrentModificationException,
+    ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetTokenVaultCMK",
@@ -10841,13 +11738,13 @@ export type StartPolicyGenerationError =
  * Initiates the AI-powered generation of Dogwood policies from natural language descriptions within the AgentCore Policy system. This feature enables both technical and non-technical users to create policies by describing their authorization requirements in plain English, which is then automatically translated into formal Dogwood policy statements. The generation process analyzes the natural language input along with the Gateway's tool context to produce validated policy options. Generated policy assets are automatically deleted after 7 days, so you should review and create policies from the generated assets within this timeframe. Once created, policies are permanent and not subject to this expiration. Generated policies should be reviewed and tested in log-only mode before deploying to production. Use this when you want to describe policy intent naturally rather than learning Dogwood syntax, though generated policies may require refinement for complex scenarios.
  */
 export const startPolicyGeneration: API.OperationMethod<
-  StartPolicyGenerationRequest,
+  StartPolicyGenerationRequest & RegionInput,
   StartPolicyGenerationResponse,
   StartPolicyGenerationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2145, __c67, 1) as any as S.Schema<StartPolicyGenerationRequest>,
-  output: __S(224, __c7, 0) as any as S.Schema<StartPolicyGenerationResponse>,
+  input: __S(2273, __c71, 1) as any as S.Schema<StartPolicyGenerationRequest>,
+  output: __S(256, __c8, 0) as any as S.Schema<StartPolicyGenerationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -10857,6 +11754,7 @@ export const startPolicyGeneration: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartPolicyGeneration",
@@ -10876,13 +11774,13 @@ export type SubmitRegistryRecordForApprovalError =
  * Submits a registry record for approval. This transitions the record from `DRAFT` status to `PENDING_APPROVAL` status. If the registry has auto-approval enabled, the record is automatically approved.
  */
 export const submitRegistryRecordForApproval: API.OperationMethod<
-  SubmitRegistryRecordForApprovalRequest,
+  SubmitRegistryRecordForApprovalRequest & RegionInput,
   SubmitRegistryRecordForApprovalResponse,
   SubmitRegistryRecordForApprovalError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c68, 0) as any as S.Schema<SubmitRegistryRecordForApprovalRequest>,
-  output: __S(2177, __c68, 1) as any as S.Schema<SubmitRegistryRecordForApprovalResponse>,
+  input: __S(2304, __c72, 0) as any as S.Schema<SubmitRegistryRecordForApprovalRequest>,
+  output: __S(2305, __c72, 1) as any as S.Schema<SubmitRegistryRecordForApprovalResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -10891,6 +11789,7 @@ export const submitRegistryRecordForApproval: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SubmitRegistryRecordForApproval",
@@ -10915,13 +11814,13 @@ export type SynchronizeGatewayTargetsError =
  * You cannot synchronize a target that has a static tool schema (`mcpToolSchema`) configured. Remove the static schema through an `UpdateGatewayTarget` call to enable dynamic tool synchronization.
  */
 export const synchronizeGatewayTargets: API.OperationMethod<
-  SynchronizeGatewayTargetsRequest,
+  SynchronizeGatewayTargetsRequest & RegionInput,
   SynchronizeGatewayTargetsResponse,
   SynchronizeGatewayTargetsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c69, 0) as any as S.Schema<SynchronizeGatewayTargetsRequest>,
-  output: __S(2210, __c69, 2) as any as S.Schema<SynchronizeGatewayTargetsResponse>,
+  input: __S(2464, __c77, 0) as any as S.Schema<SynchronizeGatewayTargetsRequest>,
+  output: __S(2466, __c77, 2) as any as S.Schema<SynchronizeGatewayTargetsResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -10931,6 +11830,7 @@ export const synchronizeGatewayTargets: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SynchronizeGatewayTargets",
@@ -10952,13 +11852,13 @@ export type TagResourceError =
  * This feature is currently available only for AgentCore Runtime, Browser, Browser Profile, Code Interpreter tool, and Gateway.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(2496, __c78, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -10967,6 +11867,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -10987,13 +11888,13 @@ export type UntagResourceError =
  * This feature is currently available only for AgentCore Runtime, Browser, Browser Profile, Code Interpreter tool, and Gateway.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c71, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(4896, __c153, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(2528, __c79, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -11001,11 +11902,49 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
   telemetry: TELEMETRY,
   span: "UntagResource",
+}));
+
+export type UpdateAgentInsightStoreError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Updates the enablement status or encryption configuration of an Agent Insight Store.
+ */
+export const updateAgentInsightStore: API.OperationMethod<
+  UpdateAgentInsightStoreRequest & RegionInput,
+  UpdateAgentInsightStoreResponse,
+  UpdateAgentInsightStoreError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2560, __c80, 0) as any as S.Schema<UpdateAgentInsightStoreRequest>,
+  output: __S(2561, __c80, 1) as any as S.Schema<UpdateAgentInsightStoreResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateAgentInsightStore",
+  telemetry: TELEMETRY,
+  span: "UpdateAgentInsightStore",
 }));
 
 export type UpdateAgentRuntimeError =
@@ -11021,13 +11960,13 @@ export type UpdateAgentRuntimeError =
  * Updates an existing Amazon Secure Agent.
  */
 export const updateAgentRuntime: API.OperationMethod<
-  UpdateAgentRuntimeRequest,
+  UpdateAgentRuntimeRequest & RegionInput,
   UpdateAgentRuntimeResponse,
   UpdateAgentRuntimeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c76, 0) as any as S.Schema<UpdateAgentRuntimeRequest>,
-  output: __S(2433, __c76, 1) as any as S.Schema<UpdateAgentRuntimeResponse>,
+  input: __S(2592, __c81, 0) as any as S.Schema<UpdateAgentRuntimeRequest>,
+  output: __S(2593, __c81, 1) as any as S.Schema<UpdateAgentRuntimeResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11037,6 +11976,7 @@ export const updateAgentRuntime: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAgentRuntime",
@@ -11057,13 +11997,13 @@ export type UpdateAgentRuntimeEndpointError =
  * Updates an existing Amazon Bedrock AgentCore Runtime endpoint.
  */
 export const updateAgentRuntimeEndpoint: API.OperationMethod<
-  UpdateAgentRuntimeEndpointRequest,
+  UpdateAgentRuntimeEndpointRequest & RegionInput,
   UpdateAgentRuntimeEndpointResponse,
   UpdateAgentRuntimeEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2464, __c77, 0) as any as S.Schema<UpdateAgentRuntimeEndpointRequest>,
-  output: __S(2465, __c77, 1) as any as S.Schema<UpdateAgentRuntimeEndpointResponse>,
+  input: __S(2624, __c82, 0) as any as S.Schema<UpdateAgentRuntimeEndpointRequest>,
+  output: __S(2625, __c82, 1) as any as S.Schema<UpdateAgentRuntimeEndpointResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11073,6 +12013,7 @@ export const updateAgentRuntimeEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAgentRuntimeEndpoint",
@@ -11096,13 +12037,13 @@ export type UpdateApiKeyCredentialProviderError =
  * Updates an existing API key credential provider.
  */
 export const updateApiKeyCredentialProvider: API.OperationMethod<
-  UpdateApiKeyCredentialProviderRequest,
+  UpdateApiKeyCredentialProviderRequest & RegionInput,
   UpdateApiKeyCredentialProviderResponse,
   UpdateApiKeyCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2496, __c78, 0) as any as S.Schema<UpdateApiKeyCredentialProviderRequest>,
-  output: __S(7040, __c220, 0) as any as S.Schema<UpdateApiKeyCredentialProviderResponse>,
+  input: __S(2656, __c83, 0) as any as S.Schema<UpdateApiKeyCredentialProviderRequest>,
+  output: __S(7296, __c228, 0) as any as S.Schema<UpdateApiKeyCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11115,6 +12056,7 @@ export const updateApiKeyCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApiKeyCredentialProvider",
@@ -11135,13 +12077,13 @@ export type UpdateCapacityProviderError =
  * Updates a capacity provider. Only the description can be changed. To change other configuration, such as instance types, networking, or storage, create a new capacity provider.
  */
 export const updateCapacityProvider: API.OperationMethod<
-  UpdateCapacityProviderInput,
+  UpdateCapacityProviderInput & RegionInput,
   UpdateCapacityProviderOutput,
   UpdateCapacityProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2528, __c79, 0) as any as S.Schema<UpdateCapacityProviderInput>,
-  output: __S(2529, __c79, 1) as any as S.Schema<UpdateCapacityProviderOutput>,
+  input: __S(2688, __c84, 0) as any as S.Schema<UpdateCapacityProviderInput>,
+  output: __S(2689, __c84, 1) as any as S.Schema<UpdateCapacityProviderOutput>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11151,6 +12093,7 @@ export const updateCapacityProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCapacityProvider",
@@ -11170,13 +12113,13 @@ export type UpdateConfigurationBundleError =
  * Updates a configuration bundle by creating a new version with the specified changes. Each update creates a new version in the version history.
  */
 export const updateConfigurationBundle: API.OperationMethod<
-  UpdateConfigurationBundleRequest,
+  UpdateConfigurationBundleRequest & RegionInput,
   UpdateConfigurationBundleResponse,
   UpdateConfigurationBundleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<UpdateConfigurationBundleRequest>,
-  output: __S(2593, __c81, 1) as any as S.Schema<UpdateConfigurationBundleResponse>,
+  input: __S(2752, __c86, 0) as any as S.Schema<UpdateConfigurationBundleRequest>,
+  output: __S(2753, __c86, 1) as any as S.Schema<UpdateConfigurationBundleResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11185,6 +12128,7 @@ export const updateConfigurationBundle: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfigurationBundle",
@@ -11205,13 +12149,13 @@ export type UpdateConsentPortalError =
  * Updates an existing consent portal.
  */
 export const updateConsentPortal: API.OperationMethod<
-  UpdateConsentPortalRequest,
+  UpdateConsentPortalRequest & RegionInput,
   UpdateConsentPortalResponse,
   UpdateConsentPortalError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2624, __c82, 0) as any as S.Schema<UpdateConsentPortalRequest>,
-  output: __S(4289, __c134, 1) as any as S.Schema<UpdateConsentPortalResponse>,
+  input: __S(2784, __c87, 0) as any as S.Schema<UpdateConsentPortalRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<UpdateConsentPortalResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11221,6 +12165,7 @@ export const updateConsentPortal: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConsentPortal",
@@ -11240,13 +12185,13 @@ export type UpdateDatasetError =
  * Updates a dataset's metadata. Synchronous operation. Only provided fields are updated; omitted fields remain unchanged. To modify dataset content, use `AddDatasetExamples`, `UpdateDatasetExamples`, or `DeleteDatasetExamples`.
  */
 export const updateDataset: API.OperationMethod<
-  UpdateDatasetRequest,
+  UpdateDatasetRequest & RegionInput,
   UpdateDatasetResponse,
   UpdateDatasetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2656, __c83, 0) as any as S.Schema<UpdateDatasetRequest>,
-  output: __S(2657, __c83, 1) as any as S.Schema<UpdateDatasetResponse>,
+  input: __S(2944, __c92, 0) as any as S.Schema<UpdateDatasetRequest>,
+  output: __S(2945, __c92, 1) as any as S.Schema<UpdateDatasetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11255,6 +12200,7 @@ export const updateDataset: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDataset",
@@ -11275,13 +12221,13 @@ export type UpdateDatasetExamplesError =
  * Updates multiple existing examples in-place on DRAFT. All examples are validated against the dataset's schema type before any writes occur. If any example fails validation, the entire batch is rejected (all-or-nothing semantics).
  */
 export const updateDatasetExamples: API.OperationMethod<
-  UpdateDatasetExamplesRequest,
+  UpdateDatasetExamplesRequest & RegionInput,
   UpdateDatasetExamplesResponse,
   UpdateDatasetExamplesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<UpdateDatasetExamplesRequest>,
-  output: __S(2689, __c84, 1) as any as S.Schema<UpdateDatasetExamplesResponse>,
+  input: __S(2976, __c93, 0) as any as S.Schema<UpdateDatasetExamplesRequest>,
+  output: __S(2977, __c93, 1) as any as S.Schema<UpdateDatasetExamplesResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11291,6 +12237,7 @@ export const updateDatasetExamples: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDatasetExamples",
@@ -11311,13 +12258,13 @@ export type UpdateEvaluatorError =
  * Updates a custom evaluator's configuration, description, or evaluation level. Built-in evaluators cannot be updated. The evaluator must not be locked for modification.
  */
 export const updateEvaluator: API.OperationMethod<
-  UpdateEvaluatorRequest,
+  UpdateEvaluatorRequest & RegionInput,
   UpdateEvaluatorResponse,
   UpdateEvaluatorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2720, __c85, 0) as any as S.Schema<UpdateEvaluatorRequest>,
-  output: __S(2721, __c85, 1) as any as S.Schema<UpdateEvaluatorResponse>,
+  input: __S(3008, __c94, 0) as any as S.Schema<UpdateEvaluatorRequest>,
+  output: __S(3009, __c94, 1) as any as S.Schema<UpdateEvaluatorResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11327,6 +12274,7 @@ export const updateEvaluator: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateEvaluator",
@@ -11345,15 +12293,17 @@ export type UpdateGatewayError =
   | CommonErrors;
 /**
  * Updates an existing gateway.
+ *
+ * Replaces the entire gateway configuration. Any optional field that you omit, including fields in `protocolConfiguration`, is reset. For information about retrieving the current configuration, see GetGateway.
  */
 export const updateGateway: API.OperationMethod<
-  UpdateGatewayRequest,
+  UpdateGatewayRequest & RegionInput,
   UpdateGatewayResponse,
   UpdateGatewayError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2752, __c86, 0) as any as S.Schema<UpdateGatewayRequest>,
-  output: __S(4527, __c141, 15) as any as S.Schema<UpdateGatewayResponse>,
+  input: __S(3040, __c95, 0) as any as S.Schema<UpdateGatewayRequest>,
+  output: __S(4721, __c147, 17) as any as S.Schema<UpdateGatewayResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11363,6 +12313,7 @@ export const updateGateway: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGateway",
@@ -11382,13 +12333,13 @@ export type UpdateGatewayRateLimitError =
  * Updates the entries of a gateway rate limit. The dimension keys are immutable after creation.
  */
 export const updateGatewayRateLimit: API.OperationMethod<
-  UpdateGatewayRateLimitRequest,
+  UpdateGatewayRateLimitRequest & RegionInput,
   UpdateGatewayRateLimitResponse,
   UpdateGatewayRateLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2912, __c91, 0) as any as S.Schema<UpdateGatewayRateLimitRequest>,
-  output: __S(2884, __c90, 4) as any as S.Schema<UpdateGatewayRateLimitResponse>,
+  input: __S(3072, __c96, 0) as any as S.Schema<UpdateGatewayRateLimitRequest>,
+  output: __S(2916, __c91, 4) as any as S.Schema<UpdateGatewayRateLimitResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11397,6 +12348,7 @@ export const updateGatewayRateLimit: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGatewayRateLimit",
@@ -11416,13 +12368,13 @@ export type UpdateGatewayRuleError =
  * Updates a gateway rule's priority, conditions, actions, or description.
  */
 export const updateGatewayRule: API.OperationMethod<
-  UpdateGatewayRuleRequest,
+  UpdateGatewayRuleRequest & RegionInput,
   UpdateGatewayRuleResponse,
   UpdateGatewayRuleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2944, __c92, 0) as any as S.Schema<UpdateGatewayRuleRequest>,
-  output: __S(7520, __c235, 0) as any as S.Schema<UpdateGatewayRuleResponse>,
+  input: __S(3104, __c97, 0) as any as S.Schema<UpdateGatewayRuleRequest>,
+  output: __S(7808, __c244, 0) as any as S.Schema<UpdateGatewayRuleResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11431,6 +12383,7 @@ export const updateGatewayRule: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGatewayRule",
@@ -11453,13 +12406,13 @@ export type UpdateGatewayTargetError =
  * You cannot update a target that is in a pending authorization state (`CREATE_PENDING_AUTH`, `UPDATE_PENDING_AUTH`, or `SYNCHRONIZE_PENDING_AUTH`). Wait for the authorization to complete or fail before updating the target.
  */
 export const updateGatewayTarget: API.OperationMethod<
-  UpdateGatewayTargetRequest,
+  UpdateGatewayTargetRequest & RegionInput,
   UpdateGatewayTargetResponse,
   UpdateGatewayTargetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2976, __c93, 0) as any as S.Schema<UpdateGatewayTargetRequest>,
-  output: __S(4818, __c150, 18) as any as S.Schema<UpdateGatewayTargetResponse>,
+  input: __S(3136, __c98, 0) as any as S.Schema<UpdateGatewayTargetRequest>,
+  output: __S(5007, __c156, 15) as any as S.Schema<UpdateGatewayTargetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11469,6 +12422,7 @@ export const updateGatewayTarget: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGatewayTarget",
@@ -11489,13 +12443,13 @@ export type UpdateHarnessError =
  * Operation to update a harness.
  */
 export const updateHarness: API.OperationMethod<
-  UpdateHarnessRequest,
+  UpdateHarnessRequest & RegionInput,
   UpdateHarnessResponse,
   UpdateHarnessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3010, __c94, 2) as any as S.Schema<UpdateHarnessRequest>,
-  output: __S(4992, __c156, 0) as any as S.Schema<UpdateHarnessResponse>,
+  input: __S(3170, __c99, 2) as any as S.Schema<UpdateHarnessRequest>,
+  output: __S(5184, __c162, 0) as any as S.Schema<UpdateHarnessResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11505,6 +12459,7 @@ export const updateHarness: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateHarness",
@@ -11525,13 +12480,13 @@ export type UpdateHarnessEndpointError =
  * Operation to update a harness endpoint.
  */
 export const updateHarnessEndpoint: API.OperationMethod<
-  UpdateHarnessEndpointRequest,
+  UpdateHarnessEndpointRequest & RegionInput,
   UpdateHarnessEndpointResponse,
   UpdateHarnessEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3072, __c96, 0) as any as S.Schema<UpdateHarnessEndpointRequest>,
-  output: __S(5088, __c159, 0) as any as S.Schema<UpdateHarnessEndpointResponse>,
+  input: __S(3232, __c101, 0) as any as S.Schema<UpdateHarnessEndpointRequest>,
+  output: __S(5280, __c165, 0) as any as S.Schema<UpdateHarnessEndpointResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11541,6 +12496,7 @@ export const updateHarnessEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateHarnessEndpoint",
@@ -11561,13 +12517,13 @@ export type UpdateMemoryError =
  * Update an Amazon Bedrock AgentCore Memory resource memory.
  */
 export const updateMemory: API.OperationMethod<
-  UpdateMemoryInput,
+  UpdateMemoryInput & RegionInput,
   UpdateMemoryOutput,
   UpdateMemoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3113, __c97, 9) as any as S.Schema<UpdateMemoryInput>,
-  output: __S(5162, __c161, 10) as any as S.Schema<UpdateMemoryOutput>,
+  input: __S(3273, __c102, 9) as any as S.Schema<UpdateMemoryInput>,
+  output: __S(5355, __c167, 11) as any as S.Schema<UpdateMemoryOutput>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11577,6 +12533,7 @@ export const updateMemory: API.OperationMethod<
     ThrottledException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateMemory",
@@ -11600,13 +12557,13 @@ export type UpdateOauth2CredentialProviderError =
  * Updates an existing OAuth2 credential provider.
  */
 export const updateOauth2CredentialProvider: API.OperationMethod<
-  UpdateOauth2CredentialProviderRequest,
+  UpdateOauth2CredentialProviderRequest & RegionInput,
   UpdateOauth2CredentialProviderResponse,
   UpdateOauth2CredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3136, __c98, 0) as any as S.Schema<UpdateOauth2CredentialProviderRequest>,
-  output: __S(3137, __c98, 1) as any as S.Schema<UpdateOauth2CredentialProviderResponse>,
+  input: __S(3648, __c114, 0) as any as S.Schema<UpdateOauth2CredentialProviderRequest>,
+  output: __S(3649, __c114, 1) as any as S.Schema<UpdateOauth2CredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11619,6 +12576,7 @@ export const updateOauth2CredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateOauth2CredentialProvider",
@@ -11639,13 +12597,13 @@ export type UpdateOnlineEvaluationConfigError =
  * Updates an online evaluation configuration's settings, including rules, data sources, evaluators, and execution status. Changes take effect immediately for ongoing evaluations.
  */
 export const updateOnlineEvaluationConfig: API.OperationMethod<
-  UpdateOnlineEvaluationConfigRequest,
+  UpdateOnlineEvaluationConfigRequest & RegionInput,
   UpdateOnlineEvaluationConfigResponse,
   UpdateOnlineEvaluationConfigError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3168, __c99, 0) as any as S.Schema<UpdateOnlineEvaluationConfigRequest>,
-  output: __S(3169, __c99, 1) as any as S.Schema<UpdateOnlineEvaluationConfigResponse>,
+  input: __S(3680, __c115, 0) as any as S.Schema<UpdateOnlineEvaluationConfigRequest>,
+  output: __S(3681, __c115, 1) as any as S.Schema<UpdateOnlineEvaluationConfigResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11655,6 +12613,7 @@ export const updateOnlineEvaluationConfig: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateOnlineEvaluationConfig",
@@ -11676,13 +12635,13 @@ export type UpdatePaymentConnectorError =
  * Updates an existing payment connector. This operation uses PATCH semantics, so you only need to specify the fields you want to change.
  */
 export const updatePaymentConnector: API.OperationMethod<
-  UpdatePaymentConnectorRequest,
+  UpdatePaymentConnectorRequest & RegionInput,
   UpdatePaymentConnectorResponse,
   UpdatePaymentConnectorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3200, __c100, 0) as any as S.Schema<UpdatePaymentConnectorRequest>,
-  output: __S(3201, __c100, 1) as any as S.Schema<UpdatePaymentConnectorResponse>,
+  input: __S(3712, __c116, 0) as any as S.Schema<UpdatePaymentConnectorRequest>,
+  output: __S(3713, __c116, 1) as any as S.Schema<UpdatePaymentConnectorResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11693,6 +12652,7 @@ export const updatePaymentConnector: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePaymentConnector",
@@ -11716,13 +12676,13 @@ export type UpdatePaymentCredentialProviderError =
  * Updates an existing payment credential provider with new authentication credentials.
  */
 export const updatePaymentCredentialProvider: API.OperationMethod<
-  UpdatePaymentCredentialProviderRequest,
+  UpdatePaymentCredentialProviderRequest & RegionInput,
   UpdatePaymentCredentialProviderResponse,
   UpdatePaymentCredentialProviderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<UpdatePaymentCredentialProviderRequest>,
-  output: __S(3233, __c101, 1) as any as S.Schema<UpdatePaymentCredentialProviderResponse>,
+  input: __S(3744, __c117, 0) as any as S.Schema<UpdatePaymentCredentialProviderRequest>,
+  output: __S(3745, __c117, 1) as any as S.Schema<UpdatePaymentCredentialProviderResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11735,6 +12695,7 @@ export const updatePaymentCredentialProvider: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePaymentCredentialProvider",
@@ -11755,13 +12716,13 @@ export type UpdatePaymentManagerError =
  * Updates an existing payment manager. This operation uses PATCH semantics, so you only need to specify the fields you want to change.
  */
 export const updatePaymentManager: API.OperationMethod<
-  UpdatePaymentManagerRequest,
+  UpdatePaymentManagerRequest & RegionInput,
   UpdatePaymentManagerResponse,
   UpdatePaymentManagerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3552, __c111, 0) as any as S.Schema<UpdatePaymentManagerRequest>,
-  output: __S(3553, __c111, 1) as any as S.Schema<UpdatePaymentManagerResponse>,
+  input: __S(3776, __c118, 0) as any as S.Schema<UpdatePaymentManagerRequest>,
+  output: __S(3777, __c118, 1) as any as S.Schema<UpdatePaymentManagerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11771,6 +12732,7 @@ export const updatePaymentManager: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePaymentManager",
@@ -11793,13 +12755,13 @@ export type UpdatePolicyError =
  * If the updated policy is a temporal policy, the policy engine invalidates all active temporal sessions. If the update adds or removes temporal operators, the policy engine also invalidates active temporal sessions. For more information about temporal policy sessions, see session-based temporal policies. The policy engine returns an HTTP 409 `ConflictException` to in-flight sessions. To resume, you must start a new session with a new session ID.
  */
 export const updatePolicy: API.OperationMethod<
-  UpdatePolicyRequest,
+  UpdatePolicyRequest & RegionInput,
   UpdatePolicyResponse,
   UpdatePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3584, __c112, 0) as any as S.Schema<UpdatePolicyRequest>,
-  output: __S(5696, __c178, 0) as any as S.Schema<UpdatePolicyResponse>,
+  input: __S(3808, __c119, 0) as any as S.Schema<UpdatePolicyRequest>,
+  output: __S(5888, __c184, 0) as any as S.Schema<UpdatePolicyResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11809,6 +12771,7 @@ export const updatePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePolicy",
@@ -11821,6 +12784,7 @@ export type UpdatePolicyEngineError =
   | ConflictException
   | InternalServerException
   | ResourceNotFoundException
+  | ServiceQuotaExceededException
   | ThrottlingException
   | ValidationException
   | CommonErrors;
@@ -11828,21 +12792,23 @@ export type UpdatePolicyEngineError =
  * Updates an existing policy engine within the AgentCore Policy system. This operation allows modification of the policy engine description while maintaining its identity. This is an asynchronous operation. Use the `GetPolicyEngine` operation to poll the `status` field to track completion.
  */
 export const updatePolicyEngine: API.OperationMethod<
-  UpdatePolicyEngineRequest,
+  UpdatePolicyEngineRequest & RegionInput,
   UpdatePolicyEngineResponse,
   UpdatePolicyEngineError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3616, __c113, 0) as any as S.Schema<UpdatePolicyEngineRequest>,
-  output: __S(5760, __c180, 0) as any as S.Schema<UpdatePolicyEngineResponse>,
+  input: __S(3844, __c120, 4) as any as S.Schema<UpdatePolicyEngineRequest>,
+  output: __S(5963, __c186, 11) as any as S.Schema<UpdatePolicyEngineResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
+    ServiceQuotaExceededException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePolicyEngine",
@@ -11863,13 +12829,13 @@ export type UpdateRegistryError =
  * Updates an existing registry. This operation uses PATCH semantics, so you only need to specify the fields you want to change.
  */
 export const updateRegistry: API.OperationMethod<
-  UpdateRegistryRequest,
+  UpdateRegistryRequest & RegionInput,
   UpdateRegistryResponse,
   UpdateRegistryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3649, __c114, 1) as any as S.Schema<UpdateRegistryRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<UpdateRegistryResponse>,
+  input: __S(3873, __c121, 1) as any as S.Schema<UpdateRegistryRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<UpdateRegistryResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11879,6 +12845,7 @@ export const updateRegistry: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRegistry",
@@ -11898,13 +12865,13 @@ export type UpdateRegistryRecordError =
  * Updates an existing registry record. This operation uses PATCH semantics, so you only need to specify the fields you want to change. The update is processed asynchronously and returns HTTP 202 Accepted.
  */
 export const updateRegistryRecord: API.OperationMethod<
-  UpdateRegistryRecordRequest,
+  UpdateRegistryRecordRequest & RegionInput,
   UpdateRegistryRecordResponse,
   UpdateRegistryRecordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3692, __c115, 12) as any as S.Schema<UpdateRegistryRecordRequest>,
-  output: __S(480, __c15, 0) as any as S.Schema<UpdateRegistryRecordResponse>,
+  input: __S(3916, __c122, 12) as any as S.Schema<UpdateRegistryRecordRequest>,
+  output: __S(512, __c16, 0) as any as S.Schema<UpdateRegistryRecordResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11913,6 +12880,7 @@ export const updateRegistryRecord: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRegistryRecord",
@@ -11932,13 +12900,13 @@ export type UpdateRegistryRecordStatusError =
  * Updates the status of a registry record. Use this operation to approve, reject, or deprecate a registry record.
  */
 export const updateRegistryRecordStatus: API.OperationMethod<
-  UpdateRegistryRecordStatusRequest,
+  UpdateRegistryRecordStatusRequest & RegionInput,
   UpdateRegistryRecordStatusResponse,
   UpdateRegistryRecordStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3712, __c116, 0) as any as S.Schema<UpdateRegistryRecordStatusRequest>,
-  output: __S(3713, __c116, 1) as any as S.Schema<UpdateRegistryRecordStatusResponse>,
+  input: __S(3936, __c123, 0) as any as S.Schema<UpdateRegistryRecordStatusRequest>,
+  output: __S(3937, __c123, 1) as any as S.Schema<UpdateRegistryRecordStatusResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -11947,6 +12915,7 @@ export const updateRegistryRecordStatus: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRegistryRecordStatus",
@@ -11956,6 +12925,7 @@ export const updateRegistryRecordStatus: API.OperationMethod<
 
 export type UpdateWorkloadIdentityError =
   | AccessDeniedException
+  | ConflictException
   | InternalServerException
   | ResourceNotFoundException
   | ThrottlingException
@@ -11966,21 +12936,23 @@ export type UpdateWorkloadIdentityError =
  * Updates an existing workload identity.
  */
 export const updateWorkloadIdentity: API.OperationMethod<
-  UpdateWorkloadIdentityRequest,
+  UpdateWorkloadIdentityRequest & RegionInput,
   UpdateWorkloadIdentityResponse,
   UpdateWorkloadIdentityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3744, __c117, 0) as any as S.Schema<UpdateWorkloadIdentityRequest>,
-  output: __S(640, __c20, 0) as any as S.Schema<UpdateWorkloadIdentityResponse>,
+  input: __S(4000, __c125, 0) as any as S.Schema<UpdateWorkloadIdentityRequest>,
+  output: __S(672, __c21, 0) as any as S.Schema<UpdateWorkloadIdentityResponse>,
   errors: [
     AccessDeniedException,
+    ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateWorkloadIdentity",
@@ -11990,6 +12962,35 @@ export const updateWorkloadIdentity: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ name: S.String }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/identities/GetPaymentCredentialProvider" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetPaymentCredentialProviderRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          credentialProviderArn: S.String,
+          credentialProviderVendor: S.String,
+          providerConfigurationOutput: __S(5733, __c179, 5),
+          createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          lastUpdatedTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          tags: S.optional(__S(2880, __c90, 0)),
+        }),
+      ).annotate({ identifier: "GetPaymentCredentialProviderResponse" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12012,19 +13013,19 @@ function __c0(j: number): any {
           name: S.String,
           description: S.optional(S.String),
           authorizerType: S.String,
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           roleArn: S.String,
-          workloadIdentityDetails: S.optional(__S(3456, __c108, 0)),
+          workloadIdentityDetails: S.optional(__S(3552, __c111, 0)),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
           kmsKeyArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetPaymentManagerResponse" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12044,7 +13045,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "GetPolicyRequest" });
   }
 }
-function __c2(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12061,7 +13062,7 @@ function __c2(j: number): any {
       ).annotate({ identifier: "GetPolicyEngineRequest" });
   }
 }
-function __c3(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12078,7 +13079,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "GetPolicyEngineSummaryRequest" });
   }
 }
-function __c4(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12094,7 +13095,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "GetPolicyEngineSummaryResponse" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12117,13 +13118,13 @@ function __c5(j: number): any {
       ).annotate({ identifier: "GetPolicyGenerationRequest" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.Union([/*@__PURE__*/ S.Struct({ arn: S.String })]);
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12132,17 +13133,17 @@ function __c7(j: number): any {
           policyGenerationId: S.String,
           name: S.String,
           policyGenerationArn: S.String,
-          resource: __S(192, __c6, 0),
+          resource: __S(224, __c7, 0),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
           findings: S.optional(S.String),
-          statusReasons: __S(2336, __c73, 0),
+          statusReasons: __S(2368, __c74, 0),
         }),
       ).annotate({ identifier: "GetPolicyGenerationResponse" });
   }
 }
-function __c8(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12165,7 +13166,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "GetPolicyGenerationSummaryRequest" });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12174,7 +13175,7 @@ function __c9(j: number): any {
           policyGenerationId: S.String,
           name: S.String,
           policyGenerationArn: S.String,
-          resource: __S(192, __c6, 0),
+          resource: __S(224, __c7, 0),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
@@ -12183,7 +13184,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "GetPolicyGenerationSummaryResponse" });
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12206,7 +13207,7 @@ function __c10(j: number): any {
       ).annotate({ identifier: "GetPolicySummaryRequest" });
   }
 }
-function __c11(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12223,7 +13224,7 @@ function __c11(j: number): any {
       ).annotate({ identifier: "GetPolicySummaryResponse" });
   }
 }
-function __c12(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12240,7 +13241,7 @@ function __c12(j: number): any {
       ).annotate({ identifier: "GetRegistryRequest" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12250,8 +13251,8 @@ function __c13(j: number): any {
           registryId: S.String,
           registryArn: S.String,
           authorizerType: S.optional(S.String),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
-          approvalConfiguration: S.optional(__S(5824, __c182, 0)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
+          approvalConfiguration: S.optional(__S(6016, __c188, 0)),
           status: S.String,
           statusReason: S.optional(S.String),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
@@ -12260,7 +13261,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "GetRegistryResponse" });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12280,7 +13281,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "GetRegistryRecordRequest" });
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12291,19 +13292,19 @@ function __c15(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           descriptorType: S.String,
-          descriptors: __S(5894, __c184, 6),
+          descriptors: __S(6086, __c190, 6),
           recordVersion: S.optional(S.String),
           status: S.String,
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           statusReason: S.optional(S.String),
           synchronizationType: S.optional(S.String),
-          synchronizationConfiguration: S.optional(__S(5901, __c184, 13)),
+          synchronizationConfiguration: S.optional(__S(6093, __c190, 13)),
         }),
       ).annotate({ identifier: "GetRegistryRecordResponse" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12324,7 +13325,7 @@ function __c16(j: number): any {
       });
   }
 }
-function __c17(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12341,7 +13342,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "GetTokenVaultRequest" });
   }
 }
-function __c18(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12351,13 +13352,13 @@ function __c18(j: number): any {
       return S.suspend(() =>
         S.Struct({
           tokenVaultId: S.String,
-          kmsConfiguration: __S(576, __c18, 0),
+          kmsConfiguration: __S(608, __c19, 0),
           lastModifiedDate: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "GetTokenVaultResponse" });
   }
 }
-function __c19(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12374,21 +13375,59 @@ function __c19(j: number): any {
       ).annotate({ identifier: "GetWorkloadIdentityRequest" });
   }
 }
-function __c20(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           workloadIdentityArn: S.String,
-          allowedResourceOauth2ReturnUrls: S.optional(__S(2336, __c73, 0)),
+          allowedResourceOauth2ReturnUrls: S.optional(__S(2368, __c74, 0)),
           createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           lastUpdatedTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "GetWorkloadIdentityResponse" });
   }
 }
-function __c21(j: number): any {
+function __c22(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+          maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/agent-insight-stores" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListAgentInsightStoresRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          agentInsightStoreArn: S.String,
+          agentInsightStoreId: S.String,
+          status: S.String,
+          enablementStatus: S.String,
+          encryptionConfiguration: __S(7136, __c223, 0),
+          createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+        }),
+      ).annotate({ identifier: "AgentInsightStoreSummary" });
+    case 2:
+      return S.Array(__S(705, __c22, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ agentInsightStores: __S(706, __c22, 2), nextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListAgentInsightStoresResponse" });
+  }
+}
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12423,14 +13462,14 @@ function __c21(j: number): any {
         }),
       ).annotate({ identifier: "AgentRuntimeEndpoint" });
     case 2:
-      return S.Array(__S(673, __c21, 1));
+      return S.Array(__S(737, __c23, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ runtimeEndpoints: __S(674, __c21, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ runtimeEndpoints: __S(738, __c23, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAgentRuntimeEndpointsResponse" });
   }
 }
-function __c22(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12441,7 +13480,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "ListAgentRuntimesRequest" });
   }
 }
-function __c23(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12456,14 +13495,14 @@ function __c23(j: number): any {
         }),
       ).annotate({ identifier: "AgentRuntime" });
     case 1:
-      return S.Array(__S(736, __c23, 0));
+      return S.Array(__S(800, __c25, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ agentRuntimes: __S(737, __c23, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ agentRuntimes: __S(801, __c25, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAgentRuntimesResponse" });
   }
 }
-function __c24(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12484,7 +13523,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "ListAgentRuntimeVersionsRequest" });
   }
 }
-function __c25(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12511,14 +13550,14 @@ function __c25(j: number): any {
         S.Struct({ agentRuntimeArn: S.String, agentRuntimeVersion: S.String, status: S.String }),
       ).annotate({ identifier: "AgentRuntimeVersionSummary" });
     case 2:
-      return S.Array(__S(801, __c25, 1));
+      return S.Array(__S(865, __c27, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ agentRuntimes: __S(802, __c25, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ agentRuntimes: __S(866, __c27, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAgentRuntimeVersionsByCapacityProviderOutput" });
   }
 }
-function __c26(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12543,14 +13582,14 @@ function __c26(j: number): any {
         }),
       ).annotate({ identifier: "ApiKeyCredentialProviderItem" });
     case 2:
-      return S.Array(__S(833, __c26, 1));
+      return S.Array(__S(897, __c28, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ credentialProviders: __S(834, __c26, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ credentialProviders: __S(898, __c28, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListApiKeyCredentialProvidersResponse" });
   }
 }
-function __c27(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12563,14 +13602,14 @@ function __c27(j: number): any {
         ),
       ).annotate({ identifier: "ListBrowserProfilesRequest" });
     case 1:
-      return S.Array(__S(7136, __c223, 0));
+      return S.Array(__S(7392, __c231, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ profileSummaries: __S(865, __c27, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ profileSummaries: __S(929, __c29, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListBrowserProfilesResponse" });
   }
 }
-function __c28(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12593,14 +13632,14 @@ function __c28(j: number): any {
         }),
       ).annotate({ identifier: "BrowserSummary" });
     case 2:
-      return S.Array(__S(897, __c28, 1));
+      return S.Array(__S(961, __c30, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ browserSummaries: __S(898, __c28, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ browserSummaries: __S(962, __c30, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListBrowsersResponse" });
   }
 }
-function __c29(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12629,14 +13668,14 @@ function __c29(j: number): any {
         }),
       ).annotate({ identifier: "CapacityProviderSummary" });
     case 2:
-      return S.Array(__S(929, __c29, 1));
+      return S.Array(__S(993, __c31, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ capacityProviders: __S(930, __c29, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ capacityProviders: __S(994, __c31, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListCapacityProvidersOutput" });
   }
 }
-function __c30(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12668,14 +13707,17 @@ function __c30(j: number): any {
         }),
       ).annotate({ identifier: "CodeInterpreterSummary" });
     case 2:
-      return S.Array(__S(961, __c30, 1));
+      return S.Array(__S(1025, __c32, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ codeInterpreterSummaries: __S(962, __c30, 2), nextToken: S.optional(S.String) }),
+        S.Struct({
+          codeInterpreterSummaries: __S(1026, __c32, 2),
+          nextToken: S.optional(S.String),
+        }),
       ).annotate({ identifier: "ListCodeInterpretersResponse" });
   }
 }
-function __c31(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12704,14 +13746,14 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "ConfigurationBundleSummary" });
     case 2:
-      return S.Array(__S(993, __c31, 1));
+      return S.Array(__S(1057, __c33, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ bundles: __S(994, __c31, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ bundles: __S(1058, __c33, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListConfigurationBundlesResponse" });
   }
 }
-function __c32(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12727,7 +13769,7 @@ function __c32(j: number): any {
           bundleId: S.String.pipe(T.HttpLabel("bundleId")),
           nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
           maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
-          filter: S.optional(__S(1024, __c32, 0)),
+          filter: S.optional(__S(1088, __c34, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/configuration-bundles/{bundleId}/versions" }),
@@ -12745,19 +13787,19 @@ function __c32(j: number): any {
           bundleArn: S.String,
           bundleId: S.String,
           versionId: S.String,
-          lineageMetadata: S.optional(__S(7264, __c227, 0)),
+          lineageMetadata: S.optional(__S(7520, __c235, 0)),
           versionCreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "ConfigurationBundleVersionSummary" });
     case 3:
-      return S.Array(__S(1026, __c32, 2));
+      return S.Array(__S(1090, __c34, 2));
     case 4:
       return S.suspend(() =>
-        S.Struct({ versions: __S(1027, __c32, 3), nextToken: S.optional(S.String) }),
+        S.Struct({ versions: __S(1091, __c34, 3), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListConfigurationBundleVersionsResponse" });
   }
 }
-function __c33(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12775,7 +13817,7 @@ function __c33(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          sources: __S(4257, __c133, 1),
+          sources: __S(4449, __c139, 1),
           consentPortalArn: S.String,
           consentPortalId: S.String,
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
@@ -12787,25 +13829,39 @@ function __c33(j: number): any {
         }),
       ).annotate({ identifier: "ConsentPortalSummary" });
     case 2:
-      return S.Array(__S(1057, __c33, 1));
+      return S.Array(__S(1121, __c35, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ consentPortals: __S(1058, __c33, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ consentPortals: __S(1122, __c35, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListConsentPortalsResponse" });
   }
 }
-function __c34(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() => S.Struct({ anyOf: S.optional(__S(4672, __c146, 0)) })).annotate({
+        identifier: "ExampleFieldCondition",
+      });
+    case 1:
+      return S.Array(__S(1152, __c36, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          generationIds: S.optional(__S(2368, __c74, 0)),
+          exampleFields: S.optional(__S(1153, __c36, 1)),
+        }),
+      ).annotate({ identifier: "ListDatasetExamplesFilter" });
+    case 3:
       return S.suspend(() =>
         S.Struct({
           datasetId: S.String.pipe(T.HttpLabel("datasetId")),
-          datasetVersion: S.optional(S.String).pipe(T.HttpQuery("datasetVersion")),
-          maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
-          nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+          datasetVersion: S.optional(S.String),
+          filter: S.optional(__S(1154, __c36, 2)),
+          maxResults: S.optional(S.Number),
+          nextToken: S.optional(S.String),
         }).pipe(
           T.all(
-            T.Http({ method: "GET", uri: "/datasets/{datasetId}/examples" }),
+            T.Http({ method: "POST", uri: "/datasets/{datasetId}/examples/list" }),
             svc,
             auth,
             proto,
@@ -12814,26 +13870,29 @@ function __c34(j: number): any {
           ),
         ),
       ).annotate({ identifier: "ListDatasetExamplesRequest" });
-    case 1:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           datasetArn: S.String,
           datasetId: S.String,
           datasetVersion: S.String,
-          examples: __S(2400, __c75, 0),
+          examples: __S(2432, __c76, 0),
           nextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListDatasetExamplesResponse" });
   }
 }
-function __c35(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
-          maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
-        }).pipe(T.all(T.Http({ method: "GET", uri: "/datasets" }), svc, auth, proto, ver, rules)),
+          filter: S.optional(__S(1218, __c38, 2)),
+          nextToken: S.optional(S.String),
+          maxResults: S.optional(S.Number),
+        }).pipe(
+          T.all(T.Http({ method: "POST", uri: "/datasets/list" }), svc, auth, proto, ver, rules),
+        ),
       ).annotate({ identifier: "ListDatasetsRequest" });
     case 1:
       return S.suspend(() =>
@@ -12844,31 +13903,51 @@ function __c35(j: number): any {
           description: S.optional(S.String),
           status: S.String,
           draftStatus: S.optional(S.String),
-          schemaType: S.String,
+          schemaType: S.optional(S.String),
           exampleCount: S.Number,
+          exampleCountByField: S.optional(__S(7648, __c239, 0)),
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "DatasetSummary" });
     case 2:
-      return S.Array(__S(1121, __c35, 1));
+      return S.Array(__S(1185, __c37, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ datasets: __S(1122, __c35, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ datasets: __S(1186, __c37, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListDatasetsResponse" });
   }
 }
-function __c36(j: number): any {
+function __c38(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          anyOf: S.optional(__S(4672, __c146, 0)),
+          min: S.optional(S.Number),
+          max: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "ExampleCountByFieldCondition" });
+    case 1:
+      return S.Array(__S(1216, __c38, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ exampleCountByField: S.optional(__S(1217, __c38, 1)) }),
+      ).annotate({ identifier: "ListDatasetsFilter" });
+  }
+}
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           datasetId: S.String.pipe(T.HttpLabel("datasetId")),
-          nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
-          maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          filter: S.optional(__S(1218, __c38, 2)),
+          nextToken: S.optional(S.String),
+          maxResults: S.optional(S.Number),
         }).pipe(
           T.all(
-            T.Http({ method: "GET", uri: "/datasets/{datasetId}/versions" }),
+            T.Http({ method: "POST", uri: "/datasets/{datasetId}/versions/list" }),
             svc,
             auth,
             proto,
@@ -12882,18 +13961,19 @@ function __c36(j: number): any {
         S.Struct({
           datasetVersion: S.String,
           exampleCount: S.Number,
+          exampleCountByField: S.optional(__S(7648, __c239, 0)),
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "DatasetVersionSummary" });
     case 2:
-      return S.Array(__S(1153, __c36, 1));
+      return S.Array(__S(1249, __c39, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ versions: __S(1154, __c36, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ versions: __S(1250, __c39, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListDatasetVersionsResponse" });
   }
 }
-function __c37(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12922,14 +14002,14 @@ function __c37(j: number): any {
         }),
       ).annotate({ identifier: "EvaluatorSummary" });
     case 2:
-      return S.Array(__S(1185, __c37, 1));
+      return S.Array(__S(1281, __c40, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ evaluators: __S(1186, __c37, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ evaluators: __S(1282, __c40, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListEvaluatorsResponse" });
   }
 }
-function __c38(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12950,11 +14030,11 @@ function __c38(j: number): any {
       ).annotate({ identifier: "ListGatewayRateLimitsRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ rateLimits: __S(2816, __c88, 0), nextToken: S.optional(S.String) }),
+        S.Struct({ rateLimits: __S(2848, __c89, 0), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListGatewayRateLimitsResponse" });
   }
 }
-function __c39(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12974,14 +14054,14 @@ function __c39(j: number): any {
         ),
       ).annotate({ identifier: "ListGatewayRulesRequest" });
     case 1:
-      return S.Array(__S(7520, __c235, 0));
+      return S.Array(__S(7808, __c244, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ gatewayRules: __S(1249, __c39, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ gatewayRules: __S(1345, __c42, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListGatewayRulesResponse" });
   }
 }
-function __c40(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13001,17 +14081,18 @@ function __c40(j: number): any {
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           authorizerType: S.String,
           protocolType: S.optional(S.String),
+          workloadIdentityTemplateArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "GatewaySummary" });
     case 2:
-      return S.Array(__S(1281, __c40, 1));
+      return S.Array(__S(1377, __c43, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ items: __S(1282, __c40, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ items: __S(1378, __c43, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListGatewaysResponse" });
   }
 }
-function __c41(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13041,20 +14122,20 @@ function __c41(j: number): any {
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           resourcePriority: S.optional(S.Number),
           lastSynchronizedAt: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          authorizationData: S.optional(__S(4737, __c148, 1)),
+          authorizationData: S.optional(__S(4929, __c154, 1)),
           targetType: S.optional(S.String),
           listingMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "TargetSummary" });
     case 2:
-      return S.Array(__S(1313, __c41, 1));
+      return S.Array(__S(1409, __c44, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ items: __S(1314, __c41, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ items: __S(1410, __c44, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListGatewayTargetsResponse" });
   }
 }
-function __c42(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13074,14 +14155,14 @@ function __c42(j: number): any {
         ),
       ).annotate({ identifier: "ListHarnessEndpointsRequest" });
     case 1:
-      return S.Array(__S(5056, __c158, 0));
+      return S.Array(__S(5248, __c164, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ endpoints: __S(1345, __c42, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ endpoints: __S(1441, __c45, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListHarnessEndpointsResponse" });
   }
 }
-function __c43(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13103,14 +14184,14 @@ function __c43(j: number): any {
         }),
       ).annotate({ identifier: "HarnessSummary" });
     case 2:
-      return S.Array(__S(1377, __c43, 1));
+      return S.Array(__S(1473, __c46, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ harnesses: __S(1378, __c43, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ harnesses: __S(1474, __c46, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListHarnessesResponse" });
   }
 }
-function __c44(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13143,14 +14224,14 @@ function __c44(j: number): any {
         }),
       ).annotate({ identifier: "HarnessVersionSummary" });
     case 2:
-      return S.Array(__S(1409, __c44, 1));
+      return S.Array(__S(1505, __c47, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ harnessVersions: __S(1410, __c44, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ harnessVersions: __S(1506, __c47, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListHarnessVersionsResponse" });
   }
 }
-function __c45(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13170,14 +14251,14 @@ function __c45(j: number): any {
         }),
       ).annotate({ identifier: "MemorySummary" });
     case 2:
-      return S.Array(__S(1441, __c45, 1));
+      return S.Array(__S(1537, __c48, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ memories: __S(1442, __c45, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ memories: __S(1538, __c48, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListMemoriesOutput" });
   }
 }
-function __c46(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13194,7 +14275,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "ListOauth2CredentialProvidersRequest" });
   }
 }
-function __c47(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13207,14 +14288,14 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "Oauth2CredentialProviderItem" });
     case 1:
-      return S.Array(__S(1504, __c47, 0));
+      return S.Array(__S(1600, __c50, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ credentialProviders: __S(1505, __c47, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ credentialProviders: __S(1601, __c50, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListOauth2CredentialProvidersResponse" });
   }
 }
-function __c48(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13244,19 +14325,19 @@ function __c48(j: number): any {
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           failureReason: S.optional(S.String),
-          insights: S.optional(__S(5377, __c168, 1)),
-          clusteringConfig: S.optional(__S(5378, __c168, 2)),
+          insights: S.optional(__S(5569, __c174, 1)),
+          clusteringConfig: S.optional(__S(5570, __c174, 2)),
         }),
       ).annotate({ identifier: "OnlineEvaluationConfigSummary" });
     case 2:
-      return S.Array(__S(1537, __c48, 1));
+      return S.Array(__S(1633, __c51, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ onlineEvaluationConfigs: __S(1538, __c48, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ onlineEvaluationConfigs: __S(1634, __c51, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListOnlineEvaluationConfigsResponse" });
   }
 }
-function __c49(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13290,14 +14371,14 @@ function __c49(j: number): any {
         }),
       ).annotate({ identifier: "PaymentConnectorSummary" });
     case 2:
-      return S.Array(__S(1569, __c49, 1));
+      return S.Array(__S(1665, __c52, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ paymentConnectors: __S(1570, __c49, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ paymentConnectors: __S(1666, __c52, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPaymentConnectorsResponse" });
   }
 }
-function __c50(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13314,7 +14395,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "ListPaymentCredentialProvidersRequest" });
   }
 }
-function __c51(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13348,14 +14429,14 @@ function __c51(j: number): any {
         }),
       ).annotate({ identifier: "PaymentManagerSummary" });
     case 2:
-      return S.Array(__S(1633, __c51, 1));
+      return S.Array(__S(1729, __c54, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ paymentManagers: __S(1634, __c51, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ paymentManagers: __S(1730, __c54, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPaymentManagersResponse" });
   }
 }
-function __c52(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13376,14 +14457,14 @@ function __c52(j: number): any {
         ),
       ).annotate({ identifier: "ListPoliciesRequest" });
     case 1:
-      return S.Array(__S(5696, __c178, 0));
+      return S.Array(__S(5888, __c184, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ policies: __S(1665, __c52, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ policies: __S(1761, __c55, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPoliciesResponse" });
   }
 }
-function __c53(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13395,14 +14476,14 @@ function __c53(j: number): any {
         ),
       ).annotate({ identifier: "ListPolicyEnginesRequest" });
     case 1:
-      return S.Array(__S(5760, __c180, 0));
+      return S.Array(__S(5963, __c186, 11));
     case 2:
       return S.suspend(() =>
-        S.Struct({ policyEngines: __S(1697, __c53, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ policyEngines: __S(1793, __c56, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPolicyEnginesResponse" });
   }
 }
-function __c54(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13421,14 +14502,14 @@ function __c54(j: number): any {
         ),
       ).annotate({ identifier: "ListPolicyEngineSummariesRequest" });
     case 1:
-      return S.Array(__S(128, __c4, 0));
+      return S.Array(__S(160, __c5, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ policyEngines: __S(1729, __c54, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ policyEngines: __S(1825, __c57, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPolicyEngineSummariesResponse" });
   }
 }
-function __c55(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13456,28 +14537,28 @@ function __c55(j: number): any {
         S.Struct({ type: S.optional(S.String), description: S.optional(S.String) }),
       ).annotate({ identifier: "Finding" });
     case 2:
-      return S.Array(__S(1761, __c55, 1));
+      return S.Array(__S(1857, __c58, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           policyGenerationAssetId: S.String,
-          definition: S.optional(__S(5666, __c177, 2)),
+          definition: S.optional(__S(5858, __c183, 2)),
           rawTextFragment: S.String,
-          findings: __S(1762, __c55, 2),
+          findings: __S(1858, __c58, 2),
         }),
       ).annotate({ identifier: "PolicyGenerationAsset" });
     case 4:
-      return S.Array(__S(1763, __c55, 3));
+      return S.Array(__S(1859, __c58, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          policyGenerationAssets: S.optional(__S(1764, __c55, 4)),
+          policyGenerationAssets: S.optional(__S(1860, __c58, 4)),
           nextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListPolicyGenerationAssetsResponse" });
   }
 }
-function __c56(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13497,14 +14578,14 @@ function __c56(j: number): any {
         ),
       ).annotate({ identifier: "ListPolicyGenerationsRequest" });
     case 1:
-      return S.Array(__S(224, __c7, 0));
+      return S.Array(__S(256, __c8, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ policyGenerations: __S(1793, __c56, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ policyGenerations: __S(1889, __c59, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPolicyGenerationsResponse" });
   }
 }
-function __c57(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13527,14 +14608,14 @@ function __c57(j: number): any {
         ),
       ).annotate({ identifier: "ListPolicyGenerationSummariesRequest" });
     case 1:
-      return S.Array(__S(288, __c9, 0));
+      return S.Array(__S(320, __c10, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ policyGenerations: __S(1825, __c57, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ policyGenerations: __S(1921, __c60, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPolicyGenerationSummariesResponse" });
   }
 }
-function __c58(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13555,14 +14636,24 @@ function __c58(j: number): any {
         ),
       ).annotate({ identifier: "ListPolicySummariesRequest" });
     case 1:
-      return S.Array(__S(352, __c11, 0));
+      return S.Array(__S(384, __c12, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ policies: __S(1857, __c58, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ policies: __S(1953, __c61, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPolicySummariesResponse" });
   }
 }
-function __c59(j: number): any {
+function __c62(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ name: S.String, message: S.String })).annotate({
+        identifier: "ValidationExceptionField",
+      });
+    case 1:
+      return S.Array(__S(1984, __c62, 0));
+  }
+}
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13588,14 +14679,14 @@ function __c59(j: number): any {
         }),
       ).annotate({ identifier: "RegistrySummary" });
     case 2:
-      return S.Array(__S(1889, __c59, 1));
+      return S.Array(__S(2017, __c63, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ registries: __S(1890, __c59, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ registries: __S(2018, __c63, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListRegistriesResponse" });
   }
 }
-function __c60(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13633,24 +14724,14 @@ function __c60(j: number): any {
         }),
       ).annotate({ identifier: "RegistryRecordSummary" });
     case 2:
-      return S.Array(__S(1921, __c60, 1));
+      return S.Array(__S(2049, __c64, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ registryRecords: __S(1922, __c60, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ registryRecords: __S(2050, __c64, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListRegistryRecordsResponse" });
   }
 }
-function __c61(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ name: S.String, message: S.String })).annotate({
-        identifier: "ValidationExceptionField",
-      });
-    case 1:
-      return S.Array(__S(1952, __c61, 0));
-  }
-}
-function __c62(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13666,12 +14747,12 @@ function __c62(j: number): any {
         ),
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ tags: S.optional(__S(2848, __c89, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ tags: S.optional(__S(2880, __c90, 0)) })).annotate({
         identifier: "ListTagsForResourceResponse",
       });
   }
 }
-function __c63(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13691,14 +14772,14 @@ function __c63(j: number): any {
         identifier: "WorkloadIdentityType",
       });
     case 2:
-      return S.Array(__S(2017, __c63, 1));
+      return S.Array(__S(2113, __c66, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ workloadIdentities: __S(2018, __c63, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ workloadIdentities: __S(2114, __c66, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListWorkloadIdentitiesResponse" });
   }
 }
-function __c64(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13719,20 +14800,37 @@ function __c64(j: number): any {
       });
   }
 }
-function __c65(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ secrets: __S(4480, __c140, 0) })).annotate({
+      return S.suspend(() =>
+        S.Struct({ tokenVaultId: S.String }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/identities/reset-token-vault-key-material" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ResetTokenVaultKeyMaterialRequest" });
+  }
+}
+function __c69(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ secrets: __S(4672, __c146, 0) })).annotate({
         identifier: "CoinbaseCdpRotationTargets",
       });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ coinbaseCDP: __S(2080, __c65, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ coinbaseCDP: __S(2208, __c69, 0) })]);
     case 2:
       return S.suspend(() =>
         S.Struct({
           paymentManagerId: S.String.pipe(T.HttpLabel("paymentManagerId")),
           paymentConnectorId: S.String.pipe(T.HttpLabel("paymentConnectorId")),
-          credentialsToRotate: __S(2081, __c65, 1),
+          credentialsToRotate: __S(2209, __c69, 1),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -13759,11 +14857,11 @@ function __c65(j: number): any {
       ).annotate({ identifier: "RotatePaymentConnectorCredentialsResponse" });
   }
 }
-function __c66(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ tokenVaultId: S.optional(S.String), kmsConfiguration: __S(576, __c18, 0) }).pipe(
+        S.Struct({ tokenVaultId: S.optional(S.String), kmsConfiguration: __S(608, __c19, 0) }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/set-token-vault-cmk" }),
             svc,
@@ -13776,7 +14874,7 @@ function __c66(j: number): any {
       ).annotate({ identifier: "SetTokenVaultCMKRequest" });
   }
 }
-function __c67(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.Union([/*@__PURE__*/ S.Struct({ rawText: S.String })]);
@@ -13784,8 +14882,8 @@ function __c67(j: number): any {
       return S.suspend(() =>
         S.Struct({
           policyEngineId: S.String.pipe(T.HttpLabel("policyEngineId")),
-          resource: __S(192, __c6, 0),
-          content: __S(2144, __c67, 0),
+          resource: __S(224, __c7, 0),
+          content: __S(2272, __c71, 0),
           name: S.String,
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -13801,7 +14899,7 @@ function __c67(j: number): any {
       ).annotate({ identifier: "StartPolicyGenerationRequest" });
   }
 }
-function __c68(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13834,80 +14932,14 @@ function __c68(j: number): any {
       ).annotate({ identifier: "SubmitRegistryRecordForApprovalResponse" });
   }
 }
-function __c69(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          gatewayIdentifier: S.String.pipe(T.HttpLabel("gatewayIdentifier")),
-          targetIdList: __S(2336, __c73, 0),
-        }).pipe(
-          T.all(
-            T.Http({ method: "PUT", uri: "/gateways/{gatewayIdentifier}/synchronizeTargets" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "SynchronizeGatewayTargetsRequest" });
-    case 1:
-      return S.Array(__S(4818, __c150, 18));
-    case 2:
-      return S.suspend(() => S.Struct({ targets: S.optional(__S(2209, __c69, 1)) })).annotate({
-        identifier: "SynchronizeGatewayTargetsResponse",
-      });
-  }
-}
-function __c70(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tags: __S(2848, __c89, 0),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/tags/{resourceArn}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "TagResourceRequest" });
-  }
-}
-function __c71(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tagKeys: __S(2336, __c73, 0).pipe(T.HttpQuery("tagKeys")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "DELETE", uri: "/tags/{resourceArn}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UntagResourceRequest" });
-  }
-}
-function __c72(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           datasetId: S.String.pipe(T.HttpLabel("datasetId")),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          source: __S(2370, __c74, 2),
+          source: __S(2402, __c75, 2),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/datasets/{datasetId}/examples/add" }),
@@ -13927,58 +14959,162 @@ function __c72(j: number): any {
           status: S.String,
           addedCount: S.Number,
           updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          exampleIds: __S(2336, __c73, 0),
+          exampleIds: __S(2368, __c74, 0),
         }),
       ).annotate({ identifier: "AddDatasetExamplesResponse" });
-  }
-}
-function __c73(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
   }
 }
 function __c74(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ examples: __S(2400, __c75, 0) })).annotate({
+      return S.Array(S.String);
+  }
+}
+function __c75(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ examples: __S(2432, __c76, 0) })).annotate({
         identifier: "InlineExamplesSource",
       });
     case 1:
       return S.suspend(() => S.Struct({ s3Uri: S.String })).annotate({ identifier: "S3Source" });
     case 2:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ inlineExamples: __S(2368, __c74, 0) }),
-        /*@__PURE__*/ S.Struct({ s3Source: __S(2369, __c74, 1) }),
+        /*@__PURE__*/ S.Struct({ inlineExamples: __S(2400, __c75, 0) }),
+        /*@__PURE__*/ S.Struct({ s3Source: __S(2401, __c75, 1) }),
       ]);
-  }
-}
-function __c75(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.Any);
   }
 }
 function __c76(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(S.Any);
+  }
+}
+function __c77(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          gatewayIdentifier: S.String.pipe(T.HttpLabel("gatewayIdentifier")),
+          targetIdList: __S(2368, __c74, 0),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/gateways/{gatewayIdentifier}/synchronizeTargets" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "SynchronizeGatewayTargetsRequest" });
+    case 1:
+      return S.Array(__S(5007, __c156, 15));
+    case 2:
+      return S.suspend(() => S.Struct({ targets: S.optional(__S(2465, __c77, 1)) })).annotate({
+        identifier: "SynchronizeGatewayTargetsResponse",
+      });
+  }
+}
+function __c78(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
+          tags: __S(2880, __c90, 0),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/tags/{resourceArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "TagResourceRequest" });
+  }
+}
+function __c79(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
+          tagKeys: __S(2368, __c74, 0).pipe(T.HttpQuery("tagKeys")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "DELETE", uri: "/tags/{resourceArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UntagResourceRequest" });
+  }
+}
+function __c80(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+          agentInsightStoreId: S.String.pipe(T.HttpLabel("agentInsightStoreId")),
+          enablementStatus: S.optional(S.String),
+          encryptionConfiguration: S.optional(__S(7136, __c223, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/agent-insight-stores/{agentInsightStoreId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateAgentInsightStoreRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          agentInsightStoreArn: S.String,
+          agentInsightStoreId: S.String,
+          status: S.String,
+          enablementStatus: S.String,
+          updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          failureReason: S.optional(SensitiveString),
+        }),
+      ).annotate({ identifier: "UpdateAgentInsightStoreResponse" });
+  }
+}
+function __c81(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           agentRuntimeId: S.String.pipe(T.HttpLabel("agentRuntimeId")),
-          agentRuntimeArtifact: __S(3521, __c110, 1),
+          agentRuntimeArtifact: __S(3617, __c113, 1),
           roleArn: S.String,
-          networkConfiguration: S.optional(__S(3489, __c109, 1)),
+          networkConfiguration: S.optional(__S(3585, __c112, 1)),
           description: S.optional(SensitiveString),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
-          requestHeaderConfiguration: S.optional(__S(3522, __c110, 2)),
-          protocolConfiguration: S.optional(__S(3523, __c110, 3)),
-          lifecycleConfiguration: S.optional(__S(3490, __c109, 2)),
-          metadataConfiguration: S.optional(__S(6944, __c217, 0)),
-          environmentVariables: S.optional(__S(2848, __c89, 0)),
-          filesystemConfigurations: S.optional(__S(3495, __c109, 7)),
-          capacityProviderConfiguration: S.optional(__S(3524, __c110, 4)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
+          requestHeaderConfiguration: S.optional(__S(3618, __c113, 2)),
+          protocolConfiguration: S.optional(__S(3619, __c113, 3)),
+          lifecycleConfiguration: S.optional(__S(3586, __c112, 2)),
+          hooksConfiguration: S.optional(__S(3624, __c113, 8)),
+          metadataConfiguration: S.optional(__S(7200, __c225, 0)),
+          environmentVariables: S.optional(__S(2880, __c90, 0)),
+          filesystemConfigurations: S.optional(__S(3592, __c112, 8)),
+          capacityProviderConfiguration: S.optional(__S(3627, __c113, 11)),
           platformVersion: S.optional(S.String),
+          allowedPorts: S.optional(__S(3632, __c113, 16)),
+          resourceConfigurations: S.optional(__S(3634, __c113, 18)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+          cpuConfigurations: S.optional(__S(3629, __c113, 13)),
+          workloadIdentityTemplateArn: S.optional(S.String),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/runtimes/{agentRuntimeId}/" }),
@@ -13995,7 +15131,8 @@ function __c76(j: number): any {
         S.Struct({
           agentRuntimeArn: S.String,
           agentRuntimeId: S.String,
-          workloadIdentityDetails: S.optional(__S(3456, __c108, 0)),
+          workloadIdentityDetails: S.optional(__S(3552, __c111, 0)),
+          workloadIdentityTemplateArn: S.optional(S.String),
           agentRuntimeVersion: S.String,
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
@@ -14004,7 +15141,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "UpdateAgentRuntimeResponse" });
   }
 }
-function __c77(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14042,14 +15179,14 @@ function __c77(j: number): any {
       ).annotate({ identifier: "UpdateAgentRuntimeEndpointResponse" });
   }
 }
-function __c78(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           apiKey: S.optional(SensitiveString),
-          apiKeySecretConfig: S.optional(__S(3872, __c121, 0)),
+          apiKeySecretConfig: S.optional(__S(4064, __c127, 0)),
           apiKeySecretSource: S.optional(S.String),
         }).pipe(
           T.all(
@@ -14064,13 +15201,13 @@ function __c78(j: number): any {
       ).annotate({ identifier: "UpdateApiKeyCredentialProviderRequest" });
   }
 }
-function __c79(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           capacityProviderId: S.String.pipe(T.HttpLabel("capacityProviderId")),
-          description: S.optional(__S(2560, __c80, 0)),
+          description: S.optional(__S(2720, __c85, 0)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -14096,7 +15233,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "UpdateCapacityProviderOutput" });
   }
 }
-function __c80(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ optionalValue: S.optional(SensitiveString) })).annotate({
@@ -14104,7 +15241,7 @@ function __c80(j: number): any {
       });
   }
 }
-function __c81(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14113,11 +15250,11 @@ function __c81(j: number): any {
           bundleId: S.String.pipe(T.HttpLabel("bundleId")),
           bundleName: S.optional(S.String),
           description: S.optional(SensitiveString),
-          components: S.optional(__S(4193, __c131, 1)),
-          parentVersionIds: __S(2336, __c73, 0),
+          components: S.optional(__S(4385, __c137, 1)),
+          parentVersionIds: __S(2368, __c74, 0),
           branchName: S.optional(S.String),
           commitMessage: S.String,
-          createdBy: S.optional(__S(4160, __c130, 0)),
+          createdBy: S.optional(__S(4352, __c136, 0)),
           kmsKeyArn: S.optional(S.String),
         }).pipe(
           T.all(
@@ -14141,14 +15278,14 @@ function __c81(j: number): any {
       ).annotate({ identifier: "UpdateConfigurationBundleResponse" });
   }
 }
-function __c82(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           consentPortalIdentifier: S.String,
           executionRoleArn: S.optional(S.String),
-          idpConfig: S.optional(__S(4288, __c134, 0)),
+          idpConfig: S.optional(__S(4480, __c140, 0)),
           description: S.optional(S.String),
         }).pipe(
           T.all(
@@ -14163,7 +15300,89 @@ function __c82(j: number): any {
       ).annotate({ identifier: "UpdateConsentPortalRequest" });
   }
 }
-function __c83(j: number): any {
+function __c88(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          rateLimitId: S.optional(S.String),
+          description: S.optional(S.String),
+          dimensionKeys: __S(2368, __c74, 0),
+          entries: __S(2915, __c91, 3),
+        }),
+      ).annotate({ identifier: "BatchPutLimitEntry" });
+    case 1:
+      return S.Array(__S(2816, __c88, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          gatewayIdentifier: S.String.pipe(T.HttpLabel("gatewayIdentifier")),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+          rateLimits: __S(2817, __c88, 1),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/gateways/{gatewayIdentifier}/rate-limits/batch" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "BatchPutGatewayRateLimitsRequest" });
+    case 3:
+      return S.suspend(() => S.Struct({ rateLimits: __S(2848, __c89, 0) })).annotate({
+        identifier: "BatchPutGatewayRateLimitsResponse",
+      });
+  }
+}
+function __c89(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(2916, __c91, 4));
+  }
+}
+function __c90(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+  }
+}
+function __c91(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ rate: S.Number, period: S.String })).annotate({
+        identifier: "RateConfig",
+      });
+    case 1:
+      return S.Array(__S(2912, __c91, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          dimensions: __S(2880, __c90, 0),
+          requests: S.optional(__S(2913, __c91, 1)),
+          tokens: S.optional(__S(2913, __c91, 1)),
+          connections: S.optional(__S(2913, __c91, 1)),
+        }),
+      ).annotate({ identifier: "LimitEntry" });
+    case 3:
+      return S.Array(__S(2914, __c91, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          rateLimitId: S.String,
+          gatewayIdentifier: S.String,
+          description: S.optional(S.String),
+          dimensionKeys: __S(2368, __c74, 0),
+          entries: __S(2915, __c91, 3),
+          status: S.String,
+          createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
+          updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
+        }),
+      ).annotate({ identifier: "GatewayRateLimitDetail" });
+  }
+}
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14192,14 +15411,14 @@ function __c83(j: number): any {
       ).annotate({ identifier: "UpdateDatasetResponse" });
   }
 }
-function __c84(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           datasetId: S.String.pipe(T.HttpLabel("datasetId")),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          examples: __S(2400, __c75, 0),
+          examples: __S(2432, __c76, 0),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/datasets/{datasetId}/examples/update" }),
@@ -14223,7 +15442,7 @@ function __c84(j: number): any {
       ).annotate({ identifier: "UpdateDatasetExamplesResponse" });
   }
 }
-function __c85(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14231,7 +15450,7 @@ function __c85(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           evaluatorId: S.String.pipe(T.HttpLabel("evaluatorId")),
           description: S.optional(SensitiveString),
-          evaluatorConfig: S.optional(__S(4430, __c138, 14)),
+          evaluatorConfig: S.optional(__S(4625, __c144, 17)),
           level: S.optional(S.String),
           kmsKeyArn: S.optional(S.String),
         }).pipe(
@@ -14256,7 +15475,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "UpdateEvaluatorResponse" });
   }
 }
-function __c86(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14266,15 +15485,17 @@ function __c86(j: number): any {
           description: S.optional(SensitiveString),
           roleArn: S.String,
           protocolType: S.optional(S.String),
-          protocolConfiguration: S.optional(__S(4515, __c141, 3)),
+          protocolConfiguration: S.optional(__S(4707, __c147, 3)),
           authorizerType: S.String,
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           kmsKeyArn: S.optional(S.String),
-          customTransformConfiguration: S.optional(__S(4525, __c141, 13)),
-          interceptorConfigurations: S.optional(__S(4522, __c141, 10)),
-          policyEngineConfiguration: S.optional(__S(4523, __c141, 11)),
+          customTransformConfiguration: S.optional(__S(4719, __c147, 15)),
+          interceptorConfigurations: S.optional(__S(4715, __c147, 11)),
+          policyEngineConfiguration: S.optional(__S(4716, __c147, 12)),
           exceptionLevel: S.optional(S.String),
-          wafConfiguration: S.optional(__S(4526, __c141, 14)),
+          wafConfiguration: S.optional(__S(4720, __c147, 16)),
+          domainOverride: S.optional(__S(4717, __c147, 13)),
+          workloadIdentityTemplateArn: S.optional(S.String),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/gateways/{gatewayIdentifier}/" }),
@@ -14288,89 +15509,7 @@ function __c86(j: number): any {
       ).annotate({ identifier: "UpdateGatewayRequest" });
   }
 }
-function __c87(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          rateLimitId: S.optional(S.String),
-          description: S.optional(S.String),
-          dimensionKeys: __S(2336, __c73, 0),
-          entries: __S(2883, __c90, 3),
-        }),
-      ).annotate({ identifier: "BatchPutLimitEntry" });
-    case 1:
-      return S.Array(__S(2784, __c87, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          gatewayIdentifier: S.String.pipe(T.HttpLabel("gatewayIdentifier")),
-          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          rateLimits: __S(2785, __c87, 1),
-        }).pipe(
-          T.all(
-            T.Http({ method: "PUT", uri: "/gateways/{gatewayIdentifier}/rate-limits/batch" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "BatchPutGatewayRateLimitsRequest" });
-    case 3:
-      return S.suspend(() => S.Struct({ rateLimits: __S(2816, __c88, 0) })).annotate({
-        identifier: "BatchPutGatewayRateLimitsResponse",
-      });
-  }
-}
-function __c88(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(2884, __c90, 4));
-  }
-}
-function __c89(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
-  }
-}
-function __c90(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ rate: S.Number, period: S.String })).annotate({
-        identifier: "RateConfig",
-      });
-    case 1:
-      return S.Array(__S(2880, __c90, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          dimensions: __S(2848, __c89, 0),
-          requests: S.optional(__S(2881, __c90, 1)),
-          tokens: S.optional(__S(2881, __c90, 1)),
-          connections: S.optional(__S(2881, __c90, 1)),
-        }),
-      ).annotate({ identifier: "LimitEntry" });
-    case 3:
-      return S.Array(__S(2882, __c90, 2));
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          rateLimitId: S.String,
-          gatewayIdentifier: S.String,
-          description: S.optional(S.String),
-          dimensionKeys: __S(2336, __c73, 0),
-          entries: __S(2883, __c90, 3),
-          status: S.String,
-          createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
-          updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
-        }),
-      ).annotate({ identifier: "GatewayRateLimitDetail" });
-  }
-}
-function __c91(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14378,7 +15517,7 @@ function __c91(j: number): any {
           gatewayIdentifier: S.String.pipe(T.HttpLabel("gatewayIdentifier")),
           rateLimitId: S.String.pipe(T.HttpLabel("rateLimitId")),
           description: S.optional(S.String),
-          entries: __S(2883, __c90, 3),
+          entries: __S(2915, __c91, 3),
         }).pipe(
           T.all(
             T.Http({
@@ -14395,7 +15534,7 @@ function __c91(j: number): any {
       ).annotate({ identifier: "UpdateGatewayRateLimitRequest" });
   }
 }
-function __c92(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14403,8 +15542,8 @@ function __c92(j: number): any {
           gatewayIdentifier: S.String.pipe(T.HttpLabel("gatewayIdentifier")),
           ruleId: S.String.pipe(T.HttpLabel("ruleId")),
           priority: S.optional(S.Number),
-          conditions: S.optional(__S(4614, __c144, 6)),
-          actions: S.optional(__S(4626, __c144, 18)),
+          conditions: S.optional(__S(4809, __c150, 9)),
+          actions: S.optional(__S(4826, __c150, 26)),
           description: S.optional(S.String),
         }).pipe(
           T.all(
@@ -14419,7 +15558,7 @@ function __c92(j: number): any {
       ).annotate({ identifier: "UpdateGatewayRuleRequest" });
   }
 }
-function __c93(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14428,11 +15567,11 @@ function __c93(j: number): any {
           targetId: S.String.pipe(T.HttpLabel("targetId")),
           name: S.optional(SensitiveString),
           description: S.optional(SensitiveString),
-          targetConfiguration: __S(4806, __c150, 6),
-          credentialProviderConfigurations: S.optional(__S(4811, __c150, 11)),
-          metadataConfiguration: S.optional(__S(4812, __c150, 12)),
-          privateEndpoint: S.optional(__S(3362, __c105, 2)),
-          certificateConfigurations: S.optional(__S(4815, __c150, 15)),
+          targetConfiguration: __S(4998, __c156, 6),
+          credentialProviderConfigurations: S.optional(__S(5003, __c156, 11)),
+          metadataConfiguration: S.optional(__S(5004, __c156, 12)),
+          privateEndpoint: S.optional(__S(3426, __c107, 2)),
+          certificateConfigurations: S.optional(__S(3429, __c107, 5)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/gateways/{gatewayIdentifier}/targets/{targetId}/" }),
@@ -14446,15 +15585,15 @@ function __c93(j: number): any {
       ).annotate({ identifier: "UpdateGatewayTargetRequest" });
   }
 }
-function __c94(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(4928, __c154, 0)) }),
+        S.Struct({ optionalValue: S.optional(__S(5120, __c160, 0)) }),
       ).annotate({ identifier: "UpdatedHarnessEnvironmentArtifact" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(4955, __c154, 27)) }),
+        S.Struct({ optionalValue: S.optional(__S(5148, __c160, 28)) }),
       ).annotate({ identifier: "UpdatedHarnessMemoryConfiguration" });
     case 2:
       return S.suspend(() =>
@@ -14462,18 +15601,18 @@ function __c94(j: number): any {
           harnessId: S.String.pipe(T.HttpLabel("harnessId")),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           executionRoleArn: S.optional(S.String),
-          environment: S.optional(__S(4865, __c152, 1)),
-          environmentArtifact: S.optional(__S(3008, __c94, 0)),
-          environmentVariables: S.optional(__S(2848, __c89, 0)),
-          authorizerConfiguration: S.optional(__S(3040, __c95, 0)),
-          model: S.optional(__S(4933, __c154, 5)),
-          systemPrompt: S.optional(__S(4935, __c154, 7)),
-          tools: S.optional(__S(4944, __c154, 16)),
-          skills: S.optional(__S(4950, __c154, 22)),
-          allowedTools: S.optional(__S(2336, __c73, 0)),
-          memory: S.optional(__S(3009, __c94, 1)),
-          truncation: S.optional(__S(4959, __c154, 31)),
-          hooks: S.optional(__S(4964, __c155, 4)),
+          environment: S.optional(__S(5057, __c158, 1)),
+          environmentArtifact: S.optional(__S(3168, __c99, 0)),
+          environmentVariables: S.optional(__S(2880, __c90, 0)),
+          authorizerConfiguration: S.optional(__S(3200, __c100, 0)),
+          model: S.optional(__S(5125, __c160, 5)),
+          systemPrompt: S.optional(__S(5127, __c160, 7)),
+          tools: S.optional(__S(5137, __c160, 17)),
+          skills: S.optional(__S(5143, __c160, 23)),
+          allowedTools: S.optional(__S(2368, __c74, 0)),
+          memory: S.optional(__S(3169, __c99, 1)),
+          truncation: S.optional(__S(5152, __c161, 0)),
+          hooks: S.optional(__S(5157, __c161, 5)),
           maxIterations: S.optional(S.Number),
           maxTokens: S.optional(S.Number),
           timeoutSeconds: S.optional(S.Number),
@@ -14490,15 +15629,15 @@ function __c94(j: number): any {
       ).annotate({ identifier: "UpdateHarnessRequest" });
   }
 }
-function __c95(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(3432, __c107, 8)) }),
+        S.Struct({ optionalValue: S.optional(__S(3527, __c110, 7)) }),
       ).annotate({ identifier: "UpdatedAuthorizerConfiguration" });
   }
 }
-function __c96(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14521,12 +15660,12 @@ function __c96(j: number): any {
       ).annotate({ identifier: "UpdateHarnessEndpointRequest" });
   }
 }
-function __c97(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ episodicReflectionConfiguration: __S(5201, __c162, 17) }),
-        /*@__PURE__*/ S.Struct({ customReflectionConfiguration: __S(5217, __c163, 1) }),
+        /*@__PURE__*/ S.Struct({ episodicReflectionConfiguration: __S(5393, __c168, 17) }),
+        /*@__PURE__*/ S.Struct({ customReflectionConfiguration: __S(5409, __c169, 1) }),
       ]);
     case 1:
       return S.suspend(() =>
@@ -14538,18 +15677,18 @@ function __c97(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          triggerConditions: S.optional(__S(5199, __c162, 15)),
-          invocationConfiguration: S.optional(__S(3105, __c97, 1)),
+          triggerConditions: S.optional(__S(5391, __c168, 15)),
+          invocationConfiguration: S.optional(__S(3265, __c102, 1)),
           historicalContextWindowSize: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ModifySelfManagedConfiguration" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          extraction: S.optional(__S(5214, __c162, 30)),
-          consolidation: S.optional(__S(5216, __c163, 0)),
-          reflection: S.optional(__S(3104, __c97, 0)),
-          selfManagedConfiguration: S.optional(__S(3106, __c97, 2)),
+          extraction: S.optional(__S(5406, __c168, 30)),
+          consolidation: S.optional(__S(5408, __c169, 0)),
+          reflection: S.optional(__S(3264, __c102, 0)),
+          selfManagedConfiguration: S.optional(__S(3266, __c102, 2)),
         }),
       ).annotate({ identifier: "ModifyStrategyConfiguration" });
     case 4:
@@ -14557,26 +15696,27 @@ function __c97(j: number): any {
         S.Struct({
           memoryStrategyId: S.String,
           description: S.optional(SensitiveString),
-          namespaces: S.optional(__S(2336, __c73, 0)),
-          namespaceTemplates: S.optional(__S(2336, __c73, 0)),
-          configuration: S.optional(__S(3107, __c97, 3)),
-          memoryRecordSchema: S.optional(__S(5192, __c162, 8)),
+          namespaces: S.optional(__S(2368, __c74, 0)),
+          namespaceTemplates: S.optional(__S(2368, __c74, 0)),
+          configuration: S.optional(__S(3267, __c102, 3)),
+          memoryRecordSchema: S.optional(__S(5384, __c168, 8)),
+          recordExpirySpecification: S.optional(__S(5344, __c167, 0)),
         }),
       ).annotate({ identifier: "ModifyMemoryStrategyInput" });
     case 5:
-      return S.Array(__S(3108, __c97, 4));
+      return S.Array(__S(3268, __c102, 4));
     case 6:
       return S.suspend(() => S.Struct({ memoryStrategyId: S.String })).annotate({
         identifier: "DeleteMemoryStrategyInput",
       });
     case 7:
-      return S.Array(__S(3110, __c97, 6));
+      return S.Array(__S(3270, __c102, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
-          addMemoryStrategies: S.optional(__S(5161, __c161, 9)),
-          modifyMemoryStrategies: S.optional(__S(3109, __c97, 5)),
-          deleteMemoryStrategies: S.optional(__S(3111, __c97, 7)),
+          addMemoryStrategies: S.optional(__S(5354, __c167, 10)),
+          modifyMemoryStrategies: S.optional(__S(3269, __c102, 5)),
+          deleteMemoryStrategies: S.optional(__S(3271, __c102, 7)),
         }),
       ).annotate({ identifier: "ModifyMemoryStrategies" });
     case 9:
@@ -14587,10 +15727,10 @@ function __c97(j: number): any {
           description: S.optional(SensitiveString),
           eventExpiryDuration: S.optional(S.Number),
           memoryExecutionRoleArn: S.optional(S.String),
-          memoryStrategies: S.optional(__S(3112, __c97, 8)),
-          addIndexedKeys: S.optional(__S(5203, __c162, 19)),
-          namespaceKeys: S.optional(__S(5206, __c162, 22)),
-          streamDeliveryResources: S.optional(__S(5212, __c162, 28)),
+          memoryStrategies: S.optional(__S(3272, __c102, 8)),
+          addIndexedKeys: S.optional(__S(5395, __c168, 19)),
+          namespaceKeys: S.optional(__S(5398, __c168, 22)),
+          streamDeliveryResources: S.optional(__S(5404, __c168, 28)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/memories/{memoryId}/update" }),
@@ -14604,14 +15744,325 @@ function __c97(j: number): any {
       ).annotate({ identifier: "UpdateMemoryInput" });
   }
 }
-function __c98(j: number): any {
+function __c103(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          agentRuntimeName: S.String,
+          agentRuntimeArtifact: __S(3617, __c113, 1),
+          roleArn: S.String,
+          networkConfiguration: S.optional(__S(3585, __c112, 1)),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+          description: S.optional(SensitiveString),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
+          requestHeaderConfiguration: S.optional(__S(3618, __c113, 2)),
+          protocolConfiguration: S.optional(__S(3619, __c113, 3)),
+          lifecycleConfiguration: S.optional(__S(3586, __c112, 2)),
+          hooksConfiguration: S.optional(__S(3624, __c113, 8)),
+          environmentVariables: S.optional(__S(2880, __c90, 0)),
+          filesystemConfigurations: S.optional(__S(3592, __c112, 8)),
+          capacityProviderConfiguration: S.optional(__S(3627, __c113, 11)),
+          cpuConfigurations: S.optional(__S(3629, __c113, 13)),
+          tags: S.optional(__S(2880, __c90, 0)),
+          platformVersion: S.optional(S.String),
+          allowedPorts: S.optional(__S(3632, __c113, 16)),
+          resourceConfigurations: S.optional(__S(3634, __c113, 18)),
+          workloadIdentityTemplateArn: S.optional(S.String),
+        }).pipe(T.all(T.Http({ method: "PUT", uri: "/runtimes/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateAgentRuntimeRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          agentRuntimeArn: S.String,
+          workloadIdentityDetails: S.optional(__S(3552, __c111, 0)),
+          workloadIdentityTemplateArn: S.optional(S.String),
+          agentRuntimeId: S.String,
+          agentRuntimeVersion: S.String,
+          createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
+          status: S.String,
+        }),
+      ).annotate({ identifier: "CreateAgentRuntimeResponse" });
+  }
+}
+function __c104(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ secretArn: S.String })).annotate({
+        identifier: "SecretsManagerCertificateConfiguration",
+      });
+  }
+}
+function __c105(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          securityGroups: __S(2368, __c74, 0),
+          subnets: __S(2368, __c74, 0),
+          requireServiceS3Endpoint: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "VpcConfig" });
+  }
+}
+function __c106(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ bucket: S.String, prefix: S.String, versionId: S.optional(S.String) }),
+      ).annotate({ identifier: "S3Location" });
+    case 1:
+      return S.Union([/*@__PURE__*/ S.Struct({ s3: __S(3392, __c106, 0) })]);
+  }
+}
+function __c107(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Union([/*@__PURE__*/ S.Struct({ resourceConfigurationIdentifier: S.String })]);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          vpcIdentifier: S.String,
+          subnetIds: __S(2368, __c74, 0),
+          endpointIpAddressType: S.String,
+          securityGroupIds: S.optional(__S(2368, __c74, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
+          routingDomain: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ManagedVpcResource" });
+    case 2:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ selfManagedLatticeResource: __S(3424, __c107, 0) }),
+        /*@__PURE__*/ S.Struct({ managedVpcResource: __S(3425, __c107, 1) }),
+      ]);
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ uri: S.String, bucketOwnerAccountId: S.optional(S.String) }),
+      ).annotate({ identifier: "S3CertificateConfiguration" });
+    case 4:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ s3: __S(3427, __c107, 3) }),
+        /*@__PURE__*/ S.Struct({ secretsManager: __S(3328, __c104, 0) }),
+      ]);
+    case 5:
+      return S.Array(__S(3428, __c107, 4));
+  }
+}
+function __c108(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ domain: S.String, privateEndpoint: __S(3426, __c107, 2) }),
+      ).annotate({ identifier: "PrivateEndpointOverride" });
+    case 1:
+      return S.Array(__S(3456, __c108, 0));
+  }
+}
+function __c109(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ arn: S.String })).annotate({
+        identifier: "HostingEnvironment",
+      });
+  }
+}
+function __c110(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ matchValueString: S.String }),
+        /*@__PURE__*/ S.Struct({ matchValueStringList: __S(2368, __c74, 0) }),
+      ]);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ claimMatchValue: __S(3520, __c110, 0), claimMatchOperator: S.String }),
+      ).annotate({ identifier: "AuthorizingClaimMatchValueType" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          inboundTokenClaimName: S.String,
+          inboundTokenClaimValueType: S.String,
+          authorizingClaimMatchValue: __S(3521, __c110, 1),
+        }),
+      ).annotate({ identifier: "CustomClaimValidationType" });
+    case 3:
+      return S.Array(__S(3522, __c110, 2));
+    case 4:
+      return S.Array(__S(3488, __c109, 0));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          hostingEnvironments: S.optional(__S(3524, __c110, 4)),
+          workloadIdentities: S.optional(__S(2368, __c74, 0)),
+        }),
+      ).annotate({ identifier: "AllowedWorkloadConfiguration" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          discoveryUrl: S.String,
+          allowedAudience: S.optional(__S(2368, __c74, 0)),
+          allowedClients: S.optional(__S(2368, __c74, 0)),
+          allowedScopes: S.optional(__S(2368, __c74, 0)),
+          advertisedScopeMapping: S.optional(__S(2880, __c90, 0)),
+          customClaims: S.optional(__S(3523, __c110, 3)),
+          privateEndpoint: S.optional(__S(3426, __c107, 2)),
+          privateEndpointOverrides: S.optional(__S(3457, __c108, 1)),
+          certificateConfigurations: S.optional(__S(3429, __c107, 5)),
+          allowedWorkloadConfiguration: S.optional(__S(3525, __c110, 5)),
+        }),
+      ).annotate({ identifier: "CustomJWTAuthorizerConfiguration" });
+    case 7:
+      return S.Union([/*@__PURE__*/ S.Struct({ customJWTAuthorizer: __S(3526, __c110, 6) })]);
+  }
+}
+function __c111(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ workloadIdentityArn: S.optional(S.String) })).annotate({
+        identifier: "WorkloadIdentityDetails",
+      });
+  }
+}
+function __c112(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ containerUri: S.String })).annotate({
+        identifier: "ContainerConfiguration",
+      });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ networkMode: S.String, networkModeConfig: S.optional(__S(3360, __c105, 0)) }),
+      ).annotate({ identifier: "NetworkConfiguration" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          idleRuntimeSessionTimeout: S.optional(S.Number),
+          maxLifetime: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "LifecycleConfiguration" });
+    case 3:
+      return S.suspend(() => S.Struct({ mountPath: S.String })).annotate({
+        identifier: "SessionStorageConfiguration",
+      });
+    case 4:
+      return S.suspend(() => S.Struct({ accessPointArn: S.String, mountPath: S.String })).annotate({
+        identifier: "S3FilesAccessPointConfiguration",
+      });
+    case 5:
+      return S.suspend(() => S.Struct({ volumeName: S.String, mountPath: S.String })).annotate({
+        identifier: "CapacityProviderVolumeConfiguration",
+      });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          bucket: S.String,
+          mountPath: S.String,
+          prefix: S.optional(S.String),
+          s3BucketOwner: S.optional(S.String),
+          s3BucketRegion: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "S3BucketMountConfiguration" });
+    case 7:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ sessionStorage: __S(3587, __c112, 3) }),
+        /*@__PURE__*/ S.Struct({ s3FilesAccessPoint: __S(3588, __c112, 4) }),
+        /*@__PURE__*/ S.Struct({ efsAccessPoint: __S(3588, __c112, 4) }),
+        /*@__PURE__*/ S.Struct({ capacityProviderVolume: __S(3589, __c112, 5) }),
+        /*@__PURE__*/ S.Struct({ s3BucketMount: __S(3590, __c112, 6) }),
+      ]);
+    case 8:
+      return S.Array(__S(3591, __c112, 7));
+  }
+}
+function __c113(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          code: __S(3393, __c106, 1),
+          runtime: S.String,
+          entryPoint: __S(2368, __c74, 0),
+        }),
+      ).annotate({ identifier: "CodeConfiguration" });
+    case 1:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ containerConfiguration: __S(3584, __c112, 0) }),
+        /*@__PURE__*/ S.Struct({ codeConfiguration: __S(3616, __c113, 0) }),
+      ]);
+    case 2:
+      return S.Union([/*@__PURE__*/ S.Struct({ requestHeaderAllowlist: __S(2368, __c74, 0) })]);
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          serverProtocol: S.String,
+          port: S.optional(S.Number),
+          path: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ProtocolConfiguration" });
+    case 4:
+      return S.suspend(() => S.Struct({ path: S.String, port: S.optional(S.Number) })).annotate({
+        identifier: "HttpPostLifecycleHookAction",
+      });
+    case 5:
+      return S.Union([/*@__PURE__*/ S.Struct({ httpPost: __S(3620, __c113, 4) })]);
+    case 6:
+      return S.suspend(() => S.Struct({ action: __S(3621, __c113, 5) })).annotate({
+        identifier: "LifecycleHook",
+      });
+    case 7:
+      return S.suspend(() => S.Struct({ warmup: S.optional(__S(3622, __c113, 6)) })).annotate({
+        identifier: "BuildLifecycleHooks",
+      });
+    case 8:
+      return S.suspend(() => S.Struct({ build: S.optional(__S(3623, __c113, 7)) })).annotate({
+        identifier: "RuntimeHooksConfiguration",
+      });
+    case 9:
+      return S.suspend(() => S.Struct({ privilegeMode: S.optional(S.String) })).annotate({
+        identifier: "LinuxOperatingSystemConfiguration",
+      });
+    case 10:
+      return S.Union([/*@__PURE__*/ S.Struct({ linux: __S(3625, __c113, 9) })]);
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          capacityProviderArn: S.optional(S.String),
+          operatingSystemConfiguration: S.optional(__S(3626, __c113, 10)),
+        }),
+      ).annotate({ identifier: "CapacityProviderConfiguration" });
+    case 12:
+      return S.suspend(() => S.Struct({ architecture: S.String })).annotate({
+        identifier: "CpuConfiguration",
+      });
+    case 13:
+      return S.Array(__S(3628, __c113, 12));
+    case 14:
+      return S.suspend(() => S.Struct({ from: S.Number, to: S.Number })).annotate({
+        identifier: "PortRange",
+      });
+    case 15:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ port: S.Number }),
+        /*@__PURE__*/ S.Struct({ portRange: __S(3630, __c113, 14) }),
+      ]);
+    case 16:
+      return S.Array(__S(3631, __c113, 15));
+    case 17:
+      return S.suspend(() => S.Struct({ minimumMemoryInMiB: S.Number })).annotate({
+        identifier: "ResourceConfiguration",
+      });
+    case 18:
+      return S.Array(__S(3633, __c113, 17));
+  }
+}
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           credentialProviderVendor: S.String,
-          oauth2ProviderConfigInput: __S(5284, __c165, 4),
+          oauth2ProviderConfigInput: __S(5476, __c171, 4),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/UpdateOauth2CredentialProvider" }),
@@ -14626,14 +16077,14 @@ function __c98(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientSecretArn: __S(3840, __c120, 0),
+          clientSecretArn: __S(3328, __c104, 0),
           clientSecretJsonKey: S.optional(S.String),
           clientSecretSource: S.optional(S.String),
           name: S.String,
           credentialProviderVendor: S.String,
           credentialProviderArn: S.String,
           callbackUrl: S.optional(S.String),
-          oauth2ProviderConfigOutput: __S(5321, __c166, 9),
+          oauth2ProviderConfigOutput: __S(5514, __c172, 10),
           createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           lastUpdatedTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           status: S.optional(S.String),
@@ -14641,7 +16092,7 @@ function __c98(j: number): any {
       ).annotate({ identifier: "UpdateOauth2CredentialProviderResponse" });
   }
 }
-function __c99(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14649,12 +16100,12 @@ function __c99(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           onlineEvaluationConfigId: S.String.pipe(T.HttpLabel("onlineEvaluationConfigId")),
           description: S.optional(SensitiveString),
-          rule: S.optional(__S(5413, __c169, 5)),
-          dataSourceConfig: S.optional(__S(5415, __c169, 7)),
-          evaluators: S.optional(__S(5417, __c169, 9)),
-          insights: S.optional(__S(5377, __c168, 1)),
-          clusteringConfig: S.optional(__S(5378, __c168, 2)),
-          outputConfig: S.optional(__S(5419, __c169, 11)),
+          rule: S.optional(__S(5605, __c175, 5)),
+          dataSourceConfig: S.optional(__S(5607, __c175, 7)),
+          evaluators: S.optional(__S(5609, __c175, 9)),
+          insights: S.optional(__S(5569, __c174, 1)),
+          clusteringConfig: S.optional(__S(5570, __c174, 2)),
+          outputConfig: S.optional(__S(5611, __c175, 11)),
           evaluationExecutionRoleArn: S.optional(S.String),
           executionStatus: S.optional(S.String),
         }).pipe(
@@ -14681,7 +16132,7 @@ function __c99(j: number): any {
       ).annotate({ identifier: "UpdateOnlineEvaluationConfigResponse" });
   }
 }
-function __c100(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14690,7 +16141,7 @@ function __c100(j: number): any {
           paymentConnectorId: S.String.pipe(T.HttpLabel("paymentConnectorId")),
           description: S.optional(S.String),
           type: S.optional(S.String),
-          credentialProviderConfigurations: S.optional(__S(5474, __c171, 2)),
+          credentialProviderConfigurations: S.optional(__S(5667, __c177, 3)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -14713,7 +16164,7 @@ function __c100(j: number): any {
           paymentManagerId: S.String,
           name: S.String,
           type: S.String,
-          credentialProviderConfigurations: __S(5474, __c171, 2),
+          credentialProviderConfigurations: __S(5667, __c177, 3),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
           authorizationUrl: S.optional(S.String),
@@ -14721,14 +16172,14 @@ function __c100(j: number): any {
       ).annotate({ identifier: "UpdatePaymentConnectorResponse" });
   }
 }
-function __c101(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           credentialProviderVendor: S.String,
-          providerConfigurationInput: __S(5538, __c173, 2),
+          providerConfigurationInput: __S(5765, __c180, 5),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/UpdatePaymentCredentialProvider" }),
@@ -14746,230 +16197,14 @@ function __c101(j: number): any {
           name: S.String,
           credentialProviderVendor: S.String,
           credentialProviderArn: S.String,
-          providerConfigurationOutput: __S(5570, __c174, 2),
+          providerConfigurationOutput: __S(5733, __c179, 5),
           createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           lastUpdatedTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "UpdatePaymentCredentialProviderResponse" });
   }
 }
-function __c102(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          agentRuntimeName: S.String,
-          agentRuntimeArtifact: __S(3521, __c110, 1),
-          roleArn: S.String,
-          networkConfiguration: S.optional(__S(3489, __c109, 1)),
-          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          description: S.optional(SensitiveString),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
-          requestHeaderConfiguration: S.optional(__S(3522, __c110, 2)),
-          protocolConfiguration: S.optional(__S(3523, __c110, 3)),
-          lifecycleConfiguration: S.optional(__S(3490, __c109, 2)),
-          environmentVariables: S.optional(__S(2848, __c89, 0)),
-          filesystemConfigurations: S.optional(__S(3495, __c109, 7)),
-          capacityProviderConfiguration: S.optional(__S(3524, __c110, 4)),
-          tags: S.optional(__S(2848, __c89, 0)),
-          platformVersion: S.optional(S.String),
-        }).pipe(T.all(T.Http({ method: "PUT", uri: "/runtimes/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateAgentRuntimeRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          agentRuntimeArn: S.String,
-          workloadIdentityDetails: S.optional(__S(3456, __c108, 0)),
-          agentRuntimeId: S.String,
-          agentRuntimeVersion: S.String,
-          createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
-          status: S.String,
-        }),
-      ).annotate({ identifier: "CreateAgentRuntimeResponse" });
-  }
-}
-function __c103(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          securityGroups: __S(2336, __c73, 0),
-          subnets: __S(2336, __c73, 0),
-          requireServiceS3Endpoint: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "VpcConfig" });
-  }
-}
-function __c104(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ bucket: S.String, prefix: S.String, versionId: S.optional(S.String) }),
-      ).annotate({ identifier: "S3Location" });
-    case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ s3: __S(3328, __c104, 0) })]);
-  }
-}
-function __c105(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Union([/*@__PURE__*/ S.Struct({ resourceConfigurationIdentifier: S.String })]);
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          vpcIdentifier: S.String,
-          subnetIds: __S(2336, __c73, 0),
-          endpointIpAddressType: S.String,
-          securityGroupIds: S.optional(__S(2336, __c73, 0)),
-          tags: S.optional(__S(2848, __c89, 0)),
-          routingDomain: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ManagedVpcResource" });
-    case 2:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ selfManagedLatticeResource: __S(3360, __c105, 0) }),
-        /*@__PURE__*/ S.Struct({ managedVpcResource: __S(3361, __c105, 1) }),
-      ]);
-  }
-}
-function __c106(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ domain: S.String, privateEndpoint: __S(3362, __c105, 2) }),
-      ).annotate({ identifier: "PrivateEndpointOverride" });
-    case 1:
-      return S.Array(__S(3392, __c106, 0));
-  }
-}
-function __c107(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ matchValueString: S.String }),
-        /*@__PURE__*/ S.Struct({ matchValueStringList: __S(2336, __c73, 0) }),
-      ]);
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ claimMatchValue: __S(3424, __c107, 0), claimMatchOperator: S.String }),
-      ).annotate({ identifier: "AuthorizingClaimMatchValueType" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          inboundTokenClaimName: S.String,
-          inboundTokenClaimValueType: S.String,
-          authorizingClaimMatchValue: __S(3425, __c107, 1),
-        }),
-      ).annotate({ identifier: "CustomClaimValidationType" });
-    case 3:
-      return S.Array(__S(3426, __c107, 2));
-    case 4:
-      return S.suspend(() => S.Struct({ arn: S.String })).annotate({
-        identifier: "HostingEnvironment",
-      });
-    case 5:
-      return S.Array(__S(3428, __c107, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          hostingEnvironments: S.optional(__S(3429, __c107, 5)),
-          workloadIdentities: S.optional(__S(2336, __c73, 0)),
-        }),
-      ).annotate({ identifier: "AllowedWorkloadConfiguration" });
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          discoveryUrl: S.String,
-          allowedAudience: S.optional(__S(2336, __c73, 0)),
-          allowedClients: S.optional(__S(2336, __c73, 0)),
-          allowedScopes: S.optional(__S(2336, __c73, 0)),
-          advertisedScopeMapping: S.optional(__S(2848, __c89, 0)),
-          customClaims: S.optional(__S(3427, __c107, 3)),
-          privateEndpoint: S.optional(__S(3362, __c105, 2)),
-          privateEndpointOverrides: S.optional(__S(3393, __c106, 1)),
-          allowedWorkloadConfiguration: S.optional(__S(3430, __c107, 6)),
-        }),
-      ).annotate({ identifier: "CustomJWTAuthorizerConfiguration" });
-    case 8:
-      return S.Union([/*@__PURE__*/ S.Struct({ customJWTAuthorizer: __S(3431, __c107, 7) })]);
-  }
-}
-function __c108(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ workloadIdentityArn: S.optional(S.String) })).annotate({
-        identifier: "WorkloadIdentityDetails",
-      });
-  }
-}
-function __c109(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ containerUri: S.String })).annotate({
-        identifier: "ContainerConfiguration",
-      });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ networkMode: S.String, networkModeConfig: S.optional(__S(3296, __c103, 0)) }),
-      ).annotate({ identifier: "NetworkConfiguration" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          idleRuntimeSessionTimeout: S.optional(S.Number),
-          maxLifetime: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "LifecycleConfiguration" });
-    case 3:
-      return S.suspend(() => S.Struct({ mountPath: S.String })).annotate({
-        identifier: "SessionStorageConfiguration",
-      });
-    case 4:
-      return S.suspend(() => S.Struct({ accessPointArn: S.String, mountPath: S.String })).annotate({
-        identifier: "S3FilesAccessPointConfiguration",
-      });
-    case 5:
-      return S.suspend(() => S.Struct({ volumeName: S.String, mountPath: S.String })).annotate({
-        identifier: "CapacityProviderVolumeConfiguration",
-      });
-    case 6:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ sessionStorage: __S(3491, __c109, 3) }),
-        /*@__PURE__*/ S.Struct({ s3FilesAccessPoint: __S(3492, __c109, 4) }),
-        /*@__PURE__*/ S.Struct({ efsAccessPoint: __S(3492, __c109, 4) }),
-        /*@__PURE__*/ S.Struct({ capacityProviderVolume: __S(3493, __c109, 5) }),
-      ]);
-    case 7:
-      return S.Array(__S(3494, __c109, 6));
-  }
-}
-function __c110(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          code: __S(3329, __c104, 1),
-          runtime: S.String,
-          entryPoint: __S(2336, __c73, 0),
-        }),
-      ).annotate({ identifier: "CodeConfiguration" });
-    case 1:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ containerConfiguration: __S(3488, __c109, 0) }),
-        /*@__PURE__*/ S.Struct({ codeConfiguration: __S(3520, __c110, 0) }),
-      ]);
-    case 2:
-      return S.Union([/*@__PURE__*/ S.Struct({ requestHeaderAllowlist: __S(2336, __c73, 0) })]);
-    case 3:
-      return S.suspend(() => S.Struct({ serverProtocol: S.String })).annotate({
-        identifier: "ProtocolConfiguration",
-      });
-    case 4:
-      return S.suspend(() => S.Struct({ capacityProviderArn: S.optional(S.String) })).annotate({
-        identifier: "CapacityProviderConfiguration",
-      });
-  }
-}
-function __c111(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14977,7 +16212,7 @@ function __c111(j: number): any {
           paymentManagerId: S.String.pipe(T.HttpLabel("paymentManagerId")),
           description: S.optional(S.String),
           authorizerType: S.optional(S.String),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           roleArn: S.optional(S.String),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           kmsKeyArn: S.optional(S.String),
@@ -15000,7 +16235,7 @@ function __c111(j: number): any {
           name: S.String,
           authorizerType: S.String,
           roleArn: S.String,
-          workloadIdentityDetails: S.optional(__S(3456, __c108, 0)),
+          workloadIdentityDetails: S.optional(__S(3552, __c111, 0)),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
           kmsKeyArn: S.optional(S.String),
@@ -15008,15 +16243,15 @@ function __c111(j: number): any {
       ).annotate({ identifier: "UpdatePaymentManagerResponse" });
   }
 }
-function __c112(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           policyEngineId: S.String.pipe(T.HttpLabel("policyEngineId")),
           policyId: S.String.pipe(T.HttpLabel("policyId")),
-          description: S.optional(__S(2560, __c80, 0)),
-          definition: S.optional(__S(5666, __c177, 2)),
+          description: S.optional(__S(2720, __c85, 0)),
+          definition: S.optional(__S(5858, __c183, 2)),
           validationMode: S.optional(S.String),
           enforcementMode: S.optional(S.String),
         }).pipe(
@@ -15035,13 +16270,31 @@ function __c112(j: number): any {
       ).annotate({ identifier: "UpdatePolicyRequest" });
   }
 }
-function __c113(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() => S.Struct({ optionalValue: S.optional(S.String) })).annotate({
+        identifier: "UpdatedPolicyInformationProviderUrl",
+      });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          credentialProvider: S.optional(__S(5952, __c186, 0)),
+          url: S.optional(__S(3840, __c120, 0)),
+        }),
+      ).annotate({ identifier: "UpdatePolicyInformationProviderConfiguration" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ providerConfiguration: S.optional(__S(3841, __c120, 1)) }),
+      ).annotate({ identifier: "UpdatedPolicyInformationProviderConfiguration" });
+    case 3:
+      return S.Record(S.String, /*@__PURE__*/ __S(3842, __c120, 2).pipe(S.optional));
+    case 4:
       return S.suspend(() =>
         S.Struct({
           policyEngineId: S.String.pipe(T.HttpLabel("policyEngineId")),
-          description: S.optional(__S(2560, __c80, 0)),
+          description: S.optional(__S(2720, __c85, 0)),
+          policyInformationProviderConfiguration: S.optional(__S(3843, __c120, 3)),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/policy-engines/{policyEngineId}" }),
@@ -15055,20 +16308,20 @@ function __c113(j: number): any {
       ).annotate({ identifier: "UpdatePolicyEngineRequest" });
   }
 }
-function __c114(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(5824, __c182, 0)) }),
+        S.Struct({ optionalValue: S.optional(__S(6016, __c188, 0)) }),
       ).annotate({ identifier: "UpdatedApprovalConfiguration" });
     case 1:
       return S.suspend(() =>
         S.Struct({
           registryId: S.String.pipe(T.HttpLabel("registryId")),
           name: S.optional(S.String),
-          description: S.optional(__S(2560, __c80, 0)),
-          authorizerConfiguration: S.optional(__S(3040, __c95, 0)),
-          approvalConfiguration: S.optional(__S(3648, __c114, 0)),
+          description: S.optional(__S(2720, __c85, 0)),
+          authorizerConfiguration: S.optional(__S(3200, __c100, 0)),
+          approvalConfiguration: S.optional(__S(3872, __c121, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/registries/{registryId}" }),
@@ -15082,58 +16335,58 @@ function __c114(j: number): any {
       ).annotate({ identifier: "UpdateRegistryRequest" });
   }
 }
-function __c115(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(5888, __c184, 0)) }),
+        S.Struct({ optionalValue: S.optional(__S(6080, __c190, 0)) }),
       ).annotate({ identifier: "UpdatedServerDefinition" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(5889, __c184, 1)) }),
+        S.Struct({ optionalValue: S.optional(__S(6081, __c190, 1)) }),
       ).annotate({ identifier: "UpdatedToolsDefinition" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          server: S.optional(__S(3680, __c115, 0)),
-          tools: S.optional(__S(3681, __c115, 1)),
+          server: S.optional(__S(3904, __c122, 0)),
+          tools: S.optional(__S(3905, __c122, 1)),
         }),
       ).annotate({ identifier: "UpdatedMcpDescriptorFields" });
     case 3:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(3682, __c115, 2)) }),
+        S.Struct({ optionalValue: S.optional(__S(3906, __c122, 2)) }),
       ).annotate({ identifier: "UpdatedMcpDescriptor" });
     case 4:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(5891, __c184, 3)) }),
+        S.Struct({ optionalValue: S.optional(__S(6083, __c190, 3)) }),
       ).annotate({ identifier: "UpdatedA2aDescriptor" });
     case 5:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(5892, __c184, 4)) }),
+        S.Struct({ optionalValue: S.optional(__S(6084, __c190, 4)) }),
       ).annotate({ identifier: "UpdatedCustomDescriptor" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          skillMd: S.optional(__S(3685, __c115, 5)),
-          skillDefinition: S.optional(__S(3680, __c115, 0)),
+          skillMd: S.optional(__S(3909, __c122, 5)),
+          skillDefinition: S.optional(__S(3904, __c122, 0)),
         }),
       ).annotate({ identifier: "UpdatedAgentSkillsDescriptorFields" });
     case 7:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(3686, __c115, 6)) }),
+        S.Struct({ optionalValue: S.optional(__S(3910, __c122, 6)) }),
       ).annotate({ identifier: "UpdatedAgentSkillsDescriptor" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          mcp: S.optional(__S(3683, __c115, 3)),
-          a2a: S.optional(__S(3684, __c115, 4)),
-          custom: S.optional(__S(3685, __c115, 5)),
-          agentSkills: S.optional(__S(3687, __c115, 7)),
+          mcp: S.optional(__S(3907, __c122, 3)),
+          a2a: S.optional(__S(3908, __c122, 4)),
+          custom: S.optional(__S(3909, __c122, 5)),
+          agentSkills: S.optional(__S(3911, __c122, 7)),
         }),
       ).annotate({ identifier: "UpdatedDescriptorsUnion" });
     case 9:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(3688, __c115, 8)) }),
+        S.Struct({ optionalValue: S.optional(__S(3912, __c122, 8)) }),
       ).annotate({ identifier: "UpdatedDescriptors" });
     case 10:
       return S.suspend(() => S.Struct({ optionalValue: S.optional(S.String) })).annotate({
@@ -15141,7 +16394,7 @@ function __c115(j: number): any {
       });
     case 11:
       return S.suspend(() =>
-        S.Struct({ optionalValue: S.optional(__S(5901, __c184, 13)) }),
+        S.Struct({ optionalValue: S.optional(__S(6093, __c190, 13)) }),
       ).annotate({ identifier: "UpdatedSynchronizationConfiguration" });
     case 12:
       return S.suspend(() =>
@@ -15149,12 +16402,12 @@ function __c115(j: number): any {
           registryId: S.String.pipe(T.HttpLabel("registryId")),
           recordId: S.String.pipe(T.HttpLabel("recordId")),
           name: S.optional(S.String),
-          description: S.optional(__S(2560, __c80, 0)),
+          description: S.optional(__S(2720, __c85, 0)),
           descriptorType: S.optional(S.String),
-          descriptors: S.optional(__S(3689, __c115, 9)),
+          descriptors: S.optional(__S(3913, __c122, 9)),
           recordVersion: S.optional(S.String),
-          synchronizationType: S.optional(__S(3690, __c115, 10)),
-          synchronizationConfiguration: S.optional(__S(3691, __c115, 11)),
+          synchronizationType: S.optional(__S(3914, __c122, 10)),
+          synchronizationConfiguration: S.optional(__S(3915, __c122, 11)),
           triggerSynchronization: S.optional(S.Boolean),
         }).pipe(
           T.all(
@@ -15169,7 +16422,7 @@ function __c115(j: number): any {
       ).annotate({ identifier: "UpdateRegistryRecordRequest" });
   }
 }
-function __c116(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15202,27 +16455,7 @@ function __c116(j: number): any {
       ).annotate({ identifier: "UpdateRegistryRecordStatusResponse" });
   }
 }
-function __c117(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.String,
-          allowedResourceOauth2ReturnUrls: S.optional(__S(2336, __c73, 0)),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/identities/UpdateWorkloadIdentity" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateWorkloadIdentityRequest" });
-  }
-}
-function __c118(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15232,7 +16465,7 @@ function __c118(j: number): any {
           agentRuntimeVersion: S.optional(S.String),
           description: S.optional(S.String),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/runtimes/{agentRuntimeId}/runtime-endpoints/" }),
@@ -15258,16 +16491,36 @@ function __c118(j: number): any {
       ).annotate({ identifier: "CreateAgentRuntimeEndpointResponse" });
   }
 }
-function __c119(j: number): any {
+function __c125(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          allowedResourceOauth2ReturnUrls: S.optional(__S(2368, __c74, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/identities/UpdateWorkloadIdentity" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateWorkloadIdentityRequest" });
+  }
+}
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           apiKey: S.optional(SensitiveString),
-          apiKeySecretConfig: S.optional(__S(3872, __c121, 0)),
+          apiKeySecretConfig: S.optional(__S(4064, __c127, 0)),
           apiKeySecretSource: S.optional(S.String),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/CreateApiKeyCredentialProvider" }),
@@ -15282,7 +16535,7 @@ function __c119(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          apiKeySecretArn: __S(3840, __c120, 0),
+          apiKeySecretArn: __S(3328, __c104, 0),
           apiKeySecretJsonKey: S.optional(S.String),
           apiKeySecretSource: S.optional(S.String),
           name: S.String,
@@ -15291,13 +16544,7 @@ function __c119(j: number): any {
       ).annotate({ identifier: "CreateApiKeyCredentialProviderResponse" });
   }
 }
-function __c120(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ secretArn: S.String })).annotate({ identifier: "Secret" });
-  }
-}
-function __c121(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ secretId: S.String, jsonKey: S.String })).annotate({
@@ -15305,7 +16552,7 @@ function __c121(j: number): any {
       });
   }
 }
-function __c122(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15313,14 +16560,14 @@ function __c122(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           executionRoleArn: S.optional(S.String),
-          networkConfiguration: __S(3936, __c123, 0),
-          recording: S.optional(__S(3968, __c124, 0)),
-          browserSigning: S.optional(__S(3969, __c124, 1)),
-          enterprisePolicies: S.optional(__S(3971, __c124, 3)),
-          certificates: S.optional(__S(3939, __c123, 3)),
-          filesystemConfigurations: S.optional(__S(3942, __c123, 6)),
+          networkConfiguration: __S(4128, __c129, 0),
+          recording: S.optional(__S(4160, __c130, 0)),
+          browserSigning: S.optional(__S(4161, __c130, 1)),
+          enterprisePolicies: S.optional(__S(4163, __c130, 3)),
+          certificates: S.optional(__S(4131, __c129, 3)),
+          filesystemConfigurations: S.optional(__S(4134, __c129, 6)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(T.all(T.Http({ method: "PUT", uri: "/browsers" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateBrowserRequest" });
     case 1:
@@ -15334,38 +16581,38 @@ function __c122(j: number): any {
       ).annotate({ identifier: "CreateBrowserResponse" });
   }
 }
-function __c123(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ networkMode: S.String, vpcConfig: S.optional(__S(3296, __c103, 0)) }),
+        S.Struct({ networkMode: S.String, vpcConfig: S.optional(__S(3360, __c105, 0)) }),
       ).annotate({ identifier: "BrowserNetworkConfiguration" });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ secretsManager: __S(3840, __c120, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ secretsManager: __S(3328, __c104, 0) })]);
     case 2:
-      return S.suspend(() => S.Struct({ location: __S(3937, __c123, 1) })).annotate({
+      return S.suspend(() => S.Struct({ location: __S(4129, __c129, 1) })).annotate({
         identifier: "Certificate",
       });
     case 3:
-      return S.Array(__S(3938, __c123, 2));
+      return S.Array(__S(4130, __c129, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({ accessPointArn: S.String, mountPath: S.String, fileSystemArn: S.String }),
       ).annotate({ identifier: "S3FilesConfiguration" });
     case 5:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ s3FilesConfiguration: __S(3940, __c123, 4) }),
-        /*@__PURE__*/ S.Struct({ efsConfiguration: __S(3940, __c123, 4) }),
+        /*@__PURE__*/ S.Struct({ s3FilesConfiguration: __S(4132, __c129, 4) }),
+        /*@__PURE__*/ S.Struct({ efsConfiguration: __S(4132, __c129, 4) }),
       ]);
     case 6:
-      return S.Array(__S(3941, __c123, 5));
+      return S.Array(__S(4133, __c129, 5));
   }
 }
-function __c124(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ enabled: S.optional(S.Boolean), s3Location: S.optional(__S(3328, __c104, 0)) }),
+        S.Struct({ enabled: S.optional(S.Boolean), s3Location: S.optional(__S(3392, __c106, 0)) }),
       ).annotate({ identifier: "RecordingConfig" });
     case 1:
       return S.suspend(() => S.Struct({ enabled: S.Boolean })).annotate({
@@ -15373,13 +16620,13 @@ function __c124(j: number): any {
       });
     case 2:
       return S.suspend(() =>
-        S.Struct({ location: __S(3329, __c104, 1), type: S.optional(S.String) }),
+        S.Struct({ location: __S(3393, __c106, 1), type: S.optional(S.String) }),
       ).annotate({ identifier: "BrowserEnterprisePolicy" });
     case 3:
-      return S.Array(__S(3970, __c124, 2));
+      return S.Array(__S(4162, __c130, 2));
   }
 }
-function __c125(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15387,7 +16634,7 @@ function __c125(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(T.Http({ method: "PUT", uri: "/browser-profiles" }), svc, auth, proto, ver, rules),
         ),
@@ -15403,17 +16650,17 @@ function __c125(j: number): any {
       ).annotate({ identifier: "CreateBrowserProfileResponse" });
   }
 }
-function __c126(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           description: S.optional(SensitiveString),
-          permissionsConfiguration: __S(4064, __c127, 0),
+          permissionsConfiguration: __S(4256, __c133, 0),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(2848, __c89, 0)),
-          computeConfiguration: __S(4082, __c127, 18),
+          tags: S.optional(__S(2880, __c90, 0)),
+          computeConfiguration: __S(4275, __c133, 19),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/capacity-providers" }),
@@ -15436,14 +16683,14 @@ function __c126(j: number): any {
       ).annotate({ identifier: "CreateCapacityProviderOutput" });
   }
 }
-function __c127(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ capacityProviderOperatorRoleArn: S.String })).annotate({
         identifier: "PermissionsConfiguration",
       });
     case 1:
-      return S.suspend(() => S.Struct({ allowedInstanceTypes: __S(2336, __c73, 0) })).annotate({
+      return S.suspend(() => S.Struct({ allowedInstanceTypes: __S(2368, __c74, 0) })).annotate({
         identifier: "InstanceRequirements",
       });
     case 2:
@@ -15465,17 +16712,17 @@ function __c127(j: number): any {
         S.Struct({
           deviceName: S.optional(S.String),
           virtualName: S.optional(S.String),
-          ebs: S.optional(__S(4066, __c127, 2)),
+          ebs: S.optional(__S(4258, __c133, 2)),
         }),
       ).annotate({ identifier: "EphemeralBlockDeviceMapping" });
     case 4:
-      return S.Array(__S(4067, __c127, 3));
+      return S.Array(__S(4259, __c133, 3));
     case 5:
       return S.suspend(() => S.Struct({ licenseConfigurationArn: S.String })).annotate({
         identifier: "LicenseSpecification",
       });
     case 6:
-      return S.Array(__S(4069, __c127, 5));
+      return S.Array(__S(4261, __c133, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -15487,30 +16734,35 @@ function __c127(j: number): any {
       return S.suspend(() =>
         S.Struct({
           capacityReservationPreference: S.optional(S.String),
-          capacityReservationTarget: S.optional(__S(4071, __c127, 7)),
+          capacityReservationTarget: S.optional(__S(4263, __c133, 7)),
         }),
       ).annotate({ identifier: "CapacityReservationSpecification" });
     case 9:
+      return S.suspend(() => S.Struct({ nestedVirtualization: S.optional(S.String) })).annotate({
+        identifier: "CpuOptions",
+      });
+    case 10:
       return S.suspend(() =>
         S.Struct({
           operatingSystem: S.String,
-          instanceRequirements: __S(4065, __c127, 1),
-          ephemeralVolumes: S.optional(__S(4068, __c127, 4)),
+          instanceRequirements: __S(4257, __c133, 1),
+          ephemeralVolumes: S.optional(__S(4260, __c133, 4)),
           monitoring: S.optional(S.String),
-          licenseSpecifications: S.optional(__S(4070, __c127, 6)),
-          capacityReservationSpecification: S.optional(__S(4072, __c127, 8)),
+          licenseSpecifications: S.optional(__S(4262, __c133, 6)),
+          capacityReservationSpecification: S.optional(__S(4264, __c133, 8)),
           sshKeyName: S.optional(S.String),
           instanceProfileArn: S.optional(S.String),
-          propagatedTags: S.optional(__S(2848, __c89, 0)),
+          propagatedTags: S.optional(__S(2880, __c90, 0)),
+          cpuOptions: S.optional(__S(4265, __c133, 9)),
         }),
       ).annotate({ identifier: "LaunchParameters" });
-    case 10:
-      return S.Union([/*@__PURE__*/ S.Struct({ launchParameters: __S(4073, __c127, 9) })]);
     case 11:
-      return S.suspend(() =>
-        S.Struct({ subnets: __S(2336, __c73, 0), securityGroups: __S(2336, __c73, 0) }),
-      ).annotate({ identifier: "VpcConfiguration" });
+      return S.Union([/*@__PURE__*/ S.Struct({ launchParameters: __S(4266, __c133, 10) })]);
     case 12:
+      return S.suspend(() =>
+        S.Struct({ subnets: __S(2368, __c74, 0), securityGroups: __S(2368, __c74, 0) }),
+      ).annotate({ identifier: "VpcConfiguration" });
+    case 13:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -15523,15 +16775,15 @@ function __c127(j: number): any {
           snapshotId: S.optional(S.String),
         }),
       ).annotate({ identifier: "EbsVolumeConfiguration" });
-    case 13:
-      return S.Union([/*@__PURE__*/ S.Struct({ ebsConfiguration: __S(4076, __c127, 12) })]);
     case 14:
-      return S.Array(__S(4077, __c127, 13));
+      return S.Union([/*@__PURE__*/ S.Struct({ ebsConfiguration: __S(4269, __c133, 13) })]);
     case 15:
+      return S.Array(__S(4270, __c133, 14));
+    case 16:
       return S.suspend(() =>
         S.Struct({ idleInstanceTimeout: S.optional(S.Number), maxLifetime: S.optional(S.Number) }),
       ).annotate({ identifier: "InstanceLifecycleConfiguration" });
-    case 16:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           volumeType: S.optional(S.String),
@@ -15542,21 +16794,21 @@ function __c127(j: number): any {
           freeSpaceGiB: S.optional(S.Number),
         }),
       ).annotate({ identifier: "RootVolumeConfiguration" });
-    case 17:
+    case 18:
       return S.suspend(() =>
         S.Struct({
-          launchTemplateSource: __S(4074, __c127, 10),
-          vpcConfiguration: __S(4075, __c127, 11),
-          volumes: S.optional(__S(4078, __c127, 14)),
-          lifecycleConfiguration: S.optional(__S(4079, __c127, 15)),
-          rootVolume: S.optional(__S(4080, __c127, 16)),
+          launchTemplateSource: __S(4267, __c133, 11),
+          vpcConfiguration: __S(4268, __c133, 12),
+          volumes: S.optional(__S(4271, __c133, 15)),
+          lifecycleConfiguration: S.optional(__S(4272, __c133, 16)),
+          rootVolume: S.optional(__S(4273, __c133, 17)),
         }),
       ).annotate({ identifier: "Ec2Configuration" });
-    case 18:
-      return S.Union([/*@__PURE__*/ S.Struct({ ec2Configuration: __S(4081, __c127, 17) })]);
+    case 19:
+      return S.Union([/*@__PURE__*/ S.Struct({ ec2Configuration: __S(4274, __c133, 18) })]);
   }
 }
-function __c128(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15564,11 +16816,11 @@ function __c128(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           executionRoleArn: S.optional(S.String),
-          networkConfiguration: __S(3936, __c123, 0),
-          certificates: S.optional(__S(3939, __c123, 3)),
-          filesystemConfigurations: S.optional(__S(3942, __c123, 6)),
+          networkConfiguration: __S(4128, __c129, 0),
+          certificates: S.optional(__S(4131, __c129, 3)),
+          filesystemConfigurations: S.optional(__S(4134, __c129, 6)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(T.Http({ method: "PUT", uri: "/code-interpreters" }), svc, auth, proto, ver, rules),
         ),
@@ -15584,7 +16836,7 @@ function __c128(j: number): any {
       ).annotate({ identifier: "CreateCodeInterpreterResponse" });
   }
 }
-function __c129(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15592,12 +16844,12 @@ function __c129(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           bundleName: S.String,
           description: S.optional(SensitiveString),
-          components: __S(4193, __c131, 1),
+          components: __S(4385, __c137, 1),
           branchName: S.optional(S.String),
           commitMessage: S.optional(S.String),
-          createdBy: S.optional(__S(4160, __c130, 0)),
+          createdBy: S.optional(__S(4352, __c136, 0)),
           kmsKeyArn: S.optional(S.String),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/configuration-bundles/create" }),
@@ -15620,7 +16872,7 @@ function __c129(j: number): any {
       ).annotate({ identifier: "CreateConfigurationBundleResponse" });
   }
 }
-function __c130(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ name: S.String, arn: S.optional(S.String) })).annotate({
@@ -15628,27 +16880,27 @@ function __c130(j: number): any {
       });
   }
 }
-function __c131(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ configuration: S.Any })).annotate({
         identifier: "ComponentConfiguration",
       });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(4192, __c131, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(4384, __c137, 0).pipe(S.optional));
   }
 }
-function __c132(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           executionRoleArn: S.String,
-          idpConfig: __S(4288, __c134, 0),
+          idpConfig: __S(4480, __c140, 0),
           name: S.String,
-          sources: __S(4257, __c133, 1),
+          sources: __S(4449, __c139, 1),
           description: S.optional(S.String),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/CreateConsentPortal" }),
@@ -15662,36 +16914,36 @@ function __c132(j: number): any {
       ).annotate({ identifier: "CreateConsentPortalRequest" });
   }
 }
-function __c133(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ identifier: S.String, type: S.String })).annotate({
         identifier: "ConsentPortalSource",
       });
     case 1:
-      return S.Array(__S(4256, __c133, 0));
+      return S.Array(__S(4448, __c139, 0));
   }
 }
-function __c134(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           credentialProviderArn: S.String,
-          scopes: __S(2336, __c73, 0),
+          scopes: __S(2368, __c74, 0),
           audience: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConsentPortalIdpConfig" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          sources: __S(4257, __c133, 1),
+          sources: __S(4449, __c139, 1),
           consentPortalArn: S.String,
           consentPortalId: S.String,
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           description: S.optional(S.String),
           executionRoleArn: S.String,
-          idpConfig: __S(4288, __c134, 0),
+          idpConfig: __S(4480, __c140, 0),
           name: S.String,
           portalUrl: S.optional(S.String),
           status: S.String,
@@ -15701,7 +16953,7 @@ function __c134(j: number): any {
       ).annotate({ identifier: "CreateConsentPortalResponse" });
   }
 }
-function __c135(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15709,10 +16961,10 @@ function __c135(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           datasetName: S.String,
           description: S.optional(S.String),
-          source: __S(2370, __c74, 2),
-          schemaType: S.String,
+          source: S.optional(__S(2402, __c75, 2)),
+          schemaType: S.optional(S.String),
           kmsKeyArn: S.optional(S.String),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/datasets" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateDatasetRequest" });
     case 1:
@@ -15726,7 +16978,7 @@ function __c135(j: number): any {
       ).annotate({ identifier: "CreateDatasetResponse" });
   }
 }
-function __c136(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15756,7 +17008,7 @@ function __c136(j: number): any {
       ).annotate({ identifier: "CreateDatasetVersionResponse" });
   }
 }
-function __c137(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15764,10 +17016,10 @@ function __c137(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           evaluatorName: S.String,
           description: S.optional(SensitiveString),
-          evaluatorConfig: __S(4430, __c138, 14),
+          evaluatorConfig: __S(4625, __c144, 17),
           level: S.String,
           kmsKeyArn: S.optional(S.String),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/evaluators/create" }),
@@ -15790,88 +17042,104 @@ function __c137(j: number): any {
       ).annotate({ identifier: "CreateEvaluatorResponse" });
   }
 }
-function __c138(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ definition: S.String, value: S.Number, label: S.String }),
       ).annotate({ identifier: "NumericalScaleDefinition" });
     case 1:
-      return S.Array(__S(4416, __c138, 0));
+      return S.Array(__S(4608, __c144, 0));
     case 2:
       return S.suspend(() => S.Struct({ definition: S.String, label: S.String })).annotate({
         identifier: "CategoricalScaleDefinition",
       });
     case 3:
-      return S.Array(__S(4418, __c138, 2));
+      return S.Array(__S(4610, __c144, 2));
     case 4:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ numerical: __S(4417, __c138, 1) }),
-        /*@__PURE__*/ S.Struct({ categorical: __S(4419, __c138, 3) }),
+        /*@__PURE__*/ S.Struct({ numerical: __S(4609, __c144, 1) }),
+        /*@__PURE__*/ S.Struct({ categorical: __S(4611, __c144, 3) }),
       ]);
     case 5:
+      return S.suspend(() =>
+        S.Struct({
+          dimensionName: S.String,
+          dimensionInstruction: SensitiveString,
+          dimensionRatingScale: __S(4612, __c144, 4),
+        }),
+      ).annotate({ identifier: "EvaluationDimension" });
+    case 6:
+      return S.Array(__S(4613, __c144, 5));
+    case 7:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ numerical: __S(4609, __c144, 1) }),
+        /*@__PURE__*/ S.Struct({ categorical: __S(4611, __c144, 3) }),
+        /*@__PURE__*/ S.Struct({ multiDimensional: __S(4614, __c144, 6) }),
+      ]);
+    case 8:
       return S.suspend(() =>
         S.Struct({
           maxTokens: S.optional(S.Number),
           temperature: S.optional(S.Number),
           topP: S.optional(S.Number),
-          stopSequences: S.optional(__S(2336, __c73, 0)),
+          stopSequences: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "InferenceConfiguration" });
-    case 6:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           modelId: S.String,
-          inferenceConfig: S.optional(__S(4421, __c138, 5)),
+          inferenceConfig: S.optional(__S(4616, __c144, 8)),
           additionalModelRequestFields: S.optional(S.Any),
         }),
       ).annotate({ identifier: "BedrockEvaluatorModelConfig" });
-    case 7:
+    case 10:
       return S.suspend(() => S.Struct({ effort: S.optional(S.String) })).annotate({
         identifier: "ReasoningConfiguration",
       });
-    case 8:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           modelId: S.String,
           maxOutputTokens: S.optional(S.Number),
           temperature: S.optional(S.Number),
           topP: S.optional(S.Number),
-          reasoning: S.optional(__S(4423, __c138, 7)),
+          reasoning: S.optional(__S(4618, __c144, 10)),
         }),
       ).annotate({ identifier: "OpenResponsesEvaluatorModelConfig" });
-    case 9:
+    case 12:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ bedrockEvaluatorModelConfig: __S(4422, __c138, 6) }),
-        /*@__PURE__*/ S.Struct({ responsesEvaluatorModelConfig: __S(4424, __c138, 8) }),
+        /*@__PURE__*/ S.Struct({ bedrockEvaluatorModelConfig: __S(4617, __c144, 9) }),
+        /*@__PURE__*/ S.Struct({ responsesEvaluatorModelConfig: __S(4619, __c144, 11) }),
       ]);
-    case 10:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           instructions: SensitiveString,
-          ratingScale: __S(4420, __c138, 4),
-          modelConfig: __S(4425, __c138, 9),
+          ratingScale: __S(4615, __c144, 7),
+          modelConfig: __S(4620, __c144, 12),
         }),
       ).annotate({ identifier: "LlmAsAJudgeEvaluatorConfig" });
-    case 11:
+    case 14:
       return S.suspend(() =>
         S.Struct({ lambdaArn: S.String, lambdaTimeoutInSeconds: S.optional(S.Number) }),
       ).annotate({ identifier: "LambdaEvaluatorConfig" });
-    case 12:
-      return S.Union([/*@__PURE__*/ S.Struct({ lambdaConfig: __S(4427, __c138, 11) })]);
-    case 13:
+    case 15:
+      return S.Union([/*@__PURE__*/ S.Struct({ lambdaConfig: __S(4622, __c144, 14) })]);
+    case 16:
       return S.suspend(() =>
-        S.Struct({ baseEvaluatorId: S.String, modelConfig: __S(4425, __c138, 9) }),
+        S.Struct({ baseEvaluatorId: S.String, modelConfig: __S(4620, __c144, 12) }),
       ).annotate({ identifier: "DerivedEvaluatorConfig" });
-    case 14:
+    case 17:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ llmAsAJudge: __S(4426, __c138, 10) }),
-        /*@__PURE__*/ S.Struct({ codeBased: __S(4428, __c138, 12) }),
-        /*@__PURE__*/ S.Struct({ derived: __S(4429, __c138, 13) }),
+        /*@__PURE__*/ S.Struct({ llmAsAJudge: __S(4621, __c144, 13) }),
+        /*@__PURE__*/ S.Struct({ codeBased: __S(4623, __c144, 15) }),
+        /*@__PURE__*/ S.Struct({ derived: __S(4624, __c144, 16) }),
       ]);
   }
 }
-function __c139(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15881,25 +17149,27 @@ function __c139(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           roleArn: S.String,
           protocolType: S.optional(S.String),
-          protocolConfiguration: S.optional(__S(4515, __c141, 3)),
+          protocolConfiguration: S.optional(__S(4707, __c147, 3)),
           authorizerType: S.String,
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           kmsKeyArn: S.optional(S.String),
-          interceptorConfigurations: S.optional(__S(4522, __c141, 10)),
-          policyEngineConfiguration: S.optional(__S(4523, __c141, 11)),
+          interceptorConfigurations: S.optional(__S(4715, __c147, 11)),
+          policyEngineConfiguration: S.optional(__S(4716, __c147, 12)),
           exceptionLevel: S.optional(S.String),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
+          domainOverride: S.optional(__S(4717, __c147, 13)),
+          workloadIdentityTemplateArn: S.optional(S.String),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/gateways/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateGatewayRequest" });
   }
 }
-function __c140(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c141(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ sessionTimeoutInSeconds: S.optional(S.Number) })).annotate({
@@ -15912,60 +17182,73 @@ function __c141(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          supportedVersions: S.optional(__S(2336, __c73, 0)),
+          supportedVersions: S.optional(__S(2368, __c74, 0)),
           instructions: S.optional(SensitiveString),
           searchType: S.optional(S.String),
-          sessionConfiguration: S.optional(__S(4512, __c141, 0)),
-          streamingConfiguration: S.optional(__S(4513, __c141, 1)),
+          sessionConfiguration: S.optional(__S(4704, __c147, 0)),
+          streamingConfiguration: S.optional(__S(4705, __c147, 1)),
           disableMcpListToolsPagination: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "MCPGatewayConfiguration" });
     case 3:
-      return S.Union([/*@__PURE__*/ S.Struct({ mcp: __S(4514, __c141, 2) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ mcp: __S(4706, __c147, 2) })]);
     case 4:
-      return S.Union([/*@__PURE__*/ S.Struct({ lambda: __S(3428, __c107, 4) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ lambda: __S(3488, __c109, 0) })]);
     case 5:
       return S.Union([/*@__PURE__*/ S.Struct({ field: S.String })]);
     case 6:
-      return S.Array(__S(4517, __c141, 5));
+      return S.Array(__S(4709, __c147, 5));
     case 7:
-      return S.suspend(() => S.Struct({ exclude: __S(4518, __c141, 6) })).annotate({
+      return S.suspend(() => S.Struct({ exclude: __S(4710, __c147, 6) })).annotate({
         identifier: "InterceptorPayloadFilter",
       });
     case 8:
       return S.suspend(() =>
         S.Struct({
           passRequestHeaders: S.Boolean,
-          payloadFilter: S.optional(__S(4519, __c141, 7)),
+          payloadFilter: S.optional(__S(4711, __c147, 7)),
         }),
       ).annotate({ identifier: "InterceptorInputConfiguration" });
     case 9:
+      return S.suspend(() => S.Struct({ maxEventsPerInvocation: S.optional(S.Number) })).annotate({
+        identifier: "ResponseStreamingConfiguration",
+      });
+    case 10:
       return S.suspend(() =>
         S.Struct({
-          interceptor: __S(4516, __c141, 4),
-          interceptionPoints: __S(4480, __c140, 0),
-          inputConfiguration: S.optional(__S(4520, __c141, 8)),
+          interceptor: __S(4708, __c147, 4),
+          interceptionPoints: __S(4672, __c146, 0),
+          inputConfiguration: S.optional(__S(4712, __c147, 8)),
+          responseInterceptionMode: S.optional(S.String),
+          responseStreamingConfiguration: S.optional(__S(4713, __c147, 9)),
         }),
       ).annotate({ identifier: "GatewayInterceptorConfiguration" });
-    case 10:
-      return S.Array(__S(4521, __c141, 9));
     case 11:
+      return S.Array(__S(4714, __c147, 10));
+    case 12:
       return S.suspend(() => S.Struct({ arn: S.String, mode: S.String })).annotate({
         identifier: "GatewayPolicyEngineConfiguration",
       });
-    case 12:
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          defaultDomain: S.String,
+          alternateDomains: S.optional(__S(2368, __c74, 0)),
+        }).pipe(S.encodeKeys({ defaultDomain: "default" })),
+      ).annotate({ identifier: "DomainOverride" });
+    case 14:
       return S.suspend(() => S.Struct({ arn: S.optional(S.String) })).annotate({
         identifier: "LambdaTransformConfiguration",
       });
-    case 13:
-      return S.suspend(() => S.Struct({ lambda: S.optional(__S(4524, __c141, 12)) })).annotate({
+    case 15:
+      return S.suspend(() => S.Struct({ lambda: S.optional(__S(4718, __c147, 14)) })).annotate({
         identifier: "CustomTransformConfiguration",
       });
-    case 14:
+    case 16:
       return S.suspend(() => S.Struct({ failureMode: S.optional(S.String) })).annotate({
         identifier: "WafConfiguration",
       });
-    case 15:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           gatewayArn: S.String,
@@ -15974,27 +17257,29 @@ function __c141(j: number): any {
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          statusReasons: S.optional(__S(2336, __c73, 0)),
+          statusReasons: S.optional(__S(2368, __c74, 0)),
           name: S.String,
           description: S.optional(SensitiveString),
           roleArn: S.optional(S.String),
           protocolType: S.optional(S.String),
-          protocolConfiguration: S.optional(__S(4515, __c141, 3)),
+          protocolConfiguration: S.optional(__S(4707, __c147, 3)),
           authorizerType: S.String,
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           kmsKeyArn: S.optional(S.String),
-          customTransformConfiguration: S.optional(__S(4525, __c141, 13)),
-          interceptorConfigurations: S.optional(__S(4522, __c141, 10)),
-          policyEngineConfiguration: S.optional(__S(4523, __c141, 11)),
-          workloadIdentityDetails: S.optional(__S(3456, __c108, 0)),
+          customTransformConfiguration: S.optional(__S(4719, __c147, 15)),
+          interceptorConfigurations: S.optional(__S(4715, __c147, 11)),
+          policyEngineConfiguration: S.optional(__S(4716, __c147, 12)),
+          workloadIdentityDetails: S.optional(__S(3552, __c111, 0)),
           exceptionLevel: S.optional(S.String),
           webAclArn: S.optional(S.String),
-          wafConfiguration: S.optional(__S(4526, __c141, 14)),
+          wafConfiguration: S.optional(__S(4720, __c147, 16)),
+          domainOverride: S.optional(__S(4717, __c147, 13)),
+          workloadIdentityTemplateArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateGatewayResponse" });
   }
 }
-function __c142(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16003,8 +17288,8 @@ function __c142(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           rateLimitId: S.optional(S.String),
           description: S.optional(S.String),
-          dimensionKeys: __S(2336, __c73, 0),
-          entries: __S(2883, __c90, 3),
+          dimensionKeys: __S(2368, __c74, 0),
+          entries: __S(2915, __c91, 3),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/gateways/{gatewayIdentifier}/rate-limits" }),
@@ -16018,7 +17303,7 @@ function __c142(j: number): any {
       ).annotate({ identifier: "CreateGatewayRateLimitRequest" });
   }
 }
-function __c143(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16026,8 +17311,8 @@ function __c143(j: number): any {
           gatewayIdentifier: S.String.pipe(T.HttpLabel("gatewayIdentifier")),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           priority: S.Number,
-          conditions: S.optional(__S(4614, __c144, 6)),
-          actions: __S(4626, __c144, 18),
+          conditions: S.optional(__S(4809, __c150, 9)),
+          actions: __S(4826, __c150, 26),
           description: S.optional(S.String),
         }).pipe(
           T.all(
@@ -16046,105 +17331,153 @@ function __c143(j: number): any {
           ruleId: S.String,
           gatewayArn: S.String,
           priority: S.Number,
-          conditions: S.optional(__S(4614, __c144, 6)),
-          actions: __S(4626, __c144, 18),
+          conditions: S.optional(__S(4809, __c150, 9)),
+          actions: __S(4826, __c150, 26),
           description: S.optional(S.String),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          system: S.optional(__S(4627, __c144, 19)),
+          system: S.optional(__S(4827, __c150, 27)),
         }),
       ).annotate({ identifier: "CreateGatewayRuleResponse" });
   }
 }
-function __c144(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ arn: S.String, operator: S.optional(S.String) })).annotate({
         identifier: "IamPrincipal",
       });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ iamPrincipal: __S(4608, __c144, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ iamPrincipal: __S(4800, __c150, 0) })]);
     case 2:
-      return S.Array(__S(4609, __c144, 1));
+      return S.Array(__S(4801, __c150, 1));
     case 3:
-      return S.suspend(() => S.Struct({ anyOf: __S(4610, __c144, 2) })).annotate({
+      return S.suspend(() => S.Struct({ anyOf: __S(4802, __c150, 2) })).annotate({
         identifier: "MatchPrincipals",
       });
     case 4:
-      return S.suspend(() => S.Struct({ anyOf: __S(2336, __c73, 0) })).annotate({
+      return S.suspend(() => S.Struct({ anyOf: __S(2368, __c74, 0) })).annotate({
         identifier: "MatchPaths",
       });
     case 5:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ matchPrincipals: __S(4611, __c144, 3) }),
-        /*@__PURE__*/ S.Struct({ matchPaths: __S(4612, __c144, 4) }),
-      ]);
+      return S.suspend(() =>
+        S.Struct({ value: S.String, operator: S.optional(S.String) }),
+      ).annotate({ identifier: "MatchModelEntry" });
     case 6:
-      return S.Array(__S(4613, __c144, 5));
+      return S.Array(__S(4805, __c150, 5));
     case 7:
+      return S.suspend(() => S.Struct({ anyOf: __S(4806, __c150, 6) })).annotate({
+        identifier: "MatchModels",
+      });
+    case 8:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ matchPrincipals: __S(4803, __c150, 3) }),
+        /*@__PURE__*/ S.Struct({ matchPaths: __S(4804, __c150, 4) }),
+        /*@__PURE__*/ S.Struct({ matchModels: __S(4807, __c150, 7) }),
+      ]);
+    case 9:
+      return S.Array(__S(4808, __c150, 8));
+    case 10:
       return S.suspend(() => S.Struct({ bundleArn: S.String, bundleVersion: S.String })).annotate({
         identifier: "StaticOverride",
       });
-    case 8:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           weight: S.Number,
-          configurationBundle: __S(4615, __c144, 7),
+          configurationBundle: __S(4810, __c150, 10),
           description: S.optional(S.String),
-          metadata: S.optional(__S(2848, __c89, 0)),
+          metadata: S.optional(__S(2880, __c90, 0)),
         }),
       ).annotate({ identifier: "TrafficSplitEntry" });
-    case 9:
-      return S.Array(__S(4616, __c144, 8));
-    case 10:
-      return S.suspend(() => S.Struct({ trafficSplit: __S(4617, __c144, 9) })).annotate({
+    case 12:
+      return S.Array(__S(4811, __c150, 11));
+    case 13:
+      return S.suspend(() => S.Struct({ trafficSplit: __S(4812, __c150, 12) })).annotate({
         identifier: "WeightedOverride",
       });
-    case 11:
+    case 14:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ staticOverride: __S(4615, __c144, 7) }),
-        /*@__PURE__*/ S.Struct({ weightedOverride: __S(4618, __c144, 10) }),
+        /*@__PURE__*/ S.Struct({ staticOverride: __S(4810, __c150, 10) }),
+        /*@__PURE__*/ S.Struct({ weightedOverride: __S(4813, __c150, 13) }),
       ]);
-    case 12:
-      return S.suspend(() => S.Struct({ targetName: SensitiveString })).annotate({
-        identifier: "StaticRoute",
-      });
-    case 13:
+    case 15:
       return S.suspend(() =>
         S.Struct({
+          statusCodes: S.optional(__S(2368, __c74, 0)),
+          errors: S.optional(__S(4672, __c146, 0)),
+        }),
+      ).annotate({ identifier: "FallbackTriggers" });
+    case 16:
+      return S.suspend(() => S.Struct({ mode: S.optional(S.String) })).annotate({
+        identifier: "CircuitBreakerConfiguration",
+      });
+    case 17:
+      return S.suspend(() =>
+        S.Struct({
+          targetName: SensitiveString,
+          model: S.optional(S.String),
+          triggerOn: S.optional(__S(4815, __c150, 15)),
+          firstByteTimeoutMilliseconds: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "FallbackTarget" });
+    case 18:
+      return S.Array(__S(4817, __c150, 17));
+    case 19:
+      return S.suspend(() =>
+        S.Struct({
+          triggerOn: S.optional(__S(4815, __c150, 15)),
+          firstByteTimeoutMilliseconds: S.optional(S.Number),
+          circuitBreaker: S.optional(__S(4816, __c150, 16)),
+          targetFallback: __S(4818, __c150, 18),
+        }),
+      ).annotate({ identifier: "Fallback" });
+    case 20:
+      return S.suspend(() =>
+        S.Struct({
+          targetName: SensitiveString,
+          model: S.optional(S.String),
+          fallback: S.optional(__S(4819, __c150, 19)),
+        }),
+      ).annotate({ identifier: "StaticRoute" });
+    case 21:
+      return S.suspend(() =>
+        S.Struct({
+          targetName: SensitiveString,
+          model: S.optional(S.String),
+          fallback: S.optional(__S(4819, __c150, 19)),
           name: S.String,
           weight: S.Number,
-          targetName: SensitiveString,
           description: S.optional(S.String),
-          metadata: S.optional(__S(2848, __c89, 0)),
+          metadata: S.optional(__S(2880, __c90, 0)),
         }),
       ).annotate({ identifier: "TargetTrafficSplitEntry" });
-    case 14:
-      return S.Array(__S(4621, __c144, 13));
-    case 15:
-      return S.suspend(() => S.Struct({ trafficSplit: __S(4622, __c144, 14) })).annotate({
+    case 22:
+      return S.Array(__S(4821, __c150, 21));
+    case 23:
+      return S.suspend(() => S.Struct({ trafficSplit: __S(4822, __c150, 22) })).annotate({
         identifier: "WeightedRoute",
       });
-    case 16:
+    case 24:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ staticRoute: __S(4620, __c144, 12) }),
-        /*@__PURE__*/ S.Struct({ weightedRoute: __S(4623, __c144, 15) }),
+        /*@__PURE__*/ S.Struct({ staticRoute: __S(4820, __c150, 20) }),
+        /*@__PURE__*/ S.Struct({ weightedRoute: __S(4823, __c150, 23) }),
       ]);
-    case 17:
+    case 25:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ configurationBundle: __S(4619, __c144, 11) }),
-        /*@__PURE__*/ S.Struct({ routeToTarget: __S(4624, __c144, 16) }),
+        /*@__PURE__*/ S.Struct({ configurationBundle: __S(4814, __c150, 14) }),
+        /*@__PURE__*/ S.Struct({ routeToTarget: __S(4824, __c150, 24) }),
       ]);
-    case 18:
-      return S.Array(__S(4625, __c144, 17));
-    case 19:
+    case 26:
+      return S.Array(__S(4825, __c150, 25));
+    case 27:
       return S.suspend(() => S.Struct({ managedBy: S.String })).annotate({
         identifier: "SystemManagedBlock",
       });
   }
 }
-function __c145(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16153,11 +17486,11 @@ function __c145(j: number): any {
           name: S.optional(SensitiveString),
           description: S.optional(SensitiveString),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          targetConfiguration: __S(4806, __c150, 6),
-          credentialProviderConfigurations: S.optional(__S(4811, __c150, 11)),
-          metadataConfiguration: S.optional(__S(4812, __c150, 12)),
-          privateEndpoint: S.optional(__S(3362, __c105, 2)),
-          certificateConfigurations: S.optional(__S(4815, __c150, 15)),
+          targetConfiguration: __S(4998, __c156, 6),
+          credentialProviderConfigurations: S.optional(__S(5003, __c156, 11)),
+          metadataConfiguration: S.optional(__S(5004, __c156, 12)),
+          privateEndpoint: S.optional(__S(3426, __c107, 2)),
+          certificateConfigurations: S.optional(__S(3429, __c107, 5)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/gateways/{gatewayIdentifier}/targets/" }),
@@ -16171,37 +17504,41 @@ function __c145(j: number): any {
       ).annotate({ identifier: "CreateGatewayTargetRequest" });
   }
 }
-function __c146(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ SensitiveString.pipe(S.optional));
   }
 }
-function __c147(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           providerArn: S.String,
-          scopes: __S(2336, __c73, 0),
-          customParameters: S.optional(__S(4672, __c146, 0)),
+          scopes: __S(2368, __c74, 0),
+          customParameters: S.optional(__S(4864, __c152, 0)),
           grantType: S.optional(S.String),
           defaultReturnUrl: S.optional(S.String),
         }),
       ).annotate({ identifier: "OAuthCredentialProvider" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ service: S.String, region: S.optional(S.String) }),
+      ).annotate({ identifier: "IamCredentialProvider" });
   }
 }
-function __c148(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ authorizationUrl: S.String, userId: S.optional(S.String) }),
       ).annotate({ identifier: "OAuth2AuthorizationData" });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ oauth2: __S(4736, __c148, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ oauth2: __S(4928, __c154, 0) })]);
   }
 }
-function __c149(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16209,13 +17546,13 @@ function __c149(j: number): any {
       ).annotate({ identifier: "S3Configuration" });
     case 1:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ s3: __S(4768, __c149, 0) }),
+        /*@__PURE__*/ S.Struct({ s3: __S(4960, __c155, 0) }),
         /*@__PURE__*/ S.Struct({ inlinePayload: SensitiveString }),
       ]);
     case 2:
       return S.Record(
         S.String,
-        /*@__PURE__*/ S.suspend((): S.Schema<SchemaDefinition> => __S(4771, __c149, 3))
+        /*@__PURE__*/ S.suspend((): S.Schema<SchemaDefinition> => __S(4963, __c155, 3))
           .annotate({ identifier: "SchemaDefinition" })
           .pipe(S.optional),
       );
@@ -16224,11 +17561,11 @@ function __c149(j: number): any {
         S.Struct({
           type: S.String,
           properties: S.optional(
-            S.suspend(() => __S(4770, __c149, 2)).annotate({ identifier: "SchemaProperties" }),
+            S.suspend(() => __S(4962, __c155, 2)).annotate({ identifier: "SchemaProperties" }),
           ),
-          required: S.optional(__S(2336, __c73, 0)),
+          required: S.optional(__S(2368, __c74, 0)),
           items: S.optional(
-            S.suspend((): S.Schema<SchemaDefinition> => __S(4771, __c149, 3)).annotate({
+            S.suspend((): S.Schema<SchemaDefinition> => __S(4963, __c155, 3)).annotate({
               identifier: "SchemaDefinition",
             }),
           ),
@@ -16240,26 +17577,26 @@ function __c149(j: number): any {
         S.Struct({
           name: S.String,
           description: S.String,
-          inputSchema: __S(4771, __c149, 3),
-          outputSchema: S.optional(__S(4771, __c149, 3)),
+          inputSchema: __S(4963, __c155, 3),
+          outputSchema: S.optional(__S(4963, __c155, 3)),
         }),
       ).annotate({ identifier: "ToolDefinition" });
     case 5:
-      return S.Array(__S(4772, __c149, 4));
+      return S.Array(__S(4964, __c155, 4));
     case 6:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ s3: __S(4768, __c149, 0) }),
-        /*@__PURE__*/ S.Struct({ inlinePayload: __S(4773, __c149, 5) }),
+        /*@__PURE__*/ S.Struct({ s3: __S(4960, __c155, 0) }),
+        /*@__PURE__*/ S.Struct({ inlinePayload: __S(4965, __c155, 5) }),
       ]);
     case 7:
       return S.suspend(() =>
-        S.Struct({ lambdaArn: S.String, toolSchema: __S(4774, __c149, 6) }),
+        S.Struct({ lambdaArn: S.String, toolSchema: __S(4966, __c155, 6) }),
       ).annotate({ identifier: "McpLambdaTargetConfiguration" });
     case 8:
       return S.suspend(() =>
         S.Struct({
           endpoint: S.String,
-          mcpToolSchema: S.optional(__S(4769, __c149, 1)),
+          mcpToolSchema: S.optional(__S(4961, __c155, 1)),
           listingMode: S.optional(S.String),
           resourcePriority: S.optional(S.Number),
         }),
@@ -16274,18 +17611,18 @@ function __c149(j: number): any {
         }),
       ).annotate({ identifier: "ApiGatewayToolOverride" });
     case 10:
-      return S.Array(__S(4777, __c149, 9));
+      return S.Array(__S(4969, __c155, 9));
     case 11:
       return S.suspend(() =>
-        S.Struct({ filterPath: S.String, methods: __S(4480, __c140, 0) }),
+        S.Struct({ filterPath: S.String, methods: __S(4672, __c146, 0) }),
       ).annotate({ identifier: "ApiGatewayToolFilter" });
     case 12:
-      return S.Array(__S(4779, __c149, 11));
+      return S.Array(__S(4971, __c155, 11));
     case 13:
       return S.suspend(() =>
         S.Struct({
-          toolOverrides: S.optional(__S(4778, __c149, 10)),
-          toolFilters: __S(4780, __c149, 12),
+          toolOverrides: S.optional(__S(4970, __c155, 10)),
+          toolFilters: __S(4972, __c155, 12),
         }),
       ).annotate({ identifier: "ApiGatewayToolConfiguration" });
     case 14:
@@ -16293,7 +17630,7 @@ function __c149(j: number): any {
         S.Struct({
           restApiId: S.String,
           stage: S.String,
-          apiGatewayToolConfiguration: __S(4781, __c149, 13),
+          apiGatewayToolConfiguration: __S(4973, __c155, 13),
         }),
       ).annotate({ identifier: "ApiGatewayTargetConfiguration" });
     case 15:
@@ -16309,37 +17646,37 @@ function __c149(j: number): any {
         }),
       ).annotate({ identifier: "ConnectorParameterOverride" });
     case 17:
-      return S.Array(__S(4784, __c149, 16));
+      return S.Array(__S(4976, __c155, 16));
     case 18:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           description: S.optional(S.String),
           parameterValues: S.optional(S.Any),
-          parameterOverrides: S.optional(__S(4785, __c149, 17)),
+          parameterOverrides: S.optional(__S(4977, __c155, 17)),
         }),
       ).annotate({ identifier: "ConnectorConfiguration" });
     case 19:
-      return S.Array(__S(4786, __c149, 18));
+      return S.Array(__S(4978, __c155, 18));
     case 20:
       return S.suspend(() =>
         S.Struct({
-          source: __S(4783, __c149, 15),
-          enabled: S.optional(__S(2336, __c73, 0)),
-          configurations: S.optional(__S(4787, __c149, 19)),
+          source: __S(4975, __c155, 15),
+          enabled: S.optional(__S(2368, __c74, 0)),
+          configurations: S.optional(__S(4979, __c155, 19)),
         }),
       ).annotate({ identifier: "ConnectorTargetConfiguration" });
     case 21:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ openApiSchema: __S(4769, __c149, 1) }),
-        /*@__PURE__*/ S.Struct({ smithyModel: __S(4769, __c149, 1) }),
-        /*@__PURE__*/ S.Struct({ lambda: __S(4775, __c149, 7) }),
-        /*@__PURE__*/ S.Struct({ mcpServer: __S(4776, __c149, 8) }),
-        /*@__PURE__*/ S.Struct({ apiGateway: __S(4782, __c149, 14) }),
-        /*@__PURE__*/ S.Struct({ connector: __S(4788, __c149, 20) }),
+        /*@__PURE__*/ S.Struct({ openApiSchema: __S(4961, __c155, 1) }),
+        /*@__PURE__*/ S.Struct({ smithyModel: __S(4961, __c155, 1) }),
+        /*@__PURE__*/ S.Struct({ lambda: __S(4967, __c155, 7) }),
+        /*@__PURE__*/ S.Struct({ mcpServer: __S(4968, __c155, 8) }),
+        /*@__PURE__*/ S.Struct({ apiGateway: __S(4974, __c155, 14) }),
+        /*@__PURE__*/ S.Struct({ connector: __S(4980, __c155, 20) }),
       ]);
     case 22:
-      return S.suspend(() => S.Struct({ source: __S(4769, __c149, 1) })).annotate({
+      return S.suspend(() => S.Struct({ source: __S(4961, __c155, 1) })).annotate({
         identifier: "HttpApiSchemaConfiguration",
       });
     case 23:
@@ -16347,7 +17684,7 @@ function __c149(j: number): any {
         S.Struct({
           arn: S.String,
           qualifier: S.optional(S.String),
-          schema: S.optional(__S(4790, __c149, 22)),
+          schema: S.optional(__S(4982, __c155, 22)),
         }),
       ).annotate({ identifier: "RuntimeTargetConfiguration" });
     case 24:
@@ -16355,7 +17692,7 @@ function __c149(j: number): any {
         S.Struct({
           identifier: S.String,
           timeout: S.optional(S.Number),
-          compositeIdentifier: S.optional(__S(2336, __c73, 0)),
+          compositeIdentifier: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "StickinessConfiguration" });
     case 25:
@@ -16363,9 +17700,9 @@ function __c149(j: number): any {
         S.Struct({
           endpoint: S.String,
           protocolType: S.String,
-          schema: S.optional(__S(4790, __c149, 22)),
-          stickinessConfiguration: S.optional(__S(4792, __c149, 24)),
-          staticQueryParameters: S.optional(__S(4672, __c146, 0)),
+          schema: S.optional(__S(4982, __c155, 22)),
+          stickinessConfiguration: S.optional(__S(4984, __c155, 24)),
+          staticQueryParameters: S.optional(__S(4864, __c152, 0)),
           staticQueryParameterConflictResolution: S.optional(S.String),
         }),
       ).annotate({ identifier: "PassthroughTargetConfiguration" });
@@ -16375,16 +17712,16 @@ function __c149(j: number): any {
       });
     case 27:
       return S.suspend(() =>
-        S.Struct({ source: __S(4794, __c149, 26), parameters: S.optional(__S(2848, __c89, 0)) }),
+        S.Struct({ source: __S(4986, __c155, 26), parameters: S.optional(__S(2880, __c90, 0)) }),
       ).annotate({ identifier: "HttpConnectorTargetConfiguration" });
     case 28:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ agentcoreRuntime: __S(4791, __c149, 23) }),
-        /*@__PURE__*/ S.Struct({ passthrough: __S(4793, __c149, 25) }),
-        /*@__PURE__*/ S.Struct({ connector: __S(4795, __c149, 27) }),
+        /*@__PURE__*/ S.Struct({ agentcoreRuntime: __S(4983, __c155, 23) }),
+        /*@__PURE__*/ S.Struct({ passthrough: __S(4985, __c155, 25) }),
+        /*@__PURE__*/ S.Struct({ connector: __S(4987, __c155, 27) }),
       ]);
     case 29:
-      return S.suspend(() => S.Struct({ source: __S(4794, __c149, 26) })).annotate({
+      return S.suspend(() => S.Struct({ source: __S(4986, __c155, 26) })).annotate({
         identifier: "InferenceConnectorTargetConfiguration",
       });
     case 30:
@@ -16393,44 +17730,44 @@ function __c149(j: number): any {
       ).annotate({ identifier: "ProviderPrefix" });
     case 31:
       return S.suspend(() =>
-        S.Struct({ providerPrefix: S.optional(__S(4798, __c149, 30)) }),
+        S.Struct({ providerPrefix: S.optional(__S(4990, __c155, 30)) }),
       ).annotate({ identifier: "ModelMapping" });
   }
 }
-function __c150(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ model: S.String })).annotate({ identifier: "ModelEntry" });
     case 1:
-      return S.Array(__S(4800, __c150, 0));
+      return S.Array(__S(4992, __c156, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           path: S.String,
           providerPath: S.optional(S.String),
-          models: S.optional(__S(4801, __c150, 1)),
+          models: S.optional(__S(4993, __c156, 1)),
         }),
       ).annotate({ identifier: "InferenceOperationConfiguration" });
     case 3:
-      return S.Array(__S(4802, __c150, 2));
+      return S.Array(__S(4994, __c156, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           endpoint: S.String,
-          modelMapping: S.optional(__S(4799, __c149, 31)),
-          operations: S.optional(__S(4803, __c150, 3)),
+          modelMapping: S.optional(__S(4991, __c155, 31)),
+          operations: S.optional(__S(4995, __c156, 3)),
         }),
       ).annotate({ identifier: "InferenceProviderTargetConfiguration" });
     case 5:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ connector: __S(4797, __c149, 29) }),
-        /*@__PURE__*/ S.Struct({ provider: __S(4804, __c150, 4) }),
+        /*@__PURE__*/ S.Struct({ connector: __S(4989, __c155, 29) }),
+        /*@__PURE__*/ S.Struct({ provider: __S(4996, __c156, 4) }),
       ]);
     case 6:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ mcp: __S(4789, __c149, 21) }),
-        /*@__PURE__*/ S.Struct({ http: __S(4796, __c149, 28) }),
-        /*@__PURE__*/ S.Struct({ inference: __S(4805, __c150, 5) }),
+        /*@__PURE__*/ S.Struct({ mcp: __S(4981, __c155, 21) }),
+        /*@__PURE__*/ S.Struct({ http: __S(4988, __c155, 28) }),
+        /*@__PURE__*/ S.Struct({ inference: __S(4997, __c156, 5) }),
       ]);
     case 7:
       return S.suspend(() =>
@@ -16443,43 +17780,36 @@ function __c150(j: number): any {
       ).annotate({ identifier: "GatewayApiKeyCredentialProvider" });
     case 8:
       return S.suspend(() =>
-        S.Struct({ service: S.String, region: S.optional(S.String) }),
-      ).annotate({ identifier: "IamCredentialProvider" });
+        S.Struct({
+          audiences: S.optional(__S(2368, __c74, 0)),
+          signingAlgorithm: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SvidCredentialProvider" });
     case 9:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ oauthCredentialProvider: __S(4704, __c147, 0) }),
-        /*@__PURE__*/ S.Struct({ apiKeyCredentialProvider: __S(4807, __c150, 7) }),
-        /*@__PURE__*/ S.Struct({ iamCredentialProvider: __S(4808, __c150, 8) }),
+        /*@__PURE__*/ S.Struct({ oauthCredentialProvider: __S(4896, __c153, 0) }),
+        /*@__PURE__*/ S.Struct({ apiKeyCredentialProvider: __S(4999, __c156, 7) }),
+        /*@__PURE__*/ S.Struct({ iamCredentialProvider: __S(4897, __c153, 1) }),
+        /*@__PURE__*/ S.Struct({ svidCredentialProvider: __S(5000, __c156, 8) }),
       ]);
     case 10:
       return S.suspend(() =>
         S.Struct({
           credentialProviderType: S.String,
-          credentialProvider: S.optional(__S(4809, __c150, 9)),
+          credentialProvider: S.optional(__S(5001, __c156, 9)),
         }),
       ).annotate({ identifier: "CredentialProviderConfiguration" });
     case 11:
-      return S.Array(__S(4810, __c150, 10));
+      return S.Array(__S(5002, __c156, 10));
     case 12:
       return S.suspend(() =>
         S.Struct({
-          allowedRequestHeaders: S.optional(__S(2336, __c73, 0)),
-          allowedQueryParameters: S.optional(__S(2336, __c73, 0)),
-          allowedResponseHeaders: S.optional(__S(2336, __c73, 0)),
+          allowedRequestHeaders: S.optional(__S(2368, __c74, 0)),
+          allowedQueryParameters: S.optional(__S(2368, __c74, 0)),
+          allowedResponseHeaders: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "MetadataConfiguration" });
     case 13:
-      return S.suspend(() =>
-        S.Struct({ uri: S.String, bucketOwnerAccountId: S.optional(S.String) }),
-      ).annotate({ identifier: "S3CertificateConfiguration" });
-    case 14:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ s3: __S(4813, __c150, 13) }),
-        /*@__PURE__*/ S.Struct({ secretsManager: __S(3840, __c120, 0) }),
-      ]);
-    case 15:
-      return S.Array(__S(4814, __c150, 14));
-    case 16:
       return S.suspend(() =>
         S.Struct({
           domain: S.optional(S.String),
@@ -16487,9 +17817,9 @@ function __c150(j: number): any {
           resourceAssociationArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "ManagedResourceDetails" });
-    case 17:
-      return S.Array(__S(4816, __c150, 16));
-    case 18:
+    case 14:
+      return S.Array(__S(5005, __c156, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           gatewayArn: S.String,
@@ -16497,23 +17827,23 @@ function __c150(j: number): any {
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          statusReasons: S.optional(__S(2336, __c73, 0)),
+          statusReasons: S.optional(__S(2368, __c74, 0)),
           name: SensitiveString,
           description: S.optional(SensitiveString),
-          targetConfiguration: __S(4806, __c150, 6),
-          credentialProviderConfigurations: __S(4811, __c150, 11),
+          targetConfiguration: __S(4998, __c156, 6),
+          credentialProviderConfigurations: __S(5003, __c156, 11),
           lastSynchronizedAt: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          metadataConfiguration: S.optional(__S(4812, __c150, 12)),
-          privateEndpoint: S.optional(__S(3362, __c105, 2)),
-          privateEndpointManagedResources: S.optional(__S(4817, __c150, 17)),
-          authorizationData: S.optional(__S(4737, __c148, 1)),
+          metadataConfiguration: S.optional(__S(5004, __c156, 12)),
+          privateEndpoint: S.optional(__S(3426, __c107, 2)),
+          privateEndpointManagedResources: S.optional(__S(5006, __c156, 14)),
+          authorizationData: S.optional(__S(4929, __c154, 1)),
           protocolType: S.optional(S.String),
-          certificateConfigurations: S.optional(__S(4815, __c150, 15)),
+          certificateConfigurations: S.optional(__S(3429, __c107, 5)),
         }),
       ).annotate({ identifier: "CreateGatewayTargetResponse" });
   }
 }
-function __c151(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16521,43 +17851,43 @@ function __c151(j: number): any {
           harnessName: S.String,
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           executionRoleArn: S.String,
-          environment: S.optional(__S(4865, __c152, 1)),
-          environmentArtifact: S.optional(__S(4928, __c154, 0)),
-          environmentVariables: S.optional(__S(2848, __c89, 0)),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
-          model: S.optional(__S(4933, __c154, 5)),
-          systemPrompt: S.optional(__S(4935, __c154, 7)),
-          tools: S.optional(__S(4944, __c154, 16)),
-          skills: S.optional(__S(4950, __c154, 22)),
-          allowedTools: S.optional(__S(2336, __c73, 0)),
-          memory: S.optional(__S(4955, __c154, 27)),
-          truncation: S.optional(__S(4959, __c154, 31)),
-          hooks: S.optional(__S(4964, __c155, 4)),
+          environment: S.optional(__S(5057, __c158, 1)),
+          environmentArtifact: S.optional(__S(5120, __c160, 0)),
+          environmentVariables: S.optional(__S(2880, __c90, 0)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
+          model: S.optional(__S(5125, __c160, 5)),
+          systemPrompt: S.optional(__S(5127, __c160, 7)),
+          tools: S.optional(__S(5137, __c160, 17)),
+          skills: S.optional(__S(5143, __c160, 23)),
+          allowedTools: S.optional(__S(2368, __c74, 0)),
+          memory: S.optional(__S(5148, __c160, 28)),
+          truncation: S.optional(__S(5152, __c161, 0)),
+          hooks: S.optional(__S(5157, __c161, 5)),
           maxIterations: S.optional(S.Number),
           maxTokens: S.optional(S.Number),
           timeoutSeconds: S.optional(S.Number),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/harnesses" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateHarnessRequest" });
   }
 }
-function __c152(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lifecycleConfiguration: S.optional(__S(3490, __c109, 2)),
-          networkConfiguration: S.optional(__S(3489, __c109, 1)),
-          filesystemConfigurations: S.optional(__S(3495, __c109, 7)),
+          lifecycleConfiguration: S.optional(__S(3586, __c112, 2)),
+          networkConfiguration: S.optional(__S(3585, __c112, 1)),
+          filesystemConfigurations: S.optional(__S(3592, __c112, 8)),
         }),
       ).annotate({ identifier: "HarnessAgentCoreRuntimeEnvironmentRequest" });
     case 1:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ agentCoreRuntimeEnvironment: __S(4864, __c152, 0) }),
+        /*@__PURE__*/ S.Struct({ agentCoreRuntimeEnvironment: __S(5056, __c158, 0) }),
       ]);
   }
 }
-function __c153(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({
@@ -16565,10 +17895,10 @@ function __c153(j: number): any {
       });
   }
 }
-function __c154(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
-      return S.Union([/*@__PURE__*/ S.Struct({ containerConfiguration: __S(3488, __c109, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ containerConfiguration: __S(3584, __c112, 0) })]);
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -16619,89 +17949,98 @@ function __c154(j: number): any {
       ).annotate({ identifier: "HarnessLiteLlmModelConfig" });
     case 5:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ bedrockModelConfig: __S(4929, __c154, 1) }),
-        /*@__PURE__*/ S.Struct({ openAiModelConfig: __S(4930, __c154, 2) }),
-        /*@__PURE__*/ S.Struct({ geminiModelConfig: __S(4931, __c154, 3) }),
-        /*@__PURE__*/ S.Struct({ liteLlmModelConfig: __S(4932, __c154, 4) }),
+        /*@__PURE__*/ S.Struct({ bedrockModelConfig: __S(5121, __c160, 1) }),
+        /*@__PURE__*/ S.Struct({ openAiModelConfig: __S(5122, __c160, 2) }),
+        /*@__PURE__*/ S.Struct({ geminiModelConfig: __S(5123, __c160, 3) }),
+        /*@__PURE__*/ S.Struct({ liteLlmModelConfig: __S(5124, __c160, 4) }),
       ]);
     case 6:
       return S.Union([/*@__PURE__*/ S.Struct({ text: SensitiveString })]);
     case 7:
-      return S.Array(__S(4934, __c154, 6));
+      return S.Array(__S(5126, __c160, 6));
     case 8:
-      return S.suspend(() =>
-        S.Struct({ url: SensitiveString, headers: S.optional(__S(2848, __c89, 0)) }),
-      ).annotate({ identifier: "HarnessRemoteMcpConfig" });
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ awsIam: __S(4897, __c153, 1) }),
+        /*@__PURE__*/ S.Struct({ none: /*@__PURE__*/ S.Struct({}) }),
+      ]);
     case 9:
+      return S.suspend(() =>
+        S.Struct({
+          url: SensitiveString,
+          headers: S.optional(__S(2880, __c90, 0)),
+          outboundAuth: S.optional(__S(5128, __c160, 8)),
+        }),
+      ).annotate({ identifier: "HarnessRemoteMcpConfig" });
+    case 10:
       return S.suspend(() => S.Struct({ browserArn: S.optional(S.String) })).annotate({
         identifier: "HarnessAgentCoreBrowserConfig",
       });
-    case 10:
+    case 11:
       return S.Union([
         /*@__PURE__*/ S.Struct({ awsIam: /*@__PURE__*/ S.Struct({}) }),
         /*@__PURE__*/ S.Struct({ none: /*@__PURE__*/ S.Struct({}) }),
-        /*@__PURE__*/ S.Struct({ oauth: __S(4704, __c147, 0) }),
+        /*@__PURE__*/ S.Struct({ oauth: __S(4896, __c153, 0) }),
       ]);
-    case 11:
-      return S.suspend(() =>
-        S.Struct({ gatewayArn: S.String, outboundAuth: S.optional(__S(4938, __c154, 10)) }),
-      ).annotate({ identifier: "HarnessAgentCoreGatewayConfig" });
     case 12:
+      return S.suspend(() =>
+        S.Struct({ gatewayArn: S.String, outboundAuth: S.optional(__S(5131, __c160, 11)) }),
+      ).annotate({ identifier: "HarnessAgentCoreGatewayConfig" });
+    case 13:
       return S.suspend(() =>
         S.Struct({ description: SensitiveString, inputSchema: S.Any }),
       ).annotate({ identifier: "HarnessInlineFunctionConfig" });
-    case 13:
+    case 14:
       return S.suspend(() => S.Struct({ codeInterpreterArn: S.optional(S.String) })).annotate({
         identifier: "HarnessAgentCoreCodeInterpreterConfig",
       });
-    case 14:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ remoteMcp: __S(4936, __c154, 8) }),
-        /*@__PURE__*/ S.Struct({ agentCoreBrowser: __S(4937, __c154, 9) }),
-        /*@__PURE__*/ S.Struct({ agentCoreGateway: __S(4939, __c154, 11) }),
-        /*@__PURE__*/ S.Struct({ inlineFunction: __S(4940, __c154, 12) }),
-        /*@__PURE__*/ S.Struct({ agentCoreCodeInterpreter: __S(4941, __c154, 13) }),
-      ]);
     case 15:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ remoteMcp: __S(5129, __c160, 9) }),
+        /*@__PURE__*/ S.Struct({ agentCoreBrowser: __S(5130, __c160, 10) }),
+        /*@__PURE__*/ S.Struct({ agentCoreGateway: __S(5132, __c160, 12) }),
+        /*@__PURE__*/ S.Struct({ inlineFunction: __S(5133, __c160, 13) }),
+        /*@__PURE__*/ S.Struct({ agentCoreCodeInterpreter: __S(5134, __c160, 14) }),
+      ]);
+    case 16:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
           name: S.optional(S.String),
-          config: S.optional(__S(4942, __c154, 14)),
+          config: S.optional(__S(5135, __c160, 15)),
         }),
       ).annotate({ identifier: "HarnessTool" });
-    case 16:
-      return S.Array(__S(4943, __c154, 15));
     case 17:
+      return S.Array(__S(5136, __c160, 16));
+    case 18:
       return S.suspend(() => S.Struct({ uri: S.String })).annotate({
         identifier: "HarnessSkillS3Source",
       });
-    case 18:
+    case 19:
       return S.suspend(() =>
         S.Struct({ credentialArn: S.String, username: S.optional(S.String) }),
       ).annotate({ identifier: "HarnessSkillGitAuth" });
-    case 19:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           url: S.String,
           path: S.optional(S.String),
-          auth: S.optional(__S(4946, __c154, 18)),
+          auth: S.optional(__S(5139, __c160, 19)),
         }),
       ).annotate({ identifier: "HarnessSkillGitSource" });
-    case 20:
-      return S.suspend(() => S.Struct({ paths: S.optional(__S(2336, __c73, 0)) })).annotate({
+    case 21:
+      return S.suspend(() => S.Struct({ paths: S.optional(__S(2368, __c74, 0)) })).annotate({
         identifier: "HarnessSkillAwsSkillsSource",
       });
-    case 21:
+    case 22:
       return S.Union([
         /*@__PURE__*/ S.Struct({ path: S.String }),
-        /*@__PURE__*/ S.Struct({ s3: __S(4945, __c154, 17) }),
-        /*@__PURE__*/ S.Struct({ git: __S(4947, __c154, 19) }),
-        /*@__PURE__*/ S.Struct({ awsSkills: __S(4948, __c154, 20) }),
+        /*@__PURE__*/ S.Struct({ s3: __S(5138, __c160, 18) }),
+        /*@__PURE__*/ S.Struct({ git: __S(5140, __c160, 20) }),
+        /*@__PURE__*/ S.Struct({ awsSkills: __S(5141, __c160, 21) }),
       ]);
-    case 22:
-      return S.Array(__S(4949, __c154, 21));
     case 23:
+      return S.Array(__S(5142, __c160, 22));
+    case 24:
       return S.suspend(() =>
         S.Struct({
           topK: S.optional(S.Number),
@@ -16709,37 +18048,37 @@ function __c154(j: number): any {
           strategyId: S.optional(S.String),
         }),
       ).annotate({ identifier: "HarnessAgentCoreMemoryRetrievalConfig" });
-    case 24:
-      return S.Record(S.String, /*@__PURE__*/ __S(4951, __c154, 23).pipe(S.optional));
     case 25:
+      return S.Record(S.String, /*@__PURE__*/ __S(5144, __c160, 24).pipe(S.optional));
+    case 26:
       return S.suspend(() =>
         S.Struct({
           arn: S.String,
           actorId: S.optional(S.String),
           messagesCount: S.optional(S.Number),
-          retrievalConfig: S.optional(__S(4952, __c154, 24)),
+          retrievalConfig: S.optional(__S(5145, __c160, 25)),
         }),
       ).annotate({ identifier: "HarnessAgentCoreMemoryConfiguration" });
-    case 26:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           arn: S.optional(S.String),
-          strategies: S.optional(__S(4480, __c140, 0)),
+          strategies: S.optional(__S(4672, __c146, 0)),
           eventExpiryDuration: S.optional(S.Number),
           encryptionKeyArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "HarnessManagedMemoryConfiguration" });
-    case 27:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ agentCoreMemoryConfiguration: __S(4953, __c154, 25) }),
-        /*@__PURE__*/ S.Struct({ managedMemoryConfiguration: __S(4954, __c154, 26) }),
-        /*@__PURE__*/ S.Struct({ disabled: __S(4896, __c153, 0) }),
-      ]);
     case 28:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ agentCoreMemoryConfiguration: __S(5146, __c160, 26) }),
+        /*@__PURE__*/ S.Struct({ managedMemoryConfiguration: __S(5147, __c160, 27) }),
+        /*@__PURE__*/ S.Struct({ disabled: __S(5088, __c159, 0) }),
+      ]);
+    case 29:
       return S.suspend(() => S.Struct({ messagesCount: S.optional(S.Number) })).annotate({
         identifier: "HarnessSlidingWindowConfiguration",
       });
-    case 29:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           summaryRatio: S.optional(S.Number),
@@ -16747,20 +18086,20 @@ function __c154(j: number): any {
           summarizationSystemPrompt: S.optional(S.String),
         }),
       ).annotate({ identifier: "HarnessSummarizationConfiguration" });
-    case 30:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ slidingWindow: __S(4956, __c154, 28) }),
-        /*@__PURE__*/ S.Struct({ summarization: __S(4957, __c154, 29) }),
-      ]);
     case 31:
-      return S.suspend(() =>
-        S.Struct({ strategy: S.String, config: S.optional(__S(4958, __c154, 30)) }),
-      ).annotate({ identifier: "HarnessTruncationConfiguration" });
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ slidingWindow: __S(5149, __c160, 29) }),
+        /*@__PURE__*/ S.Struct({ summarization: __S(5150, __c160, 30) }),
+      ]);
   }
 }
-function __c155(j: number): any {
+function __c161(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() =>
+        S.Struct({ strategy: S.String, config: S.optional(__S(5151, __c160, 31)) }),
+      ).annotate({ identifier: "HarnessTruncationConfiguration" });
+    case 1:
       return S.suspend(() =>
         S.Struct({
           arn: S.String,
@@ -16768,41 +18107,41 @@ function __c155(j: number): any {
           failureMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "HarnessHookLambdaTarget" });
-    case 1:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ lambda: __S(4960, __c155, 0) }),
-        /*@__PURE__*/ S.Struct({ sns: __S(3428, __c107, 4) }),
-        /*@__PURE__*/ S.Struct({ eventBridge: __S(3428, __c107, 4) }),
-      ]);
     case 2:
-      return S.suspend(() => S.Struct({ name: S.String, target: __S(4961, __c155, 1) })).annotate({
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ lambda: __S(5153, __c161, 1) }),
+        /*@__PURE__*/ S.Struct({ sns: __S(3488, __c109, 0) }),
+        /*@__PURE__*/ S.Struct({ eventBridge: __S(3488, __c109, 0) }),
+      ]);
+    case 3:
+      return S.suspend(() => S.Struct({ name: S.String, target: __S(5154, __c161, 2) })).annotate({
         identifier: "HarnessBeforeInvocationHook",
       });
-    case 3:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ beforeInvocation: __S(4962, __c155, 2) }),
-        /*@__PURE__*/ S.Struct({ afterInvocation: __S(4962, __c155, 2) }),
-        /*@__PURE__*/ S.Struct({ beforeToolCall: __S(4962, __c155, 2) }),
-        /*@__PURE__*/ S.Struct({ afterToolCall: __S(4962, __c155, 2) }),
-      ]);
     case 4:
-      return S.Array(__S(4963, __c155, 3));
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ beforeInvocation: __S(5155, __c161, 3) }),
+        /*@__PURE__*/ S.Struct({ afterInvocation: __S(5155, __c161, 3) }),
+        /*@__PURE__*/ S.Struct({ beforeToolCall: __S(5155, __c161, 3) }),
+        /*@__PURE__*/ S.Struct({ afterToolCall: __S(5155, __c161, 3) }),
+      ]);
     case 5:
+      return S.Array(__S(5156, __c161, 4));
+    case 6:
       return S.suspend(() =>
         S.Struct({
           agentRuntimeArn: S.String,
           agentRuntimeName: S.String,
           agentRuntimeId: S.String,
-          lifecycleConfiguration: __S(3490, __c109, 2),
-          networkConfiguration: __S(3489, __c109, 1),
-          filesystemConfigurations: S.optional(__S(3495, __c109, 7)),
+          lifecycleConfiguration: __S(3586, __c112, 2),
+          networkConfiguration: __S(3585, __c112, 1),
+          filesystemConfigurations: S.optional(__S(3592, __c112, 8)),
         }),
       ).annotate({ identifier: "HarnessAgentCoreRuntimeEnvironment" });
-    case 6:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ agentCoreRuntimeEnvironment: __S(4965, __c155, 5) }),
-      ]);
     case 7:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ agentCoreRuntimeEnvironment: __S(5158, __c161, 6) }),
+      ]);
+    case 8:
       return S.suspend(() =>
         S.Struct({
           harnessId: S.String,
@@ -16813,18 +18152,18 @@ function __c155(j: number): any {
           executionRoleArn: S.String,
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           updatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
-          model: __S(4933, __c154, 5),
-          systemPrompt: __S(4935, __c154, 7),
-          tools: __S(4944, __c154, 16),
-          skills: __S(4950, __c154, 22),
-          allowedTools: __S(2336, __c73, 0),
-          truncation: __S(4959, __c154, 31),
-          environment: __S(4966, __c155, 6),
-          environmentArtifact: S.optional(__S(4928, __c154, 0)),
-          environmentVariables: S.optional(__S(2848, __c89, 0)),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
-          memory: S.optional(__S(4955, __c154, 27)),
-          hooks: S.optional(__S(4964, __c155, 4)),
+          model: __S(5125, __c160, 5),
+          systemPrompt: __S(5127, __c160, 7),
+          tools: __S(5137, __c160, 17),
+          skills: __S(5143, __c160, 23),
+          allowedTools: __S(2368, __c74, 0),
+          truncation: __S(5152, __c161, 0),
+          environment: __S(5159, __c161, 7),
+          environmentArtifact: S.optional(__S(5120, __c160, 0)),
+          environmentVariables: S.optional(__S(2880, __c90, 0)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
+          memory: S.optional(__S(5148, __c160, 28)),
+          hooks: S.optional(__S(5157, __c161, 5)),
           maxIterations: S.optional(S.Number),
           maxTokens: S.optional(S.Number),
           timeoutSeconds: S.optional(S.Number),
@@ -16833,15 +18172,15 @@ function __c155(j: number): any {
       ).annotate({ identifier: "Harness" });
   }
 }
-function __c156(j: number): any {
+function __c162(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ harness: __S(4967, __c155, 7) })).annotate({
+      return S.suspend(() => S.Struct({ harness: __S(5160, __c161, 8) })).annotate({
         identifier: "CreateHarnessResponse",
       });
   }
 }
-function __c157(j: number): any {
+function __c163(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16851,7 +18190,7 @@ function __c157(j: number): any {
           targetVersion: S.optional(S.String),
           description: S.optional(S.String),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/harnesses/{harnessId}/endpoints" }),
@@ -16865,7 +18204,7 @@ function __c157(j: number): any {
       ).annotate({ identifier: "CreateHarnessEndpointRequest" });
   }
 }
-function __c158(j: number): any {
+function __c164(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16885,15 +18224,15 @@ function __c158(j: number): any {
       ).annotate({ identifier: "HarnessEndpoint" });
   }
 }
-function __c159(j: number): any {
+function __c165(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ endpoint: __S(5056, __c158, 0) })).annotate({
+      return S.suspend(() => S.Struct({ endpoint: __S(5248, __c164, 0) })).annotate({
         identifier: "CreateHarnessEndpointResponse",
       });
   }
 }
-function __c160(j: number): any {
+function __c166(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -16904,112 +18243,120 @@ function __c160(j: number): any {
           encryptionKeyArn: S.optional(S.String),
           memoryExecutionRoleArn: S.optional(S.String),
           eventExpiryDuration: S.Number,
-          memoryStrategies: S.optional(__S(5161, __c161, 9)),
-          indexedKeys: S.optional(__S(5203, __c162, 19)),
-          namespaceKeys: S.optional(__S(5206, __c162, 22)),
-          streamDeliveryResources: S.optional(__S(5212, __c162, 28)),
-          tags: S.optional(__S(2848, __c89, 0)),
+          memoryStrategies: S.optional(__S(5354, __c167, 10)),
+          indexedKeys: S.optional(__S(5395, __c168, 19)),
+          namespaceKeys: S.optional(__S(5398, __c168, 22)),
+          streamDeliveryResources: S.optional(__S(5404, __c168, 28)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/memories/create" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "CreateMemoryInput" });
   }
 }
-function __c161(j: number): any {
+function __c167(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.String,
-          description: S.optional(SensitiveString),
-          namespaces: S.optional(__S(2336, __c73, 0)),
-          namespaceTemplates: S.optional(__S(2336, __c73, 0)),
-          memoryRecordSchema: S.optional(__S(5192, __c162, 8)),
-        }),
-      ).annotate({ identifier: "SemanticMemoryStrategyInput" });
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ recordExpiryDurationDays: S.Number }),
+        /*@__PURE__*/ S.Struct({ action: S.String }),
+      ]);
     case 1:
       return S.suspend(() =>
         S.Struct({
-          extraction: S.optional(__S(5193, __c162, 9)),
-          consolidation: S.optional(__S(5193, __c162, 9)),
+          name: S.String,
+          description: S.optional(SensitiveString),
+          namespaces: S.optional(__S(2368, __c74, 0)),
+          namespaceTemplates: S.optional(__S(2368, __c74, 0)),
+          memoryRecordSchema: S.optional(__S(5384, __c168, 8)),
+          recordExpirySpecification: S.optional(__S(5344, __c167, 0)),
         }),
-      ).annotate({ identifier: "SemanticOverrideConfigurationInput" });
+      ).annotate({ identifier: "SemanticMemoryStrategyInput" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ consolidation: S.optional(__S(5193, __c162, 9)) }),
-      ).annotate({ identifier: "SummaryOverrideConfigurationInput" });
+        S.Struct({
+          extraction: S.optional(__S(5385, __c168, 9)),
+          consolidation: S.optional(__S(5385, __c168, 9)),
+        }),
+      ).annotate({ identifier: "SemanticOverrideConfigurationInput" });
     case 3:
       return S.suspend(() =>
-        S.Struct({
-          extraction: S.optional(__S(5193, __c162, 9)),
-          consolidation: S.optional(__S(5193, __c162, 9)),
-          reflection: S.optional(__S(5194, __c162, 10)),
-        }),
-      ).annotate({ identifier: "EpisodicOverrideConfigurationInput" });
+        S.Struct({ consolidation: S.optional(__S(5385, __c168, 9)) }),
+      ).annotate({ identifier: "SummaryOverrideConfigurationInput" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          triggerConditions: S.optional(__S(5199, __c162, 15)),
-          invocationConfiguration: __S(5200, __c162, 16),
+          extraction: S.optional(__S(5385, __c168, 9)),
+          consolidation: S.optional(__S(5385, __c168, 9)),
+          reflection: S.optional(__S(5386, __c168, 10)),
+        }),
+      ).annotate({ identifier: "EpisodicOverrideConfigurationInput" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          triggerConditions: S.optional(__S(5391, __c168, 15)),
+          invocationConfiguration: __S(5392, __c168, 16),
           historicalContextWindowSize: S.optional(S.Number),
         }),
       ).annotate({ identifier: "SelfManagedConfigurationInput" });
-    case 5:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ semanticOverride: __S(5153, __c161, 1) }),
-        /*@__PURE__*/ S.Struct({ summaryOverride: __S(5154, __c161, 2) }),
-        /*@__PURE__*/ S.Struct({ userPreferenceOverride: __S(5153, __c161, 1) }),
-        /*@__PURE__*/ S.Struct({ episodicOverride: __S(5155, __c161, 3) }),
-        /*@__PURE__*/ S.Struct({ selfManagedConfiguration: __S(5156, __c161, 4) }),
-      ]);
     case 6:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.String,
-          description: S.optional(SensitiveString),
-          namespaces: S.optional(__S(2336, __c73, 0)),
-          namespaceTemplates: S.optional(__S(2336, __c73, 0)),
-          configuration: S.optional(__S(5157, __c161, 5)),
-          memoryRecordSchema: S.optional(__S(5192, __c162, 8)),
-        }),
-      ).annotate({ identifier: "CustomMemoryStrategyInput" });
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ semanticOverride: __S(5346, __c167, 2) }),
+        /*@__PURE__*/ S.Struct({ summaryOverride: __S(5347, __c167, 3) }),
+        /*@__PURE__*/ S.Struct({ userPreferenceOverride: __S(5346, __c167, 2) }),
+        /*@__PURE__*/ S.Struct({ episodicOverride: __S(5348, __c167, 4) }),
+        /*@__PURE__*/ S.Struct({ selfManagedConfiguration: __S(5349, __c167, 5) }),
+      ]);
     case 7:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           description: S.optional(SensitiveString),
-          namespaces: S.optional(__S(2336, __c73, 0)),
-          namespaceTemplates: S.optional(__S(2336, __c73, 0)),
-          reflectionConfiguration: S.optional(__S(5201, __c162, 17)),
-          memoryRecordSchema: S.optional(__S(5192, __c162, 8)),
+          namespaces: S.optional(__S(2368, __c74, 0)),
+          namespaceTemplates: S.optional(__S(2368, __c74, 0)),
+          configuration: S.optional(__S(5350, __c167, 6)),
+          memoryRecordSchema: S.optional(__S(5384, __c168, 8)),
+          recordExpirySpecification: S.optional(__S(5344, __c167, 0)),
+        }),
+      ).annotate({ identifier: "CustomMemoryStrategyInput" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          description: S.optional(SensitiveString),
+          namespaces: S.optional(__S(2368, __c74, 0)),
+          namespaceTemplates: S.optional(__S(2368, __c74, 0)),
+          reflectionConfiguration: S.optional(__S(5393, __c168, 17)),
+          memoryRecordSchema: S.optional(__S(5384, __c168, 8)),
+          recordExpirySpecification: S.optional(__S(5344, __c167, 0)),
         }),
       ).annotate({ identifier: "EpisodicMemoryStrategyInput" });
-    case 8:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ semanticMemoryStrategy: __S(5152, __c161, 0) }),
-        /*@__PURE__*/ S.Struct({ summaryMemoryStrategy: __S(5152, __c161, 0) }),
-        /*@__PURE__*/ S.Struct({ userPreferenceMemoryStrategy: __S(5152, __c161, 0) }),
-        /*@__PURE__*/ S.Struct({ customMemoryStrategy: __S(5158, __c161, 6) }),
-        /*@__PURE__*/ S.Struct({ episodicMemoryStrategy: __S(5159, __c161, 7) }),
-      ]);
     case 9:
-      return S.Array(__S(5160, __c161, 8));
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ semanticMemoryStrategy: __S(5345, __c167, 1) }),
+        /*@__PURE__*/ S.Struct({ summaryMemoryStrategy: __S(5345, __c167, 1) }),
+        /*@__PURE__*/ S.Struct({ userPreferenceMemoryStrategy: __S(5345, __c167, 1) }),
+        /*@__PURE__*/ S.Struct({ customMemoryStrategy: __S(5351, __c167, 7) }),
+        /*@__PURE__*/ S.Struct({ episodicMemoryStrategy: __S(5352, __c167, 8) }),
+      ]);
     case 10:
-      return S.suspend(() => S.Struct({ memory: S.optional(__S(5223, __c163, 7)) })).annotate({
+      return S.Array(__S(5353, __c167, 9));
+    case 11:
+      return S.suspend(() => S.Struct({ memory: S.optional(__S(5415, __c169, 7)) })).annotate({
         identifier: "CreateMemoryOutput",
       });
   }
 }
-function __c162(j: number): any {
+function __c168(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ allowedValues: __S(2336, __c73, 0) })).annotate({
+      return S.suspend(() => S.Struct({ allowedValues: __S(2368, __c74, 0) })).annotate({
         identifier: "StringValidation",
       });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          allowedValues: S.optional(__S(2336, __c73, 0)),
+          allowedValues: S.optional(__S(2368, __c74, 0)),
           maxItems: S.optional(S.Number),
         }),
       ).annotate({ identifier: "StringListValidation" });
@@ -17019,34 +18366,34 @@ function __c162(j: number): any {
       ).annotate({ identifier: "NumberValidation" });
     case 3:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ stringValidation: __S(5184, __c162, 0) }),
-        /*@__PURE__*/ S.Struct({ stringListValidation: __S(5185, __c162, 1) }),
-        /*@__PURE__*/ S.Struct({ numberValidation: __S(5186, __c162, 2) }),
+        /*@__PURE__*/ S.Struct({ stringValidation: __S(5376, __c168, 0) }),
+        /*@__PURE__*/ S.Struct({ stringListValidation: __S(5377, __c168, 1) }),
+        /*@__PURE__*/ S.Struct({ numberValidation: __S(5378, __c168, 2) }),
       ]);
     case 4:
       return S.suspend(() =>
         S.Struct({
           llmExtractionInstruction: S.optional(SensitiveString),
           definition: SensitiveString,
-          validation: S.optional(__S(5187, __c162, 3)),
+          validation: S.optional(__S(5379, __c168, 3)),
         }),
       ).annotate({ identifier: "LlmExtractionConfig" });
     case 5:
-      return S.Union([/*@__PURE__*/ S.Struct({ llmExtractionConfig: __S(5188, __c162, 4) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ llmExtractionConfig: __S(5380, __c168, 4) })]);
     case 6:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           type: S.optional(S.String),
           extractionType: S.optional(S.String),
-          extractionConfig: S.optional(__S(5189, __c162, 5)),
+          extractionConfig: S.optional(__S(5381, __c168, 5)),
         }),
       ).annotate({ identifier: "MetadataSchemaEntry" });
     case 7:
-      return S.Array(__S(5190, __c162, 6));
+      return S.Array(__S(5382, __c168, 6));
     case 8:
       return S.suspend(() =>
-        S.Struct({ metadataSchema: S.optional(__S(5191, __c162, 7)) }),
+        S.Struct({ metadataSchema: S.optional(__S(5383, __c168, 7)) }),
       ).annotate({ identifier: "MemoryRecordSchema" });
     case 9:
       return S.suspend(() =>
@@ -17057,9 +18404,9 @@ function __c162(j: number): any {
         S.Struct({
           appendToPrompt: SensitiveString,
           modelId: S.String,
-          namespaces: S.optional(__S(2336, __c73, 0)),
-          namespaceTemplates: S.optional(__S(2336, __c73, 0)),
-          memoryRecordSchema: S.optional(__S(5192, __c162, 8)),
+          namespaces: S.optional(__S(2368, __c74, 0)),
+          namespaceTemplates: S.optional(__S(2368, __c74, 0)),
+          memoryRecordSchema: S.optional(__S(5384, __c168, 8)),
         }),
       ).annotate({ identifier: "EpisodicOverrideReflectionConfigurationInput" });
     case 11:
@@ -17076,12 +18423,12 @@ function __c162(j: number): any {
       });
     case 14:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ messageBasedTrigger: __S(5195, __c162, 11) }),
-        /*@__PURE__*/ S.Struct({ tokenBasedTrigger: __S(5196, __c162, 12) }),
-        /*@__PURE__*/ S.Struct({ timeBasedTrigger: __S(5197, __c162, 13) }),
+        /*@__PURE__*/ S.Struct({ messageBasedTrigger: __S(5387, __c168, 11) }),
+        /*@__PURE__*/ S.Struct({ tokenBasedTrigger: __S(5388, __c168, 12) }),
+        /*@__PURE__*/ S.Struct({ timeBasedTrigger: __S(5389, __c168, 13) }),
       ]);
     case 15:
-      return S.Array(__S(5198, __c162, 14));
+      return S.Array(__S(5390, __c168, 14));
     case 16:
       return S.suspend(() =>
         S.Struct({ topicArn: S.String, payloadDeliveryBucketName: S.String }),
@@ -17089,9 +18436,9 @@ function __c162(j: number): any {
     case 17:
       return S.suspend(() =>
         S.Struct({
-          namespaces: S.optional(__S(2336, __c73, 0)),
-          namespaceTemplates: S.optional(__S(2336, __c73, 0)),
-          memoryRecordSchema: S.optional(__S(5192, __c162, 8)),
+          namespaces: S.optional(__S(2368, __c74, 0)),
+          namespaceTemplates: S.optional(__S(2368, __c74, 0)),
+          memoryRecordSchema: S.optional(__S(5384, __c168, 8)),
         }),
       ).annotate({ identifier: "EpisodicReflectionConfigurationInput" });
     case 18:
@@ -17099,77 +18446,77 @@ function __c162(j: number): any {
         identifier: "IndexedKey",
       });
     case 19:
-      return S.Array(__S(5202, __c162, 18));
+      return S.Array(__S(5394, __c168, 18));
     case 20:
       return S.suspend(() =>
         S.Struct({
-          allowedValues: S.optional(__S(2336, __c73, 0)),
+          allowedValues: S.optional(__S(2368, __c74, 0)),
           regexPattern: S.optional(S.String),
         }),
       ).annotate({ identifier: "NamespaceKeyValidation" });
     case 21:
       return S.suspend(() =>
-        S.Struct({ key: S.String, validation: S.optional(__S(5204, __c162, 20)) }),
+        S.Struct({ key: S.String, validation: S.optional(__S(5396, __c168, 20)) }),
       ).annotate({ identifier: "NamespaceKeyEntry" });
     case 22:
-      return S.Array(__S(5205, __c162, 21));
+      return S.Array(__S(5397, __c168, 21));
     case 23:
       return S.suspend(() => S.Struct({ type: S.String, level: S.optional(S.String) })).annotate({
         identifier: "ContentConfiguration",
       });
     case 24:
-      return S.Array(__S(5207, __c162, 23));
+      return S.Array(__S(5399, __c168, 23));
     case 25:
       return S.suspend(() =>
-        S.Struct({ dataStreamArn: S.String, contentConfigurations: __S(5208, __c162, 24) }),
+        S.Struct({ dataStreamArn: S.String, contentConfigurations: __S(5400, __c168, 24) }),
       ).annotate({ identifier: "KinesisResource" });
     case 26:
-      return S.Union([/*@__PURE__*/ S.Struct({ kinesis: __S(5209, __c162, 25) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ kinesis: __S(5401, __c168, 25) })]);
     case 27:
-      return S.Array(__S(5210, __c162, 26));
+      return S.Array(__S(5402, __c168, 26));
     case 28:
-      return S.suspend(() => S.Struct({ resources: __S(5211, __c162, 27) })).annotate({
+      return S.suspend(() => S.Struct({ resources: __S(5403, __c168, 27) })).annotate({
         identifier: "StreamDeliveryResources",
       });
     case 29:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ semanticExtractionOverride: __S(5193, __c162, 9) }),
-        /*@__PURE__*/ S.Struct({ userPreferenceExtractionOverride: __S(5193, __c162, 9) }),
-        /*@__PURE__*/ S.Struct({ episodicExtractionOverride: __S(5193, __c162, 9) }),
+        /*@__PURE__*/ S.Struct({ semanticExtractionOverride: __S(5385, __c168, 9) }),
+        /*@__PURE__*/ S.Struct({ userPreferenceExtractionOverride: __S(5385, __c168, 9) }),
+        /*@__PURE__*/ S.Struct({ episodicExtractionOverride: __S(5385, __c168, 9) }),
       ]);
     case 30:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ customExtractionConfiguration: __S(5213, __c162, 29) }),
+        /*@__PURE__*/ S.Struct({ customExtractionConfiguration: __S(5405, __c168, 29) }),
       ]);
     case 31:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ semanticConsolidationOverride: __S(5193, __c162, 9) }),
-        /*@__PURE__*/ S.Struct({ summaryConsolidationOverride: __S(5193, __c162, 9) }),
-        /*@__PURE__*/ S.Struct({ userPreferenceConsolidationOverride: __S(5193, __c162, 9) }),
-        /*@__PURE__*/ S.Struct({ episodicConsolidationOverride: __S(5193, __c162, 9) }),
+        /*@__PURE__*/ S.Struct({ semanticConsolidationOverride: __S(5385, __c168, 9) }),
+        /*@__PURE__*/ S.Struct({ summaryConsolidationOverride: __S(5385, __c168, 9) }),
+        /*@__PURE__*/ S.Struct({ userPreferenceConsolidationOverride: __S(5385, __c168, 9) }),
+        /*@__PURE__*/ S.Struct({ episodicConsolidationOverride: __S(5385, __c168, 9) }),
       ]);
   }
 }
-function __c163(j: number): any {
+function __c169(j: number): any {
   switch (j) {
     case 0:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ customConsolidationConfiguration: __S(5215, __c162, 31) }),
+        /*@__PURE__*/ S.Struct({ customConsolidationConfiguration: __S(5407, __c168, 31) }),
       ]);
     case 1:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ episodicReflectionOverride: __S(5194, __c162, 10) }),
+        /*@__PURE__*/ S.Struct({ episodicReflectionOverride: __S(5386, __c168, 10) }),
       ]);
     case 2:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ customReflectionConfiguration: __S(5217, __c163, 1) }),
-        /*@__PURE__*/ S.Struct({ episodicReflectionConfiguration: __S(5201, __c162, 17) }),
+        /*@__PURE__*/ S.Struct({ customReflectionConfiguration: __S(5409, __c169, 1) }),
+        /*@__PURE__*/ S.Struct({ episodicReflectionConfiguration: __S(5393, __c168, 17) }),
       ]);
     case 3:
       return S.suspend(() =>
         S.Struct({
-          triggerConditions: __S(5199, __c162, 15),
-          invocationConfiguration: __S(5200, __c162, 16),
+          triggerConditions: __S(5391, __c168, 15),
+          invocationConfiguration: __S(5392, __c168, 16),
           historicalContextWindowSize: S.Number,
         }),
       ).annotate({ identifier: "SelfManagedConfiguration" });
@@ -17177,10 +18524,10 @@ function __c163(j: number): any {
       return S.suspend(() =>
         S.Struct({
           type: S.optional(S.String),
-          extraction: S.optional(__S(5214, __c162, 30)),
-          consolidation: S.optional(__S(5216, __c163, 0)),
-          reflection: S.optional(__S(5218, __c163, 2)),
-          selfManagedConfiguration: S.optional(__S(5219, __c163, 3)),
+          extraction: S.optional(__S(5406, __c168, 30)),
+          consolidation: S.optional(__S(5408, __c169, 0)),
+          reflection: S.optional(__S(5410, __c169, 2)),
+          selfManagedConfiguration: S.optional(__S(5411, __c169, 3)),
         }),
       ).annotate({ identifier: "StrategyConfiguration" });
     case 5:
@@ -17189,18 +18536,19 @@ function __c163(j: number): any {
           strategyId: S.String,
           name: S.String,
           description: S.optional(SensitiveString),
-          configuration: S.optional(__S(5220, __c163, 4)),
+          configuration: S.optional(__S(5412, __c169, 4)),
           type: S.String,
-          namespaces: __S(2336, __c73, 0),
-          namespaceTemplates: __S(2336, __c73, 0),
+          namespaces: __S(2368, __c74, 0),
+          namespaceTemplates: __S(2368, __c74, 0),
           createdAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           updatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           status: S.optional(S.String),
-          memoryRecordSchema: S.optional(__S(5192, __c162, 8)),
+          memoryRecordSchema: S.optional(__S(5384, __c168, 8)),
+          recordExpiryDurationDays: S.optional(S.Number),
         }),
       ).annotate({ identifier: "MemoryStrategy" });
     case 6:
-      return S.Array(__S(5221, __c163, 5));
+      return S.Array(__S(5413, __c169, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -17215,24 +18563,24 @@ function __c163(j: number): any {
           failureReason: S.optional(S.String),
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          strategies: S.optional(__S(5222, __c163, 6)),
-          indexedKeys: S.optional(__S(5203, __c162, 19)),
-          namespaceKeys: S.optional(__S(5206, __c162, 22)),
-          streamDeliveryResources: S.optional(__S(5212, __c162, 28)),
+          strategies: S.optional(__S(5414, __c169, 6)),
+          indexedKeys: S.optional(__S(5395, __c168, 19)),
+          namespaceKeys: S.optional(__S(5398, __c168, 22)),
+          streamDeliveryResources: S.optional(__S(5404, __c168, 28)),
           managedByResourceArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "Memory" });
   }
 }
-function __c164(j: number): any {
+function __c170(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           credentialProviderVendor: S.String,
-          oauth2ProviderConfigInput: __S(5284, __c165, 4),
-          tags: S.optional(__S(2848, __c89, 0)),
+          oauth2ProviderConfigInput: __S(5476, __c171, 4),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/CreateOauth2CredentialProvider" }),
@@ -17247,33 +18595,34 @@ function __c164(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientSecretArn: __S(3840, __c120, 0),
+          clientSecretArn: __S(3328, __c104, 0),
           clientSecretJsonKey: S.optional(S.String),
           clientSecretSource: S.optional(S.String),
           name: S.String,
           credentialProviderArn: S.String,
           callbackUrl: S.optional(S.String),
-          oauth2ProviderConfigOutput: S.optional(__S(5321, __c166, 9)),
+          oauth2ProviderConfigOutput: S.optional(__S(5514, __c172, 10)),
           status: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateOauth2CredentialProviderResponse" });
   }
 }
-function __c165(j: number): any {
+function __c171(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          oauthDiscovery: __S(5313, __c166, 1),
+          oauthDiscovery: __S(5505, __c172, 1),
           clientId: S.optional(S.String),
           clientSecret: S.optional(SensitiveString),
-          clientSecretConfig: S.optional(__S(3872, __c121, 0)),
+          clientSecretConfig: S.optional(__S(4064, __c127, 0)),
           clientSecretSource: S.optional(S.String),
-          onBehalfOfTokenExchangeConfig: S.optional(__S(5315, __c166, 3)),
+          onBehalfOfTokenExchangeConfig: S.optional(__S(5508, __c172, 4)),
           clientAuthenticationMethod: S.optional(S.String),
-          privateKeyJwtConfig: S.optional(__S(5318, __c166, 6)),
-          privateEndpoint: S.optional(__S(3362, __c105, 2)),
-          privateEndpointOverrides: S.optional(__S(3393, __c106, 1)),
+          privateKeyJwtConfig: S.optional(__S(5511, __c172, 7)),
+          privateEndpoint: S.optional(__S(3426, __c107, 2)),
+          privateEndpointOverrides: S.optional(__S(3457, __c108, 1)),
+          certificateConfigurations: S.optional(__S(3429, __c107, 5)),
         }),
       ).annotate({ identifier: "CustomOauth2ProviderConfigInput" });
     case 1:
@@ -17281,7 +18630,7 @@ function __c165(j: number): any {
         S.Struct({
           clientId: S.String,
           clientSecret: S.optional(SensitiveString),
-          clientSecretConfig: S.optional(__S(3872, __c121, 0)),
+          clientSecretConfig: S.optional(__S(4064, __c127, 0)),
           clientSecretSource: S.optional(S.String),
         }),
       ).annotate({ identifier: "GoogleOauth2ProviderConfigInput" });
@@ -17290,7 +18639,7 @@ function __c165(j: number): any {
         S.Struct({
           clientId: S.String,
           clientSecret: S.optional(SensitiveString),
-          clientSecretConfig: S.optional(__S(3872, __c121, 0)),
+          clientSecretConfig: S.optional(__S(4064, __c127, 0)),
           clientSecretSource: S.optional(S.String),
           tenantId: S.optional(S.String),
         }),
@@ -17300,7 +18649,7 @@ function __c165(j: number): any {
         S.Struct({
           clientId: S.String,
           clientSecret: S.optional(SensitiveString),
-          clientSecretConfig: S.optional(__S(3872, __c121, 0)),
+          clientSecretConfig: S.optional(__S(4064, __c127, 0)),
           clientSecretSource: S.optional(S.String),
           issuer: S.optional(S.String),
           authorizationEndpoint: S.optional(S.String),
@@ -17309,19 +18658,19 @@ function __c165(j: number): any {
       ).annotate({ identifier: "IncludedOauth2ProviderConfigInput" });
     case 4:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ customOauth2ProviderConfig: __S(5280, __c165, 0) }),
-        /*@__PURE__*/ S.Struct({ googleOauth2ProviderConfig: __S(5281, __c165, 1) }),
-        /*@__PURE__*/ S.Struct({ githubOauth2ProviderConfig: __S(5281, __c165, 1) }),
-        /*@__PURE__*/ S.Struct({ slackOauth2ProviderConfig: __S(5281, __c165, 1) }),
-        /*@__PURE__*/ S.Struct({ salesforceOauth2ProviderConfig: __S(5281, __c165, 1) }),
-        /*@__PURE__*/ S.Struct({ microsoftOauth2ProviderConfig: __S(5282, __c165, 2) }),
-        /*@__PURE__*/ S.Struct({ atlassianOauth2ProviderConfig: __S(5281, __c165, 1) }),
-        /*@__PURE__*/ S.Struct({ linkedinOauth2ProviderConfig: __S(5281, __c165, 1) }),
-        /*@__PURE__*/ S.Struct({ includedOauth2ProviderConfig: __S(5283, __c165, 3) }),
+        /*@__PURE__*/ S.Struct({ customOauth2ProviderConfig: __S(5472, __c171, 0) }),
+        /*@__PURE__*/ S.Struct({ googleOauth2ProviderConfig: __S(5473, __c171, 1) }),
+        /*@__PURE__*/ S.Struct({ githubOauth2ProviderConfig: __S(5473, __c171, 1) }),
+        /*@__PURE__*/ S.Struct({ slackOauth2ProviderConfig: __S(5473, __c171, 1) }),
+        /*@__PURE__*/ S.Struct({ salesforceOauth2ProviderConfig: __S(5473, __c171, 1) }),
+        /*@__PURE__*/ S.Struct({ microsoftOauth2ProviderConfig: __S(5474, __c171, 2) }),
+        /*@__PURE__*/ S.Struct({ atlassianOauth2ProviderConfig: __S(5473, __c171, 1) }),
+        /*@__PURE__*/ S.Struct({ linkedinOauth2ProviderConfig: __S(5473, __c171, 1) }),
+        /*@__PURE__*/ S.Struct({ includedOauth2ProviderConfig: __S(5475, __c171, 3) }),
       ]);
   }
 }
-function __c166(j: number): any {
+function __c172(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17329,75 +18678,81 @@ function __c166(j: number): any {
           issuer: S.String,
           authorizationEndpoint: S.String,
           tokenEndpoint: S.String,
-          responseTypes: S.optional(__S(2336, __c73, 0)),
-          tokenEndpointAuthMethods: S.optional(__S(2336, __c73, 0)),
+          responseTypes: S.optional(__S(2368, __c74, 0)),
+          tokenEndpointAuthMethods: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "Oauth2AuthorizationServerMetadata" });
     case 1:
       return S.Union([
         /*@__PURE__*/ S.Struct({ discoveryUrl: S.String }),
-        /*@__PURE__*/ S.Struct({ authorizationServerMetadata: __S(5312, __c166, 0) }),
+        /*@__PURE__*/ S.Struct({ authorizationServerMetadata: __S(5504, __c172, 0) }),
       ]);
     case 2:
       return S.suspend(() =>
         S.Struct({
           actorTokenContent: S.String,
-          actorTokenScopes: S.optional(__S(2336, __c73, 0)),
+          actorTokenScopes: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "TokenExchangeGrantTypeConfigType" });
     case 3:
+      return S.suspend(() => S.Struct({ clientAuthenticationMethod: S.String })).annotate({
+        identifier: "OnBehalfOfAuthenticationConfig",
+      });
+    case 4:
       return S.suspend(() =>
         S.Struct({
           grantType: S.String,
-          tokenExchangeGrantTypeConfig: S.optional(__S(5314, __c166, 2)),
+          tokenExchangeGrantTypeConfig: S.optional(__S(5506, __c172, 2)),
+          onBehalfOfAuthenticationConfig: S.optional(__S(5507, __c172, 3)),
         }),
       ).annotate({ identifier: "OnBehalfOfTokenExchangeConfigType" });
-    case 4:
+    case 5:
       return S.suspend(() => S.Struct({ kmsKeyArn: S.String })).annotate({
         identifier: "KmsKeySourceType",
       });
-    case 5:
-      return S.Union([/*@__PURE__*/ S.Struct({ kmsKeySource: __S(5316, __c166, 4) })]);
     case 6:
-      return S.suspend(() =>
-        S.Struct({
-          privateKeySource: S.optional(__S(5317, __c166, 5)),
-          signingAlgorithm: S.optional(S.String),
-          additionalHeaderClaims: S.optional(__S(4672, __c146, 0)),
-          additionalPayloadClaims: S.optional(__S(4672, __c146, 0)),
-        }),
-      ).annotate({ identifier: "PrivateKeyJwtConfig" });
+      return S.Union([/*@__PURE__*/ S.Struct({ kmsKeySource: __S(5509, __c172, 5) })]);
     case 7:
       return S.suspend(() =>
         S.Struct({
-          oauthDiscovery: __S(5313, __c166, 1),
-          clientId: S.optional(S.String),
-          onBehalfOfTokenExchangeConfig: S.optional(__S(5315, __c166, 3)),
-          clientAuthenticationMethod: S.optional(S.String),
-          privateEndpoint: S.optional(__S(3362, __c105, 2)),
-          privateEndpointOverrides: S.optional(__S(3393, __c106, 1)),
-          privateKeyJwtConfig: S.optional(__S(5318, __c166, 6)),
+          privateKeySource: S.optional(__S(5510, __c172, 6)),
+          signingAlgorithm: S.optional(S.String),
+          additionalHeaderClaims: S.optional(__S(4864, __c152, 0)),
+          additionalPayloadClaims: S.optional(__S(4864, __c152, 0)),
         }),
-      ).annotate({ identifier: "CustomOauth2ProviderConfigOutput" });
+      ).annotate({ identifier: "PrivateKeyJwtConfig" });
     case 8:
       return S.suspend(() =>
-        S.Struct({ oauthDiscovery: __S(5313, __c166, 1), clientId: S.optional(S.String) }),
-      ).annotate({ identifier: "GoogleOauth2ProviderConfigOutput" });
+        S.Struct({
+          oauthDiscovery: __S(5505, __c172, 1),
+          clientId: S.optional(S.String),
+          onBehalfOfTokenExchangeConfig: S.optional(__S(5508, __c172, 4)),
+          clientAuthenticationMethod: S.optional(S.String),
+          privateEndpoint: S.optional(__S(3426, __c107, 2)),
+          privateEndpointOverrides: S.optional(__S(3457, __c108, 1)),
+          certificateConfigurations: S.optional(__S(3429, __c107, 5)),
+          privateKeyJwtConfig: S.optional(__S(5511, __c172, 7)),
+        }),
+      ).annotate({ identifier: "CustomOauth2ProviderConfigOutput" });
     case 9:
+      return S.suspend(() =>
+        S.Struct({ oauthDiscovery: __S(5505, __c172, 1), clientId: S.optional(S.String) }),
+      ).annotate({ identifier: "GoogleOauth2ProviderConfigOutput" });
+    case 10:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ customOauth2ProviderConfig: __S(5319, __c166, 7) }),
-        /*@__PURE__*/ S.Struct({ googleOauth2ProviderConfig: __S(5320, __c166, 8) }),
-        /*@__PURE__*/ S.Struct({ githubOauth2ProviderConfig: __S(5320, __c166, 8) }),
-        /*@__PURE__*/ S.Struct({ slackOauth2ProviderConfig: __S(5320, __c166, 8) }),
-        /*@__PURE__*/ S.Struct({ salesforceOauth2ProviderConfig: __S(5320, __c166, 8) }),
-        /*@__PURE__*/ S.Struct({ microsoftOauth2ProviderConfig: __S(5320, __c166, 8) }),
-        /*@__PURE__*/ S.Struct({ atlassianOauth2ProviderConfig: __S(5320, __c166, 8) }),
-        /*@__PURE__*/ S.Struct({ linkedinOauth2ProviderConfig: __S(5320, __c166, 8) }),
-        /*@__PURE__*/ S.Struct({ includedOauth2ProviderConfig: __S(5320, __c166, 8) }),
+        /*@__PURE__*/ S.Struct({ customOauth2ProviderConfig: __S(5512, __c172, 8) }),
+        /*@__PURE__*/ S.Struct({ googleOauth2ProviderConfig: __S(5513, __c172, 9) }),
+        /*@__PURE__*/ S.Struct({ githubOauth2ProviderConfig: __S(5513, __c172, 9) }),
+        /*@__PURE__*/ S.Struct({ slackOauth2ProviderConfig: __S(5513, __c172, 9) }),
+        /*@__PURE__*/ S.Struct({ salesforceOauth2ProviderConfig: __S(5513, __c172, 9) }),
+        /*@__PURE__*/ S.Struct({ microsoftOauth2ProviderConfig: __S(5513, __c172, 9) }),
+        /*@__PURE__*/ S.Struct({ atlassianOauth2ProviderConfig: __S(5513, __c172, 9) }),
+        /*@__PURE__*/ S.Struct({ linkedinOauth2ProviderConfig: __S(5513, __c172, 9) }),
+        /*@__PURE__*/ S.Struct({ includedOauth2ProviderConfig: __S(5513, __c172, 9) }),
       ]);
   }
 }
-function __c167(j: number): any {
+function __c173(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17405,15 +18760,15 @@ function __c167(j: number): any {
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           onlineEvaluationConfigName: S.String,
           description: S.optional(SensitiveString),
-          rule: __S(5413, __c169, 5),
-          dataSourceConfig: __S(5415, __c169, 7),
-          evaluators: S.optional(__S(5417, __c169, 9)),
-          insights: S.optional(__S(5377, __c168, 1)),
-          clusteringConfig: S.optional(__S(5378, __c168, 2)),
-          outputConfig: S.optional(__S(5419, __c169, 11)),
+          rule: __S(5605, __c175, 5),
+          dataSourceConfig: __S(5607, __c175, 7),
+          evaluators: S.optional(__S(5609, __c175, 9)),
+          insights: S.optional(__S(5569, __c174, 1)),
+          clusteringConfig: S.optional(__S(5570, __c174, 2)),
+          outputConfig: S.optional(__S(5611, __c175, 11)),
           evaluationExecutionRoleArn: S.String,
           enableOnCreate: S.Boolean,
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/online-evaluation-configs/create" }),
@@ -17431,7 +18786,7 @@ function __c167(j: number): any {
           onlineEvaluationConfigArn: S.String,
           onlineEvaluationConfigId: S.String,
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          outputConfig: S.optional(__S(5419, __c169, 11)),
+          outputConfig: S.optional(__S(5611, __c175, 11)),
           status: S.String,
           executionStatus: S.String,
           failureReason: S.optional(S.String),
@@ -17439,19 +18794,19 @@ function __c167(j: number): any {
       ).annotate({ identifier: "CreateOnlineEvaluationConfigResponse" });
   }
 }
-function __c168(j: number): any {
+function __c174(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ insightId: S.String })).annotate({ identifier: "Insight" });
     case 1:
-      return S.Array(__S(5376, __c168, 0));
+      return S.Array(__S(5568, __c174, 0));
     case 2:
-      return S.suspend(() => S.Struct({ frequencies: __S(4480, __c140, 0) })).annotate({
+      return S.suspend(() => S.Struct({ frequencies: __S(4672, __c146, 0) })).annotate({
         identifier: "ClusteringConfig",
       });
   }
 }
-function __c169(j: number): any {
+function __c175(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ samplingPercentage: S.Number })).annotate({
@@ -17465,10 +18820,10 @@ function __c169(j: number): any {
       ]);
     case 2:
       return S.suspend(() =>
-        S.Struct({ key: S.String, operator: S.String, value: __S(5409, __c169, 1) }),
+        S.Struct({ key: S.String, operator: S.String, value: __S(5601, __c175, 1) }),
       ).annotate({ identifier: "Filter" });
     case 3:
-      return S.Array(__S(5410, __c169, 2));
+      return S.Array(__S(5602, __c175, 2));
     case 4:
       return S.suspend(() => S.Struct({ sessionTimeoutMinutes: S.Number })).annotate({
         identifier: "SessionConfig",
@@ -17476,25 +18831,25 @@ function __c169(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          samplingConfig: __S(5408, __c169, 0),
-          filters: S.optional(__S(5411, __c169, 3)),
-          sessionConfig: S.optional(__S(5412, __c169, 4)),
+          samplingConfig: __S(5600, __c175, 0),
+          filters: S.optional(__S(5603, __c175, 3)),
+          sessionConfig: S.optional(__S(5604, __c175, 4)),
         }),
       ).annotate({ identifier: "Rule" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          logGroupNames: S.optional(__S(2336, __c73, 0)),
-          logGroupNamePrefixes: S.optional(__S(2336, __c73, 0)),
-          serviceNames: __S(2336, __c73, 0),
+          logGroupNames: S.optional(__S(2368, __c74, 0)),
+          logGroupNamePrefixes: S.optional(__S(2368, __c74, 0)),
+          serviceNames: __S(2368, __c74, 0),
         }),
       ).annotate({ identifier: "CloudWatchLogsInputConfig" });
     case 7:
-      return S.Union([/*@__PURE__*/ S.Struct({ cloudWatchLogs: __S(5414, __c169, 6) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ cloudWatchLogs: __S(5606, __c175, 6) })]);
     case 8:
       return S.Union([/*@__PURE__*/ S.Struct({ evaluatorId: S.String })]);
     case 9:
-      return S.Array(__S(5416, __c169, 8));
+      return S.Array(__S(5608, __c175, 8));
     case 10:
       return S.suspend(() =>
         S.Struct({
@@ -17504,12 +18859,12 @@ function __c169(j: number): any {
         }),
       ).annotate({ identifier: "CloudWatchOutputConfig" });
     case 11:
-      return S.suspend(() => S.Struct({ cloudWatchConfig: __S(5418, __c169, 10) })).annotate({
+      return S.suspend(() => S.Struct({ cloudWatchConfig: __S(5610, __c175, 10) })).annotate({
         identifier: "OutputConfig",
       });
   }
 }
-function __c170(j: number): any {
+function __c176(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17518,7 +18873,7 @@ function __c170(j: number): any {
           name: S.String,
           description: S.optional(S.String),
           type: S.String,
-          credentialProviderConfigurations: __S(5474, __c171, 2),
+          credentialProviderConfigurations: S.optional(__S(5667, __c177, 3)),
           provisionMode: S.optional(S.String),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -17539,7 +18894,7 @@ function __c170(j: number): any {
           paymentManagerId: S.String,
           name: S.String,
           type: S.String,
-          credentialProviderConfigurations: __S(5474, __c171, 2),
+          credentialProviderConfigurations: __S(5667, __c177, 3),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
           authorizationUrl: S.optional(S.String),
@@ -17547,30 +18902,38 @@ function __c170(j: number): any {
       ).annotate({ identifier: "CreatePaymentConnectorResponse" });
   }
 }
-function __c171(j: number): any {
+function __c177(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ credentialProviderArn: S.String })).annotate({
         identifier: "PaymentCredentialProviderConfiguration",
       });
     case 1:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ coinbaseCDP: __S(5472, __c171, 0) }),
-        /*@__PURE__*/ S.Struct({ stripePrivy: __S(5472, __c171, 0) }),
-      ]);
+      return S.suspend(() => S.Struct({ iamRoleArn: S.String })).annotate({
+        identifier: "AwsBillingConnectorConfiguration",
+      });
     case 2:
-      return S.Array(__S(5473, __c171, 1));
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ coinbaseCDP: __S(5664, __c177, 0) }),
+        /*@__PURE__*/ S.Struct({ stripePrivy: __S(5664, __c177, 0) }),
+        /*@__PURE__*/ S.Struct({ stripe: __S(5664, __c177, 0) }),
+        /*@__PURE__*/ S.Struct({ payPal: __S(5664, __c177, 0) }),
+        /*@__PURE__*/ S.Struct({ amazonPay: __S(5664, __c177, 0) }),
+        /*@__PURE__*/ S.Struct({ awsBilling: __S(5665, __c177, 1) }),
+      ]);
+    case 3:
+      return S.Array(__S(5666, __c177, 2));
   }
 }
-function __c172(j: number): any {
+function __c178(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           credentialProviderVendor: S.String,
-          providerConfigurationInput: __S(5538, __c173, 2),
-          tags: S.optional(__S(2848, __c89, 0)),
+          providerConfigurationInput: __S(5765, __c180, 5),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/CreatePaymentCredentialProvider" }),
@@ -17588,55 +18951,21 @@ function __c172(j: number): any {
           name: S.String,
           credentialProviderVendor: S.String,
           credentialProviderArn: S.String,
-          providerConfigurationOutput: __S(5570, __c174, 2),
+          providerConfigurationOutput: __S(5733, __c179, 5),
         }),
       ).annotate({ identifier: "CreatePaymentCredentialProviderResponse" });
   }
 }
-function __c173(j: number): any {
+function __c179(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           apiKeyId: S.String,
-          apiKeySecret: S.optional(SensitiveString),
-          apiKeySecretSource: S.optional(S.String),
-          apiKeySecretConfig: S.optional(__S(3872, __c121, 0)),
-          walletSecret: S.optional(SensitiveString),
-          walletSecretSource: S.optional(S.String),
-          walletSecretConfig: S.optional(__S(3872, __c121, 0)),
-        }),
-      ).annotate({ identifier: "CoinbaseCdpConfigurationInput" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          appId: S.String,
-          appSecret: S.optional(SensitiveString),
-          appSecretSource: S.optional(S.String),
-          appSecretConfig: S.optional(__S(3872, __c121, 0)),
-          authorizationPrivateKey: S.optional(SensitiveString),
-          authorizationPrivateKeySource: S.optional(S.String),
-          authorizationPrivateKeyConfig: S.optional(__S(3872, __c121, 0)),
-          authorizationId: S.String,
-        }),
-      ).annotate({ identifier: "StripePrivyConfigurationInput" });
-    case 2:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ coinbaseCdpConfiguration: __S(5536, __c173, 0) }),
-        /*@__PURE__*/ S.Struct({ stripePrivyConfiguration: __S(5537, __c173, 1) }),
-      ]);
-  }
-}
-function __c174(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          apiKeyId: S.String,
-          apiKeySecretArn: __S(3840, __c120, 0),
+          apiKeySecretArn: __S(3328, __c104, 0),
           apiKeySecretJsonKey: S.optional(S.String),
           apiKeySecretSource: S.optional(S.String),
-          walletSecretArn: __S(3840, __c120, 0),
+          walletSecretArn: __S(3328, __c104, 0),
           walletSecretJsonKey: S.optional(S.String),
           walletSecretSource: S.optional(S.String),
         }),
@@ -17645,23 +18974,126 @@ function __c174(j: number): any {
       return S.suspend(() =>
         S.Struct({
           appId: S.String,
-          appSecretArn: __S(3840, __c120, 0),
+          appSecretArn: __S(3328, __c104, 0),
           appSecretJsonKey: S.optional(S.String),
           appSecretSource: S.optional(S.String),
-          authorizationPrivateKeyArn: __S(3840, __c120, 0),
+          authorizationPrivateKeyArn: __S(3328, __c104, 0),
           authorizationPrivateKeyJsonKey: S.optional(S.String),
           authorizationPrivateKeySource: S.optional(S.String),
           authorizationId: S.String,
         }),
       ).annotate({ identifier: "StripePrivyConfigurationOutput" });
     case 2:
+      return S.suspend(() =>
+        S.Struct({
+          restrictedKeyArn: __S(3328, __c104, 0),
+          restrictedKeyJsonKey: S.optional(S.String),
+          restrictedKeySource: S.optional(S.String),
+          connectedAccountId: S.optional(S.String),
+          publishableKey: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "StripeConfigurationOutput" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          clientId: S.String,
+          clientSecretArn: __S(3328, __c104, 0),
+          clientSecretJsonKey: S.optional(S.String),
+          clientSecretSource: S.optional(S.String),
+          environment: S.String,
+        }),
+      ).annotate({ identifier: "PayPalConfigurationOutput" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          merchantId: S.String,
+          storeId: S.String,
+          authorizationTokenArn: __S(3328, __c104, 0),
+          authorizationTokenJsonKey: S.optional(S.String),
+          authorizationTokenSource: S.optional(S.String),
+          environment: S.String,
+          amazonPayRegion: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AmazonPayConfigurationOutput" });
+    case 5:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ coinbaseCdpConfiguration: __S(5568, __c174, 0) }),
-        /*@__PURE__*/ S.Struct({ stripePrivyConfiguration: __S(5569, __c174, 1) }),
+        /*@__PURE__*/ S.Struct({ coinbaseCdpConfiguration: __S(5728, __c179, 0) }),
+        /*@__PURE__*/ S.Struct({ stripePrivyConfiguration: __S(5729, __c179, 1) }),
+        /*@__PURE__*/ S.Struct({ stripeConfiguration: __S(5730, __c179, 2) }),
+        /*@__PURE__*/ S.Struct({ payPalConfiguration: __S(5731, __c179, 3) }),
+        /*@__PURE__*/ S.Struct({ amazonPayConfiguration: __S(5732, __c179, 4) }),
       ]);
   }
 }
-function __c175(j: number): any {
+function __c180(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          apiKeyId: S.String,
+          apiKeySecret: S.optional(SensitiveString),
+          apiKeySecretSource: S.optional(S.String),
+          apiKeySecretConfig: S.optional(__S(4064, __c127, 0)),
+          walletSecret: S.optional(SensitiveString),
+          walletSecretSource: S.optional(S.String),
+          walletSecretConfig: S.optional(__S(4064, __c127, 0)),
+        }),
+      ).annotate({ identifier: "CoinbaseCdpConfigurationInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          appId: S.String,
+          appSecret: S.optional(SensitiveString),
+          appSecretSource: S.optional(S.String),
+          appSecretConfig: S.optional(__S(4064, __c127, 0)),
+          authorizationPrivateKey: S.optional(SensitiveString),
+          authorizationPrivateKeySource: S.optional(S.String),
+          authorizationPrivateKeyConfig: S.optional(__S(4064, __c127, 0)),
+          authorizationId: S.String,
+        }),
+      ).annotate({ identifier: "StripePrivyConfigurationInput" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          restrictedKey: S.optional(SensitiveString),
+          restrictedKeySource: S.optional(S.String),
+          restrictedKeyConfig: S.optional(__S(4064, __c127, 0)),
+          publishableKey: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "StripeConfigurationInput" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          clientId: S.String,
+          clientSecret: S.optional(SensitiveString),
+          clientSecretSource: S.optional(S.String),
+          clientSecretConfig: S.optional(__S(4064, __c127, 0)),
+          environment: S.String,
+        }),
+      ).annotate({ identifier: "PayPalConfigurationInput" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          merchantId: S.String,
+          storeId: S.String,
+          authorizationToken: S.optional(SensitiveString),
+          authorizationTokenSource: S.optional(S.String),
+          authorizationTokenConfig: S.optional(__S(4064, __c127, 0)),
+          environment: S.String,
+          amazonPayRegion: S.String,
+        }),
+      ).annotate({ identifier: "AmazonPayConfigurationInput" });
+    case 5:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ coinbaseCdpConfiguration: __S(5760, __c180, 0) }),
+        /*@__PURE__*/ S.Struct({ stripePrivyConfiguration: __S(5761, __c180, 1) }),
+        /*@__PURE__*/ S.Struct({ stripeConfiguration: __S(5762, __c180, 2) }),
+        /*@__PURE__*/ S.Struct({ payPalConfiguration: __S(5763, __c180, 3) }),
+        /*@__PURE__*/ S.Struct({ amazonPayConfiguration: __S(5764, __c180, 4) }),
+      ]);
+  }
+}
+function __c181(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17669,10 +19101,10 @@ function __c175(j: number): any {
           name: S.String,
           description: S.optional(S.String),
           authorizerType: S.String,
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           roleArn: S.String,
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
           kmsKeyArn: S.optional(S.String),
         }).pipe(
           T.all(
@@ -17692,24 +19124,24 @@ function __c175(j: number): any {
           paymentManagerId: S.String,
           name: S.String,
           authorizerType: S.String,
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           roleArn: S.String,
-          workloadIdentityDetails: S.optional(__S(3456, __c108, 0)),
+          workloadIdentityDetails: S.optional(__S(3552, __c111, 0)),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
           kmsKeyArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreatePaymentManagerResponse" });
   }
 }
-function __c176(j: number): any {
+function __c182(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          definition: __S(5666, __c177, 2),
+          definition: __S(5858, __c183, 2),
           description: S.optional(SensitiveString),
           validationMode: S.optional(S.String),
           enforcementMode: S.optional(S.String),
@@ -17728,7 +19160,7 @@ function __c176(j: number): any {
       ).annotate({ identifier: "CreatePolicyRequest" });
   }
 }
-function __c177(j: number): any {
+function __c183(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ statement: S.String })).annotate({
@@ -17740,13 +19172,13 @@ function __c177(j: number): any {
       ).annotate({ identifier: "PolicyGenerationDetails" });
     case 2:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ cedar: __S(5664, __c177, 0) }),
-        /*@__PURE__*/ S.Struct({ policyGeneration: __S(5665, __c177, 1) }),
-        /*@__PURE__*/ S.Struct({ policy: __S(5664, __c177, 0) }),
+        /*@__PURE__*/ S.Struct({ cedar: __S(5856, __c183, 0) }),
+        /*@__PURE__*/ S.Struct({ policyGeneration: __S(5857, __c183, 1) }),
+        /*@__PURE__*/ S.Struct({ policy: __S(5856, __c183, 0) }),
       ]);
   }
 }
-function __c178(j: number): any {
+function __c184(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17759,32 +19191,109 @@ function __c178(j: number): any {
           policyArn: S.String,
           status: S.String,
           enforcementMode: S.optional(S.String),
-          definition: __S(5666, __c177, 2),
+          definition: __S(5858, __c183, 2),
           description: S.optional(SensitiveString),
-          statusReasons: __S(2336, __c73, 0),
+          statusReasons: __S(2368, __c74, 0),
         }),
       ).annotate({ identifier: "CreatePolicyResponse" });
   }
 }
-function __c179(j: number): any {
+function __c185(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() =>
+        S.Struct({ credentialProvider: __S(5952, __c186, 0), url: S.optional(S.String) }),
+      ).annotate({ identifier: "CreatePolicyInformationProviderConfiguration" });
+    case 1:
+      return S.Record(S.String, /*@__PURE__*/ __S(5920, __c185, 0).pipe(S.optional));
+    case 2:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           description: S.optional(SensitiveString),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           encryptionKeyArn: S.optional(S.String),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
+          policyInformationProviderConfiguration: S.optional(__S(5921, __c185, 1)),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/policy-engines" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "CreatePolicyEngineRequest" });
   }
 }
-function __c180(j: number): any {
+function __c186(j: number): any {
   switch (j) {
     case 0:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ apiKey: __S(3488, __c109, 0) }),
+        /*@__PURE__*/ S.Struct({ iam: __S(5088, __c159, 0) }),
+      ]);
+    case 1:
+      return S.Record(S.String, /*@__PURE__*/ S.Any.pipe(S.optional));
+    case 2:
+      return S.Record(
+        S.String,
+        /*@__PURE__*/ S.suspend((): S.Schema<PolicyInformationProviderParameterType> =>
+          __S(5955, __c186, 3),
+        )
+          .annotate({ identifier: "PolicyInformationProviderParameterType" })
+          .pipe(S.optional),
+      );
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          parameterType: S.String,
+          items: S.optional(
+            S.suspend((): S.Schema<PolicyInformationProviderParameterType> =>
+              __S(5955, __c186, 3),
+            ).annotate({ identifier: "PolicyInformationProviderParameterType" }),
+          ),
+          fields: S.optional(
+            S.suspend(() => __S(5954, __c186, 2)).annotate({
+              identifier: "PolicyInformationProviderFields",
+            }),
+          ),
+          required: S.optional(__S(2368, __c74, 0)),
+        }).pipe(S.encodeKeys({ parameterType: "paramType" })),
+      ).annotate({ identifier: "PolicyInformationProviderParameterType" });
+    case 4:
+      return S.Array(
+        /*@__PURE__*/ S.suspend((): S.Schema<PolicyInformationProviderParameterType> =>
+          __S(5955, __c186, 3),
+        ).annotate({ identifier: "PolicyInformationProviderParameterType" }),
+      );
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          inputType: __S(5955, __c186, 3),
+          argumentTypes: __S(5956, __c186, 4),
+          outputType: __S(5955, __c186, 3),
+        }),
+      ).annotate({ identifier: "PolicyInformationProviderMethod" });
+    case 6:
+      return S.Record(S.String, /*@__PURE__*/ __S(5957, __c186, 5).pipe(S.optional));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          argumentTypes: __S(5956, __c186, 4),
+          outputType: __S(5955, __c186, 3),
+          availableMethods: S.optional(__S(5958, __c186, 6)),
+        }),
+      ).annotate({ identifier: "PolicyInformationProviderCapability" });
+    case 8:
+      return S.Record(S.String, /*@__PURE__*/ __S(5959, __c186, 7).pipe(S.optional));
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          credentialProvider: __S(5952, __c186, 0),
+          url: S.String,
+          settings: __S(5953, __c186, 1),
+          providerCapabilities: __S(5960, __c186, 8),
+        }),
+      ).annotate({ identifier: "PolicyInformationProviderConfiguration" });
+    case 10:
+      return S.Record(S.String, /*@__PURE__*/ __S(5961, __c186, 9).pipe(S.optional));
+    case 11:
       return S.suspend(() =>
         S.Struct({
           policyEngineId: S.String,
@@ -17795,12 +19304,13 @@ function __c180(j: number): any {
           status: S.String,
           encryptionKeyArn: S.optional(S.String),
           description: S.optional(SensitiveString),
-          statusReasons: __S(2336, __c73, 0),
+          statusReasons: __S(2368, __c74, 0),
+          policyInformationProviderConfiguration: S.optional(__S(5962, __c186, 10)),
         }),
       ).annotate({ identifier: "CreatePolicyEngineResponse" });
   }
 }
-function __c181(j: number): any {
+function __c187(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17808,9 +19318,9 @@ function __c181(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           authorizerType: S.optional(S.String),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          approvalConfiguration: S.optional(__S(5824, __c182, 0)),
+          approvalConfiguration: S.optional(__S(6016, __c188, 0)),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/registries" }), svc, auth, proto, ver, rules),
         ),
@@ -17821,7 +19331,7 @@ function __c181(j: number): any {
       });
   }
 }
-function __c182(j: number): any {
+function __c188(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ autoApproval: S.optional(S.Boolean) })).annotate({
@@ -17829,7 +19339,7 @@ function __c182(j: number): any {
       });
   }
 }
-function __c183(j: number): any {
+function __c189(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17838,10 +19348,10 @@ function __c183(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           descriptorType: S.String,
-          descriptors: S.optional(__S(5894, __c184, 6)),
+          descriptors: S.optional(__S(6086, __c190, 6)),
           recordVersion: S.optional(S.String),
           synchronizationType: S.optional(S.String),
-          synchronizationConfiguration: S.optional(__S(5901, __c184, 13)),
+          synchronizationConfiguration: S.optional(__S(6093, __c190, 13)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -17860,7 +19370,7 @@ function __c183(j: number): any {
       });
   }
 }
-function __c184(j: number): any {
+function __c190(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -17873,12 +19383,12 @@ function __c184(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          server: S.optional(__S(5888, __c184, 0)),
-          tools: S.optional(__S(5889, __c184, 1)),
+          server: S.optional(__S(6080, __c190, 0)),
+          tools: S.optional(__S(6081, __c190, 1)),
         }),
       ).annotate({ identifier: "McpDescriptor" });
     case 3:
-      return S.suspend(() => S.Struct({ agentCard: S.optional(__S(5888, __c184, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ agentCard: S.optional(__S(6080, __c190, 0)) })).annotate({
         identifier: "A2aDescriptor",
       });
     case 4:
@@ -17888,17 +19398,17 @@ function __c184(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          skillMd: S.optional(__S(5892, __c184, 4)),
-          skillDefinition: S.optional(__S(5888, __c184, 0)),
+          skillMd: S.optional(__S(6084, __c190, 4)),
+          skillDefinition: S.optional(__S(6080, __c190, 0)),
         }),
       ).annotate({ identifier: "AgentSkillsDescriptor" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          mcp: S.optional(__S(5890, __c184, 2)),
-          a2a: S.optional(__S(5891, __c184, 3)),
-          custom: S.optional(__S(5892, __c184, 4)),
-          agentSkills: S.optional(__S(5893, __c184, 5)),
+          mcp: S.optional(__S(6082, __c190, 2)),
+          a2a: S.optional(__S(6083, __c190, 3)),
+          custom: S.optional(__S(6084, __c190, 4)),
+          agentSkills: S.optional(__S(6085, __c190, 5)),
         }),
       ).annotate({ identifier: "Descriptors" });
     case 7:
@@ -17906,8 +19416,8 @@ function __c184(j: number): any {
         S.Struct({
           providerArn: S.String,
           grantType: S.optional(S.String),
-          scopes: S.optional(__S(2336, __c73, 0)),
-          customParameters: S.optional(__S(2848, __c89, 0)),
+          scopes: S.optional(__S(2368, __c74, 0)),
+          customParameters: S.optional(__S(2880, __c90, 0)),
         }),
       ).annotate({ identifier: "RegistryRecordOAuthCredentialProvider" });
     case 8:
@@ -17920,36 +19430,36 @@ function __c184(j: number): any {
       ).annotate({ identifier: "RegistryRecordIamCredentialProvider" });
     case 9:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ oauthCredentialProvider: __S(5895, __c184, 7) }),
-        /*@__PURE__*/ S.Struct({ iamCredentialProvider: __S(5896, __c184, 8) }),
+        /*@__PURE__*/ S.Struct({ oauthCredentialProvider: __S(6087, __c190, 7) }),
+        /*@__PURE__*/ S.Struct({ iamCredentialProvider: __S(6088, __c190, 8) }),
       ]);
     case 10:
       return S.suspend(() =>
-        S.Struct({ credentialProviderType: S.String, credentialProvider: __S(5897, __c184, 9) }),
+        S.Struct({ credentialProviderType: S.String, credentialProvider: __S(6089, __c190, 9) }),
       ).annotate({ identifier: "RegistryRecordCredentialProviderConfiguration" });
     case 11:
-      return S.Array(__S(5898, __c184, 10));
+      return S.Array(__S(6090, __c190, 10));
     case 12:
       return S.suspend(() =>
         S.Struct({
           url: S.String,
-          credentialProviderConfigurations: S.optional(__S(5899, __c184, 11)),
+          credentialProviderConfigurations: S.optional(__S(6091, __c190, 11)),
         }),
       ).annotate({ identifier: "FromUrlSynchronizationConfiguration" });
     case 13:
-      return S.suspend(() => S.Struct({ fromUrl: S.optional(__S(5900, __c184, 12)) })).annotate({
+      return S.suspend(() => S.Struct({ fromUrl: S.optional(__S(6092, __c190, 12)) })).annotate({
         identifier: "SynchronizationConfiguration",
       });
   }
 }
-function __c185(j: number): any {
+function __c191(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          allowedResourceOauth2ReturnUrls: S.optional(__S(2336, __c73, 0)),
-          tags: S.optional(__S(2848, __c89, 0)),
+          allowedResourceOauth2ReturnUrls: S.optional(__S(2368, __c74, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/identities/CreateWorkloadIdentity" }),
@@ -17966,12 +19476,12 @@ function __c185(j: number): any {
         S.Struct({
           name: S.String,
           workloadIdentityArn: S.String,
-          allowedResourceOauth2ReturnUrls: S.optional(__S(2336, __c73, 0)),
+          allowedResourceOauth2ReturnUrls: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "CreateWorkloadIdentityResponse" });
   }
 }
-function __c186(j: number): any {
+function __c192(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18000,7 +19510,7 @@ function __c186(j: number): any {
       ).annotate({ identifier: "DeleteAgentRuntimeResponse" });
   }
 }
-function __c187(j: number): any {
+function __c193(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18032,7 +19542,7 @@ function __c187(j: number): any {
       ).annotate({ identifier: "DeleteAgentRuntimeEndpointResponse" });
   }
 }
-function __c188(j: number): any {
+function __c194(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18049,7 +19559,7 @@ function __c188(j: number): any {
       ).annotate({ identifier: "DeleteApiKeyCredentialProviderRequest" });
   }
 }
-function __c189(j: number): any {
+function __c195(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18077,7 +19587,7 @@ function __c189(j: number): any {
       ).annotate({ identifier: "DeleteBrowserResponse" });
   }
 }
-function __c190(j: number): any {
+function __c196(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18107,7 +19617,7 @@ function __c190(j: number): any {
       ).annotate({ identifier: "DeleteBrowserProfileResponse" });
   }
 }
-function __c191(j: number): any {
+function __c197(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18131,7 +19641,7 @@ function __c191(j: number): any {
       );
   }
 }
-function __c192(j: number): any {
+function __c198(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18159,7 +19669,7 @@ function __c192(j: number): any {
       ).annotate({ identifier: "DeleteCodeInterpreterResponse" });
   }
 }
-function __c193(j: number): any {
+function __c199(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18180,7 +19690,7 @@ function __c193(j: number): any {
       ).annotate({ identifier: "DeleteConfigurationBundleResponse" });
   }
 }
-function __c194(j: number): any {
+function __c200(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18197,7 +19707,7 @@ function __c194(j: number): any {
       ).annotate({ identifier: "DeleteConsentPortalRequest" });
   }
 }
-function __c195(j: number): any {
+function __c201(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18227,14 +19737,14 @@ function __c195(j: number): any {
       ).annotate({ identifier: "DeleteDatasetResponse" });
   }
 }
-function __c196(j: number): any {
+function __c202(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           datasetId: S.String.pipe(T.HttpLabel("datasetId")),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          exampleIds: __S(2336, __c73, 0),
+          exampleIds: __S(2368, __c74, 0),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/datasets/{datasetId}/examples/delete" }),
@@ -18258,7 +19768,7 @@ function __c196(j: number): any {
       ).annotate({ identifier: "DeleteDatasetExamplesResponse" });
   }
 }
-function __c197(j: number): any {
+function __c203(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18279,7 +19789,7 @@ function __c197(j: number): any {
       ).annotate({ identifier: "DeleteEvaluatorResponse" });
   }
 }
-function __c198(j: number): any {
+function __c204(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18299,12 +19809,12 @@ function __c198(j: number): any {
         S.Struct({
           gatewayId: S.String,
           status: S.String,
-          statusReasons: S.optional(__S(2336, __c73, 0)),
+          statusReasons: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "DeleteGatewayResponse" });
   }
 }
-function __c199(j: number): any {
+function __c205(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18331,7 +19841,7 @@ function __c199(j: number): any {
       });
   }
 }
-function __c200(j: number): any {
+function __c206(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18355,7 +19865,7 @@ function __c200(j: number): any {
       });
   }
 }
-function __c201(j: number): any {
+function __c207(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18379,12 +19889,12 @@ function __c201(j: number): any {
           gatewayArn: S.String,
           targetId: S.String,
           status: S.String,
-          statusReasons: S.optional(__S(2336, __c73, 0)),
+          statusReasons: S.optional(__S(2368, __c74, 0)),
         }),
       ).annotate({ identifier: "DeleteGatewayTargetResponse" });
   }
 }
-function __c202(j: number): any {
+function __c208(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18404,12 +19914,12 @@ function __c202(j: number): any {
         ),
       ).annotate({ identifier: "DeleteHarnessRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ harness: S.optional(__S(4967, __c155, 7)) })).annotate({
+      return S.suspend(() => S.Struct({ harness: S.optional(__S(5160, __c161, 8)) })).annotate({
         identifier: "DeleteHarnessResponse",
       });
   }
 }
-function __c203(j: number): any {
+function __c209(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18430,7 +19940,7 @@ function __c203(j: number): any {
       ).annotate({ identifier: "DeleteHarnessEndpointRequest" });
   }
 }
-function __c204(j: number): any {
+function __c210(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18454,7 +19964,7 @@ function __c204(j: number): any {
       ).annotate({ identifier: "DeleteMemoryOutput" });
   }
 }
-function __c205(j: number): any {
+function __c211(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18471,7 +19981,7 @@ function __c205(j: number): any {
       ).annotate({ identifier: "DeleteOauth2CredentialProviderRequest" });
   }
 }
-function __c206(j: number): any {
+function __c212(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18501,7 +20011,7 @@ function __c206(j: number): any {
       ).annotate({ identifier: "DeleteOnlineEvaluationConfigResponse" });
   }
 }
-function __c207(j: number): any {
+function __c213(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18529,7 +20039,7 @@ function __c207(j: number): any {
       ).annotate({ identifier: "DeletePaymentConnectorResponse" });
   }
 }
-function __c208(j: number): any {
+function __c214(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18546,7 +20056,7 @@ function __c208(j: number): any {
       ).annotate({ identifier: "DeletePaymentCredentialProviderRequest" });
   }
 }
-function __c209(j: number): any {
+function __c215(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18570,7 +20080,7 @@ function __c209(j: number): any {
       ).annotate({ identifier: "DeletePaymentManagerResponse" });
   }
 }
-function __c210(j: number): any {
+function __c216(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18593,7 +20103,7 @@ function __c210(j: number): any {
       ).annotate({ identifier: "DeletePolicyRequest" });
   }
 }
-function __c211(j: number): any {
+function __c217(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18610,7 +20120,7 @@ function __c211(j: number): any {
       ).annotate({ identifier: "DeletePolicyEngineRequest" });
   }
 }
-function __c212(j: number): any {
+function __c218(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18631,7 +20141,7 @@ function __c212(j: number): any {
       });
   }
 }
-function __c213(j: number): any {
+function __c219(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18651,7 +20161,7 @@ function __c213(j: number): any {
       ).annotate({ identifier: "DeleteRegistryRecordRequest" });
   }
 }
-function __c214(j: number): any {
+function __c220(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18668,7 +20178,7 @@ function __c214(j: number): any {
       ).annotate({ identifier: "DeleteResourcePolicyRequest" });
   }
 }
-function __c215(j: number): any {
+function __c221(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18685,7 +20195,45 @@ function __c215(j: number): any {
       ).annotate({ identifier: "DeleteWorkloadIdentityRequest" });
   }
 }
-function __c216(j: number): any {
+function __c222(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ agentInsightStoreId: S.String.pipe(T.HttpLabel("agentInsightStoreId")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/agent-insight-stores/{agentInsightStoreId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetAgentInsightStoreRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          agentInsightStoreArn: S.String,
+          agentInsightStoreId: S.String,
+          status: S.String,
+          enablementStatus: S.String,
+          encryptionConfiguration: __S(7136, __c223, 0),
+          createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          failureReason: S.optional(SensitiveString),
+        }),
+      ).annotate({ identifier: "GetAgentInsightStoreResponse" });
+  }
+}
+function __c223(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ mode: S.String, kmsKeyArn: S.optional(S.String) }),
+      ).annotate({ identifier: "AgentInsightStoreEncryptionConfiguration" });
+  }
+}
+function __c224(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18713,26 +20261,32 @@ function __c216(j: number): any {
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           roleArn: S.String,
-          networkConfiguration: S.optional(__S(3489, __c109, 1)),
+          networkConfiguration: S.optional(__S(3585, __c112, 1)),
           status: S.String,
-          lifecycleConfiguration: __S(3490, __c109, 2),
+          lifecycleConfiguration: __S(3586, __c112, 2),
+          hooksConfiguration: S.optional(__S(3624, __c113, 8)),
           failureReason: S.optional(S.String),
           description: S.optional(SensitiveString),
-          workloadIdentityDetails: S.optional(__S(3456, __c108, 0)),
-          agentRuntimeArtifact: S.optional(__S(3521, __c110, 1)),
-          protocolConfiguration: S.optional(__S(3523, __c110, 3)),
-          environmentVariables: S.optional(__S(2848, __c89, 0)),
-          authorizerConfiguration: S.optional(__S(3432, __c107, 8)),
-          requestHeaderConfiguration: S.optional(__S(3522, __c110, 2)),
-          metadataConfiguration: S.optional(__S(6944, __c217, 0)),
-          filesystemConfigurations: S.optional(__S(3495, __c109, 7)),
-          capacityProviderConfiguration: S.optional(__S(3524, __c110, 4)),
+          workloadIdentityDetails: S.optional(__S(3552, __c111, 0)),
+          workloadIdentityTemplateArn: S.optional(S.String),
+          agentRuntimeArtifact: S.optional(__S(3617, __c113, 1)),
+          protocolConfiguration: S.optional(__S(3619, __c113, 3)),
+          environmentVariables: S.optional(__S(2880, __c90, 0)),
+          authorizerConfiguration: S.optional(__S(3527, __c110, 7)),
+          requestHeaderConfiguration: S.optional(__S(3618, __c113, 2)),
+          metadataConfiguration: S.optional(__S(7200, __c225, 0)),
+          filesystemConfigurations: S.optional(__S(3592, __c112, 8)),
+          capacityProviderConfiguration: S.optional(__S(3627, __c113, 11)),
           platformVersion: S.optional(S.String),
+          allowedPorts: S.optional(__S(3632, __c113, 16)),
+          resourceConfigurations: S.optional(__S(3634, __c113, 18)),
+          cpuConfigurations: S.optional(__S(3629, __c113, 13)),
+          quarantineStatus: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetAgentRuntimeResponse" });
   }
 }
-function __c217(j: number): any {
+function __c225(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ requireMMDSV2: S.Boolean })).annotate({
@@ -18740,7 +20294,7 @@ function __c217(j: number): any {
       });
   }
 }
-function __c218(j: number): any {
+function __c226(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18775,11 +20329,12 @@ function __c218(j: number): any {
           failureReason: S.optional(S.String),
           name: SensitiveString,
           id: S.String,
+          quarantineStatus: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetAgentRuntimeEndpointResponse" });
   }
 }
-function __c219(j: number): any {
+function __c227(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18796,12 +20351,12 @@ function __c219(j: number): any {
       ).annotate({ identifier: "GetApiKeyCredentialProviderRequest" });
   }
 }
-function __c220(j: number): any {
+function __c228(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          apiKeySecretArn: __S(3840, __c120, 0),
+          apiKeySecretArn: __S(3328, __c104, 0),
           apiKeySecretJsonKey: S.optional(S.String),
           apiKeySecretSource: S.optional(S.String),
           name: S.String,
@@ -18812,7 +20367,7 @@ function __c220(j: number): any {
       ).annotate({ identifier: "GetApiKeyCredentialProviderResponse" });
   }
 }
-function __c221(j: number): any {
+function __c229(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18835,12 +20390,12 @@ function __c221(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           executionRoleArn: S.optional(S.String),
-          networkConfiguration: __S(3936, __c123, 0),
-          recording: S.optional(__S(3968, __c124, 0)),
-          browserSigning: S.optional(__S(3969, __c124, 1)),
-          enterprisePolicies: S.optional(__S(3971, __c124, 3)),
-          certificates: S.optional(__S(3939, __c123, 3)),
-          filesystemConfigurations: S.optional(__S(3942, __c123, 6)),
+          networkConfiguration: __S(4128, __c129, 0),
+          recording: S.optional(__S(4160, __c130, 0)),
+          browserSigning: S.optional(__S(4161, __c130, 1)),
+          enterprisePolicies: S.optional(__S(4163, __c130, 3)),
+          certificates: S.optional(__S(4131, __c129, 3)),
+          filesystemConfigurations: S.optional(__S(4134, __c129, 6)),
           status: S.String,
           failureReason: S.optional(S.String),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
@@ -18849,7 +20404,7 @@ function __c221(j: number): any {
       ).annotate({ identifier: "GetBrowserResponse" });
   }
 }
-function __c222(j: number): any {
+function __c230(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18866,7 +20421,7 @@ function __c222(j: number): any {
       ).annotate({ identifier: "GetBrowserProfileRequest" });
   }
 }
-function __c223(j: number): any {
+function __c231(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18885,7 +20440,7 @@ function __c223(j: number): any {
       ).annotate({ identifier: "GetBrowserProfileResponse" });
   }
 }
-function __c224(j: number): any {
+function __c232(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18910,15 +20465,15 @@ function __c224(j: number): any {
           description: S.optional(SensitiveString),
           statusCode: S.optional(S.String),
           statusReason: S.optional(S.String),
-          permissionsConfiguration: __S(4064, __c127, 0),
-          computeConfiguration: __S(4082, __c127, 18),
+          permissionsConfiguration: __S(4256, __c133, 0),
+          computeConfiguration: __S(4275, __c133, 19),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
         }),
       ).annotate({ identifier: "GetCapacityProviderOutput" });
   }
 }
-function __c225(j: number): any {
+function __c233(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18941,10 +20496,10 @@ function __c225(j: number): any {
           name: S.String,
           description: S.optional(SensitiveString),
           executionRoleArn: S.optional(S.String),
-          networkConfiguration: __S(3936, __c123, 0),
+          networkConfiguration: __S(4128, __c129, 0),
           status: S.String,
-          certificates: S.optional(__S(3939, __c123, 3)),
-          filesystemConfigurations: S.optional(__S(3942, __c123, 6)),
+          certificates: S.optional(__S(4131, __c129, 3)),
+          filesystemConfigurations: S.optional(__S(4134, __c129, 6)),
           failureReason: S.optional(S.String),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
@@ -18952,7 +20507,7 @@ function __c225(j: number): any {
       ).annotate({ identifier: "GetCodeInterpreterResponse" });
   }
 }
-function __c226(j: number): any {
+function __c234(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -18978,8 +20533,8 @@ function __c226(j: number): any {
           bundleName: S.String,
           description: S.optional(SensitiveString),
           versionId: S.String,
-          components: __S(4193, __c131, 1),
-          lineageMetadata: S.optional(__S(7264, __c227, 0)),
+          components: __S(4385, __c137, 1),
+          lineageMetadata: S.optional(__S(7520, __c235, 0)),
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           kmsKeyArn: S.optional(S.String),
@@ -18987,20 +20542,20 @@ function __c226(j: number): any {
       ).annotate({ identifier: "GetConfigurationBundleResponse" });
   }
 }
-function __c227(j: number): any {
+function __c235(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          parentVersionIds: S.optional(__S(2336, __c73, 0)),
+          parentVersionIds: S.optional(__S(2368, __c74, 0)),
           branchName: S.optional(S.String),
-          createdBy: S.optional(__S(4160, __c130, 0)),
+          createdBy: S.optional(__S(4352, __c136, 0)),
           commitMessage: S.optional(S.String),
         }),
       ).annotate({ identifier: "VersionLineageMetadata" });
   }
 }
-function __c228(j: number): any {
+function __c236(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19029,8 +20584,8 @@ function __c228(j: number): any {
           bundleName: S.String,
           description: S.optional(SensitiveString),
           versionId: S.String,
-          components: __S(4193, __c131, 1),
-          lineageMetadata: S.optional(__S(7264, __c227, 0)),
+          components: __S(4385, __c137, 1),
+          lineageMetadata: S.optional(__S(7520, __c235, 0)),
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           versionCreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           kmsKeyArn: S.optional(S.String),
@@ -19038,7 +20593,7 @@ function __c228(j: number): any {
       ).annotate({ identifier: "GetConfigurationBundleVersionResponse" });
   }
 }
-function __c229(j: number): any {
+function __c237(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19055,7 +20610,7 @@ function __c229(j: number): any {
       ).annotate({ identifier: "GetConsentPortalRequest" });
   }
 }
-function __c230(j: number): any {
+function __c238(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19084,19 +20639,28 @@ function __c230(j: number): any {
           status: S.String,
           draftStatus: S.optional(S.String),
           failureReason: S.optional(S.String),
-          schemaType: S.String,
+          schemaType: S.optional(S.String),
           kmsKeyArn: S.optional(S.String),
           exampleCount: S.Number,
+          exampleCountByField: S.optional(__S(7648, __c239, 0)),
           downloadUrl: S.optional(SensitiveString),
           downloadUrlExpiresAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           createdAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           updatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          tags: S.optional(__S(2848, __c89, 0)),
+          tags: S.optional(__S(2880, __c90, 0)),
         }),
       ).annotate({ identifier: "GetDatasetResponse" });
   }
 }
-function __c231(j: number): any {
+function __c239(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ turns: S.Number, input: S.Number, actorProfile: S.Number }),
+      ).annotate({ identifier: "ExampleCountByField" });
+  }
+}
+function __c240(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19121,7 +20685,7 @@ function __c231(j: number): any {
           evaluatorId: S.String,
           evaluatorName: S.String,
           description: S.optional(SensitiveString),
-          evaluatorConfig: __S(4430, __c138, 14),
+          evaluatorConfig: __S(4625, __c144, 17),
           evaluatorType: S.optional(S.String),
           provider: S.optional(S.String),
           level: S.String,
@@ -19134,7 +20698,7 @@ function __c231(j: number): any {
       ).annotate({ identifier: "GetEvaluatorResponse" });
   }
 }
-function __c232(j: number): any {
+function __c241(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19151,7 +20715,7 @@ function __c232(j: number): any {
       ).annotate({ identifier: "GetGatewayRequest" });
   }
 }
-function __c233(j: number): any {
+function __c242(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19174,7 +20738,7 @@ function __c233(j: number): any {
       ).annotate({ identifier: "GetGatewayRateLimitRequest" });
   }
 }
-function __c234(j: number): any {
+function __c243(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19194,7 +20758,7 @@ function __c234(j: number): any {
       ).annotate({ identifier: "GetGatewayRuleRequest" });
   }
 }
-function __c235(j: number): any {
+function __c244(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19202,18 +20766,18 @@ function __c235(j: number): any {
           ruleId: S.String,
           gatewayArn: S.String,
           priority: S.Number,
-          conditions: S.optional(__S(4614, __c144, 6)),
-          actions: __S(4626, __c144, 18),
+          conditions: S.optional(__S(4809, __c150, 9)),
+          actions: __S(4826, __c150, 26),
           description: S.optional(S.String),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          system: S.optional(__S(4627, __c144, 19)),
+          system: S.optional(__S(4827, __c150, 27)),
           updatedAt: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
         }),
       ).annotate({ identifier: "GetGatewayRuleResponse" });
   }
 }
-function __c236(j: number): any {
+function __c245(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19233,7 +20797,7 @@ function __c236(j: number): any {
       ).annotate({ identifier: "GetGatewayTargetRequest" });
   }
 }
-function __c237(j: number): any {
+function __c246(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19253,7 +20817,7 @@ function __c237(j: number): any {
       ).annotate({ identifier: "GetHarnessRequest" });
   }
 }
-function __c238(j: number): any {
+function __c247(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19273,7 +20837,7 @@ function __c238(j: number): any {
       ).annotate({ identifier: "GetHarnessEndpointRequest" });
   }
 }
-function __c239(j: number): any {
+function __c248(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19292,12 +20856,12 @@ function __c239(j: number): any {
         ),
       ).annotate({ identifier: "GetMemoryInput" });
     case 1:
-      return S.suspend(() => S.Struct({ memory: __S(5223, __c163, 7) })).annotate({
+      return S.suspend(() => S.Struct({ memory: __S(5415, __c169, 7) })).annotate({
         identifier: "GetMemoryOutput",
       });
   }
 }
-function __c240(j: number): any {
+function __c249(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19315,14 +20879,14 @@ function __c240(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientSecretArn: __S(3840, __c120, 0),
+          clientSecretArn: __S(3328, __c104, 0),
           clientSecretJsonKey: S.optional(S.String),
           clientSecretSource: S.optional(S.String),
           name: S.String,
           credentialProviderArn: S.String,
           credentialProviderVendor: S.String,
           callbackUrl: S.optional(S.String),
-          oauth2ProviderConfigOutput: __S(5321, __c166, 9),
+          oauth2ProviderConfigOutput: __S(5514, __c172, 10),
           createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           lastUpdatedTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           status: S.optional(S.String),
@@ -19331,7 +20895,7 @@ function __c240(j: number): any {
       ).annotate({ identifier: "GetOauth2CredentialProviderResponse" });
   }
 }
-function __c241(j: number): any {
+function __c250(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19355,12 +20919,12 @@ function __c241(j: number): any {
           onlineEvaluationConfigId: S.String,
           onlineEvaluationConfigName: S.String,
           description: S.optional(SensitiveString),
-          rule: __S(5413, __c169, 5),
-          dataSourceConfig: __S(5415, __c169, 7),
-          evaluators: S.optional(__S(5417, __c169, 9)),
-          insights: S.optional(__S(5377, __c168, 1)),
-          clusteringConfig: S.optional(__S(5378, __c168, 2)),
-          outputConfig: S.optional(__S(5419, __c169, 11)),
+          rule: __S(5605, __c175, 5),
+          dataSourceConfig: __S(5607, __c175, 7),
+          evaluators: S.optional(__S(5609, __c175, 9)),
+          insights: S.optional(__S(5569, __c174, 1)),
+          clusteringConfig: S.optional(__S(5570, __c174, 2)),
+          outputConfig: S.optional(__S(5611, __c175, 11)),
           evaluationExecutionRoleArn: S.optional(S.String),
           status: S.String,
           executionStatus: S.String,
@@ -19371,7 +20935,7 @@ function __c241(j: number): any {
       ).annotate({ identifier: "GetOnlineEvaluationConfigResponse" });
   }
 }
-function __c242(j: number): any {
+function __c251(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -19400,7 +20964,7 @@ function __c242(j: number): any {
           description: S.optional(S.String),
           type: S.String,
           provisionMode: S.optional(S.String),
-          credentialProviderConfigurations: __S(5474, __c171, 2),
+          credentialProviderConfigurations: __S(5667, __c177, 3),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           lastUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
@@ -19408,35 +20972,6 @@ function __c242(j: number): any {
           credentialsUpdatedAt: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
         }),
       ).annotate({ identifier: "GetPaymentConnectorResponse" });
-  }
-}
-function __c243(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ name: S.String }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/identities/GetPaymentCredentialProvider" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "GetPaymentCredentialProviderRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.String,
-          credentialProviderArn: S.String,
-          credentialProviderVendor: S.String,
-          providerConfigurationOutput: __S(5570, __c174, 2),
-          createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          lastUpdatedTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          tags: S.optional(__S(2848, __c89, 0)),
-        }),
-      ).annotate({ identifier: "GetPaymentCredentialProviderResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -187,7 +189,7 @@ export class LastDeliveryChannelDeleteFailedException
 export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class MaxActiveResourcesExceededException
   extends /*@__PURE__*/ S.TaggedError<MaxActiveResourcesExceededException>()(
     "MaxActiveResourcesExceededException",
@@ -912,7 +914,7 @@ export type RecorderName = string;
 export type AllSupported = boolean;
 export type IncludeGlobalResourceTypes = boolean;
 export interface ExclusionByResourceTypes {
-  resourceTypes?: ResourceType[];
+  resourceTypes?: ResourceType[] | undefined;
 }
 export type RecordingStrategyType =
   | "ALL_SUPPORTED_RESOURCE_TYPES"
@@ -920,27 +922,27 @@ export type RecordingStrategyType =
   | "EXCLUSION_BY_RESOURCE_TYPES"
   | (string & {});
 export interface RecordingStrategy {
-  useOnly?: RecordingStrategyType;
+  useOnly?: RecordingStrategyType | undefined;
 }
 export interface RecordingGroup {
-  allSupported?: boolean;
-  includeGlobalResourceTypes?: boolean;
-  resourceTypes?: ResourceType[];
-  exclusionByResourceTypes?: ExclusionByResourceTypes;
-  recordingStrategy?: RecordingStrategy;
+  allSupported?: boolean | undefined;
+  includeGlobalResourceTypes?: boolean | undefined;
+  resourceTypes?: ResourceType[] | undefined;
+  exclusionByResourceTypes?: ExclusionByResourceTypes | undefined;
+  recordingStrategy?: RecordingStrategy | undefined;
 }
 export type RecordingFrequency = "CONTINUOUS" | "DAILY" | (string & {});
 export type Description = string;
 export type RecordingModeResourceTypesList = ResourceType[];
 export interface RecordingModeOverride {
-  description?: string;
+  description?: string | undefined;
   resourceTypes: ResourceType[];
   recordingFrequency: RecordingFrequency;
 }
 export type RecordingModeOverrides = RecordingModeOverride[];
 export interface RecordingMode {
   recordingFrequency: RecordingFrequency;
-  recordingModeOverrides?: RecordingModeOverride[];
+  recordingModeOverrides?: RecordingModeOverride[] | undefined;
 }
 export type RecordingScope = "INTERNAL" | "PAID" | (string & {});
 export type ServicePrincipal = string;
@@ -951,20 +953,20 @@ export type ThirdPartyCloudRegion = string;
 export type IncludedRegions = string[];
 export interface ScopeConfiguration {
   scopeType: string;
-  scopeValues?: string[];
+  scopeValues?: string[] | undefined;
   allRegions: boolean;
-  includedRegions?: string[];
+  includedRegions?: string[] | undefined;
 }
 export interface ConfigurationRecorder {
-  arn?: string;
-  name?: string;
-  roleARN?: string;
-  recordingGroup?: RecordingGroup;
-  recordingMode?: RecordingMode;
-  recordingScope?: RecordingScope;
-  servicePrincipal?: string;
-  connectorArn?: string;
-  scopeConfiguration?: ScopeConfiguration;
+  arn?: string | undefined;
+  name?: string | undefined;
+  roleARN?: string | undefined;
+  recordingGroup?: RecordingGroup | undefined;
+  recordingMode?: RecordingMode | undefined;
+  recordingScope?: RecordingScope | undefined;
+  servicePrincipal?: string | undefined;
+  connectorArn?: string | undefined;
+  scopeConfiguration?: ScopeConfiguration | undefined;
 }
 export interface AssociateResourceTypesResponse {
   ConfigurationRecorder: ConfigurationRecorder;
@@ -979,7 +981,7 @@ export interface AggregateResourceIdentifier {
   SourceRegion: string;
   ResourceId: string;
   ResourceType: ResourceType;
-  ResourceName?: string;
+  ResourceName?: string | undefined;
 }
 export type ResourceIdentifiersList = AggregateResourceIdentifier[];
 export interface BatchGetAggregateResourceConfigRequest {
@@ -1005,28 +1007,28 @@ export type SupplementaryConfigurationValue = string;
 export type SupplementaryConfiguration = { [key: string]: string | undefined };
 export type ConfigurationItemDeliveryTime = Date;
 export interface BaseConfigurationItem {
-  version?: string;
-  accountId?: string;
-  configurationItemCaptureTime?: Date;
-  configurationItemStatus?: ConfigurationItemStatus;
-  configurationStateId?: string;
-  arn?: string;
-  resourceType?: ResourceType;
-  resourceId?: string;
-  resourceName?: string;
-  awsRegion?: string;
-  availabilityZone?: string;
-  resourceCreationTime?: Date;
-  configuration?: string;
-  supplementaryConfiguration?: { [key: string]: string | undefined };
-  recordingFrequency?: RecordingFrequency;
-  configurationItemDeliveryTime?: Date;
+  version?: string | undefined;
+  accountId?: string | undefined;
+  configurationItemCaptureTime?: Date | undefined;
+  configurationItemStatus?: ConfigurationItemStatus | undefined;
+  configurationStateId?: string | undefined;
+  arn?: string | undefined;
+  resourceType?: ResourceType | undefined;
+  resourceId?: string | undefined;
+  resourceName?: string | undefined;
+  awsRegion?: string | undefined;
+  availabilityZone?: string | undefined;
+  resourceCreationTime?: Date | undefined;
+  configuration?: string | undefined;
+  supplementaryConfiguration?: { [key: string]: string | undefined } | undefined;
+  recordingFrequency?: RecordingFrequency | undefined;
+  configurationItemDeliveryTime?: Date | undefined;
 }
 export type BaseConfigurationItems = BaseConfigurationItem[];
 export type UnprocessedResourceIdentifierList = AggregateResourceIdentifier[];
 export interface BatchGetAggregateResourceConfigResponse {
-  BaseConfigurationItems?: BaseConfigurationItem[];
-  UnprocessedResourceIdentifiers?: AggregateResourceIdentifier[];
+  BaseConfigurationItems?: BaseConfigurationItem[] | undefined;
+  UnprocessedResourceIdentifiers?: AggregateResourceIdentifier[] | undefined;
 }
 export interface ResourceKey {
   resourceType: ResourceType;
@@ -1037,8 +1039,8 @@ export interface BatchGetResourceConfigRequest {
   resourceKeys: ResourceKey[];
 }
 export interface BatchGetResourceConfigResponse {
-  baseConfigurationItems?: BaseConfigurationItem[];
-  unprocessedResourceKeys?: ResourceKey[];
+  baseConfigurationItems?: BaseConfigurationItem[] | undefined;
+  unprocessedResourceKeys?: ResourceKey[] | undefined;
 }
 export interface DeleteAggregationAuthorizationRequest {
   AuthorizedAccountId: string;
@@ -1094,14 +1096,14 @@ export interface DeletePendingAggregationRequestRequest {
 export interface DeletePendingAggregationRequestResponse {}
 export interface DeleteRemediationConfigurationRequest {
   ConfigRuleName: string;
-  ResourceType?: string;
+  ResourceType?: string | undefined;
 }
 export interface DeleteRemediationConfigurationResponse {}
 export type StringWithCharLimit256 = string;
 export type StringWithCharLimit1024 = string;
 export interface RemediationExceptionResourceKey {
-  ResourceType?: string;
-  ResourceId?: string;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
 }
 export type RemediationExceptionResourceKeys = RemediationExceptionResourceKey[];
 export interface DeleteRemediationExceptionsRequest {
@@ -1109,12 +1111,12 @@ export interface DeleteRemediationExceptionsRequest {
   ResourceKeys: RemediationExceptionResourceKey[];
 }
 export interface FailedDeleteRemediationExceptionsBatch {
-  FailureMessage?: string;
-  FailedItems?: RemediationExceptionResourceKey[];
+  FailureMessage?: string | undefined;
+  FailedItems?: RemediationExceptionResourceKey[] | undefined;
 }
 export type FailedDeleteRemediationExceptionsBatches = FailedDeleteRemediationExceptionsBatch[];
 export interface DeleteRemediationExceptionsResponse {
-  FailedBatches?: FailedDeleteRemediationExceptionsBatch[];
+  FailedBatches?: FailedDeleteRemediationExceptionsBatch[] | undefined;
 }
 export type ResourceTypeString = string;
 export interface DeleteResourceConfigRequest {
@@ -1128,8 +1130,8 @@ export interface DeleteRetentionConfigurationRequest {
 }
 export interface DeleteRetentionConfigurationResponse {}
 export interface DeleteServiceLinkedConfigurationRecorderRequest {
-  ServicePrincipal?: string;
-  Arn?: string;
+  ServicePrincipal?: string | undefined;
+  Arn?: string | undefined;
 }
 export interface DeleteServiceLinkedConfigurationRecorderResponse {
   Arn: string;
@@ -1144,7 +1146,7 @@ export interface DeliverConfigSnapshotRequest {
   deliveryChannelName: string;
 }
 export interface DeliverConfigSnapshotResponse {
-  configSnapshotId?: string;
+  configSnapshotId?: string | undefined;
 }
 export type ComplianceType =
   | "COMPLIANT"
@@ -1153,37 +1155,37 @@ export type ComplianceType =
   | "INSUFFICIENT_DATA"
   | (string & {});
 export interface ConfigRuleComplianceFilters {
-  ConfigRuleName?: string;
-  ComplianceType?: ComplianceType;
-  AccountId?: string;
-  AwsRegion?: string;
+  ConfigRuleName?: string | undefined;
+  ComplianceType?: ComplianceType | undefined;
+  AccountId?: string | undefined;
+  AwsRegion?: string | undefined;
 }
 export type GroupByAPILimit = number;
 export type NextToken = string;
 export interface DescribeAggregateComplianceByConfigRulesRequest {
   ConfigurationAggregatorName: string;
-  Filters?: ConfigRuleComplianceFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ConfigRuleComplianceFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ComplianceContributorCount {
-  CappedCount?: number;
-  CapExceeded?: boolean;
+  CappedCount?: number | undefined;
+  CapExceeded?: boolean | undefined;
 }
 export interface Compliance {
-  ComplianceType?: ComplianceType;
-  ComplianceContributorCount?: ComplianceContributorCount;
+  ComplianceType?: ComplianceType | undefined;
+  ComplianceContributorCount?: ComplianceContributorCount | undefined;
 }
 export interface AggregateComplianceByConfigRule {
-  ConfigRuleName?: string;
-  Compliance?: Compliance;
-  AccountId?: string;
-  AwsRegion?: string;
+  ConfigRuleName?: string | undefined;
+  Compliance?: Compliance | undefined;
+  AccountId?: string | undefined;
+  AwsRegion?: string | undefined;
 }
 export type AggregateComplianceByConfigRuleList = AggregateComplianceByConfigRule[];
 export interface DescribeAggregateComplianceByConfigRulesResponse {
-  AggregateComplianceByConfigRules?: AggregateComplianceByConfigRule[];
-  NextToken?: string;
+  AggregateComplianceByConfigRules?: AggregateComplianceByConfigRule[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ConformancePackComplianceType =
   | "COMPLIANT"
@@ -1191,133 +1193,133 @@ export type ConformancePackComplianceType =
   | "INSUFFICIENT_DATA"
   | (string & {});
 export interface AggregateConformancePackComplianceFilters {
-  ConformancePackName?: string;
-  ComplianceType?: ConformancePackComplianceType;
-  AccountId?: string;
-  AwsRegion?: string;
+  ConformancePackName?: string | undefined;
+  ComplianceType?: ConformancePackComplianceType | undefined;
+  AccountId?: string | undefined;
+  AwsRegion?: string | undefined;
 }
 export type Limit = number;
 export interface DescribeAggregateComplianceByConformancePacksRequest {
   ConfigurationAggregatorName: string;
-  Filters?: AggregateConformancePackComplianceFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: AggregateConformancePackComplianceFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AggregateConformancePackCompliance {
-  ComplianceType?: ConformancePackComplianceType;
-  CompliantRuleCount?: number;
-  NonCompliantRuleCount?: number;
-  TotalRuleCount?: number;
+  ComplianceType?: ConformancePackComplianceType | undefined;
+  CompliantRuleCount?: number | undefined;
+  NonCompliantRuleCount?: number | undefined;
+  TotalRuleCount?: number | undefined;
 }
 export interface AggregateComplianceByConformancePack {
-  ConformancePackName?: string;
-  Compliance?: AggregateConformancePackCompliance;
-  AccountId?: string;
-  AwsRegion?: string;
+  ConformancePackName?: string | undefined;
+  Compliance?: AggregateConformancePackCompliance | undefined;
+  AccountId?: string | undefined;
+  AwsRegion?: string | undefined;
 }
 export type AggregateComplianceByConformancePackList = AggregateComplianceByConformancePack[];
 export interface DescribeAggregateComplianceByConformancePacksResponse {
-  AggregateComplianceByConformancePacks?: AggregateComplianceByConformancePack[];
-  NextToken?: string;
+  AggregateComplianceByConformancePacks?: AggregateComplianceByConformancePack[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeAggregationAuthorizationsRequest {
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AggregationAuthorization {
-  AggregationAuthorizationArn?: string;
-  AuthorizedAccountId?: string;
-  AuthorizedAwsRegion?: string;
-  CreationTime?: Date;
+  AggregationAuthorizationArn?: string | undefined;
+  AuthorizedAccountId?: string | undefined;
+  AuthorizedAwsRegion?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export type AggregationAuthorizationList = AggregationAuthorization[];
 export interface DescribeAggregationAuthorizationsResponse {
-  AggregationAuthorizations?: AggregationAuthorization[];
-  NextToken?: string;
+  AggregationAuthorizations?: AggregationAuthorization[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ConfigRuleNames = string[];
 export type ComplianceTypes = ComplianceType[];
 export interface DescribeComplianceByConfigRuleRequest {
-  ConfigRuleNames?: string[];
-  ComplianceTypes?: ComplianceType[];
-  NextToken?: string;
+  ConfigRuleNames?: string[] | undefined;
+  ComplianceTypes?: ComplianceType[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ComplianceByConfigRule {
-  ConfigRuleName?: string;
-  Compliance?: Compliance;
+  ConfigRuleName?: string | undefined;
+  Compliance?: Compliance | undefined;
 }
 export type ComplianceByConfigRules = ComplianceByConfigRule[];
 export interface DescribeComplianceByConfigRuleResponse {
-  ComplianceByConfigRules?: ComplianceByConfigRule[];
-  NextToken?: string;
+  ComplianceByConfigRules?: ComplianceByConfigRule[] | undefined;
+  NextToken?: string | undefined;
 }
 export type BaseResourceId = string;
 export interface DescribeComplianceByResourceRequest {
-  ResourceType?: string;
-  ResourceId?: string;
-  ComplianceTypes?: ComplianceType[];
-  Limit?: number;
-  NextToken?: string;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
+  ComplianceTypes?: ComplianceType[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ComplianceByResource {
-  ResourceType?: string;
-  ResourceId?: string;
-  Compliance?: Compliance;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
+  Compliance?: Compliance | undefined;
 }
 export type ComplianceByResources = ComplianceByResource[];
 export interface DescribeComplianceByResourceResponse {
-  ComplianceByResources?: ComplianceByResource[];
-  NextToken?: string;
+  ComplianceByResources?: ComplianceByResource[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RuleLimit = number;
 export interface DescribeConfigRuleEvaluationStatusRequest {
-  ConfigRuleNames?: string[];
-  NextToken?: string;
-  Limit?: number;
+  ConfigRuleNames?: string[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface ConfigRuleEvaluationStatus {
-  ConfigRuleName?: string;
-  ConfigRuleArn?: string;
-  ConfigRuleId?: string;
-  LastSuccessfulInvocationTime?: Date;
-  LastFailedInvocationTime?: Date;
-  LastSuccessfulEvaluationTime?: Date;
-  LastFailedEvaluationTime?: Date;
-  FirstActivatedTime?: Date;
-  LastDeactivatedTime?: Date;
-  LastErrorCode?: string;
-  LastErrorMessage?: string;
-  FirstEvaluationStarted?: boolean;
-  LastDebugLogDeliveryStatus?: string;
-  LastDebugLogDeliveryStatusReason?: string;
-  LastDebugLogDeliveryTime?: Date;
+  ConfigRuleName?: string | undefined;
+  ConfigRuleArn?: string | undefined;
+  ConfigRuleId?: string | undefined;
+  LastSuccessfulInvocationTime?: Date | undefined;
+  LastFailedInvocationTime?: Date | undefined;
+  LastSuccessfulEvaluationTime?: Date | undefined;
+  LastFailedEvaluationTime?: Date | undefined;
+  FirstActivatedTime?: Date | undefined;
+  LastDeactivatedTime?: Date | undefined;
+  LastErrorCode?: string | undefined;
+  LastErrorMessage?: string | undefined;
+  FirstEvaluationStarted?: boolean | undefined;
+  LastDebugLogDeliveryStatus?: string | undefined;
+  LastDebugLogDeliveryStatusReason?: string | undefined;
+  LastDebugLogDeliveryTime?: Date | undefined;
 }
 export type ConfigRuleEvaluationStatusList = ConfigRuleEvaluationStatus[];
 export interface DescribeConfigRuleEvaluationStatusResponse {
-  ConfigRulesEvaluationStatus?: ConfigRuleEvaluationStatus[];
-  NextToken?: string;
+  ConfigRulesEvaluationStatus?: ConfigRuleEvaluationStatus[] | undefined;
+  NextToken?: string | undefined;
 }
 export type EvaluationMode = "DETECTIVE" | "PROACTIVE" | (string & {});
 export type RuleEvaluationVisibility = "EXTERNAL" | "INTERNAL" | (string & {});
 export interface DescribeConfigRulesFilters {
-  EvaluationMode?: EvaluationMode;
-  RuleEvaluationVisibility?: RuleEvaluationVisibility;
+  EvaluationMode?: EvaluationMode | undefined;
+  RuleEvaluationVisibility?: RuleEvaluationVisibility | undefined;
 }
 export interface DescribeConfigRulesRequest {
-  ConfigRuleNames?: string[];
-  Filters?: DescribeConfigRulesFilters;
-  NextToken?: string;
+  ConfigRuleNames?: string[] | undefined;
+  Filters?: DescribeConfigRulesFilters | undefined;
+  NextToken?: string | undefined;
 }
 export type EmptiableStringWithCharLimit256 = string;
 export type ComplianceResourceTypes = string[];
 export type StringWithCharLimit128 = string;
 export type ServicePrincipals = string[];
 export interface Scope {
-  ComplianceResourceTypes?: string[];
-  TagKey?: string;
-  TagValue?: string;
-  ComplianceResourceId?: string;
-  ServicePrincipals?: string[];
+  ComplianceResourceTypes?: string[] | undefined;
+  TagKey?: string | undefined;
+  TagValue?: string | undefined;
+  ComplianceResourceId?: string | undefined;
+  ServicePrincipals?: string[] | undefined;
 }
 export type Owner = "CUSTOM_LAMBDA" | "AWS" | "CUSTOM_POLICY" | (string & {});
 export type EventSource = "aws.config" | (string & {});
@@ -1335,9 +1337,9 @@ export type MaximumExecutionFrequency =
   | "TwentyFour_Hours"
   | (string & {});
 export interface SourceDetail {
-  EventSource?: EventSource;
-  MessageType?: MessageType;
-  MaximumExecutionFrequency?: MaximumExecutionFrequency;
+  EventSource?: EventSource | undefined;
+  MessageType?: MessageType | undefined;
+  MaximumExecutionFrequency?: MaximumExecutionFrequency | undefined;
 }
 export type SourceDetails = SourceDetail[];
 export type PolicyRuntime = string;
@@ -1345,13 +1347,13 @@ export type PolicyText = string;
 export interface CustomPolicyDetails {
   PolicyRuntime: string;
   PolicyText: string;
-  EnableDebugLogDelivery?: boolean;
+  EnableDebugLogDelivery?: boolean | undefined;
 }
 export interface Source {
   Owner: Owner;
-  SourceIdentifier?: string;
-  SourceDetails?: SourceDetail[];
-  CustomPolicyDetails?: CustomPolicyDetails;
+  SourceIdentifier?: string | undefined;
+  SourceDetails?: SourceDetail[] | undefined;
+  CustomPolicyDetails?: CustomPolicyDetails | undefined;
 }
 export type ConfigRuleState =
   | "ACTIVE"
@@ -1360,165 +1362,171 @@ export type ConfigRuleState =
   | "EVALUATING"
   | (string & {});
 export interface EvaluationModeConfiguration {
-  Mode?: EvaluationMode;
+  Mode?: EvaluationMode | undefined;
 }
 export type EvaluationModes = EvaluationModeConfiguration[];
 export interface ConfigRule {
-  ConfigRuleName?: string;
-  ConfigRuleArn?: string;
-  ConfigRuleId?: string;
-  Description?: string;
-  Scope?: Scope;
+  ConfigRuleName?: string | undefined;
+  ConfigRuleArn?: string | undefined;
+  ConfigRuleId?: string | undefined;
+  Description?: string | undefined;
+  Scope?: Scope | undefined;
   Source: Source;
-  InputParameters?: string;
-  MaximumExecutionFrequency?: MaximumExecutionFrequency;
-  ConfigRuleState?: ConfigRuleState;
-  CreatedBy?: string;
-  EvaluationModes?: EvaluationModeConfiguration[];
-  RuleEvaluationVisibility?: RuleEvaluationVisibility;
+  InputParameters?: string | undefined;
+  MaximumExecutionFrequency?: MaximumExecutionFrequency | undefined;
+  ConfigRuleState?: ConfigRuleState | undefined;
+  CreatedBy?: string | undefined;
+  EvaluationModes?: EvaluationModeConfiguration[] | undefined;
+  RuleEvaluationVisibility?: RuleEvaluationVisibility | undefined;
 }
 export type ConfigRules = ConfigRule[];
 export interface DescribeConfigRulesResponse {
-  ConfigRules?: ConfigRule[];
-  NextToken?: string;
+  ConfigRules?: ConfigRule[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ConfigurationAggregatorNameList = string[];
 export interface DescribeConfigurationAggregatorsRequest {
-  ConfigurationAggregatorNames?: string[];
-  NextToken?: string;
-  Limit?: number;
+  ConfigurationAggregatorNames?: string[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type ConfigurationAggregatorArn = string;
 export type AccountAggregationSourceAccountList = string[];
 export type AggregatorRegionList = string[];
 export interface AccountAggregationSource {
   AccountIds: string[];
-  AllAwsRegions?: boolean;
-  AwsRegions?: string[];
+  AllAwsRegions?: boolean | undefined;
+  AwsRegions?: string[] | undefined;
 }
 export type AccountAggregationSourceList = AccountAggregationSource[];
 export interface OrganizationAggregationSource {
   RoleArn: string;
-  AwsRegions?: string[];
-  AllAwsRegions?: boolean;
+  AwsRegions?: string[] | undefined;
+  AllAwsRegions?: boolean | undefined;
 }
 export type AggregatorFilterType = "INCLUDE" | (string & {});
 export type ResourceTypeValue = string;
 export type ResourceTypeValueList = string[];
 export interface AggregatorFilterResourceType {
-  Type?: AggregatorFilterType;
-  Value?: string[];
+  Type?: AggregatorFilterType | undefined;
+  Value?: string[] | undefined;
 }
 export type ServicePrincipalValue = string;
 export type ServicePrincipalValueList = string[];
 export interface AggregatorFilterServicePrincipal {
-  Type?: AggregatorFilterType;
-  Value?: string[];
+  Type?: AggregatorFilterType | undefined;
+  Value?: string[] | undefined;
 }
 export interface AggregatorFilters {
-  ResourceType?: AggregatorFilterResourceType;
-  ServicePrincipal?: AggregatorFilterServicePrincipal;
+  ResourceType?: AggregatorFilterResourceType | undefined;
+  ServicePrincipal?: AggregatorFilterServicePrincipal | undefined;
 }
 export interface ConfigurationAggregator {
-  ConfigurationAggregatorName?: string;
-  ConfigurationAggregatorArn?: string;
-  AccountAggregationSources?: AccountAggregationSource[];
-  OrganizationAggregationSource?: OrganizationAggregationSource;
-  CreationTime?: Date;
-  LastUpdatedTime?: Date;
-  CreatedBy?: string;
-  AggregatorFilters?: AggregatorFilters;
+  ConfigurationAggregatorName?: string | undefined;
+  ConfigurationAggregatorArn?: string | undefined;
+  AccountAggregationSources?: AccountAggregationSource[] | undefined;
+  OrganizationAggregationSource?: OrganizationAggregationSource | undefined;
+  CreationTime?: Date | undefined;
+  LastUpdatedTime?: Date | undefined;
+  CreatedBy?: string | undefined;
+  AggregatorFilters?: AggregatorFilters | undefined;
 }
 export type ConfigurationAggregatorList = ConfigurationAggregator[];
 export interface DescribeConfigurationAggregatorsResponse {
-  ConfigurationAggregators?: ConfigurationAggregator[];
-  NextToken?: string;
+  ConfigurationAggregators?: ConfigurationAggregator[] | undefined;
+  NextToken?: string | undefined;
 }
 export type AggregatedSourceStatusType = "FAILED" | "SUCCEEDED" | "OUTDATED" | (string & {});
 export type AggregatedSourceStatusTypeList = AggregatedSourceStatusType[];
 export interface DescribeConfigurationAggregatorSourcesStatusRequest {
   ConfigurationAggregatorName: string;
-  UpdateStatus?: AggregatedSourceStatusType[];
-  NextToken?: string;
-  Limit?: number;
+  UpdateStatus?: AggregatedSourceStatusType[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type AggregatedSourceType = "ACCOUNT" | "ORGANIZATION" | (string & {});
 export interface AggregatedSourceStatus {
-  SourceId?: string;
-  SourceType?: AggregatedSourceType;
-  AwsRegion?: string;
-  LastUpdateStatus?: AggregatedSourceStatusType;
-  LastUpdateTime?: Date;
-  LastErrorCode?: string;
-  LastErrorMessage?: string;
+  SourceId?: string | undefined;
+  SourceType?: AggregatedSourceType | undefined;
+  AwsRegion?: string | undefined;
+  LastUpdateStatus?: AggregatedSourceStatusType | undefined;
+  LastUpdateTime?: Date | undefined;
+  LastErrorCode?: string | undefined;
+  LastErrorMessage?: string | undefined;
 }
 export type AggregatedSourceStatusList = AggregatedSourceStatus[];
 export interface DescribeConfigurationAggregatorSourcesStatusResponse {
-  AggregatedSourceStatusList?: AggregatedSourceStatus[];
-  NextToken?: string;
+  AggregatedSourceStatusList?: AggregatedSourceStatus[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ConfigurationRecorderNameList = string[];
 export interface DescribeConfigurationRecordersRequest {
-  ConfigurationRecorderNames?: string[];
-  ServicePrincipal?: string;
-  Arn?: string;
+  ConfigurationRecorderNames?: string[] | undefined;
+  ServicePrincipal?: string | undefined;
+  Arn?: string | undefined;
 }
 export type ConfigurationRecorderList = ConfigurationRecorder[];
 export interface DescribeConfigurationRecordersResponse {
-  ConfigurationRecorders?: ConfigurationRecorder[];
+  ConfigurationRecorders?: ConfigurationRecorder[] | undefined;
 }
 export interface DescribeConfigurationRecorderStatusRequest {
-  ConfigurationRecorderNames?: string[];
-  ServicePrincipal?: string;
-  Arn?: string;
+  ConfigurationRecorderNames?: string[] | undefined;
+  ServicePrincipal?: string | undefined;
+  Arn?: string | undefined;
 }
 export type RecorderStatus = "Pending" | "Success" | "Failure" | "NotApplicable" | (string & {});
 export interface ConfigurationRecorderStatus {
-  arn?: string;
-  name?: string;
-  lastStartTime?: Date;
-  lastStopTime?: Date;
-  recording?: boolean;
-  lastStatus?: RecorderStatus;
-  lastErrorCode?: string;
-  lastErrorMessage?: string;
-  lastStatusChangeTime?: Date;
-  servicePrincipal?: string;
+  arn?: string | undefined;
+  name?: string | undefined;
+  lastStartTime?: Date | undefined;
+  lastStopTime?: Date | undefined;
+  recording?: boolean | undefined;
+  lastStatus?: RecorderStatus | undefined;
+  lastErrorCode?: string | undefined;
+  lastErrorMessage?: string | undefined;
+  lastStatusChangeTime?: Date | undefined;
+  servicePrincipal?: string | undefined;
 }
 export type ConfigurationRecorderStatusList = ConfigurationRecorderStatus[];
 export interface DescribeConfigurationRecorderStatusResponse {
-  ConfigurationRecordersStatus?: ConfigurationRecorderStatus[];
+  ConfigurationRecordersStatus?: ConfigurationRecorderStatus[] | undefined;
 }
 export type ConformancePackConfigRuleNames = string[];
 export interface ConformancePackComplianceFilters {
-  ConfigRuleNames?: string[];
-  ComplianceType?: ConformancePackComplianceType;
+  ConfigRuleNames?: string[] | undefined;
+  ComplianceType?: ConformancePackComplianceType | undefined;
 }
 export type DescribeConformancePackComplianceLimit = number;
 export interface DescribeConformancePackComplianceRequest {
   ConformancePackName: string;
-  Filters?: ConformancePackComplianceFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ConformancePackComplianceFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ControlsList = string[];
 export interface ConformancePackRuleCompliance {
-  ConfigRuleName?: string;
-  ComplianceType?: ConformancePackComplianceType;
-  Controls?: string[];
+  ConfigRuleName?: string | undefined;
+  ComplianceType?: ConformancePackComplianceType | undefined;
+  Controls?: string[] | undefined;
 }
 export type ConformancePackRuleComplianceList = ConformancePackRuleCompliance[];
 export interface DescribeConformancePackComplianceResponse {
   ConformancePackName: string;
   ConformancePackRuleComplianceList: ConformancePackRuleCompliance[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ConformancePackNamesList = string[];
+export type ConformancePackType = "CUSTOM" | "MANAGED" | (string & {});
+export type ConformancePackTypeList = ConformancePackType[];
+export interface DescribeConformancePacksFilters {
+  Types?: ConformancePackType[] | undefined;
+}
 export type PageSizeLimit = number;
 export interface DescribeConformancePacksRequest {
-  ConformancePackNames?: string[];
-  Limit?: number;
-  NextToken?: string;
+  ConformancePackNames?: string[] | undefined;
+  Filters?: DescribeConformancePacksFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ConformancePackArn = string;
 export type ConformancePackId = string;
@@ -1535,33 +1543,50 @@ export type SSMDocumentName = string;
 export type SSMDocumentVersion = string;
 export interface TemplateSSMDocumentDetails {
   DocumentName: string;
-  DocumentVersion?: string;
+  DocumentVersion?: string | undefined;
+}
+export type ConformancePackSourceIdentifier = string;
+export interface ConformancePackSource {
+  SourceIdentifier: string;
+}
+export type TagKey = string;
+export type TagValue = string;
+export interface ConformancePackScope {
+  TagKey: string;
+  TagValue?: string | undefined;
 }
 export interface ConformancePackDetail {
   ConformancePackName: string;
   ConformancePackArn: string;
   ConformancePackId: string;
-  DeliveryS3Bucket?: string;
-  DeliveryS3KeyPrefix?: string;
-  ConformancePackInputParameters?: ConformancePackInputParameter[];
-  LastUpdateRequestedTime?: Date;
-  CreatedBy?: string;
-  TemplateSSMDocumentDetails?: TemplateSSMDocumentDetails;
+  DeliveryS3Bucket?: string | undefined;
+  DeliveryS3KeyPrefix?: string | undefined;
+  ConformancePackInputParameters?: ConformancePackInputParameter[] | undefined;
+  LastUpdateRequestedTime?: Date | undefined;
+  CreatedBy?: string | undefined;
+  TemplateSSMDocumentDetails?: TemplateSSMDocumentDetails | undefined;
+  Type?: ConformancePackType | undefined;
+  Source?: ConformancePackSource | undefined;
+  Scope?: ConformancePackScope | undefined;
 }
 export type ConformancePackDetailList = ConformancePackDetail[];
 export interface DescribeConformancePacksResponse {
-  ConformancePackDetails?: ConformancePackDetail[];
-  NextToken?: string;
+  ConformancePackDetails?: ConformancePackDetail[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeConformancePackStatusRequest {
-  ConformancePackNames?: string[];
-  Limit?: number;
-  NextToken?: string;
+  ConformancePackNames?: string[] | undefined;
+  Filters?: DescribeConformancePacksFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ConformancePackState =
   | "CREATE_IN_PROGRESS"
   | "CREATE_COMPLETE"
   | "CREATE_FAILED"
+  | "UPDATE_IN_PROGRESS"
+  | "UPDATE_COMPLETE"
+  | "UPDATE_FAILED"
   | "DELETE_IN_PROGRESS"
   | "DELETE_FAILED"
   | (string & {});
@@ -1572,82 +1597,83 @@ export interface ConformancePackStatusDetail {
   ConformancePackId: string;
   ConformancePackArn: string;
   ConformancePackState: ConformancePackState;
-  StackArn: string;
-  ConformancePackStatusReason?: string;
+  StackArn?: string | undefined;
+  ConformancePackStatusReason?: string | undefined;
   LastUpdateRequestedTime: Date;
-  LastUpdateCompletedTime?: Date;
+  LastUpdateCompletedTime?: Date | undefined;
+  Type?: ConformancePackType | undefined;
 }
 export type ConformancePackStatusDetailsList = ConformancePackStatusDetail[];
 export interface DescribeConformancePackStatusResponse {
-  ConformancePackStatusDetails?: ConformancePackStatusDetail[];
-  NextToken?: string;
+  ConformancePackStatusDetails?: ConformancePackStatusDetail[] | undefined;
+  NextToken?: string | undefined;
 }
 export type DeliveryChannelNameList = string[];
 export interface DescribeDeliveryChannelsRequest {
-  DeliveryChannelNames?: string[];
+  DeliveryChannelNames?: string[] | undefined;
 }
 export interface ConfigSnapshotDeliveryProperties {
-  deliveryFrequency?: MaximumExecutionFrequency;
+  deliveryFrequency?: MaximumExecutionFrequency | undefined;
 }
 export interface DeliveryChannel {
-  name?: string;
-  s3BucketName?: string;
-  s3KeyPrefix?: string;
-  s3KmsKeyArn?: string;
-  snsTopicARN?: string;
-  configSnapshotDeliveryProperties?: ConfigSnapshotDeliveryProperties;
+  name?: string | undefined;
+  s3BucketName?: string | undefined;
+  s3KeyPrefix?: string | undefined;
+  s3KmsKeyArn?: string | undefined;
+  snsTopicARN?: string | undefined;
+  configSnapshotDeliveryProperties?: ConfigSnapshotDeliveryProperties | undefined;
 }
 export type DeliveryChannelList = DeliveryChannel[];
 export interface DescribeDeliveryChannelsResponse {
-  DeliveryChannels?: DeliveryChannel[];
+  DeliveryChannels?: DeliveryChannel[] | undefined;
 }
 export interface DescribeDeliveryChannelStatusRequest {
-  DeliveryChannelNames?: string[];
+  DeliveryChannelNames?: string[] | undefined;
 }
 export type DeliveryStatus = "Success" | "Failure" | "Not_Applicable" | (string & {});
 export interface ConfigExportDeliveryInfo {
-  lastStatus?: DeliveryStatus;
-  lastErrorCode?: string;
-  lastErrorMessage?: string;
-  lastAttemptTime?: Date;
-  lastSuccessfulTime?: Date;
-  nextDeliveryTime?: Date;
+  lastStatus?: DeliveryStatus | undefined;
+  lastErrorCode?: string | undefined;
+  lastErrorMessage?: string | undefined;
+  lastAttemptTime?: Date | undefined;
+  lastSuccessfulTime?: Date | undefined;
+  nextDeliveryTime?: Date | undefined;
 }
 export interface ConfigStreamDeliveryInfo {
-  lastStatus?: DeliveryStatus;
-  lastErrorCode?: string;
-  lastErrorMessage?: string;
-  lastStatusChangeTime?: Date;
+  lastStatus?: DeliveryStatus | undefined;
+  lastErrorCode?: string | undefined;
+  lastErrorMessage?: string | undefined;
+  lastStatusChangeTime?: Date | undefined;
 }
 export interface DeliveryChannelStatus {
-  name?: string;
-  configSnapshotDeliveryInfo?: ConfigExportDeliveryInfo;
-  configHistoryDeliveryInfo?: ConfigExportDeliveryInfo;
-  configStreamDeliveryInfo?: ConfigStreamDeliveryInfo;
+  name?: string | undefined;
+  configSnapshotDeliveryInfo?: ConfigExportDeliveryInfo | undefined;
+  configHistoryDeliveryInfo?: ConfigExportDeliveryInfo | undefined;
+  configStreamDeliveryInfo?: ConfigStreamDeliveryInfo | undefined;
 }
 export type DeliveryChannelStatusList = DeliveryChannelStatus[];
 export interface DescribeDeliveryChannelStatusResponse {
-  DeliveryChannelsStatus?: DeliveryChannelStatus[];
+  DeliveryChannelsStatus?: DeliveryChannelStatus[] | undefined;
 }
 export type OrganizationConfigRuleNames = string[];
 export type CosmosPageLimit = number;
 export interface DescribeOrganizationConfigRulesRequest {
-  OrganizationConfigRuleNames?: string[];
-  Limit?: number;
-  NextToken?: string;
+  OrganizationConfigRuleNames?: string[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type StringWithCharLimit256Min0 = string;
 export type ResourceTypesScope = string[];
 export type StringWithCharLimit768 = string;
 export interface OrganizationManagedRuleMetadata {
-  Description?: string;
+  Description?: string | undefined;
   RuleIdentifier: string;
-  InputParameters?: string;
-  MaximumExecutionFrequency?: MaximumExecutionFrequency;
-  ResourceTypesScope?: string[];
-  ResourceIdScope?: string;
-  TagKeyScope?: string;
-  TagValueScope?: string;
+  InputParameters?: string | undefined;
+  MaximumExecutionFrequency?: MaximumExecutionFrequency | undefined;
+  ResourceTypesScope?: string[] | undefined;
+  ResourceIdScope?: string | undefined;
+  TagKeyScope?: string | undefined;
+  TagValueScope?: string | undefined;
 }
 export type OrganizationConfigRuleTriggerType =
   | "ConfigurationItemChangeNotification"
@@ -1656,15 +1682,15 @@ export type OrganizationConfigRuleTriggerType =
   | (string & {});
 export type OrganizationConfigRuleTriggerTypes = OrganizationConfigRuleTriggerType[];
 export interface OrganizationCustomRuleMetadata {
-  Description?: string;
+  Description?: string | undefined;
   LambdaFunctionArn: string;
   OrganizationConfigRuleTriggerTypes: OrganizationConfigRuleTriggerType[];
-  InputParameters?: string;
-  MaximumExecutionFrequency?: MaximumExecutionFrequency;
-  ResourceTypesScope?: string[];
-  ResourceIdScope?: string;
-  TagKeyScope?: string;
-  TagValueScope?: string;
+  InputParameters?: string | undefined;
+  MaximumExecutionFrequency?: MaximumExecutionFrequency | undefined;
+  ResourceTypesScope?: string[] | undefined;
+  ResourceIdScope?: string | undefined;
+  TagKeyScope?: string | undefined;
+  TagValueScope?: string | undefined;
 }
 export type ExcludedAccounts = string[];
 export type OrganizationConfigRuleTriggerTypeNoSN =
@@ -1674,35 +1700,35 @@ export type OrganizationConfigRuleTriggerTypeNoSN =
 export type OrganizationConfigRuleTriggerTypeNoSNs = OrganizationConfigRuleTriggerTypeNoSN[];
 export type DebugLogDeliveryAccounts = string[];
 export interface OrganizationCustomPolicyRuleMetadataNoPolicy {
-  Description?: string;
-  OrganizationConfigRuleTriggerTypes?: OrganizationConfigRuleTriggerTypeNoSN[];
-  InputParameters?: string;
-  MaximumExecutionFrequency?: MaximumExecutionFrequency;
-  ResourceTypesScope?: string[];
-  ResourceIdScope?: string;
-  TagKeyScope?: string;
-  TagValueScope?: string;
-  PolicyRuntime?: string;
-  DebugLogDeliveryAccounts?: string[];
+  Description?: string | undefined;
+  OrganizationConfigRuleTriggerTypes?: OrganizationConfigRuleTriggerTypeNoSN[] | undefined;
+  InputParameters?: string | undefined;
+  MaximumExecutionFrequency?: MaximumExecutionFrequency | undefined;
+  ResourceTypesScope?: string[] | undefined;
+  ResourceIdScope?: string | undefined;
+  TagKeyScope?: string | undefined;
+  TagValueScope?: string | undefined;
+  PolicyRuntime?: string | undefined;
+  DebugLogDeliveryAccounts?: string[] | undefined;
 }
 export interface OrganizationConfigRule {
   OrganizationConfigRuleName: string;
   OrganizationConfigRuleArn: string;
-  OrganizationManagedRuleMetadata?: OrganizationManagedRuleMetadata;
-  OrganizationCustomRuleMetadata?: OrganizationCustomRuleMetadata;
-  ExcludedAccounts?: string[];
-  LastUpdateTime?: Date;
-  OrganizationCustomPolicyRuleMetadata?: OrganizationCustomPolicyRuleMetadataNoPolicy;
+  OrganizationManagedRuleMetadata?: OrganizationManagedRuleMetadata | undefined;
+  OrganizationCustomRuleMetadata?: OrganizationCustomRuleMetadata | undefined;
+  ExcludedAccounts?: string[] | undefined;
+  LastUpdateTime?: Date | undefined;
+  OrganizationCustomPolicyRuleMetadata?: OrganizationCustomPolicyRuleMetadataNoPolicy | undefined;
 }
 export type OrganizationConfigRules = OrganizationConfigRule[];
 export interface DescribeOrganizationConfigRulesResponse {
-  OrganizationConfigRules?: OrganizationConfigRule[];
-  NextToken?: string;
+  OrganizationConfigRules?: OrganizationConfigRule[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeOrganizationConfigRuleStatusesRequest {
-  OrganizationConfigRuleNames?: string[];
-  Limit?: number;
-  NextToken?: string;
+  OrganizationConfigRuleNames?: string[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type OrganizationRuleStatus =
   | "CREATE_SUCCESSFUL"
@@ -1718,39 +1744,39 @@ export type OrganizationRuleStatus =
 export interface OrganizationConfigRuleStatus {
   OrganizationConfigRuleName: string;
   OrganizationRuleStatus: OrganizationRuleStatus;
-  ErrorCode?: string;
-  ErrorMessage?: string;
-  LastUpdateTime?: Date;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
+  LastUpdateTime?: Date | undefined;
 }
 export type OrganizationConfigRuleStatuses = OrganizationConfigRuleStatus[];
 export interface DescribeOrganizationConfigRuleStatusesResponse {
-  OrganizationConfigRuleStatuses?: OrganizationConfigRuleStatus[];
-  NextToken?: string;
+  OrganizationConfigRuleStatuses?: OrganizationConfigRuleStatus[] | undefined;
+  NextToken?: string | undefined;
 }
 export type OrganizationConformancePackNames = string[];
 export interface DescribeOrganizationConformancePacksRequest {
-  OrganizationConformancePackNames?: string[];
-  Limit?: number;
-  NextToken?: string;
+  OrganizationConformancePackNames?: string[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface OrganizationConformancePack {
   OrganizationConformancePackName: string;
   OrganizationConformancePackArn: string;
-  DeliveryS3Bucket?: string;
-  DeliveryS3KeyPrefix?: string;
-  ConformancePackInputParameters?: ConformancePackInputParameter[];
-  ExcludedAccounts?: string[];
+  DeliveryS3Bucket?: string | undefined;
+  DeliveryS3KeyPrefix?: string | undefined;
+  ConformancePackInputParameters?: ConformancePackInputParameter[] | undefined;
+  ExcludedAccounts?: string[] | undefined;
   LastUpdateTime: Date;
 }
 export type OrganizationConformancePacks = OrganizationConformancePack[];
 export interface DescribeOrganizationConformancePacksResponse {
-  OrganizationConformancePacks?: OrganizationConformancePack[];
-  NextToken?: string;
+  OrganizationConformancePacks?: OrganizationConformancePack[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeOrganizationConformancePackStatusesRequest {
-  OrganizationConformancePackNames?: string[];
-  Limit?: number;
-  NextToken?: string;
+  OrganizationConformancePackNames?: string[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type OrganizationResourceStatus =
   | "CREATE_SUCCESSFUL"
@@ -1766,28 +1792,28 @@ export type OrganizationResourceStatus =
 export interface OrganizationConformancePackStatus {
   OrganizationConformancePackName: string;
   Status: OrganizationResourceStatus;
-  ErrorCode?: string;
-  ErrorMessage?: string;
-  LastUpdateTime?: Date;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
+  LastUpdateTime?: Date | undefined;
 }
 export type OrganizationConformancePackStatuses = OrganizationConformancePackStatus[];
 export interface DescribeOrganizationConformancePackStatusesResponse {
-  OrganizationConformancePackStatuses?: OrganizationConformancePackStatus[];
-  NextToken?: string;
+  OrganizationConformancePackStatuses?: OrganizationConformancePackStatus[] | undefined;
+  NextToken?: string | undefined;
 }
 export type DescribePendingAggregationRequestsLimit = number;
 export interface DescribePendingAggregationRequestsRequest {
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface PendingAggregationRequest {
-  RequesterAccountId?: string;
-  RequesterAwsRegion?: string;
+  RequesterAccountId?: string | undefined;
+  RequesterAwsRegion?: string | undefined;
 }
 export type PendingAggregationRequestList = PendingAggregationRequest[];
 export interface DescribePendingAggregationRequestsResponse {
-  PendingAggregationRequests?: PendingAggregationRequest[];
-  NextToken?: string;
+  PendingAggregationRequests?: PendingAggregationRequest[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeRemediationConfigurationsRequest {
   ConfigRuleNames: string[];
@@ -1802,17 +1828,17 @@ export interface StaticValue {
   Values: string[];
 }
 export interface RemediationParameterValue {
-  ResourceValue?: ResourceValue;
-  StaticValue?: StaticValue;
+  ResourceValue?: ResourceValue | undefined;
+  StaticValue?: StaticValue | undefined;
 }
 export type RemediationParameters = { [key: string]: RemediationParameterValue | undefined };
 export type Percentage = number;
 export interface SsmControls {
-  ConcurrentExecutionRatePercentage?: number;
-  ErrorPercentage?: number;
+  ConcurrentExecutionRatePercentage?: number | undefined;
+  ErrorPercentage?: number | undefined;
 }
 export interface ExecutionControls {
-  SsmControls?: SsmControls;
+  SsmControls?: SsmControls | undefined;
 }
 export type AutoRemediationAttempts = number;
 export type AutoRemediationAttemptSeconds = number;
@@ -1820,43 +1846,43 @@ export interface RemediationConfiguration {
   ConfigRuleName: string;
   TargetType: RemediationTargetType;
   TargetId: string;
-  TargetVersion?: string;
-  Parameters?: { [key: string]: RemediationParameterValue | undefined };
-  ResourceType?: string;
-  Automatic?: boolean;
-  ExecutionControls?: ExecutionControls;
-  MaximumAutomaticAttempts?: number;
-  RetryAttemptSeconds?: number;
-  Arn?: string;
-  CreatedByService?: string;
+  TargetVersion?: string | undefined;
+  Parameters?: { [key: string]: RemediationParameterValue | undefined } | undefined;
+  ResourceType?: string | undefined;
+  Automatic?: boolean | undefined;
+  ExecutionControls?: ExecutionControls | undefined;
+  MaximumAutomaticAttempts?: number | undefined;
+  RetryAttemptSeconds?: number | undefined;
+  Arn?: string | undefined;
+  CreatedByService?: string | undefined;
 }
 export type RemediationConfigurations = RemediationConfiguration[];
 export interface DescribeRemediationConfigurationsResponse {
-  RemediationConfigurations?: RemediationConfiguration[];
+  RemediationConfigurations?: RemediationConfiguration[] | undefined;
 }
 export interface DescribeRemediationExceptionsRequest {
   ConfigRuleName: string;
-  ResourceKeys?: RemediationExceptionResourceKey[];
-  Limit?: number;
-  NextToken?: string;
+  ResourceKeys?: RemediationExceptionResourceKey[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RemediationException {
   ConfigRuleName: string;
   ResourceType: string;
   ResourceId: string;
-  Message?: string;
-  ExpirationTime?: Date;
+  Message?: string | undefined;
+  ExpirationTime?: Date | undefined;
 }
 export type RemediationExceptions = RemediationException[];
 export interface DescribeRemediationExceptionsResponse {
-  RemediationExceptions?: RemediationException[];
-  NextToken?: string;
+  RemediationExceptions?: RemediationException[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeRemediationExecutionStatusRequest {
   ConfigRuleName: string;
-  ResourceKeys?: ResourceKey[];
-  Limit?: number;
-  NextToken?: string;
+  ResourceKeys?: ResourceKey[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type RemediationExecutionState =
   | "QUEUED"
@@ -1874,29 +1900,29 @@ export type RemediationExecutionStepState =
   | "UNKNOWN"
   | (string & {});
 export interface RemediationExecutionStep {
-  Name?: string;
-  State?: RemediationExecutionStepState;
-  ErrorMessage?: string;
-  StartTime?: Date;
-  StopTime?: Date;
+  Name?: string | undefined;
+  State?: RemediationExecutionStepState | undefined;
+  ErrorMessage?: string | undefined;
+  StartTime?: Date | undefined;
+  StopTime?: Date | undefined;
 }
 export type RemediationExecutionSteps = RemediationExecutionStep[];
 export interface RemediationExecutionStatus {
-  ResourceKey?: ResourceKey;
-  State?: RemediationExecutionState;
-  StepDetails?: RemediationExecutionStep[];
-  InvocationTime?: Date;
-  LastUpdatedTime?: Date;
+  ResourceKey?: ResourceKey | undefined;
+  State?: RemediationExecutionState | undefined;
+  StepDetails?: RemediationExecutionStep[] | undefined;
+  InvocationTime?: Date | undefined;
+  LastUpdatedTime?: Date | undefined;
 }
 export type RemediationExecutionStatuses = RemediationExecutionStatus[];
 export interface DescribeRemediationExecutionStatusResponse {
-  RemediationExecutionStatuses?: RemediationExecutionStatus[];
-  NextToken?: string;
+  RemediationExecutionStatuses?: RemediationExecutionStatus[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RetentionConfigurationNameList = string[];
 export interface DescribeRetentionConfigurationsRequest {
-  RetentionConfigurationNames?: string[];
-  NextToken?: string;
+  RetentionConfigurationNames?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RetentionPeriodInDays = number;
 export interface RetentionConfiguration {
@@ -1905,8 +1931,8 @@ export interface RetentionConfiguration {
 }
 export type RetentionConfigurationList = RetentionConfiguration[];
 export interface DescribeRetentionConfigurationsResponse {
-  RetentionConfigurations?: RetentionConfiguration[];
-  NextToken?: string;
+  RetentionConfigurations?: RetentionConfiguration[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DisassociateResourceTypesRequest {
   ConfigurationRecorderArn: string;
@@ -1920,66 +1946,66 @@ export interface GetAggregateComplianceDetailsByConfigRuleRequest {
   ConfigRuleName: string;
   AccountId: string;
   AwsRegion: string;
-  ComplianceType?: ComplianceType;
-  Limit?: number;
-  NextToken?: string;
+  ComplianceType?: ComplianceType | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface EvaluationResultQualifier {
-  ConfigRuleName?: string;
-  ResourceType?: string;
-  ResourceId?: string;
-  EvaluationMode?: EvaluationMode;
+  ConfigRuleName?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
+  EvaluationMode?: EvaluationMode | undefined;
 }
 export type ResourceEvaluationId = string;
 export interface EvaluationResultIdentifier {
-  EvaluationResultQualifier?: EvaluationResultQualifier;
-  OrderingTimestamp?: Date;
-  ResourceEvaluationId?: string;
+  EvaluationResultQualifier?: EvaluationResultQualifier | undefined;
+  OrderingTimestamp?: Date | undefined;
+  ResourceEvaluationId?: string | undefined;
 }
 export interface AggregateEvaluationResult {
-  EvaluationResultIdentifier?: EvaluationResultIdentifier;
-  ComplianceType?: ComplianceType;
-  ResultRecordedTime?: Date;
-  ConfigRuleInvokedTime?: Date;
-  Annotation?: string;
-  AccountId?: string;
-  AwsRegion?: string;
+  EvaluationResultIdentifier?: EvaluationResultIdentifier | undefined;
+  ComplianceType?: ComplianceType | undefined;
+  ResultRecordedTime?: Date | undefined;
+  ConfigRuleInvokedTime?: Date | undefined;
+  Annotation?: string | undefined;
+  AccountId?: string | undefined;
+  AwsRegion?: string | undefined;
 }
 export type AggregateEvaluationResultList = AggregateEvaluationResult[];
 export interface GetAggregateComplianceDetailsByConfigRuleResponse {
-  AggregateEvaluationResults?: AggregateEvaluationResult[];
-  NextToken?: string;
+  AggregateEvaluationResults?: AggregateEvaluationResult[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ConfigRuleComplianceSummaryFilters {
-  AccountId?: string;
-  AwsRegion?: string;
+  AccountId?: string | undefined;
+  AwsRegion?: string | undefined;
 }
 export type ConfigRuleComplianceSummaryGroupKey = "ACCOUNT_ID" | "AWS_REGION" | (string & {});
 export interface GetAggregateConfigRuleComplianceSummaryRequest {
   ConfigurationAggregatorName: string;
-  Filters?: ConfigRuleComplianceSummaryFilters;
-  GroupByKey?: ConfigRuleComplianceSummaryGroupKey;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ConfigRuleComplianceSummaryFilters | undefined;
+  GroupByKey?: ConfigRuleComplianceSummaryGroupKey | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ComplianceSummary {
-  CompliantResourceCount?: ComplianceContributorCount;
-  NonCompliantResourceCount?: ComplianceContributorCount;
-  ComplianceSummaryTimestamp?: Date;
+  CompliantResourceCount?: ComplianceContributorCount | undefined;
+  NonCompliantResourceCount?: ComplianceContributorCount | undefined;
+  ComplianceSummaryTimestamp?: Date | undefined;
 }
 export interface AggregateComplianceCount {
-  GroupName?: string;
-  ComplianceSummary?: ComplianceSummary;
+  GroupName?: string | undefined;
+  ComplianceSummary?: ComplianceSummary | undefined;
 }
 export type AggregateComplianceCountList = AggregateComplianceCount[];
 export interface GetAggregateConfigRuleComplianceSummaryResponse {
-  GroupByKey?: string;
-  AggregateComplianceCounts?: AggregateComplianceCount[];
-  NextToken?: string;
+  GroupByKey?: string | undefined;
+  AggregateComplianceCounts?: AggregateComplianceCount[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface AggregateConformancePackComplianceSummaryFilters {
-  AccountId?: string;
-  AwsRegion?: string;
+  AccountId?: string | undefined;
+  AwsRegion?: string | undefined;
 }
 export type AggregateConformancePackComplianceSummaryGroupKey =
   | "ACCOUNT_ID"
@@ -1987,38 +2013,40 @@ export type AggregateConformancePackComplianceSummaryGroupKey =
   | (string & {});
 export interface GetAggregateConformancePackComplianceSummaryRequest {
   ConfigurationAggregatorName: string;
-  Filters?: AggregateConformancePackComplianceSummaryFilters;
-  GroupByKey?: AggregateConformancePackComplianceSummaryGroupKey;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: AggregateConformancePackComplianceSummaryFilters | undefined;
+  GroupByKey?: AggregateConformancePackComplianceSummaryGroupKey | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AggregateConformancePackComplianceCount {
-  CompliantConformancePackCount?: number;
-  NonCompliantConformancePackCount?: number;
+  CompliantConformancePackCount?: number | undefined;
+  NonCompliantConformancePackCount?: number | undefined;
 }
 export interface AggregateConformancePackComplianceSummary {
-  ComplianceSummary?: AggregateConformancePackComplianceCount;
-  GroupName?: string;
+  ComplianceSummary?: AggregateConformancePackComplianceCount | undefined;
+  GroupName?: string | undefined;
 }
 export type AggregateConformancePackComplianceSummaryList =
   AggregateConformancePackComplianceSummary[];
 export interface GetAggregateConformancePackComplianceSummaryResponse {
-  AggregateConformancePackComplianceSummaries?: AggregateConformancePackComplianceSummary[];
-  GroupByKey?: string;
-  NextToken?: string;
+  AggregateConformancePackComplianceSummaries?:
+    | AggregateConformancePackComplianceSummary[]
+    | undefined;
+  GroupByKey?: string | undefined;
+  NextToken?: string | undefined;
 }
 export interface ResourceCountFilters {
-  ResourceType?: ResourceType;
-  AccountId?: string;
-  Region?: string;
+  ResourceType?: ResourceType | undefined;
+  AccountId?: string | undefined;
+  Region?: string | undefined;
 }
 export type ResourceCountGroupKey = "RESOURCE_TYPE" | "ACCOUNT_ID" | "AWS_REGION" | (string & {});
 export interface GetAggregateDiscoveredResourceCountsRequest {
   ConfigurationAggregatorName: string;
-  Filters?: ResourceCountFilters;
-  GroupByKey?: ResourceCountGroupKey;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ResourceCountFilters | undefined;
+  GroupByKey?: ResourceCountGroupKey | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface GroupedResourceCount {
   GroupName: string;
@@ -2027,9 +2055,9 @@ export interface GroupedResourceCount {
 export type GroupedResourceCountList = GroupedResourceCount[];
 export interface GetAggregateDiscoveredResourceCountsResponse {
   TotalDiscoveredResources: number;
-  GroupByKey?: string;
-  GroupedResourceCounts?: GroupedResourceCount[];
-  NextToken?: string;
+  GroupByKey?: string | undefined;
+  GroupedResourceCounts?: GroupedResourceCount[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetAggregateResourceConfigRequest {
   ConfigurationAggregatorName: string;
@@ -2043,96 +2071,96 @@ export type RelatedEvent = string;
 export type RelatedEventList = string[];
 export type RelationshipName = string;
 export interface Relationship {
-  resourceType?: ResourceType;
-  resourceId?: string;
-  resourceName?: string;
-  relationshipName?: string;
+  resourceType?: ResourceType | undefined;
+  resourceId?: string | undefined;
+  resourceName?: string | undefined;
+  relationshipName?: string | undefined;
 }
 export type RelationshipList = Relationship[];
 export interface ConfigurationItem {
-  version?: string;
-  accountId?: string;
-  configurationItemCaptureTime?: Date;
-  configurationItemStatus?: ConfigurationItemStatus;
-  configurationStateId?: string;
-  configurationItemMD5Hash?: string;
-  arn?: string;
-  resourceType?: ResourceType;
-  resourceId?: string;
-  resourceName?: string;
-  awsRegion?: string;
-  availabilityZone?: string;
-  resourceCreationTime?: Date;
-  tags?: { [key: string]: string | undefined };
-  relatedEvents?: string[];
-  relationships?: Relationship[];
-  configuration?: string;
-  supplementaryConfiguration?: { [key: string]: string | undefined };
-  recordingFrequency?: RecordingFrequency;
-  configurationItemDeliveryTime?: Date;
+  version?: string | undefined;
+  accountId?: string | undefined;
+  configurationItemCaptureTime?: Date | undefined;
+  configurationItemStatus?: ConfigurationItemStatus | undefined;
+  configurationStateId?: string | undefined;
+  configurationItemMD5Hash?: string | undefined;
+  arn?: string | undefined;
+  resourceType?: ResourceType | undefined;
+  resourceId?: string | undefined;
+  resourceName?: string | undefined;
+  awsRegion?: string | undefined;
+  availabilityZone?: string | undefined;
+  resourceCreationTime?: Date | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  relatedEvents?: string[] | undefined;
+  relationships?: Relationship[] | undefined;
+  configuration?: string | undefined;
+  supplementaryConfiguration?: { [key: string]: string | undefined } | undefined;
+  recordingFrequency?: RecordingFrequency | undefined;
+  configurationItemDeliveryTime?: Date | undefined;
 }
 export interface GetAggregateResourceConfigResponse {
-  ConfigurationItem?: ConfigurationItem;
+  ConfigurationItem?: ConfigurationItem | undefined;
 }
 export interface GetComplianceDetailsByConfigRuleRequest {
   ConfigRuleName: string;
-  ComplianceTypes?: ComplianceType[];
-  Limit?: number;
-  NextToken?: string;
+  ComplianceTypes?: ComplianceType[] | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface EvaluationResult {
-  EvaluationResultIdentifier?: EvaluationResultIdentifier;
-  ComplianceType?: ComplianceType;
-  ResultRecordedTime?: Date;
-  ConfigRuleInvokedTime?: Date;
-  Annotation?: string;
-  ResultToken?: string;
+  EvaluationResultIdentifier?: EvaluationResultIdentifier | undefined;
+  ComplianceType?: ComplianceType | undefined;
+  ResultRecordedTime?: Date | undefined;
+  ConfigRuleInvokedTime?: Date | undefined;
+  Annotation?: string | undefined;
+  ResultToken?: string | undefined;
 }
 export type EvaluationResults = EvaluationResult[];
 export interface GetComplianceDetailsByConfigRuleResponse {
-  EvaluationResults?: EvaluationResult[];
-  NextToken?: string;
+  EvaluationResults?: EvaluationResult[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetComplianceDetailsByResourceRequest {
-  ResourceType?: string;
-  ResourceId?: string;
-  ComplianceTypes?: ComplianceType[];
-  NextToken?: string;
-  ResourceEvaluationId?: string;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
+  ComplianceTypes?: ComplianceType[] | undefined;
+  NextToken?: string | undefined;
+  ResourceEvaluationId?: string | undefined;
 }
 export interface GetComplianceDetailsByResourceResponse {
-  EvaluationResults?: EvaluationResult[];
-  NextToken?: string;
+  EvaluationResults?: EvaluationResult[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetComplianceSummaryByConfigRuleRequest {}
 export interface GetComplianceSummaryByConfigRuleResponse {
-  ComplianceSummary?: ComplianceSummary;
+  ComplianceSummary?: ComplianceSummary | undefined;
 }
 export type ResourceTypes = string[];
 export interface GetComplianceSummaryByResourceTypeRequest {
-  ResourceTypes?: string[];
+  ResourceTypes?: string[] | undefined;
 }
 export interface ComplianceSummaryByResourceType {
-  ResourceType?: string;
-  ComplianceSummary?: ComplianceSummary;
+  ResourceType?: string | undefined;
+  ComplianceSummary?: ComplianceSummary | undefined;
 }
 export type ComplianceSummariesByResourceType = ComplianceSummaryByResourceType[];
 export interface GetComplianceSummaryByResourceTypeResponse {
-  ComplianceSummariesByResourceType?: ComplianceSummaryByResourceType[];
+  ComplianceSummariesByResourceType?: ComplianceSummaryByResourceType[] | undefined;
 }
 export type ConformancePackComplianceResourceIds = string[];
 export interface ConformancePackEvaluationFilters {
-  ConfigRuleNames?: string[];
-  ComplianceType?: ConformancePackComplianceType;
-  ResourceType?: string;
-  ResourceIds?: string[];
+  ConfigRuleNames?: string[] | undefined;
+  ComplianceType?: ConformancePackComplianceType | undefined;
+  ResourceType?: string | undefined;
+  ResourceIds?: string[] | undefined;
 }
 export type GetConformancePackComplianceDetailsLimit = number;
 export interface GetConformancePackComplianceDetailsRequest {
   ConformancePackName: string;
-  Filters?: ConformancePackEvaluationFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ConformancePackEvaluationFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type Annotation = string;
 export interface ConformancePackEvaluationResult {
@@ -2140,19 +2168,19 @@ export interface ConformancePackEvaluationResult {
   EvaluationResultIdentifier: EvaluationResultIdentifier;
   ConfigRuleInvokedTime: Date;
   ResultRecordedTime: Date;
-  Annotation?: string;
+  Annotation?: string | undefined;
 }
 export type ConformancePackRuleEvaluationResultsList = ConformancePackEvaluationResult[];
 export interface GetConformancePackComplianceDetailsResponse {
   ConformancePackName: string;
-  ConformancePackRuleEvaluationResults?: ConformancePackEvaluationResult[];
-  NextToken?: string;
+  ConformancePackRuleEvaluationResults?: ConformancePackEvaluationResult[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ConformancePackNamesToSummarizeList = string[];
 export interface GetConformancePackComplianceSummaryRequest {
   ConformancePackNames: string[];
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ConformancePackComplianceSummary {
   ConformancePackName: string;
@@ -2160,8 +2188,8 @@ export interface ConformancePackComplianceSummary {
 }
 export type ConformancePackComplianceSummaryList = ConformancePackComplianceSummary[];
 export interface GetConformancePackComplianceSummaryResponse {
-  ConformancePackComplianceSummaryList?: ConformancePackComplianceSummary[];
-  NextToken?: string;
+  ConformancePackComplianceSummaryList?: ConformancePackComplianceSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetConnectorRequest {
   Arn: string;
@@ -2173,8 +2201,17 @@ export interface AzureConnectorConfiguration {
   tenantIdentifier: string;
   clientIdentifier: string;
 }
+export type GcpOrganizationId = string;
+export type GcpServiceAccountEmail = string;
+export type GcpWorkloadIdentityPoolProvider = string;
+export interface GcpConnectorConfiguration {
+  gcpOrganizationId?: string | undefined;
+  serviceAccountEmail: string;
+  workloadIdentityPoolProvider: string;
+}
 export interface ConnectorConfiguration {
-  azure?: AzureConnectorConfiguration;
+  azure?: AzureConnectorConfiguration | undefined;
+  gcp?: GcpConnectorConfiguration | undefined;
 }
 export interface Connector {
   name: string;
@@ -2186,25 +2223,25 @@ export interface GetConnectorResponse {
   Connector: Connector;
 }
 export interface GetCustomRulePolicyRequest {
-  ConfigRuleName?: string;
+  ConfigRuleName?: string | undefined;
 }
 export interface GetCustomRulePolicyResponse {
-  PolicyText?: string;
+  PolicyText?: string | undefined;
 }
 export interface GetDiscoveredResourceCountsRequest {
-  resourceTypes?: string[];
-  limit?: number;
-  nextToken?: string;
+  resourceTypes?: string[] | undefined;
+  limit?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ResourceCount {
-  resourceType?: ResourceType;
-  count?: number;
+  resourceType?: ResourceType | undefined;
+  count?: number | undefined;
 }
 export type ResourceCounts = ResourceCount[];
 export interface GetDiscoveredResourceCountsResponse {
-  totalDiscoveredResources?: number;
-  resourceCounts?: ResourceCount[];
-  nextToken?: string;
+  totalDiscoveredResources?: number | undefined;
+  resourceCounts?: ResourceCount[] | undefined;
+  nextToken?: string | undefined;
 }
 export type MemberAccountRuleStatus =
   | "CREATE_SUCCESSFUL"
@@ -2218,27 +2255,27 @@ export type MemberAccountRuleStatus =
   | "UPDATE_FAILED"
   | (string & {});
 export interface StatusDetailFilters {
-  AccountId?: string;
-  MemberAccountRuleStatus?: MemberAccountRuleStatus;
+  AccountId?: string | undefined;
+  MemberAccountRuleStatus?: MemberAccountRuleStatus | undefined;
 }
 export interface GetOrganizationConfigRuleDetailedStatusRequest {
   OrganizationConfigRuleName: string;
-  Filters?: StatusDetailFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: StatusDetailFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface MemberAccountStatus {
   AccountId: string;
   ConfigRuleName: string;
   MemberAccountRuleStatus: MemberAccountRuleStatus;
-  ErrorCode?: string;
-  ErrorMessage?: string;
-  LastUpdateTime?: Date;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
+  LastUpdateTime?: Date | undefined;
 }
 export type OrganizationConfigRuleDetailedStatus = MemberAccountStatus[];
 export interface GetOrganizationConfigRuleDetailedStatusResponse {
-  OrganizationConfigRuleDetailedStatus?: MemberAccountStatus[];
-  NextToken?: string;
+  OrganizationConfigRuleDetailedStatus?: MemberAccountStatus[] | undefined;
+  NextToken?: string | undefined;
 }
 export type OrganizationResourceDetailedStatus =
   | "CREATE_SUCCESSFUL"
@@ -2252,34 +2289,36 @@ export type OrganizationResourceDetailedStatus =
   | "UPDATE_FAILED"
   | (string & {});
 export interface OrganizationResourceDetailedStatusFilters {
-  AccountId?: string;
-  Status?: OrganizationResourceDetailedStatus;
+  AccountId?: string | undefined;
+  Status?: OrganizationResourceDetailedStatus | undefined;
 }
 export interface GetOrganizationConformancePackDetailedStatusRequest {
   OrganizationConformancePackName: string;
-  Filters?: OrganizationResourceDetailedStatusFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: OrganizationResourceDetailedStatusFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface OrganizationConformancePackDetailedStatus {
   AccountId: string;
   ConformancePackName: string;
   Status: OrganizationResourceDetailedStatus;
-  ErrorCode?: string;
-  ErrorMessage?: string;
-  LastUpdateTime?: Date;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
+  LastUpdateTime?: Date | undefined;
 }
 export type OrganizationConformancePackDetailedStatuses =
   OrganizationConformancePackDetailedStatus[];
 export interface GetOrganizationConformancePackDetailedStatusResponse {
-  OrganizationConformancePackDetailedStatuses?: OrganizationConformancePackDetailedStatus[];
-  NextToken?: string;
+  OrganizationConformancePackDetailedStatuses?:
+    | OrganizationConformancePackDetailedStatus[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetOrganizationCustomRulePolicyRequest {
   OrganizationConfigRuleName: string;
 }
 export interface GetOrganizationCustomRulePolicyResponse {
-  PolicyText?: string;
+  PolicyText?: string | undefined;
 }
 export type LaterTime = Date;
 export type EarlierTime = Date;
@@ -2287,16 +2326,16 @@ export type ChronologicalOrder = "Reverse" | "Forward" | (string & {});
 export interface GetResourceConfigHistoryRequest {
   resourceType: ResourceType;
   resourceId: string;
-  laterTime?: Date;
-  earlierTime?: Date;
-  chronologicalOrder?: ChronologicalOrder;
-  limit?: number;
-  nextToken?: string;
+  laterTime?: Date | undefined;
+  earlierTime?: Date | undefined;
+  chronologicalOrder?: ChronologicalOrder | undefined;
+  limit?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type ConfigurationItemList = ConfigurationItem[];
 export interface GetResourceConfigHistoryResponse {
-  configurationItems?: ConfigurationItem[];
-  nextToken?: string;
+  configurationItems?: ConfigurationItem[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface GetResourceEvaluationSummaryRequest {
   ResourceEvaluationId: string;
@@ -2304,11 +2343,11 @@ export interface GetResourceEvaluationSummaryRequest {
 export type ResourceEvaluationStatus = "IN_PROGRESS" | "FAILED" | "SUCCEEDED" | (string & {});
 export interface EvaluationStatus {
   Status: ResourceEvaluationStatus;
-  FailureReason?: string;
+  FailureReason?: string | undefined;
 }
 export type EvaluationContextIdentifier = string;
 export interface EvaluationContext {
-  EvaluationContextIdentifier?: string;
+  EvaluationContextIdentifier?: string | undefined;
 }
 export type ResourceConfiguration = string;
 export type ResourceConfigurationSchemaType = "CFN_RESOURCE_SCHEMA" | (string & {});
@@ -2316,16 +2355,16 @@ export interface ResourceDetails {
   ResourceId: string;
   ResourceType: string;
   ResourceConfiguration: string;
-  ResourceConfigurationSchemaType?: ResourceConfigurationSchemaType;
+  ResourceConfigurationSchemaType?: ResourceConfigurationSchemaType | undefined;
 }
 export interface GetResourceEvaluationSummaryResponse {
-  ResourceEvaluationId?: string;
-  EvaluationMode?: EvaluationMode;
-  EvaluationStatus?: EvaluationStatus;
-  EvaluationStartTimestamp?: Date;
-  Compliance?: ComplianceType;
-  EvaluationContext?: EvaluationContext;
-  ResourceDetails?: ResourceDetails;
+  ResourceEvaluationId?: string | undefined;
+  EvaluationMode?: EvaluationMode | undefined;
+  EvaluationStatus?: EvaluationStatus | undefined;
+  EvaluationStartTimestamp?: Date | undefined;
+  Compliance?: ComplianceType | undefined;
+  EvaluationContext?: EvaluationContext | undefined;
+  ResourceDetails?: ResourceDetails | undefined;
 }
 export interface GetStoredQueryRequest {
   QueryName: string;
@@ -2335,59 +2374,59 @@ export type QueryArn = string;
 export type QueryDescription = string;
 export type QueryExpression = string;
 export interface StoredQuery {
-  QueryId?: string;
-  QueryArn?: string;
+  QueryId?: string | undefined;
+  QueryArn?: string | undefined;
   QueryName: string;
-  Description?: string;
-  Expression?: string;
+  Description?: string | undefined;
+  Expression?: string | undefined;
 }
 export interface GetStoredQueryResponse {
-  StoredQuery?: StoredQuery;
+  StoredQuery?: StoredQuery | undefined;
 }
 export interface ResourceFilters {
-  AccountId?: string;
-  ResourceId?: string;
-  ResourceName?: string;
-  Region?: string;
+  AccountId?: string | undefined;
+  ResourceId?: string | undefined;
+  ResourceName?: string | undefined;
+  Region?: string | undefined;
 }
 export interface ListAggregateDiscoveredResourcesRequest {
   ConfigurationAggregatorName: string;
   ResourceType: ResourceType;
-  Filters?: ResourceFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ResourceFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type DiscoveredResourceIdentifierList = AggregateResourceIdentifier[];
 export interface ListAggregateDiscoveredResourcesResponse {
-  ResourceIdentifiers?: AggregateResourceIdentifier[];
-  NextToken?: string;
+  ResourceIdentifiers?: AggregateResourceIdentifier[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ConfigurationRecorderFilterName = "recordingScope" | (string & {});
 export type ConfigurationRecorderFilterValue = string;
 export type ConfigurationRecorderFilterValues = string[];
 export interface ConfigurationRecorderFilter {
-  filterName?: ConfigurationRecorderFilterName;
-  filterValue?: string[];
+  filterName?: ConfigurationRecorderFilterName | undefined;
+  filterValue?: string[] | undefined;
 }
 export type ConfigurationRecorderFilterList = ConfigurationRecorderFilter[];
 export type MaxResults = number;
 export interface ListConfigurationRecordersRequest {
-  Filters?: ConfigurationRecorderFilter[];
-  MaxResults?: number;
-  NextToken?: string;
+  Filters?: ConfigurationRecorderFilter[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
-export type Provider = "AZURE" | (string & {});
+export type Provider = "AZURE" | "GCP" | (string & {});
 export interface ConfigurationRecorderSummary {
   arn: string;
   name: string;
-  servicePrincipal?: string;
+  servicePrincipal?: string | undefined;
   recordingScope: RecordingScope;
-  provider?: Provider;
+  provider?: Provider | undefined;
 }
 export type ConfigurationRecorderSummaries = ConfigurationRecorderSummary[];
 export interface ListConfigurationRecordersResponse {
   ConfigurationRecorderSummaries: ConfigurationRecorderSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ConformancePackNameFilter = string[];
 export interface ConformancePackComplianceScoresFilters {
@@ -2396,173 +2435,175 @@ export interface ConformancePackComplianceScoresFilters {
 export type SortOrder = "ASCENDING" | "DESCENDING" | (string & {});
 export type SortBy = "SCORE" | (string & {});
 export interface ListConformancePackComplianceScoresRequest {
-  Filters?: ConformancePackComplianceScoresFilters;
-  SortOrder?: SortOrder;
-  SortBy?: SortBy;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ConformancePackComplianceScoresFilters | undefined;
+  SortOrder?: SortOrder | undefined;
+  SortBy?: SortBy | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ComplianceScore = string;
 export type LastUpdatedTime = Date;
 export interface ConformancePackComplianceScore {
-  Score?: string;
-  ConformancePackName?: string;
-  LastUpdatedTime?: Date;
+  Score?: string | undefined;
+  ConformancePackName?: string | undefined;
+  LastUpdatedTime?: Date | undefined;
 }
 export type ConformancePackComplianceScores = ConformancePackComplianceScore[];
 export interface ListConformancePackComplianceScoresResponse {
-  NextToken?: string;
+  NextToken?: string | undefined;
   ConformancePackComplianceScores: ConformancePackComplianceScore[];
 }
 export type ListConnectorsMaxResults = number;
 export type ConnectorFilterName = "provider" | (string & {});
 export type FilterValueList = string[];
 export interface ConnectorFilter {
-  filterName?: ConnectorFilterName;
-  filterValues?: string[];
+  filterName?: ConnectorFilterName | undefined;
+  filterValues?: string[] | undefined;
 }
 export type ConnectorFilterList = ConnectorFilter[];
 export interface ListConnectorsRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: ConnectorFilter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: ConnectorFilter[] | undefined;
 }
 export interface ConnectorSummary {
   arn: string;
   name: string;
   provider: Provider;
-  tenantIdentifier: string;
+  tenantIdentifier?: string | undefined;
+  gcpOrganizationId?: string | undefined;
+  serviceAccountEmail?: string | undefined;
   createdTime: Date;
 }
 export type ConnectorSummaries = ConnectorSummary[];
 export interface ListConnectorsResponse {
   ConnectorSummaries: ConnectorSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ResourceIdList = string[];
 export interface ListDiscoveredResourcesRequest {
   resourceType: ResourceType;
-  resourceIds?: string[];
-  resourceName?: string;
-  limit?: number;
-  includeDeletedResources?: boolean;
-  nextToken?: string;
+  resourceIds?: string[] | undefined;
+  resourceName?: string | undefined;
+  limit?: number | undefined;
+  includeDeletedResources?: boolean | undefined;
+  nextToken?: string | undefined;
 }
 export type ResourceDeletionTime = Date;
 export interface ResourceIdentifier {
-  resourceType?: ResourceType;
-  resourceId?: string;
-  resourceName?: string;
-  resourceDeletionTime?: Date;
+  resourceType?: ResourceType | undefined;
+  resourceId?: string | undefined;
+  resourceName?: string | undefined;
+  resourceDeletionTime?: Date | undefined;
 }
 export type ResourceIdentifierList = ResourceIdentifier[];
 export interface ListDiscoveredResourcesResponse {
-  resourceIdentifiers?: ResourceIdentifier[];
-  nextToken?: string;
+  resourceIdentifiers?: ResourceIdentifier[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface TimeWindow {
-  StartTime?: Date;
-  EndTime?: Date;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
 }
 export interface ResourceEvaluationFilters {
-  EvaluationMode?: EvaluationMode;
-  TimeWindow?: TimeWindow;
-  EvaluationContextIdentifier?: string;
+  EvaluationMode?: EvaluationMode | undefined;
+  TimeWindow?: TimeWindow | undefined;
+  EvaluationContextIdentifier?: string | undefined;
 }
 export type ListResourceEvaluationsPageItemLimit = number;
 export interface ListResourceEvaluationsRequest {
-  Filters?: ResourceEvaluationFilters;
-  Limit?: number;
-  NextToken?: string;
+  Filters?: ResourceEvaluationFilters | undefined;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ResourceEvaluation {
-  ResourceEvaluationId?: string;
-  EvaluationMode?: EvaluationMode;
-  EvaluationStartTimestamp?: Date;
+  ResourceEvaluationId?: string | undefined;
+  EvaluationMode?: EvaluationMode | undefined;
+  EvaluationStartTimestamp?: Date | undefined;
 }
 export type ResourceEvaluations = ResourceEvaluation[];
 export interface ListResourceEvaluationsResponse {
-  ResourceEvaluations?: ResourceEvaluation[];
-  NextToken?: string;
+  ResourceEvaluations?: ResourceEvaluation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListStoredQueriesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface StoredQueryMetadata {
   QueryId: string;
   QueryArn: string;
   QueryName: string;
-  Description?: string;
+  Description?: string | undefined;
 }
 export type StoredQueryMetadataList = StoredQueryMetadata[];
 export interface ListStoredQueriesResponse {
-  StoredQueryMetadata?: StoredQueryMetadata[];
-  NextToken?: string;
+  StoredQueryMetadata?: StoredQueryMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
-export type TagKey = string;
-export type TagValue = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
-  NextToken?: string;
+  Tags?: Tag[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TagsList = Tag[];
 export interface PutAggregationAuthorizationRequest {
   AuthorizedAccountId: string;
   AuthorizedAwsRegion: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutAggregationAuthorizationResponse {
-  AggregationAuthorization?: AggregationAuthorization;
+  AggregationAuthorization?: AggregationAuthorization | undefined;
 }
 export interface PutConfigRuleRequest {
   ConfigRule: ConfigRule;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutConfigRuleResponse {}
 export interface PutConfigurationAggregatorRequest {
   ConfigurationAggregatorName: string;
-  AccountAggregationSources?: AccountAggregationSource[];
-  OrganizationAggregationSource?: OrganizationAggregationSource;
-  Tags?: Tag[];
-  AggregatorFilters?: AggregatorFilters;
+  AccountAggregationSources?: AccountAggregationSource[] | undefined;
+  OrganizationAggregationSource?: OrganizationAggregationSource | undefined;
+  Tags?: Tag[] | undefined;
+  AggregatorFilters?: AggregatorFilters | undefined;
 }
 export interface PutConfigurationAggregatorResponse {
-  ConfigurationAggregator?: ConfigurationAggregator;
+  ConfigurationAggregator?: ConfigurationAggregator | undefined;
 }
 export interface PutConfigurationRecorderRequest {
   ConfigurationRecorder: ConfigurationRecorder;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutConfigurationRecorderResponse {}
 export type TemplateS3Uri = string;
 export type TemplateBody = string;
 export interface PutConformancePackRequest {
   ConformancePackName: string;
-  TemplateS3Uri?: string;
-  TemplateBody?: string;
-  DeliveryS3Bucket?: string;
-  DeliveryS3KeyPrefix?: string;
-  ConformancePackInputParameters?: ConformancePackInputParameter[];
-  TemplateSSMDocumentDetails?: TemplateSSMDocumentDetails;
-  Tags?: Tag[];
+  TemplateS3Uri?: string | undefined;
+  TemplateBody?: string | undefined;
+  DeliveryS3Bucket?: string | undefined;
+  DeliveryS3KeyPrefix?: string | undefined;
+  ConformancePackInputParameters?: ConformancePackInputParameter[] | undefined;
+  TemplateSSMDocumentDetails?: TemplateSSMDocumentDetails | undefined;
+  Tags?: Tag[] | undefined;
+  Source?: ConformancePackSource | undefined;
+  Scope?: ConformancePackScope | undefined;
 }
 export interface PutConformancePackResponse {
-  ConformancePackArn?: string;
+  ConformancePackArn?: string | undefined;
 }
 export interface PutConnectorRequest {
   ConnectorConfiguration: ConnectorConfiguration;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutConnectorResponse {
   Arn: string;
@@ -2576,23 +2617,23 @@ export interface Evaluation {
   ComplianceResourceType: string;
   ComplianceResourceId: string;
   ComplianceType: ComplianceType;
-  Annotation?: string;
+  Annotation?: string | undefined;
   OrderingTimestamp: Date;
 }
 export type Evaluations = Evaluation[];
 export interface PutEvaluationsRequest {
-  Evaluations?: Evaluation[];
+  Evaluations?: Evaluation[] | undefined;
   ResultToken: string;
-  TestMode?: boolean;
+  TestMode?: boolean | undefined;
 }
 export interface PutEvaluationsResponse {
-  FailedEvaluations?: Evaluation[];
+  FailedEvaluations?: Evaluation[] | undefined;
 }
 export interface ExternalEvaluation {
   ComplianceResourceType: string;
   ComplianceResourceId: string;
   ComplianceType: ComplianceType;
-  Annotation?: string;
+  Annotation?: string | undefined;
   OrderingTimestamp: Date;
 }
 export interface PutExternalEvaluationRequest {
@@ -2601,103 +2642,103 @@ export interface PutExternalEvaluationRequest {
 }
 export interface PutExternalEvaluationResponse {}
 export interface OrganizationCustomPolicyRuleMetadata {
-  Description?: string;
-  OrganizationConfigRuleTriggerTypes?: OrganizationConfigRuleTriggerTypeNoSN[];
-  InputParameters?: string;
-  MaximumExecutionFrequency?: MaximumExecutionFrequency;
-  ResourceTypesScope?: string[];
-  ResourceIdScope?: string;
-  TagKeyScope?: string;
-  TagValueScope?: string;
+  Description?: string | undefined;
+  OrganizationConfigRuleTriggerTypes?: OrganizationConfigRuleTriggerTypeNoSN[] | undefined;
+  InputParameters?: string | undefined;
+  MaximumExecutionFrequency?: MaximumExecutionFrequency | undefined;
+  ResourceTypesScope?: string[] | undefined;
+  ResourceIdScope?: string | undefined;
+  TagKeyScope?: string | undefined;
+  TagValueScope?: string | undefined;
   PolicyRuntime: string;
   PolicyText: string;
-  DebugLogDeliveryAccounts?: string[];
+  DebugLogDeliveryAccounts?: string[] | undefined;
 }
 export interface PutOrganizationConfigRuleRequest {
   OrganizationConfigRuleName: string;
-  OrganizationManagedRuleMetadata?: OrganizationManagedRuleMetadata;
-  OrganizationCustomRuleMetadata?: OrganizationCustomRuleMetadata;
-  ExcludedAccounts?: string[];
-  OrganizationCustomPolicyRuleMetadata?: OrganizationCustomPolicyRuleMetadata;
-  Tags?: Tag[];
+  OrganizationManagedRuleMetadata?: OrganizationManagedRuleMetadata | undefined;
+  OrganizationCustomRuleMetadata?: OrganizationCustomRuleMetadata | undefined;
+  ExcludedAccounts?: string[] | undefined;
+  OrganizationCustomPolicyRuleMetadata?: OrganizationCustomPolicyRuleMetadata | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface PutOrganizationConfigRuleResponse {
-  OrganizationConfigRuleArn?: string;
+  OrganizationConfigRuleArn?: string | undefined;
 }
 export interface PutOrganizationConformancePackRequest {
   OrganizationConformancePackName: string;
-  TemplateS3Uri?: string;
-  TemplateBody?: string;
-  DeliveryS3Bucket?: string;
-  DeliveryS3KeyPrefix?: string;
-  ConformancePackInputParameters?: ConformancePackInputParameter[];
-  ExcludedAccounts?: string[];
-  Tags?: Tag[];
+  TemplateS3Uri?: string | undefined;
+  TemplateBody?: string | undefined;
+  DeliveryS3Bucket?: string | undefined;
+  DeliveryS3KeyPrefix?: string | undefined;
+  ConformancePackInputParameters?: ConformancePackInputParameter[] | undefined;
+  ExcludedAccounts?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface PutOrganizationConformancePackResponse {
-  OrganizationConformancePackArn?: string;
+  OrganizationConformancePackArn?: string | undefined;
 }
 export interface PutRemediationConfigurationsRequest {
   RemediationConfigurations: RemediationConfiguration[];
 }
 export interface FailedRemediationBatch {
-  FailureMessage?: string;
-  FailedItems?: RemediationConfiguration[];
+  FailureMessage?: string | undefined;
+  FailedItems?: RemediationConfiguration[] | undefined;
 }
 export type FailedRemediationBatches = FailedRemediationBatch[];
 export interface PutRemediationConfigurationsResponse {
-  FailedBatches?: FailedRemediationBatch[];
+  FailedBatches?: FailedRemediationBatch[] | undefined;
 }
 export interface PutRemediationExceptionsRequest {
   ConfigRuleName: string;
   ResourceKeys: RemediationExceptionResourceKey[];
-  Message?: string;
-  ExpirationTime?: Date;
+  Message?: string | undefined;
+  ExpirationTime?: Date | undefined;
 }
 export interface FailedRemediationExceptionBatch {
-  FailureMessage?: string;
-  FailedItems?: RemediationException[];
+  FailureMessage?: string | undefined;
+  FailedItems?: RemediationException[] | undefined;
 }
 export type FailedRemediationExceptionBatches = FailedRemediationExceptionBatch[];
 export interface PutRemediationExceptionsResponse {
-  FailedBatches?: FailedRemediationExceptionBatch[];
+  FailedBatches?: FailedRemediationExceptionBatch[] | undefined;
 }
 export type SchemaVersionId = string;
 export interface PutResourceConfigRequest {
   ResourceType: string;
   SchemaVersionId: string;
   ResourceId: string;
-  ResourceName?: string;
+  ResourceName?: string | undefined;
   Configuration: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutResourceConfigResponse {}
 export interface PutRetentionConfigurationRequest {
   RetentionPeriodInDays: number;
 }
 export interface PutRetentionConfigurationResponse {
-  RetentionConfiguration?: RetentionConfiguration;
+  RetentionConfiguration?: RetentionConfiguration | undefined;
 }
 export interface PutServiceLinkedConfigurationRecorderRequest {
   ServicePrincipal: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutServiceLinkedConfigurationRecorderResponse {
-  Arn?: string;
-  Name?: string;
+  Arn?: string | undefined;
+  Name?: string | undefined;
 }
 export interface PutStoredQueryRequest {
   StoredQuery: StoredQuery;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutStoredQueryResponse {
-  QueryArn?: string;
+  QueryArn?: string | undefined;
 }
 export interface PutThirdPartyServiceLinkedConfigurationRecorderRequest {
   ServicePrincipal: string;
   ConnectorArn: string;
   ScopeConfiguration: ScopeConfiguration;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutThirdPartyServiceLinkedConfigurationRecorderResponse {
   Arn: string;
@@ -2707,37 +2748,37 @@ export type Expression = string;
 export interface SelectAggregateResourceConfigRequest {
   Expression: string;
   ConfigurationAggregatorName: string;
-  Limit?: number;
-  MaxResults?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type Results = string[];
 export type FieldName = string;
 export interface FieldInfo {
-  Name?: string;
+  Name?: string | undefined;
 }
 export type FieldInfoList = FieldInfo[];
 export interface QueryInfo {
-  SelectFields?: FieldInfo[];
+  SelectFields?: FieldInfo[] | undefined;
 }
 export interface SelectAggregateResourceConfigResponse {
-  Results?: string[];
-  QueryInfo?: QueryInfo;
-  NextToken?: string;
+  Results?: string[] | undefined;
+  QueryInfo?: QueryInfo | undefined;
+  NextToken?: string | undefined;
 }
 export interface SelectResourceConfigRequest {
   Expression: string;
-  Limit?: number;
-  NextToken?: string;
+  Limit?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface SelectResourceConfigResponse {
-  Results?: string[];
-  QueryInfo?: QueryInfo;
-  NextToken?: string;
+  Results?: string[] | undefined;
+  QueryInfo?: QueryInfo | undefined;
+  NextToken?: string | undefined;
 }
 export type ReevaluateConfigRuleNames = string[];
 export interface StartConfigRulesEvaluationRequest {
-  ConfigRuleNames?: string[];
+  ConfigRuleNames?: string[] | undefined;
 }
 export interface StartConfigRulesEvaluationResponse {}
 export interface StartConfigurationRecorderRequest {
@@ -2749,20 +2790,20 @@ export interface StartRemediationExecutionRequest {
   ResourceKeys: ResourceKey[];
 }
 export interface StartRemediationExecutionResponse {
-  FailureMessage?: string;
-  FailedItems?: ResourceKey[];
+  FailureMessage?: string | undefined;
+  FailedItems?: ResourceKey[] | undefined;
 }
 export type EvaluationTimeout = number;
 export type ClientToken = string;
 export interface StartResourceEvaluationRequest {
   ResourceDetails: ResourceDetails;
-  EvaluationContext?: EvaluationContext;
+  EvaluationContext?: EvaluationContext | undefined;
   EvaluationMode: EvaluationMode;
-  EvaluationTimeout?: number;
-  ClientToken?: string;
+  EvaluationTimeout?: number | undefined;
+  ClientToken?: string | undefined;
 }
 export interface StartResourceEvaluationResponse {
-  ResourceEvaluationId?: string;
+  ResourceEvaluationId?: string | undefined;
 }
 export interface StopConfigurationRecorderRequest {
   ConfigurationRecorderName: string;
@@ -2791,7 +2832,7 @@ export type AssociateResourceTypesError =
  * For this operation, the specified configuration recorder must use a RecordingStrategy that is either `INCLUSION_BY_RESOURCE_TYPES` or `EXCLUSION_BY_RESOURCE_TYPES`.
  */
 export const associateResourceTypes: API.OperationMethod<
-  AssociateResourceTypesRequest,
+  AssociateResourceTypesRequest & RegionInput,
   AssociateResourceTypesResponse,
   AssociateResourceTypesError,
   Credentials | HttpClient.HttpClient
@@ -2799,6 +2840,7 @@ export const associateResourceTypes: API.OperationMethod<
   input: __S(584, __c73, 0) as any as S.Schema<AssociateResourceTypesRequest>,
   output: __S(592, __c74, 0) as any as S.Schema<AssociateResourceTypesResponse>,
   errors: [ConflictException, NoSuchConfigurationRecorderException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateResourceTypes",
@@ -2819,7 +2861,7 @@ export type BatchGetAggregateResourceConfigError =
  * - The API does not return tags and relationships.
  */
 export const batchGetAggregateResourceConfig: API.OperationMethod<
-  BatchGetAggregateResourceConfigRequest,
+  BatchGetAggregateResourceConfigRequest & RegionInput,
   BatchGetAggregateResourceConfigResponse,
   BatchGetAggregateResourceConfigError,
   Credentials | HttpClient.HttpClient
@@ -2827,6 +2869,7 @@ export const batchGetAggregateResourceConfig: API.OperationMethod<
   input: __S(632, __c79, 0) as any as S.Schema<BatchGetAggregateResourceConfigRequest>,
   output: __S(633, __c79, 1) as any as S.Schema<BatchGetAggregateResourceConfigResponse>,
   errors: [NoSuchConfigurationAggregatorException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchGetAggregateResourceConfig",
@@ -2854,7 +2897,7 @@ export type BatchGetResourceConfigError =
  * response.
  */
 export const batchGetResourceConfig: API.OperationMethod<
-  BatchGetResourceConfigRequest,
+  BatchGetResourceConfigRequest & RegionInput,
   BatchGetResourceConfigResponse,
   BatchGetResourceConfigError,
   Credentials | HttpClient.HttpClient
@@ -2862,6 +2905,7 @@ export const batchGetResourceConfig: API.OperationMethod<
   input: __S(672, __c84, 0) as any as S.Schema<BatchGetResourceConfigRequest>,
   output: __S(673, __c84, 1) as any as S.Schema<BatchGetResourceConfigResponse>,
   errors: [NoAvailableConfigurationRecorderException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchGetResourceConfig",
@@ -2875,7 +2919,7 @@ export type DeleteAggregationAuthorizationError = InvalidParameterValueException
  * configuration aggregator account in a specified region.
  */
 export const deleteAggregationAuthorization: API.OperationMethod<
-  DeleteAggregationAuthorizationRequest,
+  DeleteAggregationAuthorizationRequest & RegionInput,
   DeleteAggregationAuthorizationResponse,
   DeleteAggregationAuthorizationError,
   Credentials | HttpClient.HttpClient
@@ -2883,6 +2927,7 @@ export const deleteAggregationAuthorization: API.OperationMethod<
   input: __S(688, __c86, 0) as any as S.Schema<DeleteAggregationAuthorizationRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteAggregationAuthorizationResponse>,
   errors: [InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAggregationAuthorization",
@@ -2920,7 +2965,7 @@ export type DeleteConfigRuleError =
  * when recording is disabled for `AWS::Config::ResourceCompliance`, rule evaluations will not be recorded in the associated resource's history.
  */
 export const deleteConfigRule: API.OperationMethod<
-  DeleteConfigRuleRequest,
+  DeleteConfigRuleRequest & RegionInput,
   DeleteConfigRuleResponse,
   DeleteConfigRuleError,
   Credentials | HttpClient.HttpClient
@@ -2928,6 +2973,7 @@ export const deleteConfigRule: API.OperationMethod<
   input: __S(704, __c88, 0) as any as S.Schema<DeleteConfigRuleRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteConfigRuleResponse>,
   errors: [NoSuchConfigRuleException, ResourceInUseException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfigRule",
@@ -2943,7 +2989,7 @@ export type DeleteConfigurationAggregatorError =
  * aggregated data associated with the aggregator.
  */
 export const deleteConfigurationAggregator: API.OperationMethod<
-  DeleteConfigurationAggregatorRequest,
+  DeleteConfigurationAggregatorRequest & RegionInput,
   DeleteConfigurationAggregatorResponse,
   DeleteConfigurationAggregatorError,
   Credentials | HttpClient.HttpClient
@@ -2951,6 +2997,7 @@ export const deleteConfigurationAggregator: API.OperationMethod<
   input: __S(712, __c89, 0) as any as S.Schema<DeleteConfigurationAggregatorRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteConfigurationAggregatorResponse>,
   errors: [NoSuchConfigurationAggregatorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfigurationAggregator",
@@ -2973,7 +3020,7 @@ export type DeleteConfigurationRecorderError =
  * you have created a new customer managed configuration recorder.
  */
 export const deleteConfigurationRecorder: API.OperationMethod<
-  DeleteConfigurationRecorderRequest,
+  DeleteConfigurationRecorderRequest & RegionInput,
   DeleteConfigurationRecorderResponse,
   DeleteConfigurationRecorderError,
   Credentials | HttpClient.HttpClient
@@ -2981,6 +3028,7 @@ export const deleteConfigurationRecorder: API.OperationMethod<
   input: __S(720, __c90, 0) as any as S.Schema<DeleteConfigurationRecorderRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteConfigurationRecorderResponse>,
   errors: [NoSuchConfigurationRecorderException, UnmodifiableEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfigurationRecorder",
@@ -3012,7 +3060,7 @@ export type DeleteConformancePackError =
  * when recording is disabled for `AWS::Config::ResourceCompliance`, rule evaluations will not be recorded in the associated resource's history.
  */
 export const deleteConformancePack: API.OperationMethod<
-  DeleteConformancePackRequest,
+  DeleteConformancePackRequest & RegionInput,
   DeleteConformancePackResponse,
   DeleteConformancePackError,
   Credentials | HttpClient.HttpClient
@@ -3020,6 +3068,7 @@ export const deleteConformancePack: API.OperationMethod<
   input: __S(728, __c91, 0) as any as S.Schema<DeleteConformancePackRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteConformancePackResponse>,
   errors: [NoSuchConformancePackException, ResourceInUseException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConformancePack",
@@ -3032,7 +3081,7 @@ export type DeleteConnectorError = ResourceNotFoundException | ValidationExcepti
  * Deletes the specified connector.
  */
 export const deleteConnector: API.OperationMethod<
-  DeleteConnectorRequest,
+  DeleteConnectorRequest & RegionInput,
   DeleteConnectorResponse,
   DeleteConnectorError,
   Credentials | HttpClient.HttpClient
@@ -3040,6 +3089,7 @@ export const deleteConnector: API.OperationMethod<
   input: __S(736, __c92, 0) as any as S.Schema<DeleteConnectorRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteConnectorResponse>,
   errors: [ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnector",
@@ -3057,7 +3107,7 @@ export type DeleteDeliveryChannelError =
  * Before you can delete the delivery channel, you must stop the customer managed configuration recorder. You can use the StopConfigurationRecorder operation to stop the customer managed configuration recorder.
  */
 export const deleteDeliveryChannel: API.OperationMethod<
-  DeleteDeliveryChannelRequest,
+  DeleteDeliveryChannelRequest & RegionInput,
   DeleteDeliveryChannelResponse,
   DeleteDeliveryChannelError,
   Credentials | HttpClient.HttpClient
@@ -3065,6 +3115,7 @@ export const deleteDeliveryChannel: API.OperationMethod<
   input: __S(744, __c93, 0) as any as S.Schema<DeleteDeliveryChannelRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteDeliveryChannelResponse>,
   errors: [LastDeliveryChannelDeleteFailedException, NoSuchDeliveryChannelException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDeliveryChannel",
@@ -3083,7 +3134,7 @@ export type DeleteEvaluationResultsError =
  * your Amazon Web Services resources against the rule.
  */
 export const deleteEvaluationResults: API.OperationMethod<
-  DeleteEvaluationResultsRequest,
+  DeleteEvaluationResultsRequest & RegionInput,
   DeleteEvaluationResultsResponse,
   DeleteEvaluationResultsError,
   Credentials | HttpClient.HttpClient
@@ -3091,6 +3142,7 @@ export const deleteEvaluationResults: API.OperationMethod<
   input: __S(752, __c94, 0) as any as S.Schema<DeleteEvaluationResultsRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteEvaluationResultsResponse>,
   errors: [NoSuchConfigRuleException, ResourceInUseException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEvaluationResults",
@@ -3126,7 +3178,7 @@ export type DeleteOrganizationConfigRuleError =
  * when recording is disabled for `AWS::Config::ResourceCompliance`, rule evaluations will not be recorded in the associated resource's history.
  */
 export const deleteOrganizationConfigRule: API.OperationMethod<
-  DeleteOrganizationConfigRuleRequest,
+  DeleteOrganizationConfigRuleRequest & RegionInput,
   DeleteOrganizationConfigRuleResponse,
   DeleteOrganizationConfigRuleError,
   Credentials | HttpClient.HttpClient
@@ -3138,6 +3190,7 @@ export const deleteOrganizationConfigRule: API.OperationMethod<
     OrganizationAccessDeniedException,
     ResourceInUseException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOrganizationConfigRule",
@@ -3174,7 +3227,7 @@ export type DeleteOrganizationConformancePackError =
  * when recording is disabled for `AWS::Config::ResourceCompliance`, rule evaluations will not be recorded in the associated resource's history.
  */
 export const deleteOrganizationConformancePack: API.OperationMethod<
-  DeleteOrganizationConformancePackRequest,
+  DeleteOrganizationConformancePackRequest & RegionInput,
   DeleteOrganizationConformancePackResponse,
   DeleteOrganizationConformancePackError,
   Credentials | HttpClient.HttpClient
@@ -3186,6 +3239,7 @@ export const deleteOrganizationConformancePack: API.OperationMethod<
     OrganizationAccessDeniedException,
     ResourceInUseException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteOrganizationConformancePack",
@@ -3199,7 +3253,7 @@ export type DeletePendingAggregationRequestError = InvalidParameterValueExceptio
  * aggregator account in a specified region.
  */
 export const deletePendingAggregationRequest: API.OperationMethod<
-  DeletePendingAggregationRequestRequest,
+  DeletePendingAggregationRequestRequest & RegionInput,
   DeletePendingAggregationRequestResponse,
   DeletePendingAggregationRequestError,
   Credentials | HttpClient.HttpClient
@@ -3207,6 +3261,7 @@ export const deletePendingAggregationRequest: API.OperationMethod<
   input: __S(776, __c97, 0) as any as S.Schema<DeletePendingAggregationRequestRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeletePendingAggregationRequestResponse>,
   errors: [InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePendingAggregationRequest",
@@ -3224,7 +3279,7 @@ export type DeleteRemediationConfigurationError =
  * Deletes the remediation configuration.
  */
 export const deleteRemediationConfiguration: API.OperationMethod<
-  DeleteRemediationConfigurationRequest,
+  DeleteRemediationConfigurationRequest & RegionInput,
   DeleteRemediationConfigurationResponse,
   DeleteRemediationConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -3237,6 +3292,7 @@ export const deleteRemediationConfiguration: API.OperationMethod<
     NoSuchRemediationConfigurationException,
     RemediationInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRemediationConfiguration",
@@ -3252,7 +3308,7 @@ export type DeleteRemediationExceptionsError = NoSuchRemediationExceptionExcepti
  * Remediation exceptions blocks auto-remediation until the exception is cleared.
  */
 export const deleteRemediationExceptions: API.OperationMethod<
-  DeleteRemediationExceptionsRequest,
+  DeleteRemediationExceptionsRequest & RegionInput,
   DeleteRemediationExceptionsResponse,
   DeleteRemediationExceptionsError,
   Credentials | HttpClient.HttpClient
@@ -3260,6 +3316,7 @@ export const deleteRemediationExceptions: API.OperationMethod<
   input: __S(792, __c99, 0) as any as S.Schema<DeleteRemediationExceptionsRequest>,
   output: __S(795, __c99, 3) as any as S.Schema<DeleteRemediationExceptionsResponse>,
   errors: [NoSuchRemediationExceptionException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRemediationExceptions",
@@ -3275,7 +3332,7 @@ export type DeleteResourceConfigError =
  * Records the configuration state for a custom resource that has been deleted. This API records a new ConfigurationItem with a ResourceDeleted status. You can retrieve the ConfigurationItems recorded for this resource in your Config History.
  */
 export const deleteResourceConfig: API.OperationMethod<
-  DeleteResourceConfigRequest,
+  DeleteResourceConfigRequest & RegionInput,
   DeleteResourceConfigResponse,
   DeleteResourceConfigError,
   Credentials | HttpClient.HttpClient
@@ -3283,6 +3340,7 @@ export const deleteResourceConfig: API.OperationMethod<
   input: __S(808, __c101, 0) as any as S.Schema<DeleteResourceConfigRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteResourceConfigResponse>,
   errors: [NoRunningConfigurationRecorderException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourceConfig",
@@ -3298,7 +3356,7 @@ export type DeleteRetentionConfigurationError =
  * Deletes the retention configuration.
  */
 export const deleteRetentionConfiguration: API.OperationMethod<
-  DeleteRetentionConfigurationRequest,
+  DeleteRetentionConfigurationRequest & RegionInput,
   DeleteRetentionConfigurationResponse,
   DeleteRetentionConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -3306,6 +3364,7 @@ export const deleteRetentionConfiguration: API.OperationMethod<
   input: __S(816, __c102, 0) as any as S.Schema<DeleteRetentionConfigurationRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteRetentionConfigurationResponse>,
   errors: [InvalidParameterValueException, NoSuchRetentionConfigurationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRetentionConfiguration",
@@ -3332,7 +3391,7 @@ export type DeleteServiceLinkedConfigurationRecorderError =
  * The recording scope is set by the service that is linked to the configuration recorder and determines whether you receive configuration items (CIs) in the delivery channel. If the recording scope is internal, you will not receive CIs in the delivery channel.
  */
 export const deleteServiceLinkedConfigurationRecorder: API.OperationMethod<
-  DeleteServiceLinkedConfigurationRecorderRequest,
+  DeleteServiceLinkedConfigurationRecorderRequest & RegionInput,
   DeleteServiceLinkedConfigurationRecorderResponse,
   DeleteServiceLinkedConfigurationRecorderError,
   Credentials | HttpClient.HttpClient
@@ -3340,6 +3399,7 @@ export const deleteServiceLinkedConfigurationRecorder: API.OperationMethod<
   input: __S(824, __c103, 0) as any as S.Schema<DeleteServiceLinkedConfigurationRecorderRequest>,
   output: __S(832, __c104, 0) as any as S.Schema<DeleteServiceLinkedConfigurationRecorderResponse>,
   errors: [ConflictException, NoSuchConfigurationRecorderException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteServiceLinkedConfigurationRecorder",
@@ -3352,7 +3412,7 @@ export type DeleteStoredQueryError = ResourceNotFoundException | ValidationExcep
  * Deletes the stored query for a single Amazon Web Services account and a single Amazon Web Services Region.
  */
 export const deleteStoredQuery: API.OperationMethod<
-  DeleteStoredQueryRequest,
+  DeleteStoredQueryRequest & RegionInput,
   DeleteStoredQueryResponse,
   DeleteStoredQueryError,
   Credentials | HttpClient.HttpClient
@@ -3360,6 +3420,7 @@ export const deleteStoredQuery: API.OperationMethod<
   input: __S(840, __c105, 0) as any as S.Schema<DeleteStoredQueryRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<DeleteStoredQueryResponse>,
   errors: [ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStoredQuery",
@@ -3387,7 +3448,7 @@ export type DeliverConfigSnapshotError =
  * failed.
  */
 export const deliverConfigSnapshot: API.OperationMethod<
-  DeliverConfigSnapshotRequest,
+  DeliverConfigSnapshotRequest & RegionInput,
   DeliverConfigSnapshotResponse,
   DeliverConfigSnapshotError,
   Credentials | HttpClient.HttpClient
@@ -3399,6 +3460,7 @@ export const deliverConfigSnapshot: API.OperationMethod<
     NoRunningConfigurationRecorderException,
     NoSuchDeliveryChannelException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeliverConfigSnapshot",
@@ -3421,7 +3483,7 @@ export type DescribeAggregateComplianceByConfigRulesError =
  * page.
  */
 export const describeAggregateComplianceByConfigRules: API.PaginatedOperationMethod<
-  DescribeAggregateComplianceByConfigRulesRequest,
+  DescribeAggregateComplianceByConfigRulesRequest & RegionInput,
   DescribeAggregateComplianceByConfigRulesResponse,
   DescribeAggregateComplianceByConfigRulesError,
   Credentials | HttpClient.HttpClient,
@@ -3435,6 +3497,7 @@ export const describeAggregateComplianceByConfigRules: API.PaginatedOperationMet
     NoSuchConfigurationAggregatorException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAggregateComplianceByConfigRules",
@@ -3456,7 +3519,7 @@ export type DescribeAggregateComplianceByConformancePacksError =
  * The results can return an empty result page, but if you have a `nextToken`, the results are displayed on the next page.
  */
 export const describeAggregateComplianceByConformancePacks: API.PaginatedOperationMethod<
-  DescribeAggregateComplianceByConformancePacksRequest,
+  DescribeAggregateComplianceByConformancePacksRequest & RegionInput,
   DescribeAggregateComplianceByConformancePacksResponse,
   DescribeAggregateComplianceByConformancePacksError,
   Credentials | HttpClient.HttpClient,
@@ -3478,6 +3541,7 @@ export const describeAggregateComplianceByConformancePacks: API.PaginatedOperati
     NoSuchConfigurationAggregatorException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAggregateComplianceByConformancePacks",
@@ -3501,7 +3565,7 @@ export type DescribeAggregationAuthorizationsError =
  * accounts and regions.
  */
 export const describeAggregationAuthorizations: API.PaginatedOperationMethod<
-  DescribeAggregationAuthorizationsRequest,
+  DescribeAggregationAuthorizationsRequest & RegionInput,
   DescribeAggregationAuthorizationsResponse,
   DescribeAggregationAuthorizationsError,
   Credentials | HttpClient.HttpClient,
@@ -3510,6 +3574,7 @@ export const describeAggregationAuthorizations: API.PaginatedOperationMethod<
   input: __S(888, __c111, 0) as any as S.Schema<DescribeAggregationAuthorizationsRequest>,
   output: __S(890, __c111, 2) as any as S.Schema<DescribeAggregationAuthorizationsResponse>,
   errors: [InvalidLimitException, InvalidNextTokenException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAggregationAuthorizations",
@@ -3561,7 +3626,7 @@ export type DescribeComplianceByConfigRuleError =
  * the rule's scope.
  */
 export const describeComplianceByConfigRule: API.PaginatedOperationMethod<
-  DescribeComplianceByConfigRuleRequest,
+  DescribeComplianceByConfigRuleRequest & RegionInput,
   DescribeComplianceByConfigRuleResponse,
   DescribeComplianceByConfigRuleError,
   Credentials | HttpClient.HttpClient,
@@ -3570,6 +3635,7 @@ export const describeComplianceByConfigRule: API.PaginatedOperationMethod<
   input: __S(904, __c113, 0) as any as S.Schema<DescribeComplianceByConfigRuleRequest>,
   output: __S(907, __c113, 3) as any as S.Schema<DescribeComplianceByConfigRuleResponse>,
   errors: [InvalidNextTokenException, InvalidParameterValueException, NoSuchConfigRuleException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeComplianceByConfigRule",
@@ -3619,7 +3685,7 @@ export type DescribeComplianceByResourceError =
  * the rule's scope.
  */
 export const describeComplianceByResource: API.PaginatedOperationMethod<
-  DescribeComplianceByResourceRequest,
+  DescribeComplianceByResourceRequest & RegionInput,
   DescribeComplianceByResourceResponse,
   DescribeComplianceByResourceError,
   Credentials | HttpClient.HttpClient,
@@ -3628,6 +3694,7 @@ export const describeComplianceByResource: API.PaginatedOperationMethod<
   input: __S(912, __c114, 0) as any as S.Schema<DescribeComplianceByResourceRequest>,
   output: __S(915, __c114, 3) as any as S.Schema<DescribeComplianceByResourceResponse>,
   errors: [InvalidNextTokenException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeComplianceByResource",
@@ -3651,7 +3718,7 @@ export type DescribeConfigRuleEvaluationStatusError =
  * the rule, and the related error for the last failure.
  */
 export const describeConfigRuleEvaluationStatus: API.PaginatedOperationMethod<
-  DescribeConfigRuleEvaluationStatusRequest,
+  DescribeConfigRuleEvaluationStatusRequest & RegionInput,
   DescribeConfigRuleEvaluationStatusResponse,
   DescribeConfigRuleEvaluationStatusError,
   Credentials | HttpClient.HttpClient,
@@ -3660,6 +3727,7 @@ export const describeConfigRuleEvaluationStatus: API.PaginatedOperationMethod<
   input: __S(920, __c115, 0) as any as S.Schema<DescribeConfigRuleEvaluationStatusRequest>,
   output: __S(923, __c115, 3) as any as S.Schema<DescribeConfigRuleEvaluationStatusResponse>,
   errors: [InvalidNextTokenException, InvalidParameterValueException, NoSuchConfigRuleException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigRuleEvaluationStatus",
@@ -3682,7 +3750,7 @@ export type DescribeConfigRulesError =
  * Returns details about your Config rules.
  */
 export const describeConfigRules: API.PaginatedOperationMethod<
-  DescribeConfigRulesRequest,
+  DescribeConfigRulesRequest & RegionInput,
   DescribeConfigRulesResponse,
   DescribeConfigRulesError,
   Credentials | HttpClient.HttpClient,
@@ -3691,6 +3759,7 @@ export const describeConfigRules: API.PaginatedOperationMethod<
   input: __S(929, __c116, 1) as any as S.Schema<DescribeConfigRulesRequest>,
   output: __S(931, __c116, 3) as any as S.Schema<DescribeConfigRulesResponse>,
   errors: [InvalidNextTokenException, InvalidParameterValueException, NoSuchConfigRuleException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigRules",
@@ -3712,7 +3781,7 @@ export type DescribeConfigurationAggregatorsError =
  * with the account.
  */
 export const describeConfigurationAggregators: API.PaginatedOperationMethod<
-  DescribeConfigurationAggregatorsRequest,
+  DescribeConfigurationAggregatorsRequest & RegionInput,
   DescribeConfigurationAggregatorsResponse,
   DescribeConfigurationAggregatorsError,
   Credentials | HttpClient.HttpClient,
@@ -3726,6 +3795,7 @@ export const describeConfigurationAggregators: API.PaginatedOperationMethod<
     InvalidParameterValueException,
     NoSuchConfigurationAggregatorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigurationAggregators",
@@ -3750,7 +3820,7 @@ export type DescribeConfigurationAggregatorSourcesStatusError =
  * The status includes information about the last time Config verified authorization between the source account and an aggregator account. In case of a failure, the status contains the related error code or message.
  */
 export const describeConfigurationAggregatorSourcesStatus: API.PaginatedOperationMethod<
-  DescribeConfigurationAggregatorSourcesStatusRequest,
+  DescribeConfigurationAggregatorSourcesStatusRequest & RegionInput,
   DescribeConfigurationAggregatorSourcesStatusResponse,
   DescribeConfigurationAggregatorSourcesStatusError,
   Credentials | HttpClient.HttpClient,
@@ -3772,6 +3842,7 @@ export const describeConfigurationAggregatorSourcesStatus: API.PaginatedOperatio
     InvalidParameterValueException,
     NoSuchConfigurationAggregatorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigurationAggregatorSourcesStatus",
@@ -3798,7 +3869,7 @@ export type DescribeConfigurationRecordersError =
  * When making a request to this operation, you can only specify one configuration recorder.
  */
 export const describeConfigurationRecorders: API.OperationMethod<
-  DescribeConfigurationRecordersRequest,
+  DescribeConfigurationRecordersRequest & RegionInput,
   DescribeConfigurationRecordersResponse,
   DescribeConfigurationRecordersError,
   Credentials | HttpClient.HttpClient
@@ -3806,6 +3877,7 @@ export const describeConfigurationRecorders: API.OperationMethod<
   input: __S(968, __c121, 0) as any as S.Schema<DescribeConfigurationRecordersRequest>,
   output: __S(970, __c121, 2) as any as S.Schema<DescribeConfigurationRecordersResponse>,
   errors: [NoSuchConfigurationRecorderException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigurationRecorders",
@@ -3829,7 +3901,7 @@ export type DescribeConfigurationRecorderStatusError =
  * When making a request to this operation, you can only specify one configuration recorder.
  */
 export const describeConfigurationRecorderStatus: API.OperationMethod<
-  DescribeConfigurationRecorderStatusRequest,
+  DescribeConfigurationRecorderStatusRequest & RegionInput,
   DescribeConfigurationRecorderStatusResponse,
   DescribeConfigurationRecorderStatusError,
   Credentials | HttpClient.HttpClient
@@ -3837,6 +3909,7 @@ export const describeConfigurationRecorderStatus: API.OperationMethod<
   input: __S(976, __c122, 0) as any as S.Schema<DescribeConfigurationRecorderStatusRequest>,
   output: __S(979, __c122, 3) as any as S.Schema<DescribeConfigurationRecorderStatusResponse>,
   errors: [NoSuchConfigurationRecorderException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigurationRecorderStatus",
@@ -3857,7 +3930,7 @@ export type DescribeConformancePackComplianceError =
  * You must provide exact rule names.
  */
 export const describeConformancePackCompliance: API.PaginatedOperationMethod<
-  DescribeConformancePackComplianceRequest,
+  DescribeConformancePackComplianceRequest & RegionInput,
   DescribeConformancePackComplianceResponse,
   DescribeConformancePackComplianceError,
   Credentials | HttpClient.HttpClient,
@@ -3872,6 +3945,7 @@ export const describeConformancePackCompliance: API.PaginatedOperationMethod<
     NoSuchConfigRuleInConformancePackException,
     NoSuchConformancePackException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConformancePackCompliance",
@@ -3895,7 +3969,7 @@ export type DescribeConformancePacksError =
  * Returns a list of one or more conformance packs.
  */
 export const describeConformancePacks: API.PaginatedOperationMethod<
-  DescribeConformancePacksRequest,
+  DescribeConformancePacksRequest & RegionInput,
   DescribeConformancePacksResponse,
   DescribeConformancePacksError,
   Credentials | HttpClient.HttpClient,
@@ -3909,6 +3983,7 @@ export const describeConformancePacks: API.PaginatedOperationMethod<
     InvalidParameterValueException,
     NoSuchConformancePackException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConformancePacks",
@@ -3933,15 +4008,16 @@ export type DescribeConformancePackStatusError =
  * If there are no conformance packs then you will see an empty result.
  */
 export const describeConformancePackStatus: API.PaginatedOperationMethod<
-  DescribeConformancePackStatusRequest,
+  DescribeConformancePackStatusRequest & RegionInput,
   DescribeConformancePackStatusResponse,
   DescribeConformancePackStatusError,
   Credentials | HttpClient.HttpClient,
   ConformancePackStatusDetail
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1016, __c127, 0) as any as S.Schema<DescribeConformancePackStatusRequest>,
-  output: __S(1019, __c127, 3) as any as S.Schema<DescribeConformancePackStatusResponse>,
+  input: __S(1024, __c128, 0) as any as S.Schema<DescribeConformancePackStatusRequest>,
+  output: __S(1027, __c128, 3) as any as S.Schema<DescribeConformancePackStatusResponse>,
   errors: [InvalidLimitException, InvalidNextTokenException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConformancePackStatus",
@@ -3965,14 +4041,15 @@ export type DescribeDeliveryChannelsError = NoSuchDeliveryChannelException | Com
  * region in your account.
  */
 export const describeDeliveryChannels: API.OperationMethod<
-  DescribeDeliveryChannelsRequest,
+  DescribeDeliveryChannelsRequest & RegionInput,
   DescribeDeliveryChannelsResponse,
   DescribeDeliveryChannelsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c128, 0) as any as S.Schema<DescribeDeliveryChannelsRequest>,
-  output: __S(1026, __c128, 2) as any as S.Schema<DescribeDeliveryChannelsResponse>,
+  input: __S(1032, __c129, 0) as any as S.Schema<DescribeDeliveryChannelsRequest>,
+  output: __S(1034, __c129, 2) as any as S.Schema<DescribeDeliveryChannelsResponse>,
   errors: [NoSuchDeliveryChannelException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDeliveryChannels",
@@ -3991,14 +4068,15 @@ export type DescribeDeliveryChannelStatusError = NoSuchDeliveryChannelException 
  * region in your account.
  */
 export const describeDeliveryChannelStatus: API.OperationMethod<
-  DescribeDeliveryChannelStatusRequest,
+  DescribeDeliveryChannelStatusRequest & RegionInput,
   DescribeDeliveryChannelStatusResponse,
   DescribeDeliveryChannelStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1040, __c130, 0) as any as S.Schema<DescribeDeliveryChannelStatusRequest>,
-  output: __S(1045, __c130, 5) as any as S.Schema<DescribeDeliveryChannelStatusResponse>,
+  input: __S(1048, __c131, 0) as any as S.Schema<DescribeDeliveryChannelStatusRequest>,
+  output: __S(1053, __c131, 5) as any as S.Schema<DescribeDeliveryChannelStatusResponse>,
   errors: [NoSuchDeliveryChannelException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDeliveryChannelStatus",
@@ -4034,20 +4112,21 @@ export type DescribeOrganizationConfigRulesError =
  * those APIs.
  */
 export const describeOrganizationConfigRules: API.PaginatedOperationMethod<
-  DescribeOrganizationConfigRulesRequest,
+  DescribeOrganizationConfigRulesRequest & RegionInput,
   DescribeOrganizationConfigRulesResponse,
   DescribeOrganizationConfigRulesError,
   Credentials | HttpClient.HttpClient,
   OrganizationConfigRule
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1048, __c131, 0) as any as S.Schema<DescribeOrganizationConfigRulesRequest>,
-  output: __S(1052, __c131, 4) as any as S.Schema<DescribeOrganizationConfigRulesResponse>,
+  input: __S(1056, __c132, 0) as any as S.Schema<DescribeOrganizationConfigRulesRequest>,
+  output: __S(1060, __c132, 4) as any as S.Schema<DescribeOrganizationConfigRulesResponse>,
   errors: [
     InvalidLimitException,
     InvalidNextTokenException,
     NoSuchOrganizationConfigRuleException,
     OrganizationAccessDeniedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeOrganizationConfigRules",
@@ -4078,20 +4157,21 @@ export type DescribeOrganizationConfigRuleStatusesError =
  * It is only applicable, when you request all the organization Config rules.
  */
 export const describeOrganizationConfigRuleStatuses: API.PaginatedOperationMethod<
-  DescribeOrganizationConfigRuleStatusesRequest,
+  DescribeOrganizationConfigRuleStatusesRequest & RegionInput,
   DescribeOrganizationConfigRuleStatusesResponse,
   DescribeOrganizationConfigRuleStatusesError,
   Credentials | HttpClient.HttpClient,
   OrganizationConfigRuleStatus
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1064, __c133, 0) as any as S.Schema<DescribeOrganizationConfigRuleStatusesRequest>,
-  output: __S(1067, __c133, 3) as any as S.Schema<DescribeOrganizationConfigRuleStatusesResponse>,
+  input: __S(1072, __c134, 0) as any as S.Schema<DescribeOrganizationConfigRuleStatusesRequest>,
+  output: __S(1075, __c134, 3) as any as S.Schema<DescribeOrganizationConfigRuleStatusesResponse>,
   errors: [
     InvalidLimitException,
     InvalidNextTokenException,
     NoSuchOrganizationConfigRuleException,
     OrganizationAccessDeniedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeOrganizationConfigRuleStatuses",
@@ -4133,20 +4213,21 @@ export type DescribeOrganizationConformancePacksError =
  * those APIs.
  */
 export const describeOrganizationConformancePacks: API.PaginatedOperationMethod<
-  DescribeOrganizationConformancePacksRequest,
+  DescribeOrganizationConformancePacksRequest & RegionInput,
   DescribeOrganizationConformancePacksResponse,
   DescribeOrganizationConformancePacksError,
   Credentials | HttpClient.HttpClient,
   OrganizationConformancePack
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1072, __c134, 0) as any as S.Schema<DescribeOrganizationConformancePacksRequest>,
-  output: __S(1075, __c134, 3) as any as S.Schema<DescribeOrganizationConformancePacksResponse>,
+  input: __S(1080, __c135, 0) as any as S.Schema<DescribeOrganizationConformancePacksRequest>,
+  output: __S(1083, __c135, 3) as any as S.Schema<DescribeOrganizationConformancePacksResponse>,
   errors: [
     InvalidLimitException,
     InvalidNextTokenException,
     NoSuchOrganizationConformancePackException,
     OrganizationAccessDeniedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeOrganizationConformancePacks",
@@ -4177,20 +4258,20 @@ export type DescribeOrganizationConformancePackStatusesError =
  * They are only applicable, when you request all the organization conformance packs.
  */
 export const describeOrganizationConformancePackStatuses: API.PaginatedOperationMethod<
-  DescribeOrganizationConformancePackStatusesRequest,
+  DescribeOrganizationConformancePackStatusesRequest & RegionInput,
   DescribeOrganizationConformancePackStatusesResponse,
   DescribeOrganizationConformancePackStatusesError,
   Credentials | HttpClient.HttpClient,
   OrganizationConformancePackStatus
 > = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
-    1080,
-    __c135,
+    1088,
+    __c136,
     0,
   ) as any as S.Schema<DescribeOrganizationConformancePackStatusesRequest>,
   output: __S(
-    1083,
-    __c135,
+    1091,
+    __c136,
     3,
   ) as any as S.Schema<DescribeOrganizationConformancePackStatusesResponse>,
   errors: [
@@ -4199,6 +4280,7 @@ export const describeOrganizationConformancePackStatuses: API.PaginatedOperation
     NoSuchOrganizationConformancePackException,
     OrganizationAccessDeniedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeOrganizationConformancePackStatuses",
@@ -4221,15 +4303,16 @@ export type DescribePendingAggregationRequestsError =
  * Returns a list of all pending aggregation requests.
  */
 export const describePendingAggregationRequests: API.PaginatedOperationMethod<
-  DescribePendingAggregationRequestsRequest,
+  DescribePendingAggregationRequestsRequest & RegionInput,
   DescribePendingAggregationRequestsResponse,
   DescribePendingAggregationRequestsError,
   Credentials | HttpClient.HttpClient,
   PendingAggregationRequest
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1088, __c136, 0) as any as S.Schema<DescribePendingAggregationRequestsRequest>,
-  output: __S(1091, __c136, 3) as any as S.Schema<DescribePendingAggregationRequestsResponse>,
+  input: __S(1096, __c137, 0) as any as S.Schema<DescribePendingAggregationRequestsRequest>,
+  output: __S(1099, __c137, 3) as any as S.Schema<DescribePendingAggregationRequestsResponse>,
   errors: [InvalidLimitException, InvalidNextTokenException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePendingAggregationRequests",
@@ -4248,14 +4331,15 @@ export type DescribeRemediationConfigurationsError = CommonErrors;
  * Returns the details of one or more remediation configurations.
  */
 export const describeRemediationConfigurations: API.OperationMethod<
-  DescribeRemediationConfigurationsRequest,
+  DescribeRemediationConfigurationsRequest & RegionInput,
   DescribeRemediationConfigurationsResponse,
   DescribeRemediationConfigurationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1096, __c137, 0) as any as S.Schema<DescribeRemediationConfigurationsRequest>,
-  output: __S(1097, __c137, 1) as any as S.Schema<DescribeRemediationConfigurationsResponse>,
+  input: __S(1104, __c138, 0) as any as S.Schema<DescribeRemediationConfigurationsRequest>,
+  output: __S(1105, __c138, 1) as any as S.Schema<DescribeRemediationConfigurationsResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRemediationConfigurations",
@@ -4279,7 +4363,7 @@ export type DescribeRemediationExceptionsError =
  * Limit and next token are not applicable if you request resources in batch. It is only applicable, when you request all resources.
  */
 export const describeRemediationExceptions: API.PaginatedOperationMethod<
-  DescribeRemediationExceptionsRequest,
+  DescribeRemediationExceptionsRequest & RegionInput,
   DescribeRemediationExceptionsResponse,
   DescribeRemediationExceptionsError,
   Credentials | HttpClient.HttpClient,
@@ -4288,6 +4372,7 @@ export const describeRemediationExceptions: API.PaginatedOperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<DescribeRemediationExceptionsRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<DescribeRemediationExceptionsResponse>,
   errors: [InvalidNextTokenException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRemediationExceptions",
@@ -4306,7 +4391,7 @@ export type DescribeRemediationExecutionStatusError =
  * When you specify the limit and the next token, you receive a paginated response.
  */
 export const describeRemediationExecutionStatus: API.PaginatedOperationMethod<
-  DescribeRemediationExecutionStatusRequest,
+  DescribeRemediationExecutionStatusRequest & RegionInput,
   DescribeRemediationExecutionStatusResponse,
   DescribeRemediationExecutionStatusError,
   Credentials | HttpClient.HttpClient,
@@ -4319,6 +4404,7 @@ export const describeRemediationExecutionStatus: API.PaginatedOperationMethod<
     InvalidParameterValueException,
     NoSuchRemediationConfigurationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRemediationExecutionStatus",
@@ -4347,7 +4433,7 @@ export type DescribeRetentionConfigurationsError =
  * configuration per region in your account.
  */
 export const describeRetentionConfigurations: API.PaginatedOperationMethod<
-  DescribeRetentionConfigurationsRequest,
+  DescribeRetentionConfigurationsRequest & RegionInput,
   DescribeRetentionConfigurationsResponse,
   DescribeRetentionConfigurationsError,
   Credentials | HttpClient.HttpClient,
@@ -4360,6 +4446,7 @@ export const describeRetentionConfigurations: API.PaginatedOperationMethod<
     InvalidParameterValueException,
     NoSuchRetentionConfigurationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRetentionConfigurations",
@@ -4383,7 +4470,7 @@ export type DisassociateResourceTypesError =
  * For this operation, the configuration recorder must use a RecordingStrategy that is either `INCLUSION_BY_RESOURCE_TYPES` or `EXCLUSION_BY_RESOURCE_TYPES`.
  */
 export const disassociateResourceTypes: API.OperationMethod<
-  DisassociateResourceTypesRequest,
+  DisassociateResourceTypesRequest & RegionInput,
   DisassociateResourceTypesResponse,
   DisassociateResourceTypesError,
   Credentials | HttpClient.HttpClient
@@ -4391,6 +4478,7 @@ export const disassociateResourceTypes: API.OperationMethod<
   input: __S(40, __c5, 0) as any as S.Schema<DisassociateResourceTypesRequest>,
   output: __S(592, __c74, 0) as any as S.Schema<DisassociateResourceTypesResponse>,
   errors: [ConflictException, NoSuchConfigurationRecorderException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateResourceTypes",
@@ -4415,7 +4503,7 @@ export type GetAggregateComplianceDetailsByConfigRuleError =
  * page.
  */
 export const getAggregateComplianceDetailsByConfigRule: API.PaginatedOperationMethod<
-  GetAggregateComplianceDetailsByConfigRuleRequest,
+  GetAggregateComplianceDetailsByConfigRuleRequest & RegionInput,
   GetAggregateComplianceDetailsByConfigRuleResponse,
   GetAggregateComplianceDetailsByConfigRuleError,
   Credentials | HttpClient.HttpClient,
@@ -4429,6 +4517,7 @@ export const getAggregateComplianceDetailsByConfigRule: API.PaginatedOperationMe
     NoSuchConfigurationAggregatorException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAggregateComplianceDetailsByConfigRule",
@@ -4457,7 +4546,7 @@ export type GetAggregateConfigRuleComplianceSummaryError =
  * page.
  */
 export const getAggregateConfigRuleComplianceSummary: API.PaginatedOperationMethod<
-  GetAggregateConfigRuleComplianceSummaryRequest,
+  GetAggregateConfigRuleComplianceSummaryRequest & RegionInput,
   GetAggregateConfigRuleComplianceSummaryResponse,
   GetAggregateConfigRuleComplianceSummaryError,
   Credentials | HttpClient.HttpClient,
@@ -4471,6 +4560,7 @@ export const getAggregateConfigRuleComplianceSummary: API.PaginatedOperationMeth
     NoSuchConfigurationAggregatorException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAggregateConfigRuleComplianceSummary",
@@ -4491,7 +4581,7 @@ export type GetAggregateConformancePackComplianceSummaryError =
  * The results can return an empty result page, but if you have a nextToken, the results are displayed on the next page.
  */
 export const getAggregateConformancePackComplianceSummary: API.PaginatedOperationMethod<
-  GetAggregateConformancePackComplianceSummaryRequest,
+  GetAggregateConformancePackComplianceSummaryRequest & RegionInput,
   GetAggregateConformancePackComplianceSummaryResponse,
   GetAggregateConformancePackComplianceSummaryError,
   Credentials | HttpClient.HttpClient,
@@ -4509,6 +4599,7 @@ export const getAggregateConformancePackComplianceSummary: API.PaginatedOperatio
     NoSuchConfigurationAggregatorException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAggregateConformancePackComplianceSummary",
@@ -4530,7 +4621,7 @@ export type GetAggregateDiscoveredResourceCountsError =
  * If the input contains ACCOUNT_ID as a GroupByKey, the API returns resource counts for all source accounts that are present in your aggregator.
  */
 export const getAggregateDiscoveredResourceCounts: API.PaginatedOperationMethod<
-  GetAggregateDiscoveredResourceCountsRequest,
+  GetAggregateDiscoveredResourceCountsRequest & RegionInput,
   GetAggregateDiscoveredResourceCountsResponse,
   GetAggregateDiscoveredResourceCountsError,
   Credentials | HttpClient.HttpClient,
@@ -4544,6 +4635,7 @@ export const getAggregateDiscoveredResourceCounts: API.PaginatedOperationMethod<
     NoSuchConfigurationAggregatorException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAggregateDiscoveredResourceCounts",
@@ -4564,7 +4656,7 @@ export type GetAggregateResourceConfigError =
  * The API does not return results for deleted resources.
  */
 export const getAggregateResourceConfig: API.OperationMethod<
-  GetAggregateResourceConfigRequest,
+  GetAggregateResourceConfigRequest & RegionInput,
   GetAggregateResourceConfigResponse,
   GetAggregateResourceConfigError,
   Credentials | HttpClient.HttpClient
@@ -4577,6 +4669,7 @@ export const getAggregateResourceConfig: API.OperationMethod<
     ResourceNotDiscoveredException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAggregateResourceConfig",
@@ -4596,7 +4689,7 @@ export type GetComplianceDetailsByConfigRuleError =
  * resource complies with the rule.
  */
 export const getComplianceDetailsByConfigRule: API.PaginatedOperationMethod<
-  GetComplianceDetailsByConfigRuleRequest,
+  GetComplianceDetailsByConfigRuleRequest & RegionInput,
   GetComplianceDetailsByConfigRuleResponse,
   GetComplianceDetailsByConfigRuleError,
   Credentials | HttpClient.HttpClient,
@@ -4605,6 +4698,7 @@ export const getComplianceDetailsByConfigRule: API.PaginatedOperationMethod<
   input: __S(120, __c15, 0) as any as S.Schema<GetComplianceDetailsByConfigRuleRequest>,
   output: __S(130, __c16, 2) as any as S.Schema<GetComplianceDetailsByConfigRuleResponse>,
   errors: [InvalidNextTokenException, InvalidParameterValueException, NoSuchConfigRuleException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetComplianceDetailsByConfigRule",
@@ -4626,7 +4720,7 @@ export type GetComplianceDetailsByResourceError = InvalidParameterValueException
  * complies with each rule.
  */
 export const getComplianceDetailsByResource: API.PaginatedOperationMethod<
-  GetComplianceDetailsByResourceRequest,
+  GetComplianceDetailsByResourceRequest & RegionInput,
   GetComplianceDetailsByResourceResponse,
   GetComplianceDetailsByResourceError,
   Credentials | HttpClient.HttpClient,
@@ -4635,6 +4729,7 @@ export const getComplianceDetailsByResource: API.PaginatedOperationMethod<
   input: __S(136, __c17, 0) as any as S.Schema<GetComplianceDetailsByResourceRequest>,
   output: __S(130, __c16, 2) as any as S.Schema<GetComplianceDetailsByResourceResponse>,
   errors: [InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetComplianceDetailsByResource",
@@ -4653,7 +4748,7 @@ export type GetComplianceSummaryByConfigRuleError = CommonErrors;
  * noncompliant, up to a maximum of 25 for each.
  */
 export const getComplianceSummaryByConfigRule: API.OperationMethod<
-  GetComplianceSummaryByConfigRuleRequest,
+  GetComplianceSummaryByConfigRuleRequest & RegionInput,
   GetComplianceSummaryByConfigRuleResponse,
   GetComplianceSummaryByConfigRuleError,
   Credentials | HttpClient.HttpClient
@@ -4661,6 +4756,7 @@ export const getComplianceSummaryByConfigRule: API.OperationMethod<
   input: __S(144, __c18, 0) as any as S.Schema<GetComplianceSummaryByConfigRuleRequest>,
   output: __S(145, __c18, 1) as any as S.Schema<GetComplianceSummaryByConfigRuleResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetComplianceSummaryByConfigRule",
@@ -4676,7 +4772,7 @@ export type GetComplianceSummaryByResourceTypeError = InvalidParameterValueExcep
  * number returned is 100.
  */
 export const getComplianceSummaryByResourceType: API.OperationMethod<
-  GetComplianceSummaryByResourceTypeRequest,
+  GetComplianceSummaryByResourceTypeRequest & RegionInput,
   GetComplianceSummaryByResourceTypeResponse,
   GetComplianceSummaryByResourceTypeError,
   Credentials | HttpClient.HttpClient
@@ -4684,6 +4780,7 @@ export const getComplianceSummaryByResourceType: API.OperationMethod<
   input: __S(152, __c19, 0) as any as S.Schema<GetComplianceSummaryByResourceTypeRequest>,
   output: __S(155, __c19, 3) as any as S.Schema<GetComplianceSummaryByResourceTypeResponse>,
   errors: [InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetComplianceSummaryByResourceType",
@@ -4702,7 +4799,7 @@ export type GetConformancePackComplianceDetailsError =
  * Returns compliance details of a conformance pack for all Amazon Web Services resources that are monitered by conformance pack.
  */
 export const getConformancePackComplianceDetails: API.PaginatedOperationMethod<
-  GetConformancePackComplianceDetailsRequest,
+  GetConformancePackComplianceDetailsRequest & RegionInput,
   GetConformancePackComplianceDetailsResponse,
   GetConformancePackComplianceDetailsError,
   Credentials | HttpClient.HttpClient,
@@ -4717,6 +4814,7 @@ export const getConformancePackComplianceDetails: API.PaginatedOperationMethod<
     NoSuchConfigRuleInConformancePackException,
     NoSuchConformancePackException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConformancePackComplianceDetails",
@@ -4734,7 +4832,7 @@ export type GetConformancePackComplianceSummaryError =
  * Returns compliance details for the conformance pack based on the cumulative compliance results of all the rules in that conformance pack.
  */
 export const getConformancePackComplianceSummary: API.PaginatedOperationMethod<
-  GetConformancePackComplianceSummaryRequest,
+  GetConformancePackComplianceSummaryRequest & RegionInput,
   GetConformancePackComplianceSummaryResponse,
   GetConformancePackComplianceSummaryError,
   Credentials | HttpClient.HttpClient,
@@ -4743,6 +4841,7 @@ export const getConformancePackComplianceSummary: API.PaginatedOperationMethod<
   input: __S(168, __c21, 0) as any as S.Schema<GetConformancePackComplianceSummaryRequest>,
   output: __S(171, __c21, 3) as any as S.Schema<GetConformancePackComplianceSummaryResponse>,
   errors: [InvalidLimitException, InvalidNextTokenException, NoSuchConformancePackException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConformancePackComplianceSummary",
@@ -4761,7 +4860,7 @@ export type GetConnectorError = ResourceNotFoundException | ValidationException 
  * Returns the details of the specified connector.
  */
 export const getConnector: API.OperationMethod<
-  GetConnectorRequest,
+  GetConnectorRequest & RegionInput,
   GetConnectorResponse,
   GetConnectorError,
   Credentials | HttpClient.HttpClient
@@ -4769,6 +4868,7 @@ export const getConnector: API.OperationMethod<
   input: __S(176, __c22, 0) as any as S.Schema<GetConnectorRequest>,
   output: __S(178, __c22, 2) as any as S.Schema<GetConnectorResponse>,
   errors: [ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConnector",
@@ -4781,7 +4881,7 @@ export type GetCustomRulePolicyError = NoSuchConfigRuleException | CommonErrors;
  * Returns the policy definition containing the logic for your Config Custom Policy rule.
  */
 export const getCustomRulePolicy: API.OperationMethod<
-  GetCustomRulePolicyRequest,
+  GetCustomRulePolicyRequest & RegionInput,
   GetCustomRulePolicyResponse,
   GetCustomRulePolicyError,
   Credentials | HttpClient.HttpClient
@@ -4789,6 +4889,7 @@ export const getCustomRulePolicy: API.OperationMethod<
   input: __S(192, __c24, 0) as any as S.Schema<GetCustomRulePolicyRequest>,
   output: __S(200, __c25, 0) as any as S.Schema<GetCustomRulePolicyResponse>,
   errors: [NoSuchConfigRuleException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCustomRulePolicy",
@@ -4847,7 +4948,7 @@ export type GetDiscoveredResourceCountsError =
  * GetDiscoveredResourceCounts action.
  */
 export const getDiscoveredResourceCounts: API.PaginatedOperationMethod<
-  GetDiscoveredResourceCountsRequest,
+  GetDiscoveredResourceCountsRequest & RegionInput,
   GetDiscoveredResourceCountsResponse,
   GetDiscoveredResourceCountsError,
   Credentials | HttpClient.HttpClient,
@@ -4856,6 +4957,7 @@ export const getDiscoveredResourceCounts: API.PaginatedOperationMethod<
   input: __S(208, __c26, 0) as any as S.Schema<GetDiscoveredResourceCountsRequest>,
   output: __S(211, __c26, 3) as any as S.Schema<GetDiscoveredResourceCountsResponse>,
   errors: [InvalidLimitException, InvalidNextTokenException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDiscoveredResourceCounts",
@@ -4874,7 +4976,7 @@ export type GetOrganizationConfigRuleDetailedStatusError =
  * Returns detailed status for each member account within an organization for a given organization Config rule.
  */
 export const getOrganizationConfigRuleDetailedStatus: API.PaginatedOperationMethod<
-  GetOrganizationConfigRuleDetailedStatusRequest,
+  GetOrganizationConfigRuleDetailedStatusRequest & RegionInput,
   GetOrganizationConfigRuleDetailedStatusResponse,
   GetOrganizationConfigRuleDetailedStatusError,
   Credentials | HttpClient.HttpClient,
@@ -4888,6 +4990,7 @@ export const getOrganizationConfigRuleDetailedStatus: API.PaginatedOperationMeth
     NoSuchOrganizationConfigRuleException,
     OrganizationAccessDeniedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOrganizationConfigRuleDetailedStatus",
@@ -4911,7 +5014,7 @@ export type GetOrganizationConformancePackDetailedStatusError =
  * Returns detailed status for each member account within an organization for a given organization conformance pack.
  */
 export const getOrganizationConformancePackDetailedStatus: API.PaginatedOperationMethod<
-  GetOrganizationConformancePackDetailedStatusRequest,
+  GetOrganizationConformancePackDetailedStatusRequest & RegionInput,
   GetOrganizationConformancePackDetailedStatusResponse,
   GetOrganizationConformancePackDetailedStatusError,
   Credentials | HttpClient.HttpClient,
@@ -4929,6 +5032,7 @@ export const getOrganizationConformancePackDetailedStatus: API.PaginatedOperatio
     NoSuchOrganizationConformancePackException,
     OrganizationAccessDeniedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOrganizationConformancePackDetailedStatus",
@@ -4950,7 +5054,7 @@ export type GetOrganizationCustomRulePolicyError =
  * Returns the policy definition containing the logic for your organization Config Custom Policy rule.
  */
 export const getOrganizationCustomRulePolicy: API.OperationMethod<
-  GetOrganizationCustomRulePolicyRequest,
+  GetOrganizationCustomRulePolicyRequest & RegionInput,
   GetOrganizationCustomRulePolicyResponse,
   GetOrganizationCustomRulePolicyError,
   Credentials | HttpClient.HttpClient
@@ -4958,6 +5062,7 @@ export const getOrganizationCustomRulePolicy: API.OperationMethod<
   input: __S(232, __c29, 0) as any as S.Schema<GetOrganizationCustomRulePolicyRequest>,
   output: __S(200, __c25, 0) as any as S.Schema<GetOrganizationCustomRulePolicyResponse>,
   errors: [NoSuchOrganizationConfigRuleException, OrganizationAccessDeniedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOrganizationCustomRulePolicy",
@@ -5005,7 +5110,7 @@ export type GetResourceConfigHistoryError =
  * `nextToken`.
  */
 export const getResourceConfigHistory: API.PaginatedOperationMethod<
-  GetResourceConfigHistoryRequest,
+  GetResourceConfigHistoryRequest & RegionInput,
   GetResourceConfigHistoryResponse,
   GetResourceConfigHistoryError,
   Credentials | HttpClient.HttpClient,
@@ -5021,6 +5126,7 @@ export const getResourceConfigHistory: API.PaginatedOperationMethod<
     ResourceNotDiscoveredException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourceConfigHistory",
@@ -5044,7 +5150,7 @@ export type GetResourceEvaluationSummaryError = ResourceNotFoundException | Comm
  * For more information, see the Examples section.
  */
 export const getResourceEvaluationSummary: API.OperationMethod<
-  GetResourceEvaluationSummaryRequest,
+  GetResourceEvaluationSummaryRequest & RegionInput,
   GetResourceEvaluationSummaryResponse,
   GetResourceEvaluationSummaryError,
   Credentials | HttpClient.HttpClient
@@ -5052,6 +5158,7 @@ export const getResourceEvaluationSummary: API.OperationMethod<
   input: __S(248, __c31, 0) as any as S.Schema<GetResourceEvaluationSummaryRequest>,
   output: __S(250, __c31, 2) as any as S.Schema<GetResourceEvaluationSummaryResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourceEvaluationSummary",
@@ -5064,7 +5171,7 @@ export type GetStoredQueryError = ResourceNotFoundException | ValidationExceptio
  * Returns the details of a specific stored query.
  */
 export const getStoredQuery: API.OperationMethod<
-  GetStoredQueryRequest,
+  GetStoredQueryRequest & RegionInput,
   GetStoredQueryResponse,
   GetStoredQueryError,
   Credentials | HttpClient.HttpClient
@@ -5072,6 +5179,7 @@ export const getStoredQuery: API.OperationMethod<
   input: __S(264, __c33, 0) as any as S.Schema<GetStoredQueryRequest>,
   output: __S(265, __c33, 1) as any as S.Schema<GetStoredQueryResponse>,
   errors: [ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStoredQuery",
@@ -5093,7 +5201,7 @@ export type ListAggregateDiscoveredResourcesError =
  * For example, if the input consists of accountID 12345678910 and the region is us-east-1 for resource type `AWS::EC2::Instance` then the API returns all the EC2 instance identifiers of accountID 12345678910 and region us-east-1.
  */
 export const listAggregateDiscoveredResources: API.PaginatedOperationMethod<
-  ListAggregateDiscoveredResourcesRequest,
+  ListAggregateDiscoveredResourcesRequest & RegionInput,
   ListAggregateDiscoveredResourcesResponse,
   ListAggregateDiscoveredResourcesError,
   Credentials | HttpClient.HttpClient,
@@ -5107,6 +5215,7 @@ export const listAggregateDiscoveredResources: API.PaginatedOperationMethod<
     NoSuchConfigurationAggregatorException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAggregateDiscoveredResources",
@@ -5125,7 +5234,7 @@ export type ListConfigurationRecordersError = ValidationException | CommonErrors
  * Returns a list of configuration recorders depending on the filters you specify.
  */
 export const listConfigurationRecorders: API.PaginatedOperationMethod<
-  ListConfigurationRecordersRequest,
+  ListConfigurationRecordersRequest & RegionInput,
   ListConfigurationRecordersResponse,
   ListConfigurationRecordersError,
   Credentials | HttpClient.HttpClient,
@@ -5134,6 +5243,7 @@ export const listConfigurationRecorders: API.PaginatedOperationMethod<
   input: __S(290, __c36, 2) as any as S.Schema<ListConfigurationRecordersRequest>,
   output: __S(293, __c36, 5) as any as S.Schema<ListConfigurationRecordersResponse>,
   errors: [ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationRecorders",
@@ -5161,7 +5271,7 @@ export type ListConformancePackComplianceScoresError =
  * Conformance packs with no evaluation results will have a compliance score of `INSUFFICIENT_DATA`.
  */
 export const listConformancePackComplianceScores: API.PaginatedOperationMethod<
-  ListConformancePackComplianceScoresRequest,
+  ListConformancePackComplianceScoresRequest & RegionInput,
   ListConformancePackComplianceScoresResponse,
   ListConformancePackComplianceScoresError,
   Credentials | HttpClient.HttpClient,
@@ -5170,6 +5280,7 @@ export const listConformancePackComplianceScores: API.PaginatedOperationMethod<
   input: __S(297, __c37, 1) as any as S.Schema<ListConformancePackComplianceScoresRequest>,
   output: __S(300, __c37, 4) as any as S.Schema<ListConformancePackComplianceScoresResponse>,
   errors: [InvalidLimitException, InvalidNextTokenException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConformancePackComplianceScores",
@@ -5183,7 +5294,7 @@ export type ListConnectorsError = ValidationException | CommonErrors;
  * Returns a list of connectors depending on the filters you specify.
  */
 export const listConnectors: API.PaginatedOperationMethod<
-  ListConnectorsRequest,
+  ListConnectorsRequest & RegionInput,
   ListConnectorsResponse,
   ListConnectorsError,
   Credentials | HttpClient.HttpClient,
@@ -5192,6 +5303,7 @@ export const listConnectors: API.PaginatedOperationMethod<
   input: __S(306, __c38, 2) as any as S.Schema<ListConnectorsRequest>,
   output: __S(309, __c38, 5) as any as S.Schema<ListConnectorsResponse>,
   errors: [ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConnectors",
@@ -5248,7 +5360,7 @@ export type ListDiscoveredResourcesError =
  * tracks resources that were successfully provisioned.
  */
 export const listDiscoveredResources: API.PaginatedOperationMethod<
-  ListDiscoveredResourcesRequest,
+  ListDiscoveredResourcesRequest & RegionInput,
   ListDiscoveredResourcesResponse,
   ListDiscoveredResourcesError,
   Credentials | HttpClient.HttpClient,
@@ -5262,6 +5374,7 @@ export const listDiscoveredResources: API.PaginatedOperationMethod<
     NoAvailableConfigurationRecorderException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDiscoveredResources",
@@ -5284,7 +5397,7 @@ export type ListResourceEvaluationsError =
  * Returns a list of proactive resource evaluations.
  */
 export const listResourceEvaluations: API.PaginatedOperationMethod<
-  ListResourceEvaluationsRequest,
+  ListResourceEvaluationsRequest & RegionInput,
   ListResourceEvaluationsResponse,
   ListResourceEvaluationsError,
   Credentials | HttpClient.HttpClient,
@@ -5293,6 +5406,7 @@ export const listResourceEvaluations: API.PaginatedOperationMethod<
   input: __S(322, __c40, 2) as any as S.Schema<ListResourceEvaluationsRequest>,
   output: __S(325, __c40, 5) as any as S.Schema<ListResourceEvaluationsResponse>,
   errors: [InvalidNextTokenException, InvalidParameterValueException, InvalidTimeRangeException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResourceEvaluations",
@@ -5311,7 +5425,7 @@ export type ListStoredQueriesError = InvalidNextTokenException | ValidationExcep
  * Lists the stored queries for a single Amazon Web Services account and a single Amazon Web Services Region. The default is 100.
  */
 export const listStoredQueries: API.PaginatedOperationMethod<
-  ListStoredQueriesRequest,
+  ListStoredQueriesRequest & RegionInput,
   ListStoredQueriesResponse,
   ListStoredQueriesError,
   Credentials | HttpClient.HttpClient,
@@ -5320,6 +5434,7 @@ export const listStoredQueries: API.PaginatedOperationMethod<
   input: __S(328, __c41, 0) as any as S.Schema<ListStoredQueriesRequest>,
   output: __S(331, __c41, 3) as any as S.Schema<ListStoredQueriesResponse>,
   errors: [InvalidNextTokenException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListStoredQueries",
@@ -5342,7 +5457,7 @@ export type ListTagsForResourceError =
  * List the tags for Config resource.
  */
 export const listTagsForResource: API.PaginatedOperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient,
@@ -5356,6 +5471,7 @@ export const listTagsForResource: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -5382,7 +5498,7 @@ export type PutAggregationAuthorizationError = InvalidParameterValueException | 
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putAggregationAuthorization: API.OperationMethod<
-  PutAggregationAuthorizationRequest,
+  PutAggregationAuthorizationRequest & RegionInput,
   PutAggregationAuthorizationResponse,
   PutAggregationAuthorizationError,
   Credentials | HttpClient.HttpClient
@@ -5390,6 +5506,7 @@ export const putAggregationAuthorization: API.OperationMethod<
   input: __S(352, __c44, 0) as any as S.Schema<PutAggregationAuthorizationRequest>,
   output: __S(353, __c44, 1) as any as S.Schema<PutAggregationAuthorizationResponse>,
   errors: [InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAggregationAuthorization",
@@ -5459,7 +5576,7 @@ export type PutConfigRuleError =
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putConfigRule: API.OperationMethod<
-  PutConfigRuleRequest,
+  PutConfigRuleRequest & RegionInput,
   PutConfigRuleResponse,
   PutConfigRuleError,
   Credentials | HttpClient.HttpClient
@@ -5473,6 +5590,7 @@ export const putConfigRule: API.OperationMethod<
     NoAvailableConfigurationRecorderException,
     ResourceInUseException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutConfigRule",
@@ -5513,7 +5631,7 @@ export type PutConfigurationAggregatorError =
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putConfigurationAggregator: API.OperationMethod<
-  PutConfigurationAggregatorRequest,
+  PutConfigurationAggregatorRequest & RegionInput,
   PutConfigurationAggregatorResponse,
   PutConfigurationAggregatorError,
   Credentials | HttpClient.HttpClient
@@ -5528,6 +5646,7 @@ export const putConfigurationAggregator: API.OperationMethod<
     OrganizationAccessDeniedException,
     OrganizationAllFeaturesNotEnabledException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutConfigurationAggregator",
@@ -5572,7 +5691,7 @@ export type PutConfigurationRecorderError =
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putConfigurationRecorder: API.OperationMethod<
-  PutConfigurationRecorderRequest,
+  PutConfigurationRecorderRequest & RegionInput,
   PutConfigurationRecorderResponse,
   PutConfigurationRecorderError,
   Credentials | HttpClient.HttpClient
@@ -5587,6 +5706,7 @@ export const putConfigurationRecorder: API.OperationMethod<
     UnmodifiableEntityException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutConfigurationRecorder",
@@ -5622,7 +5742,9 @@ export type PutConformancePackError =
  * This API creates a service-linked role `AWSServiceRoleForConfigConforms` in your account.
  * The service-linked role is created only when the role does not exist in your account.
  *
- * You must specify only one of the follow parameters: `TemplateS3Uri`, `TemplateBody` or `TemplateSSMDocumentDetails`.
+ * For custom conformance packs, you must specify only one of `TemplateS3Uri`, `TemplateBody`, `TemplateSSMDocumentDetails`.
+ *
+ * For managed conformance packs, you must specify `Source`. Do not specify `TemplateS3Uri`, `TemplateBody`, `TemplateSSMDocumentDetails`, `DeliveryS3Bucket`, or `DeliveryS3KeyPrefix`.
  *
  * **Tags are added at creation and cannot be updated with this operation**
  *
@@ -5632,7 +5754,7 @@ export type PutConformancePackError =
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putConformancePack: API.OperationMethod<
-  PutConformancePackRequest,
+  PutConformancePackRequest & RegionInput,
   PutConformancePackResponse,
   PutConformancePackError,
   Credentials | HttpClient.HttpClient
@@ -5646,6 +5768,7 @@ export const putConformancePack: API.OperationMethod<
     MaxNumberOfConformancePacksExceededException,
     ResourceInUseException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutConformancePack",
@@ -5675,7 +5798,7 @@ export type PutConnectorError =
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putConnector: API.OperationMethod<
-  PutConnectorRequest,
+  PutConnectorRequest & RegionInput,
   PutConnectorResponse,
   PutConnectorError,
   Credentials | HttpClient.HttpClient
@@ -5688,6 +5811,7 @@ export const putConnector: API.OperationMethod<
     MaxNumberOfConnectorsExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutConnector",
@@ -5721,7 +5845,7 @@ export type PutDeliveryChannelError =
  * You can have only one delivery channel for each account for each Amazon Web Services Region.
  */
 export const putDeliveryChannel: API.OperationMethod<
-  PutDeliveryChannelRequest,
+  PutDeliveryChannelRequest & RegionInput,
   PutDeliveryChannelResponse,
   PutDeliveryChannelError,
   Credentials | HttpClient.HttpClient
@@ -5738,6 +5862,7 @@ export const putDeliveryChannel: API.OperationMethod<
     NoAvailableConfigurationRecorderException,
     NoSuchBucketException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutDeliveryChannel",
@@ -5756,7 +5881,7 @@ export type PutEvaluationsError =
  * that is invoked by an Config rule.
  */
 export const putEvaluations: API.OperationMethod<
-  PutEvaluationsRequest,
+  PutEvaluationsRequest & RegionInput,
   PutEvaluationsResponse,
   PutEvaluationsError,
   Credentials | HttpClient.HttpClient
@@ -5764,6 +5889,7 @@ export const putEvaluations: API.OperationMethod<
   input: __S(409, __c51, 1) as any as S.Schema<PutEvaluationsRequest>,
   output: __S(410, __c51, 2) as any as S.Schema<PutEvaluationsResponse>,
   errors: [InvalidParameterValueException, InvalidResultTokenException, NoSuchConfigRuleException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutEvaluations",
@@ -5780,7 +5906,7 @@ export type PutExternalEvaluationError =
  * This API checks if the rule is a process check when the name of the Config rule is provided.
  */
 export const putExternalEvaluation: API.OperationMethod<
-  PutExternalEvaluationRequest,
+  PutExternalEvaluationRequest & RegionInput,
   PutExternalEvaluationResponse,
   PutExternalEvaluationError,
   Credentials | HttpClient.HttpClient
@@ -5788,6 +5914,7 @@ export const putExternalEvaluation: API.OperationMethod<
   input: __S(424, __c53, 0) as any as S.Schema<PutExternalEvaluationRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<PutExternalEvaluationResponse>,
   errors: [InvalidParameterValueException, NoSuchConfigRuleException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutExternalEvaluation",
@@ -5850,7 +5977,7 @@ export type PutOrganizationConfigRuleError =
  * Make sure to specify one of either `OrganizationCustomPolicyRuleMetadata` for Custom Policy rules, `OrganizationCustomRuleMetadata` for Custom Lambda rules, or `OrganizationManagedRuleMetadata` for managed rules.
  */
 export const putOrganizationConfigRule: API.OperationMethod<
-  PutOrganizationConfigRuleRequest,
+  PutOrganizationConfigRuleRequest & RegionInput,
   PutOrganizationConfigRuleResponse,
   PutOrganizationConfigRuleError,
   Credentials | HttpClient.HttpClient
@@ -5867,6 +5994,7 @@ export const putOrganizationConfigRule: API.OperationMethod<
     ResourceInUseException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutOrganizationConfigRule",
@@ -5922,7 +6050,7 @@ export type PutOrganizationConformancePackError =
  * You cannot update a conformance pack while it is in this state.
  */
 export const putOrganizationConformancePack: API.OperationMethod<
-  PutOrganizationConformancePackRequest,
+  PutOrganizationConformancePackRequest & RegionInput,
   PutOrganizationConformancePackResponse,
   PutOrganizationConformancePackError,
   Credentials | HttpClient.HttpClient
@@ -5939,6 +6067,7 @@ export const putOrganizationConformancePack: API.OperationMethod<
     ResourceInUseException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutOrganizationConformancePack",
@@ -5981,7 +6110,7 @@ export type PutRemediationConfigurationsError =
  * This means that in some cases auto remediation can be initiated even for compliant resources, since the bootstrap processor uses a database that can have stale evaluation results based on the last known compliance data snapshot.
  */
 export const putRemediationConfigurations: API.OperationMethod<
-  PutRemediationConfigurationsRequest,
+  PutRemediationConfigurationsRequest & RegionInput,
   PutRemediationConfigurationsResponse,
   PutRemediationConfigurationsError,
   Credentials | HttpClient.HttpClient
@@ -5989,6 +6118,7 @@ export const putRemediationConfigurations: API.OperationMethod<
   input: __S(448, __c56, 0) as any as S.Schema<PutRemediationConfigurationsRequest>,
   output: __S(451, __c56, 3) as any as S.Schema<PutRemediationConfigurationsResponse>,
   errors: [InsufficientPermissionsException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRemediationConfigurations",
@@ -6037,7 +6167,7 @@ export type PutRemediationExceptionsError =
  * This means that in some cases auto remediation can be initiated even for compliant resources, since the bootstrap processor uses a database that can have stale evaluation results based on the last known compliance data snapshot.
  */
 export const putRemediationExceptions: API.OperationMethod<
-  PutRemediationExceptionsRequest,
+  PutRemediationExceptionsRequest & RegionInput,
   PutRemediationExceptionsResponse,
   PutRemediationExceptionsError,
   Credentials | HttpClient.HttpClient
@@ -6045,6 +6175,7 @@ export const putRemediationExceptions: API.OperationMethod<
   input: __S(456, __c57, 0) as any as S.Schema<PutRemediationExceptionsRequest>,
   output: __S(459, __c57, 3) as any as S.Schema<PutRemediationExceptionsResponse>,
   errors: [InsufficientPermissionsException, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRemediationExceptions",
@@ -6071,7 +6202,7 @@ export type PutResourceConfigError =
  * Write-only schema properites are not recorded as part of the published configuration item.
  */
 export const putResourceConfig: API.OperationMethod<
-  PutResourceConfigRequest,
+  PutResourceConfigRequest & RegionInput,
   PutResourceConfigResponse,
   PutResourceConfigError,
   Credentials | HttpClient.HttpClient
@@ -6084,6 +6215,7 @@ export const putResourceConfig: API.OperationMethod<
     NoRunningConfigurationRecorderException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourceConfig",
@@ -6108,7 +6240,7 @@ export type PutRetentionConfigurationError =
  * configuration per region in your account.
  */
 export const putRetentionConfiguration: API.OperationMethod<
-  PutRetentionConfigurationRequest,
+  PutRetentionConfigurationRequest & RegionInput,
   PutRetentionConfigurationResponse,
   PutRetentionConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -6116,6 +6248,7 @@ export const putRetentionConfiguration: API.OperationMethod<
   input: __S(472, __c59, 0) as any as S.Schema<PutRetentionConfigurationRequest>,
   output: __S(473, __c59, 1) as any as S.Schema<PutRetentionConfigurationResponse>,
   errors: [InvalidParameterValueException, MaxNumberOfRetentionConfigurationsExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRetentionConfiguration",
@@ -6149,7 +6282,7 @@ export type PutServiceLinkedConfigurationRecorderError =
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putServiceLinkedConfigurationRecorder: API.OperationMethod<
-  PutServiceLinkedConfigurationRecorderRequest,
+  PutServiceLinkedConfigurationRecorderRequest & RegionInput,
   PutServiceLinkedConfigurationRecorderResponse,
   PutServiceLinkedConfigurationRecorderError,
   Credentials | HttpClient.HttpClient
@@ -6162,6 +6295,7 @@ export const putServiceLinkedConfigurationRecorder: API.OperationMethod<
     LimitExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutServiceLinkedConfigurationRecorder",
@@ -6184,7 +6318,7 @@ export type PutStoredQueryError =
  * Config will ignore these differences and treat it as an idempotent request of the previous. In this case, `tags` will not be updated, even if they are different.
  */
 export const putStoredQuery: API.OperationMethod<
-  PutStoredQueryRequest,
+  PutStoredQueryRequest & RegionInput,
   PutStoredQueryResponse,
   PutStoredQueryError,
   Credentials | HttpClient.HttpClient
@@ -6192,6 +6326,7 @@ export const putStoredQuery: API.OperationMethod<
   input: __S(488, __c61, 0) as any as S.Schema<PutStoredQueryRequest>,
   output: __S(489, __c61, 1) as any as S.Schema<PutStoredQueryResponse>,
   errors: [ResourceConcurrentModificationException, TooManyTagsException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutStoredQuery",
@@ -6220,7 +6355,7 @@ export type PutThirdPartyServiceLinkedConfigurationRecorderError =
  * Use TagResource and UntagResource to update tags after creation.
  */
 export const putThirdPartyServiceLinkedConfigurationRecorder: API.OperationMethod<
-  PutThirdPartyServiceLinkedConfigurationRecorderRequest,
+  PutThirdPartyServiceLinkedConfigurationRecorderRequest & RegionInput,
   PutThirdPartyServiceLinkedConfigurationRecorderResponse,
   PutThirdPartyServiceLinkedConfigurationRecorderError,
   Credentials | HttpClient.HttpClient
@@ -6236,6 +6371,7 @@ export const putThirdPartyServiceLinkedConfigurationRecorder: API.OperationMetho
     0,
   ) as any as S.Schema<PutThirdPartyServiceLinkedConfigurationRecorderResponse>,
   errors: [ConflictException, InsufficientPermissionsException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutThirdPartyServiceLinkedConfigurationRecorder",
@@ -6265,7 +6401,7 @@ export type SelectAggregateResourceConfigError =
  * and do not specify the `MaxResults` or the `Limit` query parameters, the default page size is set to 25.
  */
 export const selectAggregateResourceConfig: API.PaginatedOperationMethod<
-  SelectAggregateResourceConfigRequest,
+  SelectAggregateResourceConfigRequest & RegionInput,
   SelectAggregateResourceConfigResponse,
   SelectAggregateResourceConfigError,
   Credentials | HttpClient.HttpClient,
@@ -6279,6 +6415,7 @@ export const selectAggregateResourceConfig: API.PaginatedOperationMethod<
     InvalidNextTokenException,
     NoSuchConfigurationAggregatorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SelectAggregateResourceConfig",
@@ -6306,7 +6443,7 @@ export type SelectResourceConfigError =
  * section in the *Config Developer Guide*.
  */
 export const selectResourceConfig: API.PaginatedOperationMethod<
-  SelectResourceConfigRequest,
+  SelectResourceConfigRequest & RegionInput,
   SelectResourceConfigResponse,
   SelectResourceConfigError,
   Credentials | HttpClient.HttpClient,
@@ -6315,6 +6452,7 @@ export const selectResourceConfig: API.PaginatedOperationMethod<
   input: __S(520, __c65, 0) as any as S.Schema<SelectResourceConfigRequest>,
   output: __S(515, __c64, 3) as any as S.Schema<SelectResourceConfigResponse>,
   errors: [InvalidExpressionException, InvalidLimitException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SelectResourceConfig",
@@ -6377,7 +6515,7 @@ export type StartConfigRulesEvaluationError =
  * every 24 hours.
  */
 export const startConfigRulesEvaluation: API.OperationMethod<
-  StartConfigRulesEvaluationRequest,
+  StartConfigRulesEvaluationRequest & RegionInput,
   StartConfigRulesEvaluationResponse,
   StartConfigRulesEvaluationError,
   Credentials | HttpClient.HttpClient
@@ -6390,6 +6528,7 @@ export const startConfigRulesEvaluation: API.OperationMethod<
     NoSuchConfigRuleException,
     ResourceInUseException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartConfigRulesEvaluation",
@@ -6409,7 +6548,7 @@ export type StartConfigurationRecorderError =
  * successfully start the customer managed configuration recorder. You can use the PutDeliveryChannel operation to create a delivery channel.
  */
 export const startConfigurationRecorder: API.OperationMethod<
-  StartConfigurationRecorderRequest,
+  StartConfigurationRecorderRequest & RegionInput,
   StartConfigurationRecorderResponse,
   StartConfigurationRecorderError,
   Credentials | HttpClient.HttpClient
@@ -6421,6 +6560,7 @@ export const startConfigurationRecorder: API.OperationMethod<
     NoSuchConfigurationRecorderException,
     UnmodifiableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartConfigurationRecorder",
@@ -6439,7 +6579,7 @@ export type StartRemediationExecutionError =
  * You can specify up to 100 resource keys per request. An existing StartRemediationExecution call for the specified resource keys must complete before you can call the API again.
  */
 export const startRemediationExecution: API.OperationMethod<
-  StartRemediationExecutionRequest,
+  StartRemediationExecutionRequest & RegionInput,
   StartRemediationExecutionResponse,
   StartRemediationExecutionError,
   Credentials | HttpClient.HttpClient
@@ -6451,6 +6591,7 @@ export const startRemediationExecution: API.OperationMethod<
     InvalidParameterValueException,
     NoSuchRemediationConfigurationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartRemediationExecution",
@@ -6477,7 +6618,7 @@ export type StartResourceEvaluationError =
  * and Amazon Web Services resource and property types reference in the CloudFormation User Guide.
  */
 export const startResourceEvaluation: API.OperationMethod<
-  StartResourceEvaluationRequest,
+  StartResourceEvaluationRequest & RegionInput,
   StartResourceEvaluationResponse,
   StartResourceEvaluationError,
   Credentials | HttpClient.HttpClient
@@ -6485,6 +6626,7 @@ export const startResourceEvaluation: API.OperationMethod<
   input: __S(552, __c69, 0) as any as S.Schema<StartResourceEvaluationRequest>,
   output: __S(553, __c69, 1) as any as S.Schema<StartResourceEvaluationResponse>,
   errors: [IdempotentParameterMismatch, InvalidParameterValueException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartResourceEvaluation",
@@ -6500,7 +6642,7 @@ export type StopConfigurationRecorderError =
  * Stops the customer managed configuration recorder. The customer managed configuration recorder will stop recording configuration changes for the resource types you have specified.
  */
 export const stopConfigurationRecorder: API.OperationMethod<
-  StopConfigurationRecorderRequest,
+  StopConfigurationRecorderRequest & RegionInput,
   StopConfigurationRecorderResponse,
   StopConfigurationRecorderError,
   Credentials | HttpClient.HttpClient
@@ -6508,6 +6650,7 @@ export const stopConfigurationRecorder: API.OperationMethod<
   input: __S(560, __c70, 0) as any as S.Schema<StopConfigurationRecorderRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<StopConfigurationRecorderResponse>,
   errors: [NoSuchConfigurationRecorderException, UnmodifiableEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopConfigurationRecorder",
@@ -6525,7 +6668,7 @@ export type TagResourceError =
  * If existing tags are specified, however, then their values will be updated. When a resource is deleted, the tags associated with that resource are deleted as well.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -6533,6 +6676,7 @@ export const tagResource: API.OperationMethod<
   input: __S(568, __c71, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<TagResourceResponse>,
   errors: [ResourceNotFoundException, TooManyTagsException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -6545,7 +6689,7 @@ export type UntagResourceError = ResourceNotFoundException | ValidationException
  * Deletes specified tags from a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -6553,6 +6697,7 @@ export const untagResource: API.OperationMethod<
   input: __S(576, __c72, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(696, __c87, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -7088,7 +7233,7 @@ function __c22(j: number): any {
         S.Struct({
           name: S.String,
           arn: S.String,
-          connectorConfiguration: __S(185, __c23, 1),
+          connectorConfiguration: __S(186, __c23, 2),
           createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "Connector" });
@@ -7105,9 +7250,17 @@ function __c23(j: number): any {
         S.Struct({ tenantIdentifier: S.String, clientIdentifier: S.String }),
       ).annotate({ identifier: "AzureConnectorConfiguration" });
     case 1:
-      return S.suspend(() => S.Struct({ azure: S.optional(__S(184, __c23, 0)) })).annotate({
-        identifier: "ConnectorConfiguration",
-      });
+      return S.suspend(() =>
+        S.Struct({
+          gcpOrganizationId: S.optional(S.String),
+          serviceAccountEmail: S.String,
+          workloadIdentityPoolProvider: S.String,
+        }),
+      ).annotate({ identifier: "GcpConnectorConfiguration" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ azure: S.optional(__S(184, __c23, 0)), gcp: S.optional(__S(185, __c23, 1)) }),
+      ).annotate({ identifier: "ConnectorConfiguration" });
   }
 }
 function __c24(j: number): any {
@@ -7464,7 +7617,9 @@ function __c38(j: number): any {
           arn: S.String,
           name: S.String,
           provider: S.String,
-          tenantIdentifier: S.String,
+          tenantIdentifier: S.optional(S.String),
+          gcpOrganizationId: S.optional(S.String),
+          serviceAccountEmail: S.optional(S.String),
           createdTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "ConnectorSummary" });
@@ -7676,9 +7831,11 @@ function __c48(j: number): any {
           TemplateBody: S.optional(S.String),
           DeliveryS3Bucket: S.optional(S.String),
           DeliveryS3KeyPrefix: S.optional(S.String),
-          ConformancePackInputParameters: S.optional(__S(1009, __c126, 1)),
+          ConformancePackInputParameters: S.optional(__S(1017, __c127, 1)),
           TemplateSSMDocumentDetails: S.optional(__S(1000, __c125, 0)),
           Tags: S.optional(__S(345, __c43, 1)),
+          Source: S.optional(__S(1001, __c125, 1)),
+          Scope: S.optional(__S(1002, __c125, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "PutConformancePackRequest" });
     case 1:
@@ -7692,7 +7849,7 @@ function __c49(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ConnectorConfiguration: __S(185, __c23, 1),
+          ConnectorConfiguration: __S(186, __c23, 2),
           Tags: S.optional(__S(345, __c43, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "PutConnectorRequest" });
@@ -7706,7 +7863,7 @@ function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ DeliveryChannel: __S(1033, __c129, 1) }).pipe(
+        S.Struct({ DeliveryChannel: __S(1041, __c130, 1) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "PutDeliveryChannelRequest" });
@@ -7776,8 +7933,8 @@ function __c54(j: number): any {
       return S.suspend(() =>
         S.Struct({
           OrganizationConfigRuleName: S.String,
-          OrganizationManagedRuleMetadata: S.optional(__S(1056, __c132, 0)),
-          OrganizationCustomRuleMetadata: S.optional(__S(1057, __c132, 1)),
+          OrganizationManagedRuleMetadata: S.optional(__S(1064, __c133, 0)),
+          OrganizationCustomRuleMetadata: S.optional(__S(1065, __c133, 1)),
           ExcludedAccounts: S.optional(__S(608, __c76, 0)),
           OrganizationCustomPolicyRuleMetadata: S.optional(__S(432, __c54, 0)),
           Tags: S.optional(__S(345, __c43, 1)),
@@ -7799,7 +7956,7 @@ function __c55(j: number): any {
           TemplateBody: S.optional(S.String),
           DeliveryS3Bucket: S.optional(S.String),
           DeliveryS3KeyPrefix: S.optional(S.String),
-          ConformancePackInputParameters: S.optional(__S(1009, __c126, 1)),
+          ConformancePackInputParameters: S.optional(__S(1017, __c127, 1)),
           ExcludedAccounts: S.optional(__S(608, __c76, 0)),
           Tags: S.optional(__S(345, __c43, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -7814,7 +7971,7 @@ function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ RemediationConfigurations: __S(1111, __c138, 7) }).pipe(
+        S.Struct({ RemediationConfigurations: __S(1119, __c139, 7) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "PutRemediationConfigurationsRequest" });
@@ -7822,7 +7979,7 @@ function __c56(j: number): any {
       return S.suspend(() =>
         S.Struct({
           FailureMessage: S.optional(S.String),
-          FailedItems: S.optional(__S(1111, __c138, 7)),
+          FailedItems: S.optional(__S(1119, __c139, 7)),
         }),
       ).annotate({ identifier: "FailedRemediationBatch" });
     case 2:
@@ -9009,6 +9166,7 @@ function __c124(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ConformancePackNames: S.optional(__S(608, __c76, 0)),
+          Filters: S.optional(__S(1008, __c126, 0)),
           Limit: S.optional(S.Number),
           NextToken: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -9021,10 +9179,13 @@ function __c124(j: number): any {
           ConformancePackId: S.String,
           DeliveryS3Bucket: S.optional(S.String),
           DeliveryS3KeyPrefix: S.optional(S.String),
-          ConformancePackInputParameters: S.optional(__S(1009, __c126, 1)),
+          ConformancePackInputParameters: S.optional(__S(1017, __c127, 1)),
           LastUpdateRequestedTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreatedBy: S.optional(S.String),
           TemplateSSMDocumentDetails: S.optional(__S(1000, __c125, 0)),
+          Type: S.optional(S.String),
+          Source: S.optional(__S(1001, __c125, 1)),
+          Scope: S.optional(__S(1002, __c125, 2)),
         }),
       ).annotate({ identifier: "ConformancePackDetail" });
     case 2:
@@ -9044,24 +9205,41 @@ function __c125(j: number): any {
       return S.suspend(() =>
         S.Struct({ DocumentName: S.String, DocumentVersion: S.optional(S.String) }),
       ).annotate({ identifier: "TemplateSSMDocumentDetails" });
+    case 1:
+      return S.suspend(() => S.Struct({ SourceIdentifier: S.String })).annotate({
+        identifier: "ConformancePackSource",
+      });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ TagKey: S.String, TagValue: S.optional(S.String) }),
+      ).annotate({ identifier: "ConformancePackScope" });
   }
 }
 function __c126(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({ ParameterName: S.String, ParameterValue: S.String }),
-      ).annotate({ identifier: "ConformancePackInputParameter" });
-    case 1:
-      return S.Array(__S(1008, __c126, 0));
+      return S.suspend(() => S.Struct({ Types: S.optional(__S(600, __c75, 0)) })).annotate({
+        identifier: "DescribeConformancePacksFilters",
+      });
   }
 }
 function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
+        S.Struct({ ParameterName: S.String, ParameterValue: S.String }),
+      ).annotate({ identifier: "ConformancePackInputParameter" });
+    case 1:
+      return S.Array(__S(1016, __c127, 0));
+  }
+}
+function __c128(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
         S.Struct({
           ConformancePackNames: S.optional(__S(608, __c76, 0)),
+          Filters: S.optional(__S(1008, __c126, 0)),
           Limit: S.optional(S.Number),
           NextToken: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -9073,24 +9251,25 @@ function __c127(j: number): any {
           ConformancePackId: S.String,
           ConformancePackArn: S.String,
           ConformancePackState: S.String,
-          StackArn: S.String,
+          StackArn: S.optional(S.String),
           ConformancePackStatusReason: S.optional(S.String),
           LastUpdateRequestedTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdateCompletedTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          Type: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConformancePackStatusDetail" });
     case 2:
-      return S.Array(__S(1017, __c127, 1));
+      return S.Array(__S(1025, __c128, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ConformancePackStatusDetails: S.optional(__S(1018, __c127, 2)),
+          ConformancePackStatusDetails: S.optional(__S(1026, __c128, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeConformancePackStatusResponse" });
   }
 }
-function __c128(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9099,14 +9278,14 @@ function __c128(j: number): any {
         ),
       ).annotate({ identifier: "DescribeDeliveryChannelsRequest" });
     case 1:
-      return S.Array(__S(1033, __c129, 1));
+      return S.Array(__S(1041, __c130, 1));
     case 2:
       return S.suspend(() =>
-        S.Struct({ DeliveryChannels: S.optional(__S(1025, __c128, 1)) }).pipe(ns),
+        S.Struct({ DeliveryChannels: S.optional(__S(1033, __c129, 1)) }).pipe(ns),
       ).annotate({ identifier: "DescribeDeliveryChannelsResponse" });
   }
 }
-function __c129(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ deliveryFrequency: S.optional(S.String) })).annotate({
@@ -9120,12 +9299,12 @@ function __c129(j: number): any {
           s3KeyPrefix: S.optional(S.String),
           s3KmsKeyArn: S.optional(S.String),
           snsTopicARN: S.optional(S.String),
-          configSnapshotDeliveryProperties: S.optional(__S(1032, __c129, 0)),
+          configSnapshotDeliveryProperties: S.optional(__S(1040, __c130, 0)),
         }),
       ).annotate({ identifier: "DeliveryChannel" });
   }
 }
-function __c130(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9157,20 +9336,20 @@ function __c130(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
-          configSnapshotDeliveryInfo: S.optional(__S(1041, __c130, 1)),
-          configHistoryDeliveryInfo: S.optional(__S(1041, __c130, 1)),
-          configStreamDeliveryInfo: S.optional(__S(1042, __c130, 2)),
+          configSnapshotDeliveryInfo: S.optional(__S(1049, __c131, 1)),
+          configHistoryDeliveryInfo: S.optional(__S(1049, __c131, 1)),
+          configStreamDeliveryInfo: S.optional(__S(1050, __c131, 2)),
         }),
       ).annotate({ identifier: "DeliveryChannelStatus" });
     case 4:
-      return S.Array(__S(1043, __c130, 3));
+      return S.Array(__S(1051, __c131, 3));
     case 5:
       return S.suspend(() =>
-        S.Struct({ DeliveryChannelsStatus: S.optional(__S(1044, __c130, 4)) }).pipe(ns),
+        S.Struct({ DeliveryChannelsStatus: S.optional(__S(1052, __c131, 4)) }).pipe(ns),
       ).annotate({ identifier: "DescribeDeliveryChannelStatusResponse" });
   }
 }
-function __c131(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9200,25 +9379,25 @@ function __c131(j: number): any {
         S.Struct({
           OrganizationConfigRuleName: S.String,
           OrganizationConfigRuleArn: S.String,
-          OrganizationManagedRuleMetadata: S.optional(__S(1056, __c132, 0)),
-          OrganizationCustomRuleMetadata: S.optional(__S(1057, __c132, 1)),
+          OrganizationManagedRuleMetadata: S.optional(__S(1064, __c133, 0)),
+          OrganizationCustomRuleMetadata: S.optional(__S(1065, __c133, 1)),
           ExcludedAccounts: S.optional(__S(608, __c76, 0)),
           LastUpdateTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          OrganizationCustomPolicyRuleMetadata: S.optional(__S(1049, __c131, 1)),
+          OrganizationCustomPolicyRuleMetadata: S.optional(__S(1057, __c132, 1)),
         }),
       ).annotate({ identifier: "OrganizationConfigRule" });
     case 3:
-      return S.Array(__S(1050, __c131, 2));
+      return S.Array(__S(1058, __c132, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          OrganizationConfigRules: S.optional(__S(1051, __c131, 3)),
+          OrganizationConfigRules: S.optional(__S(1059, __c132, 3)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeOrganizationConfigRulesResponse" });
   }
 }
-function __c132(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9249,7 +9428,7 @@ function __c132(j: number): any {
       ).annotate({ identifier: "OrganizationCustomRuleMetadata" });
   }
 }
-function __c133(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9270,17 +9449,17 @@ function __c133(j: number): any {
         }),
       ).annotate({ identifier: "OrganizationConfigRuleStatus" });
     case 2:
-      return S.Array(__S(1065, __c133, 1));
+      return S.Array(__S(1073, __c134, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          OrganizationConfigRuleStatuses: S.optional(__S(1066, __c133, 2)),
+          OrganizationConfigRuleStatuses: S.optional(__S(1074, __c134, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeOrganizationConfigRuleStatusesResponse" });
   }
 }
-function __c134(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9297,23 +9476,23 @@ function __c134(j: number): any {
           OrganizationConformancePackArn: S.String,
           DeliveryS3Bucket: S.optional(S.String),
           DeliveryS3KeyPrefix: S.optional(S.String),
-          ConformancePackInputParameters: S.optional(__S(1009, __c126, 1)),
+          ConformancePackInputParameters: S.optional(__S(1017, __c127, 1)),
           ExcludedAccounts: S.optional(__S(608, __c76, 0)),
           LastUpdateTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "OrganizationConformancePack" });
     case 2:
-      return S.Array(__S(1073, __c134, 1));
+      return S.Array(__S(1081, __c135, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          OrganizationConformancePacks: S.optional(__S(1074, __c134, 2)),
+          OrganizationConformancePacks: S.optional(__S(1082, __c135, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeOrganizationConformancePacksResponse" });
   }
 }
-function __c135(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9334,17 +9513,17 @@ function __c135(j: number): any {
         }),
       ).annotate({ identifier: "OrganizationConformancePackStatus" });
     case 2:
-      return S.Array(__S(1081, __c135, 1));
+      return S.Array(__S(1089, __c136, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          OrganizationConformancePackStatuses: S.optional(__S(1082, __c135, 2)),
+          OrganizationConformancePackStatuses: S.optional(__S(1090, __c136, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeOrganizationConformancePackStatusesResponse" });
   }
 }
-function __c136(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9360,17 +9539,17 @@ function __c136(j: number): any {
         }),
       ).annotate({ identifier: "PendingAggregationRequest" });
     case 2:
-      return S.Array(__S(1089, __c136, 1));
+      return S.Array(__S(1097, __c137, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          PendingAggregationRequests: S.optional(__S(1090, __c136, 2)),
+          PendingAggregationRequests: S.optional(__S(1098, __c137, 2)),
           NextToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribePendingAggregationRequestsResponse" });
   }
 }
-function __c137(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9380,11 +9559,11 @@ function __c137(j: number): any {
       ).annotate({ identifier: "DescribeRemediationConfigurationsRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RemediationConfigurations: S.optional(__S(1111, __c138, 7)) }).pipe(ns),
+        S.Struct({ RemediationConfigurations: S.optional(__S(1119, __c139, 7)) }).pipe(ns),
       ).annotate({ identifier: "DescribeRemediationConfigurationsResponse" });
   }
 }
-function __c138(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Value: S.String })).annotate({
@@ -9397,12 +9576,12 @@ function __c138(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ResourceValue: S.optional(__S(1104, __c138, 0)),
-          StaticValue: S.optional(__S(1105, __c138, 1)),
+          ResourceValue: S.optional(__S(1112, __c139, 0)),
+          StaticValue: S.optional(__S(1113, __c139, 1)),
         }),
       ).annotate({ identifier: "RemediationParameterValue" });
     case 3:
-      return S.Record(S.String, /*@__PURE__*/ __S(1106, __c138, 2).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(1114, __c139, 2).pipe(S.optional));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -9411,7 +9590,7 @@ function __c138(j: number): any {
         }),
       ).annotate({ identifier: "SsmControls" });
     case 5:
-      return S.suspend(() => S.Struct({ SsmControls: S.optional(__S(1108, __c138, 4)) })).annotate({
+      return S.suspend(() => S.Struct({ SsmControls: S.optional(__S(1116, __c139, 4)) })).annotate({
         identifier: "ExecutionControls",
       });
     case 6:
@@ -9421,10 +9600,10 @@ function __c138(j: number): any {
           TargetType: S.String,
           TargetId: S.String,
           TargetVersion: S.optional(S.String),
-          Parameters: S.optional(__S(1107, __c138, 3)),
+          Parameters: S.optional(__S(1115, __c139, 3)),
           ResourceType: S.optional(S.String),
           Automatic: S.optional(S.Boolean),
-          ExecutionControls: S.optional(__S(1109, __c138, 5)),
+          ExecutionControls: S.optional(__S(1117, __c139, 5)),
           MaximumAutomaticAttempts: S.optional(S.Number),
           RetryAttemptSeconds: S.optional(S.Number),
           Arn: S.optional(S.String),
@@ -9432,7 +9611,7 @@ function __c138(j: number): any {
         }),
       ).annotate({ identifier: "RemediationConfiguration" });
     case 7:
-      return S.Array(__S(1110, __c138, 6));
+      return S.Array(__S(1118, __c139, 6));
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

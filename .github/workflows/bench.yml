@@ -5,7 +5,7 @@ name: Benchmarks
 #
 # `benches/sdks/ci.ts` measures a fixed panel of SDKs (benches/sdks/ci.json)
 # plus the SDKs the PR changes: 1-auth + 1-operation bundle size for every
-# protocol, and for the small SDKs import heap, live objects, import time,
+# protocol, and for the `runtime` SDKs import heap, live objects, import time,
 # first call, added call latency and download size. Offline, like every
 # bench: each call hits a canned in-memory response.
 #
@@ -15,12 +15,18 @@ name: Benchmarks
 # the entry for its base commit, or the newest main entry when that is missing.
 # Run the workflow by hand on main with `backfill: N` to seed the history with
 # main's last N commits.
+#
+# The job is a required check of main's merge queue (stacks/distilled-monorepo),
+# so it also runs on the queue's merge commit. There it skips every step and
+# passes at once: the PR run already measured the change, and the push to main
+# after the merge measures it again for main's history.
 
 on:
   push:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened]
+  merge_group:
   workflow_dispatch:
     inputs:
       backfill:
@@ -38,18 +44,24 @@ permissions:
 jobs:
   bench:
     name: Benchmarks (PR vs main)
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
     permissions:
       contents: read
     steps:
+      - name: Skipped (runs on PRs and on main)
+        if: github.event_name == 'merge_group'
+        run: echo "bench.yml benchmarks PRs and pushes to main, not the merge queue."
+
       # Depth 2: on a PR the checkout is the merge commit, and its first
       # parent is main, which is how ci.ts finds the SDKs the PR changes.
       - name: Checkout repository
+        if: github.event_name != 'merge_group'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
 
       - name: Setup pnpm, Node.js and install dependencies
+        if: github.event_name != 'merge_group'
         uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
         with:
           cache: true
@@ -59,6 +71,7 @@ jobs:
       # On main, the previous entry holds the history this run appends to.
       - name: Restore main's benchmark
         id: main-cache
+        if: github.event_name != 'merge_group'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -94,6 +107,7 @@ jobs:
           done
 
       - name: Benchmark
+        if: github.event_name != 'merge_group'
         env:
           BENCH_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           SCOPE: ${{ github.event_name == 'pull_request' && '--changed-since HEAD^1' || '--wide' }}
@@ -121,13 +135,13 @@ jobs:
             --reuse "$GITHUB_WORKSPACE/.bench-ci/head.json")
 
       - name: Add this run to main's history
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           cp .bench-ci/head.json .bench-ci/main.json
           node benches/sdks/ci.ts history --history .bench-ci/history.json --add .bench-ci/head.json
 
       - name: Cache main's benchmark
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -136,6 +150,7 @@ jobs:
           key: bench-ci-main-v2-${{ github.sha }}-${{ github.run_id }}
 
       - name: Write report
+        if: github.event_name != 'merge_group'
         env:
           BENCH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -158,7 +173,7 @@ jobs:
           node -e 'require("fs").writeFileSync(".bench-ci/pr.json", JSON.stringify({ number: +process.env.PR, sha: process.env.SHA, title: process.env.TITLE }))'
 
       - name: Upload results
-        if: always()
+        if: always() && github.event_name != 'merge_group'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: benchmarks

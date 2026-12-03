@@ -26,6 +26,7 @@ export {
 export type { DefaultErrors } from "@distilled.cloud/core/errors";
 
 import * as Category from "@distilled.cloud/core/category";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /**
@@ -86,6 +87,12 @@ export class InvalidRequestError
     param: /*@__PURE__*/ Schema.optional(Schema.String),
     doc_url: /*@__PURE__*/ Schema.optional(Schema.String),
     request_log_url: /*@__PURE__*/ Schema.optional(Schema.String),
+    /**
+     * HTTP status of the response. Some endpoints (billing alerts, tax
+     * registrations) answer a missing object with a 404 that has no
+     * `resource_missing` code, so the status is the only sign it is missing.
+     */
+    status: /*@__PURE__*/ Schema.optional(Schema.Number),
   }).pipe(Category.withBadRequestError) {}
 
 /**
@@ -123,12 +130,10 @@ export const STRIPE_HTTP_STATUS_MAP = {
 // Unknown Stripe error -- returned when an error type is not recognized
 export class UnknownStripeError
   extends /*@__PURE__*/ Schema.TaggedError<UnknownStripeError>()("UnknownStripeError", {
+    ...UnknownErrorFields,
     type: /*@__PURE__*/ Schema.optional(Schema.String),
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
     param: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  }) {}
 
 // Schema parse error wrapper
 export class StripeParseError
@@ -163,3 +168,22 @@ export class StripeWebhookPayloadParseError
       cause: /*@__PURE__*/ Schema.optional(Schema.Unknown),
     },
   ).pipe(Category.withParseError) {}
+
+/**
+ * The errors declared on the Stripe service: any operation can return them,
+ * and every generated operation lists them as its `serviceErrors`. The
+ * classes an `error.type` names ({@link CardError}, {@link IdempotencyError},
+ * {@link InvalidRequestError}, {@link ApiError}), Stripe's own status
+ * classes ({@link PaymentError} for 402, {@link ExternalDependencyFailed}
+ * for 424), and each of core's status classes.
+ */
+export const StripeServiceErrors = [
+  ...API_ERRORS,
+  CardError,
+  IdempotencyError,
+  InvalidRequestError,
+  ApiError,
+  PaymentError,
+  ExternalDependencyFailed,
+] as const;
+export type StripeServiceError = InstanceType<(typeof StripeServiceErrors)[number]>;

@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -141,7 +143,7 @@ export class InternalServerErrorException
       ),
     },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class NotFoundException
   extends /*@__PURE__*/ S.TaggedError<NotFoundException>()(
     "NotFoundException",
@@ -172,8 +174,8 @@ export class UnauthorizedException
   ).pipe(C.withAuthError) {}
 export type AuthenticationStrategy = "SIMPLE" | "LDAP" | "CONFIG_MANAGED" | (string & {});
 export interface ConfigurationId {
-  Id?: string;
-  Revision?: number;
+  Id?: string | undefined;
+  Revision?: number | undefined;
 }
 export type DeploymentMode =
   | "SINGLE_INSTANCE"
@@ -181,28 +183,28 @@ export type DeploymentMode =
   | "CLUSTER_MULTI_AZ"
   | (string & {});
 export interface EncryptionOptions {
-  KmsKeyId?: string;
-  UseAwsOwnedKey?: boolean;
+  KmsKeyId?: string | undefined;
+  UseAwsOwnedKey?: boolean | undefined;
 }
 export type EngineType = "ACTIVEMQ" | "RABBITMQ" | (string & {});
 export type __listOf__string = string[];
 const __listOf__string = /*@__PURE__*/ __L.at(__c32, 0);
 export interface LdapServerMetadataInput {
-  Hosts?: string[];
-  RoleBase?: string;
-  RoleName?: string;
-  RoleSearchMatching?: string;
-  RoleSearchSubtree?: boolean;
-  ServiceAccountPassword?: string | redacted.Redacted<string>;
-  ServiceAccountUsername?: string;
-  UserBase?: string;
-  UserRoleName?: string;
-  UserSearchMatching?: string;
-  UserSearchSubtree?: boolean;
+  Hosts?: string[] | undefined;
+  RoleBase?: string | undefined;
+  RoleName?: string | undefined;
+  RoleSearchMatching?: string | undefined;
+  RoleSearchSubtree?: boolean | undefined;
+  ServiceAccountPassword?: string | redacted.Redacted<string> | undefined;
+  ServiceAccountUsername?: string | undefined;
+  UserBase?: string | undefined;
+  UserRoleName?: string | undefined;
+  UserSearchMatching?: string | undefined;
+  UserSearchSubtree?: boolean | undefined;
 }
 export interface Logs {
-  Audit?: boolean;
-  General?: boolean;
+  Audit?: boolean | undefined;
+  General?: boolean | undefined;
 }
 export type DayOfWeek =
   | "MONDAY"
@@ -214,101 +216,103 @@ export type DayOfWeek =
   | "SUNDAY"
   | (string & {});
 export interface WeeklyStartTime {
-  DayOfWeek?: DayOfWeek;
-  TimeOfDay?: string;
-  TimeZone?: string;
+  DayOfWeek?: DayOfWeek | undefined;
+  TimeOfDay?: string | undefined;
+  TimeZone?: string | undefined;
 }
 export type BrokerStorageType = "EBS" | "EFS" | (string & {});
 export type __mapOf__string = { [key: string]: string | undefined };
 const __mapOf__string = /*@__PURE__*/ __L.at(__c31, 0);
 export interface User {
-  ConsoleAccess?: boolean;
-  Groups?: string[];
-  Password?: string | redacted.Redacted<string>;
-  Username?: string;
-  ReplicationUser?: boolean;
+  ConsoleAccess?: boolean | undefined;
+  Groups?: string[] | undefined;
+  Password?: string | redacted.Redacted<string> | undefined;
+  Username?: string | undefined;
+  ReplicationUser?: boolean | undefined;
 }
 export type __listOfUser = User[];
 const __listOfUser = /*@__PURE__*/ __L.at(__c27, 1);
 export type DataReplicationMode = "NONE" | "CRDR" | (string & {});
 export interface CreateBrokerRequest {
-  AuthenticationStrategy?: AuthenticationStrategy;
-  AutoMinorVersionUpgrade?: boolean;
-  BrokerName?: string;
-  Configuration?: ConfigurationId;
-  CreatorRequestId?: string;
-  DeploymentMode?: DeploymentMode;
-  EncryptionOptions?: EncryptionOptions;
-  EngineType?: EngineType;
-  EngineVersion?: string;
-  HostInstanceType?: string;
-  LdapServerMetadata?: LdapServerMetadataInput;
-  Logs?: Logs;
-  MaintenanceWindowStartTime?: WeeklyStartTime;
-  PubliclyAccessible?: boolean;
-  SecurityGroups?: string[];
-  StorageSize?: number;
-  StorageType?: BrokerStorageType;
-  SubnetIds?: string[];
-  Tags?: { [key: string]: string | undefined };
-  Users?: User[];
-  DataReplicationMode?: DataReplicationMode;
-  DataReplicationPrimaryBrokerArn?: string;
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  AutoMinorVersionUpgrade?: boolean | undefined;
+  BrokerName?: string | undefined;
+  Configuration?: ConfigurationId | undefined;
+  CreatorRequestId?: string | undefined;
+  DeploymentMode?: DeploymentMode | undefined;
+  EncryptionOptions?: EncryptionOptions | undefined;
+  EngineType?: EngineType | undefined;
+  EngineVersion?: string | undefined;
+  HostInstanceType?: string | undefined;
+  LdapServerMetadata?: LdapServerMetadataInput | undefined;
+  Logs?: Logs | undefined;
+  MaintenanceWindowStartTime?: WeeklyStartTime | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  SecurityGroups?: string[] | undefined;
+  StorageSize?: number | undefined;
+  StorageType?: BrokerStorageType | undefined;
+  SubnetIds?: string[] | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  Users?: User[] | undefined;
+  DataReplicationMode?: DataReplicationMode | undefined;
+  DataReplicationPrimaryBrokerArn?: string | undefined;
 }
 export interface CreateBrokerResponse {
-  BrokerArn?: string;
-  BrokerId?: string;
+  BrokerArn?: string | undefined;
+  BrokerId?: string | undefined;
 }
 export interface CreateConfigurationRequest {
-  AuthenticationStrategy?: AuthenticationStrategy;
-  EngineType?: EngineType;
-  EngineVersion?: string;
-  Name?: string;
-  Tags?: { [key: string]: string | undefined };
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  EngineType?: EngineType | undefined;
+  EngineVersion?: string | undefined;
+  Name?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type __timestampIso8601 = Date;
 export interface ConfigurationRevision {
-  Created?: Date;
-  Description?: string;
-  Revision?: number;
+  Created?: Date | undefined;
+  Description?: string | undefined;
+  Revision?: number | undefined;
 }
 export interface CreateConfigurationResponse {
-  Arn?: string;
-  AuthenticationStrategy?: AuthenticationStrategy;
-  Created?: Date;
-  Id?: string;
-  LatestRevision?: ConfigurationRevision & { Created: __timestampIso8601; Revision: number };
-  Name?: string;
+  Arn?: string | undefined;
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  Created?: Date | undefined;
+  Id?: string | undefined;
+  LatestRevision?:
+    | (ConfigurationRevision & { Created: __timestampIso8601; Revision: number })
+    | undefined;
+  Name?: string | undefined;
 }
 export interface CreateTagsRequest {
   ResourceArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateTagsResponse {}
 export interface CreateUserRequest {
   BrokerId: string;
-  ConsoleAccess?: boolean;
-  Groups?: string[];
-  Password?: string | redacted.Redacted<string>;
+  ConsoleAccess?: boolean | undefined;
+  Groups?: string[] | undefined;
+  Password?: string | redacted.Redacted<string> | undefined;
   Username: string;
-  ReplicationUser?: boolean;
+  ReplicationUser?: boolean | undefined;
 }
 export interface CreateUserResponse {}
 export interface DeleteBrokerRequest {
   BrokerId: string;
 }
 export interface DeleteBrokerResponse {
-  BrokerId?: string;
+  BrokerId?: string | undefined;
 }
 export interface DeleteConfigurationRequest {
   ConfigurationId: string;
 }
 export interface DeleteConfigurationResponse {
-  ConfigurationId?: string;
+  ConfigurationId?: string | undefined;
 }
 export interface DeleteTagsRequest {
   ResourceArn: string;
-  TagKeys?: string[];
+  TagKeys?: string[] | undefined;
 }
 export interface DeleteTagsResponse {}
 export interface DeleteUserRequest {
@@ -320,15 +324,15 @@ export interface DescribeBrokerRequest {
   BrokerId: string;
 }
 export interface ActionRequired {
-  ActionRequiredCode?: string;
-  ActionRequiredInfo?: string;
+  ActionRequiredCode?: string | undefined;
+  ActionRequiredInfo?: string | undefined;
 }
 export type __listOfActionRequired = ActionRequired[];
 const __listOfActionRequired = /*@__PURE__*/ __L.at(__c6, 2);
 export interface BrokerInstance {
-  ConsoleURL?: string;
-  Endpoints?: string[];
-  IpAddress?: string;
+  ConsoleURL?: string | undefined;
+  Endpoints?: string[] | undefined;
+  IpAddress?: string | undefined;
 }
 export type __listOfBrokerInstance = BrokerInstance[];
 const __listOfBrokerInstance = /*@__PURE__*/ __L.at(__c6, 4);
@@ -344,190 +348,210 @@ export type BrokerState =
 export type __listOfConfigurationId = ConfigurationId[];
 const __listOfConfigurationId = /*@__PURE__*/ __L.at(__c6, 5);
 export interface Configurations {
-  Current?: ConfigurationId;
-  History?: ConfigurationId[];
-  Pending?: ConfigurationId;
+  Current?: ConfigurationId | undefined;
+  History?: ConfigurationId[] | undefined;
+  Pending?: ConfigurationId | undefined;
 }
 export interface LdapServerMetadataOutput {
-  Hosts?: string[];
-  RoleBase?: string;
-  RoleName?: string;
-  RoleSearchMatching?: string;
-  RoleSearchSubtree?: boolean;
-  ServiceAccountUsername?: string;
-  UserBase?: string;
-  UserRoleName?: string;
-  UserSearchMatching?: string;
-  UserSearchSubtree?: boolean;
+  Hosts?: string[] | undefined;
+  RoleBase?: string | undefined;
+  RoleName?: string | undefined;
+  RoleSearchMatching?: string | undefined;
+  RoleSearchSubtree?: boolean | undefined;
+  ServiceAccountUsername?: string | undefined;
+  UserBase?: string | undefined;
+  UserRoleName?: string | undefined;
+  UserSearchMatching?: string | undefined;
+  UserSearchSubtree?: boolean | undefined;
 }
 export interface PendingLogs {
-  Audit?: boolean;
-  General?: boolean;
+  Audit?: boolean | undefined;
+  General?: boolean | undefined;
 }
 export interface LogsSummary {
-  Audit?: boolean;
-  AuditLogGroup?: string;
-  General?: boolean;
-  GeneralLogGroup?: string;
-  Pending?: PendingLogs;
+  Audit?: boolean | undefined;
+  AuditLogGroup?: string | undefined;
+  General?: boolean | undefined;
+  GeneralLogGroup?: string | undefined;
+  Pending?: PendingLogs | undefined;
 }
 export type ChangeType = "CREATE" | "UPDATE" | "DELETE" | (string & {});
 export interface UserSummary {
-  PendingChange?: ChangeType;
-  Username?: string;
+  PendingChange?: ChangeType | undefined;
+  Username?: string | undefined;
 }
 export type __listOfUserSummary = UserSummary[];
 const __listOfUserSummary = /*@__PURE__*/ __L.at(__c7, 1);
 export interface DataReplicationCounterpart {
-  BrokerId?: string;
-  Region?: string;
+  BrokerId?: string | undefined;
+  Region?: string | undefined;
 }
 export interface DataReplicationMetadataOutput {
-  DataReplicationCounterpart?: DataReplicationCounterpart;
-  DataReplicationRole?: string;
+  DataReplicationCounterpart?: DataReplicationCounterpart | undefined;
+  DataReplicationRole?: string | undefined;
 }
 export interface DescribeBrokerResponse {
-  ActionsRequired?: ActionRequired[];
-  AuthenticationStrategy?: AuthenticationStrategy;
-  AutoMinorVersionUpgrade?: boolean;
-  BrokerArn?: string;
-  BrokerId?: string;
-  BrokerInstances?: BrokerInstance[];
-  BrokerName?: string;
-  BrokerState?: BrokerState;
-  Configurations?: Configurations & {
-    Current: ConfigurationId & { Id: string };
-    History: (ConfigurationId & { Id: string })[];
-    Pending: ConfigurationId & { Id: string };
-  };
-  Created?: Date;
-  DeploymentMode?: DeploymentMode;
-  EncryptionOptions?: EncryptionOptions & { UseAwsOwnedKey: boolean };
-  EngineType?: EngineType;
-  EngineVersion?: string;
-  HostInstanceType?: string;
-  LdapServerMetadata?: LdapServerMetadataOutput & {
-    Hosts: __listOf__string;
-    RoleBase: string;
-    RoleSearchMatching: string;
-    ServiceAccountUsername: string;
-    UserBase: string;
-    UserSearchMatching: string;
-  };
-  Logs?: LogsSummary & { General: boolean; GeneralLogGroup: string };
-  MaintenanceWindowStartTime?: WeeklyStartTime & { DayOfWeek: DayOfWeek; TimeOfDay: string };
-  PendingAuthenticationStrategy?: AuthenticationStrategy;
-  PendingEngineVersion?: string;
-  PendingHostInstanceType?: string;
-  PendingLdapServerMetadata?: LdapServerMetadataOutput & {
-    Hosts: __listOf__string;
-    RoleBase: string;
-    RoleSearchMatching: string;
-    ServiceAccountUsername: string;
-    UserBase: string;
-    UserSearchMatching: string;
-  };
-  PendingSecurityGroups?: string[];
-  PendingStorageSize?: number;
-  PubliclyAccessible?: boolean;
-  SecurityGroups?: string[];
-  StorageSize?: number;
-  StorageType?: BrokerStorageType;
-  SubnetIds?: string[];
-  Tags?: { [key: string]: string | undefined };
-  Users?: (UserSummary & { Username: string })[];
-  DataReplicationMetadata?: DataReplicationMetadataOutput & {
-    DataReplicationRole: string;
-    DataReplicationCounterpart: DataReplicationCounterpart & { BrokerId: string; Region: string };
-  };
-  DataReplicationMode?: DataReplicationMode;
-  PendingDataReplicationMetadata?: DataReplicationMetadataOutput & {
-    DataReplicationRole: string;
-    DataReplicationCounterpart: DataReplicationCounterpart & { BrokerId: string; Region: string };
-  };
-  PendingDataReplicationMode?: DataReplicationMode;
+  ActionsRequired?: ActionRequired[] | undefined;
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  AutoMinorVersionUpgrade?: boolean | undefined;
+  BrokerArn?: string | undefined;
+  BrokerId?: string | undefined;
+  BrokerInstances?: BrokerInstance[] | undefined;
+  BrokerName?: string | undefined;
+  BrokerState?: BrokerState | undefined;
+  Configurations?:
+    | (Configurations & {
+        Current: ConfigurationId & { Id: string };
+        History: (ConfigurationId & { Id: string })[];
+        Pending: ConfigurationId & { Id: string };
+      })
+    | undefined;
+  Created?: Date | undefined;
+  DeploymentMode?: DeploymentMode | undefined;
+  EncryptionOptions?: (EncryptionOptions & { UseAwsOwnedKey: boolean }) | undefined;
+  EngineType?: EngineType | undefined;
+  EngineVersion?: string | undefined;
+  HostInstanceType?: string | undefined;
+  LdapServerMetadata?:
+    | (LdapServerMetadataOutput & {
+        Hosts: __listOf__string;
+        RoleBase: string;
+        RoleSearchMatching: string;
+        ServiceAccountUsername: string;
+        UserBase: string;
+        UserSearchMatching: string;
+      })
+    | undefined;
+  Logs?: (LogsSummary & { General: boolean; GeneralLogGroup: string }) | undefined;
+  MaintenanceWindowStartTime?:
+    | (WeeklyStartTime & { DayOfWeek: DayOfWeek; TimeOfDay: string })
+    | undefined;
+  PendingAuthenticationStrategy?: AuthenticationStrategy | undefined;
+  PendingEngineVersion?: string | undefined;
+  PendingHostInstanceType?: string | undefined;
+  PendingLdapServerMetadata?:
+    | (LdapServerMetadataOutput & {
+        Hosts: __listOf__string;
+        RoleBase: string;
+        RoleSearchMatching: string;
+        ServiceAccountUsername: string;
+        UserBase: string;
+        UserSearchMatching: string;
+      })
+    | undefined;
+  PendingSecurityGroups?: string[] | undefined;
+  PendingStorageSize?: number | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  SecurityGroups?: string[] | undefined;
+  StorageSize?: number | undefined;
+  StorageType?: BrokerStorageType | undefined;
+  SubnetIds?: string[] | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  Users?: (UserSummary & { Username: string })[] | undefined;
+  DataReplicationMetadata?:
+    | (DataReplicationMetadataOutput & {
+        DataReplicationRole: string;
+        DataReplicationCounterpart: DataReplicationCounterpart & {
+          BrokerId: string;
+          Region: string;
+        };
+      })
+    | undefined;
+  DataReplicationMode?: DataReplicationMode | undefined;
+  PendingDataReplicationMetadata?:
+    | (DataReplicationMetadataOutput & {
+        DataReplicationRole: string;
+        DataReplicationCounterpart: DataReplicationCounterpart & {
+          BrokerId: string;
+          Region: string;
+        };
+      })
+    | undefined;
+  PendingDataReplicationMode?: DataReplicationMode | undefined;
 }
 export type MaxResults = number;
 export interface DescribeBrokerEngineTypesRequest {
-  EngineType?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  EngineType?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface EngineVersion {
-  Name?: string;
+  Name?: string | undefined;
 }
 export type __listOfEngineVersion = EngineVersion[];
 const __listOfEngineVersion = /*@__PURE__*/ __L.at(__c10, 1);
 export interface BrokerEngineType {
-  EngineType?: EngineType;
-  EngineVersions?: EngineVersion[];
+  EngineType?: EngineType | undefined;
+  EngineVersions?: EngineVersion[] | undefined;
 }
 export type __listOfBrokerEngineType = BrokerEngineType[];
 const __listOfBrokerEngineType = /*@__PURE__*/ __L.at(__c9, 2);
 export type __integerMin5Max100 = number;
 export interface DescribeBrokerEngineTypesResponse {
-  BrokerEngineTypes?: BrokerEngineType[];
-  MaxResults?: number;
-  NextToken?: string;
+  BrokerEngineTypes?: BrokerEngineType[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeBrokerInstanceOptionsRequest {
-  EngineType?: string;
-  HostInstanceType?: string;
-  MaxResults?: number;
-  NextToken?: string;
-  StorageType?: string;
+  EngineType?: string | undefined;
+  HostInstanceType?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  StorageType?: string | undefined;
 }
 export interface AvailabilityZone {
-  Name?: string;
+  Name?: string | undefined;
 }
 export type __listOfAvailabilityZone = AvailabilityZone[];
 const __listOfAvailabilityZone = __listOfEngineVersion as any as S.Schema<__listOfAvailabilityZone>;
 export type __listOfDeploymentMode = DeploymentMode[];
 const __listOfDeploymentMode = /*@__PURE__*/ __L.at(__c11, 1);
 export interface BrokerInstanceOption {
-  AvailabilityZones?: AvailabilityZone[];
-  EngineType?: EngineType;
-  HostInstanceType?: string;
-  StorageType?: BrokerStorageType;
-  SupportedDeploymentModes?: DeploymentMode[];
-  SupportedEngineVersions?: string[];
+  AvailabilityZones?: AvailabilityZone[] | undefined;
+  EngineType?: EngineType | undefined;
+  HostInstanceType?: string | undefined;
+  StorageType?: BrokerStorageType | undefined;
+  SupportedDeploymentModes?: DeploymentMode[] | undefined;
+  SupportedEngineVersions?: string[] | undefined;
 }
 export type __listOfBrokerInstanceOption = BrokerInstanceOption[];
 const __listOfBrokerInstanceOption = /*@__PURE__*/ __L.at(__c11, 3);
 export interface DescribeBrokerInstanceOptionsResponse {
-  BrokerInstanceOptions?: BrokerInstanceOption[];
-  MaxResults?: number;
-  NextToken?: string;
+  BrokerInstanceOptions?: BrokerInstanceOption[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeConfigurationRequest {
   ConfigurationId: string;
 }
 export interface DescribeConfigurationResponse {
-  Arn?: string;
-  AuthenticationStrategy?: AuthenticationStrategy;
-  Created?: Date;
-  Description?: string;
-  EngineType?: EngineType;
-  EngineVersion?: string;
-  Id?: string;
-  LatestRevision?: ConfigurationRevision & { Created: __timestampIso8601; Revision: number };
-  Name?: string;
-  Tags?: { [key: string]: string | undefined };
+  Arn?: string | undefined;
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  Created?: Date | undefined;
+  Description?: string | undefined;
+  EngineType?: EngineType | undefined;
+  EngineVersion?: string | undefined;
+  Id?: string | undefined;
+  LatestRevision?:
+    | (ConfigurationRevision & { Created: __timestampIso8601; Revision: number })
+    | undefined;
+  Name?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface DescribeConfigurationRevisionRequest {
   ConfigurationId: string;
   ConfigurationRevision: string;
 }
 export interface DescribeConfigurationRevisionResponse {
-  ConfigurationId?: string;
-  Created?: Date;
-  Data?: string;
-  Description?: string;
+  ConfigurationId?: string | undefined;
+  Created?: Date | undefined;
+  Data?: string | undefined;
+  Description?: string | undefined;
 }
 export interface DescribeSharedResourcesRequest {
   BrokerId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SharedResourceErrorCode =
   | "QUOTA_EXCEEDED"
@@ -539,8 +563,8 @@ export type SharedResourceErrorCode =
   | "RESOURCE_CONFIGURATION_NOT_FOUND"
   | (string & {});
 export interface SharedResourceError {
-  Code?: SharedResourceErrorCode;
-  Message?: string;
+  Code?: SharedResourceErrorCode | undefined;
+  Message?: string | undefined;
 }
 export type SharedResourceStatus =
   | "AVAILABLE"
@@ -552,186 +576,208 @@ export type SharedResourceStatus =
   | (string & {});
 export type SharedResourceType = "RESOURCE_SHARE" | "RESOURCE" | (string & {});
 export interface SharedResource {
-  DnsNames?: string[];
-  Error?: SharedResourceError;
-  ResourceArn?: string;
-  ResourceShareArns?: string[];
-  Status?: SharedResourceStatus;
-  Type?: SharedResourceType;
+  DnsNames?: string[] | undefined;
+  Error?: SharedResourceError | undefined;
+  ResourceArn?: string | undefined;
+  ResourceShareArns?: string[] | undefined;
+  Status?: SharedResourceStatus | undefined;
+  Type?: SharedResourceType | undefined;
 }
 export type __listOfSharedResource = SharedResource[];
 const __listOfSharedResource = /*@__PURE__*/ __L.at(__c15, 3);
 export interface DescribeSharedResourcesResponse {
-  NextToken?: string;
-  SharedResources?: (SharedResource & {
-    ResourceArn: string;
-    Status: SharedResourceStatus;
-    Type: SharedResourceType;
-    Error: SharedResourceError & { Code: SharedResourceErrorCode; Message: string };
-  })[];
+  NextToken?: string | undefined;
+  SharedResources?:
+    | (SharedResource & {
+        ResourceArn: string;
+        Status: SharedResourceStatus;
+        Type: SharedResourceType;
+        Error: SharedResourceError & { Code: SharedResourceErrorCode; Message: string };
+      })[]
+    | undefined;
 }
 export interface DescribeUserRequest {
   BrokerId: string;
   Username: string;
 }
 export interface UserPendingChanges {
-  ConsoleAccess?: boolean;
-  Groups?: string[];
-  PendingChange?: ChangeType;
+  ConsoleAccess?: boolean | undefined;
+  Groups?: string[] | undefined;
+  PendingChange?: ChangeType | undefined;
 }
 export interface DescribeUserResponse {
-  BrokerId?: string;
-  ConsoleAccess?: boolean;
-  Groups?: string[];
-  Pending?: UserPendingChanges & { PendingChange: ChangeType };
-  Username?: string;
-  ReplicationUser?: boolean;
+  BrokerId?: string | undefined;
+  ConsoleAccess?: boolean | undefined;
+  Groups?: string[] | undefined;
+  Pending?: (UserPendingChanges & { PendingChange: ChangeType }) | undefined;
+  Username?: string | undefined;
+  ReplicationUser?: boolean | undefined;
 }
 export interface ListBrokersRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface BrokerSummary {
-  BrokerArn?: string;
-  BrokerId?: string;
-  BrokerName?: string;
-  BrokerState?: BrokerState;
-  Created?: Date;
-  DeploymentMode?: DeploymentMode;
-  EngineType?: EngineType;
-  HostInstanceType?: string;
+  BrokerArn?: string | undefined;
+  BrokerId?: string | undefined;
+  BrokerName?: string | undefined;
+  BrokerState?: BrokerState | undefined;
+  Created?: Date | undefined;
+  DeploymentMode?: DeploymentMode | undefined;
+  EngineType?: EngineType | undefined;
+  HostInstanceType?: string | undefined;
 }
 export type __listOfBrokerSummary = BrokerSummary[];
 const __listOfBrokerSummary = /*@__PURE__*/ __L.at(__c17, 2);
 export interface ListBrokersResponse {
-  BrokerSummaries?: (BrokerSummary & { DeploymentMode: DeploymentMode; EngineType: EngineType })[];
-  NextToken?: string;
+  BrokerSummaries?:
+    | (BrokerSummary & { DeploymentMode: DeploymentMode; EngineType: EngineType })[]
+    | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListConfigurationRevisionsRequest {
   ConfigurationId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type __listOfConfigurationRevision = ConfigurationRevision[];
 const __listOfConfigurationRevision = /*@__PURE__*/ __L.at(__c18, 1);
 export interface ListConfigurationRevisionsResponse {
-  ConfigurationId?: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Revisions?: (ConfigurationRevision & { Created: __timestampIso8601; Revision: number })[];
+  ConfigurationId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Revisions?:
+    | (ConfigurationRevision & { Created: __timestampIso8601; Revision: number })[]
+    | undefined;
 }
 export interface ListConfigurationsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface Configuration {
-  Arn?: string;
-  AuthenticationStrategy?: AuthenticationStrategy;
-  Created?: Date;
-  Description?: string;
-  EngineType?: EngineType;
-  EngineVersion?: string;
-  Id?: string;
-  LatestRevision?: ConfigurationRevision;
-  Name?: string;
-  Tags?: { [key: string]: string | undefined };
+  Arn?: string | undefined;
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  Created?: Date | undefined;
+  Description?: string | undefined;
+  EngineType?: EngineType | undefined;
+  EngineVersion?: string | undefined;
+  Id?: string | undefined;
+  LatestRevision?: ConfigurationRevision | undefined;
+  Name?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type __listOfConfiguration = Configuration[];
 const __listOfConfiguration = /*@__PURE__*/ __L.at(__c19, 1);
 export interface ListConfigurationsResponse {
-  Configurations?: (Configuration & {
-    Arn: string;
-    AuthenticationStrategy: AuthenticationStrategy;
-    Created: __timestampIso8601;
-    Description: string;
-    EngineType: EngineType;
-    EngineVersion: string;
-    Id: string;
-    LatestRevision: ConfigurationRevision & { Created: __timestampIso8601; Revision: number };
-    Name: string;
-  })[];
-  MaxResults?: number;
-  NextToken?: string;
+  Configurations?:
+    | (Configuration & {
+        Arn: string;
+        AuthenticationStrategy: AuthenticationStrategy;
+        Created: __timestampIso8601;
+        Description: string;
+        EngineType: EngineType;
+        EngineVersion: string;
+        Id: string;
+        LatestRevision: ConfigurationRevision & { Created: __timestampIso8601; Revision: number };
+        Name: string;
+      })[]
+    | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsRequest {
   ResourceArn: string;
 }
 export interface ListTagsResponse {
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface ListUsersRequest {
   BrokerId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListUsersResponse {
-  BrokerId?: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Users?: (UserSummary & { Username: string })[];
+  BrokerId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Users?: (UserSummary & { Username: string })[] | undefined;
 }
 export type PromoteMode = "SWITCHOVER" | "FAILOVER" | (string & {});
 export interface PromoteRequest {
   BrokerId: string;
-  Mode?: PromoteMode;
+  Mode?: PromoteMode | undefined;
 }
 export interface PromoteResponse {
-  BrokerId?: string;
+  BrokerId?: string | undefined;
 }
 export interface RebootBrokerRequest {
   BrokerId: string;
 }
 export interface RebootBrokerResponse {}
 export interface UpdateBrokerRequest {
-  AuthenticationStrategy?: AuthenticationStrategy;
-  AutoMinorVersionUpgrade?: boolean;
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  AutoMinorVersionUpgrade?: boolean | undefined;
   BrokerId: string;
-  Configuration?: ConfigurationId;
-  EngineVersion?: string;
-  HostInstanceType?: string;
-  LdapServerMetadata?: LdapServerMetadataInput;
-  Logs?: Logs;
-  MaintenanceWindowStartTime?: WeeklyStartTime;
-  ResourceShareArns?: string[];
-  SecurityGroups?: string[];
-  StorageSize?: number;
-  DataReplicationMode?: DataReplicationMode;
+  Configuration?: ConfigurationId | undefined;
+  EngineVersion?: string | undefined;
+  HostInstanceType?: string | undefined;
+  LdapServerMetadata?: LdapServerMetadataInput | undefined;
+  Logs?: Logs | undefined;
+  MaintenanceWindowStartTime?: WeeklyStartTime | undefined;
+  ResourceShareArns?: string[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  StorageSize?: number | undefined;
+  DataReplicationMode?: DataReplicationMode | undefined;
 }
 export interface UpdateBrokerResponse {
-  AuthenticationStrategy?: AuthenticationStrategy;
-  AutoMinorVersionUpgrade?: boolean;
-  BrokerId?: string;
-  Configuration?: ConfigurationId & { Id: string };
-  EngineVersion?: string;
-  HostInstanceType?: string;
-  LdapServerMetadata?: LdapServerMetadataOutput & {
-    Hosts: __listOf__string;
-    RoleBase: string;
-    RoleSearchMatching: string;
-    ServiceAccountUsername: string;
-    UserBase: string;
-    UserSearchMatching: string;
-  };
-  Logs?: Logs;
-  MaintenanceWindowStartTime?: WeeklyStartTime & { DayOfWeek: DayOfWeek; TimeOfDay: string };
-  ResourceShareArns?: string[];
-  SecurityGroups?: string[];
-  DataReplicationMetadata?: DataReplicationMetadataOutput & {
-    DataReplicationRole: string;
-    DataReplicationCounterpart: DataReplicationCounterpart & { BrokerId: string; Region: string };
-  };
-  DataReplicationMode?: DataReplicationMode;
-  PendingDataReplicationMetadata?: DataReplicationMetadataOutput & {
-    DataReplicationRole: string;
-    DataReplicationCounterpart: DataReplicationCounterpart & { BrokerId: string; Region: string };
-  };
-  PendingDataReplicationMode?: DataReplicationMode;
-  StorageSize?: number;
+  AuthenticationStrategy?: AuthenticationStrategy | undefined;
+  AutoMinorVersionUpgrade?: boolean | undefined;
+  BrokerId?: string | undefined;
+  Configuration?: (ConfigurationId & { Id: string }) | undefined;
+  EngineVersion?: string | undefined;
+  HostInstanceType?: string | undefined;
+  LdapServerMetadata?:
+    | (LdapServerMetadataOutput & {
+        Hosts: __listOf__string;
+        RoleBase: string;
+        RoleSearchMatching: string;
+        ServiceAccountUsername: string;
+        UserBase: string;
+        UserSearchMatching: string;
+      })
+    | undefined;
+  Logs?: Logs | undefined;
+  MaintenanceWindowStartTime?:
+    | (WeeklyStartTime & { DayOfWeek: DayOfWeek; TimeOfDay: string })
+    | undefined;
+  ResourceShareArns?: string[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  DataReplicationMetadata?:
+    | (DataReplicationMetadataOutput & {
+        DataReplicationRole: string;
+        DataReplicationCounterpart: DataReplicationCounterpart & {
+          BrokerId: string;
+          Region: string;
+        };
+      })
+    | undefined;
+  DataReplicationMode?: DataReplicationMode | undefined;
+  PendingDataReplicationMetadata?:
+    | (DataReplicationMetadataOutput & {
+        DataReplicationRole: string;
+        DataReplicationCounterpart: DataReplicationCounterpart & {
+          BrokerId: string;
+          Region: string;
+        };
+      })
+    | undefined;
+  PendingDataReplicationMode?: DataReplicationMode | undefined;
+  StorageSize?: number | undefined;
 }
 export interface UpdateConfigurationRequest {
   ConfigurationId: string;
-  Data?: string;
-  Description?: string;
+  Data?: string | undefined;
+  Description?: string | undefined;
 }
 export type SanitizationWarningReason =
   | "DISALLOWED_ELEMENT_REMOVED"
@@ -739,33 +785,35 @@ export type SanitizationWarningReason =
   | "INVALID_ATTRIBUTE_VALUE_REMOVED"
   | (string & {});
 export interface SanitizationWarning {
-  AttributeName?: string;
-  ElementName?: string;
-  Reason?: SanitizationWarningReason;
+  AttributeName?: string | undefined;
+  ElementName?: string | undefined;
+  Reason?: SanitizationWarningReason | undefined;
 }
 export type __listOfSanitizationWarning = SanitizationWarning[];
 const __listOfSanitizationWarning = /*@__PURE__*/ __L.at(__c25, 2);
 export interface UpdateConfigurationResponse {
-  Arn?: string;
-  Created?: Date;
-  Id?: string;
-  LatestRevision?: ConfigurationRevision & { Created: __timestampIso8601; Revision: number };
-  Name?: string;
-  Warnings?: (SanitizationWarning & { Reason: SanitizationWarningReason })[];
+  Arn?: string | undefined;
+  Created?: Date | undefined;
+  Id?: string | undefined;
+  LatestRevision?:
+    | (ConfigurationRevision & { Created: __timestampIso8601; Revision: number })
+    | undefined;
+  Name?: string | undefined;
+  Warnings?: (SanitizationWarning & { Reason: SanitizationWarningReason })[] | undefined;
 }
 export interface UpdateUserRequest {
   BrokerId: string;
-  ConsoleAccess?: boolean;
-  Groups?: string[];
-  Password?: string | redacted.Redacted<string>;
+  ConsoleAccess?: boolean | undefined;
+  Groups?: string[] | undefined;
+  Password?: string | redacted.Redacted<string> | undefined;
   Username: string;
-  ReplicationUser?: boolean;
+  ReplicationUser?: boolean | undefined;
 }
 export interface UpdateUserResponse {}
 export interface ResourceShareError {
-  ErrorCode?: string;
-  ResourceShareArn?: string;
-  Status?: string;
+  ErrorCode?: string | undefined;
+  ResourceShareArn?: string | undefined;
+  Status?: string | undefined;
 }
 export type __listOfResourceShareError = ResourceShareError[];
 const __listOfResourceShareError = /*@__PURE__*/ __L.at(__c0, 1);
@@ -812,7 +860,7 @@ export type CreateBrokerError =
  * For more information, see Create an IAM User and Get Your Amazon Web Services Credentials and Never Modify or Delete the Amazon MQ Elastic Network Interface in the *Amazon MQ Developer Guide*.
  */
 export const createBroker: API.OperationMethod<
-  CreateBrokerRequest,
+  CreateBrokerRequest & RegionInput,
   CreateBrokerResponse,
   CreateBrokerError,
   Credentials | HttpClient.HttpClient
@@ -826,6 +874,7 @@ export const createBroker: API.OperationMethod<
     InternalServerErrorException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBroker",
@@ -843,7 +892,7 @@ export type CreateConfigurationError =
  * Creates a new configuration for the specified configuration name. Amazon MQ uses the default configuration (the engine type and version).
  */
 export const createConfiguration: API.OperationMethod<
-  CreateConfigurationRequest,
+  CreateConfigurationRequest & RegionInput,
   CreateConfigurationResponse,
   CreateConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -856,6 +905,7 @@ export const createConfiguration: API.OperationMethod<
     ForbiddenException,
     InternalServerErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConfiguration",
@@ -873,7 +923,7 @@ export type CreateTagsError =
  * Add a tag to a resource.
  */
 export const createTags: API.OperationMethod<
-  CreateTagsRequest,
+  CreateTagsRequest & RegionInput,
   CreateTagsResponse,
   CreateTagsError,
   Credentials | HttpClient.HttpClient
@@ -886,6 +936,7 @@ export const createTags: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTags",
@@ -906,7 +957,7 @@ export type CreateUserError =
  * Do not add personally identifiable information (PII) or other confidential or sensitive information in broker usernames. Broker usernames are accessible to other Amazon Web Services services, including CloudWatch Logs. Broker usernames are not intended to be used for private or sensitive data.
  */
 export const createUser: API.OperationMethod<
-  CreateUserRequest,
+  CreateUserRequest & RegionInput,
   CreateUserResponse,
   CreateUserError,
   Credentials | HttpClient.HttpClient
@@ -920,6 +971,7 @@ export const createUser: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUser",
@@ -937,7 +989,7 @@ export type DeleteBrokerError =
  * Deletes a broker. Note: This API is asynchronous.
  */
 export const deleteBroker: API.OperationMethod<
-  DeleteBrokerRequest,
+  DeleteBrokerRequest & RegionInput,
   DeleteBrokerResponse,
   DeleteBrokerError,
   Credentials | HttpClient.HttpClient
@@ -950,6 +1002,7 @@ export const deleteBroker: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBroker",
@@ -968,7 +1021,7 @@ export type DeleteConfigurationError =
  * Deletes the specified configuration.
  */
 export const deleteConfiguration: API.OperationMethod<
-  DeleteConfigurationRequest,
+  DeleteConfigurationRequest & RegionInput,
   DeleteConfigurationResponse,
   DeleteConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -982,6 +1035,7 @@ export const deleteConfiguration: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfiguration",
@@ -999,7 +1053,7 @@ export type DeleteTagsError =
  * Removes a tag from a resource.
  */
 export const deleteTags: API.OperationMethod<
-  DeleteTagsRequest,
+  DeleteTagsRequest & RegionInput,
   DeleteTagsResponse,
   DeleteTagsError,
   Credentials | HttpClient.HttpClient
@@ -1012,6 +1066,7 @@ export const deleteTags: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTags",
@@ -1029,7 +1084,7 @@ export type DeleteUserError =
  * Deletes an ActiveMQ user.
  */
 export const deleteUser: API.OperationMethod<
-  DeleteUserRequest,
+  DeleteUserRequest & RegionInput,
   DeleteUserResponse,
   DeleteUserError,
   Credentials | HttpClient.HttpClient
@@ -1042,6 +1097,7 @@ export const deleteUser: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUser",
@@ -1059,7 +1115,7 @@ export type DescribeBrokerError =
  * Returns information about the specified broker.
  */
 export const describeBroker: API.OperationMethod<
-  DescribeBrokerRequest,
+  DescribeBrokerRequest & RegionInput,
   DescribeBrokerResponse,
   DescribeBrokerError,
   Credentials | HttpClient.HttpClient
@@ -1072,6 +1128,7 @@ export const describeBroker: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBroker",
@@ -1088,7 +1145,7 @@ export type DescribeBrokerEngineTypesError =
  * Describe available engine types and versions.
  */
 export const describeBrokerEngineTypes: API.OperationMethod<
-  DescribeBrokerEngineTypesRequest,
+  DescribeBrokerEngineTypesRequest & RegionInput,
   DescribeBrokerEngineTypesResponse,
   DescribeBrokerEngineTypesError,
   Credentials | HttpClient.HttpClient
@@ -1096,6 +1153,7 @@ export const describeBrokerEngineTypes: API.OperationMethod<
   input: __S(144, __c9, 0) as any as S.Schema<DescribeBrokerEngineTypesRequest>,
   output: __S(147, __c9, 3) as any as S.Schema<DescribeBrokerEngineTypesResponse>,
   errors: [BadRequestException, ForbiddenException, InternalServerErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBrokerEngineTypes",
@@ -1112,7 +1170,7 @@ export type DescribeBrokerInstanceOptionsError =
  * Describe available broker instance options.
  */
 export const describeBrokerInstanceOptions: API.OperationMethod<
-  DescribeBrokerInstanceOptionsRequest,
+  DescribeBrokerInstanceOptionsRequest & RegionInput,
   DescribeBrokerInstanceOptionsResponse,
   DescribeBrokerInstanceOptionsError,
   Credentials | HttpClient.HttpClient
@@ -1120,6 +1178,7 @@ export const describeBrokerInstanceOptions: API.OperationMethod<
   input: __S(176, __c11, 0) as any as S.Schema<DescribeBrokerInstanceOptionsRequest>,
   output: __S(180, __c11, 4) as any as S.Schema<DescribeBrokerInstanceOptionsResponse>,
   errors: [BadRequestException, ForbiddenException, InternalServerErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBrokerInstanceOptions",
@@ -1137,7 +1196,7 @@ export type DescribeConfigurationError =
  * Returns information about the specified configuration.
  */
 export const describeConfiguration: API.OperationMethod<
-  DescribeConfigurationRequest,
+  DescribeConfigurationRequest & RegionInput,
   DescribeConfigurationResponse,
   DescribeConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1150,6 +1209,7 @@ export const describeConfiguration: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfiguration",
@@ -1167,7 +1227,7 @@ export type DescribeConfigurationRevisionError =
  * Returns the specified configuration revision for the specified configuration.
  */
 export const describeConfigurationRevision: API.OperationMethod<
-  DescribeConfigurationRevisionRequest,
+  DescribeConfigurationRevisionRequest & RegionInput,
   DescribeConfigurationRevisionResponse,
   DescribeConfigurationRevisionError,
   Credentials | HttpClient.HttpClient
@@ -1180,6 +1240,7 @@ export const describeConfigurationRevision: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigurationRevision",
@@ -1197,7 +1258,7 @@ export type DescribeSharedResourcesError =
  * Returns the resources shared to a broker.
  */
 export const describeSharedResources: API.PaginatedOperationMethod<
-  DescribeSharedResourcesRequest,
+  DescribeSharedResourcesRequest & RegionInput,
   DescribeSharedResourcesResponse,
   DescribeSharedResourcesError,
   Credentials | HttpClient.HttpClient,
@@ -1211,6 +1272,7 @@ export const describeSharedResources: API.PaginatedOperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSharedResources",
@@ -1234,7 +1296,7 @@ export type DescribeUserError =
  * Returns information about an ActiveMQ user.
  */
 export const describeUser: API.OperationMethod<
-  DescribeUserRequest,
+  DescribeUserRequest & RegionInput,
   DescribeUserResponse,
   DescribeUserError,
   Credentials | HttpClient.HttpClient
@@ -1247,6 +1309,7 @@ export const describeUser: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeUser",
@@ -1263,7 +1326,7 @@ export type ListBrokersError =
  * Returns a list of all brokers.
  */
 export const listBrokers: API.PaginatedOperationMethod<
-  ListBrokersRequest,
+  ListBrokersRequest & RegionInput,
   ListBrokersResponse,
   ListBrokersError,
   Credentials | HttpClient.HttpClient,
@@ -1272,6 +1335,7 @@ export const listBrokers: API.PaginatedOperationMethod<
   input: __S(272, __c17, 0) as any as S.Schema<ListBrokersRequest>,
   output: __S(275, __c17, 3) as any as S.Schema<ListBrokersResponse>,
   errors: [BadRequestException, ForbiddenException, InternalServerErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBrokers",
@@ -1295,7 +1359,7 @@ export type ListConfigurationRevisionsError =
  * Returns a list of all revisions for the specified configuration.
  */
 export const listConfigurationRevisions: API.OperationMethod<
-  ListConfigurationRevisionsRequest,
+  ListConfigurationRevisionsRequest & RegionInput,
   ListConfigurationRevisionsResponse,
   ListConfigurationRevisionsError,
   Credentials | HttpClient.HttpClient
@@ -1308,6 +1372,7 @@ export const listConfigurationRevisions: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationRevisions",
@@ -1324,7 +1389,7 @@ export type ListConfigurationsError =
  * Returns a list of all configurations.
  */
 export const listConfigurations: API.OperationMethod<
-  ListConfigurationsRequest,
+  ListConfigurationsRequest & RegionInput,
   ListConfigurationsResponse,
   ListConfigurationsError,
   Credentials | HttpClient.HttpClient
@@ -1332,6 +1397,7 @@ export const listConfigurations: API.OperationMethod<
   input: __S(304, __c19, 0) as any as S.Schema<ListConfigurationsRequest>,
   output: __S(306, __c19, 2) as any as S.Schema<ListConfigurationsResponse>,
   errors: [BadRequestException, ForbiddenException, InternalServerErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurations",
@@ -1349,7 +1415,7 @@ export type ListTagsError =
  * Lists tags for a resource.
  */
 export const listTags: API.OperationMethod<
-  ListTagsRequest,
+  ListTagsRequest & RegionInput,
   ListTagsResponse,
   ListTagsError,
   Credentials | HttpClient.HttpClient
@@ -1362,6 +1428,7 @@ export const listTags: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTags",
@@ -1379,7 +1446,7 @@ export type ListUsersError =
  * Returns a list of all ActiveMQ users.
  */
 export const listUsers: API.OperationMethod<
-  ListUsersRequest,
+  ListUsersRequest & RegionInput,
   ListUsersResponse,
   ListUsersError,
   Credentials | HttpClient.HttpClient
@@ -1392,6 +1459,7 @@ export const listUsers: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUsers",
@@ -1409,7 +1477,7 @@ export type PromoteError =
  * Promotes a data replication replica broker to the primary broker role.
  */
 export const promote: API.OperationMethod<
-  PromoteRequest,
+  PromoteRequest & RegionInput,
   PromoteResponse,
   PromoteError,
   Credentials | HttpClient.HttpClient
@@ -1422,6 +1490,7 @@ export const promote: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "Promote",
@@ -1439,7 +1508,7 @@ export type RebootBrokerError =
  * Reboots a broker. Note: This API is asynchronous.
  */
 export const rebootBroker: API.OperationMethod<
-  RebootBrokerRequest,
+  RebootBrokerRequest & RegionInput,
   RebootBrokerResponse,
   RebootBrokerError,
   Credentials | HttpClient.HttpClient
@@ -1452,6 +1521,7 @@ export const rebootBroker: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RebootBroker",
@@ -1470,7 +1540,7 @@ export type UpdateBrokerError =
  * Adds a pending configuration change to a broker.
  */
 export const updateBroker: API.OperationMethod<
-  UpdateBrokerRequest,
+  UpdateBrokerRequest & RegionInput,
   UpdateBrokerResponse,
   UpdateBrokerError,
   Credentials | HttpClient.HttpClient
@@ -1484,6 +1554,7 @@ export const updateBroker: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBroker",
@@ -1502,7 +1573,7 @@ export type UpdateConfigurationError =
  * Updates the specified configuration.
  */
 export const updateConfiguration: API.OperationMethod<
-  UpdateConfigurationRequest,
+  UpdateConfigurationRequest & RegionInput,
   UpdateConfigurationResponse,
   UpdateConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1516,6 +1587,7 @@ export const updateConfiguration: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfiguration",
@@ -1534,7 +1606,7 @@ export type UpdateUserError =
  * Updates the information for an ActiveMQ user.
  */
 export const updateUser: API.OperationMethod<
-  UpdateUserRequest,
+  UpdateUserRequest & RegionInput,
   UpdateUserResponse,
   UpdateUserError,
   Credentials | HttpClient.HttpClient
@@ -1548,6 +1620,7 @@ export const updateUser: API.OperationMethod<
     InternalServerErrorException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUser",

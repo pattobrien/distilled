@@ -3,7 +3,7 @@ import * as Headers from "effect/http/Headers";
 import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 /**
- * Generic REST protocol machinery, shared by SDK protocol layers.
+ * Generic REST protocol machinery, shared by SDK protocols.
  *
  * Everything here is driven purely by the trait annotations in
  * `core/trait.ts` -- nothing is provider-specific. An SDK protocol (e.g.
@@ -13,14 +13,18 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
  * {@link matchTypedError}).
  */
 import type * as AST from "effect/SchemaAST";
-import { getAnn, getProps } from "./annotations.ts";
+import type * as Stream from "effect/Stream";
+import { getAnn, getProps, resolveNode } from "./annotations.ts";
 import * as Category from "./category.ts";
-import { debugHttp } from "./debug.ts";
-import { isOpaqueValue } from "./plain-values.ts";
+import { ConfigError } from "./config.ts";
+import { isEffectStream, isOpaqueValue } from "./plain-values.ts";
+import { parseServerRetryHint } from "./retry-after.ts";
 import * as Schema from "./schema-lite-typed.ts";
+import { SdkError } from "./sdk-error.ts";
 import { restoreStack, suppressStack } from "./telemetry.ts";
 import {
   bodySymbol,
+  commaDelimitedSymbol,
   deepQuerySymbol,
   formDataFileSymbol,
   getErrorMatchers,
@@ -42,7 +46,7 @@ import {
 
 //#region AST helpers (survive S.optional / Suspend / transforms)
 
-export { getAnn, getProps } from "./annotations.ts";
+export { getAnn, getProps, resolveNode } from "./annotations.ts";
 
 export const getPropAnn = (prop: AST.PropertySignature, symbol: symbol): unknown =>
   getAnn(prop.type, symbol);
@@ -53,21 +57,6 @@ export const nameOf = (prop: AST.PropertySignature, symbol: symbol): string => {
   return typeof v === "string" ? v : String(prop.name);
 };
 
-/** Resolve wrappers to the real node: Suspend, encoding, optional/null unions. */
-export const resolveNode = (ast: AST.AST): AST.AST => {
-  if (ast._tag === "Suspend") return resolveNode(ast.thunk());
-  if (ast.encoding && ast.encoding.length > 0) return resolveNode(ast.encoding[0]!.to);
-  if (ast._tag === "Union") {
-    const real = (ast as AST.Union).types.filter(
-      (t) =>
-        t._tag !== "Undefined" &&
-        t._tag !== "Null" &&
-        !(t._tag === "Literal" && (t as any).literal === null),
-    );
-    if (real.length === 1) return resolveNode(real[0]!);
-  }
-  return ast;
-};
 //#endregion
 
 //#region Response headers on outputs
@@ -132,6 +121,47 @@ export const withResponseHeaders = (
 
 export { isOpaqueValue };
 
+/** A key dictionary's lookup tables, each built on first use. */
+const dictionaryTables = /*@__PURE__*/ new WeakMap<
+  KeyDictionaryEntries,
+  { encode?: Record<string, string>; decode?: Record<string, string>; first?: Map<string, string> }
+>();
+const tablesOf = (dict: KeyDictionaryEntries) => {
+  let tables = dictionaryTables.get(dict);
+  if (tables === undefined) dictionaryTables.set(dict, (tables = {}));
+  return tables;
+};
+
+/** TS name -> wire name (encode) or every wire spelling -> TS name (decode). */
+const renameTable = (
+  dict: KeyDictionaryEntries,
+  direction: "encode" | "decode",
+): Record<string, string> =>
+  (tablesOf(dict)[direction] ??=
+    direction === "decode"
+      ? Object.fromEntries(
+          Object.entries(dict).flatMap(([ts, wire]) =>
+            typeof wire === "string" ? [[wire, ts] as const] : wire.map((w) => [w, ts] as const),
+          ),
+        )
+      : Object.fromEntries(
+          Object.entries(dict).map(([ts, wire]) => [
+            ts,
+            typeof wire === "string" ? wire : wire[0]!,
+          ]),
+        ));
+
+/** The TS name of the first entry whose wire name is `wire` (not a list of spellings). */
+const tsNameOf = (dict: KeyDictionaryEntries, wire: string): string | undefined => {
+  const tables = tablesOf(dict);
+  if (tables.first === undefined) {
+    tables.first = new Map();
+    for (const [ts, w] of Object.entries(dict))
+      if (typeof w === "string" && !tables.first.has(w)) tables.first.set(w, ts);
+  }
+  return tables.first.get(wire);
+};
+
 /**
  * Deep-rename keys via a plain dictionary (see `T.KeyDictionary`). An entry
  * may list several wire spellings; encode uses the first (canonical) one and
@@ -148,19 +178,7 @@ export const mapKeysByDictionary = (
   if (Array.isArray(value)) {
     return value.map((v) => mapKeysByDictionary(dict, v, direction));
   }
-  const rename: Record<string, string> =
-    direction === "decode"
-      ? Object.fromEntries(
-          Object.entries(dict).flatMap(([ts, wire]) =>
-            typeof wire === "string" ? [[wire, ts] as const] : wire.map((w) => [w, ts] as const),
-          ),
-        )
-      : Object.fromEntries(
-          Object.entries(dict).map(([ts, wire]) => [
-            ts,
-            typeof wire === "string" ? wire : wire[0]!,
-          ]),
-        );
+  const rename = renameTable(dict, direction);
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
     if (v === undefined) continue;
@@ -189,7 +207,8 @@ const stringEncode = (value: unknown): unknown =>
 /**
  * Whether {@link mapKeys} returns every value of `root` unchanged (as a deep
  * copy) in `direction` with no fallback dictionary: no member is renamed,
- * string-encoded (encode) or picked by `T.UnionCases` (decode), and no
+ * string-encoded (encode) or picked by `T.UnionCases` (decode, or encode for
+ * a union whose cases carry member dictionaries), and no
  * `T.KeyDictionary` is in scope anywhere below `root`. Protocols use it to
  * skip the walk. Computed once per schema node and direction.
  */
@@ -208,7 +227,11 @@ export const mapsVerbatim = (root: AST.AST, direction: "encode" | "decode"): boo
       result = false;
       break;
     }
-    if (direction === "decode" && getAnn(ast, unionCasesSymbol) !== undefined) {
+    const unionCases = getAnn(ast, unionCasesSymbol) as UnionCasesValue | undefined;
+    if (
+      unionCases !== undefined &&
+      (direction === "decode" || unionCases.dictionaries !== undefined)
+    ) {
       result = false;
       break;
     }
@@ -237,10 +260,74 @@ export const mapsVerbatim = (root: AST.AST, direction: "encode" | "decode"): boo
   cache.set(root, result);
   return result;
 };
+
+/** The value `T.UnionCases` annotates. */
+interface UnionCasesValue {
+  readonly cases: ReadonlyArray<ReadonlyArray<string>>;
+  readonly discriminator?: UnionDiscriminator;
+  readonly dictionaries?: ReadonlyArray<Readonly<Record<string, KeyDictionaryEntries>>>;
+}
 const verbatimEncode = /*@__PURE__*/ new WeakMap<AST.AST, boolean>();
 const verbatimDecode = /*@__PURE__*/ new WeakMap<AST.AST, boolean>();
 
+/** What {@link mapKeys} reads from a schema node, once per node. */
+interface NodeFacts {
+  readonly dict: KeyDictionaryEntries | undefined;
+  readonly unionCases: UnionCasesValue | undefined;
+  readonly node: AST.AST;
+  /** A struct's members: TS name, wire name, type, and whether it is `StringEncoded()`. */
+  readonly members: ReadonlyArray<readonly [string, string, AST.AST, boolean]>;
+  /** The keys the members take: TS names (encode) and wire names (decode). */
+  readonly tsNames: ReadonlySet<string>;
+  readonly wireNames: ReadonlySet<string>;
+}
+const nodeFacts = /*@__PURE__*/ new WeakMap<AST.AST, NodeFacts>();
+const factsOf = (ast: AST.AST): NodeFacts => {
+  let facts = nodeFacts.get(ast);
+  if (facts === undefined) {
+    const node = resolveNode(ast);
+    const members =
+      node._tag === "Objects"
+        ? ((node as any).propertySignatures as readonly AST.PropertySignature[]).map(
+            (p) =>
+              [
+                String(p.name),
+                nameOf(p, bodySymbol),
+                p.type,
+                hasPropAnn(p, stringEncodedSymbol),
+              ] as const,
+          )
+        : [];
+    facts = {
+      dict: getAnn(ast, keyDictionarySymbol) as KeyDictionaryEntries | undefined,
+      unionCases: getAnn(ast, unionCasesSymbol) as UnionCasesValue | undefined,
+      node,
+      members,
+      tsNames: new Set(members.map((m) => m[0])),
+      wireNames: new Set(members.map((m) => m[1])),
+    };
+    nodeFacts.set(ast, facts);
+  }
+  return facts;
+};
+
+/**
+ * Rename keys between TS names and wire names, per the schema (see
+ * {@link walkKeys}). A decode with no fallback dictionary returns `value`
+ * itself when the schema renames nothing ({@link mapsVerbatim}): the walk
+ * would only copy it.
+ */
 export const mapKeys = (
+  ast: AST.AST,
+  value: unknown,
+  direction: "encode" | "decode",
+  fallback?: KeyDictionaryEntries,
+): unknown =>
+  fallback === undefined && direction === "decode" && mapsVerbatim(ast, "decode")
+    ? value
+    : walkKeys(ast, value, direction, fallback);
+
+const walkKeys = (
   ast: AST.AST,
   value: unknown,
   direction: "encode" | "decode",
@@ -249,7 +336,8 @@ export const mapKeys = (
   if (value === null || value === undefined || typeof value !== "object" || isOpaqueValue(value)) {
     return value;
   }
-  const dict = (getAnn(ast, keyDictionarySymbol) as KeyDictionaryEntries | undefined) ?? fallback;
+  const facts = factsOf(ast);
+  const dict = facts.dict ?? fallback;
 
   // Discriminated union whose cases the API returns merged (every case's
   // keys present, `null` for the inactive ones). Map wire names, then keep
@@ -261,27 +349,33 @@ export const mapKeys = (
   // active case is the one that best EXPLAINS the value: most present,
   // non-null keys covered, minus present keys the case cannot explain (ties
   // break by coverage, then declaration order).
-  const unionCases = getAnn(ast, unionCasesSymbol) as
-    | {
-        readonly cases: ReadonlyArray<ReadonlyArray<string>>;
-        readonly discriminator?: UnionDiscriminator;
-      }
-    | undefined;
-  if (unionCases && direction === "decode" && !Array.isArray(value)) {
-    const obj = (dict ? mapKeysByDictionary(dict, value, "decode") : value) as Record<
-      string,
-      unknown
-    >;
+  //
+  // A case member with its own dictionary (`{}` for caller content such as
+  // a Worker binding's `json`) maps its value by that one. Encode takes this
+  // path only for a union that has such members: it picks the case the same
+  // way, then renames the top-level keys.
+  const unionCases = facts.unionCases;
+  if (
+    unionCases &&
+    (direction === "decode" || unionCases.dictionaries !== undefined) &&
+    !Array.isArray(value)
+  ) {
+    // Top-level keys in TS names; values still as given.
+    const rename = dict ? renameTable(dict, direction) : undefined;
+    const obj: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) obj[direction === "decode" ? (rename?.[k] ?? k) : k] = v;
+    }
     const present = Object.keys(obj).filter((k) => obj[k] !== undefined && obj[k] !== null);
     const disc = unionCases.discriminator;
     const tag = disc ? obj[disc.key] : undefined;
     const tagged = typeof tag === "string" ? disc!.values.indexOf(tag) : -1;
-    let best: { keys: ReadonlyArray<string>; score: number; matched: number } | undefined;
+    let best: { index: number; score: number; matched: number } | undefined;
     if (tagged >= 0) {
-      best = { keys: unionCases.cases[tagged]!, score: 0, matched: 0 };
+      best = { index: tagged, score: 0, matched: 0 };
     } else {
-      for (const keys of unionCases.cases) {
-        const set = new Set(keys);
+      for (let index = 0; index < unionCases.cases.length; index++) {
+        const set = new Set(unionCases.cases[index]);
         let matched = 0;
         let excess = 0;
         for (const k of present) {
@@ -293,19 +387,28 @@ export const mapKeys = (
           matched > 0 &&
           (!best || score > best.score || (score === best.score && matched > best.matched))
         ) {
-          best = { keys, score, matched };
+          best = { index, score, matched };
         }
       }
     }
-    if (best) {
-      const out: Record<string, unknown> = {};
-      for (const k of best.keys) out[k] = obj[k];
-      return out;
+    const own = best ? unionCases.dictionaries?.[best.index] : undefined;
+    const mapValue = (k: string, v: unknown): unknown => {
+      const d = own?.[k] ?? dict;
+      return d ? mapKeysByDictionary(d, v, direction) : v;
+    };
+    const out: Record<string, unknown> = {};
+    if (direction === "encode") {
+      // Every given key goes out, like the plain dictionary walk.
+      for (const [k, v] of Object.entries(obj)) out[rename?.[k] ?? k] = mapValue(k, v);
+    } else {
+      for (const k of best ? unionCases.cases[best.index]! : Object.keys(obj)) {
+        out[k] = mapValue(k, obj[k]);
+      }
     }
-    return obj;
+    return out;
   }
 
-  const node = resolveNode(ast);
+  const node = facts.node;
 
   // Schema-level union member (a merged response struct whose arms disagree
   // on a member's type -- see the codegen's response-union merge): pick the
@@ -320,7 +423,7 @@ export const mapKeys = (
     const arms = (node as AST.Union).types.map(resolveNode);
     if (Array.isArray(value)) {
       const arr = arms.find((t) => t._tag === "Arrays");
-      if (arr) return mapKeys(arr, value, direction, dict);
+      if (arr) return walkKeys(arr, value, direction, dict);
     } else {
       let best: AST.AST | undefined;
       let bestScore = 0;
@@ -336,7 +439,7 @@ export const mapKeys = (
           bestScore = score;
         }
       }
-      if (best) return mapKeys(best, value, direction, dict);
+      if (best) return walkKeys(best, value, direction, dict);
     }
     return dict ? mapKeysByDictionary(dict, value, direction) : value;
   }
@@ -345,48 +448,45 @@ export const mapKeys = (
     if (!Array.isArray(value)) return value;
     const elem = (node as any).rest?.[0] as AST.AST | undefined;
     return elem
-      ? value.map((v) => mapKeys(elem, v, direction, dict))
+      ? value.map((v) => walkKeys(elem, v, direction, dict))
       : dict
         ? mapKeysByDictionary(dict, value, direction)
         : value;
   }
 
   if (node._tag === "Objects" && !Array.isArray(value)) {
-    const props = (node as any).propertySignatures as readonly AST.PropertySignature[];
+    const members = facts.members;
     const isigs = (node as any).indexSignatures as readonly { type: AST.AST }[] | undefined;
-    if (props.length === 0 && !(isigs && isigs.length)) {
+    if (members.length === 0 && !(isigs && isigs.length)) {
       // opaque object -- dictionary fallback or verbatim
       return dict ? mapKeysByDictionary(dict, value, direction) : value;
     }
     const out: Record<string, unknown> = {};
-    const consumed = new Set<string>();
-    for (const p of props) {
-      const tsName = String(p.name);
-      const wire = nameOf(p, bodySymbol);
+    const consumed = direction === "encode" ? facts.tsNames : facts.wireNames;
+    for (const [tsName, wire, type, stringEncoded] of members) {
       const from = direction === "encode" ? tsName : wire;
       const to = direction === "encode" ? wire : tsName;
-      consumed.add(from);
       const v = (value as Record<string, unknown>)[from];
       if (v === undefined) continue;
       // A `StringEncoded()` member nested in a body struct (e.g. Azure's
       // `hardwareProfile.dynamicMemoryEnabled`) stringifies here -- the
       // top-level pass in `buildRequest` only sees the outermost member.
       out[to] =
-        direction === "encode" && hasPropAnn(p, stringEncodedSymbol)
+        direction === "encode" && stringEncoded
           ? stringEncode(v)
-          : mapKeys(p.type, v, direction, dict);
+          : walkKeys(type, v, direction, dict);
     }
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
       if (consumed.has(k) || v === undefined) continue;
       const renamed = dict
         ? direction === "encode"
           ? (dict[k] ?? k)
-          : (Object.entries(dict).find(([, w]) => w === k)?.[0] ?? k)
+          : (tsNameOf(dict, k) ?? k)
         : k;
 
       out[typeof renamed === "string" ? renamed : renamed[0]] =
         isigs && isigs.length
-          ? mapKeys(isigs[0]!.type, v, direction, dict)
+          ? walkKeys(isigs[0]!.type, v, direction, dict)
           : dict
             ? mapKeysByDictionary(dict, v, direction)
             : v;
@@ -445,12 +545,23 @@ export interface BuildRequestOptions {
    */
   readonly unknownKeyToWire?: (key: string) => string;
   /**
-   * Send `{}` on a bodied method even when the input declares no body
-   * members. Connect and gRPC-JSON RPCs take a JSON message on every call,
-   * so a `google.protobuf.Empty` request still needs a `{}` body and its
-   * content type; without one Connect answers 415.
+   * Send `{}` on a method that takes a body even when the input declares no
+   * body members. Connect unary RPCs (E2B's envd) POST JSON for every call,
+   * and refuse a bodyless one with 415.
    */
   readonly emptyJsonBody?: boolean;
+  /**
+   * How a query member spells a nested object or an array.
+   *
+   * - `"dotted"` (default): `created.gte=1`; an array repeats the key
+   *   (`expand=a&expand=b`).
+   * - `"brackets"`: `created[gte]=1`; an array indexes the key
+   *   (`expand[0]=a&expand[1]=b`), the same rule as form-urlencoded bodies.
+   *   Stripe needs this: its v2 API refuses `key[]` and repeated keys.
+   *
+   * `T.CommaDelimited` and `T.DeepQuery` members keep their own spelling.
+   */
+  readonly queryStyle?: "dotted" | "brackets";
 }
 
 /**
@@ -491,6 +602,12 @@ const flattenToFormPairs = (obj: Record<string, unknown>, prefix = ""): Array<[s
   return pairs;
 };
 
+/**
+ * Marks a raw body member as binary (core `RawBody`): a string is sent as
+ * its bytes, never JSON-encoded, even with no declared media type.
+ */
+export const binaryBodySymbol = /*@__PURE__*/ Symbol.for("@distilled.cloud/core/binary-body");
+
 /** How an input member binds to the request. */
 type Bind = "label" | "header" | "query" | "deepQuery" | "file" | "httpBody" | "body";
 
@@ -505,9 +622,15 @@ interface MemberPlan {
   readonly preserve: string | undefined;
   /** `{name+}` placeholder. */
   readonly greedy: boolean;
+  /** The schema marks the member optional (`S.optional`). */
+  readonly optional: boolean;
   readonly stringEncoded: boolean;
+  /** A list query member sent as one comma-separated parameter. */
+  readonly commaDelimited: boolean;
   /** `mapKeys(type, value, "encode", rootDict)` returns the value unchanged. */
   readonly verbatim: boolean;
+  /** A binary raw body (see {@link binaryBodySymbol}). */
+  readonly binary: boolean;
 }
 
 /** What `buildRequest` reads from an input schema, computed once per schema. */
@@ -522,12 +645,12 @@ interface RequestPlan {
 
 const plans = /*@__PURE__*/ new WeakMap<AST.AST, RequestPlan>();
 
-const planFor = (inputAst: AST.AST): RequestPlan => {
+const planFor = (inputAst: AST.AST): RequestPlan | SdkError => {
   let plan = plans.get(inputAst);
   if (plan !== undefined) return plan;
   const http = getAnn(inputAst, httpSymbol) as HttpTrait | undefined;
   if (!http) {
-    throw new Error("operation input is missing the Http() trait");
+    return new SdkError({ message: "operation input is missing the Http() trait" });
   }
   const rootDict = getAnn(inputAst, keyDictionarySymbol) as KeyDictionaryEntries | undefined;
   const members: MemberPlan[] = [];
@@ -569,8 +692,11 @@ const planFor = (inputAst: AST.AST): RequestPlan => {
       type: prop.type,
       preserve: typeof preserve === "string" ? preserve : undefined,
       greedy,
+      optional: prop.type.context?.isOptional === true,
       stringEncoded: hasPropAnn(prop, stringEncodedSymbol),
+      commaDelimited: hasPropAnn(prop, commaDelimitedSymbol),
       verbatim: rootDict === undefined && mapsVerbatim(prop.type, "encode"),
+      binary: hasPropAnn(prop, binaryBodySymbol),
     });
   }
   plan = { http, rootDict, members, known, hasBodyMembers };
@@ -601,8 +727,9 @@ export const makeRequest = (
 
 /**
  * The input cannot be sent: a path label whose value would address another
- * resource (`.` or `..`, which the URL parser resolves to the parent path).
- * Raised before anything is sent.
+ * resource (`.` or `..`, which the URL parser resolves to the parent path,
+ * or `""`, which addresses the parent path), or a host label that would
+ * address another host. Raised before anything is sent.
  */
 export class InvalidInput
   extends /*@__PURE__*/ Schema.TaggedError<InvalidInput>()("InvalidInput", {
@@ -611,24 +738,160 @@ export class InvalidInput
   }).pipe(Category.withBadRequestError) {}
 
 /**
+ * The refusal for an input no request can carry. `cause` is what a step
+ * that only reads the caller's values threw: `JSON.stringify` on a `BigInt`,
+ * a walk of an object that contains itself.
+ */
+export const unsendable = (cause: unknown): InvalidInput =>
+  new InvalidInput({ member: "input", message: `The input cannot be sent: ${String(cause)}` });
+
+/** `value` as the JSON body of `request`, or the refusal for a value JSON cannot carry. */
+const withJsonBody = (
+  request: HttpClientRequest.HttpClientRequest,
+  value: unknown,
+  contentType: string | undefined,
+): HttpClientRequest.HttpClientRequest | InvalidInput => {
+  try {
+    return HttpClientRequest.setBody(request, HttpBody.jsonUnsafe(value, contentType));
+  } catch (cause) {
+    return unsendable(cause);
+  }
+};
+
+/**
  * The refusal for a path label value that would address another resource,
  * or `undefined`. The URL parser resolves a `.` or `..` segment,
  * percent-encoded or not, so no encoding can carry one
  * (`/projects/p1/branches/..` -> `/projects/p1/`). A greedy label keeps its
  * `/`, so each of its segments counts.
+ *
+ * Also refuses an empty value, unless the label is `optional`. It leaves the
+ * segment empty, and a server that ignores a trailing slash (Smithy routing
+ * does) reads `/things/` as the collection `/things`: Kubernetes runs a
+ * delete of the Secret `""` as a delete of every Secret in the namespace.
+ * A label the schema marks optional is one the API documents as possibly
+ * empty (Azure Key Vault's `{secret-version}`), so it may be `""`.
+ *
+ * Also refuses a value with a lone UTF-16 surrogate (`"\ud800"`):
+ * `encodeURIComponent` throws `URIError` on it, and no encoding keeps the
+ * name as written.
  */
 export const invalidLabel = (
   member: string,
   value: unknown,
   greedy?: boolean,
+  optional?: boolean,
 ): InvalidInput | undefined => {
   const text = String(value);
-  return (greedy ? text.split("/") : [text]).some((s) => s === "." || s === "..")
+  if (!text.isWellFormed()) {
+    return new InvalidInput({
+      member,
+      message: `Input member ${member} cannot be ${JSON.stringify(text)}: it has a lone UTF-16 surrogate, which a URL cannot carry`,
+    });
+  }
+  return (text === "" && !optional) ||
+    (greedy ? text.split("/") : [text]).some((s) => s === "." || s === "..")
     ? new InvalidInput({
         member,
         message: `Input member ${member} cannot be ${JSON.stringify(text)}: as a path label it would address another resource`,
       })
     : undefined;
+};
+
+/**
+ * A path label value, percent-encoded, or the {@link InvalidInput} that
+ * {@link invalidLabel} refuses it with. A greedy label keeps its `/` and
+ * encodes each segment ({@link encodeGreedyLabel}). Use it wherever a
+ * caller's value goes into a URL path, so the check can't be skipped.
+ */
+export const encodeLabel = (
+  member: string,
+  value: unknown,
+  greedy?: boolean,
+  optional?: boolean,
+): string | InvalidInput =>
+  invalidLabel(member, value, greedy, optional) ??
+  (greedy ? encodeGreedyLabel(String(value)) : encodeURIComponent(String(value)));
+
+/** One RFC 1123 DNS label: 1-63 letters, digits and `-`, no `-` at either end. */
+const HOST_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+
+/**
+ * Whether `value` is one DNS host label (RFC 1123), or with
+ * `allowSubDomains` a dot-separated name made of them. A value that goes into
+ * a URL host must pass it: any other character (`/`, `@`, `#`, `?`, `:`)
+ * can move the request to another host, and no encoding fixes a host.
+ */
+export const isHostLabel = (value: unknown, allowSubDomains?: boolean): boolean =>
+  typeof value === "string" &&
+  (allowSubDomains ? value.split(".") : [value]).every((label) => HOST_LABEL.test(label));
+
+/**
+ * The refusal for a value that goes into a URL host but is not a host label
+ * ({@link isHostLabel}), or `undefined`. The host-side counterpart of
+ * {@link invalidLabel}. A value read from credentials config fails with
+ * {@link invalidHostLabelConfig} instead.
+ */
+export const invalidHostLabel = (
+  member: string,
+  value: unknown,
+  allowSubDomains?: boolean,
+): InvalidInput | undefined =>
+  isHostLabel(value, allowSubDomains)
+    ? undefined
+    : new InvalidInput({
+        member,
+        message: `Input member ${member} cannot be ${JSON.stringify(String(value))}: as a host label it would address another host`,
+      });
+
+/**
+ * {@link invalidHostLabel} for a value read from credentials config: the
+ * refusal is a `ConfigError` naming the setting (`"S2 basin"`,
+ * `"STACKIT region"`), or `undefined`.
+ */
+export const invalidHostLabelConfig = (
+  name: string,
+  value: unknown,
+  allowSubDomains?: boolean,
+): ConfigError | undefined =>
+  isHostLabel(value, allowSubDomains)
+    ? undefined
+    : new ConfigError({
+        message: `${name} ${JSON.stringify(String(value))} cannot go into a host name: it must be ${allowSubDomains ? "DNS labels separated by dots, each" : "one DNS label:"} letters, digits and hyphens, at most 63 characters`,
+      });
+
+/**
+ * The origin (`https://host[:port]`) that a host or origin read from
+ * credentials config names, or the `ConfigError` refusing it. The value is
+ * a host (`acme.zendesk.com`, `udm.lan:8443`, given `defaultScheme`) or an
+ * origin (`https://acme.zendesk.com/`). It picks the host and nothing else:
+ * a user, path, query or fragment, a scheme other than `http`/`https`, or a
+ * host name that is not DNS labels ({@link isHostLabel}) or an IPv6 literal
+ * is refused.
+ */
+export const originFromConfig = (
+  name: string,
+  value: string,
+  defaultScheme: "https" | "http" = "https",
+): string | ConfigError => {
+  const refuse = (reason: string) =>
+    new ConfigError({ message: `${name} ${JSON.stringify(value)} ${reason}` });
+  const trimmed = value.replace(/\/+$/, "");
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
+    ? trimmed
+    : `${defaultScheme}://${trimmed}`;
+  if (!URL.canParse(candidate)) return refuse("is not a host name or origin");
+  const url = new URL(candidate);
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    return refuse("must use https:// or http://");
+  }
+  if (url.href !== `${url.origin}/`) {
+    return refuse("must be a host, such as example.com, with no user, path, query or fragment");
+  }
+  if (!url.hostname.startsWith("[") && !isHostLabel(url.hostname, true)) {
+    return refuse("cannot be a host name: each label must be letters, digits and hyphens");
+  }
+  return url.origin;
 };
 
 /**
@@ -643,16 +906,24 @@ export const invalidLabel = (
  * The schema is read once per input schema (see `planFor`); later calls only
  * walk the input value.
  *
+ * An optional label left out of the input is an empty segment, like `""`
+ * (Azure Key Vault's `/secrets/{name}/{version}` -> `/secrets/db/`).
+ *
  * Fails with {@link InvalidInput}, before anything is sent, when a label is
- * `.` or `..` (for a greedy `{name+}` label, when any of its segments is).
- * Throws when the input schema is missing the `Http()` trait -- a codegen
- * bug, which the calling protocol's Effect surfaces as a defect.
+ * `.` or `..` (for a greedy `{name+}` label, when any of its segments is),
+ * is `""` and the schema marks it required, or has a lone UTF-16 surrogate,
+ * and when a JSON body holds a value JSON cannot carry (a `BigInt`, an
+ * object that contains itself).
+ * Fails with {@link SdkError} when the input schema is missing the `Http()`
+ * trait (a codegen bug the generator refuses).
  */
 export const buildRequest = (
   options: BuildRequestOptions,
-): Effect.Effect<HttpClientRequest.HttpClientRequest, InvalidInput> => {
+): Effect.Effect<HttpClientRequest.HttpClientRequest, InvalidInput | SdkError> => {
   const request = requestOrInvalid(options);
-  return request instanceof InvalidInput ? Effect.fail(request) : Effect.succeed(request);
+  return request instanceof InvalidInput || request instanceof SdkError
+    ? Effect.fail(request)
+    : Effect.succeed(request);
 };
 
 const requestOrInvalid = ({
@@ -662,10 +933,12 @@ const requestOrInvalid = ({
   headers: baseHeaders,
   mapMemberHeader,
   unknownKeyToWire,
-  emptyJsonBody = false,
-}: BuildRequestOptions): HttpClientRequest.HttpClientRequest | InvalidInput => {
+  emptyJsonBody,
+  queryStyle,
+}: BuildRequestOptions): HttpClientRequest.HttpClientRequest | InvalidInput | SdkError => {
   const inputObj = (input ?? {}) as Record<string, unknown>;
   const plan = planFor(inputAst);
+  if (plan instanceof SdkError) return plan;
   const { http, rootDict, members, known } = plan;
   let hasBodyMembers = plan.hasBodyMembers;
 
@@ -673,6 +946,7 @@ const requestOrInvalid = ({
   const body: Record<string, unknown> = {};
   let bodyKeys = 0;
   let rawBody: unknown; // whole-body member (T.HttpBody) -- sent as-is
+  let rawBinary = false; // that member is binary: a string goes out as its bytes
   let files: Array<Blob | File> | undefined;
   let query: URLSearchParams | undefined;
   let uri = http.uri;
@@ -683,23 +957,26 @@ const requestOrInvalid = ({
   for (let i = 0; i < members.length; i++) {
     const m = members[i]!;
     const value = inputObj[m.key];
-    if (value === undefined) continue;
+    if (value === undefined) {
+      // An omitted optional label is an empty segment, the same as `""`.
+      if (m.bind === "label" && m.optional) {
+        uri = uri.replace(m.greedy ? `{${m.name}+}` : `{${m.name}}`, "");
+      }
+      continue;
+    }
     switch (m.bind) {
       case "label": {
-        const invalid = invalidLabel(m.key, value, m.greedy);
-        if (invalid) return invalid;
-        const encoded = encodeURIComponent(String(value));
+        const encoded = encodeLabel(m.key, value, m.greedy, m.optional);
+        if (encoded instanceof InvalidInput) return encoded;
         const preserve = m.preserve;
         const label =
-          preserve !== undefined
+          preserve !== undefined && !m.greedy
             ? encoded.replace(/%[0-9A-F]{2}/g, (escape) => {
                 const character = String.fromCharCode(Number.parseInt(escape.slice(1), 16));
                 return preserve.includes(character) ? character : escape;
               })
             : encoded;
-        uri = m.greedy
-          ? uri.replace(`{${m.name}+}`, () => encodeGreedyLabel(String(value)))
-          : uri.replace(`{${m.name}}`, () => label);
+        uri = uri.replace(m.greedy ? `{${m.name}+}` : `{${m.name}}`, () => label);
         break;
       }
       case "header": {
@@ -709,7 +986,14 @@ const requestOrInvalid = ({
         break;
       }
       case "query":
-        appendQuery((query ??= new URLSearchParams()), m.name, value);
+        if (m.commaDelimited && Array.isArray(value)) {
+          (query ??= new URLSearchParams()).append(m.name, value.map(String).join(","));
+        } else if (queryStyle === "brackets") {
+          query ??= new URLSearchParams();
+          for (const [k, v] of flattenToFormPairs({ [m.name]: value })) query.append(k, v);
+        } else {
+          appendQuery((query ??= new URLSearchParams()), m.name, value);
+        }
         break;
       case "deepQuery": {
         // Deep-object query member (T.DeepQuery): a nested struct expands into
@@ -734,6 +1018,7 @@ const requestOrInvalid = ({
         break;
       case "httpBody":
         rawBody = m.verbatim ? value : mapKeys(m.type, value, "encode", rootDict);
+        rawBinary = m.binary;
         break;
       default:
         // T.StringEncoded(): the API takes this member's value only as its
@@ -767,41 +1052,41 @@ const requestOrInvalid = ({
 
   const qs = query === undefined ? "" : query.toString();
   const url = qs ? `${baseUrl}${uri}?${qs}` : `${baseUrl}${uri}`;
-  if (debugHttp()) {
-    console.error(`[distilled] -> ${http.method} ${http.uri}`);
-  }
 
   const request = makeRequest(http.method, url, headers);
   const bodied = !BODYLESS.has(http.method);
   if (http.contentType === "multipart") {
     // Multipart upload: each body member is a form part (objects
-    // JSON-encoded under their wire name), each file appends under its own
-    // filename. A whole-body member (T.HttpBody) that is a record of files
-    // becomes one part per entry (e.g. asset upload: { <hash>: File }).
-    // Files and byte buffers become binary parts; objects become JSON parts.
+    // JSON-encoded under their wire name). Files and byte buffers become
+    // binary parts under the member's wire name, with a File's own filename
+    // (the wire name for a nameless Blob or a byte buffer); a list of them is
+    // one such part per element, the repeated-field form multipart APIs read
+    // (`-F documents=@a.pdf -F documents=@b.txt`). `FormDataFile()` members
+    // append under each file's own filename instead (below). A whole-body
+    // member (T.HttpBody) that is a record of files becomes one part per
+    // entry (e.g. asset upload: { <hash>: File }).
     const form = new FormData();
     const parts =
       rawBody !== undefined && typeof rawBody === "object"
         ? (rawBody as Record<string, unknown>)
         : body;
-    const isFileOrBlob = (v: unknown): v is Blob => v instanceof Blob || v instanceof File;
-    for (const [key, value] of Object.entries(parts)) {
-      if (value === undefined || value === null) continue;
-      if (isFileOrBlob(value)) {
+    const isBinary = (v: unknown): v is Blob | Uint8Array | ArrayBuffer =>
+      v instanceof Blob || v instanceof Uint8Array || v instanceof ArrayBuffer;
+    const appendBinary = (key: string, value: Blob | Uint8Array | ArrayBuffer) => {
+      if (value instanceof Blob) {
         form.append(key, value, value instanceof File ? value.name : key);
-      } else if (value instanceof Uint8Array || value instanceof ArrayBuffer) {
+      } else {
+        // Copy a Uint8Array view's own bytes (a subarray shares a larger buffer).
         const bytes = value instanceof Uint8Array ? new Uint8Array(value).buffer : value;
         form.append(key, new Blob([bytes]), key);
-      } else if (Array.isArray(value) && value.length > 0 && isFileOrBlob(value[0])) {
-        for (const file of value as Blob[]) {
-          if (isFileOrBlob(file)) {
-            form.append(
-              file instanceof File ? file.name : key,
-              file,
-              file instanceof File ? file.name : undefined,
-            );
-          }
-        }
+      }
+    };
+    for (const [key, value] of Object.entries(parts)) {
+      if (value === undefined || value === null) continue;
+      if (isBinary(value)) {
+        appendBinary(key, value);
+      } else if (Array.isArray(value) && value.length > 0 && value.every(isBinary)) {
+        for (const element of value) appendBinary(key, element);
       } else if (typeof value === "object") {
         form.append(key, JSON.stringify(value));
       } else {
@@ -834,13 +1119,27 @@ const requestOrInvalid = ({
     // Binary payloads (Blob / ArrayBuffer / Uint8Array) send verbatim
     // (raw object uploads). With a bodyMediaType, the member is a
     // preserialized payload (string / bytes) sent verbatim; otherwise it's
-    // JSON.
+    // JSON, under the Content-Type member when set (e.g. Kubernetes'
+    // application/merge-patch+json).
     //
     // `setBody` overwrites the Content-Type header with the body's media
     // type (and removes it when that is undefined), so the body carries the
     // modeled Content-Type member when the caller set one, else the declared
     // bodyMediaType (e.g. application/x-ndjson for Vectorize insert/upsert).
     const mediaType = memberContentType ?? http.bodyMediaType;
+    if (isEffectStream(rawBody)) {
+      // Sent as it is pulled, chunked unless a modeled `Content-Length`
+      // member gave its size. The REST protocol never retries it.
+      const length = headers["content-length"];
+      return HttpClientRequest.setBody(
+        request,
+        HttpBody.stream(
+          rawBody as Stream.Stream<Uint8Array, unknown>,
+          mediaType,
+          length === undefined ? undefined : Number(length),
+        ),
+      );
+    }
     if (rawBody instanceof Blob || rawBody instanceof ArrayBuffer) {
       // With no media type at all, fetch falls back to the Blob's own type.
       return HttpClientRequest.setBody(request, HttpBody.raw(rawBody, { contentType: mediaType }));
@@ -848,15 +1147,17 @@ const requestOrInvalid = ({
     if (rawBody instanceof Uint8Array) {
       return HttpClientRequest.setBody(request, HttpBody.uint8Array(rawBody, mediaType));
     }
-    if (http.bodyMediaType) {
+    if (http.bodyMediaType || rawBinary) {
+      // A binary member's text with no media type is still bytes.
+      const contentType = mediaType ?? "application/octet-stream";
       return HttpClientRequest.setBody(
         request,
         typeof rawBody === "string"
-          ? HttpBody.text(rawBody, mediaType)
-          : HttpBody.uint8Array(rawBody as Uint8Array, mediaType),
+          ? HttpBody.text(rawBody, contentType)
+          : HttpBody.uint8Array(rawBody as Uint8Array, contentType),
       );
     }
-    return HttpClientRequest.setBody(request, HttpBody.jsonUnsafe(rawBody));
+    return withJsonBody(request, rawBody, memberContentType);
   }
   if (
     // A GET/HEAD sends a body only when body members actually carry values.
@@ -869,11 +1170,13 @@ const requestOrInvalid = ({
     // The `{}`-when-empty rule below stays limited to methods that expect a
     // body, so a bodyless method with nothing set still sends nothing.
     bodyKeys > 0 ||
-    ((hasBodyMembers || emptyJsonBody) && bodied && http.method !== "DELETE")
+    ((hasBodyMembers || emptyJsonBody === true) && bodied && http.method !== "DELETE")
   ) {
     // Send `{}` rather than no body when the schema declares body members --
-    // some endpoints reject a missing JSON body outright.
-    return HttpClientRequest.setBody(request, HttpBody.jsonUnsafe(body));
+    // some endpoints reject a missing JSON body outright. A Content-Type
+    // member names the JSON media type, as for a whole body above (a
+    // Kubernetes merge patch is `application/merge-patch+json`).
+    return withJsonBody(request, body, memberContentType);
   }
   return request;
 };
@@ -885,6 +1188,11 @@ const requestOrInvalid = ({
 export interface ErrorResponse {
   readonly body?: unknown;
   readonly headers?: Readonly<Record<string, string | undefined>>;
+  /**
+   * JSON pointer to the object that holds the error's fields when the
+   * provider nests them, e.g. `"/error"` for `{ error: { status, details } }`.
+   */
+  readonly fieldsAt?: string;
 }
 
 const matchesText = (matcher: ErrorTextMatcher, value: unknown): boolean => {
@@ -962,6 +1270,56 @@ export const matchesExpression = (
   return true;
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * The body values whose keys the error class declares as fields: from the
+ * object at `fieldsAt` first, then from the top level.
+ */
+const declaredBodyFields = (
+  fields: Record<string, unknown> | undefined,
+  body: unknown,
+  fieldsAt: string | undefined,
+): Record<string, unknown> => {
+  if (fields === undefined) return {};
+  const nested = fieldsAt === undefined ? undefined : atPointer(body, fieldsAt);
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(fields)) {
+    if (isRecord(nested) && Object.hasOwn(nested, key)) out[key] = nested[key];
+    else if (isRecord(body) && Object.hasOwn(body, key)) out[key] = body[key];
+  }
+  return out;
+};
+
+/**
+ * The fields every error built from a response gets, when its class declares
+ * them: the body (keys mapped to TS names when the class types it), the
+ * headers, and the server's retry hint from `Retry-After` or `RateLimit`.
+ */
+export const responseErrorFields = (
+  fields: Record<string, unknown> | undefined,
+  response: ErrorResponse,
+): Record<string, unknown> => {
+  // A typed body (the provider's documented error schema) gets the TS names
+  // a success body gets; an untyped one stays as the wire sent it.
+  const bodyAst = (fields?.body as { readonly ast?: AST.AST } | undefined)?.ast;
+  const out: Record<string, unknown> = {
+    body:
+      bodyAst !== undefined &&
+      typeof response.body === "object" &&
+      response.body !== null &&
+      !mapsVerbatim(bodyAst, "decode")
+        ? mapKeys(bodyAst, response.body, "decode")
+        : response.body,
+    headers: response.headers,
+  };
+  if (fields !== undefined && Object.hasOwn(fields, "retryAfter") && response.headers) {
+    out.retryAfter = parseServerRetryHint(response.headers);
+  }
+  return out;
+};
+
 /**
  * Pick the operation's typed error class for a failed response: among all
  * declared classes whose matchers (see `applyErrorMatchers`) match the wire
@@ -969,14 +1327,21 @@ export const matchesExpression = (
  * Empty error lists use an HTTP-status message so body/header-only failures can
  * still match. The constructor receives the raw body and headers as well as
  * code/message; error schemas can declare these fields to expose them to callers.
+ * Any other field the class declares is read from the JSON body's key of the
+ * same name -- at `response.fieldsAt` first, then at the top level -- so a
+ * patch that adds `requestId` to an error gets the body's `requestId`. A
+ * declared `retryAfter` gets the `Retry-After` / `RateLimit` header hint. The
+ * matched `code` and `message` always win over the body's.
  */
-export const matchTypedError = (
-  errorClasses: ReadonlyArray<unknown>,
+export function matchTypedError<E>(
+  errorClasses: ReadonlyArray<new (...args: any[]) => E>,
   status: number,
   errors: ReadonlyArray<{ code?: number; message: string }>,
   response: ErrorResponse = {},
-): unknown | undefined => {
-  let best: { cls: unknown; specificity: number; code?: number; message: string } | undefined;
+): E | undefined {
+  let best:
+    | { cls: new (...args: any[]) => E; specificity: number; code?: number; message: string }
+    | undefined;
   const wireErrors = errors.length > 0 ? errors : [{ message: `HTTP ${status}` }];
   for (const cls of errorClasses) {
     const matchers = getErrorMatchers(cls);
@@ -992,16 +1357,17 @@ export const matchTypedError = (
     }
   }
   if (!best) return undefined;
+  const fields = (best.cls as { fields?: Record<string, unknown> }).fields;
   const saved = suppressStack();
   try {
-    return new (best.cls as new (args: any) => unknown)({
+    return new best.cls({
+      ...declaredBodyFields(fields, response.body, response.fieldsAt),
       code: best.code ?? 0,
       message: best.message,
-      body: response.body,
-      headers: response.headers,
+      ...responseErrorFields(fields, response),
     });
   } finally {
     restoreStack(saved);
   }
-};
+}
 //#endregion

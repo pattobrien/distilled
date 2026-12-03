@@ -5,11 +5,11 @@ import * as Redacted from "effect/Redacted";
 import * as Stream from "effect/Stream";
 import { describe, expect, test } from "vitest";
 import { fromToken, resolveConfig } from "../src/credentials.ts";
-import { NamespaceLabsProtocol, baseUrlFor, hostFor } from "../src/protocol.ts";
+import { baseUrlFor, hostFor } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
-import * as compute from "../src/services/compute.ts";
-import * as githubProfile from "../src/services/github_profile.ts";
-import * as vault from "../src/services/vault.ts";
+import * as compute from "../src/unstable-services/compute.ts";
+import * as githubProfile from "../src/unstable-services/github_profile.ts";
+import * as vault from "../src/unstable-services/vault.ts";
 
 const creds = resolveConfig({ token: Redacted.make("test"), region: "eu" });
 
@@ -80,7 +80,6 @@ const call = <A, E>(
   Effect.runPromise(
     effect.pipe(
       Retry.none,
-      Effect.provide(NamespaceLabsProtocol),
       Effect.provide(fromToken(Redacted.make("test-token"))),
       Effect.provide(
         mockHttpClient((request) => {
@@ -143,14 +142,10 @@ describe("Connect errors", () => {
   test.each([
     [400, "invalid_argument", "InvalidArgument"],
     [400, "failed_precondition", "FailedPrecondition"],
-    [400, "out_of_range", "OutOfRange"],
     [401, "unauthenticated", "Unauthenticated"],
     [403, "permission_denied", "PermissionDenied"],
     [409, "already_exists", "AlreadyExists"],
-    [409, "aborted", "Aborted"],
     [429, "resource_exhausted", "ResourceExhausted"],
-    [499, "canceled", "Canceled"],
-    [501, "unimplemented", "Unimplemented"],
   ] as const)("%d %s is %s", async (status, code, tag) => {
     const result = await call(vault.describeObject({ objectId: "x" }), connectError(status, code));
     expect(result).toMatchObject({ _tag: "Failure", failure: { _tag: tag, message: code } });

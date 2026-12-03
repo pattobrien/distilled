@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -119,7 +121,7 @@ export class InternalFailure
     "InternalFailure",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFound
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFound>()(
     "ResourceNotFound",
@@ -131,7 +133,7 @@ export class ServiceUnavailable
     "ServiceUnavailable",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(503),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ValidationError
   extends /*@__PURE__*/ S.TaggedError<ValidationError>()(
     "ValidationError",
@@ -144,37 +146,37 @@ export type RecordIdentifiers = string[];
 export type FeatureName = string;
 export type FeatureNames = string[];
 export interface BatchGetRecordIdentifier {
-  FeatureGroupName?: string;
-  RecordIdentifiersValueAsString?: string[];
-  FeatureNames?: string[];
+  FeatureGroupName?: string | undefined;
+  RecordIdentifiersValueAsString?: string[] | undefined;
+  FeatureNames?: string[] | undefined;
 }
 export type BatchGetRecordIdentifiers = BatchGetRecordIdentifier[];
 export type ExpirationTimeResponse = "Enabled" | "Disabled" | (string & {});
 export interface BatchGetRecordRequest {
-  Identifiers?: BatchGetRecordIdentifier[];
-  ExpirationTimeResponse?: ExpirationTimeResponse;
+  Identifiers?: BatchGetRecordIdentifier[] | undefined;
+  ExpirationTimeResponse?: ExpirationTimeResponse | undefined;
 }
 export type ValueAsStringList = string[];
 export interface FeatureValue {
-  FeatureName?: string;
-  ValueAsString?: string;
-  ValueAsStringList?: string[];
+  FeatureName?: string | undefined;
+  ValueAsString?: string | undefined;
+  ValueAsStringList?: string[] | undefined;
 }
 export type Record = FeatureValue[];
 export type ExpiresAt = string;
 export interface BatchGetRecordResultDetail {
-  FeatureGroupName?: string;
-  RecordIdentifierValueAsString?: string;
-  Record?: FeatureValue[];
-  ExpiresAt?: string;
+  FeatureGroupName?: string | undefined;
+  RecordIdentifierValueAsString?: string | undefined;
+  Record?: FeatureValue[] | undefined;
+  ExpiresAt?: string | undefined;
 }
 export type BatchGetRecordResultDetails = BatchGetRecordResultDetail[];
 export type Message = string;
 export interface BatchGetRecordError_ {
-  FeatureGroupName?: string;
-  RecordIdentifierValueAsString?: string;
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  FeatureGroupName?: string | undefined;
+  RecordIdentifierValueAsString?: string | undefined;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type BatchGetRecordErrors = BatchGetRecordError_[];
 export type UnprocessedIdentifiers = BatchGetRecordIdentifier[];
@@ -200,24 +202,24 @@ export type TargetStores = TargetStore[];
 export type TtlDurationUnit = "Seconds" | "Minutes" | "Hours" | "Days" | "Weeks" | (string & {});
 export type TtlDurationValue = number;
 export interface TtlDuration {
-  Unit?: TtlDurationUnit;
-  Value?: number;
+  Unit?: TtlDurationUnit | undefined;
+  Value?: number | undefined;
 }
 export interface BatchWriteRecordEntry {
-  FeatureGroupName?: string;
-  Record?: FeatureValue[];
-  TargetStores?: TargetStore[];
-  TtlDuration?: TtlDuration;
+  FeatureGroupName?: string | undefined;
+  Record?: FeatureValue[] | undefined;
+  TargetStores?: TargetStore[] | undefined;
+  TtlDuration?: TtlDuration | undefined;
 }
 export type BatchWriteRecordEntries = BatchWriteRecordEntry[];
 export interface BatchWriteRecordRequest {
-  Entries?: BatchWriteRecordEntry[];
-  TtlDuration?: TtlDuration;
+  Entries?: BatchWriteRecordEntry[] | undefined;
+  TtlDuration?: TtlDuration | undefined;
 }
 export interface BatchWriteRecordError_ {
-  Entry?: BatchWriteRecordEntry;
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  Entry?: BatchWriteRecordEntry | undefined;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type BatchWriteRecordErrors = BatchWriteRecordError_[];
 export type UnprocessedBatchWriteRecordEntries = BatchWriteRecordEntry[];
@@ -240,48 +242,48 @@ export interface BatchWriteRecordResponse {
 export type DeletionMode = "SoftDelete" | "HardDelete" | (string & {});
 export interface DeleteRecordRequest {
   FeatureGroupName: string;
-  RecordIdentifierValueAsString?: string;
-  EventTime?: string;
-  TargetStores?: TargetStore[];
-  DeletionMode?: DeletionMode;
+  RecordIdentifierValueAsString?: string | undefined;
+  EventTime?: string | undefined;
+  TargetStores?: TargetStore[] | undefined;
+  DeletionMode?: DeletionMode | undefined;
 }
 export interface DeleteRecordResponse {}
 export interface GetRecordRequest {
   FeatureGroupName: string;
-  RecordIdentifierValueAsString?: string;
-  FeatureNames?: string[];
-  ExpirationTimeResponse?: ExpirationTimeResponse;
+  RecordIdentifierValueAsString?: string | undefined;
+  FeatureNames?: string[] | undefined;
+  ExpirationTimeResponse?: ExpirationTimeResponse | undefined;
 }
 export interface GetRecordResponse {
-  Record?: (FeatureValue & { FeatureName: FeatureName })[];
-  ExpiresAt?: string;
+  Record?: (FeatureValue & { FeatureName: FeatureName })[] | undefined;
+  ExpiresAt?: string | undefined;
 }
 export type ListRecordsMaxResults = number;
 export type ListRecordsNextToken = string;
 export interface ListRecordsRequest {
   FeatureGroupName: string;
-  MaxResults?: number;
-  NextToken?: string;
-  IncludeSoftDeletedRecords?: boolean;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  IncludeSoftDeletedRecords?: boolean | undefined;
 }
 export type RecordIdentifierList = string[];
 export interface ListRecordsResponse {
   RecordIdentifiers: string[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface PutRecordRequest {
   FeatureGroupName: string;
-  Record?: FeatureValue[];
-  TargetStores?: TargetStore[];
-  TtlDuration?: TtlDuration;
+  Record?: FeatureValue[] | undefined;
+  TargetStores?: TargetStore[] | undefined;
+  TtlDuration?: TtlDuration | undefined;
 }
 export interface PutRecordResponse {}
 export interface UpdateRecordRequest {
   FeatureGroupName: string;
-  RecordIdentifierValueAsString?: string;
-  Features?: FeatureValue[];
-  TargetStores?: TargetStore[];
-  TtlDuration?: TtlDuration;
+  RecordIdentifierValueAsString?: string | undefined;
+  Features?: FeatureValue[] | undefined;
+  TargetStores?: TargetStore[] | undefined;
+  TtlDuration?: TtlDuration | undefined;
 }
 export interface UpdateRecordResponse {}
 export type BatchGetRecordError =
@@ -294,7 +296,7 @@ export type BatchGetRecordError =
  * Retrieves a batch of `Records` from a `FeatureGroup`.
  */
 export const batchGetRecord: API.OperationMethod<
-  BatchGetRecordRequest,
+  BatchGetRecordRequest & RegionInput,
   BatchGetRecordResponse,
   BatchGetRecordError,
   Credentials | HttpClient.HttpClient
@@ -302,6 +304,7 @@ export const batchGetRecord: API.OperationMethod<
   input: __S(34, __c4, 2) as any as S.Schema<BatchGetRecordRequest>,
   output: __S(39, __c4, 7) as any as S.Schema<BatchGetRecordResponse>,
   errors: [AccessForbidden, InternalFailure, ServiceUnavailable, ValidationError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchGetRecord",
@@ -327,7 +330,7 @@ export type BatchWriteRecordError =
  * `TtlDuration`.
  */
 export const batchWriteRecord: API.OperationMethod<
-  BatchWriteRecordRequest,
+  BatchWriteRecordRequest & RegionInput,
   BatchWriteRecordResponse,
   BatchWriteRecordError,
   Credentials | HttpClient.HttpClient
@@ -335,6 +338,7 @@ export const batchWriteRecord: API.OperationMethod<
   input: __S(58, __c7, 2) as any as S.Schema<BatchWriteRecordRequest>,
   output: __S(61, __c7, 5) as any as S.Schema<BatchWriteRecordResponse>,
   errors: [AccessForbidden, InternalFailure, ResourceNotFound, ServiceUnavailable, ValidationError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchWriteRecord",
@@ -383,7 +387,7 @@ export type DeleteRecordError =
  * enabled, see Delete records from the offline store.
  */
 export const deleteRecord: API.OperationMethod<
-  DeleteRecordRequest,
+  DeleteRecordRequest & RegionInput,
   DeleteRecordResponse,
   DeleteRecordError,
   Credentials | HttpClient.HttpClient
@@ -397,6 +401,7 @@ export const deleteRecord: API.OperationMethod<
     ValidationError,
     FeatureGroupNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRecord",
@@ -418,7 +423,7 @@ export type GetRecordError =
  * `RecordIdentifierValue` is found, then an empty result is returned.
  */
 export const getRecord: API.OperationMethod<
-  GetRecordRequest,
+  GetRecordRequest & RegionInput,
   GetRecordResponse,
   GetRecordError,
   Credentials | HttpClient.HttpClient
@@ -433,6 +438,7 @@ export const getRecord: API.OperationMethod<
     ValidationError,
     FeatureGroupNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecord",
@@ -453,7 +459,7 @@ export type ListRecordsError =
  * records exist without retrieving the full record data.
  */
 export const listRecords: API.PaginatedOperationMethod<
-  ListRecordsRequest,
+  ListRecordsRequest & RegionInput,
   ListRecordsResponse,
   ListRecordsError,
   Credentials | HttpClient.HttpClient,
@@ -462,6 +468,7 @@ export const listRecords: API.PaginatedOperationMethod<
   input: __S(8, __c1, 0) as any as S.Schema<ListRecordsRequest>,
   output: __S(9, __c1, 1) as any as S.Schema<ListRecordsResponse>,
   errors: [AccessForbidden, InternalFailure, ResourceNotFound, ServiceUnavailable, ValidationError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecords",
@@ -504,7 +511,7 @@ export type PutRecordError =
  * the group level `TtlDuration`.
  */
 export const putRecord: API.OperationMethod<
-  PutRecordRequest,
+  PutRecordRequest & RegionInput,
   PutRecordResponse,
   PutRecordError,
   Credentials | HttpClient.HttpClient
@@ -518,6 +525,7 @@ export const putRecord: API.OperationMethod<
     ValidationError,
     FeatureGroupNotFound,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRecord",
@@ -557,7 +565,7 @@ export type UpdateRecordError =
  * `ValidationError`.
  */
 export const updateRecord: API.OperationMethod<
-  UpdateRecordRequest,
+  UpdateRecordRequest & RegionInput,
   UpdateRecordResponse,
   UpdateRecordError,
   Credentials | HttpClient.HttpClient
@@ -572,6 +580,7 @@ export const updateRecord: API.OperationMethod<
     ServiceUnavailable,
     ValidationError,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRecord",

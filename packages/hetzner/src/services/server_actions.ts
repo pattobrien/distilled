@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownHetznerError } from "../errors.ts";
+import { HetznerServiceErrors } from "../errors.ts";
 import { paginatePageNumber } from "../pagination.ts";
 import { HetznerProtocol, type HetznerOpError, type HetznerOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
@@ -115,11 +115,11 @@ export interface AttachServerToNetworkRequest {
   /** ID of an existing network to attach the Server to. */
   network: number;
   /** IP to request to be assigned to this Server; if you do not provide this then you will be auto assigned an IP address. */
-  ip?: string;
+  ip?: string | undefined;
   /** Additional IPs to be assigned to this Server. */
-  alias_ips?: AttachServerToNetworkRequestAliasIpsList;
+  alias_ips?: AttachServerToNetworkRequestAliasIpsList | undefined;
   /** IP range in CIDR block notation of the subnet to attach to. This allows for auto assigning an IP address for a specific subnet. Providing `ip` that is not part of `ip_range` will result in an error. */
-  ip_range?: string;
+  ip_range?: string | undefined;
 }
 /** Status of the Action. */
 export type AttachServerToNetworkResponseActionStatus = "running" | "success" | "error";
@@ -233,9 +233,9 @@ export interface ChangeServerProtectionRequest {
   /** ID of the Server. */
   id: number;
   /** If true, prevents the Server from being deleted (currently delete and rebuild attribute needs to have the same value). */
-  delete?: boolean;
+  delete?: boolean | undefined;
   /** If true, prevents the Server from being rebuilt (currently delete and rebuild attribute needs to have the same value). */
-  rebuild?: boolean;
+  rebuild?: boolean | undefined;
 }
 /** Status of the Action. */
 export type ChangeServerProtectionResponseActionStatus = "running" | "success" | "error";
@@ -314,11 +314,11 @@ export interface CreateServerImageRequest {
   /** ID of the Server. */
   id: number;
   /** Description of the Image, will be auto-generated if not set. */
-  description?: string;
+  description?: string | undefined;
   /** Type of Image to create. */
-  type?: CreateServerImageRequestType | (string & {});
+  type?: CreateServerImageRequestType | (string & {}) | undefined;
   /** User-defined labels (`key/value` pairs) for the Resource. For more information, see "[Labels](#description/labels)". */
-  labels?: CreateServerImageRequestLabelsMap;
+  labels?: CreateServerImageRequestLabelsMap | undefined;
 }
 /** Type of the Image. */
 export type CreateServerImageResponseImageType = "system" | "app" | "snapshot" | "backup";
@@ -383,11 +383,9 @@ export interface CreateServerImageResponseImage {
   /** Operating system version. */
   os_version: string | null;
   /** Indicates that rapid deploy of the Image is available. */
-  rapid_deploy?: boolean;
+  rapid_deploy?: boolean | undefined;
   /** Protection configuration for the Resource. */
   protection: CreateServerImageResponseImageProtection;
-  /** **Deprecated:** This field is deprecated, use the deprecation object instead. Point in time when the Image is considered to be deprecated (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
-  deprecated: string | null;
   /** Describes if, when and how the resource is deprecated. If this field is set to `null` the resource is not deprecated. If a value is set, it is considered deprecated. */
   deprecation: CreateServerImageResponseImageDeprecation | null;
   /** Point in time where the Image was deleted (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
@@ -425,8 +423,8 @@ export interface CreateServerImageResponseAction {
   error: AddServerToPlacementGroupResponseActionError | null;
 }
 export interface CreateServerImageResponse {
-  image?: CreateServerImageResponseImage;
-  action?: CreateServerImageResponseAction;
+  image?: CreateServerImageResponseImage | undefined;
+  action?: CreateServerImageResponseAction | undefined;
 }
 export interface DetachServerFromNetworkRequest {
   /** ID of the Server. */
@@ -609,9 +607,9 @@ export interface EnableServerRescueRequest {
   /** ID of the Server. */
   id: number;
   /** Type of rescue system to boot. */
-  type?: EnableServerRescueRequestType | (string & {});
+  type?: EnableServerRescueRequestType | (string & {}) | undefined;
   /** Array of SSH key IDs which should be injected into the rescue system. */
-  ssh_keys?: EnableServerRescueRequestSshKeysList;
+  ssh_keys?: EnableServerRescueRequestSshKeysList | undefined;
 }
 /** Status of the Action. */
 export type EnableServerRescueResponseActionStatus = "running" | "success" | "error";
@@ -642,8 +640,8 @@ export interface EnableServerRescueResponseAction {
 }
 export interface EnableServerRescueResponse {
   /** Password that will be set for this Server once the Action succeeds. */
-  root_password?: string | Redacted.Redacted<string>;
-  action?: EnableServerRescueResponseAction;
+  root_password?: string | Redacted.Redacted<string> | undefined;
+  action?: EnableServerRescueResponseAction | undefined;
 }
 export interface GetServersActionRequest {
   /** ID of the Action. */
@@ -707,13 +705,13 @@ export interface ListServerActionsRequest {
   /** ID of the Server. */
   id: number;
   /** Sort actions by field and direction. May be used multiple times. For more information, see "[Sorting](#description/sorting)". */
-  sort?: ListServerActionsRequestSortList;
+  sort?: ListServerActionsRequestSortList | undefined;
   /** Filter the actions by status. May be used multiple times. The response will only contain actions matching the specified statuses. */
-  status?: ListServerActionsRequestStatusList;
+  status?: ListServerActionsRequestStatusList | undefined;
   /** Page number to return. For more information, see "[Pagination](#description/pagination)". */
-  page?: number;
+  page?: number | undefined;
   /** Maximum number of entries returned per page. For more information, see "[Pagination](#description/pagination)". */
-  per_page?: number;
+  per_page?: number | undefined;
 }
 /** Status of the Action. */
 export type ListServerActionsResponseActionsItemStatus = "running" | "success" | "error";
@@ -794,15 +792,15 @@ export type ListServersActionsRequestStatusList = Array<
 >;
 export interface ListServersActionsRequest {
   /** Filter the actions by ID. May be used multiple times. The response will only contain actions matching the specified IDs. */
-  id?: ListServersActionsRequestIdList;
+  id?: ListServersActionsRequestIdList | undefined;
   /** Sort actions by field and direction. May be used multiple times. For more information, see "[Sorting](#description/sorting)". */
-  sort?: ListServersActionsRequestSortList;
+  sort?: ListServersActionsRequestSortList | undefined;
   /** Filter the actions by status. May be used multiple times. The response will only contain actions matching the specified statuses. */
-  status?: ListServersActionsRequestStatusList;
+  status?: ListServersActionsRequestStatusList | undefined;
   /** Page number to return. For more information, see "[Pagination](#description/pagination)". */
-  page?: number;
+  page?: number | undefined;
   /** Maximum number of entries returned per page. For more information, see "[Pagination](#description/pagination)". */
-  per_page?: number;
+  per_page?: number | undefined;
 }
 /** Status of the Action. */
 export type ListServersActionsResponseActionsItemStatus = "running" | "success" | "error";
@@ -948,7 +946,7 @@ export interface RebuildServerRequest {
   /** ID or name of Image to rebuilt from. */
   image: string;
   /** Cloud-Init user data to use during Server rebuild. This field is limited to 32KiB. If not specified, the Server's previous user_data value will be re-used (if any was set). */
-  user_data?: string;
+  user_data?: string | undefined;
 }
 /** Status of the Action. */
 export type RebuildServerResponseActionStatus = "running" | "success" | "error";
@@ -979,8 +977,8 @@ export interface RebuildServerResponseAction {
 }
 export interface RebuildServerResponse {
   /** New root password when not using SSH keys. */
-  root_password?: string | Redacted.Redacted<string> | null;
-  action?: RebuildServerResponseAction;
+  root_password?: string | Redacted.Redacted<string> | null | undefined;
+  action?: RebuildServerResponseAction | undefined;
 }
 export interface RemoveServerFromPlacementGroupRequest {
   /** ID of the Server. */
@@ -1122,8 +1120,8 @@ export interface ResetServerPasswordResponseAction {
 }
 export interface ResetServerPasswordResponse {
   /** Password that will be set for this Server once the Action succeeds. */
-  root_password?: string | Redacted.Redacted<string>;
-  action?: ResetServerPasswordResponseAction;
+  root_password?: string | Redacted.Redacted<string> | undefined;
+  action?: ResetServerPasswordResponseAction | undefined;
 }
 export interface ShutdownServerRequest {
   /** ID of the Server. */
@@ -1169,7 +1167,8 @@ export const addServerToPlacementGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<AddServerToPlacementGroupRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<AddServerToPlacementGroupResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1186,7 +1185,8 @@ export const attachServerIso: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c3, 0) as any as S.Schema<AttachServerIsoRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<AttachServerIsoResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1203,7 +1203,8 @@ export const attachServerToNetwork: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c17, 0) as any as S.Schema<AttachServerToNetworkRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<AttachServerToNetworkResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1220,7 +1221,8 @@ export const changeServerAliasIps: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(200, __c25, 0) as any as S.Schema<ChangeServerAliasIpsRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<ChangeServerAliasIpsResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1237,7 +1239,8 @@ export const changeServerDnsPtr: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c26, 0) as any as S.Schema<ChangeServerDnsPtrRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<ChangeServerDnsPtrResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1254,7 +1257,8 @@ export const changeServerProtection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(216, __c27, 0) as any as S.Schema<ChangeServerProtectionRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<ChangeServerProtectionResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1271,7 +1275,8 @@ export const changeServerType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c28, 0) as any as S.Schema<ChangeServerTypeRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<ChangeServerTypeResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1288,7 +1293,8 @@ export const createServerImage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(233, __c29, 1) as any as S.Schema<CreateServerImageRequest>,
   output: __S(238, __c29, 6) as any as S.Schema<CreateServerImageResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1305,7 +1311,8 @@ export const detachServerFromNetwork: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c30, 0) as any as S.Schema<DetachServerFromNetworkRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DetachServerFromNetworkResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1322,7 +1329,8 @@ export const detachServerIso: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c31, 0) as any as S.Schema<DetachServerIsoRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DetachServerIsoResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1339,7 +1347,8 @@ export const disableServerBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c4, 0) as any as S.Schema<DisableServerBackupRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DisableServerBackupResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1356,7 +1365,8 @@ export const disableServerRescue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c5, 0) as any as S.Schema<DisableServerRescueRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<DisableServerRescueResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1373,7 +1383,8 @@ export const enableServerBackup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c6, 0) as any as S.Schema<EnableServerBackupRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<EnableServerBackupResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1390,7 +1401,8 @@ export const enableServerRescue: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c7, 0) as any as S.Schema<EnableServerRescueRequest>,
   output: __S(72, __c9, 0) as any as S.Schema<EnableServerRescueResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1407,7 +1419,8 @@ export const getServersAction: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c10, 0) as any as S.Schema<GetServersActionRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<GetServersActionResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1426,7 +1439,8 @@ export const listServerActions: API.PaginatedOperationMethod<
   () => ({
     input: __S(88, __c11, 0) as any as S.Schema<ListServerActionsRequest>,
     output: __S(100, __c12, 4) as any as S.Schema<ListServerActionsResponse>,
-    errors: [UnknownHetznerError],
+    errors: [],
+    serviceErrors: HetznerServiceErrors,
     protocol: HetznerProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -1454,7 +1468,8 @@ export const listServersActions: API.PaginatedOperationMethod<
   () => ({
     input: __S(104, __c13, 0) as any as S.Schema<ListServersActionsRequest>,
     output: __S(100, __c12, 4) as any as S.Schema<ListServersActionsResponse>,
-    errors: [UnknownHetznerError],
+    errors: [],
+    serviceErrors: HetznerServiceErrors,
     protocol: HetznerProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -1480,7 +1495,8 @@ export const poweroffServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c14, 0) as any as S.Schema<PoweroffServerRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<PoweroffServerResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1497,7 +1513,8 @@ export const poweronServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(120, __c15, 0) as any as S.Schema<PoweronServerRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<PoweronServerResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1514,7 +1531,8 @@ export const rebootServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c16, 0) as any as S.Schema<RebootServerRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<RebootServerResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1531,7 +1549,8 @@ export const rebuildServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(152, __c19, 0) as any as S.Schema<RebuildServerRequest>,
   output: __S(153, __c19, 1) as any as S.Schema<RebuildServerResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1548,7 +1567,8 @@ export const removeServerFromPlacementGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c20, 0) as any as S.Schema<RemoveServerFromPlacementGroupRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<RemoveServerFromPlacementGroupResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1565,7 +1585,8 @@ export const requestServerConsole: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c21, 0) as any as S.Schema<RequestServerConsoleRequest>,
   output: __S(169, __c21, 1) as any as S.Schema<RequestServerConsoleResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1582,7 +1603,8 @@ export const resetServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c22, 0) as any as S.Schema<ResetServerRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<ResetServerResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1599,7 +1621,8 @@ export const resetServerPassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c23, 0) as any as S.Schema<ResetServerPasswordRequest>,
   output: __S(72, __c9, 0) as any as S.Schema<ResetServerPasswordResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1616,7 +1639,8 @@ export const shutdownServer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c24, 0) as any as S.Schema<ShutdownServerRequest>,
   output: __S(16, __c2, 0) as any as S.Schema<ShutdownServerResponse>,
-  errors: [UnknownHetznerError],
+  errors: [],
+  serviceErrors: HetznerServiceErrors,
   protocol: HetznerProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2063,7 +2087,6 @@ function __c29(j: number): any {
           os_version: S.NullOr(S.String),
           rapid_deploy: S.optional(S.Boolean),
           protection: __S(235, __c29, 3),
-          deprecated: S.NullOr(S.String),
           deprecation: S.NullOr(__S(236, __c29, 4)),
           deleted: S.NullOr(S.String),
           labels: __S(232, __c29, 0),

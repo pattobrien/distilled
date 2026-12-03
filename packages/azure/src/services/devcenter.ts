@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -52,9 +52,15 @@ export interface AttachedNetworkConnectionPropertiesInput {
   /** The resource ID of the NetworkConnection you want to attach. */
   networkConnectionId: string;
   /** Health check status values */
-  healthCheckStatus?: AttachedNetworkConnectionPropertiesInputHealthCheckStatus | (string & {});
+  healthCheckStatus?:
+    | AttachedNetworkConnectionPropertiesInputHealthCheckStatus
+    | (string & {})
+    | undefined;
   /** Active Directory join type */
-  domainJoinType?: AttachedNetworkConnectionPropertiesInputDomainJoinType | (string & {});
+  domainJoinType?:
+    | AttachedNetworkConnectionPropertiesInputDomainJoinType
+    | (string & {})
+    | undefined;
 }
 export interface AttachedNetworksCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -66,7 +72,7 @@ export interface AttachedNetworksCreateOrUpdateRequest {
   /** The name of the attached NetworkConnection. */
   attachedNetworkConnectionName: string;
   /** Attached NetworkConnection properties. */
-  properties?: AttachedNetworkConnectionPropertiesInput;
+  properties?: AttachedNetworkConnectionPropertiesInput | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -75,17 +81,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Provisioning state of the resource. */
 export type AttachedNetworkConnectionPropertiesProvisioningState =
@@ -122,27 +128,27 @@ export type AttachedNetworkConnectionPropertiesDomainJoinType =
 /** Properties of an attached NetworkConnection. */
 export interface AttachedNetworkConnectionProperties {
   /** Provisioning state of the resource. */
-  provisioningState?: AttachedNetworkConnectionPropertiesProvisioningState;
+  provisioningState?: AttachedNetworkConnectionPropertiesProvisioningState | undefined;
   /** The resource ID of the NetworkConnection you want to attach. */
   networkConnectionId: string;
   /** The geo-location where the NetworkConnection resource specified in 'networkConnectionResourceId' property lives. */
-  networkConnectionLocation?: string;
+  networkConnectionLocation?: string | undefined;
   /** Health check status values */
-  healthCheckStatus?: AttachedNetworkConnectionPropertiesHealthCheckStatus;
+  healthCheckStatus?: AttachedNetworkConnectionPropertiesHealthCheckStatus | undefined;
   /** Active Directory join type */
-  domainJoinType?: AttachedNetworkConnectionPropertiesDomainJoinType;
+  domainJoinType?: AttachedNetworkConnectionPropertiesDomainJoinType | undefined;
 }
 export interface AttachedNetworksCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Attached NetworkConnection properties. */
-  properties?: AttachedNetworkConnectionProperties;
+  properties?: AttachedNetworkConnectionProperties | undefined;
 }
 export interface CancelProjectCatalogImageDefinitionBuildRequest {
   /** The ID of the target subscription. */
@@ -159,19 +165,19 @@ export interface CancelProjectCatalogImageDefinitionBuildRequest {
   buildName: string;
 }
 export interface CancelProjectCatalogImageDefinitionBuildResponse {
-  azureAsyncOperation?: string;
-  location?: string;
+  azureAsyncOperation?: string | undefined;
+  location?: string | undefined;
 }
 /** Properties for a Git repository catalog. */
 export interface GitCatalog {
   /** Git URI. */
-  uri?: string;
+  uri?: string | undefined;
   /** Git branch. */
-  branch?: string;
+  branch?: string | undefined;
   /** A reference to the Key Vault secret containing a security token to authenticate to a Git repository. */
-  secretIdentifier?: string;
+  secretIdentifier?: string | undefined;
   /** The folder where the catalog items can be found inside the repository. */
-  path?: string;
+  path?: string | undefined;
 }
 /** Indicates the type of sync that is configured for the catalog. */
 export type CatalogPropertiesInputSyncType = "Manual" | "Scheduled";
@@ -180,13 +186,13 @@ export type CatalogPropertiesInputTagsMap = { [key: string]: string | undefined 
 /** Properties of a catalog. */
 export interface CatalogPropertiesInput {
   /** Properties for a GitHub catalog type. */
-  gitHub?: GitCatalog;
+  gitHub?: GitCatalog | undefined;
   /** Properties for an Azure DevOps catalog type. */
-  adoGit?: GitCatalog;
+  adoGit?: GitCatalog | undefined;
   /** Indicates the type of sync that is configured for the catalog. */
-  syncType?: CatalogPropertiesInputSyncType | (string & {});
+  syncType?: CatalogPropertiesInputSyncType | (string & {}) | undefined;
   /** Resource tags. */
-  tags?: CatalogPropertiesInputTagsMap;
+  tags?: CatalogPropertiesInputTagsMap | undefined;
 }
 export interface CatalogsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -198,7 +204,7 @@ export interface CatalogsCreateOrUpdateRequest {
   /** The name of the Catalog. */
   catalogName: string;
   /** Catalog properties. */
-  properties?: CatalogPropertiesInput;
+  properties?: CatalogPropertiesInput | undefined;
 }
 /** Indicates the type of sync that is configured for the catalog. */
 export type CatalogPropertiesSyncType = "Manual" | "Scheduled";
@@ -231,56 +237,56 @@ export type SyncStatsSyncedCatalogItemTypesList = Array<CatalogItemType>;
 /** Stats of the synchronization. */
 export interface SyncStats {
   /** Count of catalog items added during synchronization. */
-  added?: number;
+  added?: number | undefined;
   /** Count of catalog items updated during synchronization. */
-  updated?: number;
+  updated?: number | undefined;
   /** Count of catalog items that were unchanged during synchronization. */
-  unchanged?: number;
+  unchanged?: number | undefined;
   /** Count of catalog items removed during synchronization. */
-  removed?: number;
+  removed?: number | undefined;
   /** Count of catalog items that had validation errors during synchronization. */
-  validationErrors?: number;
+  validationErrors?: number | undefined;
   /** Count of synchronization errors that occured during synchronization. */
-  synchronizationErrors?: number;
+  synchronizationErrors?: number | undefined;
   /** Indicates catalog item types that were synced. */
-  syncedCatalogItemTypes?: SyncStatsSyncedCatalogItemTypesList;
+  syncedCatalogItemTypes?: SyncStatsSyncedCatalogItemTypesList | undefined;
 }
 /** The connection state of the catalog. */
 export type CatalogPropertiesConnectionState = "Connected" | "Disconnected";
 /** Properties of a catalog. */
 export interface CatalogProperties {
   /** Properties for a GitHub catalog type. */
-  gitHub?: GitCatalog;
+  gitHub?: GitCatalog | undefined;
   /** Properties for an Azure DevOps catalog type. */
-  adoGit?: GitCatalog;
+  adoGit?: GitCatalog | undefined;
   /** Indicates the type of sync that is configured for the catalog. */
-  syncType?: CatalogPropertiesSyncType;
+  syncType?: CatalogPropertiesSyncType | undefined;
   /** Resource tags. */
-  tags?: CatalogPropertiesTagsMap;
+  tags?: CatalogPropertiesTagsMap | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: CatalogPropertiesProvisioningState;
+  provisioningState?: CatalogPropertiesProvisioningState | undefined;
   /** The synchronization state of the catalog. */
-  syncState?: CatalogPropertiesSyncState;
+  syncState?: CatalogPropertiesSyncState | undefined;
   /** Stats of the latest synchronization. */
-  lastSyncStats?: SyncStats;
+  lastSyncStats?: SyncStats | undefined;
   /** The connection state of the catalog. */
-  connectionState?: CatalogPropertiesConnectionState;
+  connectionState?: CatalogPropertiesConnectionState | undefined;
   /** When the catalog was last connected. */
-  lastConnectionTime?: string;
+  lastConnectionTime?: string | undefined;
   /** When the catalog was last synced. */
-  lastSyncTime?: string;
+  lastSyncTime?: string | undefined;
 }
 export interface CatalogsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Catalog properties. */
-  properties?: CatalogProperties;
+  properties?: CatalogProperties | undefined;
 }
 export interface ConnectCatalogRequest {
   /** The ID of the target subscription. */
@@ -293,7 +299,7 @@ export interface ConnectCatalogRequest {
   catalogName: string;
 }
 export interface ConnectCatalogResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface ConnectProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -306,7 +312,7 @@ export interface ConnectProjectCatalogRequest {
   catalogName: string;
 }
 export interface ConnectProjectCatalogResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteAttachedNetworkRequest {
   /** The ID of the target subscription. */
@@ -319,7 +325,7 @@ export interface DeleteAttachedNetworkRequest {
   attachedNetworkConnectionName: string;
 }
 export interface DeleteAttachedNetworkResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteCatalogRequest {
   /** The ID of the target subscription. */
@@ -332,7 +338,7 @@ export interface DeleteCatalogRequest {
   catalogName: string;
 }
 export interface DeleteCatalogResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteDevBoxDefinitionRequest {
   /** The ID of the target subscription. */
@@ -345,7 +351,7 @@ export interface DeleteDevBoxDefinitionRequest {
   devBoxDefinitionName: string;
 }
 export interface DeleteDevBoxDefinitionResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteDevCenterRequest {
   /** The ID of the target subscription. */
@@ -356,7 +362,7 @@ export interface DeleteDevCenterRequest {
   devCenterName: string;
 }
 export interface DeleteDevCenterResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteEnvironmentTypeRequest {
   /** The ID of the target subscription. */
@@ -380,7 +386,7 @@ export interface DeleteGalleryRequest {
   galleryName: string;
 }
 export interface DeleteGalleryResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteNetworkConnectionRequest {
   /** The ID of the target subscription. */
@@ -391,7 +397,7 @@ export interface DeleteNetworkConnectionRequest {
   networkConnectionName: string;
 }
 export interface DeleteNetworkConnectionResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeletePoolRequest {
   /** The ID of the target subscription. */
@@ -404,7 +410,7 @@ export interface DeletePoolRequest {
   poolName: string;
 }
 export interface DeletePoolResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteProjectRequest {
   /** The ID of the target subscription. */
@@ -415,7 +421,7 @@ export interface DeleteProjectRequest {
   projectName: string;
 }
 export interface DeleteProjectResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -428,7 +434,7 @@ export interface DeleteProjectCatalogRequest {
   catalogName: string;
 }
 export interface DeleteProjectCatalogResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteProjectEnvironmentTypeRequest {
   /** The ID of the target subscription. */
@@ -452,7 +458,7 @@ export interface DeleteProjectPolicyRequest {
   projectPolicyName: string;
 }
 export interface DeleteProjectPolicyResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteScheduleRequest {
   /** The ID of the target subscription. */
@@ -466,17 +472,17 @@ export interface DeleteScheduleRequest {
   /** The name of the schedule that uniquely identifies it. */
   scheduleName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
 }
 export interface DeleteScheduleResponse {
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource tags. */
 export type DevBoxDefinitionsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
 /** Image reference information */
 export interface DevBoxDefinitionPropertiesInputImageReference {
   /** Image ID, or Image version ID. When Image ID is provided, its latest version will be used. */
-  id?: string;
+  id?: string | undefined;
 }
 /** This field is required to be implemented by the Resource Provider if the service has more than one tier, but is not required on a PUT. */
 export type SkuTier = "Free" | "Basic" | "Standard" | "Premium";
@@ -484,13 +490,13 @@ export type SkuTier = "Free" | "Basic" | "Standard" | "Premium";
 export interface DevBoxDefinitionPropertiesInputSku {
   /** The name of the SKU. E.g. P3. It is typically a letter+number code */
   name: string;
-  tier?: SkuTier | (string & {});
+  tier?: SkuTier | (string & {}) | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 /** Indicates whether hibernate is enabled/disabled. */
 export type HibernateSupport = "Disabled" | "Enabled";
@@ -504,9 +510,9 @@ export type DevBoxDefinitionPropertiesInputImageValidationStatus =
 /** Image validation error details */
 export interface DevBoxDefinitionPropertiesInputImageValidationErrorDetails {
   /** An identifier for the error. */
-  code?: string;
+  code?: string | undefined;
   /** A message describing the error. */
-  message?: string;
+  message?: string | undefined;
 }
 /** Catalog resource validation status */
 export type DevBoxDefinitionPropertiesInputValidationStatus =
@@ -524,17 +530,22 @@ export interface DevBoxDefinitionPropertiesInput {
   /** The resource model definition representing SKU */
   sku: DevBoxDefinitionPropertiesInputSku;
   /** The storage type used for the Operating System disk of Dev Boxes created using this definition. */
-  osStorageType?: string;
+  osStorageType?: string | undefined;
   /** Indicates whether Dev Boxes created with this definition are capable of hibernation. Not all images are capable of supporting hibernation. To find out more see https://aka.ms/devbox/hibernate */
-  hibernateSupport?: HibernateSupport | (string & {});
+  hibernateSupport?: HibernateSupport | (string & {}) | undefined;
   /** Image validation status */
-  imageValidationStatus?: DevBoxDefinitionPropertiesInputImageValidationStatus | (string & {});
+  imageValidationStatus?:
+    | DevBoxDefinitionPropertiesInputImageValidationStatus
+    | (string & {})
+    | undefined;
   /** Image validation error details */
-  imageValidationErrorDetails?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails;
+  imageValidationErrorDetails?:
+    | DevBoxDefinitionPropertiesInputImageValidationErrorDetails
+    | undefined;
   /** Catalog resource validation status */
-  validationStatus?: DevBoxDefinitionPropertiesInputValidationStatus | (string & {});
+  validationStatus?: DevBoxDefinitionPropertiesInputValidationStatus | (string & {}) | undefined;
   /** Image reference information */
-  activeImageReference?: DevBoxDefinitionPropertiesInputImageReference;
+  activeImageReference?: DevBoxDefinitionPropertiesInputImageReference | undefined;
 }
 export interface DevBoxDefinitionsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -546,32 +557,32 @@ export interface DevBoxDefinitionsCreateOrUpdateRequest {
   /** The name of the Dev Box definition. */
   devBoxDefinitionName: string;
   /** Resource tags. */
-  tags?: DevBoxDefinitionsCreateOrUpdateRequestTagsMap;
+  tags?: DevBoxDefinitionsCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Dev Box definition properties */
-  properties?: DevBoxDefinitionPropertiesInput;
+  properties?: DevBoxDefinitionPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type DevBoxDefinitionsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 /** Image reference information */
 export interface DevBoxDefinitionPropertiesImageReference {
   /** Image ID, or Image version ID. When Image ID is provided, its latest version will be used. */
-  id?: string;
+  id?: string | undefined;
   /** The actual version of the image after use. When id references a gallery image latest version, this will indicate the actual version in use. */
-  exactVersion?: string;
+  exactVersion?: string | undefined;
 }
 /** The resource model definition representing SKU */
 export interface DevBoxDefinitionPropertiesSku {
   /** The name of the SKU. E.g. P3. It is typically a letter+number code */
   name: string;
-  tier?: SkuTier;
+  tier?: SkuTier | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 /** Provisioning state of the resource. */
 export type DevBoxDefinitionPropertiesProvisioningState =
@@ -617,35 +628,37 @@ export interface DevBoxDefinitionProperties {
   /** The resource model definition representing SKU */
   sku: DevBoxDefinitionPropertiesSku;
   /** The storage type used for the Operating System disk of Dev Boxes created using this definition. */
-  osStorageType?: string;
+  osStorageType?: string | undefined;
   /** Indicates whether Dev Boxes created with this definition are capable of hibernation. Not all images are capable of supporting hibernation. To find out more see https://aka.ms/devbox/hibernate */
-  hibernateSupport?: HibernateSupport;
+  hibernateSupport?: HibernateSupport | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: DevBoxDefinitionPropertiesProvisioningState;
+  provisioningState?: DevBoxDefinitionPropertiesProvisioningState | undefined;
   /** Image validation status */
-  imageValidationStatus?: DevBoxDefinitionPropertiesImageValidationStatus;
+  imageValidationStatus?: DevBoxDefinitionPropertiesImageValidationStatus | undefined;
   /** Image validation error details */
-  imageValidationErrorDetails?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails;
+  imageValidationErrorDetails?:
+    | DevBoxDefinitionPropertiesInputImageValidationErrorDetails
+    | undefined;
   /** Catalog resource validation status */
-  validationStatus?: DevBoxDefinitionPropertiesValidationStatus;
+  validationStatus?: DevBoxDefinitionPropertiesValidationStatus | undefined;
   /** Image reference information */
-  activeImageReference?: DevBoxDefinitionPropertiesImageReference;
+  activeImageReference?: DevBoxDefinitionPropertiesImageReference | undefined;
 }
 export interface DevBoxDefinitionsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DevBoxDefinitionsCreateOrUpdateResponseTagsMap;
+  tags?: DevBoxDefinitionsCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Dev Box definition properties */
-  properties?: DevBoxDefinitionProperties;
+  properties?: DevBoxDefinitionProperties | undefined;
 }
 /** Resource tags. */
 export type DevCentersCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -659,55 +672,64 @@ export interface EncryptionCustomerManagedKeyEncryptionKeyEncryptionKeyIdentity 
   /** Values can be systemAssignedIdentity or userAssignedIdentity */
   identityType?:
     | EncryptionCustomerManagedKeyEncryptionKeyEncryptionKeyIdentityIdentityType
-    | (string & {});
+    | (string & {})
+    | undefined;
   /** user assigned identity to use for accessing key encryption key Url. Ex: /subscriptions/fa5fc227-a624-475e-b696-cdd604c735bc/resourceGroups/<resource group>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myId. Mutually exclusive with identityType systemAssignedIdentity and delegatedResourceIdentity. */
-  userAssignedIdentityResourceId?: string;
+  userAssignedIdentityResourceId?: string | undefined;
   /** delegated identity to use for accessing key encryption key Url. Ex: /subscriptions/fa5fc227-a624-475e-b696-cdd604c735bc/resourceGroups/<resource group>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myId. Mutually exclusive with identityType systemAssignedIdentity and userAssignedIdentity - internal use only. */
-  delegatedIdentityClientId?: string;
+  delegatedIdentityClientId?: string | undefined;
 }
 /** All Customer-managed key encryption properties for the resource. */
 export interface EncryptionCustomerManagedKeyEncryption {
   /** All identity configuration for Customer-managed key settings defining which identity should be used to auth to Key Vault. */
-  keyEncryptionKeyIdentity?: EncryptionCustomerManagedKeyEncryptionKeyEncryptionKeyIdentity;
+  keyEncryptionKeyIdentity?:
+    | EncryptionCustomerManagedKeyEncryptionKeyEncryptionKeyIdentity
+    | undefined;
   /** key encryption key Url, versioned or non-versioned. Ex: https://contosovault.vault.azure.net/keys/contosokek/562a4bb76b524a1493a6afe8e536ee78 or https://contosovault.vault.azure.net/keys/contosokek. */
-  keyEncryptionKeyUrl?: string;
+  keyEncryptionKeyUrl?: string | undefined;
 }
 export interface Encryption {
   /** All Customer-managed key encryption properties for the resource. */
-  customerManagedKeyEncryption?: EncryptionCustomerManagedKeyEncryption;
+  customerManagedKeyEncryption?: EncryptionCustomerManagedKeyEncryption | undefined;
 }
 /** Catalog item sync types enable or disable status. Indicates whether project catalogs are allowed to sync catalog items under projects associated to this dev center. */
 export type CatalogItemSyncEnableStatus = "Enabled" | "Disabled";
 /** Project catalog settings for project catalogs under a project associated to this dev center. */
 export interface DevCenterProjectCatalogSettings {
   /** Whether project catalogs associated with projects in this dev center can be configured to sync catalog items. */
-  catalogItemSyncEnableStatus?: CatalogItemSyncEnableStatus | (string & {});
+  catalogItemSyncEnableStatus?: CatalogItemSyncEnableStatus | (string & {}) | undefined;
 }
 /** Indicates whether pools in this Dev Center can use Microsoft Hosted Networks. Defaults to Enabled if not set. */
 export type MicrosoftHostedNetworkEnableStatus = "Enabled" | "Disabled";
 /** Network settings for the Dev Center. */
 export interface DevCenterNetworkSettings {
-  microsoftHostedNetworkEnableStatus?: MicrosoftHostedNetworkEnableStatus | (string & {});
+  microsoftHostedNetworkEnableStatus?:
+    | MicrosoftHostedNetworkEnableStatus
+    | (string & {})
+    | undefined;
 }
 /** Setting to be used when determining whether to install the Azure Monitor Agent service on Dev Boxes that belong to this dev center. */
 export type InstallAzureMonitorAgentEnableStatus = "Enabled" | "Disabled";
 /** Provisioning settings that apply to all Dev Boxes created in this dev center */
 export interface DevBoxProvisioningSettings {
   /** Whether project catalogs associated with projects in this dev center can be configured to sync catalog items. */
-  installAzureMonitorAgentEnableStatus?: InstallAzureMonitorAgentEnableStatus | (string & {});
+  installAzureMonitorAgentEnableStatus?:
+    | InstallAzureMonitorAgentEnableStatus
+    | (string & {})
+    | undefined;
 }
 /** Properties of the devcenter. */
 export interface DevCenterPropertiesInput {
   /** Encryption settings to be used for server-side encryption for proprietary content (such as catalogs, logs, customizations). */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** The display name of the devcenter. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Dev Center settings to be used when associating a project with a catalog. */
-  projectCatalogSettings?: DevCenterProjectCatalogSettings;
+  projectCatalogSettings?: DevCenterProjectCatalogSettings | undefined;
   /** Network settings that will be enforced on network resources associated with the Dev Center. */
-  networkSettings?: DevCenterNetworkSettings;
+  networkSettings?: DevCenterNetworkSettings | undefined;
   /** Settings to be used in the provisioning of all Dev Boxes that belong to this dev center. */
-  devBoxProvisioningSettings?: DevBoxProvisioningSettings;
+  devBoxProvisioningSettings?: DevBoxProvisioningSettings | undefined;
 }
 /** Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed). */
 export type ManagedServiceIdentityType =
@@ -722,7 +744,7 @@ export type UserAssignedIdentitiesInput = { [key: string]: UserAssignedIdentityI
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface DevCentersCreateOrUpdateRequestIdentity {
   type: ManagedServiceIdentityType | (string & {});
-  userAssignedIdentities?: UserAssignedIdentitiesInput;
+  userAssignedIdentities?: UserAssignedIdentitiesInput | undefined;
 }
 export interface DevCentersCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -732,13 +754,13 @@ export interface DevCentersCreateOrUpdateRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** Resource tags. */
-  tags?: DevCentersCreateOrUpdateRequestTagsMap;
+  tags?: DevCentersCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** DevCenter properties */
-  properties?: DevCenterPropertiesInput;
+  properties?: DevCenterPropertiesInput | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateRequestIdentity;
+  identity?: DevCentersCreateOrUpdateRequestIdentity | undefined;
 }
 /** Resource tags. */
 export type DevCentersCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -763,60 +785,60 @@ export type DevCenterPropertiesProvisioningState =
 /** Properties of the devcenter. */
 export interface DevCenterProperties {
   /** Encryption settings to be used for server-side encryption for proprietary content (such as catalogs, logs, customizations). */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** The display name of the devcenter. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Dev Center settings to be used when associating a project with a catalog. */
-  projectCatalogSettings?: DevCenterProjectCatalogSettings;
+  projectCatalogSettings?: DevCenterProjectCatalogSettings | undefined;
   /** Network settings that will be enforced on network resources associated with the Dev Center. */
-  networkSettings?: DevCenterNetworkSettings;
+  networkSettings?: DevCenterNetworkSettings | undefined;
   /** Settings to be used in the provisioning of all Dev Boxes that belong to this dev center. */
-  devBoxProvisioningSettings?: DevBoxProvisioningSettings;
+  devBoxProvisioningSettings?: DevBoxProvisioningSettings | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: DevCenterPropertiesProvisioningState;
+  provisioningState?: DevCenterPropertiesProvisioningState | undefined;
   /** The URI of the Dev Center. */
-  devCenterUri?: string;
+  devCenterUri?: string | undefined;
 }
 /** User assigned identity properties */
 export interface UserAssignedIdentity {
   /** The principal ID of the assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The client ID of the assigned identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
 export type UserAssignedIdentities = { [key: string]: UserAssignedIdentity | undefined };
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface DevCentersCreateOrUpdateResponseIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: ManagedServiceIdentityType;
-  userAssignedIdentities?: UserAssignedIdentities;
+  userAssignedIdentities?: UserAssignedIdentities | undefined;
 }
 export interface DevCentersCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DevCentersCreateOrUpdateResponseTagsMap;
+  tags?: DevCentersCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** DevCenter properties */
-  properties?: DevCenterProperties;
+  properties?: DevCenterProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
 }
 /** Properties of an environment type. */
 export interface EnvironmentTypePropertiesInput {
   /** The display name of the environment type. */
-  displayName?: string;
+  displayName?: string | undefined;
 }
 /** Resource tags. */
 export type EnvironmentTypesCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -830,9 +852,9 @@ export interface EnvironmentTypesCreateOrUpdateRequest {
   /** The name of the environment type. */
   environmentTypeName: string;
   /** Properties of an environment type. */
-  properties?: EnvironmentTypePropertiesInput;
+  properties?: EnvironmentTypePropertiesInput | undefined;
   /** Resource tags. */
-  tags?: EnvironmentTypesCreateOrUpdateRequestTagsMap;
+  tags?: EnvironmentTypesCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Provisioning state of the resource. */
 export type EnvironmentTypePropertiesProvisioningState =
@@ -855,63 +877,63 @@ export type EnvironmentTypePropertiesProvisioningState =
 /** Properties of an environment type. */
 export interface EnvironmentTypeProperties {
   /** The display name of the environment type. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: EnvironmentTypePropertiesProvisioningState;
+  provisioningState?: EnvironmentTypePropertiesProvisioningState | undefined;
 }
 /** Resource tags. */
 export type EnvironmentTypesCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface EnvironmentTypesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: EnvironmentTypeProperties;
+  properties?: EnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: EnvironmentTypesCreateOrUpdateResponseTagsMap;
+  tags?: EnvironmentTypesCreateOrUpdateResponseTagsMap | undefined;
 }
 export interface ExecuteCheckNameAvailabilityRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of the resource for which availability needs to be checked. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
 }
 /** The reason why the given name is not available. */
 export type ExecuteCheckNameAvailabilityResponseReason = "Invalid" | "AlreadyExists";
 export interface ExecuteCheckNameAvailabilityResponse {
   /** Indicates if the resource name is available. */
-  nameAvailable?: boolean;
+  nameAvailable?: boolean | undefined;
   /** The reason why the given name is not available. */
-  reason?: ExecuteCheckNameAvailabilityResponseReason;
+  reason?: ExecuteCheckNameAvailabilityResponseReason | undefined;
   /** Detailed reason why the given name is available. */
-  message?: string;
+  message?: string | undefined;
 }
 export interface ExecuteCheckScopedNameAvailabilityRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The name of the resource for which availability needs to be checked. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** The resource id to scope the name check. */
-  scope?: string;
+  scope?: string | undefined;
 }
 /** The reason why the given name is not available. */
 export type ExecuteCheckScopedNameAvailabilityResponseReason = "Invalid" | "AlreadyExists";
 export interface ExecuteCheckScopedNameAvailabilityResponse {
   /** Indicates if the resource name is available. */
-  nameAvailable?: boolean;
+  nameAvailable?: boolean | undefined;
   /** The reason why the given name is not available. */
-  reason?: ExecuteCheckScopedNameAvailabilityResponseReason;
+  reason?: ExecuteCheckScopedNameAvailabilityResponseReason | undefined;
   /** Detailed reason why the given name is available. */
-  message?: string;
+  message?: string | undefined;
 }
 /** Properties of a gallery. */
 export interface GalleryPropertiesInput {
@@ -928,7 +950,7 @@ export interface GalleriesCreateOrUpdateRequest {
   /** The name of the gallery. */
   galleryName: string;
   /** Gallery properties. */
-  properties?: GalleryPropertiesInput;
+  properties?: GalleryPropertiesInput | undefined;
 }
 /** Provisioning state of the resource. */
 export type GalleryPropertiesProvisioningState =
@@ -951,21 +973,21 @@ export type GalleryPropertiesProvisioningState =
 /** Properties of a gallery. */
 export interface GalleryProperties {
   /** Provisioning state of the resource. */
-  provisioningState?: GalleryPropertiesProvisioningState;
+  provisioningState?: GalleryPropertiesProvisioningState | undefined;
   /** The resource ID of the backing Azure Compute Gallery. */
   galleryResourceId: string;
 }
 export interface GalleriesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gallery properties. */
-  properties?: GalleryProperties;
+  properties?: GalleryProperties | undefined;
 }
 export interface GetAttachedNetworkByDevCenterRequest {
   /** The ID of the target subscription. */
@@ -979,15 +1001,15 @@ export interface GetAttachedNetworkByDevCenterRequest {
 }
 export interface GetAttachedNetworkByDevCenterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Attached NetworkConnection properties. */
-  properties?: AttachedNetworkConnectionProperties;
+  properties?: AttachedNetworkConnectionProperties | undefined;
 }
 export interface GetAttachedNetworkByProjectRequest {
   /** The ID of the target subscription. */
@@ -1001,15 +1023,15 @@ export interface GetAttachedNetworkByProjectRequest {
 }
 export interface GetAttachedNetworkByProjectResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Attached NetworkConnection properties. */
-  properties?: AttachedNetworkConnectionProperties;
+  properties?: AttachedNetworkConnectionProperties | undefined;
 }
 export interface GetCatalogRequest {
   /** The ID of the target subscription. */
@@ -1023,15 +1045,15 @@ export interface GetCatalogRequest {
 }
 export interface GetCatalogResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Catalog properties. */
-  properties?: CatalogProperties;
+  properties?: CatalogProperties | undefined;
 }
 export interface GetCatalogSyncErrorDetailsRequest {
   /** The ID of the target subscription. */
@@ -1049,9 +1071,9 @@ export type SyncErrorDetailsOperationError =
 /** An individual conflict error. */
 export interface CatalogConflictError {
   /** The path of the file that has a conflicting name. */
-  path?: string;
+  path?: string | undefined;
   /** Name of the conflicting catalog item. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Catalog items that have conflicting names. */
 export type SyncErrorDetailsConflictsList = Array<CatalogConflictError>;
@@ -1064,20 +1086,20 @@ export type CatalogSyncErrorErrorDetailsList =
 /** An individual synchronization error. */
 export interface CatalogSyncError {
   /** The path of the file the error is associated with. */
-  path?: string;
+  path?: string | undefined;
   /** Errors associated with the file. */
-  errorDetails?: CatalogSyncErrorErrorDetailsList;
+  errorDetails?: CatalogSyncErrorErrorDetailsList | undefined;
 }
 /** Errors that occured during synchronization. */
 export type SyncErrorDetailsErrorsList = Array<CatalogSyncError>;
 /** Synchronization error details. */
 export interface SyncErrorDetails {
   /** Catalog error details */
-  operationError?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails;
+  operationError?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails | undefined;
   /** Catalog items that have conflicting names. */
-  conflicts?: SyncErrorDetailsConflictsList;
+  conflicts?: SyncErrorDetailsConflictsList | undefined;
   /** Errors that occured during synchronization. */
-  errors?: SyncErrorDetailsErrorsList;
+  errors?: SyncErrorDetailsErrorsList | undefined;
 }
 export interface GetCustomizationTaskRequest {
   /** The ID of the target subscription. */
@@ -1096,11 +1118,11 @@ export type CustomizationTaskInputType = "string" | "number" | "boolean";
 /** Input for a Task. */
 export interface CustomizationTaskInput {
   /** Description of the input. */
-  description?: string;
+  description?: string | undefined;
   /** Type of the input. */
-  type?: CustomizationTaskInputType;
+  type?: CustomizationTaskInputType | undefined;
   /** Whether or not the input is required. */
-  required?: boolean;
+  required?: boolean | undefined;
 }
 /** Inputs to the task. */
 export type CustomizationTaskPropertiesInputsMap = {
@@ -1115,23 +1137,23 @@ export type CustomizationTaskPropertiesValidationStatus =
 /** Properties of a Task. */
 export interface CustomizationTaskProperties {
   /** Inputs to the task. */
-  inputs?: CustomizationTaskPropertiesInputsMap;
+  inputs?: CustomizationTaskPropertiesInputsMap | undefined;
   /** The default timeout for the task. */
-  timeout?: number;
+  timeout?: number | undefined;
   /** Catalog resource validation status */
-  validationStatus?: CustomizationTaskPropertiesValidationStatus;
+  validationStatus?: CustomizationTaskPropertiesValidationStatus | undefined;
 }
 export interface GetCustomizationTaskResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Task properties */
-  properties?: CustomizationTaskProperties;
+  properties?: CustomizationTaskProperties | undefined;
 }
 export interface GetCustomizationTaskErrorDetailsRequest {
   /** The ID of the target subscription. */
@@ -1152,7 +1174,7 @@ export type GetCustomizationTaskErrorDetailsResponseErrorsList =
   Array<DevBoxDefinitionPropertiesInputImageValidationErrorDetails>;
 export interface GetCustomizationTaskErrorDetailsResponse {
   /** Errors associated with resources synchronized from the catalog. */
-  errors?: GetCustomizationTaskErrorDetailsResponseErrorsList;
+  errors?: GetCustomizationTaskErrorDetailsResponseErrorsList | undefined;
 }
 export interface GetDevBoxDefinitionRequest {
   /** The ID of the target subscription. */
@@ -1168,19 +1190,19 @@ export interface GetDevBoxDefinitionRequest {
 export type GetDevBoxDefinitionResponseTagsMap = { [key: string]: string | undefined };
 export interface GetDevBoxDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetDevBoxDefinitionResponseTagsMap;
+  tags?: GetDevBoxDefinitionResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Dev Box definition properties */
-  properties?: DevBoxDefinitionProperties;
+  properties?: DevBoxDefinitionProperties | undefined;
 }
 export interface GetDevBoxDefinitionByProjectRequest {
   /** The ID of the target subscription. */
@@ -1196,19 +1218,19 @@ export interface GetDevBoxDefinitionByProjectRequest {
 export type GetDevBoxDefinitionByProjectResponseTagsMap = { [key: string]: string | undefined };
 export interface GetDevBoxDefinitionByProjectResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetDevBoxDefinitionByProjectResponseTagsMap;
+  tags?: GetDevBoxDefinitionByProjectResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Dev Box definition properties */
-  properties?: DevBoxDefinitionProperties;
+  properties?: DevBoxDefinitionProperties | undefined;
 }
 export interface GetDevCenterRequest {
   /** The ID of the target subscription. */
@@ -1224,21 +1246,21 @@ export type GetDevCenterResponseTagsMap = { [key: string]: string | undefined };
 export type GetDevCenterResponseIdentity = DevCentersCreateOrUpdateResponseIdentity;
 export interface GetDevCenterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetDevCenterResponseTagsMap;
+  tags?: GetDevCenterResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** DevCenter properties */
-  properties?: DevCenterProperties;
+  properties?: DevCenterProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
 }
 export interface GetEnvironmentDefinitionRequest {
   /** The ID of the target subscription. */
@@ -1257,17 +1279,17 @@ export type ParameterType = "array" | "boolean" | "integer" | "number" | "object
 /** Properties of an Environment Definition parameter */
 export interface EnvironmentDefinitionParameter {
   /** Unique ID of the parameter */
-  id?: string;
+  id?: string | undefined;
   /** Display name of the parameter */
-  name?: string;
+  name?: string | undefined;
   /** Description of the parameter */
-  description?: string;
+  description?: string | undefined;
   /** A string of one of the basic JSON types (number, integer, array, object, boolean, string) */
-  type?: ParameterType;
+  type?: ParameterType | undefined;
   /** Whether or not this parameter is read-only. If true, default should have a value. */
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
   /** Whether or not this parameter is required */
-  required?: boolean;
+  required?: boolean | undefined;
 }
 /** Input parameters passed to an environment. */
 export type EnvironmentDefinitionPropertiesParametersList = Array<EnvironmentDefinitionParameter>;
@@ -1280,25 +1302,25 @@ export type EnvironmentDefinitionPropertiesValidationStatus =
 /** Properties of an environment definition. */
 export interface EnvironmentDefinitionProperties {
   /** A short description of the environment definition. */
-  description?: string;
+  description?: string | undefined;
   /** Input parameters passed to an environment. */
-  parameters?: EnvironmentDefinitionPropertiesParametersList;
+  parameters?: EnvironmentDefinitionPropertiesParametersList | undefined;
   /** Path to the Environment Definition entrypoint file. */
-  templatePath?: string;
+  templatePath?: string | undefined;
   /** Catalog resource validation status */
-  validationStatus?: EnvironmentDefinitionPropertiesValidationStatus;
+  validationStatus?: EnvironmentDefinitionPropertiesValidationStatus | undefined;
 }
 export interface GetEnvironmentDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Environment definition properties. */
-  properties?: EnvironmentDefinitionProperties;
+  properties?: EnvironmentDefinitionProperties | undefined;
 }
 export interface GetEnvironmentDefinitionByProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -1314,15 +1336,15 @@ export interface GetEnvironmentDefinitionByProjectCatalogRequest {
 }
 export interface GetEnvironmentDefinitionByProjectCatalogResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Environment definition properties. */
-  properties?: EnvironmentDefinitionProperties;
+  properties?: EnvironmentDefinitionProperties | undefined;
 }
 export interface GetEnvironmentDefinitionErrorDetailsRequest {
   /** The ID of the target subscription. */
@@ -1341,7 +1363,7 @@ export type GetEnvironmentDefinitionErrorDetailsResponseErrorsList =
   Array<DevBoxDefinitionPropertiesInputImageValidationErrorDetails>;
 export interface GetEnvironmentDefinitionErrorDetailsResponse {
   /** Errors associated with resources synchronized from the catalog. */
-  errors?: GetEnvironmentDefinitionErrorDetailsResponseErrorsList;
+  errors?: GetEnvironmentDefinitionErrorDetailsResponseErrorsList | undefined;
 }
 export interface GetEnvironmentTypeRequest {
   /** The ID of the target subscription. */
@@ -1357,17 +1379,17 @@ export interface GetEnvironmentTypeRequest {
 export type GetEnvironmentTypeResponseTagsMap = { [key: string]: string | undefined };
 export interface GetEnvironmentTypeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: EnvironmentTypeProperties;
+  properties?: EnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: GetEnvironmentTypeResponseTagsMap;
+  tags?: GetEnvironmentTypeResponseTagsMap | undefined;
 }
 export interface GetGalleryRequest {
   /** The ID of the target subscription. */
@@ -1381,15 +1403,15 @@ export interface GetGalleryRequest {
 }
 export interface GetGalleryResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gallery properties. */
-  properties?: GalleryProperties;
+  properties?: GalleryProperties | undefined;
 }
 export interface GetImageRequest {
   /** The ID of the target subscription. */
@@ -1406,16 +1428,16 @@ export interface GetImageRequest {
 /** Properties for a range of values. */
 export interface ResourceRange {
   /** Minimum value. */
-  min?: number;
+  min?: number | undefined;
   /** Maximum value. */
-  max?: number;
+  max?: number | undefined;
 }
 /** Properties for a recommended machine configuration. */
 export interface RecommendedMachineConfiguration {
   /** Recommended memory range. */
-  memory?: ResourceRange;
+  memory?: ResourceRange | undefined;
   /** Recommended vCPU range. */
-  vCPUs?: ResourceRange;
+  vCPUs?: ResourceRange | undefined;
 }
 /** Provisioning state of the resource. */
 export type ImagePropertiesProvisioningState =
@@ -1438,31 +1460,31 @@ export type ImagePropertiesProvisioningState =
 /** Properties of an image. */
 export interface ImageProperties {
   /** The description of the image. */
-  description?: string;
+  description?: string | undefined;
   /** The publisher of the image. */
-  publisher?: string;
+  publisher?: string | undefined;
   /** The name of the image offer. */
-  offer?: string;
+  offer?: string | undefined;
   /** The SKU name for the image. */
-  sku?: string;
+  sku?: string | undefined;
   /** The recommended machine configuration to use with the image. */
-  recommendedMachineConfiguration?: RecommendedMachineConfiguration;
+  recommendedMachineConfiguration?: RecommendedMachineConfiguration | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: ImagePropertiesProvisioningState;
+  provisioningState?: ImagePropertiesProvisioningState | undefined;
   /** Indicates whether this image has hibernate enabled. Not all images are capable of supporting hibernation. To find out more see https://aka.ms/devbox/hibernate */
-  hibernateSupport?: HibernateSupport;
+  hibernateSupport?: HibernateSupport | undefined;
 }
 export interface GetImageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image properties. */
-  properties?: ImageProperties;
+  properties?: ImageProperties | undefined;
 }
 export interface GetImageByProjectRequest {
   /** The ID of the target subscription. */
@@ -1476,15 +1498,15 @@ export interface GetImageByProjectRequest {
 }
 export interface GetImageByProjectResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image properties. */
-  properties?: ImageProperties;
+  properties?: ImageProperties | undefined;
 }
 export interface GetImageVersionRequest {
   /** The ID of the target subscription. */
@@ -1521,27 +1543,27 @@ export type ImageVersionPropertiesProvisioningState =
 /** Properties of an image version. */
 export interface ImageVersionProperties {
   /** The semantic version string. */
-  name?: string;
+  name?: string | undefined;
   /** The datetime that the backing image version was published. */
-  publishedDate?: string;
+  publishedDate?: string | undefined;
   /** If the version should be excluded from being treated as the latest version. */
-  excludeFromLatest?: boolean;
+  excludeFromLatest?: boolean | undefined;
   /** The size of the OS disk image, in GB. */
-  osDiskImageSizeInGb?: number;
+  osDiskImageSizeInGb?: number | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: ImageVersionPropertiesProvisioningState;
+  provisioningState?: ImageVersionPropertiesProvisioningState | undefined;
 }
 export interface GetImageVersionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image version properties. */
-  properties?: ImageVersionProperties;
+  properties?: ImageVersionProperties | undefined;
 }
 export interface GetImageVersionByProjectRequest {
   /** The ID of the target subscription. */
@@ -1557,15 +1579,15 @@ export interface GetImageVersionByProjectRequest {
 }
 export interface GetImageVersionByProjectResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image version properties. */
-  properties?: ImageVersionProperties;
+  properties?: ImageVersionProperties | undefined;
 }
 export interface GetNetworkConnectionRequest {
   /** The ID of the target subscription. */
@@ -1611,37 +1633,37 @@ export interface NetworkProperties {
   /** The subnet to attach Virtual Machines to */
   subnetId: string;
   /** Active Directory domain name */
-  domainName?: string;
+  domainName?: string | undefined;
   /** Active Directory domain Organization Unit (OU) */
-  organizationUnit?: string;
+  organizationUnit?: string | undefined;
   /** The username of an Active Directory account (user or service account) that has permissions to create computer objects in Active Directory. Required format: admin@contoso.com. */
-  domainUsername?: string;
+  domainUsername?: string | undefined;
   /** The password for the account used to join domain */
-  domainPassword?: string | Redacted.Redacted<string>;
+  domainPassword?: string | Redacted.Redacted<string> | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: NetworkPropertiesProvisioningState;
+  provisioningState?: NetworkPropertiesProvisioningState | undefined;
   /** Health check status values */
-  healthCheckStatus?: NetworkPropertiesHealthCheckStatus;
+  healthCheckStatus?: NetworkPropertiesHealthCheckStatus | undefined;
   /** The name for resource group where NICs will be placed. */
-  networkingResourceGroupName?: string;
+  networkingResourceGroupName?: string | undefined;
   /** Active Directory join type */
   domainJoinType: NetworkPropertiesDomainJoinType;
 }
 export interface GetNetworkConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetNetworkConnectionResponseTagsMap;
+  tags?: GetNetworkConnectionResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a Network Connection */
-  properties?: NetworkProperties;
+  properties?: NetworkProperties | undefined;
 }
 export interface GetNetworkConnectionHealthDetailsRequest {
   /** The ID of the target subscription. */
@@ -1663,42 +1685,42 @@ export type HealthCheckStatus =
 /** An individual health check item */
 export interface HealthCheck {
   /** Health check status values */
-  status?: HealthCheckStatus;
+  status?: HealthCheckStatus | undefined;
   /** The display name of this health check item. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Start time of health check item. */
-  startDateTime?: string;
+  startDateTime?: string | undefined;
   /** End time of the health check item. */
-  endDateTime?: string;
+  endDateTime?: string | undefined;
   /** The type of error that occurred during this health check. */
-  errorType?: string;
+  errorType?: string | undefined;
   /** The recommended action to fix the corresponding error. */
-  recommendedAction?: string;
+  recommendedAction?: string | undefined;
   /** Additional details about the health check or the recommended action. */
-  additionalDetails?: string;
+  additionalDetails?: string | undefined;
 }
 /** Details for each health check item. */
 export type HealthCheckStatusDetailsPropertiesHealthChecksList = Array<HealthCheck>;
 /** Health Check properties. */
 export interface HealthCheckStatusDetailsProperties {
   /** Start time of last execution of the health checks. */
-  startDateTime?: string;
+  startDateTime?: string | undefined;
   /** End time of last execution of the health checks. */
-  endDateTime?: string;
+  endDateTime?: string | undefined;
   /** Details for each health check item. */
-  healthChecks?: HealthCheckStatusDetailsPropertiesHealthChecksList;
+  healthChecks?: HealthCheckStatusDetailsPropertiesHealthChecksList | undefined;
 }
 export interface GetNetworkConnectionHealthDetailsResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Health check status details properties. */
-  properties?: HealthCheckStatusDetailsProperties;
+  properties?: HealthCheckStatusDetailsProperties | undefined;
 }
 export interface GetOperationStatusRequest {
   /** The ID of the target subscription. */
@@ -1715,70 +1737,70 @@ export type ErrorDetailDetailsList = Array<ErrorDetail>;
 /** The resource management error additional info. */
 export interface ErrorAdditionalInfo {
   /** The additional info type. */
-  type?: string;
+  type?: string | undefined;
   /** The additional info. */
-  info?: unknown;
+  info?: unknown | undefined;
 }
 /** The error additional info. */
 export type ErrorDetailAdditionalInfoList = Array<ErrorAdditionalInfo>;
 /** The error detail. */
 export interface ErrorDetail {
   /** The error code. */
-  code?: string;
+  code?: string | undefined;
   /** The error message. */
-  message?: string;
+  message?: string | undefined;
   /** The error target. */
-  target?: string;
+  target?: string | undefined;
   /** The error details. */
-  details?: ErrorDetailDetailsList;
+  details?: ErrorDetailDetailsList | undefined;
   /** The error additional info. */
-  additionalInfo?: ErrorDetailAdditionalInfoList;
+  additionalInfo?: ErrorDetailAdditionalInfoList | undefined;
 }
 /** The current status of an async operation. */
 export interface OperationStatusResult {
   /** Fully qualified ID for the async operation. */
-  id?: string;
+  id?: string | undefined;
   /** Fully qualified ID of the resource against which the original async operation was started. */
-  resourceId?: string;
+  resourceId?: string | undefined;
   /** Name of the async operation. */
-  name?: string;
+  name?: string | undefined;
   /** Operation status. */
   status: string;
   /** Percent of the operation that is complete. */
-  percentComplete?: number;
+  percentComplete?: number | undefined;
   /** The start time of the operation. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The end time of the operation. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The operations list. */
-  operations?: OperationStatusResultOperationsList;
+  operations?: OperationStatusResultOperationsList | undefined;
   /** If present, details of the operation error. */
-  error?: ErrorDetail;
+  error?: ErrorDetail | undefined;
 }
 /** The operations list. */
 export type GetOperationStatusResponseOperationsList = Array<OperationStatusResult>;
 export interface GetOperationStatusResponse {
   /** Fully qualified ID for the async operation. */
-  id?: string;
+  id?: string | undefined;
   /** Fully qualified ID of the resource against which the original async operation was started. */
-  resourceId?: string;
+  resourceId?: string | undefined;
   /** Name of the async operation. */
-  name?: string;
+  name?: string | undefined;
   /** Operation status. */
   status: string;
   /** Percent of the operation that is complete. */
-  percentComplete?: number;
+  percentComplete?: number | undefined;
   /** The start time of the operation. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The end time of the operation. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The operations list. */
-  operations?: GetOperationStatusResponseOperationsList;
+  operations?: GetOperationStatusResponseOperationsList | undefined;
   /** If present, details of the operation error. */
-  error?: ErrorDetail;
+  error?: ErrorDetail | undefined;
   /** Custom operation properties, populated only for a successful operation. */
-  properties?: unknown;
-  location?: string;
+  properties?: unknown | undefined;
+  location?: string | undefined;
 }
 export interface GetPoolRequest {
   /** The ID of the target subscription. */
@@ -1803,11 +1825,11 @@ export type PoolDevBoxDefinitionActiveImageReference = DevBoxDefinitionPropertie
 /** Represents a definition for a Developer Machine. */
 export interface PoolDevBoxDefinition {
   /** Image reference information */
-  imageReference?: DevBoxDefinitionPropertiesImageReference;
+  imageReference?: DevBoxDefinitionPropertiesImageReference | undefined;
   /** The resource model definition representing SKU */
-  sku?: DevBoxDefinitionPropertiesSku;
+  sku?: DevBoxDefinitionPropertiesSku | undefined;
   /** Image reference information */
-  activeImageReference?: DevBoxDefinitionPropertiesImageReference;
+  activeImageReference?: DevBoxDefinitionPropertiesImageReference | undefined;
 }
 /** License Types */
 export type LicenseType = "Windows_Client";
@@ -1818,18 +1840,18 @@ export type StopOnDisconnectEnableStatus = "Enabled" | "Disabled";
 /** Stop on disconnect configuration settings for Dev Boxes created in this pool. */
 export interface StopOnDisconnectConfiguration {
   /** Whether the feature to stop the Dev Box on disconnect once the grace period has lapsed is enabled. */
-  status?: StopOnDisconnectEnableStatus | (string & {});
+  status?: StopOnDisconnectEnableStatus | (string & {}) | undefined;
   /** The specified time in minutes to wait before stopping a Dev Box once disconnect is detected. */
-  gracePeriodMinutes?: number;
+  gracePeriodMinutes?: number | undefined;
 }
 /** Stop on no connect enable or disable status. */
 export type StopOnNoConnectEnableStatus = "Enabled" | "Disabled";
 /** Stop on no connect configuration settings for Dev Boxes created in this pool. */
 export interface StopOnNoConnectConfiguration {
   /** Enables the feature to stop a started Dev Box when it has not been connected to, once the grace period has lapsed. */
-  status?: StopOnNoConnectEnableStatus | (string & {});
+  status?: StopOnNoConnectEnableStatus | (string & {}) | undefined;
   /** The specified time in minutes to wait before stopping a Dev Box if no connection is made. */
-  gracePeriodMinutes?: number;
+  gracePeriodMinutes?: number | undefined;
 }
 /** SingleSignOn (SSO) enable or disable status. Indicates whether Dev Boxes in the Pool will have SSO enabled or disabled. */
 export type SingleSignOnStatus = "Disabled" | "Enabled";
@@ -1842,9 +1864,9 @@ export type HealthStatus = "Unknown" | "Pending" | "Healthy" | "Warning" | "Unhe
 /** Pool health status detail. */
 export interface HealthStatusDetail {
   /** An identifier for the issue. */
-  code?: string;
+  code?: string | undefined;
   /** A message describing the issue, intended to be suitable for display in a user interface */
-  message?: string;
+  message?: string | undefined;
 }
 /** Details on the Pool health status to help diagnose issues. This is only populated when the pool status indicates the pool is in a non-healthy state */
 export type PoolPropertiesHealthStatusDetailsList = Array<HealthStatusDetail>;
@@ -1869,11 +1891,11 @@ export type PoolPropertiesProvisioningState =
 /** Properties of a Pool */
 export interface PoolProperties {
   /** Indicates if the pool is created from an existing Dev Box Definition or if one is provided directly. */
-  devBoxDefinitionType?: PoolDevBoxDefinitionType;
+  devBoxDefinitionType?: PoolDevBoxDefinitionType | undefined;
   /** Name of a Dev Box definition in parent Project of this Pool. Will be ignored if devBoxDefinitionType is Value. */
   devBoxDefinitionName: string;
   /** A definition of the machines that are created from this Pool. Will be ignored if devBoxDefinitionType is Reference or not provided. */
-  devBoxDefinition?: PoolDevBoxDefinition;
+  devBoxDefinition?: PoolDevBoxDefinition | undefined;
   /** Name of a Network Connection in parent Project of this Pool */
   networkConnectionName: string;
   /** Specifies the license type indicating the caller has already acquired licenses for the Dev Boxes that will be created. */
@@ -1881,41 +1903,41 @@ export interface PoolProperties {
   /** Indicates whether owners of Dev Boxes in this pool are added as local administrators on the Dev Box. */
   localAdministrator: LocalAdminStatus;
   /** Stop on disconnect configuration settings for Dev Boxes created in this pool. */
-  stopOnDisconnect?: StopOnDisconnectConfiguration;
+  stopOnDisconnect?: StopOnDisconnectConfiguration | undefined;
   /** Stop on no connect configuration settings for Dev Boxes created in this pool. */
-  stopOnNoConnect?: StopOnNoConnectConfiguration;
+  stopOnNoConnect?: StopOnNoConnectConfiguration | undefined;
   /** Indicates whether Dev Boxes in this pool are created with single sign on enabled. The also requires that single sign on be enabled on the tenant. */
-  singleSignOnStatus?: SingleSignOnStatus;
+  singleSignOnStatus?: SingleSignOnStatus | undefined;
   /** The display name of the pool. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Indicates whether the pool uses a Virtual Network managed by Microsoft or a customer provided network. */
-  virtualNetworkType?: VirtualNetworkType;
+  virtualNetworkType?: VirtualNetworkType | undefined;
   /** The regions of the managed virtual network (required when managedNetworkType is Managed). */
-  managedVirtualNetworkRegions?: PoolPropertiesManagedVirtualNetworkRegionsList;
+  managedVirtualNetworkRegions?: PoolPropertiesManagedVirtualNetworkRegionsList | undefined;
   /** Overall health status of the Pool. Indicates whether or not the Pool is available to create Dev Boxes. */
-  healthStatus?: HealthStatus;
+  healthStatus?: HealthStatus | undefined;
   /** Details on the Pool health status to help diagnose issues. This is only populated when the pool status indicates the pool is in a non-healthy state */
-  healthStatusDetails?: PoolPropertiesHealthStatusDetailsList;
+  healthStatusDetails?: PoolPropertiesHealthStatusDetailsList | undefined;
   /** Indicates the number of provisioned Dev Boxes in this pool. */
-  devBoxCount?: number;
+  devBoxCount?: number | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: PoolPropertiesProvisioningState;
+  provisioningState?: PoolPropertiesProvisioningState | undefined;
 }
 export interface GetPoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetPoolResponseTagsMap;
+  tags?: GetPoolResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Pool properties */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
 }
 export interface GetProjectRequest {
   /** The ID of the target subscription. */
@@ -1932,7 +1954,7 @@ export type ProjectCatalogSettingsCatalogItemSyncTypesList = Array<CatalogItemTy
 /** Settings to be used when associating a project with a catalog. */
 export interface ProjectCatalogSettings {
   /** Indicates catalog item types that can be synced. */
-  catalogItemSyncTypes?: ProjectCatalogSettingsCatalogItemSyncTypesList;
+  catalogItemSyncTypes?: ProjectCatalogSettingsCatalogItemSyncTypesList | undefined;
 }
 /** Provisioning state of the resource. */
 export type ProjectPropertiesProvisioningState =
@@ -1955,39 +1977,39 @@ export type ProjectPropertiesProvisioningState =
 /** Properties of a project. */
 export interface ProjectProperties {
   /** Resource Id of an associated DevCenter */
-  devCenterId?: string;
+  devCenterId?: string | undefined;
   /** Description of the project. */
-  description?: string;
+  description?: string | undefined;
   /** When specified, limits the maximum number of Dev Boxes a single user can create across all pools in the project. This will have no effect on existing Dev Boxes when reduced. */
-  maxDevBoxesPerUser?: number;
+  maxDevBoxesPerUser?: number | undefined;
   /** The display name of the project. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Settings to be used when associating a project with a catalog. */
-  catalogSettings?: ProjectCatalogSettings;
+  catalogSettings?: ProjectCatalogSettings | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: ProjectPropertiesProvisioningState;
+  provisioningState?: ProjectPropertiesProvisioningState | undefined;
   /** The URI of the Dev Center resource this project is associated with. */
-  devCenterUri?: string;
+  devCenterUri?: string | undefined;
 }
 /** Managed service identity (system assigned and/or user assigned identities) */
 export type GetProjectResponseIdentity = DevCentersCreateOrUpdateResponseIdentity;
 export interface GetProjectResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetProjectResponseTagsMap;
+  tags?: GetProjectResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
 }
 export interface GetProjectAllowedEnvironmentTypeRequest {
   /** The ID of the target subscription. */
@@ -2020,21 +2042,21 @@ export type AllowedEnvironmentTypePropertiesProvisioningState =
 /** Properties of an allowed environment type. */
 export interface AllowedEnvironmentTypeProperties {
   /** Provisioning state of the resource. */
-  provisioningState?: AllowedEnvironmentTypePropertiesProvisioningState;
+  provisioningState?: AllowedEnvironmentTypePropertiesProvisioningState | undefined;
   /** The display name of the allowed environment type. */
-  displayName?: string;
+  displayName?: string | undefined;
 }
 export interface GetProjectAllowedEnvironmentTypeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an allowed environment type. */
-  properties?: AllowedEnvironmentTypeProperties;
+  properties?: AllowedEnvironmentTypeProperties | undefined;
 }
 export interface GetProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -2048,15 +2070,15 @@ export interface GetProjectCatalogRequest {
 }
 export interface GetProjectCatalogResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Catalog properties. */
-  properties?: CatalogProperties;
+  properties?: CatalogProperties | undefined;
 }
 export interface GetProjectCatalogEnvironmentDefinitionErrorDetailsRequest {
   /** The ID of the target subscription. */
@@ -2075,7 +2097,7 @@ export type GetProjectCatalogEnvironmentDefinitionErrorDetailsResponseErrorsList
   Array<DevBoxDefinitionPropertiesInputImageValidationErrorDetails>;
 export interface GetProjectCatalogEnvironmentDefinitionErrorDetailsResponse {
   /** Errors associated with resources synchronized from the catalog. */
-  errors?: GetProjectCatalogEnvironmentDefinitionErrorDetailsResponseErrorsList;
+  errors?: GetProjectCatalogEnvironmentDefinitionErrorDetailsResponseErrorsList | undefined;
 }
 export interface GetProjectCatalogImageDefinitionBuildRequest {
   /** The ID of the target subscription. */
@@ -2106,27 +2128,27 @@ export type ImageCreationErrorDetails = DevBoxDefinitionPropertiesInputImageVali
 /** Properties of an Image Definition Build. */
 export interface ImageDefinitionBuildProperties {
   /** Image reference information */
-  imageReference?: DevBoxDefinitionPropertiesImageReference;
+  imageReference?: DevBoxDefinitionPropertiesImageReference | undefined;
   /** The status of the build. */
-  status?: ImageDefinitionBuildStatus;
+  status?: ImageDefinitionBuildStatus | undefined;
   /** Start time of the task group. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** End time of the task group. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** Details for image creation error. Populated when the image creation is not successful. */
-  errorDetails?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails;
+  errorDetails?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails | undefined;
 }
 export interface GetProjectCatalogImageDefinitionBuildResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image Definition Build properties */
-  properties?: ImageDefinitionBuildProperties;
+  properties?: ImageDefinitionBuildProperties | undefined;
 }
 export interface GetProjectCatalogImageDefinitionBuildBuildDetailsRequest {
   /** The ID of the target subscription. */
@@ -2154,61 +2176,61 @@ export type ImageDefinitionBuildTaskParametersList = Array<ImageDefinitionBuildT
 /** A task executed during the image definition build. */
 export interface ImageDefinitionBuildTask {
   /** The name of the task. */
-  name?: string;
+  name?: string | undefined;
   /** Parameters for the task. */
-  parameters?: ImageDefinitionBuildTaskParametersList;
+  parameters?: ImageDefinitionBuildTaskParametersList | undefined;
   /** Display name to help differentiate multiple instances of the same task. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** ID of the task instance. */
-  id?: string;
+  id?: string | undefined;
   /** Start time of the task. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** End time of the task. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The status of the task. */
-  status?: ImageDefinitionBuildStatus;
+  status?: ImageDefinitionBuildStatus | undefined;
   /** The URI for retrieving logs for the task execution. */
-  logUri?: string;
+  logUri?: string | undefined;
 }
 /** The list of tasks executed during the task group. */
 export type ImageDefinitionBuildTaskGroupTasksList = Array<ImageDefinitionBuildTask>;
 /** A task group executed during the image definition build. */
 export interface ImageDefinitionBuildTaskGroup {
   /** The name of the task group. */
-  name?: string;
+  name?: string | undefined;
   /** The status of the task group. */
-  status?: ImageDefinitionBuildStatus;
+  status?: ImageDefinitionBuildStatus | undefined;
   /** Start time of the task group. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** End time of the task group. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The list of tasks executed during the task group. */
-  tasks?: ImageDefinitionBuildTaskGroupTasksList;
+  tasks?: ImageDefinitionBuildTaskGroupTasksList | undefined;
 }
 /** The list of task groups executed during the image definition build. */
 export type GetProjectCatalogImageDefinitionBuildBuildDetailsResponseTaskGroupsList =
   Array<ImageDefinitionBuildTaskGroup>;
 export interface GetProjectCatalogImageDefinitionBuildBuildDetailsResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image reference information */
-  imageReference?: DevBoxDefinitionPropertiesImageReference;
+  imageReference?: DevBoxDefinitionPropertiesImageReference | undefined;
   /** The status of the build. */
-  status?: ImageDefinitionBuildStatus;
+  status?: ImageDefinitionBuildStatus | undefined;
   /** Start time of the task group. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** End time of the task group. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** Details for image creation error. Populated when the image creation is not successful. */
-  errorDetails?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails;
+  errorDetails?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails | undefined;
   /** The list of task groups executed during the image definition build. */
-  taskGroups?: GetProjectCatalogImageDefinitionBuildBuildDetailsResponseTaskGroupsList;
+  taskGroups?: GetProjectCatalogImageDefinitionBuildBuildDetailsResponseTaskGroupsList | undefined;
 }
 export interface GetProjectCatalogImageDefinitionByProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -2227,13 +2249,13 @@ export type ImageDefinitionPropertiesImageReference = DevBoxDefinitionProperties
 /** Details about the latest build. */
 export interface LatestImageBuild {
   /** Identifier of a build. */
-  name?: string;
+  name?: string | undefined;
   /** Start time of the task group. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** End time of the task group. */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The state of an Image Definition Build. */
-  status?: ImageDefinitionBuildStatus;
+  status?: ImageDefinitionBuildStatus | undefined;
 }
 /** Image validation status */
 export type ImageDefinitionPropertiesImageValidationStatus =
@@ -2259,33 +2281,35 @@ export type AutoImageBuildStatus = "Disabled" | "Enabled";
 /** Properties of an Image Definition. */
 export interface ImageDefinitionProperties {
   /** Image reference information */
-  imageReference?: DevBoxDefinitionPropertiesImageReference;
+  imageReference?: DevBoxDefinitionPropertiesImageReference | undefined;
   /** The URL to the repository file containing the image definition. */
-  fileUrl?: string;
+  fileUrl?: string | undefined;
   /** Details about the latest build. */
-  latestBuild?: LatestImageBuild;
+  latestBuild?: LatestImageBuild | undefined;
   /** Image validation status */
-  imageValidationStatus?: ImageDefinitionPropertiesImageValidationStatus;
+  imageValidationStatus?: ImageDefinitionPropertiesImageValidationStatus | undefined;
   /** Image validation error details */
-  imageValidationErrorDetails?: DevBoxDefinitionPropertiesInputImageValidationErrorDetails;
+  imageValidationErrorDetails?:
+    | DevBoxDefinitionPropertiesInputImageValidationErrorDetails
+    | undefined;
   /** Catalog resource validation status */
-  validationStatus?: ImageDefinitionPropertiesValidationStatus;
+  validationStatus?: ImageDefinitionPropertiesValidationStatus | undefined;
   /** Image reference information */
-  activeImageReference?: DevBoxDefinitionPropertiesImageReference;
+  activeImageReference?: DevBoxDefinitionPropertiesImageReference | undefined;
   /** Indicates if automatic image builds will be triggered for image definition updates */
-  autoImageBuild?: AutoImageBuildStatus;
+  autoImageBuild?: AutoImageBuildStatus | undefined;
 }
 export interface GetProjectCatalogImageDefinitionByProjectCatalogResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image Definition properties */
-  properties?: ImageDefinitionProperties;
+  properties?: ImageDefinitionProperties | undefined;
 }
 export interface GetProjectCatalogImageDefinitionErrorDetailsRequest {
   /** The ID of the target subscription. */
@@ -2304,7 +2328,7 @@ export type GetProjectCatalogImageDefinitionErrorDetailsResponseErrorsList =
   Array<DevBoxDefinitionPropertiesInputImageValidationErrorDetails>;
 export interface GetProjectCatalogImageDefinitionErrorDetailsResponse {
   /** Errors associated with resources synchronized from the catalog. */
-  errors?: GetProjectCatalogImageDefinitionErrorDetailsResponseErrorsList;
+  errors?: GetProjectCatalogImageDefinitionErrorDetailsResponseErrorsList | undefined;
 }
 export interface GetProjectCatalogSyncErrorDetailsRequest {
   /** The ID of the target subscription. */
@@ -2331,9 +2355,9 @@ export type EnvironmentTypeEnableStatus = "Enabled" | "Disabled";
 /** A role that can be assigned to a user. */
 export interface EnvironmentRole {
   /** The common name of the Role Assignment. This is a descriptive name such as 'AcrPush'. */
-  roleName?: string;
+  roleName?: string | undefined;
   /** This is a description of the Role Assignment. */
-  description?: string;
+  description?: string | undefined;
 }
 /** A map of roles to assign to the environment creator. */
 export type ProjectEnvironmentTypePropertiesCreatorRoleAssignmentRolesMap = {
@@ -2342,14 +2366,14 @@ export type ProjectEnvironmentTypePropertiesCreatorRoleAssignmentRolesMap = {
 /** The role definition assigned to the environment creator on backing resources. */
 export interface ProjectEnvironmentTypePropertiesCreatorRoleAssignment {
   /** A map of roles to assign to the environment creator. */
-  roles?: ProjectEnvironmentTypePropertiesCreatorRoleAssignmentRolesMap;
+  roles?: ProjectEnvironmentTypePropertiesCreatorRoleAssignmentRolesMap | undefined;
 }
 /** A map of roles to assign to the parent user. */
 export type UserRoleAssignmentRolesMap = { [key: string]: EnvironmentRole | undefined };
 /** Mapping of user object ID to role assignments. */
 export interface UserRoleAssignment {
   /** A map of roles to assign to the parent user. */
-  roles?: UserRoleAssignmentRolesMap;
+  roles?: UserRoleAssignmentRolesMap | undefined;
 }
 /** Role Assignments created on environment backing resources. This is a mapping from a user object ID to an object of role definition IDs. */
 export type ProjectEnvironmentTypePropertiesUserRoleAssignmentsMap = {
@@ -2376,19 +2400,19 @@ export type ProjectEnvironmentTypePropertiesProvisioningState =
 /** Properties of a project environment type. */
 export interface ProjectEnvironmentTypeProperties {
   /** Id of a subscription that the environment type will be mapped to. The environment's resources will be deployed into this subscription. */
-  deploymentTargetId?: string;
+  deploymentTargetId?: string | undefined;
   /** The display name of the project environment type. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Defines whether this Environment Type can be used in this Project. */
-  status?: EnvironmentTypeEnableStatus;
+  status?: EnvironmentTypeEnableStatus | undefined;
   /** The role definition assigned to the environment creator on backing resources. */
-  creatorRoleAssignment?: ProjectEnvironmentTypePropertiesCreatorRoleAssignment;
+  creatorRoleAssignment?: ProjectEnvironmentTypePropertiesCreatorRoleAssignment | undefined;
   /** Role Assignments created on environment backing resources. This is a mapping from a user object ID to an object of role definition IDs. */
-  userRoleAssignments?: ProjectEnvironmentTypePropertiesUserRoleAssignmentsMap;
+  userRoleAssignments?: ProjectEnvironmentTypePropertiesUserRoleAssignmentsMap | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: ProjectEnvironmentTypePropertiesProvisioningState;
+  provisioningState?: ProjectEnvironmentTypePropertiesProvisioningState | undefined;
   /** The number of environments of this type. */
-  environmentCount?: number;
+  environmentCount?: number | undefined;
 }
 /** Resource tags. */
 export type GetProjectEnvironmentTypeResponseTagsMap = { [key: string]: string | undefined };
@@ -2396,21 +2420,21 @@ export type GetProjectEnvironmentTypeResponseTagsMap = { [key: string]: string |
 export type GetProjectEnvironmentTypeResponseIdentity = DevCentersCreateOrUpdateResponseIdentity;
 export interface GetProjectEnvironmentTypeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: ProjectEnvironmentTypeProperties;
+  properties?: ProjectEnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: GetProjectEnvironmentTypeResponseTagsMap;
+  tags?: GetProjectEnvironmentTypeResponseTagsMap | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
   /** The geo-location for the environment type */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetProjectInheritedSettingsRequest {
   /** The ID of the target subscription. */
@@ -2422,14 +2446,14 @@ export interface GetProjectInheritedSettingsRequest {
 }
 /** Network settings for the project. */
 export interface ProjectNetworkSettings {
-  microsoftHostedNetworkEnableStatus?: MicrosoftHostedNetworkEnableStatus;
+  microsoftHostedNetworkEnableStatus?: MicrosoftHostedNetworkEnableStatus | undefined;
 }
 /** Applicable inherited settings for a project. */
 export interface InheritedSettingsForProject {
   /** Dev Center settings to be used when associating a project with a catalog. */
-  projectCatalogSettings?: DevCenterProjectCatalogSettings;
+  projectCatalogSettings?: DevCenterProjectCatalogSettings | undefined;
   /** Network settings that will be enforced on this project. */
-  networkSettings?: ProjectNetworkSettings;
+  networkSettings?: ProjectNetworkSettings | undefined;
 }
 export interface GetProjectPolicyRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2448,13 +2472,13 @@ export type DevCenterResourceType = "Images" | "AttachedNetworks" | "Skus";
 /** A resource policy. */
 export interface ResourcePolicy {
   /** Resources that are included and shared as a part of a project policy. */
-  resources?: string;
+  resources?: string | undefined;
   /** Optional. When specified, this expression is used to filter the resources. */
-  filter?: string;
+  filter?: string | undefined;
   /** Policy action to be taken on the resources. This is optional, and defaults to allow */
-  action?: PolicyAction | (string & {});
+  action?: PolicyAction | (string & {}) | undefined;
   /** Optional. The resource type being restricted or allowed by a project policy. Used with a given action to restrict or allow access to a resource type. */
-  resourceType?: DevCenterResourceType | (string & {});
+  resourceType?: DevCenterResourceType | (string & {}) | undefined;
 }
 /** Resource policies that are a part of this project policy. */
 export type ProjectPolicyPropertiesResourcePoliciesList = Array<ResourcePolicy>;
@@ -2481,23 +2505,23 @@ export type ProjectPolicyPropertiesProvisioningState =
 /** Properties of an project policy. */
 export interface ProjectPolicyProperties {
   /** Resource policies that are a part of this project policy. */
-  resourcePolicies?: ProjectPolicyPropertiesResourcePoliciesList;
+  resourcePolicies?: ProjectPolicyPropertiesResourcePoliciesList | undefined;
   /** Resources that have access to the shared resources that are a part of this project policy. */
-  scopes?: ProjectPolicyPropertiesScopesList;
+  scopes?: ProjectPolicyPropertiesScopesList | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: ProjectPolicyPropertiesProvisioningState;
+  provisioningState?: ProjectPolicyPropertiesProvisioningState | undefined;
 }
 export interface GetProjectPolicyResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an project policy. */
-  properties?: ProjectPolicyProperties;
+  properties?: ProjectPolicyProperties | undefined;
 }
 export interface GetScheduleRequest {
   /** The ID of the target subscription. */
@@ -2511,7 +2535,7 @@ export interface GetScheduleRequest {
   /** The name of the schedule that uniquely identifies it. */
   scheduleName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
 }
 /** Resource tags. */
 export type Tags = { [key: string]: string | undefined };
@@ -2542,9 +2566,9 @@ export type SchedulePropertiesProvisioningState =
 /** The Schedule properties defining when and what to execute. */
 export interface ScheduleProperties {
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Supported type this scheduled task represents. */
   type: ScheduledType;
   /** The frequency of this scheduled task. */
@@ -2554,21 +2578,21 @@ export interface ScheduleProperties {
   /** The IANA timezone id at which the schedule should execute. */
   timeZone: string;
   /** Indicates whether or not this scheduled task is enabled. */
-  state?: ScheduleEnableStatus;
+  state?: ScheduleEnableStatus | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: SchedulePropertiesProvisioningState;
+  provisioningState?: SchedulePropertiesProvisioningState | undefined;
 }
 export interface GetScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a Schedule resource */
-  properties?: ScheduleProperties;
+  properties?: ScheduleProperties | undefined;
 }
 export interface ListAttachedNetworkByDevCenterRequest {
   /** The ID of the target subscription. */
@@ -2578,29 +2602,31 @@ export interface ListAttachedNetworkByDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents an attached NetworkConnection. */
 export interface AttachedNetworkConnection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Attached NetworkConnection properties. */
-  properties?: AttachedNetworkConnectionProperties;
+  properties?: AttachedNetworkConnectionProperties | undefined;
 }
 /** Current page of results. */
 export type AttachedNetworkListResultValueList = Array<AttachedNetworkConnection>;
 /** Results of the Attached Networks list operation. */
 export interface AttachedNetworkListResult {
   /** Current page of results. */
-  value?: AttachedNetworkListResultValueList;
+  value: AttachedNetworkListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListAttachedNetworkByProjectRequest {
   /** The ID of the target subscription. */
@@ -2610,7 +2636,9 @@ export interface ListAttachedNetworkByProjectRequest {
   /** The name of the project. */
   projectName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListCatalogByDevCenterRequest {
   /** The ID of the target subscription. */
@@ -2620,29 +2648,31 @@ export interface ListCatalogByDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a catalog. */
 export interface Catalog {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Catalog properties. */
-  properties?: CatalogProperties;
+  properties?: CatalogProperties | undefined;
 }
 /** Current page of results. */
 export type CatalogListResultValueList = Array<Catalog>;
 /** Results of the catalog list operation. */
 export interface CatalogListResult {
   /** Current page of results. */
-  value?: CatalogListResultValueList;
+  value: CatalogListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCustomizationTaskByCatalogRequest {
   /** The ID of the target subscription. */
@@ -2654,29 +2684,31 @@ export interface ListCustomizationTaskByCatalogRequest {
   /** The name of the Catalog. */
   catalogName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a Task to be used in customizing a Dev Box. */
 export interface CustomizationTask {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Task properties */
-  properties?: CustomizationTaskProperties;
+  properties?: CustomizationTaskProperties | undefined;
 }
 /** Current page of results. */
 export type CustomizationTaskListResultValueList = Array<CustomizationTask>;
 /** Results of the Task list operation. */
 export interface CustomizationTaskListResult {
   /** Current page of results. */
-  value?: CustomizationTaskListResultValueList;
+  value: CustomizationTaskListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListDevBoxDefinitionByDevCenterRequest {
   /** The ID of the target subscription. */
@@ -2686,35 +2718,37 @@ export interface ListDevBoxDefinitionByDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DevBoxDefinitionTagsMap = { [key: string]: string | undefined };
 /** Represents a definition for a Developer Machine. */
 export interface DevBoxDefinition {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DevBoxDefinitionTagsMap;
+  tags?: DevBoxDefinitionTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Dev Box definition properties */
-  properties?: DevBoxDefinitionProperties;
+  properties?: DevBoxDefinitionProperties | undefined;
 }
 /** Current page of results. */
 export type DevBoxDefinitionListResultValueList = Array<DevBoxDefinition>;
 /** Results of the Dev Box definition list operation. */
 export interface DevBoxDefinitionListResult {
   /** Current page of results. */
-  value?: DevBoxDefinitionListResultValueList;
+  value: DevBoxDefinitionListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListDevBoxDefinitionByProjectRequest {
   /** The ID of the target subscription. */
@@ -2724,7 +2758,9 @@ export interface ListDevBoxDefinitionByProjectRequest {
   /** The name of the project. */
   projectName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDevCenterByResourceGroupRequest {
   /** The ID of the target subscription. */
@@ -2732,7 +2768,9 @@ export interface ListDevCenterByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DevCenterTagsMap = { [key: string]: string | undefined };
@@ -2741,36 +2779,38 @@ export type DevCenterIdentity = DevCentersCreateOrUpdateResponseIdentity;
 /** Represents a devcenter resource. */
 export interface DevCenter {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DevCenterTagsMap;
+  tags?: DevCenterTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** DevCenter properties */
-  properties?: DevCenterProperties;
+  properties?: DevCenterProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
 }
 /** Current page of results. */
 export type DevCenterListResultValueList = Array<DevCenter>;
 /** Result of the list devcenters operation */
 export interface DevCenterListResult {
   /** Current page of results. */
-  value?: DevCenterListResultValueList;
+  value: DevCenterListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListDevCenterBySubscriptionRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListEnvironmentDefinitionByCatalogRequest {
   /** The ID of the target subscription. */
@@ -2782,29 +2822,31 @@ export interface ListEnvironmentDefinitionByCatalogRequest {
   /** The name of the Catalog. */
   catalogName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents an environment definition catalog item. */
 export interface EnvironmentDefinition {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Environment definition properties. */
-  properties?: EnvironmentDefinitionProperties;
+  properties?: EnvironmentDefinitionProperties | undefined;
 }
 /** Current page of results. */
 export type EnvironmentDefinitionListResultValueList = Array<EnvironmentDefinition>;
 /** Results of the environment definition list operation. */
 export interface EnvironmentDefinitionListResult {
   /** Current page of results. */
-  value?: EnvironmentDefinitionListResultValueList;
+  value: EnvironmentDefinitionListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListEnvironmentDefinitionByProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -2815,6 +2857,8 @@ export interface ListEnvironmentDefinitionByProjectCatalogRequest {
   projectName: string;
   /** The name of the Catalog. */
   catalogName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListEnvironmentTypeByDevCenterRequest {
   /** The ID of the target subscription. */
@@ -2824,33 +2868,35 @@ export interface ListEnvironmentTypeByDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type EnvironmentTypeTagsMap = { [key: string]: string | undefined };
 /** Represents an environment type. */
 export interface EnvironmentType {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: EnvironmentTypeProperties;
+  properties?: EnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: EnvironmentTypeTagsMap;
+  tags?: EnvironmentTypeTagsMap | undefined;
 }
 /** Current page of results. */
 export type EnvironmentTypeListResultValueList = Array<EnvironmentType>;
 /** Result of the environment type list operation. */
 export interface EnvironmentTypeListResult {
   /** Current page of results. */
-  value?: EnvironmentTypeListResultValueList;
+  value: EnvironmentTypeListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListGalleryByDevCenterRequest {
   /** The ID of the target subscription. */
@@ -2860,29 +2906,31 @@ export interface ListGalleryByDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a gallery. */
 export interface Gallery {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gallery properties. */
-  properties?: GalleryProperties;
+  properties?: GalleryProperties | undefined;
 }
 /** Current page of results. */
 export type GalleryListResultValueList = Array<Gallery>;
 /** Results of the gallery list operation. */
 export interface GalleryListResult {
   /** Current page of results. */
-  value?: GalleryListResultValueList;
+  value: GalleryListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListImageByDevCenterRequest {
   /** The ID of the target subscription. */
@@ -2892,29 +2940,31 @@ export interface ListImageByDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents an image. */
 export interface Image {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image properties. */
-  properties?: ImageProperties;
+  properties?: ImageProperties | undefined;
 }
 /** Current page of results. */
 export type ImageListResultValueList = Array<Image>;
 /** Results of the image list operation. */
 export interface ImageListResult {
   /** Current page of results. */
-  value?: ImageListResultValueList;
+  value: ImageListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListImageByGalleryRequest {
   /** The ID of the target subscription. */
@@ -2926,7 +2976,9 @@ export interface ListImageByGalleryRequest {
   /** The name of the gallery. */
   galleryName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListImageByProjectRequest {
   /** The ID of the target subscription. */
@@ -2935,6 +2987,8 @@ export interface ListImageByProjectRequest {
   resourceGroupName: string;
   /** The name of the project. */
   projectName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListImageVersionByImageRequest {
   /** The ID of the target subscription. */
@@ -2947,28 +3001,30 @@ export interface ListImageVersionByImageRequest {
   galleryName: string;
   /** The name of the image. */
   imageName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents an image version. */
 export interface ImageVersion {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image version properties. */
-  properties?: ImageVersionProperties;
+  properties?: ImageVersionProperties | undefined;
 }
 /** Current page of results. */
 export type ImageVersionListResultValueList = Array<ImageVersion>;
 /** Results of the image version list operation. */
 export interface ImageVersionListResult {
   /** Current page of results. */
-  value?: ImageVersionListResultValueList;
+  value: ImageVersionListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListImageVersionByProjectRequest {
   /** The ID of the target subscription. */
@@ -2979,6 +3035,8 @@ export interface ListImageVersionByProjectRequest {
   projectName: string;
   /** The name of the image. */
   imageName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListNetworkConnectionByResourceGroupRequest {
   /** The ID of the target subscription. */
@@ -2986,41 +3044,45 @@ export interface ListNetworkConnectionByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type NetworkConnectionTagsMap = { [key: string]: string | undefined };
 /** Network related settings */
 export interface NetworkConnection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: NetworkConnectionTagsMap;
+  tags?: NetworkConnectionTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a Network Connection */
-  properties?: NetworkProperties;
+  properties?: NetworkProperties | undefined;
 }
 /** Current page of results. */
 export type NetworkConnectionListResultValueList = Array<NetworkConnection>;
 /** Result of the network connection list operation. */
 export interface NetworkConnectionListResult {
   /** Current page of results. */
-  value?: NetworkConnectionListResultValueList;
+  value: NetworkConnectionListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListNetworkConnectionBySubscriptionRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListNetworkConnectionHealthDetailsRequest {
   /** The ID of the target subscription. */
@@ -3030,29 +3092,29 @@ export interface ListNetworkConnectionHealthDetailsRequest {
   /** Name of the Network Connection that can be applied to a Pool. */
   networkConnectionName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
 }
 /** Health Check details. */
 export interface HealthCheckStatusDetails {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Health check status details properties. */
-  properties?: HealthCheckStatusDetailsProperties;
+  properties?: HealthCheckStatusDetailsProperties | undefined;
 }
 /** Current page of results. */
 export type HealthCheckStatusDetailsListResultValueList = Array<HealthCheckStatusDetails>;
 /** Result of the network health check list operation. */
 export interface HealthCheckStatusDetailsListResult {
   /** Current page of results. */
-  value?: HealthCheckStatusDetailsListResultValueList;
+  value: HealthCheckStatusDetailsListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListNetworkConnectionOutboundNetworkDependenciesEndpointsRequest {
   /** The ID of the target subscription. */
@@ -3062,53 +3124,58 @@ export interface ListNetworkConnectionOutboundNetworkDependenciesEndpointsReques
   /** Name of the Network Connection that can be applied to a Pool. */
   networkConnectionName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Details about the connection between the Batch service and the endpoint. */
 export interface EndpointDetail {
   /** The port an endpoint is connected to. */
-  port?: number;
+  port?: number | undefined;
 }
 /** The list of connection details for this endpoint. */
 export type EndpointDependencyEndpointDetailsList = Array<EndpointDetail>;
 /** A domain name and connection details used to access a dependency. */
 export interface EndpointDependency {
   /** The domain name of the dependency. Domain names may be fully qualified or may contain a * wildcard. */
-  domainName?: string;
+  domainName?: string | undefined;
   /** Human-readable supplemental information about the dependency and when it is applicable. */
-  description?: string;
+  description?: string | undefined;
   /** The list of connection details for this endpoint. */
-  endpointDetails?: EndpointDependencyEndpointDetailsList;
+  endpointDetails?: EndpointDependencyEndpointDetailsList | undefined;
 }
 /** The endpoints for this service for which the agent requires outbound access. */
 export type OutboundEnvironmentEndpointEndpointsList = Array<EndpointDependency>;
 /** A collection of related endpoints from the same service for which the agent requires outbound access. */
 export interface OutboundEnvironmentEndpoint {
   /** The type of service that the agent connects to. */
-  category?: string;
+  category?: string | undefined;
   /** The endpoints for this service for which the agent requires outbound access. */
-  endpoints?: OutboundEnvironmentEndpointEndpointsList;
+  endpoints?: OutboundEnvironmentEndpointEndpointsList | undefined;
 }
 /** The collection of outbound network dependency endpoints returned by the listing operation. */
 export type OutboundEnvironmentEndpointCollectionValueList = Array<OutboundEnvironmentEndpoint>;
 /** Values returned by the List operation. */
 export interface OutboundEnvironmentEndpointCollection {
   /** The collection of outbound network dependency endpoints returned by the listing operation. */
-  value?: OutboundEnvironmentEndpointCollectionValueList;
+  value: OutboundEnvironmentEndpointCollectionValueList;
   /** The continuation token. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Localized display information for this particular operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
-  provider?: string;
+  provider?: string | undefined;
   /** The localized friendly name of the resource type related to this operation. E.g. "Virtual Machines" or "Job Schedule Collections". */
-  resource?: string;
+  resource?: string | undefined;
   /** The concise, localized friendly name for the operation; suitable for dropdowns. E.g. "Create or Update Virtual Machine", "Restart Virtual Machine". */
-  operation?: string;
+  operation?: string | undefined;
   /** The short, localized friendly description of the operation; suitable for tool tips and detailed views. */
-  description?: string;
+  description?: string | undefined;
 }
 /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
 export type OperationOrigin = "user" | "system" | "user,system";
@@ -3117,23 +3184,23 @@ export type OperationActionType = "Internal";
 /** Details of a REST API operation, returned from the Resource Provider Operations API */
 export interface Operation {
   /** The name of the operation, as per Resource-Based Access Control (RBAC). Examples: "Microsoft.Compute/virtualMachines/write", "Microsoft.Compute/virtualMachines/capture/action" */
-  name?: string;
+  name?: string | undefined;
   /** Whether the operation applies to data-plane. This is "true" for data-plane operations and "false" for ARM/control-plane operations. */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** Localized display information for this particular operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Enum. Indicates the action type. "Internal" refers to actions that are for internal only APIs. */
-  actionType?: OperationActionType;
+  actionType?: OperationActionType | undefined;
 }
 /** List of operations supported by the resource provider */
 export type ListOperationsResponseValueList = Array<Operation>;
 export interface ListOperationsResponse {
   /** List of operations supported by the resource provider */
-  value?: ListOperationsResponseValueList;
+  value: ListOperationsResponseValueList;
   /** URL to get the next set of operation list results (if there are any). */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPoolByProjectRequest {
   /** The ID of the target subscription. */
@@ -3143,35 +3210,37 @@ export interface ListPoolByProjectRequest {
   /** The name of the project. */
   projectName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type PoolTagsMap = { [key: string]: string | undefined };
 /** A pool of Virtual Machines. */
 export interface Pool {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PoolTagsMap;
+  tags?: PoolTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Pool properties */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
 }
 /** Current page of results. */
 export type PoolListResultValueList = Array<Pool>;
 /** Results of the machine pool list operation. */
 export interface PoolListResult {
   /** Current page of results. */
-  value?: PoolListResultValueList;
+  value: PoolListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListProjectAllowedEnvironmentTypesRequest {
   /** The ID of the target subscription. */
@@ -3181,29 +3250,31 @@ export interface ListProjectAllowedEnvironmentTypesRequest {
   /** The name of the project. */
   projectName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents an allowed environment type. */
 export interface AllowedEnvironmentType {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an allowed environment type. */
-  properties?: AllowedEnvironmentTypeProperties;
+  properties?: AllowedEnvironmentTypeProperties | undefined;
 }
 /** Current page of results. */
 export type AllowedEnvironmentTypeListResultValueList = Array<AllowedEnvironmentType>;
 /** Result of the allowed environment type list operation. */
 export interface AllowedEnvironmentTypeListResult {
   /** Current page of results. */
-  value?: AllowedEnvironmentTypeListResultValueList;
+  value: AllowedEnvironmentTypeListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListProjectByResourceGroupRequest {
   /** The ID of the target subscription. */
@@ -3211,7 +3282,9 @@ export interface ListProjectByResourceGroupRequest {
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type ProjectTagsMap = { [key: string]: string | undefined };
@@ -3220,36 +3293,38 @@ export type ProjectIdentity = DevCentersCreateOrUpdateResponseIdentity;
 /** Represents a project resource. */
 export interface Project {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ProjectTagsMap;
+  tags?: ProjectTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
 }
 /** Current page of results. */
 export type ProjectListResultValueList = Array<Project>;
 /** Results of the project list operation. */
 export interface ProjectListResult {
   /** Current page of results. */
-  value?: ProjectListResultValueList;
+  value: ProjectListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListProjectBySubscriptionRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListProjectCatalogImageDefinitionBuildByImageDefinitionRequest {
   /** The ID of the target subscription. */
@@ -3262,28 +3337,30 @@ export interface ListProjectCatalogImageDefinitionBuildByImageDefinitionRequest 
   catalogName: string;
   /** The name of the Image Definition. */
   imageDefinitionName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a specific build of an Image Definition. */
 export interface ImageDefinitionBuild {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image Definition Build properties */
-  properties?: ImageDefinitionBuildProperties;
+  properties?: ImageDefinitionBuildProperties | undefined;
 }
 /** Current page of results. */
 export type ImageDefinitionBuildListResultValueList = Array<ImageDefinitionBuild>;
 /** Results of the Image Definition Build list operation. */
 export interface ImageDefinitionBuildListResult {
   /** Current page of results. */
-  value?: ImageDefinitionBuildListResultValueList;
+  value: ImageDefinitionBuildListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListProjectCatalogImageDefinitionByProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -3295,29 +3372,31 @@ export interface ListProjectCatalogImageDefinitionByProjectCatalogRequest {
   /** The name of the Catalog. */
   catalogName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a definition for an Image. */
 export interface ImageDefinition {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Image Definition properties */
-  properties?: ImageDefinitionProperties;
+  properties?: ImageDefinitionProperties | undefined;
 }
 /** Current page of results. */
 export type ImageDefinitionListResultValueList = Array<ImageDefinition>;
 /** Results of the Image Definition list operation. */
 export interface ImageDefinitionListResult {
   /** Current page of results. */
-  value?: ImageDefinitionListResultValueList;
+  value: ImageDefinitionListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListProjectCatalogsRequest {
   /** The ID of the target subscription. */
@@ -3327,7 +3406,9 @@ export interface ListProjectCatalogsRequest {
   /** The name of the project. */
   projectName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListProjectEnvironmentTypesRequest {
   /** The ID of the target subscription. */
@@ -3337,7 +3418,9 @@ export interface ListProjectEnvironmentTypesRequest {
   /** The name of the project. */
   projectName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type ProjectEnvironmentTypeTagsMap = { [key: string]: string | undefined };
@@ -3346,30 +3429,30 @@ export type ProjectEnvironmentTypeIdentity = DevCentersCreateOrUpdateResponseIde
 /** Represents an environment type. */
 export interface ProjectEnvironmentType {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: ProjectEnvironmentTypeProperties;
+  properties?: ProjectEnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: ProjectEnvironmentTypeTagsMap;
+  tags?: ProjectEnvironmentTypeTagsMap | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
   /** The geo-location for the environment type */
-  location?: string;
+  location?: string | undefined;
 }
 /** Current page of results. */
 export type ProjectEnvironmentTypeListResultValueList = Array<ProjectEnvironmentType>;
 /** Result of the project environment type list operation. */
 export interface ProjectEnvironmentTypeListResult {
   /** Current page of results. */
-  value?: ProjectEnvironmentTypeListResultValueList;
+  value: ProjectEnvironmentTypeListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListProjectPolicyByDevCenterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3379,29 +3462,31 @@ export interface ListProjectPolicyByDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents an project policy resource. */
 export interface ProjectPolicy {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an project policy. */
-  properties?: ProjectPolicyProperties;
+  properties?: ProjectPolicyProperties | undefined;
 }
 /** Current page of results. */
 export type ProjectPolicyListResultValueList = Array<ProjectPolicy>;
 /** Results of the project policy list operation. */
 export interface ProjectPolicyListResult {
   /** Current page of results. */
-  value?: ProjectPolicyListResultValueList;
+  value: ProjectPolicyListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListScheduleByPoolRequest {
   /** The ID of the target subscription. */
@@ -3413,29 +3498,31 @@ export interface ListScheduleByPoolRequest {
   /** Name of the pool. */
   poolName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents a Schedule to execute a task. */
 export interface Schedule {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a Schedule resource */
-  properties?: ScheduleProperties;
+  properties?: ScheduleProperties | undefined;
 }
 /** Current page of results. */
 export type ScheduleListResultValueList = Array<Schedule>;
 /** Result of the schedule list operation. */
 export interface ScheduleListResult {
   /** Current page of results. */
-  value?: ScheduleListResultValueList;
+  value: ScheduleListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSkusByProjectRequest {
   /** The ID of the target subscription. */
@@ -3444,15 +3531,17 @@ export interface ListSkusByProjectRequest {
   resourceGroupName: string;
   /** The name of the project. */
   projectName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** SKU supported locations. */
 export type ListSkusByProjectResponseValueItemLocationsList = Array<string>;
 /** A name/value pair to describe a capability. */
 export interface Capability {
   /** Name of the capability. */
-  name?: string;
+  name?: string | undefined;
   /** Value of the capability. */
-  value?: string;
+  value?: string | undefined;
 }
 /** Collection of name/value pairs to describe the SKU capabilities. */
 export type ListSkusByProjectResponseValueItemCapabilitiesList = Array<Capability>;
@@ -3460,33 +3549,35 @@ export type ListSkusByProjectResponseValueItemCapabilitiesList = Array<Capabilit
 export interface ListSkusByProjectResponseValueItem {
   /** The name of the SKU. E.g. P3. It is typically a letter+number code */
   name: string;
-  tier?: SkuTier;
+  tier?: SkuTier | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
   /** The name of the resource type */
-  resourceType?: string;
+  resourceType?: string | undefined;
   /** SKU supported locations. */
-  locations?: ListSkusByProjectResponseValueItemLocationsList;
+  locations?: ListSkusByProjectResponseValueItemLocationsList | undefined;
   /** Collection of name/value pairs to describe the SKU capabilities. */
-  capabilities?: ListSkusByProjectResponseValueItemCapabilitiesList;
+  capabilities?: ListSkusByProjectResponseValueItemCapabilitiesList | undefined;
 }
 /** Current page of results. */
 export type ListSkusByProjectResponseValueList = Array<ListSkusByProjectResponseValueItem>;
 export interface ListSkusByProjectResponse {
   /** Current page of results. */
-  value?: ListSkusByProjectResponseValueList;
+  value: ListSkusByProjectResponseValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSkusBySubscriptionRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** SKU supported locations. */
 export type SkuListResultValueItemLocationsList = Array<string>;
@@ -3496,65 +3587,67 @@ export type SkuListResultValueItemCapabilitiesList = Array<Capability>;
 export interface SkuListResultValueItem {
   /** The name of the SKU. E.g. P3. It is typically a letter+number code */
   name: string;
-  tier?: SkuTier;
+  tier?: SkuTier | undefined;
   /** The SKU size. When the name field is the combination of tier and some other value, this would be the standalone code. */
-  size?: string;
+  size?: string | undefined;
   /** If the service has different generations of hardware, for the same SKU, then that can be captured here. */
-  family?: string;
+  family?: string | undefined;
   /** If the SKU supports scale out/in then the capacity integer should be included. If scale out/in is not possible for the resource this may be omitted. */
-  capacity?: number;
+  capacity?: number | undefined;
   /** The name of the resource type */
-  resourceType?: string;
+  resourceType?: string | undefined;
   /** SKU supported locations. */
-  locations?: SkuListResultValueItemLocationsList;
+  locations?: SkuListResultValueItemLocationsList | undefined;
   /** Collection of name/value pairs to describe the SKU capabilities. */
-  capabilities?: SkuListResultValueItemCapabilitiesList;
+  capabilities?: SkuListResultValueItemCapabilitiesList | undefined;
 }
 /** Current page of results. */
 export type SkuListResultValueList = Array<SkuListResultValueItem>;
 /** Results of the Microsoft.DevCenter SKU list operation. */
 export interface SkuListResult {
   /** Current page of results. */
-  value?: SkuListResultValueList;
+  value: SkuListResultValueList;
   /** URL to get the next set of results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListUsageByLocationRequest {
   /** The ID of the target subscription. */
   subscriptionId: string;
   /** The Azure region */
   location: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The unit details. */
 export type UsageUnit = "Count";
 /** The Usage Names. */
 export interface UsageName {
   /** The localized name of the resource. */
-  localizedValue?: string;
+  localizedValue?: string | undefined;
   /** The name of the resource. */
-  value?: string;
+  value?: string | undefined;
 }
 /** The core usage details. */
 export interface Usage {
   /** The current usage. */
-  currentValue?: number;
+  currentValue?: number | undefined;
   /** The limit integer. */
-  limit?: number;
+  limit?: number | undefined;
   /** The unit details. */
-  unit?: UsageUnit;
+  unit?: UsageUnit | undefined;
   /** The name. */
-  name?: UsageName;
+  name?: UsageName | undefined;
   /** The fully qualified arm resource id. */
-  id?: string;
+  id?: string | undefined;
 }
 /** The array page of Usages. */
 export type ListUsagesResultValueList = Array<Usage>;
 /** List of Core Usages. */
 export interface ListUsagesResult {
   /** The array page of Usages. */
-  value?: ListUsagesResultValueList;
+  value: ListUsagesResultValueList;
   /** The link to get the next page of Usage result. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type NetworkConnectionsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -3574,17 +3667,17 @@ export interface NetworkPropertiesInput {
   /** The subnet to attach Virtual Machines to */
   subnetId: string;
   /** Active Directory domain name */
-  domainName?: string;
+  domainName?: string | undefined;
   /** Active Directory domain Organization Unit (OU) */
-  organizationUnit?: string;
+  organizationUnit?: string | undefined;
   /** The username of an Active Directory account (user or service account) that has permissions to create computer objects in Active Directory. Required format: admin@contoso.com. */
-  domainUsername?: string;
+  domainUsername?: string | undefined;
   /** The password for the account used to join domain */
-  domainPassword?: string | Redacted.Redacted<string>;
+  domainPassword?: string | Redacted.Redacted<string> | undefined;
   /** Health check status values */
-  healthCheckStatus?: NetworkPropertiesInputHealthCheckStatus | (string & {});
+  healthCheckStatus?: NetworkPropertiesInputHealthCheckStatus | (string & {}) | undefined;
   /** The name for resource group where NICs will be placed. */
-  networkingResourceGroupName?: string;
+  networkingResourceGroupName?: string | undefined;
   /** Active Directory join type */
   domainJoinType: NetworkPropertiesInputDomainJoinType | (string & {});
 }
@@ -3596,29 +3689,29 @@ export interface NetworkConnectionsCreateOrUpdateRequest {
   /** Name of the Network Connection that can be applied to a Pool. */
   networkConnectionName: string;
   /** Resource tags. */
-  tags?: NetworkConnectionsCreateOrUpdateRequestTagsMap;
+  tags?: NetworkConnectionsCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a Network Connection */
-  properties?: NetworkPropertiesInput;
+  properties?: NetworkPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type NetworkConnectionsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface NetworkConnectionsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: NetworkConnectionsCreateOrUpdateResponseTagsMap;
+  tags?: NetworkConnectionsCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a Network Connection */
-  properties?: NetworkProperties;
+  properties?: NetworkProperties | undefined;
 }
 /** Indicates the type of sync that is configured for the catalog. */
 export type CatalogUpdatePropertiesSyncType = "Manual" | "Scheduled";
@@ -3627,13 +3720,13 @@ export type CatalogUpdatePropertiesTagsMap = { [key: string]: string | undefined
 /** Properties of a catalog. These properties can be updated after the resource has been created. */
 export interface CatalogUpdateProperties {
   /** Properties for a GitHub catalog type. */
-  gitHub?: GitCatalog;
+  gitHub?: GitCatalog | undefined;
   /** Properties for an Azure DevOps catalog type. */
-  adoGit?: GitCatalog;
+  adoGit?: GitCatalog | undefined;
   /** Indicates the type of sync that is configured for the catalog. */
-  syncType?: CatalogUpdatePropertiesSyncType | (string & {});
+  syncType?: CatalogUpdatePropertiesSyncType | (string & {}) | undefined;
   /** Resource tags. */
-  tags?: CatalogUpdatePropertiesTagsMap;
+  tags?: CatalogUpdatePropertiesTagsMap | undefined;
 }
 export interface PatchProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -3645,20 +3738,20 @@ export interface PatchProjectCatalogRequest {
   /** The name of the Catalog. */
   catalogName: string;
   /** Catalog properties for update. */
-  properties?: CatalogUpdateProperties;
+  properties?: CatalogUpdateProperties | undefined;
 }
 export interface PatchProjectCatalogResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Catalog properties. */
-  properties?: CatalogProperties;
-  location?: string;
+  properties?: CatalogProperties | undefined;
+  location?: string | undefined;
 }
 /** Resource tags. */
 export type PoolsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -3672,22 +3765,22 @@ export type PoolDevBoxDefinitionInputActiveImageReference =
 /** Represents a definition for a Developer Machine. */
 export interface PoolDevBoxDefinitionInput {
   /** Image reference information */
-  imageReference?: DevBoxDefinitionPropertiesInputImageReference;
+  imageReference?: DevBoxDefinitionPropertiesInputImageReference | undefined;
   /** The resource model definition representing SKU */
-  sku?: DevBoxDefinitionPropertiesInputSku;
+  sku?: DevBoxDefinitionPropertiesInputSku | undefined;
   /** Image reference information */
-  activeImageReference?: DevBoxDefinitionPropertiesInputImageReference;
+  activeImageReference?: DevBoxDefinitionPropertiesInputImageReference | undefined;
 }
 /** The regions of the managed virtual network (required when managedNetworkType is Managed). */
 export type PoolPropertiesInputManagedVirtualNetworkRegionsList = Array<string>;
 /** Properties of a Pool */
 export interface PoolPropertiesInput {
   /** Indicates if the pool is created from an existing Dev Box Definition or if one is provided directly. */
-  devBoxDefinitionType?: PoolDevBoxDefinitionType | (string & {});
+  devBoxDefinitionType?: PoolDevBoxDefinitionType | (string & {}) | undefined;
   /** Name of a Dev Box definition in parent Project of this Pool. Will be ignored if devBoxDefinitionType is Value. */
   devBoxDefinitionName: string;
   /** A definition of the machines that are created from this Pool. Will be ignored if devBoxDefinitionType is Reference or not provided. */
-  devBoxDefinition?: PoolDevBoxDefinitionInput;
+  devBoxDefinition?: PoolDevBoxDefinitionInput | undefined;
   /** Name of a Network Connection in parent Project of this Pool */
   networkConnectionName: string;
   /** Specifies the license type indicating the caller has already acquired licenses for the Dev Boxes that will be created. */
@@ -3695,17 +3788,17 @@ export interface PoolPropertiesInput {
   /** Indicates whether owners of Dev Boxes in this pool are added as local administrators on the Dev Box. */
   localAdministrator: LocalAdminStatus | (string & {});
   /** Stop on disconnect configuration settings for Dev Boxes created in this pool. */
-  stopOnDisconnect?: StopOnDisconnectConfiguration;
+  stopOnDisconnect?: StopOnDisconnectConfiguration | undefined;
   /** Stop on no connect configuration settings for Dev Boxes created in this pool. */
-  stopOnNoConnect?: StopOnNoConnectConfiguration;
+  stopOnNoConnect?: StopOnNoConnectConfiguration | undefined;
   /** Indicates whether Dev Boxes in this pool are created with single sign on enabled. The also requires that single sign on be enabled on the tenant. */
-  singleSignOnStatus?: SingleSignOnStatus | (string & {});
+  singleSignOnStatus?: SingleSignOnStatus | (string & {}) | undefined;
   /** The display name of the pool. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Indicates whether the pool uses a Virtual Network managed by Microsoft or a customer provided network. */
-  virtualNetworkType?: VirtualNetworkType | (string & {});
+  virtualNetworkType?: VirtualNetworkType | (string & {}) | undefined;
   /** The regions of the managed virtual network (required when managedNetworkType is Managed). */
-  managedVirtualNetworkRegions?: PoolPropertiesInputManagedVirtualNetworkRegionsList;
+  managedVirtualNetworkRegions?: PoolPropertiesInputManagedVirtualNetworkRegionsList | undefined;
 }
 export interface PoolsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -3717,29 +3810,29 @@ export interface PoolsCreateOrUpdateRequest {
   /** Name of the pool. */
   poolName: string;
   /** Resource tags. */
-  tags?: PoolsCreateOrUpdateRequestTagsMap;
+  tags?: PoolsCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Pool properties */
-  properties?: PoolPropertiesInput;
+  properties?: PoolPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type PoolsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface PoolsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PoolsCreateOrUpdateResponseTagsMap;
+  tags?: PoolsCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Pool properties */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
 }
 export interface ProjectCatalogImageDefinitionsBuildImageRequest {
   /** The ID of the target subscription. */
@@ -3754,8 +3847,8 @@ export interface ProjectCatalogImageDefinitionsBuildImageRequest {
   imageDefinitionName: string;
 }
 export interface ProjectCatalogImageDefinitionsBuildImageResponse {
-  azureAsyncOperation?: string;
-  location?: string;
+  azureAsyncOperation?: string | undefined;
+  location?: string | undefined;
 }
 export interface ProjectCatalogsCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -3767,19 +3860,19 @@ export interface ProjectCatalogsCreateOrUpdateRequest {
   /** The name of the Catalog. */
   catalogName: string;
   /** Catalog properties. */
-  properties?: CatalogPropertiesInput;
+  properties?: CatalogPropertiesInput | undefined;
 }
 export interface ProjectCatalogsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Catalog properties. */
-  properties?: CatalogProperties;
+  properties?: CatalogProperties | undefined;
 }
 /** A role that can be assigned to a user. */
 export type EnvironmentRoleInput = UserAssignedIdentityInput;
@@ -3790,7 +3883,7 @@ export type ProjectEnvironmentTypePropertiesInputCreatorRoleAssignmentRolesMap =
 /** The role definition assigned to the environment creator on backing resources. */
 export interface ProjectEnvironmentTypePropertiesInputCreatorRoleAssignment {
   /** A map of roles to assign to the environment creator. */
-  roles?: ProjectEnvironmentTypePropertiesInputCreatorRoleAssignmentRolesMap;
+  roles?: ProjectEnvironmentTypePropertiesInputCreatorRoleAssignmentRolesMap | undefined;
 }
 /** A map of roles to assign to the parent user. */
 export type UserRoleAssignmentInputRolesMap = {
@@ -3799,7 +3892,7 @@ export type UserRoleAssignmentInputRolesMap = {
 /** Mapping of user object ID to role assignments. */
 export interface UserRoleAssignmentInput {
   /** A map of roles to assign to the parent user. */
-  roles?: UserRoleAssignmentInputRolesMap;
+  roles?: UserRoleAssignmentInputRolesMap | undefined;
 }
 /** Role Assignments created on environment backing resources. This is a mapping from a user object ID to an object of role definition IDs. */
 export type ProjectEnvironmentTypePropertiesInputUserRoleAssignmentsMap = {
@@ -3808,15 +3901,15 @@ export type ProjectEnvironmentTypePropertiesInputUserRoleAssignmentsMap = {
 /** Properties of a project environment type. */
 export interface ProjectEnvironmentTypePropertiesInput {
   /** Id of a subscription that the environment type will be mapped to. The environment's resources will be deployed into this subscription. */
-  deploymentTargetId?: string;
+  deploymentTargetId?: string | undefined;
   /** The display name of the project environment type. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Defines whether this Environment Type can be used in this Project. */
-  status?: EnvironmentTypeEnableStatus | (string & {});
+  status?: EnvironmentTypeEnableStatus | (string & {}) | undefined;
   /** The role definition assigned to the environment creator on backing resources. */
-  creatorRoleAssignment?: ProjectEnvironmentTypePropertiesInputCreatorRoleAssignment;
+  creatorRoleAssignment?: ProjectEnvironmentTypePropertiesInputCreatorRoleAssignment | undefined;
   /** Role Assignments created on environment backing resources. This is a mapping from a user object ID to an object of role definition IDs. */
-  userRoleAssignments?: ProjectEnvironmentTypePropertiesInputUserRoleAssignmentsMap;
+  userRoleAssignments?: ProjectEnvironmentTypePropertiesInputUserRoleAssignmentsMap | undefined;
 }
 /** Resource tags. */
 export type ProjectEnvironmentTypesCreateOrUpdateRequestTagsMap = {
@@ -3835,13 +3928,13 @@ export interface ProjectEnvironmentTypesCreateOrUpdateRequest {
   /** The name of the environment type. */
   environmentTypeName: string;
   /** Properties of an environment type. */
-  properties?: ProjectEnvironmentTypePropertiesInput;
+  properties?: ProjectEnvironmentTypePropertiesInput | undefined;
   /** Resource tags. */
-  tags?: ProjectEnvironmentTypesCreateOrUpdateRequestTagsMap;
+  tags?: ProjectEnvironmentTypesCreateOrUpdateRequestTagsMap | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateRequestIdentity;
+  identity?: DevCentersCreateOrUpdateRequestIdentity | undefined;
   /** The geo-location for the environment type */
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource tags. */
 export type ProjectEnvironmentTypesCreateOrUpdateResponseTagsMap = {
@@ -3852,21 +3945,21 @@ export type ProjectEnvironmentTypesCreateOrUpdateResponseIdentity =
   DevCentersCreateOrUpdateResponseIdentity;
 export interface ProjectEnvironmentTypesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: ProjectEnvironmentTypeProperties;
+  properties?: ProjectEnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: ProjectEnvironmentTypesCreateOrUpdateResponseTagsMap;
+  tags?: ProjectEnvironmentTypesCreateOrUpdateResponseTagsMap | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
   /** The geo-location for the environment type */
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource policies that are a part of this project policy. */
 export type ProjectPolicyPropertiesInputResourcePoliciesList = Array<ResourcePolicy>;
@@ -3875,9 +3968,9 @@ export type ProjectPolicyPropertiesInputScopesList = Array<string>;
 /** Properties of an project policy. */
 export interface ProjectPolicyPropertiesInput {
   /** Resource policies that are a part of this project policy. */
-  resourcePolicies?: ProjectPolicyPropertiesInputResourcePoliciesList;
+  resourcePolicies?: ProjectPolicyPropertiesInputResourcePoliciesList | undefined;
   /** Resources that have access to the shared resources that are a part of this project policy. */
-  scopes?: ProjectPolicyPropertiesInputScopesList;
+  scopes?: ProjectPolicyPropertiesInputScopesList | undefined;
 }
 export interface ProjectPoliciesCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3889,34 +3982,34 @@ export interface ProjectPoliciesCreateOrUpdateRequest {
   /** The name of the project policy. */
   projectPolicyName: string;
   /** Properties of an project policy. */
-  properties?: ProjectPolicyPropertiesInput;
+  properties?: ProjectPolicyPropertiesInput | undefined;
 }
 export interface ProjectPoliciesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an project policy. */
-  properties?: ProjectPolicyProperties;
+  properties?: ProjectPolicyProperties | undefined;
 }
 /** Resource tags. */
 export type ProjectsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
 /** Properties of a project. */
 export interface ProjectPropertiesInput {
   /** Resource Id of an associated DevCenter */
-  devCenterId?: string;
+  devCenterId?: string | undefined;
   /** Description of the project. */
-  description?: string;
+  description?: string | undefined;
   /** When specified, limits the maximum number of Dev Boxes a single user can create across all pools in the project. This will have no effect on existing Dev Boxes when reduced. */
-  maxDevBoxesPerUser?: number;
+  maxDevBoxesPerUser?: number | undefined;
   /** The display name of the project. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Settings to be used when associating a project with a catalog. */
-  catalogSettings?: ProjectCatalogSettings;
+  catalogSettings?: ProjectCatalogSettings | undefined;
 }
 /** Managed service identity (system assigned and/or user assigned identities) */
 export type ProjectsCreateOrUpdateRequestIdentity = DevCentersCreateOrUpdateRequestIdentity;
@@ -3928,13 +4021,13 @@ export interface ProjectsCreateOrUpdateRequest {
   /** The name of the project. */
   projectName: string;
   /** Resource tags. */
-  tags?: ProjectsCreateOrUpdateRequestTagsMap;
+  tags?: ProjectsCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a project. */
-  properties?: ProjectPropertiesInput;
+  properties?: ProjectPropertiesInput | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateRequestIdentity;
+  identity?: DevCentersCreateOrUpdateRequestIdentity | undefined;
 }
 /** Resource tags. */
 export type ProjectsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -3942,21 +4035,21 @@ export type ProjectsCreateOrUpdateResponseTagsMap = { [key: string]: string | un
 export type ProjectsCreateOrUpdateResponseIdentity = DevCentersCreateOrUpdateResponseIdentity;
 export interface ProjectsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ProjectsCreateOrUpdateResponseTagsMap;
+  tags?: ProjectsCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
 }
 export interface RunNetworkConnectionHealthChecksRequest {
   /** The ID of the target subscription. */
@@ -3967,7 +4060,7 @@ export interface RunNetworkConnectionHealthChecksRequest {
   networkConnectionName: string;
 }
 export interface RunNetworkConnectionHealthChecksResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface RunPoolHealthChecksRequest {
   /** The ID of the target subscription. */
@@ -3980,14 +4073,14 @@ export interface RunPoolHealthChecksRequest {
   poolName: string;
 }
 export interface RunPoolHealthChecksResponse {
-  location?: string;
+  location?: string | undefined;
 }
 /** The Schedule properties defining when and what to execute. */
 export interface SchedulePropertiesInput {
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Supported type this scheduled task represents. */
   type: ScheduledType | (string & {});
   /** The frequency of this scheduled task. */
@@ -3997,7 +4090,7 @@ export interface SchedulePropertiesInput {
   /** The IANA timezone id at which the schedule should execute. */
   timeZone: string;
   /** Indicates whether or not this scheduled task is enabled. */
-  state?: ScheduleEnableStatus | (string & {});
+  state?: ScheduleEnableStatus | (string & {}) | undefined;
 }
 export interface SchedulesCreateOrUpdateRequest {
   /** The ID of the target subscription. */
@@ -4011,21 +4104,21 @@ export interface SchedulesCreateOrUpdateRequest {
   /** The name of the schedule that uniquely identifies it. */
   scheduleName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
   /** Properties of a Schedule resource */
-  properties?: SchedulePropertiesInput;
+  properties?: SchedulePropertiesInput | undefined;
 }
 export interface SchedulesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a Schedule resource */
-  properties?: ScheduleProperties;
+  properties?: ScheduleProperties | undefined;
 }
 export interface SyncCatalogRequest {
   /** The ID of the target subscription. */
@@ -4038,7 +4131,7 @@ export interface SyncCatalogRequest {
   catalogName: string;
 }
 export interface SyncCatalogResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface SyncProjectCatalogRequest {
   /** The ID of the target subscription. */
@@ -4051,7 +4144,7 @@ export interface SyncProjectCatalogRequest {
   catalogName: string;
 }
 export interface SyncProjectCatalogResponse {
-  location?: string;
+  location?: string | undefined;
 }
 export interface UpdateCatalogRequest {
   /** The ID of the target subscription. */
@@ -4063,20 +4156,20 @@ export interface UpdateCatalogRequest {
   /** The name of the Catalog. */
   catalogName: string;
   /** Catalog properties for update. */
-  properties?: CatalogUpdateProperties;
+  properties?: CatalogUpdateProperties | undefined;
 }
 export interface UpdateCatalogResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Catalog properties. */
-  properties?: CatalogProperties;
-  location?: string;
+  properties?: CatalogProperties | undefined;
+  location?: string | undefined;
 }
 /** Image reference information */
 export type DevBoxDefinitionUpdatePropertiesInputImageReference =
@@ -4086,13 +4179,13 @@ export type DevBoxDefinitionUpdatePropertiesInputSku = DevBoxDefinitionPropertie
 /** Properties of a Dev Box definition. These properties can be updated after the resource has been created. */
 export interface DevBoxDefinitionUpdatePropertiesInput {
   /** Image reference information */
-  imageReference?: DevBoxDefinitionPropertiesInputImageReference;
+  imageReference?: DevBoxDefinitionPropertiesInputImageReference | undefined;
   /** The resource model definition representing SKU */
-  sku?: DevBoxDefinitionPropertiesInputSku;
+  sku?: DevBoxDefinitionPropertiesInputSku | undefined;
   /** The storage type used for the Operating System disk of Dev Boxes created using this definition. */
-  osStorageType?: string;
+  osStorageType?: string | undefined;
   /** Indicates whether Dev Boxes created with this definition are capable of hibernation. Not all images are capable of supporting hibernation. To find out more see https://aka.ms/devbox/hibernate */
-  hibernateSupport?: HibernateSupport | (string & {});
+  hibernateSupport?: HibernateSupport | (string & {}) | undefined;
 }
 export interface UpdateDevBoxDefinitionRequest {
   /** The ID of the target subscription. */
@@ -4104,30 +4197,30 @@ export interface UpdateDevBoxDefinitionRequest {
   /** The name of the Dev Box definition. */
   devBoxDefinitionName: string;
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Properties of a Dev Box definition to be updated. */
-  properties?: DevBoxDefinitionUpdatePropertiesInput;
+  properties?: DevBoxDefinitionUpdatePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateDevBoxDefinitionResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateDevBoxDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateDevBoxDefinitionResponseTagsMap;
+  tags?: UpdateDevBoxDefinitionResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Dev Box definition properties */
-  properties?: DevBoxDefinitionProperties;
-  locationHeader?: string;
+  properties?: DevBoxDefinitionProperties | undefined;
+  locationHeader?: string | undefined;
 }
 /** Managed service identity (system assigned and/or user assigned identities) */
 export type UpdateDevCenterRequestIdentity = DevCentersCreateOrUpdateRequestIdentity;
@@ -4141,13 +4234,13 @@ export interface UpdateDevCenterRequest {
   /** The name of the devcenter. */
   devCenterName: string;
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateRequestIdentity;
+  identity?: DevCentersCreateOrUpdateRequestIdentity | undefined;
   /** Properties of a Dev Center to be updated. */
-  properties?: DevCenterPropertiesInput;
+  properties?: DevCenterPropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateDevCenterResponseTagsMap = { [key: string]: string | undefined };
@@ -4155,22 +4248,22 @@ export type UpdateDevCenterResponseTagsMap = { [key: string]: string | undefined
 export type UpdateDevCenterResponseIdentity = DevCentersCreateOrUpdateResponseIdentity;
 export interface UpdateDevCenterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateDevCenterResponseTagsMap;
+  tags?: UpdateDevCenterResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** DevCenter properties */
-  properties?: DevCenterProperties;
+  properties?: DevCenterProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
-  locationHeader?: string;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
+  locationHeader?: string | undefined;
 }
 /** Properties of an environment type. These properties can be updated after the resource has been created. */
 export type EnvironmentTypeUpdateProperties = EnvironmentTypePropertiesInput;
@@ -4186,38 +4279,38 @@ export interface UpdateEnvironmentTypeRequest {
   /** The name of the environment type. */
   environmentTypeName: string;
   /** Properties of an environment type to be updated. */
-  properties?: EnvironmentTypePropertiesInput;
+  properties?: EnvironmentTypePropertiesInput | undefined;
   /** Resource tags. */
-  tags?: UpdateEnvironmentTypeRequestTagsMap;
+  tags?: UpdateEnvironmentTypeRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateEnvironmentTypeResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateEnvironmentTypeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: EnvironmentTypeProperties;
+  properties?: EnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: UpdateEnvironmentTypeResponseTagsMap;
+  tags?: UpdateEnvironmentTypeResponseTagsMap | undefined;
 }
 /** Properties of network connection. These properties can be updated after the resource has been created. */
 export interface NetworkConnectionUpdateProperties {
   /** The subnet to attach Virtual Machines to */
-  subnetId?: string;
+  subnetId?: string | undefined;
   /** Active Directory domain name */
-  domainName?: string;
+  domainName?: string | undefined;
   /** Active Directory domain Organization Unit (OU) */
-  organizationUnit?: string;
+  organizationUnit?: string | undefined;
   /** The username of an Active Directory account (user or service account) that has permissions to create computer objects in Active Directory. Required format: admin@contoso.com. */
-  domainUsername?: string;
+  domainUsername?: string | undefined;
   /** The password for the account used to join domain */
-  domainPassword?: string | Redacted.Redacted<string>;
+  domainPassword?: string | Redacted.Redacted<string> | undefined;
 }
 export interface UpdateNetworkConnectionRequest {
   /** The ID of the target subscription. */
@@ -4227,59 +4320,61 @@ export interface UpdateNetworkConnectionRequest {
   /** Name of the Network Connection that can be applied to a Pool. */
   networkConnectionName: string;
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Properties of a network connection resource to be updated. */
-  properties?: NetworkConnectionUpdateProperties;
+  properties?: NetworkConnectionUpdateProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateNetworkConnectionResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateNetworkConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateNetworkConnectionResponseTagsMap;
+  tags?: UpdateNetworkConnectionResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a Network Connection */
-  properties?: NetworkProperties;
-  locationHeader?: string;
+  properties?: NetworkProperties | undefined;
+  locationHeader?: string | undefined;
 }
 /** The regions of the managed virtual network (required when managedNetworkType is Managed). */
 export type PoolUpdatePropertiesInputManagedVirtualNetworkRegionsList = Array<string>;
 /** Properties of a Pool. These properties can be updated after the resource has been created. */
 export interface PoolUpdatePropertiesInput {
   /** Indicates if the pool is created from an existing Dev Box Definition or if one is provided directly. */
-  devBoxDefinitionType?: PoolDevBoxDefinitionType | (string & {});
+  devBoxDefinitionType?: PoolDevBoxDefinitionType | (string & {}) | undefined;
   /** Name of a Dev Box definition in parent Project of this Pool. Will be ignored if devBoxDefinitionType is Value. */
-  devBoxDefinitionName?: string;
+  devBoxDefinitionName?: string | undefined;
   /** A definition of the machines that are created from this Pool. Will be ignored if devBoxDefinitionType is Reference or not provided. */
-  devBoxDefinition?: PoolDevBoxDefinitionInput;
+  devBoxDefinition?: PoolDevBoxDefinitionInput | undefined;
   /** Name of a Network Connection in parent Project of this Pool */
-  networkConnectionName?: string;
+  networkConnectionName?: string | undefined;
   /** Specifies the license type indicating the caller has already acquired licenses for the Dev Boxes that will be created. */
-  licenseType?: LicenseType | (string & {});
+  licenseType?: LicenseType | (string & {}) | undefined;
   /** Indicates whether owners of Dev Boxes in this pool are added as local administrators on the Dev Box. */
-  localAdministrator?: LocalAdminStatus | (string & {});
+  localAdministrator?: LocalAdminStatus | (string & {}) | undefined;
   /** Stop on disconnect configuration settings for Dev Boxes created in this pool. */
-  stopOnDisconnect?: StopOnDisconnectConfiguration;
+  stopOnDisconnect?: StopOnDisconnectConfiguration | undefined;
   /** Stop on no connect configuration settings for Dev Boxes created in this pool. */
-  stopOnNoConnect?: StopOnNoConnectConfiguration;
+  stopOnNoConnect?: StopOnNoConnectConfiguration | undefined;
   /** Indicates whether Dev Boxes in this pool are created with single sign on enabled. The also requires that single sign on be enabled on the tenant. */
-  singleSignOnStatus?: SingleSignOnStatus | (string & {});
+  singleSignOnStatus?: SingleSignOnStatus | (string & {}) | undefined;
   /** The display name of the pool. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Indicates whether the pool uses a Virtual Network managed by Microsoft or a customer provided network. */
-  virtualNetworkType?: VirtualNetworkType | (string & {});
+  virtualNetworkType?: VirtualNetworkType | (string & {}) | undefined;
   /** The regions of the managed virtual network (required when managedNetworkType is Managed). */
-  managedVirtualNetworkRegions?: PoolUpdatePropertiesInputManagedVirtualNetworkRegionsList;
+  managedVirtualNetworkRegions?:
+    | PoolUpdatePropertiesInputManagedVirtualNetworkRegionsList
+    | undefined;
 }
 export interface UpdatePoolRequest {
   /** The ID of the target subscription. */
@@ -4291,30 +4386,30 @@ export interface UpdatePoolRequest {
   /** Name of the pool. */
   poolName: string;
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Properties of a pool to be updated. */
-  properties?: PoolUpdatePropertiesInput;
+  properties?: PoolUpdatePropertiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdatePoolResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdatePoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdatePoolResponseTagsMap;
+  tags?: UpdatePoolResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Pool properties */
-  properties?: PoolProperties;
-  locationHeader?: string;
+  properties?: PoolProperties | undefined;
+  locationHeader?: string | undefined;
 }
 /** Properties of a project. These properties can be updated after the resource has been created. */
 export type ProjectUpdateProperties = ProjectPropertiesInput;
@@ -4328,13 +4423,13 @@ export interface UpdateProjectRequest {
   /** The name of the project. */
   projectName: string;
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Properties of a project to be updated. */
-  properties?: ProjectPropertiesInput;
+  properties?: ProjectPropertiesInput | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateRequestIdentity;
+  identity?: DevCentersCreateOrUpdateRequestIdentity | undefined;
 }
 /** Resource tags. */
 export type UpdateProjectResponseTagsMap = { [key: string]: string | undefined };
@@ -4342,22 +4437,22 @@ export type UpdateProjectResponseTagsMap = { [key: string]: string | undefined }
 export type UpdateProjectResponseIdentity = DevCentersCreateOrUpdateResponseIdentity;
 export interface UpdateProjectResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateProjectResponseTagsMap;
+  tags?: UpdateProjectResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties of a project. */
-  properties?: ProjectProperties;
+  properties?: ProjectProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
-  locationHeader?: string;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
+  locationHeader?: string | undefined;
 }
 /** A map of roles to assign to the environment creator. */
 export type ProjectEnvironmentTypeUpdatePropertiesInputCreatorRoleAssignmentRolesMap = {
@@ -4366,7 +4461,7 @@ export type ProjectEnvironmentTypeUpdatePropertiesInputCreatorRoleAssignmentRole
 /** The role definition assigned to the environment creator on backing resources. */
 export interface ProjectEnvironmentTypeUpdatePropertiesInputCreatorRoleAssignment {
   /** A map of roles to assign to the environment creator. */
-  roles?: ProjectEnvironmentTypeUpdatePropertiesInputCreatorRoleAssignmentRolesMap;
+  roles?: ProjectEnvironmentTypeUpdatePropertiesInputCreatorRoleAssignmentRolesMap | undefined;
 }
 /** Role Assignments created on environment backing resources. This is a mapping from a user object ID to an object of role definition IDs. */
 export type ProjectEnvironmentTypeUpdatePropertiesInputUserRoleAssignmentsMap = {
@@ -4375,15 +4470,19 @@ export type ProjectEnvironmentTypeUpdatePropertiesInputUserRoleAssignmentsMap = 
 /** Properties of a project environment type. These properties can be updated after the resource has been created. */
 export interface ProjectEnvironmentTypeUpdatePropertiesInput {
   /** Id of a subscription that the environment type will be mapped to. The environment's resources will be deployed into this subscription. */
-  deploymentTargetId?: string;
+  deploymentTargetId?: string | undefined;
   /** The display name of the project environment type. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Defines whether this Environment Type can be used in this Project. */
-  status?: EnvironmentTypeEnableStatus | (string & {});
+  status?: EnvironmentTypeEnableStatus | (string & {}) | undefined;
   /** The role definition assigned to the environment creator on backing resources. */
-  creatorRoleAssignment?: ProjectEnvironmentTypeUpdatePropertiesInputCreatorRoleAssignment;
+  creatorRoleAssignment?:
+    | ProjectEnvironmentTypeUpdatePropertiesInputCreatorRoleAssignment
+    | undefined;
   /** Role Assignments created on environment backing resources. This is a mapping from a user object ID to an object of role definition IDs. */
-  userRoleAssignments?: ProjectEnvironmentTypeUpdatePropertiesInputUserRoleAssignmentsMap;
+  userRoleAssignments?:
+    | ProjectEnvironmentTypeUpdatePropertiesInputUserRoleAssignmentsMap
+    | undefined;
 }
 /** Resource tags. */
 export type UpdateProjectEnvironmentTypeRequestTagsMap = { [key: string]: string | undefined };
@@ -4399,11 +4498,11 @@ export interface UpdateProjectEnvironmentTypeRequest {
   /** The name of the environment type. */
   environmentTypeName: string;
   /** Properties to configure an environment type. */
-  properties?: ProjectEnvironmentTypeUpdatePropertiesInput;
+  properties?: ProjectEnvironmentTypeUpdatePropertiesInput | undefined;
   /** Resource tags. */
-  tags?: UpdateProjectEnvironmentTypeRequestTagsMap;
+  tags?: UpdateProjectEnvironmentTypeRequestTagsMap | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateRequestIdentity;
+  identity?: DevCentersCreateOrUpdateRequestIdentity | undefined;
 }
 /** Resource tags. */
 export type UpdateProjectEnvironmentTypeResponseTagsMap = { [key: string]: string | undefined };
@@ -4411,21 +4510,21 @@ export type UpdateProjectEnvironmentTypeResponseTagsMap = { [key: string]: strin
 export type UpdateProjectEnvironmentTypeResponseIdentity = DevCentersCreateOrUpdateResponseIdentity;
 export interface UpdateProjectEnvironmentTypeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an environment type. */
-  properties?: ProjectEnvironmentTypeProperties;
+  properties?: ProjectEnvironmentTypeProperties | undefined;
   /** Resource tags. */
-  tags?: UpdateProjectEnvironmentTypeResponseTagsMap;
+  tags?: UpdateProjectEnvironmentTypeResponseTagsMap | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: DevCentersCreateOrUpdateResponseIdentity;
+  identity?: DevCentersCreateOrUpdateResponseIdentity | undefined;
   /** The geo-location for the environment type */
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource policies that are a part of this project policy. */
 export type ProjectPolicyUpdatePropertiesResourcePoliciesList = Array<ResourcePolicy>;
@@ -4434,9 +4533,9 @@ export type ProjectPolicyUpdatePropertiesScopesList = Array<string>;
 /** Properties of an project policy. These properties can be updated after the resource has been created. */
 export interface ProjectPolicyUpdateProperties {
   /** Resource policies that are a part of this project policy. */
-  resourcePolicies?: ProjectPolicyUpdatePropertiesResourcePoliciesList;
+  resourcePolicies?: ProjectPolicyUpdatePropertiesResourcePoliciesList | undefined;
   /** Resources that have access to the shared resources that are a part of this project policy. */
-  scopes?: ProjectPolicyUpdatePropertiesScopesList;
+  scopes?: ProjectPolicyUpdatePropertiesScopesList | undefined;
 }
 export interface UpdateProjectPolicyRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4448,37 +4547,37 @@ export interface UpdateProjectPolicyRequest {
   /** The name of the project policy. */
   projectPolicyName: string;
   /** Properties of an project policy to be updated. */
-  properties?: ProjectPolicyUpdateProperties;
+  properties?: ProjectPolicyUpdateProperties | undefined;
 }
 export interface UpdateProjectPolicyResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of an project policy. */
-  properties?: ProjectPolicyProperties;
-  location?: string;
+  properties?: ProjectPolicyProperties | undefined;
+  location?: string | undefined;
 }
 /** Updatable properties of a Schedule. */
 export interface ScheduleUpdateProperties {
   /** Resource tags. */
-  tags?: Tags;
+  tags?: Tags | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
   /** Supported type this scheduled task represents. */
-  type?: ScheduledType | (string & {});
+  type?: ScheduledType | (string & {}) | undefined;
   /** The frequency of this scheduled task. */
-  frequency?: ScheduledFrequency | (string & {});
+  frequency?: ScheduledFrequency | (string & {}) | undefined;
   /** The target time to trigger the action. The format is HH:MM. */
-  time?: string;
+  time?: string | undefined;
   /** The IANA timezone id at which the schedule should execute. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** Indicates whether or not this scheduled task is enabled. */
-  state?: ScheduleEnableStatus | (string & {});
+  state?: ScheduleEnableStatus | (string & {}) | undefined;
 }
 export interface UpdateScheduleRequest {
   /** The ID of the target subscription. */
@@ -4492,22 +4591,22 @@ export interface UpdateScheduleRequest {
   /** The name of the schedule that uniquely identifies it. */
   scheduleName: string;
   /** The maximum number of resources to return from the operation. Example: '$top=10'. */
-  _top?: number;
+  _top?: number | undefined;
   /** Properties of a schedule resource to be updated. */
-  properties?: ScheduleUpdateProperties;
+  properties?: ScheduleUpdateProperties | undefined;
 }
 export interface UpdateScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a Schedule resource */
-  properties?: ScheduleProperties;
-  location?: string;
+  properties?: ScheduleProperties | undefined;
+  location?: string | undefined;
 }
 export type AttachedNetworksCreateOrUpdateError = AzureOpError;
 /** Creates or updates an attached NetworkConnection. */
@@ -4519,7 +4618,8 @@ export const AttachedNetworksCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1, __c0, 1) as any as S.Schema<AttachedNetworksCreateOrUpdateRequest>,
   output: __S(33, __c2, 1) as any as S.Schema<AttachedNetworksCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4536,7 +4636,8 @@ export const CancelProjectCatalogImageDefinitionBuild: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c3, 0) as any as S.Schema<CancelProjectCatalogImageDefinitionBuildRequest>,
   output: __S(64, __c4, 0) as any as S.Schema<CancelProjectCatalogImageDefinitionBuildResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4553,7 +4654,8 @@ export const CatalogsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(736, __c46, 0) as any as S.Schema<CatalogsCreateOrUpdateRequest>,
   output: __S(800, __c50, 0) as any as S.Schema<CatalogsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4570,7 +4672,8 @@ export const ConnectCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1120, __c70, 0) as any as S.Schema<ConnectCatalogRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<ConnectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4587,7 +4690,8 @@ export const ConnectProjectCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1344, __c84, 0) as any as S.Schema<ConnectProjectCatalogRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<ConnectProjectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4604,7 +4708,8 @@ export const DeleteAttachedNetwork: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1680, __c105, 0) as any as S.Schema<DeleteAttachedNetworkRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteAttachedNetworkResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4621,7 +4726,8 @@ export const DeleteCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1984, __c124, 0) as any as S.Schema<DeleteCatalogRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4638,7 +4744,8 @@ export const DeleteDevBoxDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2224, __c139, 0) as any as S.Schema<DeleteDevBoxDefinitionRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteDevBoxDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4655,7 +4762,8 @@ export const DeleteDevCenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2448, __c153, 0) as any as S.Schema<DeleteDevCenterRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteDevCenterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4672,7 +4780,8 @@ export const DeleteEnvironmentType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2640, __c165, 0) as any as S.Schema<DeleteEnvironmentTypeRequest>,
   output: __S(2656, __c166, 0) as any as S.Schema<DeleteEnvironmentTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4689,7 +4798,8 @@ export const DeleteGallery: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c5, 0) as any as S.Schema<DeleteGalleryRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteGalleryResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4706,7 +4816,8 @@ export const DeleteNetworkConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c18, 0) as any as S.Schema<DeleteNetworkConnectionRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteNetworkConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4723,7 +4834,8 @@ export const DeletePool: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(416, __c26, 0) as any as S.Schema<DeletePoolRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeletePoolResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4740,7 +4852,8 @@ export const DeleteProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(432, __c27, 0) as any as S.Schema<DeleteProjectRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4757,7 +4870,8 @@ export const DeleteProjectCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c28, 0) as any as S.Schema<DeleteProjectCatalogRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteProjectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4774,7 +4888,8 @@ export const DeleteProjectEnvironmentType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(464, __c29, 0) as any as S.Schema<DeleteProjectEnvironmentTypeRequest>,
   output: __S(2656, __c166, 0) as any as S.Schema<DeleteProjectEnvironmentTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4791,7 +4906,8 @@ export const DeleteProjectPolicy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c30, 0) as any as S.Schema<DeleteProjectPolicyRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteProjectPolicyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4808,7 +4924,8 @@ export const DeleteSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(496, __c31, 0) as any as S.Schema<DeleteScheduleRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<DeleteScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4825,7 +4942,8 @@ export const DevBoxDefinitionsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(513, __c32, 1) as any as S.Schema<DevBoxDefinitionsCreateOrUpdateRequest>,
   output: __S(576, __c36, 0) as any as S.Schema<DevBoxDefinitionsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4842,7 +4960,8 @@ export const DevCentersCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(624, __c39, 0) as any as S.Schema<DevCentersCreateOrUpdateRequest>,
   output: __S(688, __c43, 0) as any as S.Schema<DevCentersCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4859,7 +4978,8 @@ export const EnvironmentTypesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(832, __c52, 0) as any as S.Schema<EnvironmentTypesCreateOrUpdateRequest>,
   output: __S(865, __c54, 1) as any as S.Schema<EnvironmentTypesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4876,7 +4996,8 @@ export const ExecuteCheckNameAvailability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(880, __c55, 0) as any as S.Schema<ExecuteCheckNameAvailabilityRequest>,
   output: __S(896, __c56, 0) as any as S.Schema<ExecuteCheckNameAvailabilityResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4893,7 +5014,8 @@ export const ExecuteCheckScopedNameAvailability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(912, __c57, 0) as any as S.Schema<ExecuteCheckScopedNameAvailabilityRequest>,
   output: __S(896, __c56, 0) as any as S.Schema<ExecuteCheckScopedNameAvailabilityResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4910,7 +5032,8 @@ export const GalleriesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(929, __c58, 1) as any as S.Schema<GalleriesCreateOrUpdateRequest>,
   output: __S(945, __c59, 1) as any as S.Schema<GalleriesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4927,7 +5050,8 @@ export const GetAttachedNetworkByDevCenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(960, __c60, 0) as any as S.Schema<GetAttachedNetworkByDevCenterRequest>,
   output: __S(33, __c2, 1) as any as S.Schema<GetAttachedNetworkByDevCenterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4944,7 +5068,8 @@ export const GetAttachedNetworkByProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(976, __c61, 0) as any as S.Schema<GetAttachedNetworkByProjectRequest>,
   output: __S(33, __c2, 1) as any as S.Schema<GetAttachedNetworkByProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4961,7 +5086,8 @@ export const GetCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(992, __c62, 0) as any as S.Schema<GetCatalogRequest>,
   output: __S(800, __c50, 0) as any as S.Schema<GetCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4978,7 +5104,8 @@ export const GetCatalogSyncErrorDetails: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1008, __c63, 0) as any as S.Schema<GetCatalogSyncErrorDetailsRequest>,
   output: __S(1044, __c65, 4) as any as S.Schema<SyncErrorDetails>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4995,7 +5122,8 @@ export const GetCustomizationTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1056, __c66, 0) as any as S.Schema<GetCustomizationTaskRequest>,
   output: __S(1075, __c67, 3) as any as S.Schema<GetCustomizationTaskResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5012,7 +5140,8 @@ export const GetCustomizationTaskErrorDetails: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1088, __c68, 0) as any as S.Schema<GetCustomizationTaskErrorDetailsRequest>,
   output: __S(1104, __c69, 0) as any as S.Schema<GetCustomizationTaskErrorDetailsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5029,7 +5158,8 @@ export const GetDevBoxDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1152, __c72, 0) as any as S.Schema<GetDevBoxDefinitionRequest>,
   output: __S(576, __c36, 0) as any as S.Schema<GetDevBoxDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5046,7 +5176,8 @@ export const GetDevBoxDefinitionByProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1168, __c73, 0) as any as S.Schema<GetDevBoxDefinitionByProjectRequest>,
   output: __S(576, __c36, 0) as any as S.Schema<GetDevBoxDefinitionByProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5063,7 +5194,8 @@ export const GetDevCenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1184, __c74, 0) as any as S.Schema<GetDevCenterRequest>,
   output: __S(688, __c43, 0) as any as S.Schema<GetDevCenterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5080,7 +5212,8 @@ export const GetEnvironmentDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1200, __c75, 0) as any as S.Schema<GetEnvironmentDefinitionRequest>,
   output: __S(1219, __c76, 3) as any as S.Schema<GetEnvironmentDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5097,7 +5230,8 @@ export const GetEnvironmentDefinitionByProjectCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1232, __c77, 0) as any as S.Schema<GetEnvironmentDefinitionByProjectCatalogRequest>,
   output: __S(1219, __c76, 3) as any as S.Schema<GetEnvironmentDefinitionByProjectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5114,7 +5248,8 @@ export const GetEnvironmentDefinitionErrorDetails: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1248, __c78, 0) as any as S.Schema<GetEnvironmentDefinitionErrorDetailsRequest>,
   output: __S(1104, __c69, 0) as any as S.Schema<GetEnvironmentDefinitionErrorDetailsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5131,7 +5266,8 @@ export const GetEnvironmentType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1264, __c79, 0) as any as S.Schema<GetEnvironmentTypeRequest>,
   output: __S(865, __c54, 1) as any as S.Schema<GetEnvironmentTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5148,7 +5284,8 @@ export const GetGallery: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1280, __c80, 0) as any as S.Schema<GetGalleryRequest>,
   output: __S(945, __c59, 1) as any as S.Schema<GetGalleryResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5165,7 +5302,8 @@ export const GetImage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1296, __c81, 0) as any as S.Schema<GetImageRequest>,
   output: __S(1315, __c82, 3) as any as S.Schema<GetImageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5182,7 +5320,8 @@ export const GetImageByProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1328, __c83, 0) as any as S.Schema<GetImageByProjectRequest>,
   output: __S(1315, __c82, 3) as any as S.Schema<GetImageByProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5199,7 +5338,8 @@ export const GetImageVersion: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1360, __c85, 0) as any as S.Schema<GetImageVersionRequest>,
   output: __S(1377, __c86, 1) as any as S.Schema<GetImageVersionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5216,7 +5356,8 @@ export const GetImageVersionByProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1392, __c87, 0) as any as S.Schema<GetImageVersionByProjectRequest>,
   output: __S(1377, __c86, 1) as any as S.Schema<GetImageVersionByProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5233,7 +5374,8 @@ export const GetNetworkConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1408, __c88, 0) as any as S.Schema<GetNetworkConnectionRequest>,
   output: __S(1424, __c89, 0) as any as S.Schema<GetNetworkConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5250,7 +5392,8 @@ export const GetNetworkConnectionHealthDetails: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1456, __c91, 0) as any as S.Schema<GetNetworkConnectionHealthDetailsRequest>,
   output: __S(1475, __c92, 3) as any as S.Schema<GetNetworkConnectionHealthDetailsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5267,7 +5410,8 @@ export const GetOperationStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1488, __c93, 0) as any as S.Schema<GetOperationStatusRequest>,
   output: __S(1496, __c93, 8) as any as S.Schema<GetOperationStatusResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5284,7 +5428,8 @@ export const GetPool: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1504, __c94, 0) as any as S.Schema<GetPoolRequest>,
   output: __S(1536, __c96, 0) as any as S.Schema<GetPoolResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5301,7 +5446,8 @@ export const GetProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1568, __c98, 0) as any as S.Schema<GetProjectRequest>,
   output: __S(1584, __c99, 0) as any as S.Schema<GetProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5318,7 +5464,8 @@ export const GetProjectAllowedEnvironmentType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1616, __c101, 0) as any as S.Schema<GetProjectAllowedEnvironmentTypeRequest>,
   output: __S(1633, __c102, 1) as any as S.Schema<GetProjectAllowedEnvironmentTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5335,7 +5482,8 @@ export const GetProjectCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1648, __c103, 0) as any as S.Schema<GetProjectCatalogRequest>,
   output: __S(800, __c50, 0) as any as S.Schema<GetProjectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5360,7 +5508,8 @@ export const GetProjectCatalogEnvironmentDefinitionErrorDetails: API.OperationMe
     __c69,
     0,
   ) as any as S.Schema<GetProjectCatalogEnvironmentDefinitionErrorDetailsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5377,7 +5526,8 @@ export const GetProjectCatalogImageDefinitionBuild: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1696, __c106, 0) as any as S.Schema<GetProjectCatalogImageDefinitionBuildRequest>,
   output: __S(1713, __c107, 1) as any as S.Schema<GetProjectCatalogImageDefinitionBuildResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5402,7 +5552,8 @@ export const GetProjectCatalogImageDefinitionBuildBuildDetails: API.OperationMet
     __c108,
     7,
   ) as any as S.Schema<GetProjectCatalogImageDefinitionBuildBuildDetailsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5427,7 +5578,8 @@ export const GetProjectCatalogImageDefinitionByProjectCatalog: API.OperationMeth
     __c110,
     2,
   ) as any as S.Schema<GetProjectCatalogImageDefinitionByProjectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5452,7 +5604,8 @@ export const GetProjectCatalogImageDefinitionErrorDetails: API.OperationMethod<
     __c69,
     0,
   ) as any as S.Schema<GetProjectCatalogImageDefinitionErrorDetailsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5469,7 +5622,8 @@ export const GetProjectCatalogSyncErrorDetails: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1792, __c112, 0) as any as S.Schema<GetProjectCatalogSyncErrorDetailsRequest>,
   output: __S(1044, __c65, 4) as any as S.Schema<SyncErrorDetails>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5486,7 +5640,8 @@ export const GetProjectEnvironmentType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1808, __c113, 0) as any as S.Schema<GetProjectEnvironmentTypeRequest>,
   output: __S(1829, __c114, 5) as any as S.Schema<GetProjectEnvironmentTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5503,7 +5658,8 @@ export const GetProjectInheritedSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1840, __c115, 0) as any as S.Schema<GetProjectInheritedSettingsRequest>,
   output: __S(1841, __c115, 1) as any as S.Schema<InheritedSettingsForProject>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5520,7 +5676,8 @@ export const GetProjectPolicy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1856, __c116, 0) as any as S.Schema<GetProjectPolicyRequest>,
   output: __S(1872, __c117, 0) as any as S.Schema<GetProjectPolicyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5537,7 +5694,8 @@ export const GetSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1904, __c119, 0) as any as S.Schema<GetScheduleRequest>,
   output: __S(1920, __c120, 0) as any as S.Schema<GetScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -5546,610 +5704,885 @@ export const GetSchedule: API.OperationMethod<
 
 export type ListAttachedNetworkByDevCenterError = AzureOpError;
 /** Lists the attached NetworkConnections for a DevCenter. */
-export const ListAttachedNetworkByDevCenter: API.OperationMethod<
+export const ListAttachedNetworkByDevCenter: API.PaginatedOperationMethod<
   ListAttachedNetworkByDevCenterRequest,
   AttachedNetworkListResult,
   ListAttachedNetworkByDevCenterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  AttachedNetworkConnection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1952, __c122, 0) as any as S.Schema<ListAttachedNetworkByDevCenterRequest>,
   output: __S(1969, __c123, 1) as any as S.Schema<AttachedNetworkListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAttachedNetworkByDevCenter",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAttachedNetworkByProjectError = AzureOpError;
 /** Lists the attached NetworkConnections for a Project. */
-export const ListAttachedNetworkByProject: API.OperationMethod<
+export const ListAttachedNetworkByProject: API.PaginatedOperationMethod<
   ListAttachedNetworkByProjectRequest,
   AttachedNetworkListResult,
   ListAttachedNetworkByProjectError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  AttachedNetworkConnection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2000, __c125, 0) as any as S.Schema<ListAttachedNetworkByProjectRequest>,
   output: __S(1969, __c123, 1) as any as S.Schema<AttachedNetworkListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAttachedNetworkByProject",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCatalogByDevCenterError = AzureOpError;
 /** Lists catalogs for a devcenter. */
-export const ListCatalogByDevCenter: API.OperationMethod<
+export const ListCatalogByDevCenter: API.PaginatedOperationMethod<
   ListCatalogByDevCenterRequest,
   CatalogListResult,
   ListCatalogByDevCenterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Catalog
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2016, __c126, 0) as any as S.Schema<ListCatalogByDevCenterRequest>,
   output: __S(2033, __c127, 1) as any as S.Schema<CatalogListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCatalogByDevCenter",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCustomizationTaskByCatalogError = AzureOpError;
 /** List Tasks in the catalog. */
-export const ListCustomizationTaskByCatalog: API.OperationMethod<
+export const ListCustomizationTaskByCatalog: API.PaginatedOperationMethod<
   ListCustomizationTaskByCatalogRequest,
   CustomizationTaskListResult,
   ListCustomizationTaskByCatalogError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CustomizationTask
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2048, __c128, 0) as any as S.Schema<ListCustomizationTaskByCatalogRequest>,
   output: __S(2050, __c128, 2) as any as S.Schema<CustomizationTaskListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCustomizationTaskByCatalog",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDevBoxDefinitionByDevCenterError = AzureOpError;
 /** List Dev Box definitions for a devcenter. */
-export const ListDevBoxDefinitionByDevCenter: API.OperationMethod<
+export const ListDevBoxDefinitionByDevCenter: API.PaginatedOperationMethod<
   ListDevBoxDefinitionByDevCenterRequest,
   DevBoxDefinitionListResult,
   ListDevBoxDefinitionByDevCenterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DevBoxDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2064, __c129, 0) as any as S.Schema<ListDevBoxDefinitionByDevCenterRequest>,
   output: __S(2081, __c130, 1) as any as S.Schema<DevBoxDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDevBoxDefinitionByDevCenter",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDevBoxDefinitionByProjectError = AzureOpError;
 /** List Dev Box definitions configured for a project. */
-export const ListDevBoxDefinitionByProject: API.OperationMethod<
+export const ListDevBoxDefinitionByProject: API.PaginatedOperationMethod<
   ListDevBoxDefinitionByProjectRequest,
   DevBoxDefinitionListResult,
   ListDevBoxDefinitionByProjectError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DevBoxDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2096, __c131, 0) as any as S.Schema<ListDevBoxDefinitionByProjectRequest>,
   output: __S(2081, __c130, 1) as any as S.Schema<DevBoxDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDevBoxDefinitionByProject",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDevCenterByResourceGroupError = AzureOpError;
 /** Lists all devcenters in a resource group. */
-export const ListDevCenterByResourceGroup: API.OperationMethod<
+export const ListDevCenterByResourceGroup: API.PaginatedOperationMethod<
   ListDevCenterByResourceGroupRequest,
   DevCenterListResult,
   ListDevCenterByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DevCenter
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2112, __c132, 0) as any as S.Schema<ListDevCenterByResourceGroupRequest>,
   output: __S(2129, __c133, 1) as any as S.Schema<DevCenterListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDevCenterByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDevCenterBySubscriptionError = AzureOpError;
 /** Lists all devcenters in a subscription. */
-export const ListDevCenterBySubscription: API.OperationMethod<
+export const ListDevCenterBySubscription: API.PaginatedOperationMethod<
   ListDevCenterBySubscriptionRequest,
   DevCenterListResult,
   ListDevCenterBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DevCenter
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2144, __c134, 0) as any as S.Schema<ListDevCenterBySubscriptionRequest>,
   output: __S(2129, __c133, 1) as any as S.Schema<DevCenterListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDevCenterBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListEnvironmentDefinitionByCatalogError = AzureOpError;
 /** List environment definitions in the catalog. */
-export const ListEnvironmentDefinitionByCatalog: API.OperationMethod<
+export const ListEnvironmentDefinitionByCatalog: API.PaginatedOperationMethod<
   ListEnvironmentDefinitionByCatalogRequest,
   EnvironmentDefinitionListResult,
   ListEnvironmentDefinitionByCatalogError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  EnvironmentDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2160, __c135, 0) as any as S.Schema<ListEnvironmentDefinitionByCatalogRequest>,
   output: __S(2177, __c136, 1) as any as S.Schema<EnvironmentDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListEnvironmentDefinitionByCatalog",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListEnvironmentDefinitionByProjectCatalogError = AzureOpError;
 /** Lists the environment definitions in this project catalog. */
-export const ListEnvironmentDefinitionByProjectCatalog: API.OperationMethod<
+export const ListEnvironmentDefinitionByProjectCatalog: API.PaginatedOperationMethod<
   ListEnvironmentDefinitionByProjectCatalogRequest,
   EnvironmentDefinitionListResult,
   ListEnvironmentDefinitionByProjectCatalogError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  EnvironmentDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2192, __c137, 0) as any as S.Schema<ListEnvironmentDefinitionByProjectCatalogRequest>,
   output: __S(2177, __c136, 1) as any as S.Schema<EnvironmentDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListEnvironmentDefinitionByProjectCatalog",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListEnvironmentTypeByDevCenterError = AzureOpError;
 /** Lists environment types for the devcenter. */
-export const ListEnvironmentTypeByDevCenter: API.OperationMethod<
+export const ListEnvironmentTypeByDevCenter: API.PaginatedOperationMethod<
   ListEnvironmentTypeByDevCenterRequest,
   EnvironmentTypeListResult,
   ListEnvironmentTypeByDevCenterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  EnvironmentType
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2208, __c138, 0) as any as S.Schema<ListEnvironmentTypeByDevCenterRequest>,
   output: __S(2210, __c138, 2) as any as S.Schema<EnvironmentTypeListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListEnvironmentTypeByDevCenter",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListGalleryByDevCenterError = AzureOpError;
 /** Lists galleries for a devcenter. */
-export const ListGalleryByDevCenter: API.OperationMethod<
+export const ListGalleryByDevCenter: API.PaginatedOperationMethod<
   ListGalleryByDevCenterRequest,
   GalleryListResult,
   ListGalleryByDevCenterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Gallery
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2240, __c140, 0) as any as S.Schema<ListGalleryByDevCenterRequest>,
   output: __S(2242, __c140, 2) as any as S.Schema<GalleryListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListGalleryByDevCenter",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListImageByDevCenterError = AzureOpError;
 /** Lists images for a devcenter. */
-export const ListImageByDevCenter: API.OperationMethod<
+export const ListImageByDevCenter: API.PaginatedOperationMethod<
   ListImageByDevCenterRequest,
   ImageListResult,
   ListImageByDevCenterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Image
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2256, __c141, 0) as any as S.Schema<ListImageByDevCenterRequest>,
   output: __S(2273, __c142, 1) as any as S.Schema<ImageListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListImageByDevCenter",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListImageByGalleryError = AzureOpError;
 /** Lists images for a gallery. */
-export const ListImageByGallery: API.OperationMethod<
+export const ListImageByGallery: API.PaginatedOperationMethod<
   ListImageByGalleryRequest,
   ImageListResult,
   ListImageByGalleryError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Image
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2288, __c143, 0) as any as S.Schema<ListImageByGalleryRequest>,
   output: __S(2273, __c142, 1) as any as S.Schema<ImageListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListImageByGallery",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListImageByProjectError = AzureOpError;
 /** Lists images for a project. */
-export const ListImageByProject: API.OperationMethod<
+export const ListImageByProject: API.PaginatedOperationMethod<
   ListImageByProjectRequest,
   ImageListResult,
   ListImageByProjectError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Image
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2304, __c144, 0) as any as S.Schema<ListImageByProjectRequest>,
   output: __S(2273, __c142, 1) as any as S.Schema<ImageListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListImageByProject",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListImageVersionByImageError = AzureOpError;
 /** Lists versions for an image. */
-export const ListImageVersionByImage: API.OperationMethod<
+export const ListImageVersionByImage: API.PaginatedOperationMethod<
   ListImageVersionByImageRequest,
   ImageVersionListResult,
   ListImageVersionByImageError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ImageVersion
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2320, __c145, 0) as any as S.Schema<ListImageVersionByImageRequest>,
   output: __S(2337, __c146, 1) as any as S.Schema<ImageVersionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListImageVersionByImage",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListImageVersionByProjectError = AzureOpError;
 /** Lists versions for an image. */
-export const ListImageVersionByProject: API.OperationMethod<
+export const ListImageVersionByProject: API.PaginatedOperationMethod<
   ListImageVersionByProjectRequest,
   ImageVersionListResult,
   ListImageVersionByProjectError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ImageVersion
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2352, __c147, 0) as any as S.Schema<ListImageVersionByProjectRequest>,
   output: __S(2337, __c146, 1) as any as S.Schema<ImageVersionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListImageVersionByProject",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNetworkConnectionByResourceGroupError = AzureOpError;
 /** Lists network connections in a resource group */
-export const ListNetworkConnectionByResourceGroup: API.OperationMethod<
+export const ListNetworkConnectionByResourceGroup: API.PaginatedOperationMethod<
   ListNetworkConnectionByResourceGroupRequest,
   NetworkConnectionListResult,
   ListNetworkConnectionByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  NetworkConnection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2368, __c148, 0) as any as S.Schema<ListNetworkConnectionByResourceGroupRequest>,
   output: __S(2385, __c149, 1) as any as S.Schema<NetworkConnectionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNetworkConnectionByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNetworkConnectionBySubscriptionError = AzureOpError;
 /** Lists network connections in a subscription */
-export const ListNetworkConnectionBySubscription: API.OperationMethod<
+export const ListNetworkConnectionBySubscription: API.PaginatedOperationMethod<
   ListNetworkConnectionBySubscriptionRequest,
   NetworkConnectionListResult,
   ListNetworkConnectionBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  NetworkConnection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2400, __c150, 0) as any as S.Schema<ListNetworkConnectionBySubscriptionRequest>,
   output: __S(2385, __c149, 1) as any as S.Schema<NetworkConnectionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNetworkConnectionBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNetworkConnectionHealthDetailsError = AzureOpError;
 /** Lists health check status details */
-export const ListNetworkConnectionHealthDetails: API.OperationMethod<
+export const ListNetworkConnectionHealthDetails: API.PaginatedOperationMethod<
   ListNetworkConnectionHealthDetailsRequest,
   HealthCheckStatusDetailsListResult,
   ListNetworkConnectionHealthDetailsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  HealthCheckStatusDetails
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2416, __c151, 0) as any as S.Schema<ListNetworkConnectionHealthDetailsRequest>,
   output: __S(2418, __c151, 2) as any as S.Schema<HealthCheckStatusDetailsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNetworkConnectionHealthDetails",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListNetworkConnectionOutboundNetworkDependenciesEndpointsError = AzureOpError;
 /** Lists the endpoints that agents may call as part of Dev Box service administration. These FQDNs should be allowed for outbound access in order for the Dev Box service to function. */
-export const ListNetworkConnectionOutboundNetworkDependenciesEndpoints: API.OperationMethod<
+export const ListNetworkConnectionOutboundNetworkDependenciesEndpoints: API.PaginatedOperationMethod<
   ListNetworkConnectionOutboundNetworkDependenciesEndpointsRequest,
   OutboundEnvironmentEndpointCollection,
   ListNetworkConnectionOutboundNetworkDependenciesEndpointsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  OutboundEnvironmentEndpoint
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     2432,
     __c152,
     0,
   ) as any as S.Schema<ListNetworkConnectionOutboundNetworkDependenciesEndpointsRequest>,
   output: __S(2439, __c152, 7) as any as S.Schema<OutboundEnvironmentEndpointCollection>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNetworkConnectionOutboundNetworkDependenciesEndpoints",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Lists all of the available resource provider operations. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ListOperationsResponse,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2464, __c154, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(2468, __c154, 4) as any as S.Schema<ListOperationsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPoolByProjectError = AzureOpError;
 /** Lists pools for a project */
-export const ListPoolByProject: API.OperationMethod<
+export const ListPoolByProject: API.PaginatedOperationMethod<
   ListPoolByProjectRequest,
   PoolListResult,
   ListPoolByProjectError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Pool
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2480, __c155, 0) as any as S.Schema<ListPoolByProjectRequest>,
   output: __S(2482, __c155, 2) as any as S.Schema<PoolListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPoolByProject",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectAllowedEnvironmentTypesError = AzureOpError;
 /** Lists allowed environment types for a project. */
-export const ListProjectAllowedEnvironmentTypes: API.OperationMethod<
+export const ListProjectAllowedEnvironmentTypes: API.PaginatedOperationMethod<
   ListProjectAllowedEnvironmentTypesRequest,
   AllowedEnvironmentTypeListResult,
   ListProjectAllowedEnvironmentTypesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  AllowedEnvironmentType
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2496, __c156, 0) as any as S.Schema<ListProjectAllowedEnvironmentTypesRequest>,
   output: __S(2498, __c156, 2) as any as S.Schema<AllowedEnvironmentTypeListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectAllowedEnvironmentTypes",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectByResourceGroupError = AzureOpError;
 /** Lists all projects in the resource group. */
-export const ListProjectByResourceGroup: API.OperationMethod<
+export const ListProjectByResourceGroup: API.PaginatedOperationMethod<
   ListProjectByResourceGroupRequest,
   ProjectListResult,
   ListProjectByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Project
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2512, __c157, 0) as any as S.Schema<ListProjectByResourceGroupRequest>,
   output: __S(2529, __c158, 1) as any as S.Schema<ProjectListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectBySubscriptionError = AzureOpError;
 /** Lists all projects in the subscription. */
-export const ListProjectBySubscription: API.OperationMethod<
+export const ListProjectBySubscription: API.PaginatedOperationMethod<
   ListProjectBySubscriptionRequest,
   ProjectListResult,
   ListProjectBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Project
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2544, __c159, 0) as any as S.Schema<ListProjectBySubscriptionRequest>,
   output: __S(2529, __c158, 1) as any as S.Schema<ProjectListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectCatalogImageDefinitionBuildByImageDefinitionError = AzureOpError;
 /** Lists builds for a specified image definition. */
-export const ListProjectCatalogImageDefinitionBuildByImageDefinition: API.OperationMethod<
+export const ListProjectCatalogImageDefinitionBuildByImageDefinition: API.PaginatedOperationMethod<
   ListProjectCatalogImageDefinitionBuildByImageDefinitionRequest,
   ImageDefinitionBuildListResult,
   ListProjectCatalogImageDefinitionBuildByImageDefinitionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ImageDefinitionBuild
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     2560,
     __c160,
     0,
   ) as any as S.Schema<ListProjectCatalogImageDefinitionBuildByImageDefinitionRequest>,
   output: __S(2562, __c160, 2) as any as S.Schema<ImageDefinitionBuildListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectCatalogImageDefinitionBuildByImageDefinition",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectCatalogImageDefinitionByProjectCatalogError = AzureOpError;
 /** List Image Definitions in the catalog. */
-export const ListProjectCatalogImageDefinitionByProjectCatalog: API.OperationMethod<
+export const ListProjectCatalogImageDefinitionByProjectCatalog: API.PaginatedOperationMethod<
   ListProjectCatalogImageDefinitionByProjectCatalogRequest,
   ImageDefinitionListResult,
   ListProjectCatalogImageDefinitionByProjectCatalogError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ImageDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     2576,
     __c161,
     0,
   ) as any as S.Schema<ListProjectCatalogImageDefinitionByProjectCatalogRequest>,
   output: __S(2578, __c161, 2) as any as S.Schema<ImageDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectCatalogImageDefinitionByProjectCatalog",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectCatalogsError = AzureOpError;
 /** Lists the catalogs associated with a project. */
-export const ListProjectCatalogs: API.OperationMethod<
+export const ListProjectCatalogs: API.PaginatedOperationMethod<
   ListProjectCatalogsRequest,
   CatalogListResult,
   ListProjectCatalogsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Catalog
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2592, __c162, 0) as any as S.Schema<ListProjectCatalogsRequest>,
   output: __S(2033, __c127, 1) as any as S.Schema<CatalogListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectCatalogs",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectEnvironmentTypesError = AzureOpError;
 /** Lists environment types for a project. */
-export const ListProjectEnvironmentTypes: API.OperationMethod<
+export const ListProjectEnvironmentTypes: API.PaginatedOperationMethod<
   ListProjectEnvironmentTypesRequest,
   ProjectEnvironmentTypeListResult,
   ListProjectEnvironmentTypesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ProjectEnvironmentType
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2608, __c163, 0) as any as S.Schema<ListProjectEnvironmentTypesRequest>,
   output: __S(2610, __c163, 2) as any as S.Schema<ProjectEnvironmentTypeListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectEnvironmentTypes",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListProjectPolicyByDevCenterError = AzureOpError;
 /** Lists all project policies in the dev center */
-export const ListProjectPolicyByDevCenter: API.OperationMethod<
+export const ListProjectPolicyByDevCenter: API.PaginatedOperationMethod<
   ListProjectPolicyByDevCenterRequest,
   ProjectPolicyListResult,
   ListProjectPolicyByDevCenterError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ProjectPolicy
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2624, __c164, 0) as any as S.Schema<ListProjectPolicyByDevCenterRequest>,
   output: __S(2626, __c164, 2) as any as S.Schema<ProjectPolicyListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListProjectPolicyByDevCenter",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListScheduleByPoolError = AzureOpError;
 /** Lists schedules for a pool */
-export const ListScheduleByPool: API.OperationMethod<
+export const ListScheduleByPool: API.PaginatedOperationMethod<
   ListScheduleByPoolRequest,
   ScheduleListResult,
   ListScheduleByPoolError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Schedule
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2672, __c167, 0) as any as S.Schema<ListScheduleByPoolRequest>,
   output: __S(2674, __c167, 2) as any as S.Schema<ScheduleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListScheduleByPool",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSkusByProjectError = AzureOpError;
 /** Lists SKUs available to the project */
-export const ListSkusByProject: API.OperationMethod<
+export const ListSkusByProject: API.PaginatedOperationMethod<
   ListSkusByProjectRequest,
   ListSkusByProjectResponse,
   ListSkusByProjectError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ListSkusByProjectResponseValueItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2688, __c168, 0) as any as S.Schema<ListSkusByProjectRequest>,
   output: __S(2708, __c169, 4) as any as S.Schema<ListSkusByProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSkusByProject",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSkusBySubscriptionError = AzureOpError;
 /** Lists the Microsoft.DevCenter SKUs available in a subscription */
-export const ListSkusBySubscription: API.OperationMethod<
+export const ListSkusBySubscription: API.PaginatedOperationMethod<
   ListSkusBySubscriptionRequest,
   SkuListResult,
   ListSkusBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SkuListResultValueItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2720, __c170, 0) as any as S.Schema<ListSkusBySubscriptionRequest>,
   output: __S(2708, __c169, 4) as any as S.Schema<SkuListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSkusBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListUsageByLocationError = AzureOpError;
 /** Lists the current usages and limits in this location for the provided subscription. */
-export const ListUsageByLocation: API.OperationMethod<
+export const ListUsageByLocation: API.PaginatedOperationMethod<
   ListUsageByLocationRequest,
   ListUsagesResult,
   ListUsageByLocationError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Usage
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2736, __c171, 0) as any as S.Schema<ListUsageByLocationRequest>,
   output: __S(2740, __c171, 4) as any as S.Schema<ListUsagesResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListUsageByLocation",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type NetworkConnectionsCreateOrUpdateError = AzureOpError;
 /** Creates or updates a Network Connections resource */
@@ -6161,7 +6594,8 @@ export const NetworkConnectionsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2753, __c172, 1) as any as S.Schema<NetworkConnectionsCreateOrUpdateRequest>,
   output: __S(1424, __c89, 0) as any as S.Schema<NetworkConnectionsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6178,7 +6612,8 @@ export const PatchProjectCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2768, __c173, 0) as any as S.Schema<PatchProjectCatalogRequest>,
   output: __S(2784, __c174, 0) as any as S.Schema<PatchProjectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6195,7 +6630,8 @@ export const PoolsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2801, __c175, 1) as any as S.Schema<PoolsCreateOrUpdateRequest>,
   output: __S(1536, __c96, 0) as any as S.Schema<PoolsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6212,7 +6648,8 @@ export const ProjectCatalogImageDefinitionsBuildImage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2832, __c177, 0) as any as S.Schema<ProjectCatalogImageDefinitionsBuildImageRequest>,
   output: __S(64, __c4, 0) as any as S.Schema<ProjectCatalogImageDefinitionsBuildImageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6229,7 +6666,8 @@ export const ProjectCatalogsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2848, __c178, 0) as any as S.Schema<ProjectCatalogsCreateOrUpdateRequest>,
   output: __S(800, __c50, 0) as any as S.Schema<ProjectCatalogsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6246,7 +6684,8 @@ export const ProjectEnvironmentTypesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2864, __c179, 0) as any as S.Schema<ProjectEnvironmentTypesCreateOrUpdateRequest>,
   output: __S(1829, __c114, 5) as any as S.Schema<ProjectEnvironmentTypesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6263,7 +6702,8 @@ export const ProjectPoliciesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(96, __c6, 0) as any as S.Schema<ProjectPoliciesCreateOrUpdateRequest>,
   output: __S(1872, __c117, 0) as any as S.Schema<ProjectPoliciesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6280,7 +6720,8 @@ export const ProjectsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c8, 0) as any as S.Schema<ProjectsCreateOrUpdateRequest>,
   output: __S(1584, __c99, 0) as any as S.Schema<ProjectsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6297,7 +6738,8 @@ export const RunNetworkConnectionHealthChecks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c10, 0) as any as S.Schema<RunNetworkConnectionHealthChecksRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<RunNetworkConnectionHealthChecksResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6314,7 +6756,8 @@ export const RunPoolHealthChecks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c11, 0) as any as S.Schema<RunPoolHealthChecksRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<RunPoolHealthChecksResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6331,7 +6774,8 @@ export const SchedulesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(193, __c12, 1) as any as S.Schema<SchedulesCreateOrUpdateRequest>,
   output: __S(1920, __c120, 0) as any as S.Schema<SchedulesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6348,7 +6792,8 @@ export const SyncCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c13, 0) as any as S.Schema<SyncCatalogRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<SyncCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6365,7 +6810,8 @@ export const SyncProjectCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c14, 0) as any as S.Schema<SyncProjectCatalogRequest>,
   output: __S(1136, __c71, 0) as any as S.Schema<SyncProjectCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6382,7 +6828,8 @@ export const UpdateCatalog: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c15, 0) as any as S.Schema<UpdateCatalogRequest>,
   output: __S(2784, __c174, 0) as any as S.Schema<UpdateCatalogResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6399,7 +6846,8 @@ export const UpdateDevBoxDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(257, __c16, 1) as any as S.Schema<UpdateDevBoxDefinitionRequest>,
   output: __S(258, __c16, 2) as any as S.Schema<UpdateDevBoxDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6416,7 +6864,8 @@ export const UpdateDevCenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(272, __c17, 0) as any as S.Schema<UpdateDevCenterRequest>,
   output: __S(273, __c17, 1) as any as S.Schema<UpdateDevCenterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6433,7 +6882,8 @@ export const UpdateEnvironmentType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(304, __c19, 0) as any as S.Schema<UpdateEnvironmentTypeRequest>,
   output: __S(865, __c54, 1) as any as S.Schema<UpdateEnvironmentTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6450,7 +6900,8 @@ export const UpdateNetworkConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(321, __c20, 1) as any as S.Schema<UpdateNetworkConnectionRequest>,
   output: __S(322, __c20, 2) as any as S.Schema<UpdateNetworkConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6467,7 +6918,8 @@ export const UpdatePool: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(337, __c21, 1) as any as S.Schema<UpdatePoolRequest>,
   output: __S(338, __c21, 2) as any as S.Schema<UpdatePoolResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6484,7 +6936,8 @@ export const UpdateProject: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c22, 0) as any as S.Schema<UpdateProjectRequest>,
   output: __S(353, __c22, 1) as any as S.Schema<UpdateProjectResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6501,7 +6954,8 @@ export const UpdateProjectEnvironmentType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c23, 0) as any as S.Schema<UpdateProjectEnvironmentTypeRequest>,
   output: __S(1829, __c114, 5) as any as S.Schema<UpdateProjectEnvironmentTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6518,7 +6972,8 @@ export const UpdateProjectPolicy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(384, __c24, 0) as any as S.Schema<UpdateProjectPolicyRequest>,
   output: __S(385, __c24, 1) as any as S.Schema<UpdateProjectPolicyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6535,7 +6990,8 @@ export const UpdateSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(401, __c25, 1) as any as S.Schema<UpdateScheduleRequest>,
   output: __S(402, __c25, 2) as any as S.Schema<UpdateScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9313,12 +9769,14 @@ function __c122(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           devCenterName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/attachednetworks",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAttachedNetworkByDevCenterRequest" });
@@ -9331,7 +9789,7 @@ function __c123(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1968, __c123, 0)),
+          value: __S(1968, __c123, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "AttachedNetworkListResult" });
@@ -9366,12 +9824,14 @@ function __c125(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/attachednetworks",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAttachedNetworkByProjectRequest" });
@@ -9386,12 +9846,14 @@ function __c126(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           devCenterName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/catalogs",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCatalogByDevCenterRequest" });
@@ -9404,7 +9866,7 @@ function __c127(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2032, __c127, 0)),
+          value: __S(2032, __c127, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "CatalogListResult" });
@@ -9420,12 +9882,14 @@ function __c128(j: number): any {
           devCenterName: S.String.pipe(T.Label()),
           catalogName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/catalogs/{catalogName}/tasks",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCustomizationTaskByCatalogRequest" });
@@ -9434,7 +9898,7 @@ function __c128(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2049, __c128, 1)),
+          value: __S(2049, __c128, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "CustomizationTaskListResult" });
@@ -9449,12 +9913,14 @@ function __c129(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           devCenterName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/devboxdefinitions",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDevBoxDefinitionByDevCenterRequest" });
@@ -9467,7 +9933,7 @@ function __c130(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2080, __c130, 0)),
+          value: __S(2080, __c130, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "DevBoxDefinitionListResult" });
@@ -9482,12 +9948,14 @@ function __c131(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/devboxdefinitions",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDevBoxDefinitionByProjectRequest" });
@@ -9501,12 +9969,14 @@ function __c132(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDevCenterByResourceGroupRequest" });
@@ -9519,7 +9989,7 @@ function __c133(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2128, __c133, 0)),
+          value: __S(2128, __c133, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "DevCenterListResult" });
@@ -9532,12 +10002,14 @@ function __c134(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DevCenter/devcenters",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDevCenterBySubscriptionRequest" });
@@ -9553,12 +10025,14 @@ function __c135(j: number): any {
           devCenterName: S.String.pipe(T.Label()),
           catalogName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/catalogs/{catalogName}/environmentDefinitions",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListEnvironmentDefinitionByCatalogRequest" });
@@ -9571,7 +10045,7 @@ function __c136(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2176, __c136, 0)),
+          value: __S(2176, __c136, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnvironmentDefinitionListResult" });
@@ -9586,12 +10060,14 @@ function __c137(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           catalogName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/catalogs/{catalogName}/environmentDefinitions",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListEnvironmentDefinitionByProjectCatalogRequest" });
@@ -9606,12 +10082,14 @@ function __c138(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           devCenterName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/environmentTypes",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListEnvironmentTypeByDevCenterRequest" });
@@ -9620,7 +10098,7 @@ function __c138(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2209, __c138, 1)),
+          value: __S(2209, __c138, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnvironmentTypeListResult" });
@@ -9655,12 +10133,14 @@ function __c140(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           devCenterName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/galleries",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListGalleryByDevCenterRequest" });
@@ -9669,7 +10149,7 @@ function __c140(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2241, __c140, 1)),
+          value: __S(2241, __c140, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "GalleryListResult" });
@@ -9684,12 +10164,14 @@ function __c141(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           devCenterName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/images",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListImageByDevCenterRequest" });
@@ -9702,7 +10184,7 @@ function __c142(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2272, __c142, 0)),
+          value: __S(2272, __c142, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageListResult" });
@@ -9718,12 +10200,14 @@ function __c143(j: number): any {
           devCenterName: S.String.pipe(T.Label()),
           galleryName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/galleries/{galleryName}/images",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListImageByGalleryRequest" });
@@ -9737,12 +10221,14 @@ function __c144(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/images",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListImageByProjectRequest" });
@@ -9758,12 +10244,14 @@ function __c145(j: number): any {
           devCenterName: S.String.pipe(T.Label()),
           galleryName: S.String.pipe(T.Label()),
           imageName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/galleries/{galleryName}/images/{imageName}/versions",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListImageVersionByImageRequest" });
@@ -9776,7 +10264,7 @@ function __c146(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2336, __c146, 0)),
+          value: __S(2336, __c146, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageVersionListResult" });
@@ -9791,12 +10279,14 @@ function __c147(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           imageName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/images/{imageName}/versions",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListImageVersionByProjectRequest" });
@@ -9810,12 +10300,14 @@ function __c148(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/networkConnections",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListNetworkConnectionByResourceGroupRequest" });
@@ -9828,7 +10320,7 @@ function __c149(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2384, __c149, 0)),
+          value: __S(2384, __c149, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "NetworkConnectionListResult" });
@@ -9841,12 +10333,14 @@ function __c150(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DevCenter/networkConnections",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListNetworkConnectionBySubscriptionRequest" });
@@ -9875,7 +10369,7 @@ function __c151(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2417, __c151, 1)),
+          value: __S(2417, __c151, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "HealthCheckStatusDetailsListResult" });
@@ -9890,12 +10384,14 @@ function __c152(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           networkConnectionName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/networkConnections/{networkConnectionName}/outboundNetworkDependenciesEndpoints",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({
@@ -9931,7 +10427,7 @@ function __c152(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2438, __c152, 6)),
+          value: __S(2438, __c152, 6),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "OutboundEnvironmentEndpointCollection" });
@@ -9960,12 +10456,15 @@ function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.DevCenter/operations",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -9993,7 +10492,7 @@ function __c154(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2467, __c154, 3)),
+          value: __S(2467, __c154, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
@@ -10008,12 +10507,14 @@ function __c155(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/pools",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPoolByProjectRequest" });
@@ -10022,7 +10523,7 @@ function __c155(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2481, __c155, 1)),
+          value: __S(2481, __c155, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PoolListResult" });
@@ -10037,12 +10538,14 @@ function __c156(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/allowedEnvironmentTypes",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectAllowedEnvironmentTypesRequest" });
@@ -10051,7 +10554,7 @@ function __c156(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2497, __c156, 1)),
+          value: __S(2497, __c156, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "AllowedEnvironmentTypeListResult" });
@@ -10065,12 +10568,14 @@ function __c157(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectByResourceGroupRequest" });
@@ -10083,7 +10588,7 @@ function __c158(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2528, __c158, 0)),
+          value: __S(2528, __c158, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProjectListResult" });
@@ -10096,12 +10601,14 @@ function __c159(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DevCenter/projects",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectBySubscriptionRequest" });
@@ -10117,12 +10624,14 @@ function __c160(j: number): any {
           projectName: S.String.pipe(T.Label()),
           catalogName: S.String.pipe(T.Label()),
           imageDefinitionName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/catalogs/{catalogName}/imageDefinitions/{imageDefinitionName}/builds",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectCatalogImageDefinitionBuildByImageDefinitionRequest" });
@@ -10131,7 +10640,7 @@ function __c160(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2561, __c160, 1)),
+          value: __S(2561, __c160, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageDefinitionBuildListResult" });
@@ -10147,12 +10656,14 @@ function __c161(j: number): any {
           projectName: S.String.pipe(T.Label()),
           catalogName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/catalogs/{catalogName}/imageDefinitions",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectCatalogImageDefinitionByProjectCatalogRequest" });
@@ -10161,7 +10672,7 @@ function __c161(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2577, __c161, 1)),
+          value: __S(2577, __c161, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageDefinitionListResult" });
@@ -10176,12 +10687,14 @@ function __c162(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/catalogs",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectCatalogsRequest" });
@@ -10196,12 +10709,14 @@ function __c163(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/environmentTypes",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectEnvironmentTypesRequest" });
@@ -10210,7 +10725,7 @@ function __c163(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2609, __c163, 1)),
+          value: __S(2609, __c163, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProjectEnvironmentTypeListResult" });
@@ -10225,12 +10740,14 @@ function __c164(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           devCenterName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/devcenters/{devCenterName}/projectPolicies",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListProjectPolicyByDevCenterRequest" });
@@ -10239,7 +10756,7 @@ function __c164(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2625, __c164, 1)),
+          value: __S(2625, __c164, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProjectPolicyListResult" });
@@ -10283,12 +10800,14 @@ function __c167(j: number): any {
           projectName: S.String.pipe(T.Label()),
           poolName: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/pools/{poolName}/schedules",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListScheduleByPoolRequest" });
@@ -10297,7 +10816,7 @@ function __c167(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2673, __c167, 1)),
+          value: __S(2673, __c167, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScheduleListResult" });
@@ -10311,12 +10830,14 @@ function __c168(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           projectName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DevCenter/projects/{projectName}/listSkus",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSkusByProjectRequest" });
@@ -10351,7 +10872,7 @@ function __c169(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2707, __c169, 3)),
+          value: __S(2707, __c169, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListSkusByProjectResponse" });
@@ -10364,12 +10885,14 @@ function __c170(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DevCenter/skus",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSkusBySubscriptionRequest" });
@@ -10382,12 +10905,14 @@ function __c171(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           location: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DevCenter/locations/{location}/usages",
             code: 200,
             apiVersion: "2025-02-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListUsageByLocationRequest" });
@@ -10413,7 +10938,7 @@ function __c171(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2739, __c171, 3)),
+          value: __S(2739, __c171, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListUsagesResult" });
