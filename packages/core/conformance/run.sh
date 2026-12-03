@@ -27,7 +27,8 @@ run_protobuf() {
     cmake "${generator[@]}" -S "$here/protobuf" -B "$build/protobuf" \
       -DCMAKE_BUILD_TYPE=Release -Dprotobuf_BUILD_CONFORMANCE=ON \
       -Dprotobuf_BUILD_TESTS=OFF -Dprotobuf_INSTALL=OFF
-    cmake --build "$build/protobuf" --target conformance_test_runner --parallel
+    cmake --build "$build/protobuf" --target conformance_test_runner \
+      --parallel "$(getconf _NPROCESSORS_ONLN)"
   fi
   "$runner" --failure_list "$here/protobuf-failures.txt" --output_dir "$build" \
     "$here/protobuf-testee.sh"
