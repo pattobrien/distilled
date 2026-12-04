@@ -70,7 +70,7 @@ export interface DeleteDictRequest {
 export interface DeleteDictResponse {}
 export interface DictContainsRequest {
   dictId?: string | undefined;
-  key?: string | undefined;
+  key?: Uint8Array | undefined;
 }
 export interface DictContainsResponse {
   found: boolean;
@@ -82,8 +82,8 @@ export interface DictContentsRequest {
   values?: boolean | undefined;
 }
 export interface DictEntry {
-  key?: string | undefined;
-  value?: string | undefined;
+  key?: Uint8Array | undefined;
+  value?: Uint8Array | undefined;
 }
 export type DictEntryList = Array<DictEntry>;
 export interface DictContentsStream {
@@ -137,19 +137,19 @@ export interface DictLenResponse {
 }
 export interface DictPopRequest {
   dictId?: string | undefined;
-  key?: string | undefined;
+  key?: Uint8Array | undefined;
 }
 export interface DictPopResponse {
   found: boolean;
-  value?: string | undefined;
+  value?: Uint8Array | undefined;
 }
 export interface GetDictRequest {
   dictId?: string | undefined;
-  key?: string | undefined;
+  key?: Uint8Array | undefined;
 }
 export interface GetDictResponse {
   found: boolean;
-  value?: string | undefined;
+  value?: Uint8Array | undefined;
 }
 export interface ListPagination {
   maxObjects?: number | undefined;
@@ -419,7 +419,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictPop", code: 200 })),
       ).annotate({ identifier: "DictPopRequest" });
   }
@@ -430,7 +430,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           found: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          value: S.optional(S.String),
+          value: S.optional(S.Uint8ArrayFromBase64),
         }),
       ).annotate({ identifier: "DictPopResponse" });
   }
@@ -441,7 +441,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictGet", code: 200 })),
       ).annotate({ identifier: "GetDictRequest" });
   }
@@ -532,7 +532,7 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictContains", code: 200 }),
         ),
@@ -570,8 +570,8 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DictEntry" });
     case 1:

@@ -62,7 +62,7 @@ export class QueueNotFound
 
 export interface ClearQueueRequest {
   queueId?: string | undefined;
-  partitionKey?: string | undefined;
+  partitionKey?: Uint8Array | undefined;
   allPartitions?: boolean | undefined;
 }
 export interface ClearQueueResponse {}
@@ -74,9 +74,9 @@ export interface GetQueueRequest {
   queueId?: string | undefined;
   timeout?: number | undefined;
   nValues?: number | undefined;
-  partitionKey?: string | undefined;
+  partitionKey?: Uint8Array | undefined;
 }
-export type BlobList = Array<string>;
+export type BlobList = Array<Uint8Array>;
 export interface GetQueueResponse {
   values: BlobList;
 }
@@ -117,7 +117,7 @@ export interface ListQueueResponse {
 export interface PutQueueRequest {
   queueId?: string | undefined;
   values?: BlobList | undefined;
-  partitionKey?: string | undefined;
+  partitionKey?: Uint8Array | undefined;
   partitionTtlSeconds?: number | undefined;
 }
 export interface PutQueueResponse {}
@@ -150,7 +150,7 @@ export interface QueueHeartbeatRequest {
 export interface QueueHeartbeatResponse {}
 export interface QueueLenRequest {
   queueId?: string | undefined;
-  partitionKey?: string | undefined;
+  partitionKey?: Uint8Array | undefined;
   total?: boolean | undefined;
 }
 export interface QueueLenResponse {
@@ -158,13 +158,13 @@ export interface QueueLenResponse {
 }
 export interface QueueNextItemsRequest {
   queueId?: string | undefined;
-  partitionKey?: string | undefined;
+  partitionKey?: Uint8Array | undefined;
   lastEntryId?: string | undefined;
   /** seconds */
   itemPollTimeout?: number | undefined;
 }
 export interface QueueItem {
-  value: string;
+  value: Uint8Array;
   entryId: string;
 }
 export type QueueItemList = Array<QueueItem>;
@@ -373,7 +373,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           total: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueLen", code: 200 })),
       ).annotate({ identifier: "QueueLenRequest" });
@@ -391,7 +391,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           lastEntryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           itemPollTimeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
@@ -401,7 +401,7 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.String.pipe(S.withDecodingDefaultKey("")),
+          value: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           entryId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "QueueItem" });
@@ -421,7 +421,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           allPartitions: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueClear", code: 200 })),
       ).annotate({ identifier: "ClearQueueRequest" });
@@ -453,7 +453,7 @@ function __c6(j: number): any {
           queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           nValues: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueGet", code: 200 })),
       ).annotate({ identifier: "GetQueueRequest" });
     case 1:
@@ -467,7 +467,7 @@ function __c6(j: number): any {
 function __c7(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String);
+      return S.Array(S.Uint8ArrayFromBase64);
   }
 }
 function __c8(j: number): any {
@@ -534,7 +534,7 @@ function __c10(j: number): any {
         S.Struct({
           queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           values: S.optional(__S(56, __c7, 0)).pipe(S.withDecodingDefaultKey([])),
-          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           partitionTtlSeconds: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueuePut", code: 200 })),
       ).annotate({ identifier: "PutQueueRequest" });

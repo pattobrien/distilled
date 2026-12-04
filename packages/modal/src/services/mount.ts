@@ -86,7 +86,7 @@ export interface MountGetOrCreateResponse {
 }
 export interface MountPutFileRequest {
   sha256Hex?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   dataBlobId?: string | undefined;
 }
 export interface MountPutFileResponse {
@@ -224,7 +224,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sha256Hex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/MountPutFile", code: 200 }),

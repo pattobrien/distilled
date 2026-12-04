@@ -272,8 +272,8 @@ export interface ClassParameterSpec {
   /** Default *values* are only registered for class parameters */
   stringDefault?: string | undefined;
   intDefault?: string | undefined;
-  pickleDefault?: string | undefined;
-  bytesDefault?: string | undefined;
+  pickleDefault?: Uint8Array | undefined;
+  bytesDefault?: Uint8Array | undefined;
   boolDefault?: boolean | undefined;
   /** supersedes `type` */
   fullType?: GenericPayloadType | undefined;
@@ -383,7 +383,7 @@ export interface Function {
   functionName?: string | undefined;
   mountIds?: StringList | undefined;
   imageId?: string | undefined;
-  functionSerialized?: string | undefined;
+  functionSerialized?: Uint8Array | undefined;
   definitionType?: FunctionDefinitionType | (string & {}) | undefined;
   functionType?: FunctionFunctionType | (string & {}) | undefined;
   resources?: Resources | undefined;
@@ -397,7 +397,7 @@ export interface Function {
   concurrencyLimit?: number | undefined;
   timeoutSecs?: number | undefined;
   ptyInfo?: PTYInfo | undefined;
-  classSerialized?: string | undefined;
+  classSerialized?: Uint8Array | undefined;
   /** To be replaced by autoscaler_settings.scaledown_period */
   taskIdleTimeoutSecs?: number | undefined;
   /** Deprecated at some point */
@@ -725,7 +725,7 @@ export interface FunctionOptions {
 }
 export interface FunctionBindParamsRequest {
   functionId?: string | undefined;
-  serializedParams?: string | undefined;
+  serializedParams?: Uint8Array | undefined;
   functionOptions?: FunctionOptions | undefined;
   environmentName?: string | undefined;
   /** Only used for the input plane. */
@@ -775,7 +775,7 @@ export interface FunctionCallGetDataInRequest {
 /** Chunks of data that can be streamed in and out of tasks. */
 export interface DataChunk {
   dataFormat?: DataFormat | (string & {}) | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   dataBlobId?: string | undefined;
   /** Index of this data chunk in the stream. */
   index?: string | undefined;
@@ -975,8 +975,8 @@ export interface FunctionGetSerializedRequest {
   functionId?: string | undefined;
 }
 export interface FunctionGetSerializedResponse {
-  functionSerialized: string;
-  classSerialized: string;
+  functionSerialized: Uint8Array;
+  classSerialized: Uint8Array;
 }
 export interface FunctionGetTimeRangeStatsRequest {
   functionId?: string | undefined;
@@ -1038,7 +1038,7 @@ export interface FunctionListVariantsRequest {
 }
 export interface FunctionVariantInfo {
   functionId: string;
-  serializedParams: string;
+  serializedParams: Uint8Array;
   functionOptions?: FunctionOptions | undefined;
 }
 export type FunctionVariantInfoList = Array<FunctionVariantInfo>;
@@ -1055,7 +1055,7 @@ export type FunctionCallType =
   | "FUNCTION_CALL_TYPE_MAP";
 export interface FunctionInput {
   /** serialized (args, kwargs). */
-  args?: string | undefined;
+  args?: Uint8Array | undefined;
   argsBlobId?: string | undefined;
   finalInput?: boolean | undefined;
   /** For args_oneof. */
@@ -1143,11 +1143,11 @@ export interface GenericResult {
   /** String value of the Python traceback. */
   traceback?: string | undefined;
   /** Pickled traceback object. */
-  serializedTb?: string | undefined;
+  serializedTb?: Uint8Array | undefined;
   /** Pickled line cache for traceback object. */
-  tbLineCache?: string | undefined;
+  tbLineCache?: Uint8Array | undefined;
   /** Inline data of the result. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Blob ID for large data. */
   dataBlobId?: string | undefined;
   /** (?) */
@@ -2286,8 +2286,8 @@ function __c14(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          functionSerialized: S.String.pipe(S.withDecodingDefaultKey("")),
-          classSerialized: S.String.pipe(S.withDecodingDefaultKey("")),
+          functionSerialized: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          classSerialized: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FunctionGetSerializedResponse" });
   }
@@ -2375,7 +2375,7 @@ function __c16(j: number): any {
       return S.suspend(() =>
         S.Struct({
           functionId: S.String.pipe(S.withDecodingDefaultKey("")),
-          serializedParams: S.String.pipe(S.withDecodingDefaultKey("")),
+          serializedParams: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           functionOptions: S.optional(__S(1440, __c45, 0)),
         }),
       ).annotate({ identifier: "FunctionVariantInfo" });
@@ -2465,7 +2465,7 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          args: S.optional(S.String),
+          args: S.optional(S.Uint8ArrayFromBase64),
           argsBlobId: S.optional(S.String),
           finalInput: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           dataFormat: S.optional(S.String).pipe(
@@ -2571,9 +2571,9 @@ function __c23(j: number): any {
           exception: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           exitcode: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           traceback: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          serializedTb: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           propagationReason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
@@ -2884,7 +2884,7 @@ function __c29(j: number): any {
           functionName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           mountIds: S.optional(__S(992, __c31, 0)).pipe(S.withDecodingDefaultKey([])),
           imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          functionSerialized: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionSerialized: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           definitionType: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("DEFINITION_TYPE_UNSPECIFIED"),
           ),
@@ -2901,7 +2901,7 @@ function __c29(j: number): any {
           concurrencyLimit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           ptyInfo: S.optional(__S(931, __c29, 3)),
-          classSerialized: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          classSerialized: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           taskIdleTimeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           cloudProvider: S.optional(S.String),
           warmPoolSize: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
@@ -3158,8 +3158,8 @@ function __c34(j: number): any {
           hasDefault: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           stringDefault: S.optional(S.String),
           intDefault: S.optional(S.String),
-          pickleDefault: S.optional(S.String),
-          bytesDefault: S.optional(S.String),
+          pickleDefault: S.optional(S.Uint8ArrayFromBase64),
+          bytesDefault: S.optional(S.Uint8ArrayFromBase64),
           boolDefault: S.optional(S.Boolean),
           fullType: S.optional(__S(1089, __c34, 1)),
         }),
@@ -3530,7 +3530,7 @@ function __c44(j: number): any {
       return S.suspend(() =>
         S.Struct({
           functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serializedParams: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serializedParams: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           functionOptions: S.optional(__S(1440, __c45, 0)),
           environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           authSecret: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
@@ -3682,7 +3682,7 @@ function __c50(j: number): any {
           dataFormat: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("DATA_FORMAT_UNSPECIFIED"),
           ),
-          data: S.optional(S.String),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           index: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),

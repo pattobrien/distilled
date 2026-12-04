@@ -157,7 +157,7 @@ export interface VolumeGetFileRequest {
   len?: string | undefined;
 }
 export interface VolumeGetFileResponse {
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   dataBlobId?: string | undefined;
   /** total file size */
   size: string;
@@ -277,9 +277,9 @@ export interface VolumePutFilesRequest {
 export interface VolumePutFilesResponse {}
 export interface VolumePutFiles2RequestBlock {
   /** The SHA256 digest of the contents of this block, in raw (ie. 32 bytes) form for compactness. */
-  contentsSha256?: string | undefined;
+  contentsSha256?: Uint8Array | undefined;
   /** From a previous call to `VolumePutFiles2`, we might have gotten a response indicating that this block was missing. For such a block, this field contains the raw bytes of the body that was returned from the HTTP PUT request when the client made a request for the `put_url` returned in the previous `VolumePutFiles2Response`. */
-  putResponse?: string | undefined;
+  putResponse?: Uint8Array | undefined;
 }
 export type VolumePutFiles2RequestBlockList = Array<VolumePutFiles2RequestBlock>;
 export interface VolumePutFiles2RequestFile {
@@ -686,7 +686,7 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.optional(S.String),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           size: S.String.pipe(S.withDecodingDefaultKey("0")),
           start: S.String.pipe(S.withDecodingDefaultKey("0")),
@@ -861,8 +861,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          contentsSha256: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          putResponse: S.optional(S.String),
+          contentsSha256: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          putResponse: S.optional(S.Uint8ArrayFromBase64),
         }),
       ).annotate({ identifier: "VolumePutFiles2RequestBlock" });
     case 1:

@@ -391,11 +391,11 @@ export interface GenericResult {
   /** String value of the Python traceback. */
   traceback: string;
   /** Pickled traceback object. */
-  serializedTb: string;
+  serializedTb: Uint8Array;
   /** Pickled line cache for traceback object. */
-  tbLineCache: string;
+  tbLineCache: Uint8Array;
   /** Inline data of the result. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Blob ID for large data. */
   dataBlobId?: string | undefined;
   /** (?) */
@@ -1015,7 +1015,7 @@ export interface SandboxSnapshotFsAsyncResponse {
 }
 export interface SandboxStdinWriteRequest {
   sandboxId?: string | undefined;
-  input?: string | undefined;
+  input?: Uint8Array | undefined;
   index?: number | undefined;
   eof?: boolean | undefined;
 }
@@ -2187,9 +2187,9 @@ function __c17(j: number): any {
           exception: S.String.pipe(S.withDecodingDefaultKey("")),
           exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
           traceback: S.String.pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          serializedTb: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
@@ -2945,7 +2945,7 @@ function __c46(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sandboxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          input: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          input: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           index: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           eof: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(

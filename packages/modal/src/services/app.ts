@@ -328,8 +328,8 @@ export interface ClassParameterSpec {
   /** Default *values* are only registered for class parameters */
   stringDefault?: string | undefined;
   intDefault?: string | undefined;
-  pickleDefault?: string | undefined;
-  bytesDefault?: string | undefined;
+  pickleDefault?: Uint8Array | undefined;
+  bytesDefault?: Uint8Array | undefined;
   boolDefault?: boolean | undefined;
   /** supersedes `type` */
   fullType?: GenericPayloadType | undefined;
@@ -422,11 +422,11 @@ export interface GenericResult {
   /** String value of the Python traceback. */
   traceback: string;
   /** Pickled traceback object. */
-  serializedTb: string;
+  serializedTb: Uint8Array;
   /** Pickled line cache for traceback object. */
-  tbLineCache: string;
+  tbLineCache: Uint8Array;
   /** Inline data of the result. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Blob ID for large data. */
   dataBlobId?: string | undefined;
   /** (?) */
@@ -1975,8 +1975,8 @@ function __c30(j: number): any {
           hasDefault: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           stringDefault: S.optional(S.String),
           intDefault: S.optional(S.String),
-          pickleDefault: S.optional(S.String),
-          bytesDefault: S.optional(S.String),
+          pickleDefault: S.optional(S.Uint8ArrayFromBase64),
+          bytesDefault: S.optional(S.Uint8ArrayFromBase64),
           boolDefault: S.optional(S.Boolean),
           fullType: S.optional(__S(961, __c30, 1)),
         }),
@@ -2060,9 +2060,9 @@ function __c30(j: number): any {
           exception: S.String.pipe(S.withDecodingDefaultKey("")),
           exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
           traceback: S.String.pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          serializedTb: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
