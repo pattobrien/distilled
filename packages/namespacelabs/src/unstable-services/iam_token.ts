@@ -272,7 +272,7 @@ export interface IssueTenantTokenWithOIDCResponse {
 }
 export interface ListRevokableTokensRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListRevokableTokens request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** If true, include revoked tokens in the results. */
@@ -283,7 +283,7 @@ export interface ListRevokableTokensResponse {
   /** The list of revokable tokens. */
   tokens: RevokableTokenList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListRevokableTokens call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface RefreshRevokableTokenRequest {
   /** The unique identifier of the token to refresh, prefixed with "tok_". */
@@ -780,7 +780,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           includeRevoked: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
@@ -797,7 +797,7 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           tokens: __S(41, __c10, 1).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRevokableTokensResponse" });
   }

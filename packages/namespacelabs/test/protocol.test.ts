@@ -175,7 +175,7 @@ describe("pagination", () => {
   test("listInstances follows paginationCursor until it is absent", async () => {
     seen.length = 0;
     const pages = [
-      { instances: [{ metadata: { instanceId: "a" } }], paginationCursor: "c1" },
+      { instances: [{ metadata: { instanceId: "a" } }], paginationCursor: "YzE=" },
       { instances: [{ metadata: { instanceId: "b" } }] },
     ];
     const result = await call(Stream.runCollect(compute.listInstances.items({})), () => ({
@@ -186,7 +186,7 @@ describe("pagination", () => {
       "a",
       "b",
     ]);
-    expect(seen.map((r) => JSON.parse(bodyOf(r)))).toEqual([{}, { paginationCursor: "c1" }]);
+    expect(seen.map((r) => JSON.parse(bodyOf(r)))).toEqual([{}, { paginationCursor: "YzE=" }]);
   });
 });
 
@@ -225,7 +225,7 @@ describe("proto3 defaults", () => {
     });
     expect(result).toMatchObject({
       _tag: "Success",
-      success: { stdout: "", stderr: "", exitCode: 0 },
+      success: { stdout: new Uint8Array(), stderr: new Uint8Array(), exitCode: 0 },
     });
   });
 

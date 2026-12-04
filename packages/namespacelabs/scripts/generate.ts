@@ -27,10 +27,11 @@ const spec: SdkSpec = {
   memberTraitPipes: {
     [SENSITIVE_TRAIT]: "T.SensitiveValue",
   },
-  memberTsType: (m) =>
-    SENSITIVE_TRAIT in m.traits
-      ? `string | Redacted.Redacted<string>${m.nullable ? " | null" : ""}`
-      : undefined,
+  memberTsType: (m, tsRef) => {
+    if (!(SENSITIVE_TRAIT in m.traits)) return undefined;
+    const value = m.target === "smithy.api#Blob" ? tsRef(m.target) : "string";
+    return `${value} | Redacted.Redacted<${value}>${m.nullable ? " | null" : ""}`;
+  },
 
   union: ({ name, caseTargets, tsRef }) => [
     `export type ${name} = ${caseTargets.map(tsRef).join(" | ") || "unknown"};`,

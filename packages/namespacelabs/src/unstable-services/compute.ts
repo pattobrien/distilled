@@ -767,17 +767,17 @@ export interface InstanceExtendedMetadataSshMetadata {
   /** The proxy endpoint to connect to for SSH access. */
   sshProxyEndpoint: string;
   /** A short-lived private key that can be used for SSH authentication. Access is restricted to this specific instance. */
-  sshPrivateKey: string | Redacted.Redacted<string>;
+  sshPrivateKey: Uint8Array | Redacted.Redacted<Uint8Array>;
 }
 export interface InstanceExtendedMetadataKubernetesInstanceMetadata {
   /** The Kubernetes API server endpoint address. */
   endpointAddress: string;
   /** PEM-encoded CA certificate for verifying the API server. */
-  certificateAuthorityData: string;
+  certificateAuthorityData: Uint8Array;
   /** PEM-encoded client certificate for authenticating to the API server. */
-  clientCertificateData: string;
+  clientCertificateData: Uint8Array;
   /** PEM-encoded client key for authenticating to the API server. */
-  clientKeyData: string | Redacted.Redacted<string>;
+  clientKeyData: Uint8Array | Redacted.Redacted<Uint8Array>;
   /** The Kubernetes distribution running in the instance, e.g. "k3s". */
   kubernetesDistribution: string;
 }
@@ -849,7 +849,7 @@ export interface DescribeInstanceResponseExperimentalFeatures {
 /** A typed blob that can be attached to an instance. */
 export interface Attachment {
   typeUrl: string;
-  content: string;
+  content: Uint8Array;
 }
 export type AttachmentList = Array<Attachment>;
 export interface DescribeInstanceResponseShutdownReason {
@@ -1038,10 +1038,10 @@ export interface GetSSHConfigRequest {
   /** Optional: Specify a container name to connect to. The resulting connection endpoint will open a session in that container, if present. */
   targetContainer?: string | undefined;
 }
-export type BlobList = Array<string>;
+export type BlobList = Array<Uint8Array>;
 export interface GetSSHConfigResponse {
   /** If set, this private key can be used to establish an SSH session to the instance. Any private key returned here has limited access rights, restricted to a single instance. */
-  sshPrivateKey: string | Redacted.Redacted<string>;
+  sshPrivateKey: Uint8Array | Redacted.Redacted<Uint8Array>;
   /** Which username to use when establishing an SSH session. E.g. You can start a session from a terminal using `ssh <username>@<endpoint>`. */
   username: string;
   /** This SSH endpoint can be used to establish an SSH session with the instance. Make sure to also configure the corresponding username. */
@@ -1101,7 +1101,7 @@ export interface LabelFilterEntry {
 export type LabelFilterEntryList = Array<LabelFilterEntry>;
 export interface ListInstancesRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListInstances request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** If not set, only returns instances in the PENDING, CREATING or RUNNING states. If set, also includes instances in the DESTROYED and ERROR states. */
@@ -1118,7 +1118,7 @@ export interface ListInstancesResponse {
   /** The list of instances that match the filter. */
   instances: InstanceMetadataList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListInstances call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface OptimizeImageRequest {
   imageRef?: string | undefined;
@@ -1138,7 +1138,7 @@ export interface OptimizeImageProgress {
   bakerInstanceId: string;
   failureMessage: string;
   /** Identifies this optimization. Pass it to WaitOptimizeImage to reattach after a disconnect. */
-  optimizeCursor: string;
+  optimizeCursor: Uint8Array;
 }
 export type OptimizeImageProgressList = Array<OptimizeImageProgress>;
 export interface OptimizeImageStream {
@@ -1223,7 +1223,7 @@ export interface WaitInstanceSyncResponse {
 }
 export interface WaitOptimizeImageRequest {
   /** The cursor returned in OptimizeImageProgress by the original request. */
-  optimizeCursor?: string | undefined;
+  optimizeCursor?: Uint8Array | undefined;
 }
 export interface WaitOptimizeImageStream {
   /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
@@ -1594,7 +1594,7 @@ export const getSSHConfig: API.OperationMethod<
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(736, __c23, 0) as any as S.Schema<GetSSHConfigRequest>,
-  output: __S(737, __c23, 1) as any as S.Schema<GetSSHConfigResponse>,
+  output: __S(738, __c23, 2) as any as S.Schema<GetSSHConfigResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2436,16 +2436,20 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sshProxyEndpoint: S.String.pipe(S.withDecodingDefaultKey("")),
-          sshPrivateKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          sshPrivateKey: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }),
       ).annotate({ identifier: "InstanceExtendedMetadataSshMetadata" });
     case 4:
       return S.suspend(() =>
         S.Struct({
           endpointAddress: S.String.pipe(S.withDecodingDefaultKey("")),
-          certificateAuthorityData: S.String.pipe(S.withDecodingDefaultKey("")),
-          clientCertificateData: S.String.pipe(S.withDecodingDefaultKey("")),
-          clientKeyData: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          certificateAuthorityData: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          clientCertificateData: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          clientKeyData: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           kubernetesDistribution: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "InstanceExtendedMetadataKubernetesInstanceMetadata" });
@@ -2489,7 +2493,7 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           typeUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          content: S.String.pipe(S.withDecodingDefaultKey("")),
+          content: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Attachment" });
     case 11:
@@ -2995,12 +2999,16 @@ function __c23(j: number): any {
         ),
       ).annotate({ identifier: "GetSSHConfigRequest" });
     case 1:
+      return S.Array(S.Uint8ArrayFromBase64);
+    case 2:
       return S.suspend(() =>
         S.Struct({
-          sshPrivateKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          sshPrivateKey: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           username: S.String.pipe(S.withDecodingDefaultKey("")),
           endpoint: S.String.pipe(S.withDecodingDefaultKey("")),
-          sshHostKeys: __S(32, __c1, 0).pipe(S.withDecodingDefaultKey([])),
+          sshHostKeys: __S(737, __c23, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetSSHConfigResponse" });
   }
@@ -3099,7 +3107,7 @@ function __c28(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           includeCompleteRuns: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           notOlderThan: S.optional(S.String),
@@ -3119,7 +3127,7 @@ function __c28(j: number): any {
       return S.suspend(() =>
         S.Struct({
           instances: __S(899, __c28, 3).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListInstancesResponse" });
   }
@@ -3150,7 +3158,7 @@ function __c30(j: number): any {
           status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
           bakerInstanceId: S.String.pipe(S.withDecodingDefaultKey("")),
           failureMessage: S.String.pipe(S.withDecodingDefaultKey("")),
-          optimizeCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          optimizeCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OptimizeImageProgress" });
     case 1:
@@ -3304,7 +3312,7 @@ function __c37(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          optimizeCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          optimizeCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

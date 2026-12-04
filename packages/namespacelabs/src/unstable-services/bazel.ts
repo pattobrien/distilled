@@ -166,7 +166,7 @@ export interface ListInvocationsRequest {
   /** The maximum number of invocations to return. Defaults to 50 and may not exceed 100. */
   maxEntries?: number | undefined;
   /** If a previous response returned a pagination_cursor, pass it here to continue listing invocations. The cursor preserves the time filters from the original request; not_older_than and older_than are ignored when it is set. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** Don't return invocations that started before this timestamp. */
   notOlderThan?: string | undefined;
   /** Only return invocations that started before this timestamp. */
@@ -193,7 +193,7 @@ export interface ListInvocationsResponse {
   /** Invocations matching the request filters, ordered newest first. */
   invocations: InvocationListEntryList;
   /** If set, there are additional invocations. Pass this cursor to a subsequent ListInvocations call to continue listing them. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export type EnsureClusterError =
   | InvalidArgument
@@ -389,7 +389,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           notOlderThan: S.optional(S.String),
           olderThan: S.optional(S.String),
         }).pipe(
@@ -418,7 +418,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           invocations: __S(14, __c3, 2).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListInvocationsResponse" });
   }

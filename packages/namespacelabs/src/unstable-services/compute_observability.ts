@@ -123,7 +123,7 @@ export interface FetchInstanceEgressRequest {
   timestampRange?: TimestampRange | undefined;
   /** default 20_000 */
   limit?: number | undefined;
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
 }
 export type EgressAction = "ACTION_UNKNOWN" | "ALLOW" | "DENY" | "ADVISORY_DENY";
 export type StringList = Array<string>;
@@ -138,7 +138,7 @@ export interface EgressRecord {
 export type EgressRecordList = Array<EgressRecord>;
 export interface FetchInstanceEgressResponse {
   records: EgressRecordList;
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT";
 export interface StringMatcher {
@@ -150,7 +150,7 @@ export type FetchInstanceLogsRequestDirection =
   | "DIRECTION_FORWARD"
   | "DIRECTION_BACKWARD";
 export interface FetchInstanceLogsRequest {
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   linesPerPage?: number | undefined;
   matchInstanceIds?: StringMatcher | undefined;
   timestampRange?: TimestampRange | undefined;
@@ -170,7 +170,7 @@ export interface LogLine {
 }
 export type LogLineList = Array<LogLine>;
 export interface FetchInstanceLogsResponse {
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
   logLine: LogLineList;
   retentionDays: number;
 }
@@ -438,7 +438,7 @@ function __c2(j: number): any {
           instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           timestampRange: S.optional(__S(24, __c3, 0)),
           limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -463,7 +463,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           records: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FetchInstanceEgressResponse" });
   }
@@ -490,7 +490,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           linesPerPage: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           matchInstanceIds: S.optional(__S(48, __c6, 0)),
           timestampRange: S.optional(__S(24, __c3, 0)),
@@ -519,7 +519,7 @@ function __c5(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           logLine: __S(42, __c5, 2).pipe(S.withDecodingDefaultKey([])),
           retentionDays: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
