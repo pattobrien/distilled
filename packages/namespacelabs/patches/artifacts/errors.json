@@ -1,0 +1,60 @@
+{
+  "description": "ResolveArtifact of a path that holds no artifact answers HTTP 404 `not_found` with `blob not found` (rid=klu7prk1oaju9shsvtl4oh9m28, rid=a2ip6l9p44idg8elq7pnjluqk8), and ExpireArtifact of one answers HTTP 404 `not_found` with `artifact not found` (rid=6gssv9eonamoquec1bqtgisqcg), which the model only types as the generic NotFound. Observed live 2026-12-04.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.artifacts#ArtifactNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "No artifact is stored at this path in the namespace.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 404,
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 404,
+              "body": {
+                "/code": "not_found"
+              },
+              "message": {
+                "includes": "blob not found"
+              }
+            },
+            {
+              "status": 404,
+              "body": {
+                "/code": "not_found"
+              },
+              "message": {
+                "includes": "artifact not found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.artifacts#ResolveArtifact/errors/-",
+      "value": {
+        "target": "so.namespace.artifacts#ArtifactNotFound"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.artifacts#ExpireArtifact/errors/-",
+      "value": {
+        "target": "so.namespace.artifacts#ArtifactNotFound"
+      }
+    }
+  ]
+}

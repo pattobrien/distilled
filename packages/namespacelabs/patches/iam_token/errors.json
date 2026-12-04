@@ -1,0 +1,127 @@
+{
+  "description": "CreateRevokableToken answers a grant a revokable token may not carry (an unknown resource type, or an action such as `instance:extend` or `devbox:stop`) with HTTP 400 `{\"code\":\"invalid_argument\",\"message\":\"requested permissions are not allowed in revokable tokens: [instance:extend]: access denied (rid=23jt9emriaebvsnl85b81ampbo)\"}`, which the generic InvalidArgument hides among every other bad request. Measured live 2026-12-04. RevokeRevokableToken and RefreshRevokableToken of a token id that does not exist, or of a revoked token, answer HTTP 404 `{\"code\":\"not_found\",\"message\":\"token not found or already revoked\"}` (x-namespace-rid: b53em82a49knuac4m07lfo7cv0, l1toce7dn6uhm5ogh8kig5eh74, db5j1636m6rvrkhvfu2e4k4r5k, r51n1c75tj3gm5av10lt4273sk). RefreshRevokableToken of a token past its expiry answers HTTP 400 `{\"code\":\"failed_precondition\",\"message\":\"token has expired\"}` (x-namespace-rid: q8mtv3mj2ba54qm3omluk73ilc); RevokeRevokableToken of one succeeds. These messages carry no rid, so the ids are the response's x-namespace-rid header. Observed live 2026-12-04.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#PermissionNotGrantable",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 400,
+          "smithy.api#documentation": "A requested grant names a resource type or action that revokable tokens may not carry.",
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 400,
+              "body": {
+                "/code": "invalid_argument"
+              },
+              "message": {
+                "includes": "not allowed in revokable tokens"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#CreateRevokableToken/errors/-",
+      "value": {
+        "target": "so.namespace.iam.token#PermissionNotGrantable"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#RevokableTokenNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "No revokable token has this id, or it was already revoked.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 404,
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 404,
+              "body": {
+                "/code": "not_found"
+              },
+              "message": {
+                "includes": "token not found or already revoked"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#RevokableTokenExpired",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "The revokable token is past its expiry, so it can no longer be refreshed.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 400,
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 400,
+              "body": {
+                "/code": "failed_precondition"
+              },
+              "message": {
+                "includes": "token has expired"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#RevokeRevokableToken/errors/-",
+      "value": {
+        "target": "so.namespace.iam.token#RevokableTokenNotFound"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#RefreshRevokableToken/errors/-",
+      "value": {
+        "target": "so.namespace.iam.token#RevokableTokenNotFound"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#RefreshRevokableToken/errors/-",
+      "value": {
+        "target": "so.namespace.iam.token#RevokableTokenExpired"
+      }
+    }
+  ]
+}
