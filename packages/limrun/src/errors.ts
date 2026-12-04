@@ -150,3 +150,11 @@ export const GuestServiceErrors = [
   ...API_ERRORS,
 ] as const;
 export type GuestServiceError = InstanceType<(typeof GuestServiceErrors)[number]>;
+
+/**
+ * The errors declared on the token service: every generated `sts`
+ * operation lists them as its `serviceErrors`. Each of core's status
+ * classes; the exchange's OAuth refusals are typed on the operation.
+ */
+export const TokenServiceErrors = [...API_ERRORS] as const;
+export type TokenServiceError = InstanceType<(typeof TokenServiceErrors)[number]>;

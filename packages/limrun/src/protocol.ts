@@ -23,10 +23,11 @@ import { restProtocol, unknownErrorProps } from "@distilled.cloud/core/protocol-
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as Redacted from "effect/Redacted";
-import { type Config, Credentials, InstanceConnection } from "./credentials.ts";
+import { type Config, Credentials, InstanceConnection, TokenService } from "./credentials.ts";
 import {
   type GuestServiceError,
   LimrunParseError,
+  type TokenServiceError,
   UnknownLimrunError,
   type LimrunServiceError,
 } from "./errors.ts";
@@ -90,6 +91,36 @@ export const GuestProtocol = /*@__PURE__*/ restProtocol({
     Authorization: `Bearer ${Redacted.value(connection.token)}`,
   }),
   errorEnvelope: guestErrorEnvelope,
+  unknownError: (info) => new UnknownLimrunError(unknownErrorProps(info)),
+  parseError: ({ body, cause }) => new LimrunParseError({ body, cause }),
+});
+
+/** What every generated token-service (`sts`) operation fails with besides its own errors. */
+export type StsOpError = TokenServiceError | ErrorOf<typeof StsProtocol>;
+
+/** Context (requirements) of a token-service operation: its URL, no credential. */
+export type StsOpContext = TokenService | HttpClient.HttpClient;
+
+const oauthErrorEnvelope = (body: unknown) =>
+  body !== null && typeof body === "object" && "error" in body && typeof body.error === "string"
+    ? {
+        message:
+          "error_description" in body && typeof body.error_description === "string"
+            ? `${body.error}: ${body.error_description}`
+            : body.error,
+      }
+    : undefined;
+
+/**
+ * StsProtocol -- the REST protocol for the token service's RFC 8693
+ * exchange (the generated `sts` module). It sends no `Authorization`
+ * header; failures are OAuth `{ error, error_description? }` bodies.
+ */
+export const StsProtocol = /*@__PURE__*/ restProtocol({
+  credentials: /*@__PURE__*/ Effect.flatten(TokenService),
+  baseUrl: (service) => service.stsBaseUrl,
+  headers: () => ({}),
+  errorEnvelope: oauthErrorEnvelope,
   unknownError: (info) => new UnknownLimrunError(unknownErrorProps(info)),
   parseError: ({ body, cause }) => new LimrunParseError({ body, cause }),
 });

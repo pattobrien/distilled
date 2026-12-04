@@ -3,7 +3,7 @@
  * generate — compile the Limrun Smithy model (converted in-process by
  * scripts/convert.ts) into the Limrun Effect SDK.
  *
- * Output: src/services/limrun.ts  +  src/services/macos.ts  +  src/services/index.ts
+ * Output: src/services/{limrun,macos,tunnels,sts}.ts  +  src/services/index.ts
  *
  * `limrun` is the control plane (LimrunProtocol, the API key). `macos` is the
  * guest API inside one macOS instance (GuestProtocol, the instance's
@@ -124,10 +124,36 @@ const guestSpec: SdkSpec = {
   postProcess: (code) => `${spec.postProcess!(code).trimEnd()}\n\n${GUEST_STREAMING_EXPORTS}\n`,
 };
 
+const STS_NAMESPACE = "com.limrun.sts";
+const TUNNELS_NAMESPACE = "com.limrun.tunnels";
+
+const stsSpec: SdkSpec = {
+  ...spec,
+  sourceNote: ".generated-specs (manual-specs/sts.openapi.json)",
+  operationDecl: {
+    contextType: "StsOpContext",
+    commonErrorType: "StsOpError",
+    serviceErrors: "TokenServiceErrors",
+    protocol: "StsProtocol",
+    retry: "Retry.Retry",
+  },
+};
+
+const tunnelsSpec: SdkSpec = {
+  ...spec,
+  sourceNote: ".generated-specs (manual-specs/tunnels.openapi.json)",
+};
+
+const specFor: Record<string, SdkSpec> = {
+  [GUEST_NAMESPACE]: guestSpec,
+  [STS_NAMESPACE]: stsSpec,
+  [TUNNELS_NAMESPACE]: tunnelsSpec,
+};
+
 runGeneratorCli({
   description: "Generate the Limrun Effect SDK from the Smithy model",
   convert: () => import("./convert.ts"),
   root: `${import.meta.dirname}/..`,
   patchesDir: false,
-  spec: (model) => (namespaceOf(model) === GUEST_NAMESPACE ? guestSpec : spec),
+  spec: (model) => specFor[namespaceOf(model)] ?? spec,
 });

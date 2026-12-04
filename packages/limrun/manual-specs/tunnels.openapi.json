@@ -1,0 +1,246 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Limrun private tunnels",
+    "version": "1.0.0",
+    "description": "An organization's private tunnels, on the control plane (https://api.limrun.com) and authorized with an organization API key. The published spec has no tunnel operations; this description follows the official CLI (limrun-inc/typescript-sdk@1b7fd5d packages/cli/src/lib/backend.ts), docs.limrun.com/networking/private-tunnels, and the live API, probed 2026-12-04. There is no single-tunnel GET: `GET /v1/organizations/{organizationId}/tunnels/{tunnelId}` answers 405."
+  },
+  "paths": {
+    "/v1/organizations/{organizationId}/tunnels": {
+      "parameters": [{ "$ref": "#/components/parameters/OrganizationId" }],
+      "get": {
+        "operationId": "listTunnels",
+        "description": "List the organization's private tunnels.",
+        "responses": {
+          "200": {
+            "description": "The tunnels.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TunnelList" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTunnel",
+        "description": "Create a private tunnel and the token its connector runs with. The token is returned only here and by `rotateTunnelToken`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateTunnelRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The tunnel and its token.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreatedTunnel" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/tunnels/{tunnelId}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/OrganizationId" },
+        { "$ref": "#/components/parameters/TunnelId" }
+      ],
+      "patch": {
+        "operationId": "updateTunnel",
+        "description": "Replace a tunnel's selectors. Instances that attach after the change get them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateTunnelRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated tunnel.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Tunnel" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteTunnel",
+        "description": "Delete a tunnel, which revokes its token.",
+        "responses": {
+          "204": { "description": "The tunnel is deleted." }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/tunnels/{tunnelId}/token": {
+      "parameters": [
+        { "$ref": "#/components/parameters/OrganizationId" },
+        { "$ref": "#/components/parameters/TunnelId" }
+      ],
+      "post": {
+        "operationId": "rotateTunnelToken",
+        "description": "Issue a new connector token for a tunnel, which revokes the one it had.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TunnelTokenRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new token.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TunnelToken" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "OrganizationId": {
+        "name": "organizationId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string" },
+        "description": "The organization that owns the tunnels; it must be the API key's own organization."
+      },
+      "TunnelId": {
+        "name": "tunnelId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string" },
+        "description": "The tunnel's ID (`tunnel_...`), not its name."
+      }
+    },
+    "schemas": {
+      "Tunnel": {
+        "type": "object",
+        "required": ["id", "name", "ephemeral", "online", "selectors", "instances"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": {
+            "type": "string",
+            "description": "The name instances use in `spec.tunnel`."
+          },
+          "ephemeral": {
+            "type": "boolean",
+            "description": "Whether the tunnel goes away when its connector does."
+          },
+          "online": {
+            "type": "boolean",
+            "description": "Whether a connector holds the tunnel."
+          },
+          "selectors": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The destinations the tunnel carries: exact `host:port` values or domains (`api.corp.example`, `*.staging.example`)."
+          },
+          "hostname": {
+            "type": "string",
+            "description": "The host the connector runs on, while one holds the tunnel."
+          },
+          "tokenExpiresAt": { "type": "string", "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "instances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TunnelInstance" },
+            "description": "The instances attached to the tunnel."
+          }
+        }
+      },
+      "TunnelInstance": {
+        "type": "object",
+        "required": ["id", "platform", "state"],
+        "properties": {
+          "id": { "type": "string" },
+          "platform": { "type": "string" },
+          "state": { "type": "string" }
+        }
+      },
+      "TunnelList": {
+        "type": "object",
+        "properties": {
+          "tunnels": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Tunnel" }
+          }
+        }
+      },
+      "TunnelToken": {
+        "type": "object",
+        "required": ["token", "expiresAt"],
+        "properties": {
+          "token": {
+            "type": "string",
+            "x-sensitive": true,
+            "description": "The connector token, run with `lim tunnel run --token`. Limrun does not store it."
+          },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TunnelTokenRequest": {
+        "type": "object",
+        "required": ["expirationMonths"],
+        "properties": {
+          "expirationMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "The token's lifetime in months, from 1 to 60."
+          }
+        }
+      },
+      "CreateTunnelRequest": {
+        "type": "object",
+        "required": ["name", "selectors", "token"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Lowercase letters, digits and dashes, at most 63 characters."
+          },
+          "selectors": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "ephemeral": {
+            "type": "boolean",
+            "description": "Delete the tunnel when its connector disconnects."
+          },
+          "token": { "$ref": "#/components/schemas/TunnelTokenRequest" }
+        }
+      },
+      "CreatedTunnel": {
+        "type": "object",
+        "required": ["tunnel", "token"],
+        "properties": {
+          "tunnel": { "$ref": "#/components/schemas/Tunnel" },
+          "token": { "$ref": "#/components/schemas/TunnelToken" }
+        }
+      },
+      "UpdateTunnelRequest": {
+        "type": "object",
+        "required": ["selectors"],
+        "properties": {
+          "selectors": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

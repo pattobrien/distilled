@@ -123,3 +123,50 @@ export const fromApiKey = (config: {
       stsBaseUrl: trimUrl(config.stsBaseUrl ?? DEFAULT_STS_BASE_URL),
     }),
   );
+
+// =============================================================================
+// Token service: workload identity federation
+// =============================================================================
+
+export interface TokenServiceConfig {
+  /** Token-service base URL, without a trailing slash. */
+  readonly stsBaseUrl: string;
+}
+
+/**
+ * The token service the workload-identity exchange (`@distilled.cloud/limrun/sts`)
+ * calls. The exchange sends no Limrun credential, so it needs only this URL.
+ */
+export class TokenService
+  extends /*@__PURE__*/ Context.Service<TokenService, Effect.Effect<TokenServiceConfig>>()(
+    "LimrunTokenService",
+  ) {}
+
+/**
+ * Addresses the token exchange to `stsBaseUrl` (default
+ * {@link DEFAULT_STS_BASE_URL}). A URL that is not http(s) fails the layer
+ * with `ConfigError`.
+ */
+export const tokenService = (
+  config: { readonly stsBaseUrl?: string } = {},
+): Layer.Layer<TokenService, ConfigError> => {
+  const stsBaseUrl = config.stsBaseUrl ?? DEFAULT_STS_BASE_URL;
+  return Layer.effect(
+    TokenService,
+    isHttpUrl(stsBaseUrl)
+      ? Effect.succeed(Effect.succeed({ stsBaseUrl: trimUrl(stsBaseUrl) }))
+      : Effect.fail(new ConfigError({ message: "Limrun stsBaseUrl must be an http(s) URL" })),
+  );
+};
+
+/** Reads `LIMRUN_STS_BASE_URL` (optional). */
+export const TokenServiceFromEnv: Layer.Layer<TokenService, ConfigError> =
+  /*@__PURE__*/ Layer.unwrap(
+    /*@__PURE__*/ EffectConfig.String("LIMRUN_STS_BASE_URL").pipe(
+      /*@__PURE__*/ EffectConfig.withDefault(DEFAULT_STS_BASE_URL),
+      /*@__PURE__*/ Effect.map((stsBaseUrl) => tokenService({ stsBaseUrl })),
+      /*@__PURE__*/ Effect.mapError(
+        () => new ConfigError({ message: "LIMRUN_STS_BASE_URL could not be read" }),
+      ),
+    ),
+  );
