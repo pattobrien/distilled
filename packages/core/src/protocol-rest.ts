@@ -344,6 +344,8 @@ export interface FramedBody<Failure> {
   readonly item: (json: unknown, text: string) => Effect.Effect<unknown, Failure>;
   /** The SDK's parse error for a frame that is not JSON. */
   readonly invalid: (text: string) => Failure;
+  readonly malformed: (cause: string) => Failure;
+  readonly error: (status: number, body: unknown) => Failure;
 }
 
 /** A plain call's framed body, read whole: the output JSON, or not JSON. */
@@ -359,11 +361,17 @@ export interface CollectedBody {
  * with `SdkError`, see `API.cannotStream`).
  */
 export interface StreamFraming {
+  readonly request?: (
+    request: HttpClientRequest.HttpClientRequest,
+  ) => Effect.Effect<HttpClientRequest.HttpClientRequest, SdkError>;
   /**
    * A plain call's whole body as `{ items }`, or `undefined` when the
    * response's `Content-Type` is not this framing (decoded as usual).
    */
-  readonly collect: (text: string, contentType: string | undefined) => CollectedBody | undefined;
+  readonly collect?: (text: string, contentType: string | undefined) => CollectedBody | undefined;
+  readonly call?: <Failure, Requirements>(
+    open: Effect.Effect<FramedBody<Failure>, Failure, Requirements>,
+  ) => Effect.Effect<unknown, Failure, Requirements>;
   /**
    * Each frame as it arrives, through `item`. `open` sends the request and
    * fails with the operation's typed error on a failed status.
@@ -727,7 +735,7 @@ export const restProtocolMethods = <
 
     // A framed (streamed) body that a plain call collects: its frames are
     // the output's `items`.
-    const collected = framing?.collect(text, headers["content-type"]);
+    const collected = framing?.collect?.(text, headers["content-type"]);
     return collected === undefined
       ? decodeSuccess(context, headers, text, json, nonJson, outputAst)
       : decodeSuccess(context, headers, text, collected.json, collected.nonJson, outputAst);
@@ -811,10 +819,14 @@ export const restProtocolMethods = <
       const context = fiber.context as Context.Context<any>;
       return withCredentials(context, (creds) => {
         const client = Context.get(context, HttpClient.HttpClient);
-        return Effect.flatMap(requestFor(creds, input, op.inputAst), (request) =>
-          Effect.flatMap(Send.send(context, client, request), (response) =>
-            receive(context, response),
-          ),
+        const framed = (op.config.framing as StreamFraming | undefined)?.request;
+        const request = requestFor(creds, input, op.inputAst);
+        return Effect.flatMap(
+          framed === undefined ? request : Effect.flatMap(request, framed),
+          (request) =>
+            Effect.flatMap(Send.send(context, client, request), (response) =>
+              receive(context, response),
+            ),
         );
       });
     });
@@ -880,6 +892,21 @@ export const restProtocolMethods = <
                 body: hasSensitiveMember(op.outputAst) ? "[REDACTED]" : text,
                 cause: "Invalid JSON frame",
               }),
+            malformed: (cause) => options.parseError({ body: undefined, cause }),
+            error: (status, body) => {
+              const decoded = decodeText(
+                context,
+                status,
+                response.headers as Record<string, string | undefined>,
+                JSON.stringify(body) ?? "",
+                op.outputAst,
+                op.errors,
+                undefined,
+              );
+              return decoded.ok
+                ? new SdkError({ message: `HTTP ${status} decoded as a success` })
+                : decoded.error;
+            },
           });
 
   return {
@@ -901,7 +928,12 @@ export const restProtocolMethods = <
           config.framing as StreamFraming | undefined,
         ),
       ),
-    call: (op, input) => send(op, input, decodeCall(op)),
+    call: (op, input) => {
+      const framing = op.config.framing as StreamFraming | undefined;
+      return framing?.call === undefined
+        ? send(op, input, decodeCall(op))
+        : framing.call(send(op, input, openFramed(op)));
+    },
     stream: (op, input) => {
       const framing = op.config.framing as StreamFraming | undefined;
       return framing === undefined
