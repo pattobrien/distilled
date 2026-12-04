@@ -32,6 +32,10 @@ export {
 } from "./protocol.ts";
 export { paginateAfterLastItem, paginateCursor } from "./pagination.ts";
 export * as Retry from "./retry.ts";
+export * as GuestSocket from "./guest-socket.ts";
+export * as PortForward from "./port-forward.ts";
+export * as Signaling from "./signaling.ts";
+export * as DestinationTunnel from "./destination-tunnel.ts";
 export * from "./services/limrun.ts";
 // The service-local typed error classes shadow the same-named shared ones
 // from ./errors.ts -- the operations raise the service-local classes.
