@@ -2,7 +2,7 @@
 /**
  * convert — original AWS Smithy models + patches/<sdkId>/ →
  * `.generated-specs/<sdkId>.json`, plus the endpoint rules engine's
- * partition data → `packages/s3/src/rules-engine/partitions.json`.
+ * partition data → `packages/s3/src/rules-engine/partitions.ts`.
  *
  * Patches are RFC 6902 ops on the Smithy model, applied by the shared
  * `finalizeConvert` like every other package's. generate.ts compiles the
@@ -48,8 +48,11 @@ if (!fs.existsSync(modelsRoot)) {
   const partitions = path.join(specsRoot, "partitions.json");
   const dest = path.join(root, "..", "s3", "src", "rules-engine");
   fs.mkdirSync(dest, { recursive: true });
-  fs.copyFileSync(partitions, path.join(dest, "partitions.json"));
-  console.log("✅ partitions.json");
+  fs.writeFileSync(
+    path.join(dest, "partitions.ts"),
+    `export default ${fs.readFileSync(partitions, "utf8").trim()};\n`,
+  );
+  console.log("✅ partitions.ts");
 }
 
 /**
