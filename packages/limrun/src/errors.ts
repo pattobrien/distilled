@@ -158,3 +158,16 @@ export type GuestServiceError = InstanceType<(typeof GuestServiceErrors)[number]
  */
 export const TokenServiceErrors = [...API_ERRORS] as const;
 export type TokenServiceError = InstanceType<(typeof TokenServiceErrors)[number]>;
+
+/**
+ * The workload-identity exchange that {@link fromWorkloadIdentity} runs when
+ * a call needs a Limrun token failed: reading the subject token, the token
+ * service's refusal (`code` is the exchange error's tag, such as
+ * `SubjectTokenRejected`), or a response without a usable token.
+ */
+export class TokenRequestFailed
+  extends /*@__PURE__*/ Schema.TaggedError<TokenRequestFailed>()("TokenRequestFailed", {
+    message: Schema.String,
+    code: /*@__PURE__*/ Schema.optional(Schema.String),
+    cause: /*@__PURE__*/ Schema.optional(Schema.Unknown),
+  }).pipe(Category.withAuthError) {}

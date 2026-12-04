@@ -9,10 +9,15 @@
  */
 import * as EffectConfig from "@distilled.cloud/core/config";
 import { ConfigError } from "@distilled.cloud/core/errors";
+import { loadModule } from "@distilled.cloud/core/sdk-error";
+import { refreshing } from "@distilled.cloud/core/token-cache";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as HttpClient from "effect/http/HttpClient";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
+import { TokenRequestFailed } from "./errors.ts";
 
 /** Limrun's control-plane API. */
 export const DEFAULT_BASE_URL = "https://api.limrun.com";
@@ -29,7 +34,7 @@ export interface Config {
 }
 
 export class Credentials
-  extends /*@__PURE__*/ Context.Service<Credentials, Effect.Effect<Config>>()(
+  extends /*@__PURE__*/ Context.Service<Credentials, Effect.Effect<Config, TokenRequestFailed>>()(
     "LimrunCredentials",
   ) {}
 
@@ -170,3 +175,88 @@ export const TokenServiceFromEnv: Layer.Layer<TokenService, ConfigError> =
       ),
     ),
   );
+
+// =============================================================================
+// Workload identity federation
+// =============================================================================
+
+const MAX_REFRESH_LEAD_MS = 60_000;
+
+/**
+ * Credentials from workload identity federation: each call that finds no
+ * fresh Limrun token reads `subjectToken`, exchanges it at the token service
+ * for the binding `bindingId`, and sends the result as the API key. The
+ * token is reused until `min(60 s, 20% of its lifetime)` before it expires;
+ * concurrent calls on a cold or stale cache share one exchange (core
+ * `refreshing`). A failed read or exchange fails the call with
+ * {@link TokenRequestFailed}.
+ */
+export const fromWorkloadIdentity = <E>(config: {
+  readonly bindingId: string;
+  readonly subjectToken: Effect.Effect<Redacted.Redacted<string>, E>;
+  readonly baseUrl?: string;
+  readonly stsBaseUrl?: string;
+}): Layer.Layer<Credentials, never, HttpClient.HttpClient> => {
+  const baseUrl = trimUrl(config.baseUrl ?? DEFAULT_BASE_URL);
+  const stsBaseUrl = trimUrl(config.stsBaseUrl ?? DEFAULT_STS_BASE_URL);
+  const mint = Effect.gen(function* () {
+    const start = yield* Clock.currentTimeMillis;
+    const subject = yield* config.subjectToken.pipe(
+      Effect.mapError(
+        (cause) =>
+          new TokenRequestFailed({ message: "reading the workload identity token failed", cause }),
+      ),
+    );
+    const { exchangeToken } = yield* loadModule(() => import("./services/sts.ts")).pipe(
+      Effect.mapError((cause) => new TokenRequestFailed({ message: cause.message, cause })),
+    );
+    const issued = yield* exchangeToken({
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      subject_token_type: "urn:ietf:params:oauth:token-type:jwt",
+      subject_token: subject,
+      audience: config.bindingId,
+    }).pipe(
+      Effect.provideService(TokenService, Effect.succeed({ stsBaseUrl })),
+      Effect.mapError(
+        (cause) =>
+          new TokenRequestFailed({
+            message: `the Limrun token exchange failed with ${cause._tag}`,
+            code: cause._tag,
+            cause,
+          }),
+      ),
+    );
+    const lifetimeMs = issued.expires_in * 1000;
+    if (
+      issued.token_type.toLowerCase() !== "bearer" ||
+      !Number.isInteger(issued.expires_in) ||
+      issued.expires_in < 1
+    ) {
+      return yield* new TokenRequestFailed({
+        message: "the Limrun token exchange returned no usable bearer token",
+      });
+    }
+    return {
+      apiKey: Redacted.isRedacted(issued.access_token)
+        ? issued.access_token
+        : Redacted.make(issued.access_token),
+      refreshAt: start + lifetimeMs - Math.min(MAX_REFRESH_LEAD_MS, lifetimeMs * 0.2),
+    };
+  });
+  const token = refreshing(mint, (issued) => issued.refreshAt, {
+    onTimeout: (timeoutMs) =>
+      new TokenRequestFailed({
+        message: `the Limrun token exchange timed out after ${timeoutMs / 1000} s`,
+      }),
+  });
+  return Layer.effect(
+    Credentials,
+    Effect.gen(function* () {
+      const client = yield* HttpClient.HttpClient;
+      return token.pipe(
+        Effect.provideService(HttpClient.HttpClient, client),
+        Effect.map(({ apiKey }): Config => ({ apiKey, baseUrl, stsBaseUrl })),
+      );
+    }),
+  );
+};
