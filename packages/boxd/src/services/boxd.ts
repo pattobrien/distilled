@@ -323,7 +323,7 @@ export interface ComputerActionRequest {
   screenshotOptions?: ComputerScreenshotOptions | undefined;
 }
 export interface ComputerImage {
-  data: string;
+  data: Uint8Array;
   /** "image/png", "image/jpeg" or "image/webp" */
   mimeType: string;
   /** the image's size, after any scaling */
@@ -867,7 +867,7 @@ export interface DownloadFileRequest {
   path?: string | undefined;
 }
 export interface DownloadFileResponse {
-  data: string;
+  data: Uint8Array;
 }
 export interface DownloadFileStreamRequest {
   /** VM name or id */
@@ -877,7 +877,7 @@ export interface DownloadFileStreamRequest {
 /** One frame of a `DownloadFileStream`. `total_size` is set on the FIRST frame only (0 thereafter); `data` carries file bytes in order on every frame, including the first. The stream ending is completion -- the client checks the concatenated length against `total_size`. */
 export interface DownloadFileChunk {
   totalSize: string;
-  data: string;
+  data: Uint8Array;
 }
 export type DownloadFileChunkList = Array<DownloadFileChunk>;
 export interface DownloadFileStreamStream {
@@ -958,7 +958,7 @@ export interface FsListRequest {
   /** machine name or id */
   vmId?: string | undefined;
   /** a directory, or a symlink to one */
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
 }
 /** --- Filesystem (machines.fs) --- */
 export type FsEntryType =
@@ -970,9 +970,9 @@ export type FsEntryType =
 /** One file, directory or symlink. Size, mode, owner and times describe what the entry resolves to, so a symlink to a file reports the file's; a dangling symlink reports the link itself. */
 export interface FsEntry {
   /** base name */
-  name: string;
+  name: Uint8Array;
   /** the path as given, or the listed directory joined with `name` */
-  path: string;
+  path: Uint8Array;
   /** the entry itself: a symlink is SYMLINK */
   type: FsEntryType;
   /** What the entry resolves to after following symlinks: the same as `type` for anything but a symlink, UNSPECIFIED when a symlink dangles or loops. */
@@ -985,7 +985,7 @@ export interface FsEntry {
   uid: number;
   gid: number;
   /** what a symlink points to, as stored; empty otherwise */
-  symlinkTarget: string;
+  symlinkTarget: Uint8Array;
 }
 export type FsEntryList = Array<FsEntry>;
 export interface FsListChunk {
@@ -999,7 +999,7 @@ export interface FsListStream {
 export interface FsMkdirRequest {
   /** machine name or id */
   vmId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
   /** permission bits for directories it creates; unset is 0o755 */
   mode?: number | undefined;
 }
@@ -1007,7 +1007,7 @@ export interface FsMkdirResponse {}
 export interface FsReadRequest {
   /** machine name or id */
   vmId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
   /** first byte to read */
   offset?: string | undefined;
   /** bytes to read from `offset`; unset reads to the end */
@@ -1016,7 +1016,7 @@ export interface FsReadRequest {
 export interface FsReadChunk {
   /** first chunk only */
   entry?: FsEntry | undefined;
-  data: string;
+  data: Uint8Array;
   /** last chunk: everything was sent */
   eof: boolean;
   /** on the last chunk: total bytes sent */
@@ -1030,16 +1030,16 @@ export interface FsReadStream {
 export interface FsRealpathRequest {
   /** machine name or id */
   vmId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
 }
 export interface FsRealpathResponse {
   /** absolute, without symlinks, `.` or `..` */
-  path: string;
+  path: Uint8Array;
 }
 export interface FsRemoveRequest {
   /** machine name or id */
   vmId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
   /** Remove a directory and everything in it. Without it, a directory is refused with `is_a_directory`. Directories on other filesystems mounted inside it are left alone and reported as `cross_device`. */
   recursive?: boolean | undefined;
 }
@@ -1047,8 +1047,8 @@ export interface FsRemoveResponse {}
 export interface FsRenameRequest {
   /** machine name or id */
   vmId?: string | undefined;
-  oldPath?: string | undefined;
-  newPath?: string | undefined;
+  oldPath?: Uint8Array | undefined;
+  newPath?: Uint8Array | undefined;
   /** Fail with `file_exists` instead of replacing an existing `new_path`. */
   noReplace?: boolean | undefined;
 }
@@ -1056,7 +1056,7 @@ export interface FsRenameResponse {}
 export interface FsStatRequest {
   /** machine name or id */
   vmId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
 }
 export interface FsStatResponse {
   entry?: FsEntry | undefined;
@@ -2573,7 +2573,7 @@ export interface StreamLogsRequest {
   follow?: boolean | undefined;
 }
 export interface LogChunk {
-  data: string;
+  data: Uint8Array;
 }
 export type LogChunkList = Array<LogChunk>;
 export interface StreamLogsStream {
@@ -2691,7 +2691,7 @@ export interface UploadFileRequest {
   /** VM name or id */
   vmId?: string | undefined;
   path?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
 }
 export interface UploadFileResponse {
   /** Bytes the server confirmed it wrote (verified via stat after upload). Older servers that don't perform verification leave this as 0; CLIs should fall back to the local file size in that case. */
@@ -6458,7 +6458,7 @@ function __c65(j: number): any {
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/UploadFile", code: 200 })),
       ).annotate({ identifier: "UploadFileRequest" });
     case 1:
@@ -7168,7 +7168,7 @@ function __c100(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          data: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DownloadFileResponse" });
   }
@@ -7188,7 +7188,7 @@ function __c101(j: number): any {
       return S.suspend(() =>
         S.Struct({
           totalSize: S.String.pipe(S.withDecodingDefaultKey("0")),
-          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          data: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DownloadFileChunk" });
     case 2:
@@ -7311,7 +7311,7 @@ function __c107(j: number): any {
       return S.suspend(() =>
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsList", code: 200 })),
       ).annotate({ identifier: "FsListRequest" });
     case 1:
@@ -7337,8 +7337,8 @@ function __c108(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          path: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          path: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           type: S.String.pipe(S.withDecodingDefaultKey("FS_ENTRY_TYPE_UNSPECIFIED")),
           targetType: S.String.pipe(S.withDecodingDefaultKey("FS_ENTRY_TYPE_UNSPECIFIED")),
           size: S.String.pipe(S.withDecodingDefaultKey("0")),
@@ -7346,7 +7346,7 @@ function __c108(j: number): any {
           mtimeNs: S.String.pipe(S.withDecodingDefaultKey("0")),
           uid: S.Number.pipe(S.withDecodingDefaultKey(0)),
           gid: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          symlinkTarget: S.String.pipe(S.withDecodingDefaultKey("")),
+          symlinkTarget: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FsEntry" });
   }
@@ -7357,7 +7357,7 @@ function __c109(j: number): any {
       return S.suspend(() =>
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           mode: S.optional(S.Number),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsMkdir", code: 200 })),
       ).annotate({ identifier: "FsMkdirRequest" });
@@ -7369,7 +7369,7 @@ function __c110(j: number): any {
       return S.suspend(() =>
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           length: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRead", code: 200 })),
@@ -7378,7 +7378,7 @@ function __c110(j: number): any {
       return S.suspend(() =>
         S.Struct({
           entry: S.optional(__S(1728, __c108, 0)),
-          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          data: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           eof: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           bytesRead: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
@@ -7399,13 +7399,13 @@ function __c111(j: number): any {
       return S.suspend(() =>
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRealpath", code: 200 })),
       ).annotate({ identifier: "FsRealpathRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          path: S.String.pipe(S.withDecodingDefaultKey("")),
+          path: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FsRealpathResponse" });
   }
@@ -7416,7 +7416,7 @@ function __c112(j: number): any {
       return S.suspend(() =>
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRemove", code: 200 })),
       ).annotate({ identifier: "FsRemoveRequest" });
@@ -7428,8 +7428,8 @@ function __c113(j: number): any {
       return S.suspend(() =>
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          oldPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          newPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oldPath: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          newPath: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           noReplace: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRename", code: 200 })),
       ).annotate({ identifier: "FsRenameRequest" });
@@ -7441,7 +7441,7 @@ function __c114(j: number): any {
       return S.suspend(() =>
         S.Struct({
           vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsStat", code: 200 })),
       ).annotate({ identifier: "FsStatRequest" });
     case 1:
@@ -8508,7 +8508,7 @@ function __c157(j: number): any {
     case 14:
       return S.suspend(() =>
         S.Struct({
-          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          data: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           mimeType: S.String.pipe(S.withDecodingDefaultKey("")),
           width: S.Number.pipe(S.withDecodingDefaultKey(0)),
           height: S.Number.pipe(S.withDecodingDefaultKey(0)),
