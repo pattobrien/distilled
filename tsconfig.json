@@ -772,6 +772,12 @@
       "path": "./packages/browserbase/tsconfig.scripts.json"
     },
     {
+      "path": "./packages/limrun/tsconfig.json"
+    },
+    {
+      "path": "./packages/limrun/tsconfig.scripts.json"
+    },
+    {
       "path": "./packages/steel/tsconfig.json"
     },
     {
