@@ -11,7 +11,7 @@
  *   script, picks <pkg> (a hand edit under src/services, a patch, a
  *   generator script, a spec-mirror bump);
  * - a changed file in the shared generator (packages/dev/src/codegen/, which
- *   every package's scripts import, or scripts/generate-all.ts) picks every
+ *   every package's scripts import, or scripts/pack-config.ts) picks every
  *   package.
  *
  * Each package's generator reads only its own spec mirror, so the script
@@ -25,7 +25,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
-const SHARED = ["packages/dev/src/codegen/", "scripts/generate-all.ts"];
+const SHARED = ["packages/dev/src/codegen/", "scripts/pack-config.ts"];
 
 const base = process.argv[2];
 if (!base) {
@@ -95,7 +95,14 @@ console.log(
 
 const paths = picked.map((name) => `packages/${name}`);
 run("git", ["submodule", "update", "--init", "--depth=1", "--jobs=8", "--", ...paths]);
-run("pnpm", ["generate", ...picked]);
+run("pnpm", [
+  "exec",
+  "vp",
+  "run",
+  ...picked.flatMap((name) => ["--filter", `./packages/${name}`]),
+  "generate",
+]);
+run("pnpm", ["run", "format"]);
 
 const status = git(
   "status",
