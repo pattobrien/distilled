@@ -63,8 +63,8 @@ export interface ListResponse {
   processes: ProcessInfoList;
 }
 export interface ProcessInput {
-  stdin?: string | undefined;
-  pty?: string | undefined;
+  stdin?: Uint8Array | undefined;
+  pty?: Uint8Array | undefined;
 }
 export interface SendInputRequest {
   process?: ProcessSelector | undefined;
@@ -251,8 +251,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          stdin: S.optional(S.String),
-          pty: S.optional(S.String),
+          stdin: S.optional(S.Uint8ArrayFromBase64),
+          pty: S.optional(S.Uint8ArrayFromBase64),
         }),
       ).annotate({ identifier: "ProcessInput" });
     case 1:
