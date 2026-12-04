@@ -1,0 +1,35 @@
+{
+  "description": "CreateRevokableToken answers a grant a revokable token may not carry (an unknown resource type, or an action such as `devbox:stop`) with HTTP 400 `{\"code\":\"invalid_argument\",\"message\":\"requested permissions are not allowed in revokable tokens: [devbox:stop]: access denied (rid=...)\"}`, which the generic InvalidArgument hides among every other bad request. Measured live 2026-12-04.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#PermissionNotGrantable",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": { "target": "smithy.api#String" },
+          "body": { "target": "smithy.api#Document" }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 400,
+          "smithy.api#documentation": "A requested grant names a resource type or action that revokable tokens may not carry.",
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 400,
+              "body": {
+                "/code": "invalid_argument",
+                "/message": { "includes": "not allowed in revokable tokens" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.iam.token#CreateRevokableToken/errors/-",
+      "value": { "target": "so.namespace.iam.token#PermissionNotGrantable" }
+    }
+  ]
+}
