@@ -4,12 +4,14 @@ import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientError from "effect/http/HttpClientError";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as Predicate from "effect/Predicate";
 import type * as Schema from "effect/Schema";
 import type * as AST from "effect/SchemaAST";
 import type * as Stream from "effect/Stream";
 import { rawResponseRootSymbol, resolveNode } from "./annotations.ts";
 import * as API from "./api.ts";
 import { HTTP_STATUS_MAP, InternalServerError } from "./errors.ts";
+import * as MaxMessageBytes from "./max-message-bytes.ts";
 import { recordPageHeaders } from "./pagination.ts";
 import { isEffectStream, unwrapRedactedDeep } from "./plain-values.ts";
 import {
@@ -18,6 +20,7 @@ import {
   getAnn,
   getProps,
   hasPropAnn,
+  InvalidInput,
   mapKeys,
   mapsVerbatim,
   matchTypedError,
@@ -25,7 +28,6 @@ import {
   responseHeaderMembers,
   unsendable,
   withResponseHeaders,
-  type InvalidInput,
   type ResponseHeaderMember,
 } from "./protocol-http.ts";
 import type {
@@ -346,6 +348,7 @@ export interface FramedBody<Failure> {
   readonly invalid: (text: string) => Failure;
   readonly malformed: (cause: string) => Failure;
   readonly error: (status: number, body: unknown) => Failure;
+  readonly limit: number;
 }
 
 /** A plain call's framed body, read whole: the output JSON, or not JSON. */
@@ -848,7 +851,7 @@ export const restProtocolMethods = <
    * status fails with the operation's typed error, as a plain call does.
    */
   const openFramed =
-    (op: Operation) =>
+    (op: Operation, limit: number) =>
     (
       context: Context.Context<any>,
       response: HttpClientResponse.HttpClientResponse,
@@ -907,7 +910,28 @@ export const restProtocolMethods = <
                 ? new SdkError({ message: `HTTP ${status} decoded as a success` })
                 : decoded.error;
             },
+            limit,
           });
+
+  const modelsMaxMessageBytes = new WeakMap<AST.AST, boolean>();
+
+  const sendFramed = (op: Operation, input: unknown) =>
+    Effect.withFiber((fiber) => {
+      let modeled = modelsMaxMessageBytes.get(op.inputAst);
+      if (modeled === undefined) {
+        modeled = getProps(op.inputAst).some((prop) => prop.name === "maxMessageBytes");
+        modelsMaxMessageBytes.set(op.inputAst, modeled);
+      }
+      const limit = MaxMessageBytes.resolve(fiber.context, modeled ? undefined : input);
+      if (typeof limit !== "number") {
+        return Effect.fail(new InvalidInput({ member: "maxMessageBytes", message: limit.invalid }));
+      }
+      if (modeled || !Predicate.hasProperty(input, "maxMessageBytes")) {
+        return send(op, input, openFramed(op, limit));
+      }
+      const { maxMessageBytes: _, ...sent } = input;
+      return send(op, sent, openFramed(op, limit));
+    });
 
   return {
     // The credentials are resolved on the calling fiber (see
@@ -932,13 +956,11 @@ export const restProtocolMethods = <
       const framing = op.config.framing as StreamFraming | undefined;
       return framing?.call === undefined
         ? send(op, input, decodeCall(op))
-        : framing.call(send(op, input, openFramed(op)));
+        : framing.call(sendFramed(op, input));
     },
     stream: (op, input) => {
       const framing = op.config.framing as StreamFraming | undefined;
-      return framing === undefined
-        ? API.cannotStream(op)
-        : framing.stream(send(op, input, openFramed(op)));
+      return framing === undefined ? API.cannotStream(op) : framing.stream(sendFramed(op, input));
     },
   };
 };

@@ -9,7 +9,7 @@ import * as Stream from "effect/Stream";
 import { describe, expect, test } from "vitest";
 import * as API from "../src/api.ts";
 import { connect } from "../src/connect.ts";
-import { API_ERRORS, InternalServerError } from "../src/errors.ts";
+import { API_ERRORS, InternalServerError, InvalidInput } from "../src/errors.ts";
 import * as MaxMessageBytes from "../src/max-message-bytes.ts";
 import { restProtocol, type RestErrorInfo, type RestParseErrorInfo } from "../src/protocol-rest.ts";
 import * as S from "../src/schema.ts";
@@ -169,6 +169,32 @@ describe("connect framing", () => {
   test("an envelope over the MaxMessageBytes limit fails before it is buffered", async () => {
     const error = await failure(streamed, ok, MaxMessageBytes.of(4));
     expect(error).toBeInstanceOf(TestParseError);
+  });
+
+  test("the call's own maxMessageBytes sets the limit and is not sent", async () => {
+    const sent: HttpClientRequest.HttpClientRequest[] = [];
+    const input = { instanceId: "i-1", maxMessageBytes: 4 };
+    const error = await Effect.runPromise(
+      Effect.flip(Stream.runCollect(runCommand.stream(input))).pipe(
+        Effect.provide(layers(ok, sent)),
+      ),
+    );
+    expect(error).toBeInstanceOf(TestParseError);
+    const sentBody = sent[0]!.body;
+    if (sentBody._tag !== "Uint8Array") throw new Error(`sent a ${sentBody._tag} body`);
+    expect(JSON.parse(new TextDecoder().decode(sentBody.body.subarray(5)))).toEqual({
+      instance_id: "i-1",
+    });
+  });
+
+  test("an invalid maxMessageBytes fails with InvalidInput before sending", async () => {
+    const sent: HttpClientRequest.HttpClientRequest[] = [];
+    const input = { instanceId: "i-1", maxMessageBytes: 0 };
+    const error = await Effect.runPromise(
+      Effect.flip(runCommand(input)).pipe(Effect.provide(layers(ok, sent))),
+    );
+    expect(error).toBeInstanceOf(InvalidInput);
+    expect(sent).toHaveLength(0);
   });
 
   test("a failed status before the stream decodes as a unary error", async () => {

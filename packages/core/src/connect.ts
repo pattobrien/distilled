@@ -3,7 +3,6 @@ import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Predicate from "effect/Predicate";
 import * as Stream from "effect/Stream";
-import * as MaxMessageBytes from "./max-message-bytes.ts";
 import type { FramedBody, StreamFraming } from "./protocol-rest.ts";
 import { SdkError } from "./sdk-error.ts";
 
@@ -140,11 +139,8 @@ const errorOf = (json: unknown) =>
 const statusOf = (error: { readonly [key: string]: unknown }): number =>
   (typeof error.code === "string" ? CONNECT_CODE_STATUS[error.code] : undefined) ?? 500;
 
-const messages = <Failure>(
-  framed: FramedBody<Failure>,
-  limit: number,
-): Stream.Stream<unknown, Failure> => {
-  const reader = new EnvelopeReader(limit);
+const messages = <Failure>(framed: FramedBody<Failure>): Stream.Stream<unknown, Failure> => {
+  const reader = new EnvelopeReader(framed.limit);
   const decode = (frame: Envelope): Effect.Effect<ReadonlyArray<unknown>, Failure> => {
     const parsed = parse(frame.text);
     if (parsed === undefined) return Effect.fail(framed.invalid(frame.text));
@@ -174,17 +170,7 @@ const messages = <Failure>(
 
 const stream = <Failure, Requirements>(
   open: Effect.Effect<FramedBody<Failure>, Failure, Requirements>,
-): Stream.Stream<unknown, Failure, Requirements> =>
-  Stream.unwrap(
-    Effect.flatMap(open, (framed) =>
-      Effect.map(Effect.context<never>(), (context) => {
-        const limit = MaxMessageBytes.resolve(context, undefined);
-        return typeof limit === "number"
-          ? messages(framed, limit)
-          : Stream.fail(framed.malformed(limit.invalid));
-      }),
-    ),
-  );
+): Stream.Stream<unknown, Failure, Requirements> => Stream.unwrap(Effect.map(open, messages));
 
 export const connect: StreamFraming = {
   request,
