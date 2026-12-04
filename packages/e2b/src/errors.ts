@@ -54,20 +54,6 @@ export class E2BParseError
     cause: Schema.Unknown,
   }).pipe(Category.withParseError) {}
 
-/**
- * The sandbox is paused or no longer exists: envd calls through E2B's proxy
- * answer 502 ("The sandbox was not found"; through a Cloudflare Worker,
- * Cloudflare's "error code: 502"). Resume a paused sandbox
- * (`sandboxes.connectSandbox`) before calling envd; retrying won't help, so
- * it is a conflict, not a server error. The generated envd
- * operations carry the same tag; this class is the streaming calls' copy.
- */
-export class SandboxNotRunning
-  extends /*@__PURE__*/ Schema.TaggedError<SandboxNotRunning>()("SandboxNotRunning", {
-    code: Schema.Number,
-    message: Schema.String,
-  }).pipe(Category.withConflictError) {}
-
 /** Errors any E2B operation may surface in addition to the shared HTTP status errors. */
 export type ClientErrors = UnknownE2BError | E2BParseError;
 

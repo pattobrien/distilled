@@ -24,6 +24,7 @@ import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
  * mapping.
  */
 import { type SdkSpec } from "@distilled.cloud/dev/codegen/generator";
+import { streamsOutput } from "@distilled.cloud/dev/codegen/members";
 import {
   ERROR_MATCHERS_TRAIT,
   NULLABLE_TRAIT,
@@ -105,12 +106,21 @@ const baseSpec: SdkSpec = {
   sourceNote:
     ".generated-specs (specs/spec-mirror-e2b/specs/{openapi.yml,openapi-volumecontent.yml,envd.yaml,process.proto,filesystem.proto})",
 
+  streams: true,
+
   operationDecl: {
     contextType: "E2BOpContext",
     commonErrorType: "E2BOpError",
     serviceErrors: "E2BServiceErrors",
     protocol: "E2BProtocol",
     retry: "Retry.Retry",
+    extraConfig: (ctx) => (streamsOutput(ctx.op.def.traits) ? ["framing: T.connect"] : []),
+    callInput: {
+      type: "MaxMessageBytesInput",
+      from: "@distilled.cloud/core/max-message-bytes",
+      member: "maxMessageBytes",
+      streamingOnly: true,
+    },
   },
 
   // `effect/Redacted` is only referenced by modules with sensitive members —
@@ -124,32 +134,10 @@ const baseSpec: SdkSpec = {
       : code,
 };
 
-/**
- * envd's streaming RPCs are hand-written in `src/connect.ts`; each is
- * re-exported from the service it belongs to, so every API call reads
- * `E2B.<service>.<operation>`.
- */
-const STREAMING_EXPORTS: Record<string, string> = {
-  "com.e2b.process": [
-    "export {",
-    "  connectProcess,",
-    "  startProcess,",
-    "  type ConnectProcessRequest,",
-    "  type ConnectStreamError,",
-    "  type ProcessEvent,",
-    "  type Pty,",
-    "  type StartProcessRequest,",
-    '} from "../connect.ts";',
-  ].join("\n"),
-  "com.e2b.filesystem": [
-    "export {",
-    "  watchDir,",
-    "  type ConnectStreamError,",
-    "  type FilesystemEventType,",
-    "  type WatchDirEvent,",
-    "  type WatchDirRequest,",
-    '} from "../connect.ts";',
-  ].join("\n"),
+const STREAM_EVENT_EXPORTS: Record<string, string> = {
+  "com.e2b.process":
+    'export { processEvents, type ProcessStreamEvent } from "../stream-events.ts";',
+  "com.e2b.filesystem": 'export { watchDirEvents, type WatchDirEvent } from "../stream-events.ts";',
 };
 
 runGeneratorCli({
@@ -160,13 +148,13 @@ runGeneratorCli({
   unstableOutDir: "src/unstable-services",
   barrelExportName: camel,
   spec: (model) => {
-    const streaming = STREAMING_EXPORTS[namespaceOf(model)];
+    const events = STREAM_EVENT_EXPORTS[namespaceOf(model)];
     return {
       ...baseSpec,
       operationDecl: { ...baseSpec.operationDecl!, ...protocolFor(model) },
       postProcess: (code) => {
         const processed = baseSpec.postProcess!(code);
-        return streaming === undefined ? processed : `${processed.trimEnd()}\n\n${streaming}\n`;
+        return events === undefined ? processed : `${processed.trimEnd()}\n\n${events}\n`;
       },
     };
   },

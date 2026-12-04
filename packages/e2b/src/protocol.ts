@@ -17,8 +17,9 @@ import {
  *     when configured, the access token and team id.
  *   * {@link EnvdProtocol} -- envd inside one sandbox, addressed and
  *     authenticated by the {@link SandboxConnection} on the calling fiber.
- *     The Connect services (`process`, `filesystem`) are unary Connect-JSON
- *     POSTs, which this protocol sends as plain JSON.
+ *     The Connect services' (`process`, `filesystem`) unary RPCs are
+ *     Connect-JSON POSTs, which this protocol sends as plain JSON; their
+ *     server-streaming RPCs use core's Connect framing (`T.connect`).
  *   * {@link VolumeContentProtocol} -- one volume's files, authenticated by
  *     the {@link VolumeConnection} on the calling fiber.
  *
