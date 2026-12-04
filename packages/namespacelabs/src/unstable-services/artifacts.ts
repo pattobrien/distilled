@@ -40,6 +40,23 @@ export class AlreadyExists
     [{ status: 409, body: { "/code": "already_exists" } }],
   ) {}
 
+/** The artifact at this path has expired. Its record remains: resolve it with `includeExpired` to read it. */
+export class ArtifactExpired
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<ArtifactExpired>()("ArtifactExpired", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError, C.withNotFoundError),
+    [
+      {
+        status: 404,
+        body: { "/code": "not_found" },
+        message: { includes: "artifact has expired" },
+      },
+    ],
+  ) {}
+
 /** No artifact is stored at this path in the namespace. */
 export class ArtifactNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -293,8 +310,8 @@ export const createArtifact: API.OperationMethod<
   CreateArtifactError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(49, __c6, 1) as any as S.Schema<CreateArtifactRequest>,
-  output: __S(50, __c6, 2) as any as S.Schema<CreateArtifactResponse>,
+  input: __S(57, __c7, 1) as any as S.Schema<CreateArtifactRequest>,
+  output: __S(58, __c7, 2) as any as S.Schema<CreateArtifactResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -328,8 +345,8 @@ export const expireArtifact: API.OperationMethod<
   ExpireArtifactError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c8, 0) as any as S.Schema<ExpireArtifactRequest>,
-  output: __S(65, __c8, 1) as any as S.Schema<ExpireArtifactResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<ExpireArtifactRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<ExpireArtifactResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -363,8 +380,8 @@ export const extendArtifact: API.OperationMethod<
   ExtendArtifactError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<ExtendArtifactRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<ExtendArtifactResponse>,
+  input: __S(8, __c1, 0) as any as S.Schema<ExtendArtifactRequest>,
+  output: __S(9, __c1, 1) as any as S.Schema<ExtendArtifactResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -397,8 +414,8 @@ export const finalizeArtifact: API.OperationMethod<
   FinalizeArtifactError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c1, 0) as any as S.Schema<FinalizeArtifactRequest>,
-  output: __S(9, __c1, 1) as any as S.Schema<FinalizeArtifactResponse>,
+  input: __S(16, __c2, 0) as any as S.Schema<FinalizeArtifactRequest>,
+  output: __S(17, __c2, 1) as any as S.Schema<FinalizeArtifactResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -433,8 +450,8 @@ export const listArtifacts: API.PaginatedOperationMethod<
   Artifact
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(29, __c3, 5) as any as S.Schema<ListArtifactsRequest>,
-    output: __S(31, __c3, 7) as any as S.Schema<ListArtifactsResponse>,
+    input: __S(37, __c4, 5) as any as S.Schema<ListArtifactsRequest>,
+    output: __S(39, __c4, 7) as any as S.Schema<ListArtifactsResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -476,8 +493,8 @@ export const listNamespaces: API.OperationMethod<
   ListNamespacesError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c4, 0) as any as S.Schema<ListNamespacesRequest>,
-  output: __S(35, __c4, 3) as any as S.Schema<ListNamespacesResponse>,
+  input: __S(40, __c5, 0) as any as S.Schema<ListNamespacesRequest>,
+  output: __S(43, __c5, 3) as any as S.Schema<ListNamespacesResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -503,6 +520,7 @@ export type ResolveArtifactError =
   | AlreadyExists
   | ResourceExhausted
   | ArtifactNotFound
+  | ArtifactExpired
   | NamespaceLabsOpError;
 /** Resolves a finalized artifact and generates a download URL. */
 export const resolveArtifact: API.OperationMethod<
@@ -511,8 +529,8 @@ export const resolveArtifact: API.OperationMethod<
   ResolveArtifactError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(40, __c5, 0) as any as S.Schema<ResolveArtifactRequest>,
-  output: __S(41, __c5, 1) as any as S.Schema<ResolveArtifactResponse>,
+  input: __S(48, __c6, 0) as any as S.Schema<ResolveArtifactRequest>,
+  output: __S(49, __c6, 1) as any as S.Schema<ResolveArtifactResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -522,6 +540,7 @@ export const resolveArtifact: API.OperationMethod<
     AlreadyExists,
     ResourceExhausted,
     ArtifactNotFound,
+    ArtifactExpired,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -532,6 +551,25 @@ export const resolveArtifact: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          namespace: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.storage.v1beta.ArtifactsService/ExpireArtifact",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ExpireArtifactRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "ExpireArtifactResponse" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -556,13 +594,13 @@ function __c0(j: number): any {
       ).annotate({ identifier: "ExtendArtifactResponse" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           uploadId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          addLabels: S.optional(__S(57, __c7, 1)).pipe(S.withDecodingDefaultKey([])),
+          addLabels: S.optional(__S(65, __c8, 1)).pipe(S.withDecodingDefaultKey([])),
           path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           namespace: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
@@ -576,12 +614,12 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          description: S.optional(__S(16, __c2, 0)),
+          description: S.optional(__S(24, __c3, 0)),
         }),
       ).annotate({ identifier: "FinalizeArtifactResponse" });
   }
 }
-function __c2(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -591,7 +629,7 @@ function __c2(j: number): any {
           namespace: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          labels: __S(57, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          labels: __S(65, __c8, 1).pipe(S.withDecodingDefaultKey([])),
           size: S.String.pipe(S.withDecodingDefaultKey("0")),
           webUrl: S.String.pipe(S.withDecodingDefaultKey("")),
           status: S.String.pipe(S.withDecodingDefaultKey("STATE_UNKNOWN")),
@@ -599,7 +637,7 @@ function __c2(j: number): any {
       ).annotate({ identifier: "Artifact" });
   }
 }
-function __c3(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -612,7 +650,7 @@ function __c3(j: number): any {
         }),
       ).annotate({ identifier: "LabelFilterEntry" });
     case 2:
-      return S.Array(__S(25, __c3, 1));
+      return S.Array(__S(33, __c4, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -623,21 +661,21 @@ function __c3(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          values: S.optional(__S(32, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
           op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          namespaces: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
-          labelFilter: S.optional(__S(26, __c3, 2)).pipe(S.withDecodingDefaultKey([])),
+          namespaces: S.optional(__S(32, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+          labelFilter: S.optional(__S(34, __c4, 2)).pipe(S.withDecodingDefaultKey([])),
           maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           skipExpired: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
-          sizeRange: S.optional(__S(27, __c3, 3)),
-          matchPathRegex: S.optional(__S(28, __c3, 4)),
+          sizeRange: S.optional(__S(35, __c4, 3)),
+          matchPathRegex: S.optional(__S(36, __c4, 4)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -647,17 +685,17 @@ function __c3(j: number): any {
         ),
       ).annotate({ identifier: "ListArtifactsRequest" });
     case 6:
-      return S.Array(__S(16, __c2, 0));
+      return S.Array(__S(24, __c3, 0));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          artifacts: __S(30, __c3, 6).pipe(S.withDecodingDefaultKey([])),
+          artifacts: __S(38, __c4, 6).pipe(S.withDecodingDefaultKey([])),
           paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListArtifactsResponse" });
   }
 }
-function __c4(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -677,16 +715,16 @@ function __c4(j: number): any {
         }),
       ).annotate({ identifier: "Namespace" });
     case 2:
-      return S.Array(__S(33, __c4, 1));
+      return S.Array(__S(41, __c5, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          namespaces: __S(34, __c4, 2).pipe(S.withDecodingDefaultKey([])),
+          namespaces: __S(42, __c5, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListNamespacesResponse" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -706,14 +744,14 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          description: S.optional(__S(16, __c2, 0)),
+          description: S.optional(__S(24, __c3, 0)),
           signedDownloadUrl: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResolveArtifactResponse" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -728,10 +766,10 @@ function __c6(j: number): any {
           path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           namespace: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
-          labels: S.optional(__S(57, __c7, 1)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(65, __c8, 1)).pipe(S.withDecodingDefaultKey([])),
           overwrite: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           createNewVersionIfExists: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          ifExists: S.optional(__S(48, __c6, 0)),
+          ifExists: S.optional(__S(56, __c7, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -750,7 +788,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "CreateArtifactResponse" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -760,26 +798,7 @@ function __c7(j: number): any {
         }),
       ).annotate({ identifier: "Label" });
     case 1:
-      return S.Array(__S(56, __c7, 0));
-  }
-}
-function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          namespace: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.storage.v1beta.ArtifactsService/ExpireArtifact",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ExpireArtifactRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({})).annotate({ identifier: "ExpireArtifactResponse" });
+      return S.Array(__S(64, __c8, 0));
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

@@ -1,5 +1,5 @@
 {
-  "description": "ResolveArtifact of a path that holds no artifact answers HTTP 404 `not_found` with `blob not found` (rid=klu7prk1oaju9shsvtl4oh9m28, rid=a2ip6l9p44idg8elq7pnjluqk8), and ExpireArtifact of one answers HTTP 404 `not_found` with `artifact not found` (rid=6gssv9eonamoquec1bqtgisqcg), which the model only types as the generic NotFound. Observed live 2026-12-04.",
+  "description": "ResolveArtifact of a path that holds no artifact answers HTTP 404 `not_found` with `blob not found` (rid=klu7prk1oaju9shsvtl4oh9m28, rid=a2ip6l9p44idg8elq7pnjluqk8), and ExpireArtifact of one answers HTTP 404 `not_found` with `artifact not found` (rid=6gssv9eonamoquec1bqtgisqcg), which the model only types as the generic NotFound. Observed live 2026-12-04. ResolveArtifact of a path whose artifact was expired, with or without `metadata_only`, answers HTTP 404 `not_found` with `the artifact has expired at <time>` (rid=s3svc0f3clubhdk6rct8v6a2u4, rid=jjvv95gm1nf9086lbfllqr6bbg). The record is still there: the same call with `include_expired` returns it with status EXPIRED (rid=a52k414icvk7s7rgc3bciijaec), so it gets its own tag. ExpireArtifact of an expired artifact succeeds (rid=tqqqtds974rhfi71hfqnk5cqdc). Observed live 2026-12-04.",
   "patches": [
     {
       "op": "add",
@@ -54,6 +54,45 @@
       "path": "/shapes/so.namespace.artifacts#ExpireArtifact/errors/-",
       "value": {
         "target": "so.namespace.artifacts#ArtifactNotFound"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.artifacts#ArtifactExpired",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "The artifact at this path has expired. Its record remains: resolve it with `includeExpired` to read it.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 404,
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 404,
+              "body": {
+                "/code": "not_found"
+              },
+              "message": {
+                "includes": "artifact has expired"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.artifacts#ResolveArtifact/errors/-",
+      "value": {
+        "target": "so.namespace.artifacts#ArtifactExpired"
       }
     }
   ]
