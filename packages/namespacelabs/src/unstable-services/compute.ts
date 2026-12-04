@@ -1120,6 +1120,31 @@ export interface ListInstancesResponse {
   /** If set, there are additional results. Pass the same cursor to a subsequent ListInstances call to continue fetching results. */
   paginationCursor: string;
 }
+export interface OptimizeImageRequest {
+  imageRef?: string | undefined;
+  site?: string | undefined;
+  /** If set, publishes this tag in the source image's repository after optimization succeeds. The tag points to the source image digest that was optimized. */
+  pushTag?: string | undefined;
+}
+export type OptimizeImageProgressStatus =
+  | "STATUS_UNKNOWN"
+  | "PREPARING"
+  | "STARTING"
+  | "BAKING"
+  | "DONE"
+  | "FAILED";
+export interface OptimizeImageProgress {
+  status: OptimizeImageProgressStatus;
+  bakerInstanceId: string;
+  failureMessage: string;
+  /** Identifies this optimization. Pass it to WaitOptimizeImage to reattach after a disconnect. */
+  optimizeCursor: string;
+}
+export type OptimizeImageProgressList = Array<OptimizeImageProgress>;
+export interface OptimizeImageStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: OptimizeImageProgressList;
+}
 export interface ReleaseUniqueTagRequest {
   /** The name of the unique tag to release. */
   uniqueTag?: string | undefined;
@@ -1159,6 +1184,27 @@ export interface UpdateInstanceAnnotationsResponse {
   /** The complete set of annotations after the update. */
   annotations: StringMap;
 }
+export interface WaitInstanceRequest {
+  /** The ID of instance which this call targets. */
+  instanceId?: string | undefined;
+  /** If set to true, we don't fail the request if the instance is destroyed while waiting. */
+  destroyedOk?: boolean | undefined;
+  /** The ID of the container to wait for. This is the Namespace-allocated ID returned when a container is created. */
+  containerId?: string | undefined;
+  /** The name of the container to wait for. This is the user-specified name provided in ContainerRequest.name during instance creation or StartContainers. If both container_id and container_name are set, container_name takes precedence. */
+  containerName?: string | undefined;
+}
+export interface WaitInstanceResponse {
+  /** The up-to-date metadata of the specified instance. */
+  metadata?: InstanceMetadata | undefined;
+  /** If a container is specified, its status. */
+  containerStatus: string;
+}
+export type WaitInstanceResponseList = Array<WaitInstanceResponse>;
+export interface WaitInstanceStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: WaitInstanceResponseList;
+}
 export interface WaitInstanceSyncRequest {
   /** The ID of instance which this call targets. */
   instanceId?: string | undefined;
@@ -1174,6 +1220,14 @@ export interface WaitInstanceSyncResponse {
   metadata?: InstanceMetadata | undefined;
   /** If a container is specified, its status. */
   containerStatus: string;
+}
+export interface WaitOptimizeImageRequest {
+  /** The cursor returned in OptimizeImageProgress by the original request. */
+  optimizeCursor?: string | undefined;
+}
+export interface WaitOptimizeImageStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: OptimizeImageProgressList;
 }
 export type CreateIngressError =
   | InvalidArgument
@@ -1705,6 +1759,41 @@ export const listInstances: API.PaginatedOperationMethod<
   paginateCursor,
 ) as any;
 
+export type OptimizeImageError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Triggers an internal process to optimize an image. This is not always needed and is used for internal purposes. */
+export const optimizeImage: API.StreamingOperationMethod<
+  OptimizeImageRequest,
+  OptimizeImageStream,
+  OptimizeImageError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(928, __c29, 0) as any as S.Schema<OptimizeImageRequest>,
+  output: __S(962, __c30, 2) as any as S.Schema<OptimizeImageStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "OptimizeImage",
+}));
+
 export type ReleaseUniqueTagError =
   | InvalidArgument
   | FailedPrecondition
@@ -1721,8 +1810,8 @@ export const releaseUniqueTag: API.OperationMethod<
   ReleaseUniqueTagError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<ReleaseUniqueTagRequest>,
-  output: __S(929, __c29, 1) as any as S.Schema<ReleaseUniqueTagResponse>,
+  input: __S(992, __c31, 0) as any as S.Schema<ReleaseUniqueTagRequest>,
+  output: __S(993, __c31, 1) as any as S.Schema<ReleaseUniqueTagResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1755,8 +1844,8 @@ export const startContainers: API.OperationMethod<
   StartContainersError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c30, 0) as any as S.Schema<StartContainersRequest>,
-  output: __S(961, __c30, 1) as any as S.Schema<StartContainersResponse>,
+  input: __S(1024, __c32, 0) as any as S.Schema<StartContainersRequest>,
+  output: __S(1025, __c32, 1) as any as S.Schema<StartContainersResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1789,8 +1878,8 @@ export const updateInstanceAnnotations: API.OperationMethod<
   UpdateInstanceAnnotationsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(994, __c31, 2) as any as S.Schema<UpdateInstanceAnnotationsRequest>,
-  output: __S(995, __c31, 3) as any as S.Schema<UpdateInstanceAnnotationsResponse>,
+  input: __S(1058, __c33, 2) as any as S.Schema<UpdateInstanceAnnotationsRequest>,
+  output: __S(1059, __c33, 3) as any as S.Schema<UpdateInstanceAnnotationsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1805,6 +1894,41 @@ export const updateInstanceAnnotations: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateInstanceAnnotations",
+}));
+
+export type WaitInstanceError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Waits until an instance reaches the RUNNING state. Intermediate updates, such as state progressions, or service state changes, are sent as individual metadata updates. When the instance reaches the RUNNING state, the server terminates the stream. If the instance was already in the RUNNING state when WaitInstance is called, a single InstanceMetadata is returned and the stream is closed immediately. ### Errors - If the instance does not exist, a `NotFound` status is returned. - If instance creation is unsuccessful, `Internal` error is returned. Refer to the InstanceMetadata.status in the last response for detailed status. */
+export const waitInstance: API.StreamingOperationMethod<
+  WaitInstanceRequest,
+  WaitInstanceStream,
+  WaitInstanceError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(1088, __c34, 0) as any as S.Schema<WaitInstanceRequest>,
+  output: __S(1090, __c34, 2) as any as S.Schema<WaitInstanceStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "WaitInstance",
 }));
 
 export type WaitInstanceSyncError =
@@ -1823,8 +1947,8 @@ export const waitInstanceSync: API.OperationMethod<
   WaitInstanceSyncError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<WaitInstanceSyncRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<WaitInstanceSyncResponse>,
+  input: __S(1152, __c36, 0) as any as S.Schema<WaitInstanceSyncRequest>,
+  output: __S(1120, __c35, 0) as any as S.Schema<WaitInstanceSyncResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1839,6 +1963,41 @@ export const waitInstanceSync: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "WaitInstanceSync",
+}));
+
+export type WaitOptimizeImageError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Reattaches to the progress stream of an existing image optimization. */
+export const waitOptimizeImage: API.StreamingOperationMethod<
+  WaitOptimizeImageRequest,
+  WaitOptimizeImageStream,
+  WaitOptimizeImageError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(1184, __c37, 0) as any as S.Schema<WaitOptimizeImageRequest>,
+  output: __S(962, __c30, 2) as any as S.Schema<WaitOptimizeImageStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "WaitOptimizeImage",
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
@@ -2970,6 +3129,45 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          imageRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          pushTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.ComputeService/OptimizeImage",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "OptimizeImageRequest" });
+  }
+}
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
+          bakerInstanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          failureMessage: S.String.pipe(S.withDecodingDefaultKey("")),
+          optimizeCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "OptimizeImageProgress" });
+    case 1:
+      return S.Array(__S(960, __c30, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(961, __c30, 1),
+        }),
+      ).annotate({ identifier: "OptimizeImageStream" });
+  }
+}
+function __c31(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           uniqueTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ifInstanceId: S.optional(__S(864, __c27, 0)),
         }).pipe(
@@ -2988,7 +3186,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "ReleaseUniqueTagResponse" });
   }
 }
-function __c30(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3011,7 +3209,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "StartContainersResponse" });
   }
 }
-function __c31(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3022,12 +3220,12 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "AnnotationOperation" });
     case 1:
-      return S.Array(__S(992, __c31, 0));
+      return S.Array(__S(1056, __c33, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          operations: S.optional(__S(993, __c31, 1)).pipe(S.withDecodingDefaultKey([])),
+          operations: S.optional(__S(1057, __c33, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3044,7 +3242,45 @@ function __c31(j: number): any {
       ).annotate({ identifier: "UpdateInstanceAnnotationsResponse" });
   }
 }
-function __c32(j: number): any {
+function __c34(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          destroyedOk: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.ComputeService/WaitInstance",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "WaitInstanceRequest" });
+    case 1:
+      return S.Array(__S(1120, __c35, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(1089, __c34, 1),
+        }),
+      ).annotate({ identifier: "WaitInstanceStream" });
+  }
+}
+function __c35(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          metadata: S.optional(__S(324, __c10, 4)),
+          containerStatus: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "WaitInstanceResponse" });
+  }
+}
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3061,13 +3297,22 @@ function __c32(j: number): any {
           }),
         ),
       ).annotate({ identifier: "WaitInstanceSyncRequest" });
-    case 1:
+  }
+}
+function __c37(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          metadata: S.optional(__S(324, __c10, 4)),
-          containerStatus: S.String.pipe(S.withDecodingDefaultKey("")),
-        }),
-      ).annotate({ identifier: "WaitInstanceSyncResponse" });
+          optimizeCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.ComputeService/WaitOptimizeImage",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "WaitOptimizeImageRequest" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

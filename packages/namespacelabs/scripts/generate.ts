@@ -1,6 +1,7 @@
 #!/usr/bin/env -S node --conditions=bun
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
 import type { SdkSpec } from "@distilled.cloud/dev/codegen/generator";
+import { streamsOutput } from "@distilled.cloud/dev/codegen/members";
 import { ERROR_MATCHERS_TRAIT } from "@distilled.cloud/dev/codegen/openapi";
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
@@ -36,7 +37,10 @@ const spec: SdkSpec = {
     `export const ${name} = S.Unknown as any as S.Schema<${name}>;\n`,
   ],
 
+  streams: true,
+
   operationDecl: {
+    extraConfig: (ctx) => (streamsOutput(ctx.op.def.traits) ? ["framing: T.connect"] : []),
     contextType: "NamespaceLabsOpContext",
     commonErrorType: "NamespaceLabsOpError",
     serviceErrors: "NamespaceLabsServiceErrors",

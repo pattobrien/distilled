@@ -2,10 +2,12 @@
 /**
  * convert — turn Namespace's proto3 API (`buf.build/namespace/cloud`) into
  * Smithy 2.0 JSON models, one per proto service. Each unary RPC becomes
- * `POST /<package>.<Service>/<Method>` with a proto3 JSON body; streaming
- * RPCs are skipped. A service in a beta, alpha or experimental package is
- * marked `smithy.api#unstable`, so generate writes it to
- * src/unstable-services/. A patch can remove the mark.
+ * `POST /<package>.<Service>/<Method>` with a proto3 JSON body; a
+ * server-streaming RPC collects its messages as `{ items }` over Connect's
+ * streaming framing, and client or bidi streaming RPCs are skipped. A
+ * service in a beta, alpha or experimental package is marked
+ * `smithy.api#unstable`, so generate writes it to src/unstable-services/. A
+ * patch can remove the mark.
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -41,6 +43,10 @@ const UNSERVED_SERVICES = new Set([
   "namespace.private.devbox.wire.v1beta.AgentService",
   "namespace.private.instance.v1beta.InstanceService",
 ]);
+
+const UNRESOLVED_RPCS: Readonly<Record<string, ReadonlySet<string>>> = {
+  "namespace.cloud.integrations.bazel.v1beta.BazelService": new Set(["StreamInvocationReport"]),
+};
 
 /** Connect error codes, as the HTTP status Connect maps them to plus the body `code`. */
 const CONNECT_ERRORS: ReadonlyArray<ProtoErrorSpec> = [
@@ -179,7 +185,16 @@ for (const file of files) {
         (service.documentation ? `${service.documentation}\n\n` : "") +
         `${service.fullName}. Each operation is POST /${service.fullName}/<Method> with a proto3 JSON body.`,
       protoService: service.fullName,
-      skipStreaming: true,
+      ...(UNRESOLVED_RPCS[service.fullName]
+        ? {
+            rpcNames: new Set(
+              service.rpcs
+                .map((rpc) => rpc.name)
+                .filter((name) => !UNRESOLVED_RPCS[service.fullName]!.has(name)),
+            ),
+          }
+        : {}),
+      collectServerStreams: true,
       skipDeprecated: true,
       errors: CONNECT_ERRORS,
     });

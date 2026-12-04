@@ -174,6 +174,29 @@ export interface FetchInstanceLogsResponse {
   logLine: LogLineList;
   retentionDays: number;
 }
+export interface StreamInstanceLogsRequest {
+  instanceId?: string | undefined;
+  follow?: boolean | undefined;
+  matchContainerNames?: StringMatcher | undefined;
+}
+/** XXX will be replaced by LogLine. */
+export interface LogBlockLine {
+  timestamp?: string | undefined;
+  content: string;
+  /** E.g. stdout, stderr */
+  stream: string;
+}
+export type LogBlockLineList = Array<LogBlockLine>;
+export interface LogBlock {
+  labels: StringMap;
+  /** We batch multiple lines from the same container in a single log block to reduce bytes on the wire. Lines from multiple log blocks can be interleaving. */
+  lines: LogBlockLineList;
+}
+export type LogBlockList = Array<LogBlock>;
+export interface StreamInstanceLogsStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: LogBlockList;
+}
 export type FetchInstanceDiagnosticsError =
   | InvalidArgument
   | FailedPrecondition
@@ -190,8 +213,8 @@ export const fetchInstanceDiagnostics: API.OperationMethod<
   FetchInstanceDiagnosticsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<FetchInstanceDiagnosticsRequest>,
-  output: __S(3, __c0, 3) as any as S.Schema<FetchInstanceDiagnosticsResponse>,
+  input: __S(8, __c1, 0) as any as S.Schema<FetchInstanceDiagnosticsRequest>,
+  output: __S(11, __c1, 3) as any as S.Schema<FetchInstanceDiagnosticsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -226,8 +249,8 @@ export const fetchInstanceEgress: API.PaginatedOperationMethod<
   EgressRecord
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(8, __c1, 0) as any as S.Schema<FetchInstanceEgressRequest>,
-    output: __S(11, __c1, 3) as any as S.Schema<FetchInstanceEgressResponse>,
+    input: __S(16, __c2, 0) as any as S.Schema<FetchInstanceEgressRequest>,
+    output: __S(19, __c2, 3) as any as S.Schema<FetchInstanceEgressResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -271,8 +294,8 @@ export const fetchInstanceLogs: API.PaginatedOperationMethod<
   LogLine
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(25, __c3, 1) as any as S.Schema<FetchInstanceLogsRequest>,
-    output: __S(29, __c3, 5) as any as S.Schema<FetchInstanceLogsResponse>,
+    input: __S(40, __c5, 0) as any as S.Schema<FetchInstanceLogsRequest>,
+    output: __S(43, __c5, 3) as any as S.Schema<FetchInstanceLogsResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -297,8 +320,86 @@ export const fetchInstanceLogs: API.PaginatedOperationMethod<
   paginateCursor,
 ) as any;
 
+export type StreamInstanceLogsError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Stream logs of a particular instance. If `follow` is set, waits for additional logs as well. If following, and the instance is shut down, the log stream will terminate. ### Errors - If no instance id is provided, a `InvalidArgument` status is returned. - If the provided id does not match any known instance, a `NotFound` status is returned. */
+export const streamInstanceLogs: API.StreamingOperationMethod<
+  StreamInstanceLogsRequest,
+  StreamInstanceLogsStream,
+  StreamInstanceLogsError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(0, __c0, 0) as any as S.Schema<StreamInstanceLogsRequest>,
+  output: __S(5, __c0, 5) as any as S.Schema<StreamInstanceLogsStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "StreamInstanceLogs",
+}));
+
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          follow: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          matchContainerNames: S.optional(__S(48, __c6, 0)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.ObservabilityService/StreamInstanceLogs",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "StreamInstanceLogsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          timestamp: S.optional(S.String),
+          content: S.String.pipe(S.withDecodingDefaultKey("")),
+          stream: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "LogBlockLine" });
+    case 2:
+      return S.Array(__S(1, __c0, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          labels: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey({})),
+          lines: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "LogBlock" });
+    case 4:
+      return S.Array(__S(3, __c0, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(4, __c0, 4),
+        }),
+      ).annotate({ identifier: "StreamInstanceLogsStream" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -320,22 +421,22 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "OOMEvent" });
     case 2:
-      return S.Array(__S(1, __c0, 1));
+      return S.Array(__S(9, __c1, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          outOfMemoryEvents: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
+          outOfMemoryEvents: __S(10, __c1, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "FetchInstanceDiagnosticsResponse" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          timestampRange: S.optional(__S(16, __c2, 0)),
+          timestampRange: S.optional(__S(24, __c3, 0)),
           limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
@@ -353,21 +454,21 @@ function __c1(j: number): any {
           domain: S.String.pipe(S.withDecodingDefaultKey("")),
           ruleMatch: S.String.pipe(S.withDecodingDefaultKey("")),
           action: S.String.pipe(S.withDecodingDefaultKey("ACTION_UNKNOWN")),
-          answerIps: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          answerIps: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "EgressRecord" });
     case 2:
-      return S.Array(__S(9, __c1, 1));
+      return S.Array(__S(17, __c2, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          records: __S(10, __c1, 2).pipe(S.withDecodingDefaultKey([])),
+          records: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey([])),
           paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FetchInstanceEgressResponse" });
   }
 }
-function __c2(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -376,27 +477,24 @@ function __c2(j: number): any {
           before: S.optional(S.String),
         }),
       ).annotate({ identifier: "TimestampRange" });
-    case 1:
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
       return S.Array(S.String);
   }
 }
-function __c3(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
-        }),
-      ).annotate({ identifier: "StringMatcher" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
           paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           linesPerPage: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          matchInstanceIds: S.optional(__S(24, __c3, 0)),
-          timestampRange: S.optional(__S(16, __c2, 0)),
-          matchContainerNames: S.optional(__S(24, __c3, 0)),
+          matchInstanceIds: S.optional(__S(48, __c6, 0)),
+          timestampRange: S.optional(__S(24, __c3, 0)),
+          matchContainerNames: S.optional(__S(48, __c6, 0)),
           direction: S.optional(S.String).pipe(S.withDecodingDefaultKey("DIRECTION_UNSPECIFIED")),
         }).pipe(
           T.Http({
@@ -406,28 +504,39 @@ function __c3(j: number): any {
           }),
         ),
       ).annotate({ identifier: "FetchInstanceLogsRequest" });
-    case 2:
-      return S.Record(S.String, S.String);
-    case 3:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
           content: S.String.pipe(S.withDecodingDefaultKey("")),
           stream: S.String.pipe(S.withDecodingDefaultKey("")),
-          labels: __S(26, __c3, 2).pipe(S.withDecodingDefaultKey({})),
+          labels: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey({})),
           source: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "LogLine" });
-    case 4:
-      return S.Array(__S(27, __c3, 3));
-    case 5:
+    case 2:
+      return S.Array(__S(41, __c5, 1));
+    case 3:
       return S.suspend(() =>
         S.Struct({
           paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
-          logLine: __S(28, __c3, 4).pipe(S.withDecodingDefaultKey([])),
+          logLine: __S(42, __c5, 2).pipe(S.withDecodingDefaultKey([])),
           retentionDays: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "FetchInstanceLogsResponse" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          values: S.optional(__S(32, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+        }),
+      ).annotate({ identifier: "StringMatcher" });
+    case 1:
+      return S.Record(S.String, S.String);
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

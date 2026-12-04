@@ -246,6 +246,35 @@ export interface GetBuildRecordResponse {
   /** Details about the machine that executed this build. */
   buildMachine?: BuildMachine | undefined;
 }
+export interface ListBuildsRequest {
+  /** Optional. */
+  maxEntries?: string | undefined;
+  /** Optional. */
+  olderThan?: string | undefined;
+  /** Optional. */
+  notOlderThan?: string | undefined;
+}
+export interface BuildRecord {
+  /** An opaque identifier for this build. */
+  buildRef: string;
+  /** Timestamp of when the build started (in UTC). */
+  startedAt?: string | undefined;
+  /** Timestamp of when the build completed (in UTC). Not set if the build is still in progress. */
+  completedAt?: string | undefined;
+  /** The outcome of the build. */
+  status: BuildRecordStatus;
+  /** Details about the machine that executed this build. */
+  buildMachine?: BuildMachine | undefined;
+}
+export type BuildRecordList = Array<BuildRecord>;
+export interface ListBuildsChunk {
+  build: BuildRecordList;
+}
+export type ListBuildsChunkList = Array<ListBuildsChunk>;
+export interface ListBuildsStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: ListBuildsChunkList;
+}
 export type EnsureBuildInstanceError =
   | InvalidArgument
   | FailedPrecondition
@@ -262,8 +291,8 @@ export const ensureBuildInstance: API.OperationMethod<
   EnsureBuildInstanceError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(9, __c1, 1) as any as S.Schema<EnsureBuildInstanceRequest>,
-  output: __S(10, __c1, 2) as any as S.Schema<EnsureBuildInstanceResponse>,
+  input: __S(25, __c3, 1) as any as S.Schema<EnsureBuildInstanceRequest>,
+  output: __S(26, __c3, 2) as any as S.Schema<EnsureBuildInstanceResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -296,8 +325,8 @@ export const getBuilderConfiguration: API.OperationMethod<
   GetBuilderConfigurationError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c3, 0) as any as S.Schema<GetBuilderConfigurationRequest>,
-  output: __S(26, __c3, 2) as any as S.Schema<GetBuilderConfigurationResponse>,
+  input: __S(40, __c5, 0) as any as S.Schema<GetBuilderConfigurationRequest>,
+  output: __S(42, __c5, 2) as any as S.Schema<GetBuilderConfigurationResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -330,8 +359,8 @@ export const getBuilderUsage: API.OperationMethod<
   GetBuilderUsageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(33, __c4, 1) as any as S.Schema<GetBuilderUsageRequest>,
-  output: __S(37, __c4, 5) as any as S.Schema<GetBuilderUsageResponse>,
+  input: __S(49, __c6, 1) as any as S.Schema<GetBuilderUsageRequest>,
+  output: __S(53, __c6, 5) as any as S.Schema<GetBuilderUsageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -365,7 +394,7 @@ export const getBuildRecord: API.OperationMethod<
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<GetBuildRecordRequest>,
-  output: __S(2, __c0, 2) as any as S.Schema<GetBuildRecordResponse>,
+  output: __S(9, __c1, 1) as any as S.Schema<GetBuildRecordResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -380,6 +409,41 @@ export const getBuildRecord: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetBuildRecord",
+}));
+
+export type ListBuildsError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Lists all known builds. */
+export const listBuilds: API.StreamingOperationMethod<
+  ListBuildsRequest,
+  ListBuildsStream,
+  ListBuildsError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(16, __c2, 0) as any as S.Schema<ListBuildsRequest>,
+  output: __S(20, __c2, 4) as any as S.Schema<ListBuildsStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "ListBuilds",
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
@@ -397,24 +461,6 @@ function __c0(j: number): any {
           }),
         ),
       ).annotate({ identifier: "GetBuildRecordRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
-          shape: S.optional(__S(18, __c2, 2)),
-          local: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-        }),
-      ).annotate({ identifier: "BuildMachine" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          buildRef: S.String.pipe(S.withDecodingDefaultKey("")),
-          startedAt: S.optional(S.String),
-          completedAt: S.optional(S.String),
-          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
-          buildMachine: S.optional(__S(1, __c0, 1)),
-        }),
-      ).annotate({ identifier: "GetBuildRecordResponse" });
   }
 }
 function __c1(j: number): any {
@@ -422,7 +468,63 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          shape: S.optional(__S(18, __c2, 2)),
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          shape: S.optional(__S(34, __c4, 2)),
+          local: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+        }),
+      ).annotate({ identifier: "BuildMachine" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          buildRef: S.String.pipe(S.withDecodingDefaultKey("")),
+          startedAt: S.optional(S.String),
+          completedAt: S.optional(S.String),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
+          buildMachine: S.optional(__S(8, __c1, 0)),
+        }),
+      ).annotate({ identifier: "GetBuildRecordResponse" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          olderThan: S.optional(S.String),
+          notOlderThan: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.builder.v1beta.BuilderService/ListBuilds",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListBuildsRequest" });
+    case 1:
+      return S.Array(__S(9, __c1, 1));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          build: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "ListBuildsChunk" });
+    case 3:
+      return S.Array(__S(18, __c2, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(19, __c2, 3),
+        }),
+      ).annotate({ identifier: "ListBuildsStream" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          shape: S.optional(__S(34, __c4, 2)),
           cacheSizeMb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           builderName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           sku: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
@@ -434,7 +536,7 @@ function __c1(j: number): any {
         S.Struct({
           platform: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           experimentalConsistencyKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          experimental: S.optional(__S(8, __c1, 0)),
+          experimental: S.optional(__S(24, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -455,7 +557,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "EnsureBuildInstanceResponse" });
   }
 }
-function __c2(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -465,7 +567,7 @@ function __c2(j: number): any {
         }),
       ).annotate({ identifier: "Label" });
     case 1:
-      return S.Array(__S(16, __c2, 0));
+      return S.Array(__S(32, __c4, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -473,12 +575,12 @@ function __c2(j: number): any {
           memoryMegabytes: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           machineArch: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           os: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          selectors: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          selectors: S.optional(__S(33, __c4, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "InstanceShape" });
   }
 }
-function __c3(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -487,7 +589,7 @@ function __c3(j: number): any {
           skipBuilderPreSpawn: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           returnNewCredentials: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           builderName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          builderShape: S.optional(__S(18, __c2, 2)),
+          builderShape: S.optional(__S(34, __c4, 2)),
           cacheSizeMb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           experimental: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
@@ -509,17 +611,17 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          shape: S.optional(__S(18, __c2, 2)),
+          shape: S.optional(__S(34, __c4, 2)),
           cacheSizeMb: S.String.pipe(S.withDecodingDefaultKey("0")),
           buildkitEndpoint: S.String.pipe(S.withDecodingDefaultKey("")),
           fullBuildkitEndpoint: S.String.pipe(S.withDecodingDefaultKey("")),
           serverCaPem: S.String.pipe(S.withDecodingDefaultKey("")),
-          credentials: S.optional(__S(25, __c3, 1)),
+          credentials: S.optional(__S(41, __c5, 1)),
         }),
       ).annotate({ identifier: "GetBuilderConfigurationResponse" });
   }
 }
-function __c4(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -532,8 +634,8 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          periodStart: S.optional(__S(32, __c4, 0)),
-          periodEnd: S.optional(__S(32, __c4, 0)),
+          periodStart: S.optional(__S(48, __c6, 0)),
+          periodEnd: S.optional(__S(48, __c6, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -553,19 +655,19 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          date: S.optional(__S(32, __c4, 0)),
-          usage: S.optional(__S(34, __c4, 2)),
-          pendingUsage: S.optional(__S(34, __c4, 2)),
+          date: S.optional(__S(48, __c6, 0)),
+          usage: S.optional(__S(50, __c6, 2)),
+          pendingUsage: S.optional(__S(50, __c6, 2)),
         }),
       ).annotate({ identifier: "GetBuilderUsageResponsePerDay" });
     case 4:
-      return S.Array(__S(35, __c4, 3));
+      return S.Array(__S(51, __c6, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          perDay: __S(36, __c4, 4).pipe(S.withDecodingDefaultKey([])),
-          total: S.optional(__S(34, __c4, 2)),
-          pendingTotal: S.optional(__S(34, __c4, 2)),
+          perDay: __S(52, __c6, 4).pipe(S.withDecodingDefaultKey([])),
+          total: S.optional(__S(50, __c6, 2)),
+          pendingTotal: S.optional(__S(50, __c6, 2)),
         }),
       ).annotate({ identifier: "GetBuilderUsageResponse" });
   }

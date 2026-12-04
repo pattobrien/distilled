@@ -648,6 +648,105 @@ export interface ActivateResponse {
   privateSshKey: string | Redacted.Redacted<string>;
   instanceMetadataSummary?: ActivateResponseInstanceMetadataSummary | undefined;
 }
+export interface ActivateStreamRequest {
+  name?: string | undefined;
+  experimental?: ActivateRequestExperimental | undefined;
+  includeSshCredentials?: boolean | undefined;
+  waitForReadiness?: boolean | undefined;
+  /** If not set, uses the latest snapshot. */
+  fromSnapshotId?: string | undefined;
+  /** If set, lookup by id instead of name. */
+  id?: string | undefined;
+  /** If set, lookup by id first, then by name if not found. */
+  idOrName?: string | undefined;
+}
+export interface ActivateResponse2 {
+  instanceId: string;
+  devbox?: DevBox | undefined;
+  privateSshKey: string;
+  instanceMetadataSummary?: ActivateResponseInstanceMetadataSummary | undefined;
+}
+export type InstanceMetadataStatus =
+  | "STATUS_UNKNOWN"
+  | "PENDING"
+  | "CREATING"
+  | "RUNNING"
+  | "DESTROYED"
+  | "DESTROYING"
+  | "SUSPENDING"
+  | "SUSPENDED"
+  | "ERROR";
+export type StringMap = { [key: string]: string | undefined };
+export type InstanceMetadataServiceStatus = "STATUS_UNKNOWN" | "PENDING" | "READY";
+export type InstanceMetadataServiceEndpointKind =
+  | "ENDPOINT_KIND_UNKNOWN"
+  | "HTTPS"
+  | "PROXY_OVER_SECURE_WEBSOCKET";
+/** A service represents an internal service that is proxiable when an authenticated request is performed that proves that the caller has access to the instance. Access to services does not follow the gRPC service model, and goes over Namespace's programmable ingress directly, being a mix of either WebSocket- or HTTP-backed implementations. */
+export interface InstanceMetadataService {
+  /** The name of the service, e.g. "ssh", "docker" or "containerd". */
+  name: string;
+  /** It's current status, one of PENDING or READY. Note: It's not guaranteed that all services emit a PENDING state before becoming READY. The fact that they're starting can sometimes result in a lack of a ServiceState entry for that service. */
+  status: InstanceMetadataServiceStatus;
+  /** Identifies what application transport this endpoint implements. */
+  endpointKind: InstanceMetadataServiceEndpointKind;
+  /** The application-specific endpoint. Typically a URL. Example: `wss://gate.fra1.nscluster.cloud/ui3e3e3g7cfrg/22` */
+  endpoint: string;
+}
+export type InstanceMetadataServiceList = Array<InstanceMetadataService>;
+export interface InstanceMetadataHWDeployment {
+  /** In which continent was the instance deployed to, one of "us" or "eu". */
+  geoContinent: string;
+  /** What hardware platform was the instance deployed to, one of "a1", "a2", "mac-m2", "mac-m4" or "arm2". */
+  majorHwplatform: string;
+}
+export interface InstanceMetadata {
+  /** The ID of the instance created. */
+  instanceId: string;
+  /** The timestamp of when the instance was created (in UTC). */
+  createdAt?: string | undefined;
+  /** The timestamp of when the instance became ready/running (in UTC). Not set if the instance is one of PENDING or CREATING states. */
+  readyAt?: string | undefined;
+  /** The timestamp of when the instance was destroyed (in UTC). Not set if the instance is one of PENDING, CREATING or RUNNING states. */
+  destroyedAt?: string | undefined;
+  /** The computed deadline of the instance (in UTC). The instance will be destroyed when it hits its deadline. */
+  deadline?: string | undefined;
+  /** The user specified documented purpose. */
+  documentedPurpose: string;
+  /** The user specified instance shape (cpu, memory, disk). */
+  shape?: InstanceShape | undefined;
+  /** The status the instance is in. */
+  status: InstanceMetadataStatus;
+  /** The region-specific base ingress domain used to back created ingresses. Example: `fra1.nscluster.cloud`. */
+  ingressDomain: string;
+  /** The user specified instance labels. */
+  labels: LabelList;
+  /** Descriptive user metadata, separate from labels and attachments. Not used for policy matching or workload identity claims. */
+  annotations: StringMap;
+  /** If the used authorization token has a `creator_id`, it is retained for debugging purposes. */
+  creatorId: string;
+  /** Maintain state of each of the exported system services in this instance. Examples of system services are `buildkit`, `kubernetes`, etc. */
+  services: InstanceMetadataServiceList;
+  /** Information related to where the instance is running, or ran, including geography, and hw platform. */
+  hwDeployment?: InstanceMetadataHWDeployment | undefined;
+}
+export type ActivateResponseChunkStatus =
+  | "STATUS_UNKNOWN"
+  | "STATUS_CREATING"
+  | "STATUS_WAITING_FOR_INSTANCE"
+  | "STATUS_WAITING_FOR_DEVBOX"
+  | "STATUS_READY";
+export interface ActivateResponseChunk {
+  activation?: ActivateResponse2 | undefined;
+  metadata?: InstanceMetadata | undefined;
+  containerStatus: string;
+  status: ActivateResponseChunkStatus;
+}
+export type ActivateResponseChunkList = Array<ActivateResponseChunk>;
+export interface StreamActivateStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: ActivateResponseChunkList;
+}
 export interface ConnectBeginDevinOutpostRequest {
   /** Suggested outpost name shown on the Devin connect page (admin can edit). */
   outpostName?: string | undefined;
@@ -1017,7 +1116,6 @@ export interface GetUsageResponse {
 export interface InspectImageRequest {
   imageRef?: string | undefined;
 }
-export type StringMap = { [key: string]: string | undefined };
 export interface InspectImageResponse {
   optimizedKinds: StringList;
   user: string;
@@ -1185,6 +1283,28 @@ export type MetadataResponseSiteList = Array<MetadataResponseSite>;
 export interface MetadataResponse {
   sites: MetadataResponseSiteList;
 }
+export interface OptimizeImageRequest {
+  repository?: string | undefined;
+  digest?: string | undefined;
+  site?: string | undefined;
+}
+export type OptimizeImageResponseChunkStatus =
+  | "STATUS_UNKNOWN"
+  | "PREPARING"
+  | "STARTING"
+  | "BAKING"
+  | "DONE"
+  | "FAILED";
+export interface OptimizeImageResponseChunk {
+  status: OptimizeImageResponseChunkStatus;
+  bakerInstanceId: string;
+  failureMessage: string;
+}
+export type OptimizeImageResponseChunkList = Array<OptimizeImageResponseChunk>;
+export interface OptimizeImageStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: OptimizeImageResponseChunkList;
+}
 export interface PingRequest {}
 export interface PingResponse {}
 export interface FeatureSpecRunScript {
@@ -1345,7 +1465,7 @@ export const activate: API.OperationMethod<
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c12, 0) as any as S.Schema<ActivateRequest>,
-  output: __S(194, __c12, 2) as any as S.Schema<ActivateResponse>,
+  output: __S(193, __c12, 1) as any as S.Schema<ActivateResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1366,6 +1486,40 @@ export const activate: API.OperationMethod<
   span: "Activate",
 }));
 
+export type ActivateStreamError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+export const activateStream: API.StreamingOperationMethod<
+  ActivateStreamRequest,
+  StreamActivateStream,
+  ActivateStreamError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(224, __c14, 0) as any as S.Schema<ActivateStreamRequest>,
+  output: __S(232, __c14, 8) as any as S.Schema<StreamActivateStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "ActivateStream",
+}));
+
 export type ConnectBeginDevinOutpostError =
   | InvalidArgument
   | FailedPrecondition
@@ -1381,8 +1535,8 @@ export const connectBeginDevinOutpost: API.OperationMethod<
   ConnectBeginDevinOutpostError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<ConnectBeginDevinOutpostRequest>,
-  output: __S(209, __c13, 1) as any as S.Schema<ConnectBeginDevinOutpostResponse>,
+  input: __S(256, __c16, 0) as any as S.Schema<ConnectBeginDevinOutpostRequest>,
+  output: __S(257, __c16, 1) as any as S.Schema<ConnectBeginDevinOutpostResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1416,8 +1570,8 @@ export const create: API.OperationMethod<
   CreateError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<CreateRequest>,
-  output: __S(240, __c15, 0) as any as S.Schema<CreateResponse>,
+  input: __S(272, __c17, 0) as any as S.Schema<CreateRequest>,
+  output: __S(288, __c18, 0) as any as S.Schema<CreateResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1452,8 +1606,8 @@ export const createBlueprint: API.OperationMethod<
   CreateBlueprintError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<CreateBlueprintRequest>,
-  output: __S(304, __c19, 0) as any as S.Schema<CreateBlueprintResponse>,
+  input: __S(304, __c19, 0) as any as S.Schema<CreateBlueprintRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<CreateBlueprintResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1489,8 +1643,8 @@ export const createFromBlueprint: API.OperationMethod<
   CreateFromBlueprintError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<CreateFromBlueprintRequest>,
-  output: __S(240, __c15, 0) as any as S.Schema<CreateFromBlueprintResponse>,
+  input: __S(368, __c23, 0) as any as S.Schema<CreateFromBlueprintRequest>,
+  output: __S(288, __c18, 0) as any as S.Schema<CreateFromBlueprintResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1529,8 +1683,8 @@ export const createFromDevbox: API.OperationMethod<
   CreateFromDevboxError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<CreateFromDevboxRequest>,
-  output: __S(240, __c15, 0) as any as S.Schema<CreateFromDevboxResponse>,
+  input: __S(400, __c25, 0) as any as S.Schema<CreateFromDevboxRequest>,
+  output: __S(288, __c18, 0) as any as S.Schema<CreateFromDevboxResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1566,8 +1720,8 @@ export const createFromTemplate: API.OperationMethod<
   CreateFromTemplateError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<CreateFromTemplateRequest>,
-  output: __S(240, __c15, 0) as any as S.Schema<CreateFromTemplateResponse>,
+  input: __S(416, __c26, 0) as any as S.Schema<CreateFromTemplateRequest>,
+  output: __S(288, __c18, 0) as any as S.Schema<CreateFromTemplateResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1599,8 +1753,8 @@ export const createIntegration: API.OperationMethod<
   CreateIntegrationError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<CreateIntegrationRequest>,
-  output: __S(385, __c24, 1) as any as S.Schema<CreateIntegrationResponse>,
+  input: __S(432, __c27, 0) as any as S.Schema<CreateIntegrationRequest>,
+  output: __S(433, __c27, 1) as any as S.Schema<CreateIntegrationResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1632,7 +1786,7 @@ export const createRepository: API.OperationMethod<
   CreateRepositoryError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<CreateRepositoryRequest>,
+  input: __S(464, __c29, 0) as any as S.Schema<CreateRepositoryRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<CreateRepositoryResponse>,
   errors: [
     InvalidArgument,
@@ -1666,8 +1820,8 @@ export const createTemplate: API.OperationMethod<
   CreateTemplateError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<CreateTemplateRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<CreateTemplateResponse>,
+  input: __S(480, __c30, 0) as any as S.Schema<CreateTemplateRequest>,
+  output: __S(496, __c31, 0) as any as S.Schema<CreateTemplateResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1699,7 +1853,7 @@ export const deleteIntegration: API.OperationMethod<
   DeleteIntegrationError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<DeleteIntegrationRequest>,
+  input: __S(512, __c32, 0) as any as S.Schema<DeleteIntegrationRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<DeleteIntegrationResponse>,
   errors: [
     InvalidArgument,
@@ -1732,8 +1886,8 @@ export const describeImage: API.OperationMethod<
   DescribeImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<DescribeImageRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<DescribeImageResponse>,
+  input: __S(528, __c33, 0) as any as S.Schema<DescribeImageRequest>,
+  output: __S(560, __c35, 0) as any as S.Schema<DescribeImageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1766,8 +1920,8 @@ export const ensureBlueprint: API.OperationMethod<
   EnsureBlueprintError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<EnsureBlueprintRequest>,
-  output: __S(304, __c19, 0) as any as S.Schema<EnsureBlueprintResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<EnsureBlueprintRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<EnsureBlueprintResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1799,8 +1953,8 @@ export const expire: API.OperationMethod<
   ExpireError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<ExpireRequest>,
-  output: __S(545, __c34, 1) as any as S.Schema<ExpireResponse>,
+  input: __S(592, __c37, 0) as any as S.Schema<ExpireRequest>,
+  output: __S(593, __c37, 1) as any as S.Schema<ExpireResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1832,7 +1986,7 @@ export const expireBlueprint: API.OperationMethod<
   ExpireBlueprintError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<ExpireBlueprintRequest>,
+  input: __S(624, __c39, 0) as any as S.Schema<ExpireBlueprintRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<ExpireBlueprintResponse>,
   errors: [
     InvalidArgument,
@@ -1865,7 +2019,7 @@ export const expireImage: API.OperationMethod<
   ExpireImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<ExpireImageRequest>,
+  input: __S(640, __c40, 0) as any as S.Schema<ExpireImageRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<ExpireImageResponse>,
   errors: [
     InvalidArgument,
@@ -1899,7 +2053,7 @@ export const expireTemplate: API.OperationMethod<
   ExpireTemplateError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<ExpireTemplateRequest>,
+  input: __S(656, __c41, 0) as any as S.Schema<ExpireTemplateRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<ExpireTemplateResponse>,
   errors: [
     InvalidArgument,
@@ -1933,8 +2087,8 @@ export const fetch: API.OperationMethod<
   FetchError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<FetchRequest>,
-  output: __S(625, __c39, 1) as any as S.Schema<FetchResponse>,
+  input: __S(672, __c42, 0) as any as S.Schema<FetchRequest>,
+  output: __S(673, __c42, 1) as any as S.Schema<FetchResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1968,8 +2122,8 @@ export const fetchBlueprint: API.OperationMethod<
   FetchBlueprintError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<FetchBlueprintRequest>,
-  output: __S(304, __c19, 0) as any as S.Schema<FetchBlueprintResponse>,
+  input: __S(688, __c43, 0) as any as S.Schema<FetchBlueprintRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<FetchBlueprintResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2002,8 +2156,8 @@ export const fetchDefaults: API.OperationMethod<
   FetchDefaultsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<FetchDefaultsRequest>,
-  output: __S(657, __c41, 1) as any as S.Schema<FetchDefaultsResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<FetchDefaultsRequest>,
+  output: __S(705, __c44, 1) as any as S.Schema<FetchDefaultsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2036,8 +2190,8 @@ export const fetchTemplate: API.OperationMethod<
   FetchTemplateError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<FetchTemplateRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<FetchTemplateResponse>,
+  input: __S(736, __c46, 0) as any as S.Schema<FetchTemplateRequest>,
+  output: __S(496, __c31, 0) as any as S.Schema<FetchTemplateResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2069,8 +2223,8 @@ export const getUsage: API.OperationMethod<
   GetUsageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(705, __c44, 1) as any as S.Schema<GetUsageRequest>,
-  output: __S(708, __c44, 4) as any as S.Schema<GetUsageResponse>,
+  input: __S(753, __c47, 1) as any as S.Schema<GetUsageRequest>,
+  output: __S(756, __c47, 4) as any as S.Schema<GetUsageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2102,8 +2256,8 @@ export const inspectImage: API.OperationMethod<
   InspectImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c45, 0) as any as S.Schema<InspectImageRequest>,
-  output: __S(722, __c45, 2) as any as S.Schema<InspectImageResponse>,
+  input: __S(768, __c48, 0) as any as S.Schema<InspectImageRequest>,
+  output: __S(769, __c48, 1) as any as S.Schema<InspectImageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2137,8 +2291,8 @@ export const list: API.PaginatedOperationMethod<
   DevBox
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(741, __c46, 5) as any as S.Schema<ListRequest>,
-    output: __S(742, __c46, 6) as any as S.Schema<ListResponse>,
+    input: __S(789, __c49, 5) as any as S.Schema<ListRequest>,
+    output: __S(790, __c49, 6) as any as S.Schema<ListResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -2180,8 +2334,8 @@ export const listBlueprints: API.PaginatedOperationMethod<
   DevboxBlueprint
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(752, __c47, 0) as any as S.Schema<ListBlueprintsRequest>,
-    output: __S(753, __c47, 1) as any as S.Schema<ListBlueprintsResponse>,
+    input: __S(800, __c50, 0) as any as S.Schema<ListBlueprintsRequest>,
+    output: __S(801, __c50, 1) as any as S.Schema<ListBlueprintsResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -2221,8 +2375,8 @@ export const listComposableFeatures: API.OperationMethod<
   ListComposableFeaturesError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<ListComposableFeaturesRequest>,
-  output: __S(786, __c49, 2) as any as S.Schema<ListComposableFeaturesResponse>,
+  input: __S(832, __c52, 0) as any as S.Schema<ListComposableFeaturesRequest>,
+  output: __S(834, __c52, 2) as any as S.Schema<ListComposableFeaturesResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2256,8 +2410,8 @@ export const listImages: API.PaginatedOperationMethod<
   Image
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(816, __c51, 0) as any as S.Schema<ListImagesRequest>,
-    output: __S(818, __c51, 2) as any as S.Schema<ListImagesResponse>,
+    input: __S(864, __c54, 0) as any as S.Schema<ListImagesRequest>,
+    output: __S(866, __c54, 2) as any as S.Schema<ListImagesResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -2297,8 +2451,8 @@ export const listIntegrations: API.OperationMethod<
   ListIntegrationsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c52, 0) as any as S.Schema<ListIntegrationsRequest>,
-  output: __S(835, __c52, 3) as any as S.Schema<ListIntegrationsResponse>,
+  input: __S(880, __c55, 0) as any as S.Schema<ListIntegrationsRequest>,
+  output: __S(883, __c55, 3) as any as S.Schema<ListIntegrationsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2330,8 +2484,8 @@ export const listSnapshots: API.OperationMethod<
   ListSnapshotsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c53, 0) as any as S.Schema<ListSnapshotsRequest>,
-  output: __S(851, __c53, 3) as any as S.Schema<ListSnapshotsResponse>,
+  input: __S(896, __c56, 0) as any as S.Schema<ListSnapshotsRequest>,
+  output: __S(899, __c56, 3) as any as S.Schema<ListSnapshotsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2366,8 +2520,8 @@ export const listTemplates: API.PaginatedOperationMethod<
   DevboxBlueprint
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(864, __c54, 0) as any as S.Schema<ListTemplatesRequest>,
-    output: __S(865, __c54, 1) as any as S.Schema<ListTemplatesResponse>,
+    input: __S(912, __c57, 0) as any as S.Schema<ListTemplatesRequest>,
+    output: __S(913, __c57, 1) as any as S.Schema<ListTemplatesResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -2407,8 +2561,8 @@ export const metadata: API.OperationMethod<
   MetadataError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<MetadataRequest>,
-  output: __S(883, __c55, 3) as any as S.Schema<MetadataResponse>,
+  input: __S(928, __c58, 0) as any as S.Schema<MetadataRequest>,
+  output: __S(931, __c58, 3) as any as S.Schema<MetadataResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2423,6 +2577,40 @@ export const metadata: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "Metadata",
+}));
+
+export type OptimizeImageError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+export const optimizeImage: API.StreamingOperationMethod<
+  OptimizeImageRequest,
+  OptimizeImageStream,
+  OptimizeImageError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(944, __c59, 0) as any as S.Schema<OptimizeImageRequest>,
+  output: __S(947, __c59, 3) as any as S.Schema<OptimizeImageStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "OptimizeImage",
 }));
 
 export type PingError =
@@ -2440,7 +2628,7 @@ export const ping: API.OperationMethod<
   PingError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<PingRequest>,
+  input: __S(960, __c60, 0) as any as S.Schema<PingRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<PingResponse>,
   errors: [
     InvalidArgument,
@@ -2473,7 +2661,7 @@ export const registerComposableFeature: API.OperationMethod<
   RegisterComposableFeatureError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(917, __c57, 5) as any as S.Schema<RegisterComposableFeatureRequest>,
+  input: __S(981, __c61, 5) as any as S.Schema<RegisterComposableFeatureRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<RegisterComposableFeatureResponse>,
   errors: [
     InvalidArgument,
@@ -2506,7 +2694,7 @@ export const releaseLease: API.OperationMethod<
   ReleaseLeaseError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<ReleaseLeaseRequest>,
+  input: __S(992, __c62, 0) as any as S.Schema<ReleaseLeaseRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<ReleaseLeaseResponse>,
   errors: [
     InvalidArgument,
@@ -2539,7 +2727,7 @@ export const removeComposableFeature: API.OperationMethod<
   RemoveComposableFeatureError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<RemoveComposableFeatureRequest>,
+  input: __S(1008, __c63, 0) as any as S.Schema<RemoveComposableFeatureRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<RemoveComposableFeatureResponse>,
   errors: [
     InvalidArgument,
@@ -2573,8 +2761,8 @@ export const stop: API.OperationMethod<
   StopError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c60, 0) as any as S.Schema<StopRequest>,
-  output: __S(240, __c15, 0) as any as S.Schema<StopResponse>,
+  input: __S(1024, __c64, 0) as any as S.Schema<StopRequest>,
+  output: __S(288, __c18, 0) as any as S.Schema<StopResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2607,8 +2795,8 @@ export const update: API.OperationMethod<
   UpdateError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(976, __c61, 0) as any as S.Schema<UpdateRequest>,
-  output: __S(977, __c61, 1) as any as S.Schema<UpdateResponse>,
+  input: __S(1040, __c65, 0) as any as S.Schema<UpdateRequest>,
+  output: __S(1041, __c65, 1) as any as S.Schema<UpdateResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2640,8 +2828,8 @@ export const updateBlueprint: API.OperationMethod<
   UpdateBlueprintError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<UpdateBlueprintRequest>,
-  output: __S(304, __c19, 0) as any as S.Schema<UpdateBlueprintResponse>,
+  input: __S(1056, __c66, 0) as any as S.Schema<UpdateBlueprintRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<UpdateBlueprintResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2673,8 +2861,8 @@ export const updateDefaults: API.OperationMethod<
   UpdateDefaultsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1008, __c63, 0) as any as S.Schema<UpdateDefaultsRequest>,
-  output: __S(1009, __c63, 1) as any as S.Schema<UpdateDefaultsResponse>,
+  input: __S(1072, __c67, 0) as any as S.Schema<UpdateDefaultsRequest>,
+  output: __S(1073, __c67, 1) as any as S.Schema<UpdateDefaultsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2707,8 +2895,8 @@ export const updateTemplate: API.OperationMethod<
   UpdateTemplateError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<UpdateTemplateRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<UpdateTemplateResponse>,
+  input: __S(1088, __c68, 0) as any as S.Schema<UpdateTemplateRequest>,
+  output: __S(496, __c31, 0) as any as S.Schema<UpdateTemplateResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2740,8 +2928,8 @@ export const wireImage: API.OperationMethod<
   WireImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1040, __c65, 0) as any as S.Schema<WireImageRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<WireImageResponse>,
+  input: __S(1104, __c69, 0) as any as S.Schema<WireImageRequest>,
+  output: __S(560, __c35, 0) as any as S.Schema<WireImageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -3256,21 +3444,116 @@ function __c12(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ingressDomain: S.String.pipe(S.withDecodingDefaultKey("")),
-        }),
-      ).annotate({ identifier: "ActivateResponseInstanceMetadataSummary" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
           instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
           devbox: S.optional(__S(148, __c9, 4)),
           privateSshKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
-          instanceMetadataSummary: S.optional(__S(193, __c12, 1)),
+          instanceMetadataSummary: S.optional(__S(208, __c13, 0)),
         }),
       ).annotate({ identifier: "ActivateResponse" });
   }
 }
 function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ingressDomain: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "ActivateResponseInstanceMetadataSummary" });
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          experimental: S.optional(__S(98, __c6, 2)),
+          includeSshCredentials: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          waitForReadiness: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          fromSnapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          idOrName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.private.devbox.v1beta.DevBoxService/StreamActivate",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ActivateStreamRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          devbox: S.optional(__S(148, __c9, 4)),
+          privateSshKey: S.String.pipe(S.withDecodingDefaultKey("")),
+          instanceMetadataSummary: S.optional(__S(208, __c13, 0)),
+        }),
+      ).annotate({ identifier: "ActivateResponse2" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
+          endpointKind: S.String.pipe(S.withDecodingDefaultKey("ENDPOINT_KIND_UNKNOWN")),
+          endpoint: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "InstanceMetadataService" });
+    case 3:
+      return S.Array(__S(226, __c14, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          geoContinent: S.String.pipe(S.withDecodingDefaultKey("")),
+          majorHwplatform: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "InstanceMetadataHWDeployment" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.optional(S.String),
+          readyAt: S.optional(S.String),
+          destroyedAt: S.optional(S.String),
+          deadline: S.optional(S.String),
+          documentedPurpose: S.String.pipe(S.withDecodingDefaultKey("")),
+          shape: S.optional(__S(66, __c4, 2)),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
+          ingressDomain: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(65, __c4, 1).pipe(S.withDecodingDefaultKey([])),
+          annotations: __S(240, __c15, 0).pipe(S.withDecodingDefaultKey({})),
+          creatorId: S.String.pipe(S.withDecodingDefaultKey("")),
+          services: __S(227, __c14, 3).pipe(S.withDecodingDefaultKey([])),
+          hwDeployment: S.optional(__S(228, __c14, 4)),
+        }),
+      ).annotate({ identifier: "InstanceMetadata" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          activation: S.optional(__S(225, __c14, 1)),
+          metadata: S.optional(__S(229, __c14, 5)),
+          containerStatus: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
+        }),
+      ).annotate({ identifier: "ActivateResponseChunk" });
+    case 7:
+      return S.Array(__S(230, __c14, 6));
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(231, __c14, 7),
+        }),
+      ).annotate({ identifier: "StreamActivateStream" });
+  }
+}
+function __c15(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, S.String);
+  }
+}
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3294,7 +3577,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "ConnectBeginDevinOutpostResponse" });
   }
 }
-function __c14(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3344,7 +3627,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "CreateRequest" });
   }
 }
-function __c15(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3355,13 +3638,13 @@ function __c15(j: number): any {
       ).annotate({ identifier: "CreateResponse" });
   }
 }
-function __c16(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          spec: S.optional(__S(278, __c17, 6)),
-          experimental: S.optional(__S(288, __c18, 0)),
+          spec: S.optional(__S(326, __c20, 6)),
+          experimental: S.optional(__S(336, __c21, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3372,7 +3655,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "CreateBlueprintRequest" });
   }
 }
-function __c17(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3385,7 +3668,7 @@ function __c17(j: number): any {
       return S.suspend(() =>
         S.Struct({
           shape: S.optional(__S(66, __c4, 2)),
-          linux: S.optional(__S(272, __c17, 0)),
+          linux: S.optional(__S(320, __c20, 0)),
         }),
       ).annotate({ identifier: "DevboxTemplateSpecInstanceSpec" });
     case 2:
@@ -3411,16 +3694,16 @@ function __c17(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          devinOutpost: S.optional(__S(274, __c17, 2)),
-          cursorWorker: S.optional(__S(275, __c17, 3)),
-          claudeEnvironment: S.optional(__S(276, __c17, 4)),
+          devinOutpost: S.optional(__S(322, __c20, 2)),
+          cursorWorker: S.optional(__S(323, __c20, 3)),
+          claudeEnvironment: S.optional(__S(324, __c20, 4)),
         }),
       ).annotate({ identifier: "DevboxTemplateSpecExperimental" });
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          instance: S.optional(__S(273, __c17, 1)),
+          instance: S.optional(__S(321, __c20, 1)),
           site: S.optional(S.String),
           ephemeral: S.optional(__S(80, __c5, 0)),
           versionControl: S.optional(__S(69, __c4, 5)),
@@ -3429,7 +3712,7 @@ function __c17(j: number): any {
           integrations: S.optional(__S(72, __c4, 8)),
           networkPolicy: S.optional(__S(75, __c4, 11)),
           volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          experimental: S.optional(__S(277, __c17, 5)),
+          experimental: S.optional(__S(325, __c20, 5)),
           description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           accessMode: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED"),
@@ -3454,12 +3737,12 @@ function __c17(j: number): any {
           version: S.String.pipe(S.withDecodingDefaultKey("0")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          spec: S.optional(__S(278, __c17, 6)),
+          spec: S.optional(__S(326, __c20, 6)),
         }),
       ).annotate({ identifier: "DevboxBlueprint" });
   }
 }
-function __c18(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3484,17 +3767,17 @@ function __c18(j: number): any {
       ).annotate({ identifier: "CreateBlueprintRequestExperimental" });
   }
 }
-function __c19(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          blueprint: S.optional(__S(279, __c17, 7)),
+          blueprint: S.optional(__S(327, __c20, 7)),
         }),
       ).annotate({ identifier: "CreateBlueprintResponse" });
   }
 }
-function __c20(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3504,7 +3787,7 @@ function __c20(j: number): any {
           activate: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           activateExperimental: S.optional(__S(98, __c6, 2)),
           documentedPurpose: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          overrides: S.optional(__S(336, __c21, 0)),
+          overrides: S.optional(__S(384, __c24, 0)),
           labels: S.optional(__S(65, __c4, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
@@ -3516,7 +3799,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "CreateFromBlueprintRequest" });
   }
 }
-function __c21(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3529,7 +3812,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "CreateFromBlueprintRequestOverrides" });
   }
 }
-function __c22(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3551,7 +3834,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "CreateFromDevboxRequest" });
   }
 }
-function __c23(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3561,7 +3844,7 @@ function __c23(j: number): any {
           activate: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           activateExperimental: S.optional(__S(98, __c6, 2)),
           documentedPurpose: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          overrides: S.optional(__S(336, __c21, 0)),
+          overrides: S.optional(__S(384, __c24, 0)),
           labels: S.optional(__S(65, __c4, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
@@ -3573,12 +3856,12 @@ function __c23(j: number): any {
       ).annotate({ identifier: "CreateFromTemplateRequest" });
   }
 }
-function __c24(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          claude: S.optional(__S(400, __c25, 0)),
+          claude: S.optional(__S(448, __c28, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3595,7 +3878,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "CreateIntegrationResponse" });
   }
 }
-function __c25(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3615,7 +3898,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "ClaudeIntegrationSpec" });
   }
 }
-function __c26(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3631,13 +3914,13 @@ function __c26(j: number): any {
       ).annotate({ identifier: "CreateRepositoryRequest" });
   }
 }
-function __c27(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          spec: S.optional(__S(278, __c17, 6)),
-          experimental: S.optional(__S(288, __c18, 0)),
+          spec: S.optional(__S(326, __c20, 6)),
+          experimental: S.optional(__S(336, __c21, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3648,17 +3931,17 @@ function __c27(j: number): any {
       ).annotate({ identifier: "CreateTemplateRequest" });
   }
 }
-function __c28(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          template: S.optional(__S(279, __c17, 7)),
+          template: S.optional(__S(327, __c20, 7)),
         }),
       ).annotate({ identifier: "CreateTemplateResponse" });
   }
 }
-function __c29(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3674,7 +3957,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "DeleteIntegrationRequest" });
   }
 }
-function __c30(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3693,7 +3976,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "DescribeImageRequest" });
   }
 }
-function __c31(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -3713,9 +3996,9 @@ function __c31(j: number): any {
           createdAt: S.optional(S.String),
           description: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(137, __c8, 9)),
-          flag: __S(496, __c31, 0).pipe(S.withDecodingDefaultKey([])),
+          flag: __S(544, __c34, 0).pipe(S.withDecodingDefaultKey([])),
           version: S.String.pipe(S.withDecodingDefaultKey("0")),
-          source: S.optional(__S(497, __c31, 1)),
+          source: S.optional(__S(545, __c34, 1)),
           name: S.String.pipe(S.withDecodingDefaultKey("")),
           id: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
@@ -3723,23 +4006,23 @@ function __c31(j: number): any {
       ).annotate({ identifier: "Image" });
   }
 }
-function __c32(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          image: S.optional(__S(498, __c31, 2)),
+          image: S.optional(__S(546, __c34, 2)),
         }),
       ).annotate({ identifier: "DescribeImageResponse" });
   }
 }
-function __c33(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          spec: S.optional(__S(278, __c17, 6)),
-          experimental: S.optional(__S(288, __c18, 0)),
+          spec: S.optional(__S(326, __c20, 6)),
+          experimental: S.optional(__S(336, __c21, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3750,7 +4033,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "EnsureBlueprintRequest" });
   }
 }
-function __c34(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3767,18 +4050,18 @@ function __c34(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          devboxes: __S(560, __c35, 0).pipe(S.withDecodingDefaultKey([])),
+          devboxes: __S(608, __c38, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ExpireResponse" });
   }
 }
-function __c35(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(148, __c9, 4));
   }
 }
-function __c36(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3794,7 +4077,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "ExpireBlueprintRequest" });
   }
 }
-function __c37(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3813,7 +4096,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "ExpireImageRequest" });
   }
 }
-function __c38(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3829,7 +4112,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "ExpireTemplateRequest" });
   }
 }
-function __c39(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3857,7 +4140,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "FetchResponse" });
   }
 }
-function __c40(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3873,7 +4156,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "FetchBlueprintRequest" });
   }
 }
-function __c41(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3888,14 +4171,14 @@ function __c41(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          defaults: S.optional(__S(672, __c42, 0)),
+          defaults: S.optional(__S(720, __c45, 0)),
           metadataVersion: S.String.pipe(S.withDecodingDefaultKey("0")),
-          byPolicy: S.optional(__S(672, __c42, 0)),
+          byPolicy: S.optional(__S(720, __c45, 0)),
         }),
       ).annotate({ identifier: "FetchDefaultsResponse" });
   }
 }
-function __c42(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3916,7 +4199,7 @@ function __c42(j: number): any {
       ).annotate({ identifier: "DevboxDefaults" });
   }
 }
-function __c43(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3932,7 +4215,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "FetchTemplateRequest" });
   }
 }
-function __c44(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3945,8 +4228,8 @@ function __c44(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          periodStart: S.optional(__S(704, __c44, 0)),
-          periodEnd: S.optional(__S(704, __c44, 0)),
+          periodStart: S.optional(__S(752, __c47, 0)),
+          periodEnd: S.optional(__S(752, __c47, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3966,18 +4249,18 @@ function __c44(j: number): any {
         }),
       ).annotate({ identifier: "GetUsageResponseDataPoint" });
     case 3:
-      return S.Array(__S(706, __c44, 2));
+      return S.Array(__S(754, __c47, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          perDay: __S(707, __c44, 3).pipe(S.withDecodingDefaultKey([])),
+          perDay: __S(755, __c47, 3).pipe(S.withDecodingDefaultKey([])),
           maximumCount: S.Number.pipe(S.withDecodingDefaultKey(0)),
           maximumCountPerUser: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetUsageResponse" });
   }
 }
-function __c45(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3992,13 +4275,11 @@ function __c45(j: number): any {
         ),
       ).annotate({ identifier: "InspectImageRequest" });
     case 1:
-      return S.Record(S.String, S.String);
-    case 2:
       return S.suspend(() =>
         S.Struct({
           optimizedKinds: __S(16, __c1, 0).pipe(S.withDecodingDefaultKey([])),
           user: S.String.pipe(S.withDecodingDefaultKey("")),
-          env: __S(721, __c45, 1).pipe(S.withDecodingDefaultKey({})),
+          env: __S(240, __c15, 0).pipe(S.withDecodingDefaultKey({})),
           version: S.String.pipe(S.withDecodingDefaultKey("0")),
           spec: S.optional(__S(137, __c8, 9)),
           versionCreatedAt: S.optional(S.String),
@@ -4007,7 +4288,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "InspectImageResponse" });
   }
 }
-function __c46(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4025,28 +4306,28 @@ function __c46(j: number): any {
         }),
       ).annotate({ identifier: "LabelFilterEntry" });
     case 2:
-      return S.Array(__S(737, __c46, 1));
+      return S.Array(__S(785, __c49, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          anyOf: S.optional(__S(738, __c46, 2)).pipe(S.withDecodingDefaultKey([])),
+          anyOf: S.optional(__S(786, __c49, 2)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListRequestLabelFilter" });
     case 4:
-      return S.Array(__S(739, __c46, 3));
+      return S.Array(__S(787, __c49, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          matchCreator: S.optional(__S(736, __c46, 0)),
-          matchImageName: S.optional(__S(736, __c46, 0)),
-          matchImageRef: S.optional(__S(736, __c46, 0)),
+          matchCreator: S.optional(__S(784, __c49, 0)),
+          matchImageName: S.optional(__S(784, __c49, 0)),
+          matchImageRef: S.optional(__S(784, __c49, 0)),
           orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
           matchEphemeral: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("EPHEMERAL_FILTER_UNKNOWN"),
           ),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          matchLabels: S.optional(__S(740, __c46, 4)).pipe(S.withDecodingDefaultKey([])),
+          matchLabels: S.optional(__S(788, __c49, 4)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4059,12 +4340,12 @@ function __c46(j: number): any {
       return S.suspend(() =>
         S.Struct({
           paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
-          devboxes: __S(560, __c35, 0).pipe(S.withDecodingDefaultKey([])),
+          devboxes: __S(608, __c38, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListResponse" });
   }
 }
-function __c47(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4083,19 +4364,19 @@ function __c47(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          blueprints: __S(768, __c48, 0).pipe(S.withDecodingDefaultKey([])),
+          blueprints: __S(816, __c51, 0).pipe(S.withDecodingDefaultKey([])),
           paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBlueprintsResponse" });
   }
 }
-function __c48(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(279, __c17, 7));
+      return S.Array(__S(327, __c20, 7));
   }
 }
-function __c49(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4108,16 +4389,16 @@ function __c49(j: number): any {
         ),
       ).annotate({ identifier: "ListComposableFeaturesRequest" });
     case 1:
-      return S.Array(__S(800, __c50, 0));
+      return S.Array(__S(848, __c53, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          features: __S(785, __c49, 1).pipe(S.withDecodingDefaultKey([])),
+          features: __S(833, __c52, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListComposableFeaturesResponse" });
   }
 }
-function __c50(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4130,7 +4411,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "ComposableFeature" });
   }
 }
-function __c51(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4146,17 +4427,17 @@ function __c51(j: number): any {
         ),
       ).annotate({ identifier: "ListImagesRequest" });
     case 1:
-      return S.Array(__S(498, __c31, 2));
+      return S.Array(__S(546, __c34, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
           paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
-          image: __S(817, __c51, 1).pipe(S.withDecodingDefaultKey([])),
+          image: __S(865, __c54, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListImagesResponse" });
   }
 }
-function __c52(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4174,20 +4455,20 @@ function __c52(j: number): any {
           id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          claude: S.optional(__S(400, __c25, 0)),
+          claude: S.optional(__S(448, __c28, 0)),
         }),
       ).annotate({ identifier: "Integration" });
     case 2:
-      return S.Array(__S(833, __c52, 1));
+      return S.Array(__S(881, __c55, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          integrations: __S(834, __c52, 2).pipe(S.withDecodingDefaultKey([])),
+          integrations: __S(882, __c55, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListIntegrationsResponse" });
   }
 }
-function __c53(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4219,16 +4500,16 @@ function __c53(j: number): any {
         }),
       ).annotate({ identifier: "PersistentVolumeSnapshot" });
     case 2:
-      return S.Array(__S(849, __c53, 1));
+      return S.Array(__S(897, __c56, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          snapshots: __S(850, __c53, 2).pipe(S.withDecodingDefaultKey([])),
+          snapshots: __S(898, __c56, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListSnapshotsResponse" });
   }
 }
-function __c54(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4247,13 +4528,13 @@ function __c54(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          templates: __S(768, __c48, 0).pipe(S.withDecodingDefaultKey([])),
+          templates: __S(816, __c51, 0).pipe(S.withDecodingDefaultKey([])),
           paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTemplatesResponse" });
   }
 }
-function __c55(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4274,16 +4555,50 @@ function __c55(j: number): any {
         }),
       ).annotate({ identifier: "MetadataResponseSite" });
     case 2:
-      return S.Array(__S(881, __c55, 1));
+      return S.Array(__S(929, __c58, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          sites: __S(882, __c55, 2).pipe(S.withDecodingDefaultKey([])),
+          sites: __S(930, __c58, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "MetadataResponse" });
   }
 }
-function __c56(j: number): any {
+function __c59(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.private.devbox.v1beta.DevBoxService/OptimizeImage",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "OptimizeImageRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
+          bakerInstanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          failureMessage: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "OptimizeImageResponseChunk" });
+    case 2:
+      return S.Array(__S(945, __c59, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(946, __c59, 2),
+        }),
+      ).annotate({ identifier: "OptimizeImageStream" });
+  }
+}
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4297,7 +4612,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "PingRequest" });
   }
 }
-function __c57(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4309,7 +4624,7 @@ function __c57(j: number): any {
         }),
       ).annotate({ identifier: "FeatureSpecRunScript" });
     case 1:
-      return S.Array(__S(912, __c57, 0));
+      return S.Array(__S(976, __c61, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -4318,22 +4633,22 @@ function __c57(j: number): any {
         }),
       ).annotate({ identifier: "FeatureSpecExportedPort" });
     case 3:
-      return S.Array(__S(914, __c57, 2));
+      return S.Array(__S(978, __c61, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          onCreate: S.optional(__S(913, __c57, 1)).pipe(S.withDecodingDefaultKey([])),
+          onCreate: S.optional(__S(977, __c61, 1)).pipe(S.withDecodingDefaultKey([])),
           sessions: S.optional(__S(33, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
           includeInPath: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          exportedPorts: S.optional(__S(915, __c57, 3)).pipe(S.withDecodingDefaultKey([])),
-          onStartup: S.optional(__S(913, __c57, 1)).pipe(S.withDecodingDefaultKey([])),
+          exportedPorts: S.optional(__S(979, __c61, 3)).pipe(S.withDecodingDefaultKey([])),
+          onStartup: S.optional(__S(977, __c61, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "FeatureSpec" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          feature: S.optional(__S(800, __c50, 0)),
-          spec: S.optional(__S(916, __c57, 4)),
+          feature: S.optional(__S(848, __c53, 0)),
+          spec: S.optional(__S(980, __c61, 4)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4344,7 +4659,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "RegisterComposableFeatureRequest" });
   }
 }
-function __c58(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4361,7 +4676,7 @@ function __c58(j: number): any {
       ).annotate({ identifier: "ReleaseLeaseRequest" });
   }
 }
-function __c59(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4377,7 +4692,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "RemoveComposableFeatureRequest" });
   }
 }
-function __c60(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4393,7 +4708,7 @@ function __c60(j: number): any {
       ).annotate({ identifier: "StopRequest" });
   }
 }
-function __c61(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4422,14 +4737,14 @@ function __c61(j: number): any {
       ).annotate({ identifier: "UpdateResponse" });
   }
 }
-function __c62(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          spec: S.optional(__S(278, __c17, 6)),
-          experimental: S.optional(__S(288, __c18, 0)),
+          spec: S.optional(__S(326, __c20, 6)),
+          experimental: S.optional(__S(336, __c21, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4440,12 +4755,12 @@ function __c62(j: number): any {
       ).annotate({ identifier: "UpdateBlueprintRequest" });
   }
 }
-function __c63(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          defaults: S.optional(__S(672, __c42, 0)),
+          defaults: S.optional(__S(720, __c45, 0)),
           matchMetadataVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
@@ -4458,19 +4773,19 @@ function __c63(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          defaults: S.optional(__S(672, __c42, 0)),
+          defaults: S.optional(__S(720, __c45, 0)),
         }),
       ).annotate({ identifier: "UpdateDefaultsResponse" });
   }
 }
-function __c64(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          spec: S.optional(__S(278, __c17, 6)),
-          experimental: S.optional(__S(288, __c18, 0)),
+          spec: S.optional(__S(326, __c20, 6)),
+          experimental: S.optional(__S(336, __c21, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4481,7 +4796,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "UpdateTemplateRequest" });
   }
 }
-function __c65(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4490,7 +4805,7 @@ function __c65(j: number): any {
           description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(137, __c8, 9)),
           name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          source: S.optional(__S(497, __c31, 1)),
+          source: S.optional(__S(545, __c34, 1)),
         }).pipe(
           T.Http({
             method: "POST",
