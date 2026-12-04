@@ -13,12 +13,20 @@
   "exports": {
     "./*": {
       "types": "./lib/*.d.ts",
-      "bun": "./src/*.ts",
-      "import": "./lib/*.js"
+      "import": "./src/*.ts"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      "./*": {
+        "types": "./lib/*.d.ts",
+        "bun": "./src/*.ts",
+        "import": "./lib/*.js"
+      }
     }
   },
   "scripts": {
-    "build": "tsrs -b"
+    "build": "vp pack"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*",
@@ -28,6 +36,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:"
   }
 }

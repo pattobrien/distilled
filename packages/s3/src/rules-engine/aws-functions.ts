@@ -6,8 +6,8 @@
  */
 
 import type { ParsedArn, PartitionInfo, RulesValue } from "./expression.ts";
-// partitions.json is copied from the AWS spec mirror by packages/aws/scripts/convert.ts.
-import partitionsData from "./partitions.json" with { type: "json" };
+// partitions.ts is written from the AWS spec mirror by packages/aws/scripts/convert.ts.
+import partitionsData from "./partitions.ts";
 import { isIpAddress, isValidHostLabel } from "./standard-functions.ts";
 
 /** The partition data the rules read; the generator and its tests list regions from it. */
