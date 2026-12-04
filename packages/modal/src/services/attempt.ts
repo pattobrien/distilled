@@ -195,9 +195,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          attemptToken: S.optional(S.String),
-          requestedAt: S.optional(S.Number),
-          timeoutSecs: S.optional(S.Number),
+          attemptToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          requestedAt: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AttemptAwait", code: 200 }),
         ),
@@ -205,29 +205,29 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          status: S.String,
-          exception: S.String,
-          exitcode: S.Number,
-          traceback: S.String,
-          serializedTb: S.String,
-          tbLineCache: S.String,
+          status: S.String.pipe(S.withDecodingDefaultKey("GENERIC_STATUS_UNSPECIFIED")),
+          exception: S.String.pipe(S.withDecodingDefaultKey("")),
+          exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          traceback: S.String.pipe(S.withDecodingDefaultKey("")),
+          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
           data: S.optional(S.String),
           dataBlobId: S.optional(S.String),
-          propagationReason: S.String,
+          propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GenericResult" });
     case 2:
       return S.suspend(() =>
         S.Struct({
           result: S.optional(__S(1, __c0, 1)),
-          idx: S.Number,
-          inputId: S.String,
-          dataFormat: S.String,
-          taskId: S.String,
-          inputStartedAt: S.Number,
-          outputCreatedAt: S.Number,
-          retryCount: S.Number,
-          fcTraceTag: S.String,
+          idx: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          inputId: S.String.pipe(S.withDecodingDefaultKey("")),
+          dataFormat: S.String.pipe(S.withDecodingDefaultKey("DATA_FORMAT_UNSPECIFIED")),
+          taskId: S.String.pipe(S.withDecodingDefaultKey("")),
+          inputStartedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          outputCreatedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          retryCount: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          fcTraceTag: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FunctionGetOutputsItem" });
     case 3:
@@ -243,10 +243,10 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String),
-          parentInputId: S.optional(S.String),
+          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          parentInputId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           input: S.optional(__S(11, __c2, 3)),
-          attemptToken: S.optional(S.String),
+          attemptToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AttemptRetry", code: 200 }),
         ),
@@ -254,7 +254,7 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          attemptToken: S.String,
+          attemptToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RetryAttemptResponse" });
   }
@@ -266,17 +266,19 @@ function __c2(j: number): any {
         S.Struct({
           args: S.optional(S.String),
           argsBlobId: S.optional(S.String),
-          finalInput: S.optional(S.Boolean),
-          dataFormat: S.optional(S.String),
+          finalInput: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          dataFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DATA_FORMAT_UNSPECIFIED"),
+          ),
           methodName: S.optional(S.String),
         }),
       ).annotate({ identifier: "FunctionInput" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          blobId: S.optional(S.String),
-          outcome: S.optional(S.String),
-          throughputBytesS: S.optional(S.String),
+          blobId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          outcome: S.optional(S.String).pipe(S.withDecodingDefaultKey("OUTCOME_UNSPECIFIED")),
+          throughputBytesS: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "BlobUploadResult" });
     case 2:
@@ -284,11 +286,11 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          idx: S.optional(S.Number),
+          idx: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           input: S.optional(__S(8, __c2, 0)),
-          r2Failed: S.optional(S.Boolean),
-          r2ThroughputBytesS: S.optional(S.String),
-          blobUploadResults: S.optional(__S(10, __c2, 2)),
+          r2Failed: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          r2ThroughputBytesS: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          blobUploadResults: S.optional(__S(10, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "FunctionPutInputsItem" });
   }
@@ -298,10 +300,10 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String),
-          parentInputId: S.optional(S.String),
+          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          parentInputId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           input: S.optional(__S(11, __c2, 3)),
-          proxied: S.optional(S.Boolean),
+          proxied: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AttemptStart", code: 200 }),
         ),
@@ -309,16 +311,16 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          backoffCoefficient: S.Number,
-          initialDelayMs: S.Number,
-          maxDelayMs: S.Number,
-          retries: S.Number,
+          backoffCoefficient: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          initialDelayMs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          maxDelayMs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          retries: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "FunctionRetryPolicy" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          attemptToken: S.String,
+          attemptToken: S.String.pipe(S.withDecodingDefaultKey("")),
           retryPolicy: S.optional(__S(13, __c3, 1)),
         }),
       ).annotate({ identifier: "StartAttemptResponse" });

@@ -624,11 +624,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(64, __c2, 0)),
-          virtualHosts: S.optional(__S(94, __c2, 30)),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          virtualHosts: S.optional(__S(94, __c2, 30)).pipe(S.withDecodingDefaultKey([])),
           routeOptions: S.optional(__S(89, __c2, 25)),
         }).pipe(
           T.Http({
@@ -648,20 +648,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(32, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(32, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(33, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -686,7 +686,7 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           value: S.optional(__S(66, __c2, 2)),
         }),
       ).annotate({ identifier: "HttpRouteHeaderMatch" });
@@ -695,10 +695,10 @@ function __c2(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          httpMethod: S.optional(__S(65, __c2, 1)),
+          httpMethod: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
           path: S.optional(__S(66, __c2, 2)),
-          headers: S.optional(__S(68, __c2, 4)),
-          queryParameters: S.optional(__S(68, __c2, 4)),
+          headers: S.optional(__S(68, __c2, 4)).pipe(S.withDecodingDefaultKey([])),
+          queryParameters: S.optional(__S(68, __c2, 4)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "HttpRouteMatch" });
     case 6:
@@ -718,20 +718,20 @@ function __c2(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          regex: S.optional(S.String),
-          substitute: S.optional(S.String),
+          regex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          substitute: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RegexMatchAndSubstitute" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          backendGroupId: S.optional(S.String),
+          backendGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           timeout: S.optional(S.String),
           idleTimeout: S.optional(S.String),
           hostRewrite: S.optional(S.String),
           autoHostRewrite: S.optional(S.Boolean),
-          prefixRewrite: S.optional(S.String),
-          upgradeTypes: S.optional(__S(65, __c2, 1)),
+          prefixRewrite: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          upgradeTypes: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
           rateLimit: S.optional(__S(71, __c2, 7)),
           regexRewrite: S.optional(__S(72, __c2, 8)),
         }),
@@ -739,13 +739,13 @@ function __c2(j: number): any {
     case 10:
       return S.suspend(() =>
         S.Struct({
-          replaceScheme: S.optional(S.String),
-          replaceHost: S.optional(S.String),
-          replacePort: S.optional(S.String),
+          replaceScheme: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          replaceHost: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          replacePort: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           replacePath: S.optional(S.String),
           replacePrefix: S.optional(S.String),
-          removeQuery: S.optional(S.Boolean),
-          responseCode: S.optional(S.String),
+          removeQuery: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          responseCode: S.optional(S.String).pipe(S.withDecodingDefaultKey("MOVED_PERMANENTLY")),
         }),
       ).annotate({ identifier: "RedirectAction" });
     case 11:
@@ -757,7 +757,7 @@ function __c2(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          status: S.optional(S.String),
+          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           body: S.optional(__S(75, __c2, 11)),
         }),
       ).annotate({ identifier: "DirectResponseAction" });
@@ -779,7 +779,7 @@ function __c2(j: number): any {
     case 15:
       return S.suspend(() =>
         S.Struct({
-          backendGroupId: S.optional(S.String),
+          backendGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           maxTimeout: S.optional(S.String),
           idleTimeout: S.optional(S.String),
           hostRewrite: S.optional(S.String),
@@ -790,7 +790,7 @@ function __c2(j: number): any {
     case 16:
       return S.suspend(() =>
         S.Struct({
-          status: S.optional(S.String),
+          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("OK")),
         }),
       ).annotate({ identifier: "GrpcStatusResponseAction" });
     case 17:
@@ -804,7 +804,7 @@ function __c2(j: number): any {
     case 18:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           append: S.optional(S.String),
           replace: S.optional(S.String),
           remove: S.optional(S.Boolean),
@@ -826,7 +826,7 @@ function __c2(j: number): any {
     case 22:
       return S.suspend(() =>
         S.Struct({
-          andPrincipals: S.optional(__S(85, __c2, 21)),
+          andPrincipals: S.optional(__S(85, __c2, 21)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Principals" });
     case 23:
@@ -834,35 +834,35 @@ function __c2(j: number): any {
     case 24:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String),
-          principals: S.optional(__S(87, __c2, 23)),
+          action: S.optional(S.String).pipe(S.withDecodingDefaultKey("ACTION_UNSPECIFIED")),
+          principals: S.optional(__S(87, __c2, 23)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "RBAC" });
     case 25:
       return S.suspend(() =>
         S.Struct({
-          modifyRequestHeaders: S.optional(__S(83, __c2, 19)),
-          modifyResponseHeaders: S.optional(__S(83, __c2, 19)),
+          modifyRequestHeaders: S.optional(__S(83, __c2, 19)).pipe(S.withDecodingDefaultKey([])),
+          modifyResponseHeaders: S.optional(__S(83, __c2, 19)).pipe(S.withDecodingDefaultKey([])),
           rbac: S.optional(__S(88, __c2, 24)),
-          securityProfileId: S.optional(S.String),
+          securityProfileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RouteOptions" });
     case 26:
       return S.suspend(() =>
         S.Struct({
-          httpHeader: S.optional(S.String),
-          issuerHeaderName: S.optional(S.String),
-          subjectHeaderName: S.optional(S.String),
+          httpHeader: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          issuerHeaderName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subjectHeaderName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ClientCertificateForward" });
     case 27:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           http: S.optional(__S(77, __c2, 13)),
           grpc: S.optional(__S(81, __c2, 17)),
           routeOptions: S.optional(__S(89, __c2, 25)),
-          disableSecurityProfile: S.optional(S.Boolean),
+          disableSecurityProfile: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           clientCertificateForward: S.optional(__S(90, __c2, 26)),
         }),
       ).annotate({ identifier: "Route" });
@@ -871,15 +871,15 @@ function __c2(j: number): any {
     case 29:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          authority: S.optional(__S(65, __c2, 1)),
-          routes: S.optional(__S(92, __c2, 28)),
-          modifyRequestHeaders: S.optional(__S(83, __c2, 19)),
-          modifyResponseHeaders: S.optional(__S(83, __c2, 19)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          authority: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          routes: S.optional(__S(92, __c2, 28)).pipe(S.withDecodingDefaultKey([])),
+          modifyRequestHeaders: S.optional(__S(83, __c2, 19)).pipe(S.withDecodingDefaultKey([])),
+          modifyResponseHeaders: S.optional(__S(83, __c2, 19)).pipe(S.withDecodingDefaultKey([])),
           routeOptions: S.optional(__S(89, __c2, 25)),
           rateLimit: S.optional(__S(71, __c2, 7)),
-          labels: S.optional(__S(64, __c2, 0)),
-          description: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "VirtualHost" });
     case 30:
@@ -891,7 +891,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()),
+          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -908,7 +908,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()),
+          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -925,12 +925,12 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          description: S.String,
-          folderId: S.String,
-          labels: __S(64, __c2, 0),
-          virtualHosts: __S(94, __c2, 30),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(64, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          virtualHosts: __S(94, __c2, 30).pipe(S.withDecodingDefaultKey([])),
           createdAt: S.optional(S.String),
           routeOptions: S.optional(__S(89, __c2, 25)),
         }),
@@ -942,10 +942,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -960,8 +960,8 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          httpRouters: __S(193, __c6, 1),
-          nextPageToken: S.String,
+          httpRouters: __S(193, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListHttpRoutersResponse" });
   }
@@ -971,9 +971,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -988,8 +988,8 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(225, __c7, 1),
-          nextPageToken: S.String,
+          operations: __S(225, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -999,12 +999,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()),
+          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(64, __c2, 0)),
-          virtualHosts: S.optional(__S(94, __c2, 30)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          virtualHosts: S.optional(__S(94, __c2, 30)).pipe(S.withDecodingDefaultKey([])),
           routeOptions: S.optional(__S(89, __c2, 25)),
         }).pipe(
           T.Http({

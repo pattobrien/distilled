@@ -1,3 +1,4 @@
+import { ResponseValidation } from "@distilled.cloud/core";
 import { mockHttpClient } from "@distilled.cloud/dev/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -8,6 +9,7 @@ import { fromToken, resolveConfig } from "../src/credentials.ts";
 import { baseUrlFor, hostFor } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
 import * as compute from "../src/unstable-services/compute.ts";
+import * as computeCommand from "../src/unstable-services/compute_command.ts";
 import * as githubProfile from "../src/unstable-services/github_profile.ts";
 import * as vault from "../src/unstable-services/vault.ts";
 
@@ -184,5 +186,25 @@ describe("pagination", () => {
       "b",
     ]);
     expect(seen.map((r) => JSON.parse(bodyOf(r)))).toEqual([{}, { paginationCursor: "c1" }]);
+  });
+});
+
+describe("proto3 defaults", () => {
+  test("a field the response leaves out decodes to its default", async () => {
+    const result = await call(computeCommand.runCommandSync({ instanceId: "abc" }), {
+      body: "{}",
+    });
+    expect(result).toMatchObject({
+      _tag: "Success",
+      success: { stdout: "", stderr: "", exitCode: 0 },
+    });
+  });
+
+  test("an omitted list decodes to [] under strict validation", async () => {
+    const result = await call(
+      compute.listIngresses({ instanceId: "abc" }).pipe(Effect.provide(ResponseValidation.strict)),
+      { body: "{}" },
+    );
+    expect(result).toMatchObject({ _tag: "Success", success: { allocatedIngresses: [] } });
   });
 });

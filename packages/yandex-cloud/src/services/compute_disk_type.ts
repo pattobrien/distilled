@@ -115,7 +115,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskTypeId: S.String.pipe(T.Label()),
+          diskTypeId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -134,9 +134,9 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
-          zoneIds: __S(4, __c1, 0),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneIds: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetDiskTypeResponse" });
   }
@@ -146,8 +146,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -162,8 +162,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          diskTypes: __S(9, __c2, 1),
-          nextPageToken: S.String,
+          diskTypes: __S(9, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDiskTypesResponse" });
   }

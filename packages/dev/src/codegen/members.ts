@@ -22,6 +22,14 @@ export const ADDITIONAL_PROPERTIES_TRAIT = "com.distilled.openapi#additionalProp
 export const DEFAULT_TRAIT = "smithy.api#default";
 
 /**
+ * Model metadata the proto converter sets: fields follow proto3 presence, so
+ * a message that leaves out a member with `@default` holds that default. The
+ * generator then emits the default on the member's schema, and the JSON
+ * decode fills it in.
+ */
+export const PROTO3_PRESENCE_METADATA = "com.distilled.proto#proto3Presence";
+
+/**
  * A server-streaming gRPC operation, whose output collects the stream as
  * `{ items }`; generated as `API.makeStreaming` (see the proto converter).
  */

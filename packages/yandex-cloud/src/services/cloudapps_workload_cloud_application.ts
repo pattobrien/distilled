@@ -130,8 +130,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String,
-          templateId: S.String,
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          templateId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CloudApplicationBillingSubscription" });
     case 1:
@@ -139,15 +139,15 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          subscriptions: __S(5, __c1, 1),
+          type: S.String.pipe(S.withDecodingDefaultKey("BILLING_TYPE_UNSPECIFIED")),
+          subscriptions: __S(5, __c1, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "CloudApplicationBilling" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          status: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           billing: S.optional(__S(6, __c1, 2)),
         }),
       ).annotate({ identifier: "GetCloudApplicationResponse" });
@@ -158,8 +158,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          workloadType: S.optional(S.String),
-          workloadId: S.optional(S.String),
+          workloadType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("WORKLOAD_TYPE_UNSPECIFIED"),
+          ),
+          workloadId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

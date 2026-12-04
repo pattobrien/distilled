@@ -301,13 +301,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          originGroupId: S.optional(S.String),
-          source: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          originGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enabled: S.optional(S.Boolean),
           backup: S.optional(S.Boolean),
           meta: S.optional(__S(10, __c2, 2)),
-          providerType: S.optional(S.String),
+          providerType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -326,20 +326,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -352,13 +352,13 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OriginNamedMeta" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OriginBalancerMeta" });
     case 2:
@@ -377,8 +377,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          originId: S.String.pipe(T.Label()),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          originId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -395,8 +395,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          originId: S.String.pipe(T.Label()),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          originId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -413,13 +413,13 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          originGroupId: S.String,
-          source: S.String,
-          enabled: S.Boolean,
-          backup: S.Boolean,
+          id: S.String.pipe(S.withDecodingDefaultKey("0")),
+          originGroupId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          source: S.String.pipe(S.withDecodingDefaultKey("")),
+          enabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          backup: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           meta: S.optional(__S(10, __c2, 2)),
-          providerType: S.String,
+          providerType: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetOriginResponse" });
   }
@@ -429,8 +429,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          originGroupId: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          originGroupId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -445,7 +445,7 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          origins: __S(25, __c6, 1),
+          origins: __S(25, __c6, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListOriginsResponse" });
   }
@@ -455,11 +455,11 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          originId: S.String.pipe(T.Label()),
-          source: S.optional(S.String),
-          enabled: S.optional(S.Boolean),
-          backup: S.optional(S.Boolean),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          originId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          backup: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           meta: S.optional(__S(10, __c2, 2)),
         }).pipe(
           T.Http({

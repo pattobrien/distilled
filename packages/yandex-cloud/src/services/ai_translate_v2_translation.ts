@@ -162,9 +162,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          text: S.optional(S.String),
-          languageCodeHints: S.optional(__S(8, __c1, 0)),
-          folderId: S.optional(S.String),
+          text: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          languageCodeHints: S.optional(__S(8, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -177,7 +177,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          languageCode: S.String,
+          languageCode: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DetectLanguageResponse" });
   }
@@ -193,7 +193,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -206,8 +206,8 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.String,
-          name: S.String,
+          code: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Language" });
     case 2:
@@ -215,7 +215,7 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          languages: __S(18, __c2, 2),
+          languages: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListLanguagesResponse" });
   }
@@ -225,9 +225,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sourceText: S.optional(S.String),
-          translatedText: S.optional(S.String),
-          exact: S.optional(S.Boolean),
+          sourceText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          translatedText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          exact: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GlossaryPair" });
     case 1:
@@ -235,7 +235,7 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          glossaryPairs: S.optional(__S(25, __c3, 1)),
+          glossaryPairs: S.optional(__S(25, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GlossaryData" });
     case 3:
@@ -247,14 +247,14 @@ function __c3(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          sourceLanguageCode: S.optional(S.String),
-          targetLanguageCode: S.optional(S.String),
-          format: S.optional(S.String),
-          texts: S.optional(__S(8, __c1, 0)),
-          folderId: S.optional(S.String),
-          model: S.optional(S.String),
+          sourceLanguageCode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          targetLanguageCode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          format: S.optional(S.String).pipe(S.withDecodingDefaultKey("FORMAT_UNSPECIFIED")),
+          texts: S.optional(__S(8, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           glossaryConfig: S.optional(__S(27, __c3, 3)),
-          speller: S.optional(S.Boolean),
+          speller: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -267,8 +267,8 @@ function __c3(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          text: S.String,
-          detectedLanguageCode: S.String,
+          text: S.String.pipe(S.withDecodingDefaultKey("")),
+          detectedLanguageCode: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TranslatedText" });
     case 6:
@@ -276,7 +276,7 @@ function __c3(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          translations: __S(30, __c3, 6),
+          translations: __S(30, __c3, 6).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TranslateTranslationResponse" });
   }

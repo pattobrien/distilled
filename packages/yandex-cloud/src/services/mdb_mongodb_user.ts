@@ -404,18 +404,20 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          permissions: S.optional(__S(12, __c3, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          permissions: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           generatePassword: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
-          authType: S.optional(S.String),
+          authType: S.optional(S.String).pipe(S.withDecodingDefaultKey("AUTH_TYPE_UNSPECIFIED")),
           deletionProtection: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UserSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           userSpec: S.optional(__S(0, __c0, 0)),
         }).pipe(
           T.Http({
@@ -435,20 +437,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -463,8 +465,8 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          databaseName: S.optional(S.String),
-          roles: S.optional(__S(8, __c2, 0)),
+          databaseName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          roles: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Permission" });
   }
@@ -480,8 +482,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -498,8 +500,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -516,17 +518,17 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String,
+          connectionId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ConnectionManager" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          clusterId: S.String,
-          permissions: __S(12, __c3, 0),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(S.withDecodingDefaultKey("")),
+          permissions: __S(12, __c3, 0).pipe(S.withDecodingDefaultKey([])),
           connectionManager: S.optional(__S(24, __c6, 0)),
-          authType: S.String,
+          authType: S.String.pipe(S.withDecodingDefaultKey("AUTH_TYPE_UNSPECIFIED")),
           deletionProtection: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "GetUserResponse" });
@@ -537,8 +539,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           permission: S.optional(__S(9, __c2, 1)),
         }).pipe(
           T.Http({
@@ -556,9 +558,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -573,8 +575,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          users: __S(33, __c8, 1),
-          nextPageToken: S.String,
+          users: __S(33, __c8, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListUsersResponse" });
   }
@@ -584,9 +586,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
-          databaseName: S.optional(S.String),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          databaseName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -603,11 +605,13 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          permissions: S.optional(__S(12, __c3, 0)),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          permissions: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           generatePassword: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
           deletionProtection: S.optional(S.Boolean),
         }).pipe(

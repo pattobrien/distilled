@@ -2557,36 +2557,40 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          imageRef: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           instanceShape: S.optional(__S(930, __c58, 2)),
-          site: S.optional(S.String),
-          volumeName: S.optional(S.String),
-          volumeSizeGb: S.optional(S.String),
-          cacheVolumeSizeGb: S.optional(S.String),
-          repository: S.optional(S.String),
-          privateFeatures: S.optional(__S(880, __c55, 0)),
-          enabledFeatures: S.optional(__S(880, __c55, 0)),
+          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          cacheVolumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          privateFeatures: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          enabledFeatures: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
           features: S.optional(__S(864, __c54, 0)),
-          imageName: S.optional(S.String),
+          imageName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           versionControl: S.optional(__S(933, __c58, 5)),
           busyEnsureMinimumDuration: S.optional(S.String),
-          accessMode: S.optional(S.String),
-          sessions: S.optional(__S(897, __c56, 1)),
+          accessMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED"),
+          ),
+          sessions: S.optional(__S(897, __c56, 1)).pipe(S.withDecodingDefaultKey([])),
           integrations: S.optional(__S(936, __c58, 8)),
-          documentedPurpose: S.optional(S.String),
+          documentedPurpose: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ephemeral: S.optional(__S(944, __c59, 0)),
           privileged: S.optional(S.Boolean),
-          environment: S.optional(__S(913, __c57, 1)),
+          environment: S.optional(__S(913, __c57, 1)).pipe(S.withDecodingDefaultKey([])),
           networkPolicy: S.optional(__S(939, __c58, 11)),
-          ports: S.optional(__S(866, __c54, 2)),
-          labels: S.optional(__S(929, __c58, 1)),
-          initScript: S.optional(S.String),
+          ports: S.optional(__S(866, __c54, 2)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(929, __c58, 1)).pipe(S.withDecodingDefaultKey([])),
+          initScript: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           instanceEventCallback: S.optional(__S(851, __c53, 3)),
-          persistenceMode: S.optional(S.String),
-          services: S.optional(__S(870, __c54, 6)),
+          persistenceMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PERSISTENCE_MODE_UNSPECIFIED"),
+          ),
+          services: S.optional(__S(870, __c54, 6)).pipe(S.withDecodingDefaultKey([])),
           workloadToken: S.optional(__S(940, __c58, 12)),
-          activate: S.optional(S.Boolean),
+          activate: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           activateExperimental: S.optional(__S(962, __c60, 2)),
         }).pipe(
           T.Http({
@@ -2604,7 +2608,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           devbox: S.optional(__S(1012, __c63, 4)),
-          instanceId: S.String,
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateResponse" });
   }
@@ -2631,8 +2635,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageRef: S.optional(S.String),
-          imageName: S.optional(S.String),
+          imageRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DevboxTemplateSpecInstanceSpecLinuxInstanceSpec" });
     case 1:
@@ -2645,21 +2649,21 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          endpoint: S.optional(S.String),
-          outpostId: S.optional(S.String),
+          endpoint: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          outpostId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DevboxTemplateSpecExperimentalDevinOutpostSpec" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          poolName: S.optional(S.String),
+          poolName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DevboxTemplateSpecExperimentalCursorWorkerSpec" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String),
-          webhookId: S.optional(S.String),
+          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          webhookId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DevboxTemplateSpecExperimentalClaudeEnvironmentSpec" });
     case 5:
@@ -2673,26 +2677,30 @@ function __c3(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           instance: S.optional(__S(49, __c3, 1)),
           site: S.optional(S.String),
           ephemeral: S.optional(__S(944, __c59, 0)),
           versionControl: S.optional(__S(933, __c58, 5)),
-          environment: S.optional(__S(913, __c57, 1)),
+          environment: S.optional(__S(913, __c57, 1)).pipe(S.withDecodingDefaultKey([])),
           busyEnsureMinimumDuration: S.optional(S.String),
           integrations: S.optional(__S(936, __c58, 8)),
           networkPolicy: S.optional(__S(939, __c58, 11)),
-          volumeSizeGb: S.optional(S.String),
+          volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           experimental: S.optional(__S(53, __c3, 5)),
-          description: S.optional(S.String),
-          accessMode: S.optional(S.String),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          accessMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED"),
+          ),
           features: S.optional(__S(864, __c54, 0)),
-          ports: S.optional(__S(866, __c54, 2)),
-          type: S.optional(S.String),
-          sessions: S.optional(__S(897, __c56, 1)),
-          initScript: S.optional(S.String),
-          persistenceMode: S.optional(S.String),
-          services: S.optional(__S(870, __c54, 6)),
+          ports: S.optional(__S(866, __c54, 2)).pipe(S.withDecodingDefaultKey([])),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          sessions: S.optional(__S(897, __c56, 1)).pipe(S.withDecodingDefaultKey([])),
+          initScript: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          persistenceMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PERSISTENCE_MODE_UNSPECIFIED"),
+          ),
+          services: S.optional(__S(870, __c54, 6)).pipe(S.withDecodingDefaultKey([])),
           privileged: S.optional(S.Boolean),
           workloadToken: S.optional(__S(940, __c58, 12)),
         }),
@@ -2700,8 +2708,8 @@ function __c3(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          version: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
           spec: S.optional(__S(54, __c3, 6)),
@@ -2714,12 +2722,22 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          devinConnectCode: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          devinConnectState: S.optional(S.String),
-          cursorApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          claudeApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          claudeEnvironmentKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          claudeWebhookSigningKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          devinConnectCode: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          devinConnectState: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cursorApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          claudeApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          claudeEnvironmentKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          claudeWebhookSigningKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }),
       ).annotate({ identifier: "CreateBlueprintRequestExperimental" });
   }
@@ -2739,13 +2757,13 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          blueprintId: S.optional(S.String),
-          activate: S.optional(S.Boolean),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          blueprintId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          activate: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           activateExperimental: S.optional(__S(962, __c60, 2)),
-          documentedPurpose: S.optional(S.String),
+          documentedPurpose: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           overrides: S.optional(__S(112, __c7, 0)),
-          labels: S.optional(__S(929, __c58, 1)),
+          labels: S.optional(__S(929, __c58, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2761,8 +2779,10 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          site: S.optional(S.String),
-          accessMode: S.optional(S.String),
+          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          accessMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "CreateFromBlueprintRequestOverrides" });
   }
@@ -2772,12 +2792,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          fromDevbox: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fromDevbox: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           instanceShape: S.optional(__S(930, __c58, 2)),
-          snapshotId: S.optional(S.String),
-          documentedPurpose: S.optional(S.String),
-          labels: S.optional(__S(929, __c58, 1)),
+          snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          documentedPurpose: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(929, __c58, 1)).pipe(S.withDecodingDefaultKey([])),
           activateExperimental: S.optional(__S(962, __c60, 2)),
         }).pipe(
           T.Http({
@@ -2794,13 +2814,13 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          templateId: S.optional(S.String),
-          activate: S.optional(S.Boolean),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          templateId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          activate: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           activateExperimental: S.optional(__S(962, __c60, 2)),
-          documentedPurpose: S.optional(S.String),
+          documentedPurpose: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           overrides: S.optional(__S(112, __c7, 0)),
-          labels: S.optional(__S(929, __c58, 1)),
+          labels: S.optional(__S(929, __c58, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2828,7 +2848,7 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateIntegrationResponse" });
   }
@@ -2838,11 +2858,17 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          claudeApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          claudeEnvironmentId: S.optional(S.String),
-          claudeEnvironmentKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          claudeWebhookSigningKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          nscWebhookId: S.optional(S.String),
+          claudeApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          claudeEnvironmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          claudeEnvironmentKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          claudeWebhookSigningKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          nscWebhookId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ClaudeIntegrationSpec" });
   }
@@ -2852,7 +2878,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2895,7 +2921,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2911,10 +2937,10 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          digest: S.optional(S.String),
-          version: S.optional(S.String),
-          name: S.optional(S.String),
-          id: S.optional(S.String),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2932,24 +2958,24 @@ function __c17(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          dockerfile: S.optional(S.String),
-          buildRef: S.optional(S.String),
+          dockerfile: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          buildRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageSource" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          repository: S.String,
-          digest: S.String,
-          originalDigest: S.String,
+          repository: S.String.pipe(S.withDecodingDefaultKey("")),
+          digest: S.String.pipe(S.withDecodingDefaultKey("")),
+          originalDigest: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          description: S.String,
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(1001, __c62, 9)),
-          flag: __S(272, __c17, 0),
-          version: S.String,
+          flag: __S(272, __c17, 0).pipe(S.withDecodingDefaultKey([])),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
           source: S.optional(__S(273, __c17, 1)),
-          name: S.String,
-          id: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "Image" });
@@ -2987,7 +3013,7 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2999,7 +3025,7 @@ function __c20(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          devboxes: __S(336, __c21, 0),
+          devboxes: __S(336, __c21, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ExpireResponse" });
   }
@@ -3015,7 +3041,7 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3031,10 +3057,10 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
-          digest: S.optional(S.String),
-          name: S.optional(S.String),
-          version: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3050,7 +3076,7 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3066,11 +3092,11 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          includeSshCredentials: S.optional(S.Boolean),
-          returnActivatedInstance: S.optional(S.Boolean),
-          id: S.optional(S.String),
-          idOrName: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          includeSshCredentials: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          returnActivatedInstance: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          idOrName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3083,8 +3109,8 @@ function __c25(j: number): any {
       return S.suspend(() =>
         S.Struct({
           devbox: S.optional(__S(1012, __c63, 4)),
-          privateSshKey: S.String.pipe(T.SensitiveValue({})),
-          instanceId: S.String,
+          privateSshKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FetchResponse" });
   }
@@ -3094,7 +3120,7 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3121,7 +3147,7 @@ function __c27(j: number): any {
       return S.suspend(() =>
         S.Struct({
           defaults: S.optional(__S(448, __c28, 0)),
-          metadataVersion: S.String,
+          metadataVersion: S.String.pipe(S.withDecodingDefaultKey("0")),
           byPolicy: S.optional(__S(448, __c28, 0)),
         }),
       ).annotate({ identifier: "FetchDefaultsResponse" });
@@ -3133,13 +3159,15 @@ function __c28(j: number): any {
       return S.suspend(() =>
         S.Struct({
           instanceShape: S.optional(__S(930, __c58, 2)),
-          imageName: S.optional(S.String),
+          imageName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           versionControl: S.optional(__S(933, __c58, 5)),
           busyEnsureMinimumDuration: S.optional(S.String),
-          accessMode: S.optional(S.String),
+          accessMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED"),
+          ),
           integrations: S.optional(__S(936, __c58, 8)),
-          enabledFeatures: S.optional(__S(880, __c55, 0)),
-          volumeSizeGb: S.optional(S.String),
+          enabledFeatures: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           networkPolicy: S.optional(__S(939, __c58, 11)),
           workloadToken: S.optional(__S(940, __c58, 12)),
         }),
@@ -3151,7 +3179,7 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3167,9 +3195,9 @@ function __c30(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          year: S.optional(S.Number),
-          month: S.optional(S.Number),
-          day: S.optional(S.Number),
+          year: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          month: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          day: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetUsageRequestDate" });
     case 1:
@@ -3188,11 +3216,11 @@ function __c30(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          year: S.Number,
-          month: S.Number,
-          day: S.Number,
-          activeCount: S.Number,
-          activeCountForUser: S.Number,
+          year: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          month: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          day: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          activeCount: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          activeCountForUser: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetUsageResponseDataPoint" });
     case 3:
@@ -3200,9 +3228,9 @@ function __c30(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          perDay: __S(483, __c30, 3),
-          maximumCount: S.Number,
-          maximumCountPerUser: S.Number,
+          perDay: __S(483, __c30, 3).pipe(S.withDecodingDefaultKey([])),
+          maximumCount: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          maximumCountPerUser: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetUsageResponse" });
   }
@@ -3212,7 +3240,7 @@ function __c31(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageRef: S.optional(S.String),
+          imageRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3226,13 +3254,13 @@ function __c31(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          optimizedKinds: __S(880, __c55, 0),
-          user: S.String,
-          env: __S(497, __c31, 1),
-          version: S.String,
+          optimizedKinds: __S(880, __c55, 0).pipe(S.withDecodingDefaultKey([])),
+          user: S.String.pipe(S.withDecodingDefaultKey("")),
+          env: __S(497, __c31, 1).pipe(S.withDecodingDefaultKey({})),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
           spec: S.optional(__S(1001, __c62, 9)),
           versionCreatedAt: S.optional(S.String),
-          optimizedSites: __S(880, __c55, 0),
+          optimizedSites: __S(880, __c55, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "InspectImageResponse" });
   }
@@ -3242,16 +3270,16 @@ function __c32(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(880, __c55, 0)),
-          op: S.optional(S.String),
+          values: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
-          op: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNKNOWN")),
         }),
       ).annotate({ identifier: "LabelFilterEntry" });
     case 2:
@@ -3259,7 +3287,7 @@ function __c32(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          anyOf: S.optional(__S(514, __c32, 2)),
+          anyOf: S.optional(__S(514, __c32, 2)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListRequestLabelFilter" });
     case 4:
@@ -3267,14 +3295,16 @@ function __c32(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           matchCreator: S.optional(__S(512, __c32, 0)),
           matchImageName: S.optional(__S(512, __c32, 0)),
           matchImageRef: S.optional(__S(512, __c32, 0)),
-          orderBy: S.optional(S.String),
-          matchEphemeral: S.optional(S.String),
-          maxEntries: S.optional(S.String),
-          matchLabels: S.optional(__S(516, __c32, 4)),
+          orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
+          matchEphemeral: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("EPHEMERAL_FILTER_UNKNOWN"),
+          ),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          matchLabels: S.optional(__S(516, __c32, 4)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3286,8 +3316,8 @@ function __c32(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String,
-          devboxes: __S(336, __c21, 0),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          devboxes: __S(336, __c21, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListResponse" });
   }
@@ -3297,9 +3327,9 @@ function __c33(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          orderBy: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3311,8 +3341,8 @@ function __c33(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          blueprints: __S(544, __c34, 0),
-          paginationCursor: S.String,
+          blueprints: __S(544, __c34, 0).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBlueprintsResponse" });
   }
@@ -3340,7 +3370,7 @@ function __c35(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          features: __S(561, __c35, 1),
+          features: __S(561, __c35, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListComposableFeaturesResponse" });
   }
@@ -3350,10 +3380,10 @@ function __c36(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          iconUrl: S.optional(S.String),
-          description: S.optional(S.String),
-          builtin: S.optional(S.Boolean),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          iconUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          builtin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ComposableFeature" });
   }
@@ -3363,8 +3393,8 @@ function __c37(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          includeBuiltin: S.optional(S.Boolean),
-          pagionationCursor: S.optional(S.String),
+          includeBuiltin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          pagionationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3378,8 +3408,8 @@ function __c37(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String,
-          image: __S(593, __c37, 1),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          image: __S(593, __c37, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListImagesResponse" });
   }
@@ -3399,7 +3429,7 @@ function __c38(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
           claude: S.optional(__S(176, __c11, 0)),
@@ -3410,7 +3440,7 @@ function __c38(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          integrations: __S(610, __c38, 2),
+          integrations: __S(610, __c38, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListIntegrationsResponse" });
   }
@@ -3420,8 +3450,8 @@ function __c39(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          idOrName: S.optional(S.String),
-          orderBy: S.optional(S.String),
+          idOrName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3433,17 +3463,17 @@ function __c39(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          usedBytes: S.String,
-          snapshotFrom: S.String,
-          completedSnapshot: S.String,
-          netNewUsedBytes: S.String,
-          attachedInstanceId: S.String,
+          usedBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          snapshotFrom: S.String.pipe(S.withDecodingDefaultKey("")),
+          completedSnapshot: S.String.pipe(S.withDecodingDefaultKey("")),
+          netNewUsedBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          attachedInstanceId: S.String.pipe(S.withDecodingDefaultKey("")),
           releasedAt: S.optional(S.String),
-          releasedReason: S.String,
+          releasedReason: S.String.pipe(S.withDecodingDefaultKey("")),
           abandonedAt: S.optional(S.String),
-          metadataVersion: S.String,
+          metadataVersion: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PersistentVolumeSnapshot" });
     case 2:
@@ -3451,7 +3481,7 @@ function __c39(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          snapshots: __S(626, __c39, 2),
+          snapshots: __S(626, __c39, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListSnapshotsResponse" });
   }
@@ -3461,9 +3491,9 @@ function __c40(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          orderBy: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3475,8 +3505,8 @@ function __c40(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          templates: __S(544, __c34, 0),
-          paginationCursor: S.String,
+          templates: __S(544, __c34, 0).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTemplatesResponse" });
   }
@@ -3496,9 +3526,9 @@ function __c41(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          site: S.String,
-          label: S.String,
-          platforms: __S(880, __c55, 0),
+          site: S.String.pipe(S.withDecodingDefaultKey("")),
+          label: S.String.pipe(S.withDecodingDefaultKey("")),
+          platforms: __S(880, __c55, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "MetadataResponseSite" });
     case 2:
@@ -3506,7 +3536,7 @@ function __c41(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          sites: __S(658, __c41, 2),
+          sites: __S(658, __c41, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "MetadataResponse" });
   }
@@ -3530,10 +3560,10 @@ function __c43(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          script: S.optional(S.String),
-          scriptSource: S.optional(S.String),
-          interpreter: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          script: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scriptSource: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          interpreter: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FeatureSpecRunScript" });
     case 1:
@@ -3541,8 +3571,8 @@ function __c43(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          port: S.optional(S.Number),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "FeatureSpecExportedPort" });
     case 3:
@@ -3550,11 +3580,11 @@ function __c43(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          onCreate: S.optional(__S(689, __c43, 1)),
-          sessions: S.optional(__S(897, __c56, 1)),
-          includeInPath: S.optional(__S(880, __c55, 0)),
-          exportedPorts: S.optional(__S(691, __c43, 3)),
-          onStartup: S.optional(__S(689, __c43, 1)),
+          onCreate: S.optional(__S(689, __c43, 1)).pipe(S.withDecodingDefaultKey([])),
+          sessions: S.optional(__S(897, __c56, 1)).pipe(S.withDecodingDefaultKey([])),
+          includeInPath: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          exportedPorts: S.optional(__S(691, __c43, 3)).pipe(S.withDecodingDefaultKey([])),
+          onStartup: S.optional(__S(689, __c43, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "FeatureSpec" });
     case 5:
@@ -3577,8 +3607,8 @@ function __c44(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          idOrName: S.optional(S.String),
-          leaseId: S.optional(S.String),
+          idOrName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          leaseId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3594,7 +3624,7 @@ function __c45(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3610,7 +3640,7 @@ function __c46(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3626,11 +3656,11 @@ function __c47(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           instanceShape: S.optional(__S(930, __c58, 2)),
           busyEnsureMinimumDuration: S.optional(S.String),
           integrations: S.optional(__S(936, __c58, 8)),
-          volumeSizeGb: S.optional(S.String),
+          volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           privileged: S.optional(S.Boolean),
           networkPolicy: S.optional(__S(939, __c58, 11)),
           httpAccessMode: S.optional(__S(1010, __c63, 2)),
@@ -3655,7 +3685,7 @@ function __c48(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           spec: S.optional(__S(54, __c3, 6)),
           experimental: S.optional(__S(64, __c4, 0)),
         }).pipe(
@@ -3674,7 +3704,7 @@ function __c49(j: number): any {
       return S.suspend(() =>
         S.Struct({
           defaults: S.optional(__S(448, __c28, 0)),
-          matchMetadataVersion: S.optional(S.String),
+          matchMetadataVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3696,7 +3726,7 @@ function __c50(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           spec: S.optional(__S(54, __c3, 6)),
           experimental: S.optional(__S(64, __c4, 0)),
         }).pipe(
@@ -3714,10 +3744,10 @@ function __c51(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageRef: S.optional(S.String),
-          description: S.optional(S.String),
+          imageRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(1001, __c62, 9)),
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           source: S.optional(__S(273, __c17, 1)),
         }).pipe(
           T.Http({
@@ -3734,43 +3764,47 @@ function __c52(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          imageRef: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           instanceShape: S.optional(__S(930, __c58, 2)),
-          site: S.optional(S.String),
-          volumeName: S.optional(S.String),
-          volumeSizeGb: S.optional(S.String),
-          cacheVolumeSizeGb: S.optional(S.String),
-          repository: S.optional(S.String),
-          privateFeatures: S.optional(__S(880, __c55, 0)),
-          enabledFeatures: S.optional(__S(880, __c55, 0)),
+          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          cacheVolumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          privateFeatures: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          enabledFeatures: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
           features: S.optional(__S(864, __c54, 0)),
-          imageName: S.optional(S.String),
+          imageName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           versionControl: S.optional(__S(933, __c58, 5)),
           busyEnsureMinimumDuration: S.optional(S.String),
-          accessMode: S.optional(S.String),
-          sessions: S.optional(__S(897, __c56, 1)),
+          accessMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED"),
+          ),
+          sessions: S.optional(__S(897, __c56, 1)).pipe(S.withDecodingDefaultKey([])),
           integrations: S.optional(__S(936, __c58, 8)),
-          documentedPurpose: S.optional(S.String),
+          documentedPurpose: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ephemeral: S.optional(__S(944, __c59, 0)),
           privileged: S.optional(S.Boolean),
-          environment: S.optional(__S(913, __c57, 1)),
+          environment: S.optional(__S(913, __c57, 1)).pipe(S.withDecodingDefaultKey([])),
           networkPolicy: S.optional(__S(939, __c58, 11)),
-          ports: S.optional(__S(866, __c54, 2)),
-          labels: S.optional(__S(929, __c58, 1)),
-          initScript: S.optional(S.String),
+          ports: S.optional(__S(866, __c54, 2)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(929, __c58, 1)).pipe(S.withDecodingDefaultKey([])),
+          initScript: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           instanceEventCallback: S.optional(__S(851, __c53, 3)),
-          persistenceMode: S.optional(S.String),
-          services: S.optional(__S(870, __c54, 6)),
+          persistenceMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PERSISTENCE_MODE_UNSPECIFIED"),
+          ),
+          services: S.optional(__S(870, __c54, 6)).pipe(S.withDecodingDefaultKey([])),
           workloadToken: S.optional(__S(940, __c58, 12)),
-          activate: S.optional(S.Boolean),
+          activate: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           activateExperimental: S.optional(__S(962, __c60, 2)),
         }),
       ).annotate({ identifier: "CreateRequest2" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           create: S.optional(__S(832, __c52, 0)),
         }).pipe(
           T.Http({
@@ -3784,9 +3818,9 @@ function __c52(j: number): any {
       return S.suspend(() =>
         S.Struct({
           devbox: S.optional(__S(1012, __c63, 4)),
-          instanceId: S.String,
-          leaseId: S.String,
-          outcome: S.String,
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          leaseId: S.String.pipe(S.withDecodingDefaultKey("")),
+          outcome: S.String.pipe(S.withDecodingDefaultKey("LEASE_OUTCOME_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "AcquireLeaseResponse" });
   }
@@ -3796,15 +3830,15 @@ function __c53(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          static: S.optional(S.String),
-          fromSecretId: S.optional(S.String),
+          static: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fromSecretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ResolvableValue" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           valueFrom: S.optional(__S(848, __c53, 0)),
         }),
       ).annotate({ identifier: "HttpHeader" });
@@ -3813,9 +3847,9 @@ function __c53(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          postUrl: S.optional(S.String),
-          headers: S.optional(__S(850, __c53, 2)),
-          signWithSecretId: S.optional(S.String),
+          postUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          headers: S.optional(__S(850, __c53, 2)).pipe(S.withDecodingDefaultKey([])),
+          signWithSecretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "HttpCallbackEndpoint" });
   }
@@ -3825,15 +3859,15 @@ function __c54(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(__S(880, __c55, 0)),
+          enabled: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Features" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          number: S.optional(S.Number),
-          kind: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          number: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("KIND_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "PortSpec" });
     case 2:
@@ -3841,24 +3875,24 @@ function __c54(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          absolute: S.optional(S.String),
-          workspaceRelative: S.optional(S.String),
+          absolute: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          workspaceRelative: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ServiceSpecCwd" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          executable: S.optional(S.String),
-          args: S.optional(__S(880, __c55, 0)),
+          executable: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          args: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
           cwd: S.optional(__S(867, __c54, 3)),
         }),
       ).annotate({ identifier: "ServiceSpecCommand" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           command: S.optional(__S(868, __c54, 4)),
-          ports: S.optional(__S(866, __c54, 2)),
+          ports: S.optional(__S(866, __c54, 2)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ServiceSpec" });
     case 6:
@@ -3876,9 +3910,9 @@ function __c56(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          emoji: S.optional(S.String),
-          command: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          emoji: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          command: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BlueprintSpecSessionSpec" });
     case 1:
@@ -3890,9 +3924,9 @@ function __c57(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
-          fromSecretId: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fromSecretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BlueprintSpecEnvVar" });
     case 1:
@@ -3904,8 +3938,8 @@ function __c58(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Label" });
     case 1:
@@ -3913,19 +3947,21 @@ function __c58(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          virtualCpu: S.optional(S.Number),
-          memoryMegabytes: S.optional(S.Number),
-          machineArch: S.optional(S.String),
-          os: S.optional(S.String),
-          selectors: S.optional(__S(929, __c58, 1)),
+          virtualCpu: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          memoryMegabytes: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          machineArch: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          os: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          selectors: S.optional(__S(929, __c58, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "InstanceShape" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
-          ref: S.optional(S.String),
-          checkoutMethod: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ref: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          checkoutMethod: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CHECKOUT_METHOD_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "VersionControlSpecGitRepositorySpec" });
     case 4:
@@ -3933,23 +3969,25 @@ function __c58(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          gitRepository: S.optional(S.String),
-          ref: S.optional(S.String),
-          checkoutMethod: S.optional(S.String),
-          repositories: S.optional(__S(932, __c58, 4)),
+          gitRepository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ref: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          checkoutMethod: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CHECKOUT_METHOD_UNSPECIFIED"),
+          ),
+          repositories: S.optional(__S(932, __c58, 4)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "VersionControlSpec" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          fromSpec: S.optional(S.String),
+          fromSpec: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "IntegrationsTailscaleIntegration" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          integrationId: S.optional(S.String),
-          claudeSessionId: S.optional(S.String),
+          integrationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          claudeSessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "IntegrationsClaudeIntegration" });
     case 8:
@@ -3962,14 +4000,14 @@ function __c58(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          allowed: S.optional(__S(880, __c55, 0)),
-          advisory: S.optional(S.Boolean),
+          allowed: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          advisory: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "NetworkPolicySpecEgressDomains" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "NetworkPolicySpecEgressPolicy" });
     case 11:
@@ -3982,7 +4020,9 @@ function __c58(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          accessLevel: S.optional(S.String),
+          accessLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_LEVEL_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "WorkloadTokenSpec" });
   }
@@ -4002,28 +4042,32 @@ function __c60(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          sessionId: S.optional(S.String),
-          host: S.optional(S.String),
-          remoteBinarySha: S.optional(S.String),
+          connectToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          host: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          remoteBinarySha: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ActivateRequestExperimentalDevinOutposts" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          accessToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          workerId: S.optional(S.String),
-          poolName: S.optional(S.String),
-          requestId: S.optional(S.String),
+          accessToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          workerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          poolName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          requestId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ActivateRequestExperimentalCursorWorker" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          agentImageref: S.optional(S.String),
-          bakeImageref: S.optional(S.String),
-          opaqueFeatures: S.optional(__S(880, __c55, 0)),
-          enableDbus: S.optional(S.Boolean),
+          agentImageref: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          bakeImageref: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          opaqueFeatures: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          enableDbus: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           devinOutposts: S.optional(__S(960, __c60, 0)),
           cursorWorker: S.optional(__S(961, __c60, 1)),
           claudeAgent: S.optional(__S(976, __c61, 0)),
@@ -4044,8 +4088,8 @@ function __c62(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          port: S.optional(S.Number),
-          label: S.optional(S.String),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          label: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BlueprintSpecPortForward" });
     case 1:
@@ -4053,14 +4097,14 @@ function __c62(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          command: S.optional(S.String),
-          args: S.optional(__S(880, __c55, 0)),
+          command: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          args: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "BlueprintSpecOpRunCommand" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          script: S.optional(S.String),
+          script: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BlueprintSpecOpRunScript" });
     case 4:
@@ -4075,8 +4119,8 @@ function __c62(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          mountPath: S.optional(S.String),
-          volumeName: S.optional(S.String),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BlueprintSpecVolume" });
     case 7:
@@ -4084,32 +4128,32 @@ function __c62(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          uid: S.optional(S.Number),
-          user: S.optional(S.String),
+          uid: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          user: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BlueprintSpecUserOrUid" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          remoteUser: S.optional(S.String),
-          shell: S.optional(S.String),
-          portForwards: S.optional(__S(993, __c62, 1)),
-          privileged: S.optional(S.Boolean),
-          capAdd: S.optional(__S(880, __c55, 0)),
-          securityOpt: S.optional(__S(880, __c55, 0)),
-          environment: S.optional(__S(913, __c57, 1)),
-          onCreate: S.optional(__S(997, __c62, 5)),
-          onStartup: S.optional(__S(997, __c62, 5)),
-          includeInPath: S.optional(__S(880, __c55, 0)),
-          volumes: S.optional(__S(999, __c62, 7)),
-          wholeSystemPersistency: S.optional(S.Boolean),
-          cacheVolumeTag: S.optional(S.String),
-          cacheVolumeSizeGb: S.optional(S.String),
+          remoteUser: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          shell: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          portForwards: S.optional(__S(993, __c62, 1)).pipe(S.withDecodingDefaultKey([])),
+          privileged: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          capAdd: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          securityOpt: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          environment: S.optional(__S(913, __c57, 1)).pipe(S.withDecodingDefaultKey([])),
+          onCreate: S.optional(__S(997, __c62, 5)).pipe(S.withDecodingDefaultKey([])),
+          onStartup: S.optional(__S(997, __c62, 5)).pipe(S.withDecodingDefaultKey([])),
+          includeInPath: S.optional(__S(880, __c55, 0)).pipe(S.withDecodingDefaultKey([])),
+          volumes: S.optional(__S(999, __c62, 7)).pipe(S.withDecodingDefaultKey([])),
+          wholeSystemPersistency: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          cacheVolumeTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cacheVolumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           dockerSockUser: S.optional(__S(1000, __c62, 8)),
-          setupDockerClient: S.optional(S.Boolean),
-          workspaceDir: S.optional(S.String),
-          sessions: S.optional(__S(897, __c56, 1)),
-          initSystem: S.optional(S.String),
+          setupDockerClient: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          workspaceDir: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessions: S.optional(__S(897, __c56, 1)).pipe(S.withDecodingDefaultKey([])),
+          initSystem: S.optional(S.String).pipe(S.withDecodingDefaultKey("INIT_SYSTEM_UNKNOWN")),
         }),
       ).annotate({ identifier: "BlueprintSpec" });
   }
@@ -4119,16 +4163,16 @@ function __c63(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          blueprintName: S.String,
-          blueprintId: S.String,
+          blueprintName: S.String.pipe(S.withDecodingDefaultKey("")),
+          blueprintId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BlueprintRef" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          version: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "DevBoxResolvedImage" });
     case 2:
@@ -4142,8 +4186,8 @@ function __c63(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
-          leaseId: S.String,
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
+          leaseId: S.String.pipe(S.withDecodingDefaultKey("")),
           acquiredAt: S.optional(S.String),
           releasedAt: S.optional(S.String),
         }),
@@ -4151,38 +4195,38 @@ function __c63(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           lastUsedAt: S.optional(S.String),
           destroyedAt: S.optional(S.String),
-          imageRef: S.String,
+          imageRef: S.String.pipe(S.withDecodingDefaultKey("")),
           instanceShape: S.optional(__S(930, __c58, 2)),
-          site: S.String,
-          creator: S.String,
-          volumeName: S.String,
-          volumeSizeGb: S.String,
-          cacheVolumeSizeGb: S.String,
-          repository: S.String,
+          site: S.String.pipe(S.withDecodingDefaultKey("")),
+          creator: S.String.pipe(S.withDecodingDefaultKey("")),
+          volumeName: S.String.pipe(S.withDecodingDefaultKey("")),
+          volumeSizeGb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cacheVolumeSizeGb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          repository: S.String.pipe(S.withDecodingDefaultKey("")),
           blueprintRef: S.optional(__S(1008, __c63, 0)),
-          workspaceDir: S.String,
-          defaultDir: S.String,
+          workspaceDir: S.String.pipe(S.withDecodingDefaultKey("")),
+          defaultDir: S.String.pipe(S.withDecodingDefaultKey("")),
           spec: S.optional(__S(1001, __c62, 9)),
-          mainUser: S.String,
-          portForwards: __S(993, __c62, 1),
-          privateFeatures: __S(880, __c55, 0),
-          enabledFeatures: __S(880, __c55, 0),
+          mainUser: S.String.pipe(S.withDecodingDefaultKey("")),
+          portForwards: __S(993, __c62, 1).pipe(S.withDecodingDefaultKey([])),
+          privateFeatures: __S(880, __c55, 0).pipe(S.withDecodingDefaultKey([])),
+          enabledFeatures: __S(880, __c55, 0).pipe(S.withDecodingDefaultKey([])),
           resolvedImage: S.optional(__S(1009, __c63, 1)),
           busyEnsureMinimumDuration: S.optional(S.String),
-          accessMode: S.String,
+          accessMode: S.String.pipe(S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED")),
           httpAccessMode: S.optional(__S(1010, __c63, 2)),
-          permanentSessions: __S(897, __c56, 1),
+          permanentSessions: __S(897, __c56, 1).pipe(S.withDecodingDefaultKey([])),
           integrations: S.optional(__S(936, __c58, 8)),
-          documentedPurpose: S.String,
+          documentedPurpose: S.String.pipe(S.withDecodingDefaultKey("")),
           ephemeral: S.optional(__S(944, __c59, 0)),
           poolLease: S.optional(__S(1011, __c63, 3)),
           networkPolicy: S.optional(__S(939, __c58, 11)),
-          labels: __S(929, __c58, 1),
+          labels: __S(929, __c58, 1).pipe(S.withDecodingDefaultKey([])),
           versionControl: S.optional(__S(933, __c58, 5)),
           workloadToken: S.optional(__S(940, __c58, 12)),
         }),
@@ -4194,13 +4238,13 @@ function __c64(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           experimental: S.optional(__S(962, __c60, 2)),
-          includeSshCredentials: S.optional(S.Boolean),
-          waitForReadiness: S.optional(S.Boolean),
-          fromSnapshotId: S.optional(S.String),
-          id: S.optional(S.String),
-          idOrName: S.optional(S.String),
+          includeSshCredentials: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          waitForReadiness: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          fromSnapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          idOrName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4212,15 +4256,15 @@ function __c64(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ingressDomain: S.String,
+          ingressDomain: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ActivateResponseInstanceMetadataSummary" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String,
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
           devbox: S.optional(__S(1012, __c63, 4)),
-          privateSshKey: S.String.pipe(T.SensitiveValue({})),
+          privateSshKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
           instanceMetadataSummary: S.optional(__S(1025, __c64, 1)),
         }),
       ).annotate({ identifier: "ActivateResponse" });
@@ -4231,8 +4275,8 @@ function __c65(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          outpostName: S.optional(S.String),
-          platform: S.optional(S.String),
+          outpostName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          platform: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4244,8 +4288,8 @@ function __c65(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          connectUrl: S.String,
-          state: S.String,
+          connectUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          state: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ConnectBeginDevinOutpostResponse" });
   }

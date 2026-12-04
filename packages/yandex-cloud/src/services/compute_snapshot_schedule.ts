@@ -878,15 +878,15 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(16, __c2, 0)),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
           schedulePolicy: S.optional(__S(24, __c3, 0)),
           retentionPeriod: S.optional(S.String),
           snapshotCount: S.optional(S.String),
           snapshotSpec: S.optional(__S(25, __c3, 1)),
-          diskIds: S.optional(__S(32, __c4, 0)),
+          diskIds: S.optional(__S(32, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -905,20 +905,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -938,14 +938,14 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           startAt: S.optional(S.String),
-          expression: S.optional(S.String),
+          expression: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SchedulePolicy" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          description: S.optional(S.String),
-          labels: S.optional(__S(16, __c2, 0)),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "SnapshotSpec" });
   }
@@ -961,7 +961,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -978,8 +978,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindings: S.optional(__S(120, __c15, 0)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindings: S.optional(__S(120, __c15, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -996,7 +996,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String),
+          action: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
+          ),
           accessBinding: S.optional(__S(129, __c16, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -1005,8 +1007,8 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindingDeltas: S.optional(__S(57, __c7, 1)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindingDeltas: S.optional(__S(57, __c7, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1023,9 +1025,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
-          remove: S.optional(__S(32, __c4, 0)),
-          add: S.optional(__S(32, __c4, 0)),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          remove: S.optional(__S(32, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+          add: S.optional(__S(32, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1042,11 +1044,11 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(16, __c2, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
           schedulePolicy: S.optional(__S(24, __c3, 0)),
           retentionPeriod: S.optional(S.String),
           snapshotCount: S.optional(S.String),
@@ -1067,7 +1069,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1084,7 +1086,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1101,7 +1103,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1118,13 +1120,13 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          status: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           schedulePolicy: S.optional(__S(24, __c3, 0)),
           retentionPeriod: S.optional(S.String),
           snapshotCount: S.optional(S.String),
@@ -1138,9 +1140,9 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1153,8 +1155,8 @@ function __c14(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          accessBindings: __S(120, __c15, 0),
-          nextPageToken: S.String,
+          accessBindings: __S(120, __c15, 0).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListAccessBindingsResponse" });
   }
@@ -1170,16 +1172,16 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          type: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Subject" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          roleId: S.optional(S.String),
+          roleId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           subject: S.optional(__S(128, __c16, 0)),
-          celExpression: S.optional(S.String),
+          celExpression: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AccessBinding" });
   }
@@ -1189,9 +1191,9 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1204,28 +1206,28 @@ function __c17(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          placementGroupId: S.String,
-          placementGroupPartition: S.String,
+          placementGroupId: S.String.pipe(S.withDecodingDefaultKey("")),
+          placementGroupPartition: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "DiskPlacementPolicy" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          typeId: S.String,
-          zoneId: S.String,
-          size: S.String,
-          blockSize: S.String,
-          productIds: __S(32, __c4, 0),
-          status: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          typeId: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          blockSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          productIds: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey([])),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           sourceImageId: S.optional(S.String),
           sourceSnapshotId: S.optional(S.String),
-          instanceIds: __S(32, __c4, 0),
+          instanceIds: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey([])),
           diskPlacementPolicy: S.optional(__S(137, __c17, 1)),
           hardwareGeneration: S.optional(__S(146, __c18, 2)),
           kmsKey: S.optional(__S(147, __c18, 3)),
@@ -1236,8 +1238,8 @@ function __c17(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          disks: __S(139, __c17, 3),
-          nextPageToken: S.String,
+          disks: __S(139, __c17, 3).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDisksResponse" });
   }
@@ -1247,14 +1249,14 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pciTopology: S.String,
+          pciTopology: S.String.pipe(S.withDecodingDefaultKey("PCI_TOPOLOGY_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "LegacyHardwareFeatures" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          secureBootTemplateId: S.String,
-          vtpmEnabled: S.Boolean,
+          secureBootTemplateId: S.String.pipe(S.withDecodingDefaultKey("")),
+          vtpmEnabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "Generation2HardwareFeatures" });
     case 2:
@@ -1267,8 +1269,8 @@ function __c18(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          versionId: S.String,
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "KMSKey" });
   }
@@ -1278,9 +1280,9 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1295,8 +1297,8 @@ function __c19(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(153, __c19, 1),
-          nextPageToken: S.String,
+          operations: __S(153, __c19, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -1306,9 +1308,9 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotScheduleId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          snapshotScheduleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1321,17 +1323,17 @@ function __c20(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          storageSize: S.String,
-          diskSize: S.String,
-          productIds: __S(32, __c4, 0),
-          status: S.String,
-          sourceDiskId: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          storageSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          diskSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          productIds: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey([])),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          sourceDiskId: S.String.pipe(S.withDecodingDefaultKey("")),
           hardwareGeneration: S.optional(__S(146, __c18, 2)),
           kmsKey: S.optional(__S(147, __c18, 3)),
         }),
@@ -1341,8 +1343,8 @@ function __c20(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          snapshots: __S(162, __c20, 2),
-          nextPageToken: S.String,
+          snapshots: __S(162, __c20, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListSnapshotsResponse" });
   }
@@ -1352,11 +1354,11 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1371,8 +1373,8 @@ function __c21(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          snapshotSchedules: __S(169, __c21, 1),
-          nextPageToken: S.String,
+          snapshotSchedules: __S(169, __c21, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListSnapshotSchedulesResponse" });
   }

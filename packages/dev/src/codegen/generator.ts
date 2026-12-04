@@ -16,6 +16,7 @@ import {
   ADDITIONAL_PROPERTIES_TRAIT,
   DEFAULT_TRAIT,
   memberBases,
+  PROTO3_PRESENCE_METADATA,
   smithyWireName,
   STREAM_WHEN_TRAIT,
   streamsOutput,
@@ -226,6 +227,8 @@ export interface EmittedMember {
   readonly traits: Record<string, any>;
   /** A binary upload's body: see {@link rawUploadBody}. */
   readonly rawUpload?: boolean;
+  /** The value the member decodes to when the wire leaves it out. */
+  readonly decodingDefault?: { readonly value: unknown };
 }
 
 /**
@@ -855,6 +858,10 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         )
       : undefined;
 
+  // A proto3 message leaves a member without presence out at its default, so
+  // each such member carries the default for the decode to fill in.
+  const proto3Presence = model.metadata?.[PROTO3_PRESENCE_METADATA] === true;
+
   const opInputIds = new Set(selected.map((op) => op.def.__input));
   const memberInfos = (d: any, ownerId?: string): EmittedMember[] =>
     memberBases(d, memberName).map((base) => {
@@ -875,6 +882,8 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
               opInputIds.has(ownerId)
             )) ||
           (DEFAULT_TRAIT in traits && ownerId !== undefined && !requestReachable.has(ownerId)),
+        decodingDefault:
+          proto3Presence && DEFAULT_TRAIT in traits ? { value: traits[DEFAULT_TRAIT] } : undefined,
         binding,
         rawUpload:
           binding === "rawBody" &&
@@ -1010,7 +1019,10 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
 
   const emitMember = (info: EmittedMember, selfIdx: number): string => {
     const expr = memberExpr(info, selfIdx);
-    return `  ${q(info.tsName)}: ${info.required ? expr : `S.optional(${expr})`},`;
+    const member = info.required ? expr : `S.optional(${expr})`;
+    return info.decodingDefault === undefined
+      ? `  ${q(info.tsName)}: ${member},`
+      : `  ${q(info.tsName)}: ${member}.pipe(S.withDecodingDefaultKey(${JSON.stringify(info.decodingDefault.value)})),`;
   };
 
   const opIoShapes = new Set<string>();

@@ -245,7 +245,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.optional(S.String),
+          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SecretDelete", code: 200 }),
         ),
@@ -263,25 +263,25 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maxObjects: S.optional(S.Number),
-          createdBefore: S.optional(S.Number),
+          maxObjects: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          createdBefore: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ListPagination" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           pagination: S.optional(__S(16, __c2, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/SecretList", code: 200 })),
       ).annotate({ identifier: "ListSecretRequest" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          label: S.String,
-          createdAt: S.Number,
-          lastUsedAt: S.Number,
-          environmentName: S.String,
-          secretId: S.String,
+          label: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          lastUsedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          secretId: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(26, __c3, 2)),
         }),
       ).annotate({ identifier: "SecretListItem" });
@@ -290,8 +290,8 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          items: __S(19, __c2, 3),
-          environmentName: S.String,
+          items: __S(19, __c2, 3).pipe(S.withDecodingDefaultKey([])),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListSecretResponse" });
   }
@@ -301,8 +301,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          createdAt: S.Number,
-          createdBy: S.String,
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreationInfo" });
     case 1:
@@ -310,12 +310,12 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
           creationInfo: S.optional(__S(24, __c3, 0)),
-          keys: __S(25, __c3, 1),
-          environmentName: S.String,
-          lastUsedAt: S.Number,
-          templateType: S.String,
+          keys: __S(25, __c3, 1).pipe(S.withDecodingDefaultKey([])),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          lastUsedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          templateType: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SecretMetadata" });
   }
@@ -325,7 +325,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.optional(S.String),
+          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SecretGetInfo", code: 200 }),
         ),
@@ -345,12 +345,14 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          deploymentName: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          objectCreationType: S.optional(S.String),
-          envDict: S.optional(__S(40, __c5, 0)),
-          appId: S.optional(S.String),
-          requiredKeys: S.optional(__S(25, __c3, 1)),
+          deploymentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          objectCreationType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
+          ),
+          envDict: S.optional(__S(40, __c5, 0)).pipe(S.withDecodingDefaultKey({})),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          requiredKeys: S.optional(__S(25, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SecretGetOrCreate", code: 200 }),
         ),
@@ -358,7 +360,7 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.String,
+          secretId: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(26, __c3, 2)),
         }),
       ).annotate({ identifier: "SecretGetOrCreateResponse" });
@@ -369,7 +371,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String),
+          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           value: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateSecretRequestUpdate" });
@@ -378,8 +380,8 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.optional(S.String),
-          updates: S.optional(__S(49, __c6, 1)),
+          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          updates: S.optional(__S(49, __c6, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SecretUpdate", code: 200 }),
         ),

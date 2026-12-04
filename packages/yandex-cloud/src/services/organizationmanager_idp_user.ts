@@ -838,21 +838,25 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          errorCode: S.optional(S.String),
-          errorMessage: S.optional(S.String),
+          errorCode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PASSWORD_WRITEBACK_ERROR_CODE_UNSPECIFIED"),
+          ),
+          errorMessage: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PasswordWritebackErrorDetails" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          externalUserId: S.optional(S.String),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          modifyingOperationId: S.optional(S.String),
-          needChange: S.optional(S.Boolean),
+          externalUserId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          modifyingOperationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          needChange: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           errorDetails: S.optional(__S(0, __c0, 0)),
           expiresAt: S.optional(S.String),
-          generated: S.optional(S.Boolean),
-          userpoolId: S.optional(S.String),
+          generated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          userpoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -871,20 +875,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -897,8 +901,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
-          externalId: S.optional(S.String),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          externalId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -915,7 +919,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           passwordSpec: S.optional(__S(80, __c10, 0).pipe(T.SensitiveValue({}))),
         }).pipe(
           T.Http({
@@ -934,7 +938,9 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           passwordSpec: S.optional(__S(80, __c10, 0).pipe(T.SensitiveValue({}))),
-          oldPassword: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          oldPassword: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -951,9 +957,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           hash: S.optional(__S(72, __c9, 0)),
-          needChange: S.optional(S.Boolean),
+          needChange: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -970,8 +976,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
-          reason: S.optional(S.String),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          reason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -989,18 +995,18 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          username: S.optional(S.String),
-          fullName: S.optional(S.String),
-          givenName: S.optional(S.String),
-          familyName: S.optional(S.String),
-          email: S.optional(S.String),
-          phoneNumber: S.optional(S.String),
-          companyName: S.optional(S.String),
-          department: S.optional(S.String),
-          jobTitle: S.optional(S.String),
-          employeeId: S.optional(S.String),
+          username: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fullName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          givenName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          familyName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          email: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          phoneNumber: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          companyName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          department: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          jobTitle: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          employeeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -1018,23 +1024,25 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.optional(S.String),
-          username: S.optional(S.String),
-          fullName: S.optional(S.String),
-          givenName: S.optional(S.String),
-          familyName: S.optional(S.String),
-          email: S.optional(S.String),
-          phoneNumber: S.optional(S.String),
+          userpoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          username: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fullName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          givenName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          familyName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          email: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          phoneNumber: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           passwordSpec: S.optional(__S(80, __c10, 0).pipe(T.SensitiveValue({}))),
           passwordHash: S.optional(__S(72, __c9, 0).pipe(T.SensitiveValue({}))),
           isActive: S.optional(S.Boolean),
-          externalId: S.optional(S.String),
-          companyName: S.optional(S.String),
-          department: S.optional(S.String),
-          jobTitle: S.optional(S.String),
-          employeeId: S.optional(S.String),
+          externalId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          companyName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          department: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          jobTitle: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          employeeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
-          passwordChangeRequired: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
+          passwordChangeRequired: S.optional(S.Boolean.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(false),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1051,8 +1059,12 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          passwordHash: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          passwordHashType: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          passwordHash: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          passwordHashType: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_HASH_TYPE_UNSPECIFIED"),
+          ),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "PasswordHash" });
@@ -1063,8 +1075,10 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          generationProof: S.optional(S.String),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          generationProof: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PasswordSpec" });
   }
@@ -1074,7 +1088,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1124,14 +1138,14 @@ function __c13(j: number): any {
       return S.suspend(() =>
         S.Struct({
           usedAt: S.optional(S.String),
-          ipAddress: S.String,
+          ipAddress: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PasswordMetadataPasswordUsage" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          type: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String.pipe(S.withDecodingDefaultKey("PASSWORD_TYPE_UNSPECIFIED")),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
           lastUsage: S.optional(__S(105, __c13, 1)),
@@ -1144,7 +1158,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1161,22 +1175,22 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          userpoolId: S.String,
-          status: S.String,
-          username: S.String,
-          fullName: S.String,
-          givenName: S.String,
-          familyName: S.String,
-          email: S.String,
-          phoneNumber: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          username: S.String.pipe(S.withDecodingDefaultKey("")),
+          fullName: S.String.pipe(S.withDecodingDefaultKey("")),
+          givenName: S.String.pipe(S.withDecodingDefaultKey("")),
+          familyName: S.String.pipe(S.withDecodingDefaultKey("")),
+          email: S.String.pipe(S.withDecodingDefaultKey("")),
+          phoneNumber: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          externalId: S.String,
-          companyName: S.String,
-          department: S.String,
-          jobTitle: S.String,
-          employeeId: S.String,
+          externalId: S.String.pipe(S.withDecodingDefaultKey("")),
+          companyName: S.String.pipe(S.withDecodingDefaultKey("")),
+          department: S.String.pipe(S.withDecodingDefaultKey("")),
+          jobTitle: S.String.pipe(S.withDecodingDefaultKey("")),
+          employeeId: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
           passwordCreatedAt: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
@@ -1188,10 +1202,10 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          userpoolId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1206,8 +1220,8 @@ function __c16(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          users: __S(129, __c16, 1),
-          nextPageToken: S.String,
+          users: __S(129, __c16, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListUsersResponse" });
   }
@@ -1217,7 +1231,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1236,8 +1250,8 @@ function __c18(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.optional(S.String),
-          externalIds: S.optional(__S(144, __c18, 0)),
+          userpoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          externalIds: S.optional(__S(144, __c18, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1250,9 +1264,9 @@ function __c18(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String,
-          externalId: S.String,
-          userpoolId: S.String,
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          externalId: S.String.pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(S.withDecodingDefaultKey("")),
           passwordCreatedAt: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "ResolvedUser" });
@@ -1261,7 +1275,7 @@ function __c18(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          resolvedUsers: __S(147, __c18, 3),
+          resolvedUsers: __S(147, __c18, 3).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ResolveExternalIdsResponse" });
   }

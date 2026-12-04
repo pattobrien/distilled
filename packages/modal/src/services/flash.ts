@@ -132,7 +132,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceName: S.optional(S.String),
+          serviceName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -156,8 +156,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String),
-          targetSlots: S.optional(S.Number),
+          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          targetSlots: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -173,7 +173,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String),
+          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -185,9 +185,9 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.String,
-          host: S.String,
-          port: S.Number,
+          taskId: S.String.pipe(S.withDecodingDefaultKey("")),
+          host: S.String.pipe(S.withDecodingDefaultKey("")),
+          port: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ListFlashContainerResponseContainer" });
     case 2:
@@ -195,7 +195,7 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          containers: __S(14, __c3, 2),
+          containers: __S(14, __c3, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListFlashContainerResponse" });
   }
@@ -205,11 +205,11 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceName: S.optional(S.String),
-          priority: S.optional(S.Number),
-          weight: S.optional(S.Number),
-          host: S.optional(S.String),
-          port: S.optional(S.Number),
+          serviceName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          priority: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          weight: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          host: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -221,7 +221,7 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          url: S.String,
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RegisterFlashContainerResponse" });
   }

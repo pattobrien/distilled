@@ -168,9 +168,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(T.Label()),
-          currency: S.optional(S.String.pipe(T.Query())),
-          billingAccountId: S.optional(S.String.pipe(T.Query())),
+          id: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          currency: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          billingAccountId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -187,9 +187,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          startPricingQuantity: S.String,
-          unitPrice: S.String,
-          currency: S.String,
+          startPricingQuantity: S.String.pipe(S.withDecodingDefaultKey("")),
+          unitPrice: S.String.pipe(S.withDecodingDefaultKey("")),
+          currency: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Rate" });
     case 1:
@@ -197,7 +197,7 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          rates: __S(9, __c1, 1),
+          rates: __S(9, __c1, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "PricingExpression" });
     case 3:
@@ -205,9 +205,9 @@ function __c1(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("PRICING_VERSION_TYPE_UNSPECIFIED")),
           effectiveTime: S.optional(S.String),
-          pricingExpressions: __S(11, __c1, 3),
+          pricingExpressions: __S(11, __c1, 3).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "PricingVersion" });
     case 5:
@@ -215,12 +215,12 @@ function __c1(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          description: S.String,
-          serviceId: S.String,
-          pricingUnit: S.String,
-          pricingVersions: __S(13, __c1, 5),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          serviceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          pricingUnit: S.String.pipe(S.withDecodingDefaultKey("")),
+          pricingVersions: __S(13, __c1, 5).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetSkuResponse" });
   }
@@ -230,11 +230,11 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          currency: S.optional(S.String.pipe(T.Query())),
-          billingAccountId: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          currency: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          billingAccountId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -249,8 +249,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          skus: __S(17, __c2, 1),
-          nextPageToken: S.String,
+          skus: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListSkusResponse" });
   }

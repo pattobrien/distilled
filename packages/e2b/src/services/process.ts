@@ -222,9 +222,9 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          cmd: S.String,
-          args: __S(17, __c2, 1),
-          envs: __S(18, __c2, 2),
+          cmd: S.String.pipe(S.withDecodingDefaultKey("")),
+          args: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          envs: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey({})),
           cwd: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProcessConfig" });
@@ -232,7 +232,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           config: S.optional(__S(19, __c2, 3)),
-          pid: S.Number,
+          pid: S.Number.pipe(S.withDecodingDefaultKey(0)),
           tag: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProcessInfo" });
@@ -241,7 +241,7 @@ function __c2(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          processes: __S(21, __c2, 5),
+          processes: __S(21, __c2, 5).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListResponse" });
   }
@@ -270,7 +270,7 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           process: S.optional(__S(8, __c1, 0)),
-          signal: S.optional(S.String),
+          signal: S.optional(S.String).pipe(S.withDecodingDefaultKey("SIGNAL_UNSPECIFIED")),
         }).pipe(T.Http({ method: "POST", uri: "/process.Process/SendSignal", code: 200 })),
       ).annotate({ identifier: "SendSignalRequest" });
   }
@@ -280,8 +280,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cols: S.optional(S.Number),
-          rows: S.optional(S.Number),
+          cols: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          rows: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "PTYSize" });
     case 1:

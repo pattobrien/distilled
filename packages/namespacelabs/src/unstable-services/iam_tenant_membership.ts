@@ -212,11 +212,11 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String,
-          firstName: S.String,
-          lastName: S.String,
-          email: S.String,
-          role: S.String,
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          firstName: S.String.pipe(S.withDecodingDefaultKey("")),
+          lastName: S.String.pipe(S.withDecodingDefaultKey("")),
+          email: S.String.pipe(S.withDecodingDefaultKey("")),
+          role: S.String.pipe(S.withDecodingDefaultKey("TENANT_MEMBER_ROLE_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "TenantMember" });
     case 2:
@@ -224,7 +224,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          members: __S(2, __c0, 2),
+          members: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTenantMembersResponse" });
   }
@@ -234,7 +234,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.optional(S.String),
+          userId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

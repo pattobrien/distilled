@@ -696,20 +696,20 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(12, __c3, 0)),
-          typeId: S.optional(S.String),
-          zoneId: S.optional(S.String),
-          size: S.optional(S.String),
-          blockSize: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          typeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          zoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          blockSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           imageId: S.optional(S.String),
           snapshotId: S.optional(S.String),
           diskPlacementPolicy: S.optional(__S(16, __c4, 0)),
-          snapshotScheduleIds: S.optional(__S(8, __c2, 0)),
+          snapshotScheduleIds: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           hardwareGeneration: S.optional(__S(11, __c2, 3)),
-          kmsKeyId: S.optional(S.String),
+          kmsKeyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -728,20 +728,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -756,14 +756,16 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          pciTopology: S.optional(S.String),
+          pciTopology: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PCI_TOPOLOGY_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "LegacyHardwareFeatures" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          secureBootTemplateId: S.optional(S.String),
-          vtpmEnabled: S.optional(S.Boolean),
+          secureBootTemplateId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vtpmEnabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "Generation2HardwareFeatures" });
     case 3:
@@ -786,8 +788,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          placementGroupId: S.optional(S.String),
-          placementGroupPartition: S.optional(S.String),
+          placementGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          placementGroupPartition: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "DiskPlacementPolicy" });
   }
@@ -797,7 +799,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String.pipe(T.Label()),
+          diskId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -814,12 +816,12 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String.pipe(T.Label()),
+          diskId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(12, __c3, 0)),
-          size: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           diskPlacementPolicy: S.optional(__S(16, __c4, 0)),
         }).pipe(
           T.Http({
@@ -837,7 +839,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String.pipe(T.Label()),
+          diskId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -854,28 +856,28 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          versionId: S.String,
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "KMSKey" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(12, __c3, 0),
-          typeId: S.String,
-          zoneId: S.String,
-          size: S.String,
-          blockSize: S.String,
-          productIds: __S(8, __c2, 0),
-          status: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(12, __c3, 0).pipe(S.withDecodingDefaultKey({})),
+          typeId: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          blockSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          productIds: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           sourceImageId: S.optional(S.String),
           sourceSnapshotId: S.optional(S.String),
-          instanceIds: __S(8, __c2, 0),
+          instanceIds: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
           diskPlacementPolicy: S.optional(__S(16, __c4, 0)),
           hardwareGeneration: S.optional(__S(11, __c2, 3)),
           kmsKey: S.optional(__S(32, __c8, 0)),
@@ -888,9 +890,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -903,8 +905,8 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          accessBindings: __S(40, __c10, 0),
-          nextPageToken: S.String,
+          accessBindings: __S(40, __c10, 0).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListAccessBindingsResponse" });
   }
@@ -920,16 +922,16 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          type: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Subject" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          roleId: S.optional(S.String),
+          roleId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           subject: S.optional(__S(44, __c11, 0)),
-          celExpression: S.optional(S.String),
+          celExpression: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AccessBinding" });
   }
@@ -939,11 +941,11 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -958,8 +960,8 @@ function __c12(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          disks: __S(49, __c12, 1),
-          nextPageToken: S.String,
+          disks: __S(49, __c12, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDisksResponse" });
   }
@@ -969,9 +971,9 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          diskId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -986,8 +988,8 @@ function __c13(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(53, __c13, 1),
-          nextPageToken: S.String,
+          operations: __S(53, __c13, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -997,8 +999,8 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String.pipe(T.Label()),
-          destinationFolderId: S.optional(S.String),
+          diskId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1015,8 +1017,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String.pipe(T.Label()),
-          destinationZoneId: S.optional(S.String),
+          diskId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          destinationZoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           diskPlacementPolicy: S.optional(__S(16, __c4, 0)),
         }).pipe(
           T.Http({
@@ -1034,8 +1036,8 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindings: S.optional(__S(40, __c10, 0)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindings: S.optional(__S(40, __c10, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1052,7 +1054,9 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String),
+          action: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
+          ),
           accessBinding: S.optional(__S(45, __c11, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -1061,8 +1065,8 @@ function __c17(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindingDeltas: S.optional(__S(69, __c17, 1)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindingDeltas: S.optional(__S(69, __c17, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",

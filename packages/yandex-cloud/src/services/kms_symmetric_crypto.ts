@@ -197,9 +197,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()),
-          aadContext: S.optional(S.String),
-          ciphertext: S.optional(S.String),
+          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -212,9 +212,9 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          versionId: S.String,
-          plaintext: S.String.pipe(T.SensitiveValue({})),
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          plaintext: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DecryptSymmetricCryptoResponse" });
   }
@@ -224,12 +224,12 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()),
-          versionId: S.optional(S.String),
-          aadContext: S.optional(S.String),
-          sourceKeyId: S.optional(S.String),
-          sourceAadContext: S.optional(S.String),
-          ciphertext: S.optional(S.String),
+          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sourceKeyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sourceAadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -242,11 +242,11 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          versionId: S.String,
-          sourceKeyId: S.String,
-          sourceVersionId: S.String,
-          ciphertext: S.String,
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          sourceKeyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          sourceVersionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EncryptReResponse" });
   }
@@ -256,10 +256,12 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()),
-          versionId: S.optional(S.String),
-          aadContext: S.optional(S.String),
-          plaintext: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          plaintext: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -272,9 +274,9 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          versionId: S.String,
-          ciphertext: S.String,
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EncryptSymmetricCryptoResponse" });
   }
@@ -284,11 +286,13 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()),
-          versionId: S.optional(S.String),
-          aadContext: S.optional(S.String),
-          dataKeySpec: S.optional(S.String),
-          skipPlaintext: S.optional(S.Boolean),
+          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dataKeySpec: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYMMETRIC_ALGORITHM_UNSPECIFIED"),
+          ),
+          skipPlaintext: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -301,10 +305,10 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          versionId: S.String,
-          dataKeyPlaintext: S.String,
-          dataKeyCiphertext: S.String,
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          dataKeyPlaintext: S.String.pipe(S.withDecodingDefaultKey("")),
+          dataKeyCiphertext: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GenerateDataKeyResponse" });
   }

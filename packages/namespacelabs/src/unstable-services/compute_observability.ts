@@ -303,7 +303,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String),
+          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -316,7 +316,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          message: S.String,
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OOMEvent" });
     case 2:
@@ -324,7 +324,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          outOfMemoryEvents: __S(2, __c0, 2),
+          outOfMemoryEvents: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "FetchInstanceDiagnosticsResponse" });
   }
@@ -334,10 +334,10 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String),
+          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           timestampRange: S.optional(__S(16, __c2, 0)),
-          limit: S.optional(S.Number),
-          paginationCursor: S.optional(S.String),
+          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -350,10 +350,10 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          domain: S.String,
-          ruleMatch: S.String,
-          action: S.String,
-          answerIps: __S(17, __c2, 1),
+          domain: S.String.pipe(S.withDecodingDefaultKey("")),
+          ruleMatch: S.String.pipe(S.withDecodingDefaultKey("")),
+          action: S.String.pipe(S.withDecodingDefaultKey("ACTION_UNKNOWN")),
+          answerIps: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "EgressRecord" });
     case 2:
@@ -361,8 +361,8 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          records: __S(10, __c1, 2),
-          paginationCursor: S.String,
+          records: __S(10, __c1, 2).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FetchInstanceEgressResponse" });
   }
@@ -385,19 +385,19 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(17, __c2, 1)),
-          op: S.optional(S.String),
+          values: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          linesPerPage: S.optional(S.Number),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          linesPerPage: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           matchInstanceIds: S.optional(__S(24, __c3, 0)),
           timestampRange: S.optional(__S(16, __c2, 0)),
           matchContainerNames: S.optional(__S(24, __c3, 0)),
-          direction: S.optional(S.String),
+          direction: S.optional(S.String).pipe(S.withDecodingDefaultKey("DIRECTION_UNSPECIFIED")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -412,10 +412,10 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          content: S.String,
-          stream: S.String,
-          labels: __S(26, __c3, 2),
-          source: S.String,
+          content: S.String.pipe(S.withDecodingDefaultKey("")),
+          stream: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(26, __c3, 2).pipe(S.withDecodingDefaultKey({})),
+          source: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "LogLine" });
     case 4:
@@ -423,9 +423,9 @@ function __c3(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String,
-          logLine: __S(28, __c3, 4),
-          retentionDays: S.Number,
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          logLine: __S(28, __c3, 4).pipe(S.withDecodingDefaultKey([])),
+          retentionDays: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "FetchInstanceLogsResponse" });
   }

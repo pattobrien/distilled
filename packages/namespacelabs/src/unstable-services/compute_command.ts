@@ -175,9 +175,9 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
-          fromSecretId: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fromSecretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EnvironmentVariable" });
     case 2:
@@ -185,16 +185,16 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          command: S.optional(__S(0, __c0, 0)),
-          envVars: S.optional(__S(2, __c0, 2)),
-          cwd: S.optional(S.String),
+          command: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          envVars: S.optional(__S(2, __c0, 2)).pipe(S.withDecodingDefaultKey([])),
+          cwd: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Command" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String),
-          targetContainerName: S.optional(S.String),
+          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          targetContainerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           command: S.optional(__S(3, __c0, 3)),
         }).pipe(
           T.Http({
@@ -207,9 +207,9 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          stdout: S.String,
-          stderr: S.String,
-          exitCode: S.Number,
+          stdout: S.String.pipe(S.withDecodingDefaultKey("")),
+          stderr: S.String.pipe(S.withDecodingDefaultKey("")),
+          exitCode: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "RunCommandSyncResponse" });
   }

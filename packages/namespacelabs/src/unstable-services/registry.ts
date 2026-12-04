@@ -846,12 +846,14 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           matchRepository: S.optional(__S(8, __c1, 0)),
           createdAt: S.optional(__S(0, __c0, 0)),
           expiresAt: S.optional(__S(0, __c0, 0)),
-          deletionFilter: S.optional(S.String),
+          deletionFilter: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DELETION_FILTER_UNSPECIFIED"),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -865,8 +867,8 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          images: __S(2, __c0, 2),
-          paginationCursor: S.String,
+          images: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListImagesResponse" });
   }
@@ -876,8 +878,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(128, __c16, 0)),
-          op: S.optional(S.String),
+          values: S.optional(__S(128, __c16, 0)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
         }),
       ).annotate({ identifier: "StringMatcher" });
   }
@@ -887,8 +889,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -900,7 +902,7 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
           lastPush: S.optional(S.String),
         }),
       ).annotate({ identifier: "Repository" });
@@ -909,8 +911,8 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          repositories: __S(18, __c2, 2),
-          paginationCursor: S.String,
+          repositories: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRepositoriesResponse" });
   }
@@ -921,7 +923,9 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           matchRepositories: S.optional(__S(8, __c1, 0)),
-          matchVisibility: S.optional(S.String),
+          matchVisibility: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("UNKNOWN_VISIBILITY"),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -935,7 +939,7 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          sharedImages: __S(25, __c3, 1),
+          sharedImages: __S(25, __c3, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListSharedImagesResponse" });
   }
@@ -945,13 +949,13 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          sharedRepository: S.String,
-          sharedDigest: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          sharedRepository: S.String.pipe(S.withDecodingDefaultKey("")),
+          sharedDigest: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
-          imageRef: S.String,
-          visibility: S.String,
-          suffix: S.String,
+          imageRef: S.String.pipe(S.withDecodingDefaultKey("")),
+          visibility: S.String.pipe(S.withDecodingDefaultKey("UNKNOWN_VISIBILITY")),
+          suffix: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SharedImage" });
   }
@@ -961,9 +965,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
-          repository: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -975,8 +979,8 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tags: __S(49, __c6, 1),
-          paginationCursor: S.String,
+          tags: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTagsResponse" });
   }
@@ -986,7 +990,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
           image: S.optional(__S(140, __c17, 4)),
           createdAt: S.optional(S.String),
         }),
@@ -1000,10 +1004,10 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
-          repository: S.optional(S.String),
-          tag: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1015,8 +1019,8 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          versions: __S(49, __c6, 1),
-          paginationCursor: S.String,
+          versions: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTagVersionsResponse" });
   }
@@ -1026,11 +1030,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
-          digest: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
-          visibility: S.optional(S.String),
-          suffix: S.optional(S.String),
+          visibility: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNKNOWN_VISIBILITY")),
+          suffix: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1046,7 +1050,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1068,9 +1072,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          revision: S.optional(S.String),
+          revision: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           defaultExpiration: S.optional(S.String),
-          expirationEnforcement: S.optional(S.String),
+          expirationEnforcement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("EXPIRATION_ENFORCEMENT_UNKNOWN"),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1086,8 +1092,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
-          digest: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           extendBy: S.optional(S.String),
           ensureMinimumRemaining: S.optional(S.String),
           newExpiry: S.optional(S.String),
@@ -1112,10 +1118,12 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
-          revision: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          revision: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           expiration: S.optional(S.String),
-          expirationEnforcement: S.optional(S.String),
+          expirationEnforcement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("EXPIRATION_ENFORCEMENT_UNKNOWN"),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1141,9 +1149,11 @@ function __c14(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          revision: S.String,
+          revision: S.String.pipe(S.withDecodingDefaultKey("0")),
           defaultExpiration: S.optional(S.String),
-          expirationEnforcement: S.String,
+          expirationEnforcement: S.String.pipe(
+            S.withDecodingDefaultKey("EXPIRATION_ENFORCEMENT_UNKNOWN"),
+          ),
         }),
       ).annotate({ identifier: "GetDefaultPolicyResponse" });
   }
@@ -1153,8 +1163,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
-          reference: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          reference: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1184,15 +1194,15 @@ function __c17(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          total: S.String,
-          perPlatform: __S(136, __c17, 0),
+          total: S.String.pipe(S.withDecodingDefaultKey("0")),
+          perPlatform: __S(136, __c17, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "ImageSizes" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          value: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          value: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Label" });
     case 3:
@@ -1200,14 +1210,14 @@ function __c17(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          repository: S.String,
-          digest: S.String,
+          repository: S.String.pipe(S.withDecodingDefaultKey("")),
+          digest: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
           sizes: S.optional(__S(137, __c17, 1)),
           deletedAt: S.optional(S.String),
-          labels: __S(139, __c17, 3),
-          tags: __S(128, __c16, 0),
+          labels: __S(139, __c17, 3).pipe(S.withDecodingDefaultKey([])),
+          tags: __S(128, __c16, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Image" });
   }
@@ -1217,7 +1227,7 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1229,9 +1239,11 @@ function __c18(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          revision: S.String,
+          revision: S.String.pipe(S.withDecodingDefaultKey("0")),
           expiration: S.optional(S.String),
-          expirationEnforcement: S.String,
+          expirationEnforcement: S.String.pipe(
+            S.withDecodingDefaultKey("EXPIRATION_ENFORCEMENT_UNKNOWN"),
+          ),
         }),
       ).annotate({ identifier: "GetRepositoryPolicyResponse" });
   }

@@ -484,7 +484,7 @@ function __c0(j: number): any {
           startTime: S.optional(S.String),
           endTime: S.optional(S.String),
           filter: S.optional(__S(0, __c0, 0)),
-          breakdownBy: S.optional(__S(80, __c5, 0)),
+          breakdownBy: S.optional(__S(80, __c5, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -498,7 +498,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          values: __S(2, __c0, 2),
+          values: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TimeSeriesDoubles" });
     case 4:
@@ -506,7 +506,7 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          values: __S(80, __c5, 0),
+          values: __S(80, __c5, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TimeSeriesIntegers" });
     case 6:
@@ -514,10 +514,10 @@ function __c0(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          timestamps: __S(80, __c5, 0),
-          doubles: __S(4, __c0, 4),
-          integers: __S(6, __c0, 6),
-          strings: __S(6, __c0, 6),
+          timestamps: __S(80, __c5, 0).pipe(S.withDecodingDefaultKey([])),
+          doubles: __S(4, __c0, 4).pipe(S.withDecodingDefaultKey({})),
+          integers: __S(6, __c0, 6).pipe(S.withDecodingDefaultKey({})),
+          strings: __S(6, __c0, 6).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "TimeSeries" });
     case 8:
@@ -546,9 +546,9 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cacheSnapshotGbMinutes: S.String,
-          cacheStorageMbMinutes: S.String,
-          persistentVolumeStorageGbMinutes: S.String,
+          cacheSnapshotGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cacheStorageMbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          persistentVolumeStorageGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetVolumeUsageResponseVolumeUsage" });
     case 2:
@@ -568,7 +568,7 @@ function __c2(j: number): any {
         S.Struct({
           periodStart: S.optional(__S(48, __c3, 0)),
           periodEnd: S.optional(__S(48, __c3, 0)),
-          products: S.optional(__S(32, __c2, 0)),
+          products: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -580,9 +580,9 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          product: S.String,
-          storageGbMinutes: S.String,
-          readsBytes: S.String,
+          product: S.String.pipe(S.withDecodingDefaultKey("ARTIFACT_PRODUCT_UNSPECIFIED")),
+          storageGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          readsBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetArtifactUsageResponseProductUsage" });
     case 3:
@@ -590,7 +590,7 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          products: __S(35, __c2, 3),
+          products: __S(35, __c2, 3).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetArtifactUsageResponse" });
   }
@@ -600,9 +600,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          year: S.optional(S.Number),
-          month: S.optional(S.Number),
-          day: S.optional(S.Number),
+          year: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          month: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          day: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetUsageRequestDate" });
   }
@@ -622,24 +622,24 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          maxCpu: S.String,
-          maxMemoryMb: S.String,
-          maxInstanceCount: S.String,
+          maxCpu: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxMemoryMb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxInstanceCount: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsagePolicyConcurrencyLimits" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instanceCount: S.String,
-          cpu: S.String,
-          memoryMb: S.String,
+          instanceCount: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cpu: S.String.pipe(S.withDecodingDefaultKey("0")),
+          memoryMb: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "PlatformConcurrencyActiveConcurrency" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          platforms: __S(80, __c5, 0),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          platforms: __S(80, __c5, 0).pipe(S.withDecodingDefaultKey([])),
           limits: S.optional(__S(65, __c4, 1)),
           activeConcurrency: S.optional(__S(66, __c4, 2)),
         }),
@@ -649,7 +649,7 @@ function __c4(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          concurrency: __S(68, __c4, 4),
+          concurrency: __S(68, __c4, 4).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetConcurrencyResponse" });
   }
@@ -682,16 +682,16 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          unit: S.String,
-          wall: S.String,
+          unit: S.String.pipe(S.withDecodingDefaultKey("0")),
+          wall: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsageRecordMinutes" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          count: S.String,
-          unitMinutes: S.String,
-          wallMinutes: S.String,
+          count: S.String.pipe(S.withDecodingDefaultKey("0")),
+          unitMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          wallMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsageRecordBuilds" });
     case 3:
@@ -704,9 +704,9 @@ function __c6(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          year: S.Number,
-          month: S.Number,
-          day: S.Number,
+          year: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          month: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          day: S.Number.pipe(S.withDecodingDefaultKey(0)),
           total: S.optional(__S(99, __c6, 3)),
         }),
       ).annotate({ identifier: "UsageRecord" });
@@ -716,7 +716,7 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           total: S.optional(__S(99, __c6, 3)),
-          perDay: __S(101, __c6, 5),
+          perDay: __S(101, __c6, 5).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetUsageResponse" });
   }
@@ -726,8 +726,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(80, __c5, 0)),
-          op: S.optional(S.String),
+          values: S.optional(__S(80, __c5, 0)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
         }),
       ).annotate({ identifier: "StringMatcher" });
   }

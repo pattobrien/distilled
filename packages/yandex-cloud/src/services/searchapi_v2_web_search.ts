@@ -147,26 +147,32 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          searchType: S.optional(S.String),
-          queryText: S.optional(S.String),
-          familyMode: S.optional(S.String),
-          page: S.optional(S.String),
-          fixTypoMode: S.optional(S.String),
+          searchType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SEARCH_TYPE_UNSPECIFIED"),
+          ),
+          queryText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          familyMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FAMILY_MODE_UNSPECIFIED"),
+          ),
+          page: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          fixTypoMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FIX_TYPO_MODE_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "SearchQuery" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          sortMode: S.optional(S.String),
-          sortOrder: S.optional(S.String),
+          sortMode: S.optional(S.String).pipe(S.withDecodingDefaultKey("SORT_MODE_UNSPECIFIED")),
+          sortOrder: S.optional(S.String).pipe(S.withDecodingDefaultKey("SORT_ORDER_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "SortSpec" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          groupMode: S.optional(S.String),
-          groupsOnPage: S.optional(S.String),
-          docsInGroup: S.optional(S.String),
+          groupMode: S.optional(S.String).pipe(S.withDecodingDefaultKey("GROUP_MODE_UNSPECIFIED")),
+          groupsOnPage: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          docsInGroup: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GroupSpec" });
     case 3:
@@ -174,7 +180,7 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          fields: S.optional(__S(3, __c0, 3)),
+          fields: S.optional(__S(3, __c0, 3)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "SearchMetadata" });
     case 5:
@@ -183,14 +189,14 @@ function __c0(j: number): any {
           query: S.optional(__S(0, __c0, 0)),
           sortSpec: S.optional(__S(1, __c0, 1)),
           groupSpec: S.optional(__S(2, __c0, 2)),
-          maxPassages: S.optional(S.String),
-          region: S.optional(S.String),
-          l10n: S.optional(S.String),
-          folderId: S.optional(S.String),
-          responseFormat: S.optional(S.String),
-          userAgent: S.optional(S.String),
+          maxPassages: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          l10n: S.optional(S.String).pipe(S.withDecodingDefaultKey("LOCALIZATION_UNSPECIFIED")),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          responseFormat: S.optional(S.String).pipe(S.withDecodingDefaultKey("FORMAT_UNSPECIFIED")),
+          userAgent: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(4, __c0, 4)),
-          period: S.optional(S.String),
+          period: S.optional(S.String).pipe(S.withDecodingDefaultKey("PERIOD_UNSPECIFIED")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -203,7 +209,7 @@ function __c0(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          rawData: S.String,
+          rawData: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SearchWebSearchResponse" });
   }

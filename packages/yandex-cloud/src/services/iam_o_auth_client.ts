@@ -294,14 +294,14 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          redirectUris: S.optional(__S(8, __c2, 0)),
-          scopes: S.optional(__S(8, __c2, 0)),
-          folderId: S.optional(S.String),
-          authenticationMethods: S.optional(__S(8, __c2, 0)),
-          postLogoutRedirectUris: S.optional(__S(8, __c2, 0)),
-          profileId: S.optional(S.String),
-          pkceRequired: S.optional(S.Boolean),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          redirectUris: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          scopes: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          authenticationMethods: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          postLogoutRedirectUris: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          pkceRequired: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -320,20 +320,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -352,7 +352,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          oauthClientId: S.String.pipe(T.Label()),
+          oauthClientId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -369,7 +369,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          oauthClientId: S.String.pipe(T.Label()),
+          oauthClientId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -382,16 +382,16 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          redirectUris: __S(8, __c2, 0),
-          scopes: __S(8, __c2, 0),
-          folderId: S.String,
-          authenticationMethods: __S(8, __c2, 0),
-          status: S.String,
-          postLogoutRedirectUris: __S(8, __c2, 0),
-          profileId: S.String,
-          pkceRequired: S.Boolean,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          redirectUris: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          scopes: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          authenticationMethods: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          postLogoutRedirectUris: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          profileId: S.String.pipe(S.withDecodingDefaultKey("")),
+          pkceRequired: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetOAuthClientResponse" });
   }
@@ -401,9 +401,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -416,8 +416,8 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OAuthClientListView" });
     case 2:
@@ -425,8 +425,8 @@ function __c5(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          oauthClients: __S(22, __c5, 2),
-          nextPageToken: S.String,
+          oauthClients: __S(22, __c5, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOAuthClientsResponse" });
   }
@@ -436,14 +436,14 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          oauthClientId: S.String.pipe(T.Label()),
+          oauthClientId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          redirectUris: S.optional(__S(8, __c2, 0)),
-          scopes: S.optional(__S(8, __c2, 0)),
-          authenticationMethods: S.optional(__S(8, __c2, 0)),
-          postLogoutRedirectUris: S.optional(__S(8, __c2, 0)),
-          pkceRequired: S.optional(S.Boolean),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          redirectUris: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          scopes: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          authenticationMethods: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          postLogoutRedirectUris: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          pkceRequired: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "PATCH",

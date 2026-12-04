@@ -105,8 +105,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          secretName: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FolderAndName" });
     case 1:
@@ -114,7 +114,7 @@ function __c0(j: number): any {
         S.Struct({
           secretId: S.optional(S.String.pipe(T.Query())),
           folderAndName: S.optional(__S(0, __c0, 0).pipe(T.Query())),
-          versionId: S.optional(S.String.pipe(T.Query())),
+          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -129,9 +129,9 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.String,
-          versionId: S.String,
-          entries: __S(2, __c0, 2),
+          secretId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          entries: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "GetExResponse" });
   }
@@ -141,8 +141,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.String.pipe(T.Label()),
-          versionId: S.optional(S.String.pipe(T.Query())),
+          secretId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -157,7 +157,7 @@ function __c1(j: number): any {
         S.Struct({
           textValue: S.optional(S.String),
           binaryValue: S.optional(S.String),
-          key: S.String,
+          key: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PayloadEntry" });
     case 2:
@@ -165,8 +165,8 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          versionId: S.String,
-          entries: __S(6, __c1, 2),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          entries: __S(6, __c1, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetPayloadResponse" });
   }

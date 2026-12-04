@@ -5413,8 +5413,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          domain: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/AddCustomDomain", code: 200 })),
       ).annotate({ identifier: "AddCustomDomainRequest" });
     case 1:
@@ -5430,11 +5430,11 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          domain: S.String,
-          vmId: S.String,
-          vmName: S.String,
-          status: S.String,
-          lastError: S.String,
+          domain: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmName: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          lastError: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CustomDomainInfo" });
   }
@@ -5444,8 +5444,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          teamId: S.optional(S.String),
-          userId: S.optional(S.String),
+          teamId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/AddTeamMember", code: 200 })),
       ).annotate({ identifier: "AddTeamMemberRequest" });
   }
@@ -5461,18 +5461,18 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          expiresInSecs: S.optional(S.String),
-          org: S.optional(S.String),
-          kind: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          expiresInSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateApiKey", code: 200 })),
       ).annotate({ identifier: "CreateApiKeyRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          apiKey: S.String.pipe(T.SensitiveValue({})),
-          expiresAt: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          apiKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "CreateApiKeyResponse" });
   }
@@ -5482,8 +5482,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          name: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RenameOrg", code: 200 })),
       ).annotate({ identifier: "RenameOrgRequest" });
   }
@@ -5493,9 +5493,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          oldPath: S.optional(S.String),
-          newPath: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oldPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          newPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RenamePath", code: 200 })),
       ).annotate({ identifier: "RenamePathRequest" });
   }
@@ -5505,8 +5505,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          teamId: S.optional(S.String),
-          name: S.optional(S.String),
+          teamId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RenameTeam", code: 200 })),
       ).annotate({ identifier: "RenameTeamRequest" });
   }
@@ -5516,8 +5516,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          newName: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          newName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RenameVm", code: 200 })),
       ).annotate({ identifier: "RenameVmRequest" });
   }
@@ -5527,7 +5527,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RenameVmResponse" });
   }
@@ -5537,9 +5537,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          maxVms: S.optional(S.Number),
-          message: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxVms: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          message: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RequestOrgMachineLimit", code: 200 }),
         ),
@@ -5547,8 +5547,8 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          requestedAt: S.String,
-          requestedMaxVms: S.Number,
+          requestedAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          requestedMaxVms: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "RequestOrgMachineLimitResponse" });
   }
@@ -5558,8 +5558,8 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          region: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RequestOrgRegion", code: 200 }),
         ),
@@ -5567,7 +5567,7 @@ function __c11(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          state: S.String,
+          state: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RequestOrgRegionResponse" });
   }
@@ -5577,7 +5577,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ResetRdpPassword", code: 200 }),
         ),
@@ -5585,8 +5585,8 @@ function __c12(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          password: S.String.pipe(T.SensitiveValue({})),
-          user: S.String,
+          password: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          user: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ResetRdpPasswordResponse" });
   }
@@ -5596,17 +5596,17 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          vcpu: S.optional(S.Number),
-          memoryBytes: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vcpu: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ResizeVm", code: 200 })),
       ).annotate({ identifier: "ResizeVmRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          rebooted: S.Boolean,
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          rebooted: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ResizeVmResponse" });
   }
@@ -5616,8 +5616,8 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          backupId: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RestoreBackup", code: 200 })),
       ).annotate({ identifier: "RestoreBackupRequest" });
   }
@@ -5627,8 +5627,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          name: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RestoreCheckpoint", code: 200 }),
         ),
@@ -5640,7 +5640,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          returnUrl: S.optional(S.String),
+          returnUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -5652,7 +5652,7 @@ function __c16(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          portalUrl: S.String,
+          portalUrl: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateBillingPortalSessionResponse" });
   }
@@ -5662,13 +5662,13 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ResumeVm", code: 200 })),
       ).annotate({ identifier: "ResumeVmRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          resumeUs: S.String,
+          resumeUs: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "ResumeVmResponse" });
   }
@@ -5678,7 +5678,7 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          token: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          token: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RevokeOrgInvite", code: 200 })),
       ).annotate({ identifier: "RevokeOrgInviteRequest" });
   }
@@ -5688,7 +5688,7 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          jti: S.optional(S.String),
+          jti: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RevokeToken", code: 200 })),
       ).annotate({ identifier: "RevokeTokenRequest" });
   }
@@ -5698,20 +5698,20 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          sessionId: S.optional(S.String),
-          text: S.optional(S.String),
-          when: S.optional(S.String),
-          timeoutSecs: S.optional(S.Number),
-          maxSteps: S.optional(S.Number),
-          requestId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          text: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          when: S.optional(S.String).pipe(S.withDecodingDefaultKey("AGENT_SEND_WHEN_UNSPECIFIED")),
+          timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          maxSteps: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          requestId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SendToAgent", code: 200 })),
       ).annotate({ identifier: "SendToAgentRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          turn: S.String,
-          delivery: S.String,
+          turn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          delivery: S.String.pipe(S.withDecodingDefaultKey("AGENT_DELIVERY_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "SendToAgentResponse" });
   }
@@ -5721,8 +5721,8 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          timeoutSecs: S.optional(S.Number),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -5738,8 +5738,8 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          timeoutSecs: S.optional(S.Number),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetAutoSuspendTimeout", code: 200 }),
         ),
@@ -5751,10 +5751,10 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          scheduleKind: S.optional(S.String),
-          scheduleValue: S.optional(S.String),
-          retentionSecs: S.optional(S.Number),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scheduleKind: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scheduleValue: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          retentionSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetBackupSchedule", code: 200 }),
         ),
@@ -5766,9 +5766,9 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          enabled: S.optional(S.Boolean),
-          mode: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          mode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetBotProtection", code: 200 }),
         ),
@@ -5780,15 +5780,15 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          deleteAfterSecs: S.optional(S.String),
-          deleteAfterCron: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          deleteAfterSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          deleteAfterCron: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetDeleteAfter", code: 200 })),
       ).annotate({ identifier: "SetDeleteAfterRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          deleteAtMs: S.String,
+          deleteAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "SetDeleteAfterResponse" });
   }
@@ -5798,8 +5798,8 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          enabled: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetIdleIgnoreOutbound", code: 200 }),
         ),
@@ -5811,8 +5811,8 @@ function __c27(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          successUrl: S.optional(S.String),
-          cancelUrl: S.optional(S.String),
+          successUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cancelUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateCheckoutSession", code: 200 }),
         ),
@@ -5820,7 +5820,7 @@ function __c27(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          checkoutUrl: S.String,
+          checkoutUrl: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateCheckoutSessionResponse" });
   }
@@ -5830,7 +5830,7 @@ function __c28(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           periodSecs: S.optional(S.Number),
           retentionSecs: S.optional(S.Number),
         }).pipe(
@@ -5844,9 +5844,9 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          mode: S.optional(S.String),
-          newMachinesOnly: S.optional(S.Boolean),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          newMachinesOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -5858,10 +5858,10 @@ function __c29(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          machinesChanged: S.Number,
-          snapshotsChanged: S.Number,
-          machinesOff: S.Number,
-          machinesSkipped: S.Number,
+          machinesChanged: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          snapshotsChanged: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          machinesOff: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          machinesSkipped: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "SetOrgBotProtectionDefaultResponse" });
   }
@@ -5871,9 +5871,9 @@ function __c30(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          domain: S.optional(S.String),
-          region: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetOrgDomain", code: 200 })),
       ).annotate({ identifier: "SetOrgDomainRequest" });
   }
@@ -5883,10 +5883,10 @@ function __c31(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enabled: S.optional(S.Boolean),
-          applyExisting: S.optional(S.Boolean),
-          newMachinesOnly: S.optional(S.Boolean),
+          applyExisting: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          newMachinesOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -5902,9 +5902,9 @@ function __c32(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          machinesChanged: S.Number,
-          machinesSkipped: S.Number,
-          snapshotsChanged: S.Number,
+          machinesChanged: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          machinesSkipped: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          snapshotsChanged: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "SetOrgIdleIgnoreOutboundDefaultResponse" });
   }
@@ -5914,7 +5914,7 @@ function __c33(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           vcpu: S.optional(S.Number),
           memoryBytes: S.optional(S.String),
           region: S.optional(S.String),
@@ -5929,9 +5929,9 @@ function __c34(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          userId: S.optional(S.String),
-          role: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          role: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetOrgMemberRole", code: 200 }),
         ),
@@ -5943,9 +5943,9 @@ function __c35(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enabled: S.optional(S.Boolean),
-          newMachinesOnly: S.optional(S.Boolean),
+          newMachinesOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetOrgRdpDefault", code: 200 }),
         ),
@@ -5957,9 +5957,9 @@ function __c36(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           keep: S.optional(S.Number),
-          dryRun: S.optional(S.Boolean),
+          dryRun: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -5971,11 +5971,11 @@ function __c36(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          set: S.Boolean,
-          keep: S.Number,
-          platformKeep: S.Number,
-          maxKeep: S.Number,
-          versionsDeleted: S.Number,
+          set: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          keep: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          platformKeep: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          maxKeep: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          versionsDeleted: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "SetOrgSnapshotVersionsKeepResponse" });
   }
@@ -5985,10 +5985,10 @@ function __c37(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          vmName: S.optional(S.String),
-          port: S.optional(S.String),
-          vm: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          port: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetProxyPort", code: 200 })),
       ).annotate({ identifier: "SetProxyPortRequest" });
   }
@@ -5998,8 +5998,8 @@ function __c38(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          enabled: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetRdp", code: 200 })),
       ).annotate({ identifier: "SetRdpRequest" });
   }
@@ -6009,8 +6009,8 @@ function __c39(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          name: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateCheckpoint", code: 200 }),
         ),
@@ -6018,9 +6018,9 @@ function __c39(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          checkpointId: S.String,
-          name: S.String,
-          status: S.String,
+          checkpointId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateCheckpointResponse" });
   }
@@ -6030,10 +6030,10 @@ function __c40(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          name: S.optional(S.String),
-          from: S.optional(S.String),
-          to: S.optional(S.String),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          from: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          to: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetSecretScope", code: 200 })),
       ).annotate({ identifier: "SetSecretScopeRequest" });
   }
@@ -6043,8 +6043,8 @@ function __c41(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshot: S.optional(S.String),
-          org: S.optional(S.String),
+          snapshot: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           version: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -6057,11 +6057,11 @@ function __c41(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.String,
-          name: S.String,
-          version: S.String,
-          previousVersion: S.String,
-          changed: S.Boolean,
+          snapshotId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          previousVersion: S.String.pipe(S.withDecodingDefaultKey("0")),
+          changed: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "SetSnapshotCurrentVersionResponse" });
   }
@@ -6071,8 +6071,8 @@ function __c42(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          enabled: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetSsh", code: 200 })),
       ).annotate({ identifier: "SetSshRequest" });
   }
@@ -6082,8 +6082,8 @@ function __c43(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          teamId: S.optional(S.String),
-          snapshotId: S.optional(S.String),
+          teamId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetTeamDefaultSnapshot", code: 200 }),
         ),
@@ -6095,9 +6095,9 @@ function __c44(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          teamId: S.optional(S.String),
-          userId: S.optional(S.String),
-          role: S.optional(S.String),
+          teamId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          role: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetTeamMemberRole", code: 200 }),
         ),
@@ -6109,13 +6109,13 @@ function __c45(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          kind: S.optional(S.String),
-          name: S.optional(S.String),
-          value: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          scope: S.optional(S.String),
-          domains: S.optional(__S(992, __c62, 0)),
-          replaceIn: S.optional(__S(992, __c62, 0)),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(S.withDecodingDefaultKey("")),
+          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          domains: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          replaceIn: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetVar", code: 200 })),
       ).annotate({ identifier: "SetVarRequest" });
   }
@@ -6125,8 +6125,8 @@ function __c46(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          entries: S.optional(__S(992, __c62, 0)),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          entries: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetVmEgressAllow", code: 200 }),
         ),
@@ -6134,7 +6134,7 @@ function __c46(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(992, __c62, 0),
+          entries: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "SetVmEgressAllowResponse" });
   }
@@ -6144,14 +6144,14 @@ function __c47(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          networks: S.optional(__S(992, __c62, 0)),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          networks: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SetVmNetworks", code: 200 })),
       ).annotate({ identifier: "SetVmNetworksRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          networks: __S(992, __c62, 0),
+          networks: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "SetVmNetworksResponse" });
   }
@@ -6161,7 +6161,7 @@ function __c48(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ShareVm", code: 200 })),
       ).annotate({ identifier: "ShareVmRequest" });
   }
@@ -6171,20 +6171,20 @@ function __c49(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          harness: S.optional(S.String),
-          org: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          harness: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/StartAgentLogin", code: 200 })),
       ).annotate({ identifier: "StartAgentLoginRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          method: S.String,
-          url: S.String,
-          userCode: S.String,
-          handle: S.String,
-          expiresAtMs: S.String,
-          intervalSecs: S.Number,
+          method: S.String.pipe(S.withDecodingDefaultKey("AGENT_LOGIN_METHOD_UNSPECIFIED")),
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
+          userCode: S.String.pipe(S.withDecodingDefaultKey("")),
+          handle: S.String.pipe(S.withDecodingDefaultKey("")),
+          expiresAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          intervalSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "StartAgentLoginResponse" });
   }
@@ -6194,17 +6194,17 @@ function __c50(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          sizeBytes: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateDisk", code: 200 })),
       ).annotate({ identifier: "CreateDiskRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String,
-          name: S.String,
-          sizeBytes: S.String,
-          status: S.String,
+          diskId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateDiskResponse" });
   }
@@ -6214,14 +6214,14 @@ function __c51(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          harness: S.optional(S.String),
-          model: S.optional(S.String),
-          cwd: S.optional(S.String),
-          instructions: S.optional(S.String),
-          env: S.optional(__S(1344, __c84, 0)),
-          requestId: S.optional(S.String),
-          effort: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          harness: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cwd: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instructions: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          env: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
+          requestId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          effort: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/StartAgentSession", code: 200 }),
         ),
@@ -6233,7 +6233,7 @@ function __c52(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/StartVm", code: 200 })),
       ).annotate({ identifier: "StartVmRequest" });
   }
@@ -6243,7 +6243,7 @@ function __c53(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/StopVm", code: 200 })),
       ).annotate({ identifier: "StopVmRequest" });
   }
@@ -6253,8 +6253,8 @@ function __c54(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          follow: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          follow: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/StreamLogs", code: 200 })),
       ).annotate({ identifier: "StreamLogsRequest" });
     case 1:
@@ -6282,13 +6282,13 @@ function __c56(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/SuspendVm", code: 200 })),
       ).annotate({ identifier: "SuspendVmRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          suspendUs: S.String,
+          suspendUs: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "SuspendVmResponse" });
   }
@@ -6298,13 +6298,13 @@ function __c57(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/TriggerBackup", code: 200 })),
       ).annotate({ identifier: "TriggerBackupRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.String,
+          backupId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TriggerBackupResponse" });
   }
@@ -6314,8 +6314,8 @@ function __c58(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          org: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/UnarchiveSnapshot", code: 200 }),
         ),
@@ -6324,7 +6324,7 @@ function __c58(j: number): any {
       return S.suspend(() =>
         S.Struct({
           snapshot: S.optional(__S(2224, __c139, 0)),
-          message: S.String,
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "UnarchiveSnapshotResponse" });
   }
@@ -6334,9 +6334,9 @@ function __c59(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          vmPort: S.optional(S.Number),
-          vm: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmPort: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/UnexposePort", code: 200 })),
       ).annotate({ identifier: "UnexposePortRequest" });
     case 1:
@@ -6352,7 +6352,7 @@ function __c60(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/UnshareVm", code: 200 })),
       ).annotate({ identifier: "UnshareVmRequest" });
   }
@@ -6362,8 +6362,8 @@ function __c61(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          machines: S.optional(__S(992, __c62, 0)),
-          expiresInSecs: S.optional(S.String),
+          machines: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          expiresInSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateMachineToken", code: 200 }),
         ),
@@ -6371,10 +6371,10 @@ function __c61(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          token: S.String.pipe(T.SensitiveValue({})),
-          expiresAt: S.String,
-          jti: S.String,
-          machineIds: __S(992, __c62, 0),
+          token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          jti: S.String.pipe(S.withDecodingDefaultKey("")),
+          machineIds: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "CreateMachineTokenResponse" });
   }
@@ -6390,12 +6390,12 @@ function __c63(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          patch: S.optional(S.String),
-          dryRun: S.optional(S.Boolean),
-          reboot: S.optional(S.Boolean),
-          retryPackages: S.optional(S.Boolean),
-          expectedSpec: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          patch: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dryRun: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          reboot: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          retryPackages: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          expectedSpec: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/UpdateMachineSpec", code: 200 }),
         ),
@@ -6403,17 +6403,17 @@ function __c63(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          field: S.String,
-          apply: S.String,
-          added: __S(992, __c62, 0),
-          removed: __S(992, __c62, 0),
-          changed: __S(992, __c62, 0),
-          before: S.String,
-          after: S.String,
-          note: S.String,
-          warnings: __S(992, __c62, 0),
-          skipped: __S(992, __c62, 0),
-          unskipped: __S(992, __c62, 0),
+          field: S.String.pipe(S.withDecodingDefaultKey("")),
+          apply: S.String.pipe(S.withDecodingDefaultKey("")),
+          added: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          removed: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          changed: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          before: S.String.pipe(S.withDecodingDefaultKey("")),
+          after: S.String.pipe(S.withDecodingDefaultKey("")),
+          note: S.String.pipe(S.withDecodingDefaultKey("")),
+          warnings: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          skipped: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          unskipped: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "MachineSpecChange" });
     case 2:
@@ -6421,13 +6421,13 @@ function __c63(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          changes: __S(1010, __c63, 2),
-          rebootRequired: S.Boolean,
-          rebootRecommended: S.Boolean,
+          changes: __S(1010, __c63, 2).pipe(S.withDecodingDefaultKey([])),
+          rebootRequired: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          rebootRecommended: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           spec: S.optional(__S(1361, __c85, 1)),
-          applied: S.Boolean,
-          rebooted: S.Boolean,
-          resizeError: S.String,
+          applied: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          rebooted: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          resizeError: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "UpdateMachineSpecResponse" });
   }
@@ -6437,16 +6437,16 @@ function __c64(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          set: S.optional(__S(1344, __c84, 0)),
-          remove: S.optional(__S(992, __c62, 0)),
-          replaceAll: S.optional(S.Boolean),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          set: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
+          remove: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          replaceAll: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/UpdateVmLabels", code: 200 })),
       ).annotate({ identifier: "UpdateVmLabelsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          labels: __S(1344, __c84, 0),
+          labels: __S(1344, __c84, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "UpdateVmLabelsResponse" });
   }
@@ -6456,15 +6456,15 @@ function __c65(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
-          data: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/UploadFile", code: 200 })),
       ).annotate({ identifier: "UploadFileRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          bytesWritten: S.String,
+          bytesWritten: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UploadFileResponse" });
   }
@@ -6474,7 +6474,7 @@ function __c66(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/WakeVm", code: 200 })),
       ).annotate({ identifier: "WakeVmRequest" });
   }
@@ -6490,10 +6490,10 @@ function __c67(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String,
-          pubkeyFingerprints: __S(992, __c62, 0),
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          pubkeyFingerprints: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
           billing: S.optional(__S(1936, __c121, 0)),
-          displayName: S.String,
+          displayName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "WhoamiResponse" });
   }
@@ -6503,13 +6503,13 @@ function __c68(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateNetwork", code: 200 })),
       ).annotate({ identifier: "CreateNetworkRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String,
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateNetworkResponse" });
   }
@@ -6519,14 +6519,14 @@ function __c69(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateOrg", code: 200 })),
       ).annotate({ identifier: "CreateOrgRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateOrgResponse" });
   }
@@ -6536,19 +6536,19 @@ function __c70(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          vmName: S.optional(S.String),
-          port: S.optional(S.Number),
-          vm: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateProxy", code: 200 })),
       ).annotate({ identifier: "CreateProxyRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          vmName: S.String,
-          domain: S.String,
-          port: S.Number,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmName: S.String.pipe(S.withDecodingDefaultKey("")),
+          domain: S.String.pipe(S.withDecodingDefaultKey("")),
+          port: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "CreateProxyResponse" });
   }
@@ -6558,8 +6558,8 @@ function __c71(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          name: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateSnapshot", code: 200 })),
       ).annotate({ identifier: "CreateSnapshotRequest" });
   }
@@ -6569,11 +6569,11 @@ function __c72(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.String,
-          name: S.String,
-          version: S.String,
-          status: S.String,
-          pausedAutomations: S.Number,
+          snapshotId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          pausedAutomations: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "CreateSnapshotResponse" });
   }
@@ -6583,54 +6583,54 @@ function __c73(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          sessionId: S.optional(S.String),
-          afterSeq: S.optional(S.String),
-          follow: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          afterSeq: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          follow: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/AgentEvents", code: 200 })),
       ).annotate({ identifier: "AgentEventsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          text: S.String,
-          delivery: S.String,
+          text: S.String.pipe(S.withDecodingDefaultKey("")),
+          delivery: S.String.pipe(S.withDecodingDefaultKey("AGENT_DELIVERY_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "AgentUserMessage" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          text: S.String,
+          text: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AgentMessageDelta" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          callId: S.String,
-          kind: S.String,
-          name: S.String,
-          inputJson: S.String,
+          callId: S.String.pipe(S.withDecodingDefaultKey("")),
+          kind: S.String.pipe(S.withDecodingDefaultKey("AGENT_TOOL_KIND_UNSPECIFIED")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          inputJson: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AgentToolStarted" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          callId: S.String,
-          text: S.String,
+          callId: S.String.pipe(S.withDecodingDefaultKey("")),
+          text: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AgentToolOutput" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          callId: S.String,
-          isError: S.Boolean,
-          result: S.String,
+          callId: S.String.pipe(S.withDecodingDefaultKey("")),
+          isError: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          result: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AgentToolFinished" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          text: S.String,
-          status: S.String,
+          text: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AgentPlanItem" });
     case 7:
@@ -6638,22 +6638,22 @@ function __c73(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          items: __S(1175, __c73, 7),
+          items: __S(1175, __c73, 7).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AgentPlan" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          reason: S.String,
-          error: S.String,
+          reason: S.String.pipe(S.withDecodingDefaultKey("AGENT_FINISH_REASON_UNSPECIFIED")),
+          error: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AgentTurnFinished" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          seq: S.String,
-          turn: S.String,
-          timeMs: S.String,
+          seq: S.String.pipe(S.withDecodingDefaultKey("0")),
+          turn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          timeMs: S.String.pipe(S.withDecodingDefaultKey("0")),
           turnStarted: S.optional(__S(48, __c3, 0)),
           userMessage: S.optional(__S(1169, __c73, 1)),
           messageDelta: S.optional(__S(1170, __c73, 2)),
@@ -6682,10 +6682,10 @@ function __c74(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          inputTokens: S.String,
-          outputTokens: S.String,
-          cacheReadTokens: S.String,
-          cacheWriteTokens: S.String,
+          inputTokens: S.String.pipe(S.withDecodingDefaultKey("0")),
+          outputTokens: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cacheReadTokens: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cacheWriteTokens: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AgentUsage" });
   }
@@ -6695,8 +6695,8 @@ function __c75(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          name: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateStagedSnapshot", code: 200 }),
         ),
@@ -6708,8 +6708,8 @@ function __c76(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          name: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateTeam", code: 200 })),
       ).annotate({ identifier: "CreateTeamRequest" });
   }
@@ -6719,11 +6719,11 @@ function __c77(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String,
-          role: S.String,
-          displayName: S.String,
-          githubUsername: S.String,
-          addedAt: S.String,
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          role: S.String.pipe(S.withDecodingDefaultKey("")),
+          displayName: S.String.pipe(S.withDecodingDefaultKey("")),
+          githubUsername: S.String.pipe(S.withDecodingDefaultKey("")),
+          addedAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "TeamMemberInfo" });
     case 1:
@@ -6731,14 +6731,14 @@ function __c77(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          orgId: S.String,
-          name: S.String,
-          createdByUserId: S.String,
-          createdAt: S.String,
-          isAdmin: S.Boolean,
-          members: __S(1233, __c77, 1),
-          defaultSnapshotId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdByUserId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          isAdmin: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          members: __S(1233, __c77, 1).pipe(S.withDecodingDefaultKey([])),
+          defaultSnapshotId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateTeamResponse" });
   }
@@ -6748,14 +6748,14 @@ function __c78(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          expiresInSecs: S.optional(S.String),
+          expiresInSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateToken", code: 200 })),
       ).annotate({ identifier: "CreateTokenRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          token: S.String.pipe(T.SensitiveValue({})),
-          expiresAt: S.String,
+          token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "CreateTokenResponse" });
   }
@@ -6765,8 +6765,8 @@ function __c79(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String),
-          value: S.optional(S.String),
+          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EnvVar" });
     case 1:
@@ -6774,22 +6774,22 @@ function __c79(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          imageRef: S.optional(S.String),
-          env: S.optional(__S(1265, __c79, 1)),
-          cmd: S.optional(__S(992, __c62, 0)),
-          restartPolicy: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          env: S.optional(__S(1265, __c79, 1)).pipe(S.withDecodingDefaultKey([])),
+          cmd: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          restartPolicy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           config: S.optional(__S(1302, __c81, 6)),
-          org: S.optional(S.String),
-          shared: S.optional(S.Boolean),
-          networks: S.optional(__S(992, __c62, 0)),
-          isolated: S.optional(S.Boolean),
-          team: S.optional(S.String),
-          labels: S.optional(__S(1344, __c84, 0)),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          shared: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          networks: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          isolated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          team: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
           spec: S.optional(__S(1361, __c85, 1)),
           deleteAfterSecs: S.optional(S.String),
           deleteAfterCron: S.optional(S.String),
-          os: S.optional(S.String),
+          os: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CreateVm", code: 200 })),
       ).annotate({ identifier: "CreateVmRequest" });
   }
@@ -6799,14 +6799,14 @@ function __c80(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.String,
-          name: S.String,
-          publicIp: S.String,
-          url: S.String,
-          image: S.String,
-          status: S.String,
-          bootTimeMs: S.String,
-          pausedAutomations: S.Number,
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          publicIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
+          image: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          bootTimeMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          pausedAutomations: S.Number.pipe(S.withDecodingDefaultKey(0)),
           machine: S.optional(__S(1333, __c83, 5)),
         }),
       ).annotate({ identifier: "CreateVmResponse" });
@@ -6818,14 +6818,14 @@ function __c81(j: number): any {
       return S.suspend(() =>
         S.Struct({
           autoSuspendTimeoutSecs: S.optional(S.Number),
-          autoDestroyTimeoutSecs: S.optional(S.Number),
+          autoDestroyTimeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "SrfConfig" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          port: S.optional(S.Number),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ProxyEntry" });
     case 2:
@@ -6834,16 +6834,16 @@ function __c81(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ssh: S.optional(S.Boolean),
-          proxies: S.optional(__S(1298, __c81, 2)),
+          proxies: S.optional(__S(1298, __c81, 2)).pipe(S.withDecodingDefaultKey([])),
           rdp: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "NetworkConfig" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.optional(S.String),
-          mountPath: S.optional(S.String),
-          readOnly: S.optional(S.Boolean),
+          diskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          readOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "VolumeMount" });
     case 5:
@@ -6851,12 +6851,12 @@ function __c81(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          vcpu: S.optional(S.Number),
-          memoryBytes: S.optional(S.String),
-          diskBytes: S.optional(S.String),
+          vcpu: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          diskBytes: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           srf: S.optional(__S(1296, __c81, 0)),
           network: S.optional(__S(1299, __c81, 3)),
-          volumes: S.optional(__S(1301, __c81, 5)),
+          volumes: S.optional(__S(1301, __c81, 5)).pipe(S.withDecodingDefaultKey([])),
           idleIgnoreOutbound: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "VmConfig" });
@@ -6873,22 +6873,22 @@ function __c83(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          kind: S.String,
-          name: S.String,
-          version: S.String,
-          id: S.String,
+          kind: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "VmSource" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          kind: S.String,
-          name: S.String,
-          scope: S.String,
-          tag: S.String,
-          met: S.Boolean,
-          canFix: S.Boolean,
-          reason: S.String,
+          kind: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          scope: S.String.pipe(S.withDecodingDefaultKey("")),
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
+          met: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          canFix: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          reason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "MachineRequirement" });
     case 2:
@@ -6896,13 +6896,13 @@ function __c83(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          command: S.String,
-          state: S.String,
+          command: S.String.pipe(S.withDecodingDefaultKey("")),
+          state: S.String.pipe(S.withDecodingDefaultKey("")),
           exitCode: S.optional(S.Number),
-          outputTail: S.String,
-          reason: S.String,
-          startedAtMs: S.String,
-          finishedAtMs: S.String,
+          outputTail: S.String.pipe(S.withDecodingDefaultKey("")),
+          reason: S.String.pipe(S.withDecodingDefaultKey("")),
+          startedAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          finishedAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "MachinePackage" });
     case 4:
@@ -6910,52 +6910,52 @@ function __c83(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.String,
-          name: S.String,
-          imageRef: S.String,
-          publicIp: S.String,
-          status: S.String,
-          restartPolicy: S.String,
-          diskBytes: S.String,
-          autoSuspendTimeoutSecs: S.Number,
-          sshPort: S.Number,
-          org: S.String,
-          billingOrg: S.String,
-          accessDomain: S.String,
-          autoHibernateTimeoutSecs: S.Number,
-          source: S.String,
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          createdAt: S.String,
-          hibernatedAtMs: S.String,
-          autoDestroyTimeoutSecs: S.Number,
-          bootTimeMs: S.String,
-          lastConnectedMs: S.String,
-          orgId: S.String,
-          billingOrgId: S.String,
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          imageRef: S.String.pipe(S.withDecodingDefaultKey("")),
+          publicIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          restartPolicy: S.String.pipe(S.withDecodingDefaultKey("")),
+          diskBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          autoSuspendTimeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          sshPort: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          org: S.String.pipe(S.withDecodingDefaultKey("")),
+          billingOrg: S.String.pipe(S.withDecodingDefaultKey("")),
+          accessDomain: S.String.pipe(S.withDecodingDefaultKey("")),
+          autoHibernateTimeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          source: S.String.pipe(S.withDecodingDefaultKey("")),
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          hibernatedAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          autoDestroyTimeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          bootTimeMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          lastConnectedMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          billingOrgId: S.String.pipe(S.withDecodingDefaultKey("")),
           sourceInfo: S.optional(__S(1328, __c83, 0)),
-          networks: __S(992, __c62, 0),
-          isolated: S.Boolean,
-          customDomains: __S(1312, __c82, 0),
-          egressAllow: __S(992, __c62, 0),
-          botProtection: S.Boolean,
-          deleteAtMs: S.String,
-          deleteAfterCron: S.String,
-          idleIgnoreOutbound: S.Boolean,
-          botProtectionMode: S.String,
-          labels: __S(1344, __c84, 0),
+          networks: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          isolated: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          customDomains: __S(1312, __c82, 0).pipe(S.withDecodingDefaultKey([])),
+          egressAllow: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          botProtection: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          deleteAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          deleteAfterCron: S.String.pipe(S.withDecodingDefaultKey("")),
+          idleIgnoreOutbound: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          botProtectionMode: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(1344, __c84, 0).pipe(S.withDecodingDefaultKey({})),
           spec: S.optional(__S(1361, __c85, 1)),
           createdSpec: S.optional(__S(1361, __c85, 1)),
-          createdBy: S.String,
-          createdByName: S.String,
-          requirements: __S(1330, __c83, 2),
-          packages: __S(1332, __c83, 4),
-          sshDisabled: S.Boolean,
-          region: S.String,
-          os: S.String,
-          rdpPort: S.Number,
-          rdpDisabled: S.Boolean,
-          rdpPasswordSet: S.Boolean,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdByName: S.String.pipe(S.withDecodingDefaultKey("")),
+          requirements: __S(1330, __c83, 2).pipe(S.withDecodingDefaultKey([])),
+          packages: __S(1332, __c83, 4).pipe(S.withDecodingDefaultKey([])),
+          sshDisabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
+          os: S.String.pipe(S.withDecodingDefaultKey("")),
+          rdpPort: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          rdpDisabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          rdpPasswordSet: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetVmResponse" });
   }
@@ -6978,19 +6978,19 @@ function __c85(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          version: S.optional(S.Number),
+          version: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           base: S.optional(__S(1360, __c85, 0)),
-          size: S.optional(S.String),
-          labels: S.optional(__S(1344, __c84, 0)),
-          networks: S.optional(__S(992, __c62, 0)),
-          isolated: S.optional(S.Boolean),
-          egress: S.optional(__S(992, __c62, 0)),
-          env: S.optional(__S(1344, __c84, 0)),
-          connections: S.optional(__S(1344, __c84, 0)),
-          agents: S.optional(__S(992, __c62, 0)),
-          assignTo: S.optional(S.String),
-          secrets: S.optional(__S(992, __c62, 0)),
-          packages: S.optional(__S(992, __c62, 0)),
+          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
+          networks: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          isolated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          egress: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          env: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
+          connections: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
+          agents: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          assignTo: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secrets: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          packages: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "MachineSpec" });
   }
@@ -7000,12 +7000,12 @@ function __c86(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshot: S.optional(S.String),
-          name: S.optional(S.String),
+          snapshot: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           config: S.optional(__S(1302, __c81, 6)),
-          org: S.optional(S.String),
-          isolated: S.optional(S.Boolean),
-          labels: S.optional(__S(1344, __c84, 0)),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          isolated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labels: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
           spec: S.optional(__S(1361, __c85, 1)),
           deleteAfterSecs: S.optional(S.String),
           deleteAfterCron: S.optional(S.String),
@@ -7021,9 +7021,9 @@ function __c87(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          harness: S.optional(S.String),
-          org: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          harness: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DeleteAgentLogin", code: 200 }),
         ),
@@ -7035,7 +7035,7 @@ function __c88(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DeleteApiKey", code: 200 })),
       ).annotate({ identifier: "DeleteApiKeyRequest" });
   }
@@ -7045,8 +7045,8 @@ function __c89(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          backupId: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DeleteBackup", code: 200 })),
       ).annotate({ identifier: "DeleteBackupRequest" });
   }
@@ -7056,8 +7056,8 @@ function __c90(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
-          name: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DeleteCheckpoint", code: 200 }),
         ),
@@ -7069,8 +7069,8 @@ function __c91(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DeletePath", code: 200 })),
       ).annotate({ identifier: "DeletePathRequest" });
   }
@@ -7080,10 +7080,10 @@ function __c92(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.optional(S.String),
-          vmId: S.optional(S.String),
-          mountPath: S.optional(S.String),
-          readOnly: S.optional(S.Boolean),
+          diskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          readOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/AttachDisk", code: 200 })),
       ).annotate({ identifier: "AttachDiskRequest" });
   }
@@ -7093,9 +7093,9 @@ function __c93(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          vmName: S.optional(S.String),
-          vm: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DeleteProxy", code: 200 })),
       ).annotate({ identifier: "DeleteProxyRequest" });
   }
@@ -7105,8 +7105,8 @@ function __c94(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          org: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DeleteSnapshot", code: 200 })),
       ).annotate({ identifier: "DeleteSnapshotRequest" });
   }
@@ -7116,7 +7116,7 @@ function __c95(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.optional(S.String),
+          diskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DestroyDisk", code: 200 })),
       ).annotate({ identifier: "DestroyDiskRequest" });
   }
@@ -7126,7 +7126,7 @@ function __c96(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          teamId: S.optional(S.String),
+          teamId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DestroyTeam", code: 200 })),
       ).annotate({ identifier: "DestroyTeamRequest" });
   }
@@ -7136,7 +7136,7 @@ function __c97(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DestroyVm", code: 200 })),
       ).annotate({ identifier: "DestroyVmRequest" });
   }
@@ -7146,8 +7146,8 @@ function __c98(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.optional(S.String),
-          vmId: S.optional(S.String),
+          diskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DetachDisk", code: 200 })),
       ).annotate({ identifier: "DetachDiskRequest" });
   }
@@ -7157,8 +7157,8 @@ function __c99(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DownloadFile", code: 200 })),
       ).annotate({ identifier: "DownloadFileRequest" });
   }
@@ -7168,7 +7168,7 @@ function __c100(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          data: S.String,
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DownloadFileResponse" });
   }
@@ -7178,8 +7178,8 @@ function __c101(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/DownloadFileStream", code: 200 }),
         ),
@@ -7187,8 +7187,8 @@ function __c101(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          totalSize: S.String,
-          data: S.String,
+          totalSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DownloadFileChunk" });
     case 2:
@@ -7206,10 +7206,10 @@ function __c102(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          vmPort: S.optional(S.Number),
-          protocol: S.optional(S.String),
-          vm: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmPort: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          protocol: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ExposePort", code: 200 })),
       ).annotate({ identifier: "ExposePortRequest" });
   }
@@ -7219,12 +7219,12 @@ function __c103(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmName: S.String,
-          dns: S.String,
-          publicPort: S.Number,
-          vmPort: S.Number,
-          protocol: S.String,
-          vmId: S.String,
+          vmName: S.String.pipe(S.withDecodingDefaultKey("")),
+          dns: S.String.pipe(S.withDecodingDefaultKey("")),
+          publicPort: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          vmPort: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          protocol: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ExposePortResponse" });
   }
@@ -7234,18 +7234,18 @@ function __c104(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          kind: S.optional(S.String),
-          name: S.optional(S.String),
-          org: S.optional(S.String),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FindElsewhere", code: 200 })),
       ).annotate({ identifier: "FindElsewhereRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          region: S.String,
-          name: S.String,
-          orgId: S.String,
-          id: S.String,
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ElsewhereItem" });
     case 2:
@@ -7253,9 +7253,9 @@ function __c104(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          exact: __S(1666, __c104, 2),
-          close: __S(1666, __c104, 2),
-          unavailable: __S(992, __c62, 0),
+          exact: __S(1666, __c104, 2).pipe(S.withDecodingDefaultKey([])),
+          close: __S(1666, __c104, 2).pipe(S.withDecodingDefaultKey([])),
+          unavailable: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "FindElsewhereResponse" });
   }
@@ -7265,7 +7265,7 @@ function __c105(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ClearBackupSchedule", code: 200 }),
         ),
@@ -7277,13 +7277,13 @@ function __c106(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sourceVmId: S.optional(S.String),
-          name: S.optional(S.String),
+          sourceVmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           config: S.optional(__S(1302, __c81, 6)),
-          shared: S.optional(S.Boolean),
-          networks: S.optional(__S(992, __c62, 0)),
-          isolated: S.optional(S.Boolean),
-          labels: S.optional(__S(1344, __c84, 0)),
+          shared: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          networks: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          isolated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labels: S.optional(__S(1344, __c84, 0)).pipe(S.withDecodingDefaultKey({})),
           deleteAfterSecs: S.optional(S.String),
           deleteAfterCron: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ForkVm", code: 200 })),
@@ -7291,15 +7291,15 @@ function __c106(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.String,
-          name: S.String,
-          publicIp: S.String,
-          url: S.String,
-          image: S.String,
-          status: S.String,
-          forkedFrom: S.String,
-          bootTimeMs: S.String,
-          pausedAutomations: S.Number,
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          publicIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
+          image: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          forkedFrom: S.String.pipe(S.withDecodingDefaultKey("")),
+          bootTimeMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          pausedAutomations: S.Number.pipe(S.withDecodingDefaultKey(0)),
           machine: S.optional(__S(1333, __c83, 5)),
         }),
       ).annotate({ identifier: "ForkVmResponse" });
@@ -7310,8 +7310,8 @@ function __c107(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsList", code: 200 })),
       ).annotate({ identifier: "FsListRequest" });
     case 1:
@@ -7319,7 +7319,7 @@ function __c107(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(1713, __c107, 1),
+          entries: __S(1713, __c107, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "FsListChunk" });
     case 3:
@@ -7337,16 +7337,16 @@ function __c108(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          path: S.String,
-          type: S.String,
-          targetType: S.String,
-          size: S.String,
-          mode: S.Number,
-          mtimeNs: S.String,
-          uid: S.Number,
-          gid: S.Number,
-          symlinkTarget: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          path: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String.pipe(S.withDecodingDefaultKey("FS_ENTRY_TYPE_UNSPECIFIED")),
+          targetType: S.String.pipe(S.withDecodingDefaultKey("FS_ENTRY_TYPE_UNSPECIFIED")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          mode: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          mtimeNs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          uid: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          gid: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          symlinkTarget: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FsEntry" });
   }
@@ -7356,8 +7356,8 @@ function __c109(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           mode: S.optional(S.Number),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsMkdir", code: 200 })),
       ).annotate({ identifier: "FsMkdirRequest" });
@@ -7368,9 +7368,9 @@ function __c110(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
-          offset: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           length: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRead", code: 200 })),
       ).annotate({ identifier: "FsReadRequest" });
@@ -7378,9 +7378,9 @@ function __c110(j: number): any {
       return S.suspend(() =>
         S.Struct({
           entry: S.optional(__S(1728, __c108, 0)),
-          data: S.String,
-          eof: S.Boolean,
-          bytesRead: S.String,
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          eof: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          bytesRead: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "FsReadChunk" });
     case 2:
@@ -7398,14 +7398,14 @@ function __c111(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRealpath", code: 200 })),
       ).annotate({ identifier: "FsRealpathRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          path: S.String,
+          path: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FsRealpathResponse" });
   }
@@ -7415,9 +7415,9 @@ function __c112(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
-          recursive: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRemove", code: 200 })),
       ).annotate({ identifier: "FsRemoveRequest" });
   }
@@ -7427,10 +7427,10 @@ function __c113(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          oldPath: S.optional(S.String),
-          newPath: S.optional(S.String),
-          noReplace: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oldPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          newPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          noReplace: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsRename", code: 200 })),
       ).annotate({ identifier: "FsRenameRequest" });
   }
@@ -7440,8 +7440,8 @@ function __c114(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/FsStat", code: 200 })),
       ).annotate({ identifier: "FsStatRequest" });
     case 1:
@@ -7457,9 +7457,9 @@ function __c115(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          harness: S.optional(S.String),
-          org: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          harness: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetAgentLogin", code: 200 })),
       ).annotate({ identifier: "GetAgentLoginRequest" });
   }
@@ -7469,8 +7469,8 @@ function __c116(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          sessionId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetAgentSession", code: 200 })),
       ).annotate({ identifier: "GetAgentSessionRequest" });
   }
@@ -7480,19 +7480,19 @@ function __c117(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          vmId: S.String,
-          harness: S.String,
-          harnessVersion: S.String,
-          model: S.String,
-          cwd: S.String,
-          state: S.String,
-          turn: S.String,
-          queued: S.Number,
-          lastSeq: S.String,
-          createdAtMs: S.String,
-          error: S.String,
-          effort: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          harness: S.String.pipe(S.withDecodingDefaultKey("")),
+          harnessVersion: S.String.pipe(S.withDecodingDefaultKey("")),
+          model: S.String.pipe(S.withDecodingDefaultKey("")),
+          cwd: S.String.pipe(S.withDecodingDefaultKey("")),
+          state: S.String.pipe(S.withDecodingDefaultKey("AGENT_SESSION_STATE_UNSPECIFIED")),
+          turn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          queued: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          lastSeq: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          error: S.String.pipe(S.withDecodingDefaultKey("")),
+          effort: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetAgentSessionResponse" });
   }
@@ -7502,8 +7502,8 @@ function __c118(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          region: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ClearOrgDomain", code: 200 })),
       ).annotate({ identifier: "ClearOrgDomainRequest" });
   }
@@ -7513,7 +7513,7 @@ function __c119(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetBackupSchedule", code: 200 }),
         ),
@@ -7521,12 +7521,12 @@ function __c119(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.Boolean,
-          scheduleKind: S.String,
-          scheduleValue: S.String,
-          retentionSecs: S.Number,
-          nextBackupAt: S.String,
-          lastBackupAt: S.String,
+          enabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          scheduleKind: S.String.pipe(S.withDecodingDefaultKey("")),
+          scheduleValue: S.String.pipe(S.withDecodingDefaultKey("")),
+          retentionSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          nextBackupAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          lastBackupAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetBackupScheduleResponse" });
   }
@@ -7552,16 +7552,16 @@ function __c121(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subscriptionStatus: S.String,
-          pastDueSince: S.String,
-          maxVms: S.Number,
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          balanceMicro: S.String,
-          billingMode: S.String,
-          currency: S.String,
-          ceilingVcpu: S.Number,
-          ceilingMemoryBytes: S.String,
+          subscriptionStatus: S.String.pipe(S.withDecodingDefaultKey("")),
+          pastDueSince: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxVms: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          balanceMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          billingMode: S.String.pipe(S.withDecodingDefaultKey("")),
+          currency: S.String.pipe(S.withDecodingDefaultKey("")),
+          ceilingVcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          ceilingMemoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "BillingInfo" });
   }
@@ -7577,8 +7577,8 @@ function __c122(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          defaultImage: S.String,
-          zone: S.String,
+          defaultImage: S.String.pipe(S.withDecodingDefaultKey("")),
+          zone: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetConfigResponse" });
   }
@@ -7588,7 +7588,7 @@ function __c123(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgBackupsDefault", code: 200 }),
         ),
@@ -7600,9 +7600,9 @@ function __c124(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.Boolean,
-          periodSecs: S.Number,
-          retentionSecs: S.Number,
+          enabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          periodSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          retentionSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetOrgBackupsDefaultResponse" });
   }
@@ -7612,17 +7612,17 @@ function __c125(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgBilling", code: 200 })),
       ).annotate({ identifier: "GetOrgBillingRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          owner: S.String,
-          status: S.String,
-          billing: S.String,
-          ownerName: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          owner: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          billing: S.String.pipe(S.withDecodingDefaultKey("")),
+          ownerName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OrgBilledVm" });
     case 2:
@@ -7630,21 +7630,21 @@ function __c125(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          isAdmin: S.Boolean,
-          maxVms: S.Number,
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          vmCount: S.Number,
-          vms: __S(2002, __c125, 2),
-          balanceMicro: S.String,
-          billingMode: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          isAdmin: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          maxVms: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          vmCount: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          vms: __S(2002, __c125, 2).pipe(S.withDecodingDefaultKey([])),
+          balanceMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          billingMode: S.String.pipe(S.withDecodingDefaultKey("")),
           accruingMicro: S.optional(S.String),
-          currency: S.String,
-          ceilingVcpu: S.Number,
-          ceilingMemoryBytes: S.String,
-          comped: S.Boolean,
+          currency: S.String.pipe(S.withDecodingDefaultKey("")),
+          ceilingVcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          ceilingMemoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          comped: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetOrgBillingResponse" });
   }
@@ -7654,7 +7654,7 @@ function __c126(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -7666,9 +7666,9 @@ function __c126(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          set: S.Boolean,
-          mode: S.String,
-          platformMode: S.String,
+          set: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          mode: S.String.pipe(S.withDecodingDefaultKey("")),
+          platformMode: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetOrgBotProtectionDefaultResponse" });
   }
@@ -7678,8 +7678,8 @@ function __c127(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          region: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgDomain", code: 200 })),
       ).annotate({ identifier: "GetOrgDomainRequest" });
   }
@@ -7689,11 +7689,11 @@ function __c128(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.String,
-          domain: S.String,
-          status: S.String,
-          lastError: S.String,
-          region: S.String,
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          domain: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          lastError: S.String.pipe(S.withDecodingDefaultKey("")),
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OrgDomainInfo" });
     case 1:
@@ -7709,7 +7709,7 @@ function __c129(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -7721,9 +7721,9 @@ function __c129(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          set: S.Boolean,
-          enabled: S.Boolean,
-          platformEnabled: S.Boolean,
+          set: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          enabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          platformEnabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetOrgIdleIgnoreOutboundDefaultResponse" });
   }
@@ -7733,7 +7733,7 @@ function __c130(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgMachineDefaults", code: 200 }),
         ),
@@ -7741,8 +7741,8 @@ function __c130(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          vcpu: S.Number,
-          memoryBytes: S.String,
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GrantedMachineSize" });
     case 2:
@@ -7750,13 +7750,13 @@ function __c130(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          set: S.Boolean,
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          ceilingVcpu: S.Number,
-          ceilingMemoryBytes: S.String,
-          grantedSizes: __S(2082, __c130, 2),
-          region: S.String,
+          set: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          ceilingVcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          ceilingMemoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          grantedSizes: __S(2082, __c130, 2).pipe(S.withDecodingDefaultKey([])),
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetOrgMachineDefaultsResponse" });
   }
@@ -7766,7 +7766,7 @@ function __c131(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgMachineLimit", code: 200 }),
         ),
@@ -7774,13 +7774,13 @@ function __c131(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.String,
-          orgName: S.String,
-          maxVms: S.Number,
-          vmCount: S.Number,
-          isOwner: S.Boolean,
-          requestedAt: S.String,
-          requestedMaxVms: S.Number,
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          orgName: S.String.pipe(S.withDecodingDefaultKey("")),
+          maxVms: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          vmCount: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          isOwner: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          requestedAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          requestedMaxVms: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetOrgMachineLimitResponse" });
   }
@@ -7790,9 +7790,9 @@ function __c132(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          sessionId: S.optional(S.String),
-          whenDone: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          whenDone: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CloseAgentSession", code: 200 }),
         ),
@@ -7800,8 +7800,8 @@ function __c132(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          pending: S.Boolean,
-          background: S.Number,
+          pending: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          background: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "CloseAgentSessionResponse" });
   }
@@ -7811,16 +7811,16 @@ function __c133(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgMembers", code: 200 })),
       ).annotate({ identifier: "GetOrgMembersRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String,
-          role: S.String,
-          displayName: S.String,
-          githubUsername: S.String,
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          role: S.String.pipe(S.withDecodingDefaultKey("")),
+          displayName: S.String.pipe(S.withDecodingDefaultKey("")),
+          githubUsername: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OrgMemberInfo" });
     case 2:
@@ -7828,13 +7828,13 @@ function __c133(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          token: S.String.pipe(T.SensitiveValue({})),
-          email: S.String,
-          acceptUrl: S.String,
-          createdAt: S.String,
-          expiresAt: S.String,
-          role: S.String,
-          emailStatus: S.String,
+          token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          email: S.String.pipe(S.withDecodingDefaultKey("")),
+          acceptUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          role: S.String.pipe(S.withDecodingDefaultKey("")),
+          emailStatus: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OrgInviteInfo" });
     case 4:
@@ -7842,8 +7842,8 @@ function __c133(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          members: __S(2130, __c133, 2),
-          invites: __S(2132, __c133, 4),
+          members: __S(2130, __c133, 2).pipe(S.withDecodingDefaultKey([])),
+          invites: __S(2132, __c133, 4).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetOrgMembersResponse" });
   }
@@ -7853,7 +7853,7 @@ function __c134(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgRdpDefault", code: 200 }),
         ),
@@ -7861,8 +7861,8 @@ function __c134(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          set: S.Boolean,
-          enabled: S.Boolean,
+          set: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          enabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetOrgRdpDefaultResponse" });
   }
@@ -7872,7 +7872,7 @@ function __c135(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -7884,10 +7884,10 @@ function __c135(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          set: S.Boolean,
-          keep: S.Number,
-          platformKeep: S.Number,
-          maxKeep: S.Number,
+          set: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          keep: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          platformKeep: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          maxKeep: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetOrgSnapshotVersionsKeepResponse" });
   }
@@ -7897,9 +7897,9 @@ function __c136(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          since: S.optional(S.String),
-          until: S.optional(S.String),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          since: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          until: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetOrgUsage", code: 200 })),
       ).annotate({ identifier: "GetOrgUsageRequest" });
     case 1:
@@ -7907,15 +7907,15 @@ function __c136(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.String,
-          org: S.String,
-          periodStart: S.String,
-          periodEnd: S.String,
-          currency: S.String,
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          org: S.String.pipe(S.withDecodingDefaultKey("")),
+          periodStart: S.String.pipe(S.withDecodingDefaultKey("0")),
+          periodEnd: S.String.pipe(S.withDecodingDefaultKey("0")),
+          currency: S.String.pipe(S.withDecodingDefaultKey("")),
           rates: S.optional(__S(2192, __c137, 0)),
-          totalCostMicro: S.String,
-          vms: __S(2177, __c136, 1),
-          complete: S.Boolean,
+          totalCostMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          vms: __S(2177, __c136, 1).pipe(S.withDecodingDefaultKey([])),
+          complete: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetOrgUsageResponse" });
   }
@@ -7925,38 +7925,38 @@ function __c137(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vcpuHourMicro: S.String,
-          ramGibHourMicro: S.String,
-          diskGibHourMicro: S.String,
+          vcpuHourMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          ramGibHourMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          diskGibHourMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsageRates" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          running: S.String,
-          standby: S.String,
-          hibernated: S.String,
-          stopped: S.String,
+          running: S.String.pipe(S.withDecodingDefaultKey("0")),
+          standby: S.String.pipe(S.withDecodingDefaultKey("0")),
+          hibernated: S.String.pipe(S.withDecodingDefaultKey("0")),
+          stopped: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "StateSeconds" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.String,
-          name: S.String,
-          owner: S.String,
-          ownerName: S.String,
-          sharing: S.String,
-          status: S.String,
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          diskBytes: S.String,
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          owner: S.String.pipe(S.withDecodingDefaultKey("")),
+          ownerName: S.String.pipe(S.withDecodingDefaultKey("")),
+          sharing: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          diskBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
           seconds: S.optional(__S(2193, __c137, 1)),
-          vcpuHours: S.Number,
-          ramGibHours: S.Number,
-          diskGibHours: S.Number,
-          costMicro: S.String,
-          complete: S.Boolean,
+          vcpuHours: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          ramGibHours: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          diskGibHours: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          costMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          complete: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "VmUsage" });
   }
@@ -7966,8 +7966,8 @@ function __c138(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          org: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetSnapshot", code: 200 })),
       ).annotate({ identifier: "GetSnapshotRequest" });
     case 1:
@@ -7983,22 +7983,22 @@ function __c139(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.String,
-          name: S.String,
-          version: S.String,
-          status: S.String,
-          sizeBytes: S.String,
-          updatedAt: S.String,
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          useCount: S.String,
-          createdAt: S.String,
-          failedVersion: S.String,
-          failureReason: S.String,
-          archived: S.Boolean,
-          storage: S.String,
-          region: S.String,
-          os: S.String,
+          snapshotId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          updatedAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          useCount: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          failedVersion: S.String.pipe(S.withDecodingDefaultKey("0")),
+          failureReason: S.String.pipe(S.withDecodingDefaultKey("")),
+          archived: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          storage: S.String.pipe(S.withDecodingDefaultKey("")),
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
+          os: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SnapshotInfo" });
   }
@@ -8008,7 +8008,7 @@ function __c140(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          teamId: S.optional(S.String),
+          teamId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetTeam", code: 200 })),
       ).annotate({ identifier: "GetTeamRequest" });
   }
@@ -8018,7 +8018,7 @@ function __c141(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetVm", code: 200 })),
       ).annotate({ identifier: "GetVmRequest" });
   }
@@ -8028,18 +8028,18 @@ function __c142(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          since: S.optional(S.String),
-          until: S.optional(S.String),
-          org: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          since: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          until: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/GetVmUsage", code: 200 })),
       ).annotate({ identifier: "GetVmUsageRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          periodStart: S.String,
-          periodEnd: S.String,
-          currency: S.String,
+          periodStart: S.String.pipe(S.withDecodingDefaultKey("0")),
+          periodEnd: S.String.pipe(S.withDecodingDefaultKey("0")),
+          currency: S.String.pipe(S.withDecodingDefaultKey("")),
           rates: S.optional(__S(2192, __c137, 0)),
           usage: S.optional(__S(2194, __c137, 2)),
         }),
@@ -8051,7 +8051,7 @@ function __c143(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/HibernateVm", code: 200 })),
       ).annotate({ identifier: "HibernateVmRequest" });
   }
@@ -8061,16 +8061,16 @@ function __c144(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          sessionId: S.optional(S.String),
-          clearQueue: S.optional(S.Boolean),
-          turn: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          clearQueue: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          turn: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/InterruptAgent", code: 200 })),
       ).annotate({ identifier: "InterruptAgentRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          turn: S.String,
+          turn: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "InterruptAgentResponse" });
   }
@@ -8080,11 +8080,11 @@ function __c145(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          harness: S.optional(S.String),
-          code: S.optional(S.String),
-          handle: S.optional(S.String),
-          org: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          harness: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          code: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          handle: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CompleteAgentLogin", code: 200 }),
         ),
@@ -8092,7 +8092,7 @@ function __c145(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          pending: S.Boolean,
+          pending: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           login: S.optional(__S(2336, __c146, 0)),
         }),
       ).annotate({ identifier: "CompleteAgentLoginResponse" });
@@ -8103,11 +8103,11 @@ function __c146(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          harness: S.String,
-          signedIn: S.Boolean,
-          account: S.String,
-          orgId: S.String,
-          updatedAtMs: S.String,
+          harness: S.String.pipe(S.withDecodingDefaultKey("")),
+          signedIn: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          account: S.String.pipe(S.withDecodingDefaultKey("")),
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          updatedAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AgentLogin" });
   }
@@ -8117,19 +8117,19 @@ function __c147(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          email: S.optional(S.String),
-          role: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          email: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          role: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/InviteOrgMember", code: 200 })),
       ).annotate({ identifier: "InviteOrgMemberRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          token: S.String.pipe(T.SensitiveValue({})),
-          acceptUrl: S.String,
-          expiresAt: S.String,
-          createdAt: S.String,
-          emailStatus: S.String,
+          token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          acceptUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          emailStatus: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "InviteOrgMemberResponse" });
   }
@@ -8139,9 +8139,9 @@ function __c148(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pubkey: S.optional(S.String),
-          deviceId: S.optional(S.String),
-          label: S.optional(S.String),
+          pubkey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          deviceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          label: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/LinkSshKey", code: 200 })),
       ).annotate({ identifier: "LinkSshKeyRequest" });
   }
@@ -8151,32 +8151,32 @@ function __c149(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          vmId: S.optional(S.String),
-          sessionId: S.optional(S.String),
-          sinceMs: S.optional(S.String),
-          limit: S.optional(S.Number),
-          pageToken: S.optional(S.String),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sinceMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          pageToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListAgentRuns", code: 200 })),
       ).annotate({ identifier: "ListAgentRunsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.String,
-          vmName: S.String,
-          sessionId: S.String,
-          harness: S.String,
-          harnessVersion: S.String,
-          model: S.String,
-          turn: S.String,
-          startedBy: S.String,
-          reason: S.String,
-          error: S.String,
-          startedAtMs: S.String,
-          endedAtMs: S.String,
-          steps: S.Number,
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmName: S.String.pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          harness: S.String.pipe(S.withDecodingDefaultKey("")),
+          harnessVersion: S.String.pipe(S.withDecodingDefaultKey("")),
+          model: S.String.pipe(S.withDecodingDefaultKey("")),
+          turn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          startedBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          reason: S.String.pipe(S.withDecodingDefaultKey("AGENT_FINISH_REASON_UNSPECIFIED")),
+          error: S.String.pipe(S.withDecodingDefaultKey("")),
+          startedAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          endedAtMs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          steps: S.Number.pipe(S.withDecodingDefaultKey(0)),
           usage: S.optional(__S(1184, __c74, 0)),
-          effort: S.String,
+          effort: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AgentRun" });
     case 2:
@@ -8184,8 +8184,8 @@ function __c149(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          runs: __S(2386, __c149, 2),
-          nextPageToken: S.String,
+          runs: __S(2386, __c149, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListAgentRunsResponse" });
   }
@@ -8195,8 +8195,8 @@ function __c150(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          all: S.optional(S.Boolean),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          all: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListAgentSessions", code: 200 }),
         ),
@@ -8206,7 +8206,7 @@ function __c150(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          sessions: __S(2401, __c150, 1),
+          sessions: __S(2401, __c150, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListAgentSessionsResponse" });
   }
@@ -8222,16 +8222,16 @@ function __c151(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          keyPrefix: S.String,
-          createdAt: S.String,
-          lastUsedAt: S.String,
-          expiresAt: S.String,
-          org: S.String,
-          kind: S.String,
-          createdBy: S.String,
-          mine: S.Boolean,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          keyPrefix: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          lastUsedAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          org: S.String.pipe(S.withDecodingDefaultKey("")),
+          kind: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          mine: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ApiKeyInfo" });
     case 2:
@@ -8239,7 +8239,7 @@ function __c151(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          keys: __S(2418, __c151, 2),
+          keys: __S(2418, __c151, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListApiKeysResponse" });
   }
@@ -8249,19 +8249,19 @@ function __c152(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListBackups", code: 200 })),
       ).annotate({ identifier: "ListBackupsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.String,
-          status: S.String,
-          sizeBytes: S.String,
-          checksum: S.String,
-          pointsToBackupId: S.String,
-          createdAt: S.String,
-          expiresAt: S.String,
+          backupId: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          checksum: S.String.pipe(S.withDecodingDefaultKey("")),
+          pointsToBackupId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "BackupInfo" });
     case 2:
@@ -8269,7 +8269,7 @@ function __c152(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          backups: __S(2434, __c152, 2),
+          backups: __S(2434, __c152, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListBackupsResponse" });
   }
@@ -8279,11 +8279,11 @@ function __c153(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          since: S.optional(S.String),
-          until: S.optional(S.String),
-          pageToken: S.optional(S.String),
-          pageSize: S.optional(S.Number),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          since: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          until: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListBillingActivity", code: 200 }),
         ),
@@ -8291,10 +8291,10 @@ function __c153(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          entryId: S.String,
-          kind: S.String,
-          amountMicro: S.String,
-          createdAt: S.String,
+          entryId: S.String.pipe(S.withDecodingDefaultKey("")),
+          kind: S.String.pipe(S.withDecodingDefaultKey("")),
+          amountMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "BillingActivityEntry" });
     case 2:
@@ -8302,11 +8302,11 @@ function __c153(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          currency: S.String,
-          balanceMicro: S.String,
-          entries: __S(2450, __c153, 2),
-          nextPageToken: S.String,
-          comped: S.Boolean,
+          currency: S.String.pipe(S.withDecodingDefaultKey("")),
+          balanceMicro: S.String.pipe(S.withDecodingDefaultKey("0")),
+          entries: __S(2450, __c153, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
+          comped: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ListBillingActivityResponse" });
   }
@@ -8316,19 +8316,19 @@ function __c154(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListCheckpoints", code: 200 })),
       ).annotate({ identifier: "ListCheckpointsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          checkpointId: S.String,
-          name: S.String,
-          status: S.String,
-          sizeBytes: S.String,
-          createdAt: S.String,
-          createdBy: S.String,
-          available: S.Boolean,
+          checkpointId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          available: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "CheckpointInfo" });
     case 2:
@@ -8336,7 +8336,7 @@ function __c154(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          checkpoints: __S(2466, __c154, 2),
+          checkpoints: __S(2466, __c154, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListCheckpointsResponse" });
   }
@@ -8352,7 +8352,7 @@ function __c155(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          domains: __S(1312, __c82, 0),
+          domains: __S(1312, __c82, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListCustomDomainsResponse" });
   }
@@ -8362,19 +8362,19 @@ function __c156(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListDir", code: 200 })),
       ).annotate({ identifier: "ListDirRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          isDir: S.Boolean,
-          sizeBytes: S.String,
-          permissions: S.String,
-          modifiedAt: S.String,
-          addedAt: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          isDir: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          permissions: S.String.pipe(S.withDecodingDefaultKey("")),
+          modifiedAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          addedAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "DirEntry" });
     case 2:
@@ -8382,8 +8382,8 @@ function __c156(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(2498, __c156, 2),
-          truncated: S.Boolean,
+          entries: __S(2498, __c156, 2).pipe(S.withDecodingDefaultKey([])),
+          truncated: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ListDirResponse" });
   }
@@ -8393,8 +8393,8 @@ function __c157(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          x: S.optional(S.Number),
-          y: S.optional(S.Number),
+          x: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          y: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ComputerPoint" });
     case 1:
@@ -8407,16 +8407,16 @@ function __c157(j: number): any {
       return S.suspend(() =>
         S.Struct({
           at: S.optional(__S(2512, __c157, 0)),
-          button: S.optional(S.String),
-          count: S.optional(S.Number),
-          modifiers: S.optional(S.String),
+          button: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          count: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          modifiers: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ComputerClick" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           at: S.optional(__S(2512, __c157, 0)),
-          button: S.optional(S.String),
+          button: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ComputerMouseButton" });
     case 4:
@@ -8424,71 +8424,71 @@ function __c157(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(__S(2516, __c157, 4)),
-          button: S.optional(S.String),
-          modifiers: S.optional(S.String),
+          path: S.optional(__S(2516, __c157, 4)).pipe(S.withDecodingDefaultKey([])),
+          button: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          modifiers: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ComputerDrag" });
     case 6:
       return S.suspend(() =>
         S.Struct({
           at: S.optional(__S(2512, __c157, 0)),
-          deltaX: S.optional(S.Number),
-          deltaY: S.optional(S.Number),
-          modifiers: S.optional(S.String),
+          deltaX: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          deltaY: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          modifiers: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ComputerScroll" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          text: S.optional(S.String),
+          text: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ComputerType" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          keys: S.optional(S.String),
-          repeat: S.optional(S.Number),
-          holdMs: S.optional(S.Number),
+          keys: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          repeat: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          holdMs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ComputerKey" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          ms: S.optional(S.Number),
+          ms: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ComputerWait" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          width: S.optional(S.Number),
-          height: S.optional(S.Number),
+          width: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          height: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ComputerSetScreenSize" });
     case 11:
       return S.suspend(() =>
         S.Struct({
-          x: S.optional(S.Number),
-          y: S.optional(S.Number),
-          width: S.optional(S.Number),
-          height: S.optional(S.Number),
+          x: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          y: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          width: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          height: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ComputerRegion" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          format: S.optional(S.String),
-          quality: S.optional(S.Number),
-          maxWidth: S.optional(S.Number),
-          maxHeight: S.optional(S.Number),
+          format: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          quality: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          maxWidth: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          maxHeight: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           region: S.optional(__S(2523, __c157, 11)),
-          delayMs: S.optional(S.Number),
+          delayMs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ComputerScreenshotOptions" });
     case 13:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           screenshot: S.optional(__S(48, __c3, 0)),
           cursorPosition: S.optional(__S(48, __c3, 0)),
           mouseMove: S.optional(__S(2513, __c157, 1)),
@@ -8501,27 +8501,27 @@ function __c157(j: number): any {
           key: S.optional(__S(2520, __c157, 8)),
           wait: S.optional(__S(2521, __c157, 9)),
           setScreenSize: S.optional(__S(2522, __c157, 10)),
-          returnScreenshot: S.optional(S.Boolean),
+          returnScreenshot: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           screenshotOptions: S.optional(__S(2524, __c157, 12)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ComputerAction", code: 200 })),
       ).annotate({ identifier: "ComputerActionRequest" });
     case 14:
       return S.suspend(() =>
         S.Struct({
-          data: S.String,
-          mimeType: S.String,
-          width: S.Number,
-          height: S.Number,
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          mimeType: S.String.pipe(S.withDecodingDefaultKey("")),
+          width: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          height: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ComputerImage" });
     case 15:
       return S.suspend(() =>
         S.Struct({
-          screenWidth: S.Number,
-          screenHeight: S.Number,
+          screenWidth: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          screenHeight: S.Number.pipe(S.withDecodingDefaultKey(0)),
           cursor: S.optional(__S(2512, __c157, 0)),
           screenshot: S.optional(__S(2526, __c157, 14)),
-          screenHeld: S.Boolean,
+          screenHeld: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ComputerActionResponse" });
   }
@@ -8531,16 +8531,16 @@ function __c158(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          withElsewhere: S.optional(S.Boolean),
+          withElsewhere: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListDisks", code: 200 })),
       ).annotate({ identifier: "ListDisksRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.String,
-          vmName: S.String,
-          mountPath: S.String,
-          mountMode: S.String,
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmName: S.String.pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.String.pipe(S.withDecodingDefaultKey("")),
+          mountMode: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DiskAttachment" });
     case 2:
@@ -8548,13 +8548,13 @@ function __c158(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.String,
-          name: S.String,
-          sizeBytes: S.String,
-          status: S.String,
-          attachments: __S(2530, __c158, 2),
-          createdAt: S.String,
-          region: S.String,
+          diskId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          attachments: __S(2530, __c158, 2).pipe(S.withDecodingDefaultKey([])),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DiskInfo" });
     case 4:
@@ -8562,8 +8562,8 @@ function __c158(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          disks: __S(2532, __c158, 4),
-          elsewhere: __S(2545, __c159, 1),
+          disks: __S(2532, __c158, 4).pipe(S.withDecodingDefaultKey([])),
+          elsewhere: __S(2545, __c159, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListDisksResponse" });
   }
@@ -8573,8 +8573,8 @@ function __c159(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          region: S.String,
-          count: S.String,
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
+          count: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "RegionCount" });
     case 1:
@@ -8586,7 +8586,7 @@ function __c160(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vm: S.optional(S.String),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListExposedPorts", code: 200 }),
         ),
@@ -8596,7 +8596,7 @@ function __c160(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          forwards: __S(2561, __c160, 1),
+          forwards: __S(2561, __c160, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListExposedPortsResponse" });
   }
@@ -8606,18 +8606,18 @@ function __c161(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListHarnesses", code: 200 })),
       ).annotate({ identifier: "ListHarnessesRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          version: S.String,
-          midTurnInput: S.Boolean,
-          models: __S(992, __c62, 0),
-          efforts: __S(992, __c62, 0),
-          apiKeyEnv: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("")),
+          midTurnInput: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          models: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          efforts: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          apiKeyEnv: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Harness" });
     case 2:
@@ -8625,7 +8625,7 @@ function __c161(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          harnesses: __S(2578, __c161, 2),
+          harnesses: __S(2578, __c161, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListHarnessesResponse" });
   }
@@ -8641,9 +8641,9 @@ function __c162(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String,
-          subnet: S.String,
-          status: S.String,
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
+          subnet: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "NetworkInfo" });
     case 2:
@@ -8651,7 +8651,7 @@ function __c162(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          networks: __S(2594, __c162, 2),
+          networks: __S(2594, __c162, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListNetworksResponse" });
   }
@@ -8667,10 +8667,10 @@ function __c163(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          isAdmin: S.Boolean,
-          slug: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          isAdmin: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          slug: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OrgSummary" });
     case 2:
@@ -8678,8 +8678,8 @@ function __c163(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          orgs: __S(2610, __c163, 2),
-          defaultOrgId: S.String,
+          orgs: __S(2610, __c163, 2).pipe(S.withDecodingDefaultKey([])),
+          defaultOrgId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOrgsResponse" });
   }
@@ -8689,22 +8689,22 @@ function __c164(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmName: S.optional(S.String),
-          vm: S.optional(S.String),
+          vmName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListProxies", code: 200 })),
       ).annotate({ identifier: "ListProxiesRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          vmName: S.String,
-          domain: S.String,
-          port: S.Number,
-          isDefault: S.Boolean,
-          portDisplay: S.String,
-          vmId: S.String,
-          portMode: S.String,
-          effectivePort: S.Number,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmName: S.String.pipe(S.withDecodingDefaultKey("")),
+          domain: S.String.pipe(S.withDecodingDefaultKey("")),
+          port: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          isDefault: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          portDisplay: S.String.pipe(S.withDecodingDefaultKey("")),
+          vmId: S.String.pipe(S.withDecodingDefaultKey("")),
+          portMode: S.String.pipe(S.withDecodingDefaultKey("")),
+          effectivePort: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ProxyInfo" });
     case 2:
@@ -8712,7 +8712,7 @@ function __c164(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          proxies: __S(2626, __c164, 2),
+          proxies: __S(2626, __c164, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListProxiesResponse" });
   }
@@ -8728,8 +8728,8 @@ function __c165(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          endpoint: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          endpoint: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ProxyNodeInfo" });
     case 2:
@@ -8737,7 +8737,7 @@ function __c165(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          proxies: __S(2642, __c165, 2),
+          proxies: __S(2642, __c165, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListProxyNodesResponse" });
   }
@@ -8747,21 +8747,21 @@ function __c166(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListRegions", code: 200 })),
       ).annotate({ identifier: "ListRegionsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          zone: S.String,
-          apiEndpoint: S.String,
-          consoleEndpoint: S.String,
-          latitude: S.Number,
-          longitude: S.Number,
-          home: S.Boolean,
-          orgState: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          zone: S.String.pipe(S.withDecodingDefaultKey("")),
+          apiEndpoint: S.String.pipe(S.withDecodingDefaultKey("")),
+          consoleEndpoint: S.String.pipe(S.withDecodingDefaultKey("")),
+          latitude: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          longitude: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          home: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          orgState: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Region" });
     case 2:
@@ -8769,9 +8769,9 @@ function __c166(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          regions: __S(2658, __c166, 2),
-          orgId: S.String,
-          thisRegion: S.String,
+          regions: __S(2658, __c166, 2).pipe(S.withDecodingDefaultKey([])),
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          thisRegion: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRegionsResponse" });
   }
@@ -8781,8 +8781,8 @@ function __c167(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          withElsewhere: S.optional(S.Boolean),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          withElsewhere: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListSnapshots", code: 200 })),
       ).annotate({ identifier: "ListSnapshotsRequest" });
     case 1:
@@ -8790,8 +8790,8 @@ function __c167(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          snapshots: __S(2673, __c167, 1),
-          elsewhere: __S(2545, __c159, 1),
+          snapshots: __S(2673, __c167, 1).pipe(S.withDecodingDefaultKey([])),
+          elsewhere: __S(2545, __c159, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListSnapshotsResponse" });
   }
@@ -8801,8 +8801,8 @@ function __c168(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          org: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListSnapshotVersions", code: 200 }),
         ),
@@ -8810,16 +8810,16 @@ function __c168(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          version: S.String,
-          current: S.Boolean,
-          status: S.String,
-          storage: S.String,
-          sizeBytes: S.String,
-          createdAt: S.String,
-          vcpu: S.Number,
-          memoryBytes: S.String,
-          os: S.String,
-          staged: S.Boolean,
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          current: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          storage: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          vcpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memoryBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          os: S.String.pipe(S.withDecodingDefaultKey("")),
+          staged: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "SnapshotVersionInfo" });
     case 2:
@@ -8827,9 +8827,9 @@ function __c168(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.String,
-          name: S.String,
-          versions: __S(2690, __c168, 2),
+          snapshotId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          versions: __S(2690, __c168, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListSnapshotVersionsResponse" });
   }
@@ -8839,9 +8839,9 @@ function __c169(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          oldPath: S.optional(S.String),
-          newPath: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oldPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          newPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/CopyPath", code: 200 })),
       ).annotate({ identifier: "CopyPathRequest" });
   }
@@ -8851,7 +8851,7 @@ function __c170(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListTeams", code: 200 })),
       ).annotate({ identifier: "ListTeamsRequest" });
     case 1:
@@ -8859,7 +8859,7 @@ function __c170(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          teams: __S(2721, __c170, 1),
+          teams: __S(2721, __c170, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTeamsResponse" });
   }
@@ -8875,9 +8875,9 @@ function __c171(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          jti: S.String,
-          createdAt: S.String,
-          expiresAt: S.String,
+          jti: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          expiresAt: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "TokenInfo" });
     case 2:
@@ -8885,7 +8885,7 @@ function __c171(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tokens: __S(2738, __c171, 2),
+          tokens: __S(2738, __c171, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTokensResponse" });
   }
@@ -8895,20 +8895,20 @@ function __c172(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          kind: S.optional(S.String),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListVars", code: 200 })),
       ).annotate({ identifier: "ListVarsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          kind: S.String,
-          scope: S.String,
-          value: S.String,
-          domains: __S(992, __c62, 0),
-          boundMachines: S.Number,
-          replaceIn: __S(992, __c62, 0),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          kind: S.String.pipe(S.withDecodingDefaultKey("")),
+          scope: S.String.pipe(S.withDecodingDefaultKey("")),
+          value: S.String.pipe(S.withDecodingDefaultKey("")),
+          domains: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
+          boundMachines: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          replaceIn: __S(992, __c62, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "VarItem" });
     case 2:
@@ -8916,7 +8916,7 @@ function __c172(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          vars: __S(2754, __c172, 2),
+          vars: __S(2754, __c172, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListVarsResponse" });
   }
@@ -8926,10 +8926,10 @@ function __c173(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          allContexts: S.optional(S.Boolean),
-          labelSelector: S.optional(__S(992, __c62, 0)),
-          withElsewhere: S.optional(S.Boolean),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          allContexts: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labelSelector: S.optional(__S(992, __c62, 0)).pipe(S.withDecodingDefaultKey([])),
+          withElsewhere: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/ListVms", code: 200 })),
       ).annotate({ identifier: "ListVmsRequest" });
     case 1:
@@ -8937,9 +8937,9 @@ function __c173(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          vms: __S(2769, __c173, 1),
-          sshHostKey: S.String,
-          elsewhere: __S(2545, __c159, 1),
+          vms: __S(2769, __c173, 1).pipe(S.withDecodingDefaultKey([])),
+          sshHostKey: S.String.pipe(S.withDecodingDefaultKey("")),
+          elsewhere: __S(2545, __c159, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListVmsResponse" });
   }
@@ -8949,8 +8949,8 @@ function __c174(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
-          path: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/Mkdir", code: 200 })),
       ).annotate({ identifier: "MkdirRequest" });
   }
@@ -8960,7 +8960,7 @@ function __c175(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vmId: S.optional(S.String),
+          vmId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RebootVm", code: 200 })),
       ).annotate({ identifier: "RebootVmRequest" });
   }
@@ -8970,7 +8970,7 @@ function __c176(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          domain: S.optional(S.String),
+          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RemoveCustomDomain", code: 200 }),
         ),
@@ -8982,8 +8982,8 @@ function __c177(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          orgId: S.optional(S.String),
-          userId: S.optional(S.String),
+          orgId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RemoveOrgMember", code: 200 })),
       ).annotate({ identifier: "RemoveOrgMemberRequest" });
   }
@@ -8993,8 +8993,8 @@ function __c178(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          teamId: S.optional(S.String),
-          userId: S.optional(S.String),
+          teamId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RemoveTeamMember", code: 200 }),
         ),
@@ -9006,10 +9006,10 @@ function __c179(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          org: S.optional(S.String),
-          kind: S.optional(S.String),
-          name: S.optional(S.String),
-          scope: S.optional(S.String),
+          org: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/boxd.api.v1.BoxdApi/RemoveVar", code: 200 })),
       ).annotate({ identifier: "RemoveVarRequest" });
   }
@@ -9019,7 +9019,7 @@ function __c180(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          message: S.String,
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RemoveVarResponse" });
   }

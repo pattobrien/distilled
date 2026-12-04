@@ -537,10 +537,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          actorId: S.optional(S.String),
-          durationSecs: S.optional(S.String),
-          policies: S.optional(__S(37, __c9, 1)),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          durationSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          policies: S.optional(__S(37, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
           access: S.optional(__S(38, __c9, 2)),
         }).pipe(
           T.Http({
@@ -557,7 +557,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          bearerToken: S.String.pipe(T.SensitiveValue({})),
+          bearerToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "IssueTenantTokenResponse" });
   }
@@ -567,8 +567,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          oidcToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oidcToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           duration: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -585,9 +587,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
-          includeRevoked: S.optional(S.Boolean),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          includeRevoked: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -601,8 +603,8 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          tokens: __S(13, __c3, 1),
-          paginationCursor: S.String,
+          tokens: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRevokableTokensResponse" });
   }
@@ -612,7 +614,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String),
+          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           minimumDuration: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -635,7 +637,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String),
+          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -654,8 +656,8 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           before: S.optional(S.String),
-          createdByActorId: S.optional(S.String),
-          scope: S.optional(S.String),
+          createdByActorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -667,7 +669,7 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          revokedTokenIds: __S(28, __c7, 0),
+          revokedTokenIds: __S(28, __c7, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "BatchRevokeRevokableTokenResponse" });
   }
@@ -683,12 +685,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          description: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
-          policies: S.optional(__S(37, __c9, 1)),
+          policies: S.optional(__S(37, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
           access: S.optional(__S(38, __c9, 2)),
-          scope: S.optional(S.String),
+          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -700,7 +702,7 @@ function __c8(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          bearerToken: S.String.pipe(T.SensitiveValue({})),
+          bearerToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
           token: S.optional(__S(44, __c11, 0)),
         }),
       ).annotate({ identifier: "CreateRevokableTokenResponse" });
@@ -711,8 +713,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyType: S.optional(S.String),
-          value: S.optional(S.String),
+          policyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TenantTokenPolicy" });
     case 1:
@@ -720,7 +722,7 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          grants: S.optional(__S(41, __c10, 1)),
+          grants: S.optional(__S(41, __c10, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AccessPolicy" });
   }
@@ -730,9 +732,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceType: S.optional(S.String),
-          resourceId: S.optional(S.String),
-          actions: S.optional(__S(28, __c7, 0)),
+          resourceType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actions: S.optional(__S(28, __c7, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Permission" });
     case 1:
@@ -744,18 +746,18 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String,
-          tenantId: S.String,
-          name: S.String,
-          description: S.String,
+          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
+          tenantId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
           revokedAt: S.optional(S.String),
-          revokedByActorId: S.String,
-          creatorActorId: S.String,
-          scope: S.String,
-          permissions: __S(41, __c10, 1),
-          state: S.String,
+          revokedByActorId: S.String.pipe(S.withDecodingDefaultKey("")),
+          creatorActorId: S.String.pipe(S.withDecodingDefaultKey("")),
+          scope: S.String.pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
+          permissions: __S(41, __c10, 1).pipe(S.withDecodingDefaultKey([])),
+          state: S.String.pipe(S.withDecodingDefaultKey("STATE_UNKNOWN")),
         }),
       ).annotate({ identifier: "RevokableToken" });
   }
@@ -765,7 +767,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          audience: S.optional(S.String),
+          audience: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -777,7 +779,7 @@ function __c12(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          idToken: S.String.pipe(T.SensitiveValue({})),
+          idToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "IssueIdTokenResponse" });
   }

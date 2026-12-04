@@ -69,16 +69,16 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          workspaceId: S.optional(S.String),
-          environmentId: S.optional(S.String),
-          modelId: S.optional(S.String),
-          operationId: S.optional(S.String),
-          completedAtMs: S.optional(S.String),
-          kind: S.optional(S.String),
-          trainingTokens: S.optional(S.String),
-          promptTokens: S.optional(S.String),
-          completionTokens: S.optional(S.String),
-          cachedPromptTokens: S.optional(S.String),
+          workspaceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          modelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          operationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          completedAtMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNSPECIFIED")),
+          trainingTokens: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          promptTokens: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          completionTokens: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          cachedPromptTokens: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",

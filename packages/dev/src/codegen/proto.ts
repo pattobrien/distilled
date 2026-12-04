@@ -22,7 +22,7 @@
  * JSON at the gRPC method path — Connect-JSON / grpc-JSON transcoding shape.
  */
 
-import { DEFAULT_TRAIT, SERVER_STREAMING_TRAIT } from "./members.ts";
+import { DEFAULT_TRAIT, PROTO3_PRESENCE_METADATA, SERVER_STREAMING_TRAIT } from "./members.ts";
 import {
   ERROR_MATCHERS_TRAIT,
   isSensitiveMemberName,
@@ -1342,6 +1342,7 @@ export const convertProtoToSmithy = (options: ProtoConvertOptions): ProtoConvert
     model: {
       smithy: "2.0",
       metadata: {
+        [PROTO3_PRESENCE_METADATA]: true,
         suppressions: [
           { id: "HttpUriConflict", namespace: "*" },
           { id: "HttpMethodSemantics", namespace: "*" },

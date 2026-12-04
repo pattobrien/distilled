@@ -305,7 +305,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicConnectionId: S.String.pipe(T.Label()),
+          publicConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -322,12 +322,12 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          peeringSubnet: S.String,
-          peerIp: S.String,
-          cloudIp: S.String,
-          peerBgpAsn: S.String,
-          cloudBgpAsn: S.String,
-          peerBgpMd5Key: S.String,
+          peeringSubnet: S.String.pipe(S.withDecodingDefaultKey("")),
+          peerIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          cloudIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          peerBgpAsn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cloudBgpAsn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          peerBgpMd5Key: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Peering" });
     case 1:
@@ -339,17 +339,17 @@ function __c1(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          description: S.String,
-          folderId: S.String,
-          trunkConnectionId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          trunkConnectionId: S.String.pipe(S.withDecodingDefaultKey("")),
           vlanId: S.optional(S.String),
           ipv4Peering: S.optional(__S(8, __c1, 0)),
-          ipv4AllowedServiceTypes: __S(9, __c1, 1),
-          ipv4PeerAnnouncedPrefixes: __S(10, __c1, 2),
-          labels: __S(11, __c1, 3),
-          status: S.String,
+          ipv4AllowedServiceTypes: __S(9, __c1, 1).pipe(S.withDecodingDefaultKey([])),
+          ipv4PeerAnnouncedPrefixes: __S(10, __c1, 2).pipe(S.withDecodingDefaultKey([])),
+          labels: __S(11, __c1, 3).pipe(S.withDecodingDefaultKey({})),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetPublicConnectionResponse" });
@@ -360,9 +360,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicConnectionId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          publicConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -377,8 +377,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(17, __c2, 1),
-          nextPageToken: S.String,
+          operations: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -390,20 +390,20 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(24, __c3, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(24, __c3, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(25, __c3, 1)),
           response: S.optional(S.Unknown),
@@ -416,10 +416,10 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -434,8 +434,8 @@ function __c4(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          publicConnections: __S(33, __c4, 1),
-          nextPageToken: S.String,
+          publicConnections: __S(33, __c4, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListPublicConnectionsResponse" });
   }
@@ -445,8 +445,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicConnectionId: S.String.pipe(T.Label()),
-          destinationFolderId: S.optional(S.String),
+          publicConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

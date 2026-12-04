@@ -516,11 +516,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repositoryId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          status: S.optional(S.String),
-          rules: S.optional(__S(17, __c2, 1)),
+          repositoryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          rules: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -539,20 +539,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -565,11 +565,11 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          description: S.optional(S.String),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expirePeriod: S.optional(S.String),
-          tagRegexp: S.optional(S.String),
-          untagged: S.optional(S.Boolean),
-          retainedTop: S.optional(S.String),
+          tagRegexp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          untagged: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          retainedTop: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "LifecycleRule" });
     case 1:
@@ -581,7 +581,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lifecyclePolicyId: S.String.pipe(T.Label()),
+          lifecyclePolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -598,7 +598,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dryRunLifecyclePolicyResultId: S.String.pipe(T.Label()),
+          dryRunLifecyclePolicyResultId: S.String.pipe(T.Label()).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "GET",
@@ -615,10 +617,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dryRunLifecyclePolicyResultId: S.String,
-          lifecyclePolicyId: S.String,
+          dryRunLifecyclePolicyResultId: S.String.pipe(S.withDecodingDefaultKey("")),
+          lifecyclePolicyId: S.String.pipe(S.withDecodingDefaultKey("")),
           runAt: S.optional(S.String),
-          affectedImagesCount: S.String,
+          affectedImagesCount: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetDryRunResultResponse" });
   }
@@ -628,7 +630,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lifecyclePolicyId: S.String.pipe(T.Label()),
+          lifecyclePolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -645,13 +647,13 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          repositoryId: S.String,
-          description: S.String,
-          status: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          repositoryId: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           createdAt: S.optional(S.String),
-          rules: __S(17, __c2, 1),
+          rules: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetLifecyclePolicyResponse" });
   }
@@ -661,11 +663,13 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dryRunLifecyclePolicyResultId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
+          dryRunLifecyclePolicyResultId: S.String.pipe(T.Label()).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -680,10 +684,10 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          digest: S.String,
-          size: S.String,
-          urls: __S(65, __c8, 1),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          digest: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          urls: __S(65, __c8, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Blob" });
     case 3:
@@ -691,13 +695,13 @@ function __c8(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          digest: S.String,
-          compressedSize: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          digest: S.String.pipe(S.withDecodingDefaultKey("")),
+          compressedSize: S.String.pipe(S.withDecodingDefaultKey("0")),
           config: S.optional(__S(66, __c8, 2)),
-          layers: __S(67, __c8, 3),
-          tags: __S(65, __c8, 1),
+          layers: __S(67, __c8, 3).pipe(S.withDecodingDefaultKey([])),
+          tags: __S(65, __c8, 1).pipe(S.withDecodingDefaultKey([])),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "Image" });
@@ -706,8 +710,8 @@ function __c8(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          affectedImages: __S(69, __c8, 5),
-          nextPageToken: S.String,
+          affectedImages: __S(69, __c8, 5).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDryRunResultAffectedImagesResponse" });
   }
@@ -717,11 +721,13 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lifecyclePolicyId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
+          lifecyclePolicyId: S.optional(S.String.pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -736,8 +742,8 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          dryRunLifecyclePolicyResults: __S(73, __c9, 1),
-          nextPageToken: S.String,
+          dryRunLifecyclePolicyResults: __S(73, __c9, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDryRunResultsResponse" });
   }
@@ -749,10 +755,10 @@ function __c10(j: number): any {
         S.Struct({
           registryId: S.optional(S.String.pipe(T.Query())),
           repositoryId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -767,8 +773,8 @@ function __c10(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          lifecyclePolicies: __S(81, __c10, 1),
-          nextPageToken: S.String,
+          lifecyclePolicies: __S(81, __c10, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListLifecyclePoliciesResponse" });
   }
@@ -778,7 +784,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lifecyclePolicyId: S.String.pipe(T.Label()),
+          lifecyclePolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -795,12 +801,12 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lifecyclePolicyId: S.String.pipe(T.Label()),
+          lifecyclePolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          status: S.optional(S.String),
-          rules: S.optional(__S(17, __c2, 1)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          rules: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "PATCH",

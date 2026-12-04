@@ -254,10 +254,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(T.Label()),
-          reason: S.optional(S.String),
+          id: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          reason: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DISMISS_ISSUE_REASON_UNSPECIFIED"),
+          ),
           duration: S.optional(S.String),
-          comment: S.optional(S.String),
+          comment: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -276,7 +278,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dismissalId: S.String.pipe(T.Label()),
+          dismissalId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -289,10 +291,10 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          subjectId: S.String,
-          reason: S.String,
-          comment: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("0")),
+          subjectId: S.String.pipe(S.withDecodingDefaultKey("")),
+          reason: S.String.pipe(S.withDecodingDefaultKey("DISMISS_ISSUE_REASON_UNSPECIFIED")),
+          comment: S.String.pipe(S.withDecodingDefaultKey("")),
           dismissedAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
         }),
@@ -312,16 +314,24 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          resourceId: S.optional(S.String.pipe(T.Query())),
-          folderId: S.optional(S.String.pipe(T.Query())),
-          cloudId: S.optional(S.String.pipe(T.Query())),
-          stateFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
-          severityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
-          categoryFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
-          lang: S.optional(S.String.pipe(T.Query())),
-          visibilityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          stateFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey([]),
+          ),
+          severityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey([]),
+          ),
+          categoryFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey([]),
+          ),
+          lang: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          visibilityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey([]),
+          ),
         }).pipe(
           T.Http({
             method: "GET",
@@ -334,31 +344,31 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          resourceId: S.String,
-          folderId: S.String,
-          cloudId: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED")),
+          resourceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CloudResource" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           resource: S.optional(__S(18, __c2, 2)),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
           resolvedAt: S.optional(S.String),
-          state: S.String,
-          severity: S.String,
-          category: S.String,
-          visibility: S.String,
-          service: S.String,
-          slug: S.String,
-          shortDescr: S.String,
-          fullDescr: S.String,
-          docUrl: S.String,
-          dismissalId: S.String,
-          title: S.String,
+          state: S.String.pipe(S.withDecodingDefaultKey("ISSUE_STATE_UNSPECIFIED")),
+          severity: S.String.pipe(S.withDecodingDefaultKey("ISSUE_SEVERITY_UNSPECIFIED")),
+          category: S.String.pipe(S.withDecodingDefaultKey("ISSUE_CATEGORY_UNSPECIFIED")),
+          visibility: S.String.pipe(S.withDecodingDefaultKey("ISSUE_VISIBILITY_UNSPECIFIED")),
+          service: S.String.pipe(S.withDecodingDefaultKey("")),
+          slug: S.String.pipe(S.withDecodingDefaultKey("")),
+          shortDescr: S.String.pipe(S.withDecodingDefaultKey("")),
+          fullDescr: S.String.pipe(S.withDecodingDefaultKey("")),
+          docUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          dismissalId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          title: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ResourceIssue" });
     case 4:
@@ -366,8 +376,8 @@ function __c2(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          issues: __S(20, __c2, 4),
-          nextPageToken: S.String,
+          issues: __S(20, __c2, 4).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListResourceIssuesResponse" });
   }

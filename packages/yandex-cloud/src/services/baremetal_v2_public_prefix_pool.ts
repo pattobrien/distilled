@@ -155,9 +155,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()),
-          folderId: S.String.pipe(T.Label()),
-          publicPrefixPoolId: S.String.pipe(T.Label()),
+          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          publicPrefixPoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -176,16 +176,16 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          publicPrefixPoolId: S.String,
-          cloudId: S.String,
-          folderId: S.String,
-          name: S.String,
-          description: S.String,
-          cidr: S.String,
+          publicPrefixPoolId: S.String.pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          cidr: S.String.pipe(S.withDecodingDefaultKey("")),
           minAvailablePrefix: S.optional(S.String),
           createTime: S.optional(S.String),
           updateTime: S.optional(S.String),
-          annotations: __S(4, __c1, 0),
+          annotations: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "GetPublicPrefixPoolResponse" });
   }
@@ -195,12 +195,12 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()),
-          folderId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -215,8 +215,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          publicPrefixPools: __S(9, __c2, 1),
-          nextPageToken: S.String,
+          publicPrefixPools: __S(9, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListPublicPrefixPoolsResponse" });
   }

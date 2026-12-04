@@ -77,18 +77,20 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String,
-          createdAt: S.Number,
-          workspaceId: S.String,
-          userId: S.String,
-          lastUsedAt: S.Number,
-          memberDisplayname: S.String,
-          memberId: S.String,
-          identityProviderType: S.String,
-          memberAvatarUrl: S.String,
-          name: S.String,
+          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          workspaceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          lastUsedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          memberDisplayname: S.String.pipe(S.withDecodingDefaultKey("")),
+          memberId: S.String.pipe(S.withDecodingDefaultKey("")),
+          identityProviderType: S.String.pipe(
+            S.withDecodingDefaultKey("IDENTITY_PROVIDER_TYPE_UNSPECIFIED"),
+          ),
+          memberAvatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.Number),
-          disabled: S.Boolean,
+          disabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ListTokensResponseToken" });
     case 2:
@@ -96,7 +98,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tokens: __S(2, __c0, 2),
+          tokens: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTokensResponse" });
   }

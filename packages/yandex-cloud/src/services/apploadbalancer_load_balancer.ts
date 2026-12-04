@@ -1205,7 +1205,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           listenerSpec: S.optional(__S(70, __c4, 6)),
         }).pipe(
           T.Http({
@@ -1225,20 +1225,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(16, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(16, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(17, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -1257,33 +1257,33 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backendGroupId: S.optional(S.String),
+          backendGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           idleTimeout: S.optional(S.String),
         }),
       ).annotate({ identifier: "StreamHandler" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          maxConcurrentStreams: S.optional(S.String),
+          maxConcurrentStreams: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "Http2Options" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.optional(S.String),
-          rewriteRequestId: S.optional(S.Boolean),
+          httpRouterId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          rewriteRequestId: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           http2Options: S.optional(__S(49, __c3, 1)),
           allowHttp10: S.optional(S.Boolean),
-          preserveHttp1HeaderCasing: S.optional(S.Boolean),
+          preserveHttp1HeaderCasing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "HttpHandler" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          requireClientCertificate: S.optional(S.Boolean),
+          requireClientCertificate: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           bytes: S.optional(S.String),
-          acceptUntrusted: S.optional(S.Boolean),
-          allowExpired: S.optional(S.Boolean),
+          acceptUntrusted: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          allowExpired: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ClientCertificatesVerification" });
     case 4:
@@ -1291,7 +1291,7 @@ function __c3(j: number): any {
         S.Struct({
           streamHandler: S.optional(__S(48, __c3, 0)),
           httpHandler: S.optional(__S(50, __c3, 2)),
-          certificateIds: S.optional(__S(32, __c2, 0)),
+          certificateIds: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           clientCertificatesVerification: S.optional(__S(51, __c3, 3)),
         }),
       ).annotate({ identifier: "TlsHandler" });
@@ -1302,14 +1302,14 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          address: S.optional(S.String),
+          address: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ExternalIpv4AddressSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          address: S.optional(S.String),
-          subnetId: S.optional(S.String),
+          address: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "InternalIpv4AddressSpec" });
     case 2:
@@ -1325,8 +1325,8 @@ function __c4(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          addressSpecs: S.optional(__S(67, __c4, 3)),
-          ports: S.optional(__S(32, __c2, 0)),
+          addressSpecs: S.optional(__S(67, __c4, 3)).pipe(S.withDecodingDefaultKey([])),
+          ports: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "EndpointSpec" });
     case 5:
@@ -1334,8 +1334,8 @@ function __c4(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          endpointSpecs: S.optional(__S(69, __c4, 5)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          endpointSpecs: S.optional(__S(69, __c4, 5)).pipe(S.withDecodingDefaultKey([])),
           stream: S.optional(__S(80, __c5, 0)),
           http: S.optional(__S(82, __c5, 2)),
           tls: S.optional(__S(85, __c5, 5)),
@@ -1354,7 +1354,7 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          httpToHttps: S.optional(S.Boolean),
+          httpToHttps: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "Redirects" });
     case 2:
@@ -1367,8 +1367,8 @@ function __c5(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          serverNames: S.optional(__S(32, __c2, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serverNames: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           handler: S.optional(__S(52, __c3, 4)),
         }),
       ).annotate({ identifier: "SniMatch" });
@@ -1378,7 +1378,7 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           defaultHandler: S.optional(__S(52, __c3, 4)),
-          sniHandlers: S.optional(__S(84, __c5, 4)),
+          sniHandlers: S.optional(__S(84, __c5, 4)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TlsListener" });
   }
@@ -1388,10 +1388,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          listenerName: S.optional(S.String),
-          name: S.optional(S.String),
-          serverNames: S.optional(__S(32, __c2, 0)),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          listenerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serverNames: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           handler: S.optional(__S(52, __c3, 4)),
         }).pipe(
           T.Http({
@@ -1409,8 +1409,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          name: S.optional(S.String),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1427,9 +1427,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          listenerName: S.optional(S.String),
-          sniMatchName: S.optional(S.String),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          listenerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sniMatchName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1446,7 +1446,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1463,7 +1463,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1480,7 +1480,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
           listenerSpec: S.optional(__S(70, __c4, 6)),
         }).pipe(
@@ -1499,17 +1499,17 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(256, __c16, 0)),
-          listenerSpecs: S.optional(__S(240, __c15, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(256, __c16, 0)).pipe(S.withDecodingDefaultKey({})),
+          listenerSpecs: S.optional(__S(240, __c15, 0)).pipe(S.withDecodingDefaultKey([])),
           allocationPolicy: S.optional(__S(259, __c16, 3)),
-          securityGroupIds: S.optional(__S(32, __c2, 0)),
+          securityGroupIds: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           autoScalePolicy: S.optional(__S(260, __c16, 4)),
           logOptions: S.optional(__S(264, __c16, 8)),
-          allowZonalShift: S.optional(S.Boolean),
+          allowZonalShift: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1526,11 +1526,11 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          listenerName: S.optional(S.String),
-          name: S.optional(S.String),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          listenerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          serverNames: S.optional(__S(32, __c2, 0)),
+          serverNames: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           handler: S.optional(__S(52, __c3, 4)),
         }).pipe(
           T.Http({
@@ -1548,18 +1548,18 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(256, __c16, 0)),
-          regionId: S.optional(S.String),
-          networkId: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(256, __c16, 0)).pipe(S.withDecodingDefaultKey({})),
+          regionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           allocationPolicy: S.optional(__S(259, __c16, 3)),
-          listenerSpecs: S.optional(__S(240, __c15, 0)),
-          securityGroupIds: S.optional(__S(32, __c2, 0)),
+          listenerSpecs: S.optional(__S(240, __c15, 0)).pipe(S.withDecodingDefaultKey([])),
+          securityGroupIds: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           autoScalePolicy: S.optional(__S(260, __c16, 4)),
           logOptions: S.optional(__S(264, __c16, 8)),
-          allowZonalShift: S.optional(S.Boolean),
+          allowZonalShift: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1584,11 +1584,11 @@ function __c16(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          zoneId: S.optional(S.String),
-          subnetId: S.optional(S.String),
-          disableTraffic: S.optional(S.Boolean),
-          zonalShiftActive: S.optional(S.Boolean),
-          zonalTrafficDisabled: S.optional(S.Boolean),
+          zoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          disableTraffic: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          zonalShiftActive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          zonalTrafficDisabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "Location" });
     case 2:
@@ -1596,14 +1596,14 @@ function __c16(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          locations: S.optional(__S(258, __c16, 2)),
+          locations: S.optional(__S(258, __c16, 2)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AllocationPolicy" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          minZoneSize: S.optional(S.String),
-          maxSize: S.optional(S.String),
+          minZoneSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          maxSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AutoScalePolicy" });
     case 5:
@@ -1611,9 +1611,9 @@ function __c16(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          httpCodes: S.optional(__S(32, __c2, 0)),
-          httpCodeIntervals: S.optional(__S(261, __c16, 5)),
-          grpcCodes: S.optional(__S(261, __c16, 5)),
+          httpCodes: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          httpCodeIntervals: S.optional(__S(261, __c16, 5)).pipe(S.withDecodingDefaultKey([])),
+          grpcCodes: S.optional(__S(261, __c16, 5)).pipe(S.withDecodingDefaultKey([])),
           discardPercent: S.optional(S.String),
         }),
       ).annotate({ identifier: "LogDiscardRule" });
@@ -1622,9 +1622,9 @@ function __c16(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          logGroupId: S.optional(S.String),
-          discardRules: S.optional(__S(263, __c16, 7)),
-          disable: S.optional(S.Boolean),
+          logGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          discardRules: S.optional(__S(263, __c16, 7)).pipe(S.withDecodingDefaultKey([])),
+          disable: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "LogOptions" });
   }
@@ -1634,7 +1634,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1651,8 +1651,8 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          zoneIds: S.optional(__S(32, __c2, 0)),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          zoneIds: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           duration: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -1670,8 +1670,8 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          zoneIds: S.optional(__S(32, __c2, 0)),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          zoneIds: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1688,7 +1688,7 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1705,14 +1705,14 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          address: S.String,
+          address: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ExternalIpv4Address" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          address: S.String,
-          subnetId: S.String,
+          address: S.String.pipe(S.withDecodingDefaultKey("")),
+          subnetId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "InternalIpv4Address" });
     case 2:
@@ -1728,8 +1728,8 @@ function __c21(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          addresses: __S(339, __c21, 3),
-          ports: __S(32, __c2, 0),
+          addresses: __S(339, __c21, 3).pipe(S.withDecodingDefaultKey([])),
+          ports: __S(32, __c2, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Endpoint" });
     case 5:
@@ -1737,8 +1737,8 @@ function __c21(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          endpoints: __S(341, __c21, 5),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          endpoints: __S(341, __c21, 5).pipe(S.withDecodingDefaultKey([])),
           stream: S.optional(__S(80, __c5, 0)),
           http: S.optional(__S(82, __c5, 2)),
           tls: S.optional(__S(85, __c5, 5)),
@@ -1749,22 +1749,22 @@ function __c21(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          description: S.String,
-          folderId: S.String,
-          labels: __S(256, __c16, 0),
-          status: S.String,
-          listeners: __S(343, __c21, 7),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(256, __c16, 0).pipe(S.withDecodingDefaultKey({})),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          listeners: __S(343, __c21, 7).pipe(S.withDecodingDefaultKey([])),
           allocationPolicy: S.optional(__S(259, __c16, 3)),
-          networkId: S.String,
-          logGroupId: S.String,
-          regionId: S.String,
-          securityGroupIds: __S(32, __c2, 0),
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
+          logGroupId: S.String.pipe(S.withDecodingDefaultKey("")),
+          regionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          securityGroupIds: __S(32, __c2, 0).pipe(S.withDecodingDefaultKey([])),
           createdAt: S.optional(S.String),
           autoScalePolicy: S.optional(__S(260, __c16, 4)),
           logOptions: S.optional(__S(264, __c16, 8)),
-          allowZonalShift: S.Boolean,
+          allowZonalShift: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetLoadBalancerResponse" });
   }
@@ -1774,9 +1774,9 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          backendGroupId: S.String.pipe(T.Label()),
-          targetGroupId: S.String.pipe(T.Label()),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          backendGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          targetGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1789,9 +1789,9 @@ function __c22(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          zoneId: S.String,
-          status: S.String,
-          failedActiveHc: S.Boolean,
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          failedActiveHc: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "TargetStateZoneHealthcheckStatus" });
     case 2:
@@ -1799,13 +1799,13 @@ function __c22(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          zoneStatuses: __S(354, __c22, 2),
+          zoneStatuses: __S(354, __c22, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TargetStateHealthcheckStatus" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          zoneId: S.String,
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Locality" });
     case 5:
@@ -1813,9 +1813,9 @@ function __c22(j: number): any {
         S.Struct({
           ipAddress: S.optional(S.String),
           locality: S.optional(__S(356, __c22, 4)),
-          subnetId: S.String,
-          externalAddress: S.Boolean,
-          privateIpv4Address: S.Boolean,
+          subnetId: S.String.pipe(S.withDecodingDefaultKey("")),
+          externalAddress: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          privateIpv4Address: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "Target" });
     case 6:
@@ -1830,7 +1830,7 @@ function __c22(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          targetStates: __S(359, __c22, 7),
+          targetStates: __S(359, __c22, 7).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetTargetStatesResponse" });
   }
@@ -1840,10 +1840,10 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1858,8 +1858,8 @@ function __c23(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          loadBalancers: __S(369, __c23, 1),
-          nextPageToken: S.String,
+          loadBalancers: __S(369, __c23, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListLoadBalancersResponse" });
   }
@@ -1869,9 +1869,9 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1886,8 +1886,8 @@ function __c24(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(385, __c24, 1),
-          nextPageToken: S.String,
+          operations: __S(385, __c24, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }

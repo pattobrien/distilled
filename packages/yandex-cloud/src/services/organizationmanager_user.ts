@@ -178,8 +178,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.String.pipe(T.Label()),
-          subjectId: S.String.pipe(T.Label()),
+          organizationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -194,20 +194,20 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(1, __c0, 1),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(2, __c0, 2)),
           response: S.optional(S.Unknown),
@@ -220,9 +220,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          organizationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -235,24 +235,24 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Federation" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          sub: S.String,
-          name: S.String,
-          givenName: S.String,
-          familyName: S.String,
-          preferredUsername: S.String,
-          picture: S.String,
-          email: S.String,
-          zoneinfo: S.String,
-          locale: S.String,
-          phoneNumber: S.String,
-          subType: S.String,
+          sub: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          givenName: S.String.pipe(S.withDecodingDefaultKey("")),
+          familyName: S.String.pipe(S.withDecodingDefaultKey("")),
+          preferredUsername: S.String.pipe(S.withDecodingDefaultKey("")),
+          picture: S.String.pipe(S.withDecodingDefaultKey("")),
+          email: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneinfo: S.String.pipe(S.withDecodingDefaultKey("")),
+          locale: S.String.pipe(S.withDecodingDefaultKey("")),
+          phoneNumber: S.String.pipe(S.withDecodingDefaultKey("")),
+          subType: S.String.pipe(S.withDecodingDefaultKey("SUBJECT_TYPE_UNSPECIFIED")),
           federation: S.optional(__S(9, __c1, 1)),
           lastAuthenticatedAt: S.optional(S.String),
         }),
@@ -268,8 +268,8 @@ function __c1(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          users: __S(12, __c1, 4),
-          nextPageToken: S.String,
+          users: __S(12, __c1, 4).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListMembersResponse" });
   }

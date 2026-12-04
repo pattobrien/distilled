@@ -864,9 +864,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.optional(S.String),
-          resourceType: S.optional(S.String),
-          resourceId: S.String.pipe(T.Label()),
+          projectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
+          ),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -885,20 +887,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -911,10 +913,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(16, __c4, 0)),
+          communityId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
           settings: S.optional(__S(17, __c4, 1)),
           limits: S.optional(__S(18, __c4, 2)),
         }).pipe(
@@ -941,16 +943,18 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          serviceAccountId: S.optional(S.String),
-          subnetId: S.optional(S.String),
-          dataProcClusterId: S.optional(S.String),
-          securityGroupIds: S.optional(__S(12, __c3, 0)),
-          earlyAccess: S.optional(S.Boolean),
-          ide: S.optional(S.String),
-          defaultFolderId: S.optional(S.String),
-          staleExecTimeoutMode: S.optional(S.String),
+          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dataProcClusterId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          securityGroupIds: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          earlyAccess: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          ide: S.optional(S.String).pipe(S.withDecodingDefaultKey("IDE_UNSPECIFIED")),
+          defaultFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          staleExecTimeoutMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("STALE_EXECUTION_TIMEOUT_MODE_UNSPECIFIED"),
+          ),
           vmInactivityTimeout: S.optional(S.String),
-          defaultDedicatedSpec: S.optional(S.String),
+          defaultDedicatedSpec: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ProjectSettings" });
     case 2:
@@ -967,7 +971,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -984,9 +988,11 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.optional(S.String),
-          resourceType: S.optional(S.String),
-          resourceId: S.String.pipe(T.Label()),
+          projectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
+          ),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1003,8 +1009,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindings: S.optional(__S(84, __c21, 0)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindings: S.optional(__S(84, __c21, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1021,8 +1027,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          restrictions: S.optional(__S(70, __c17, 2)),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          restrictions: S.optional(__S(70, __c17, 2)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1039,7 +1045,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           unitBalance: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -1057,7 +1063,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String),
+          action: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
+          ),
           accessBinding: S.optional(__S(89, __c22, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -1066,8 +1074,8 @@ function __c10(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindingDeltas: S.optional(__S(41, __c10, 1)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindingDeltas: S.optional(__S(41, __c10, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1084,11 +1092,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(16, __c4, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
           settings: S.optional(__S(17, __c4, 1)),
           limits: S.optional(__S(18, __c4, 2)),
         }).pipe(
@@ -1107,7 +1115,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1126,11 +1134,11 @@ function __c13(j: number): any {
         S.Struct({
           notebookId: S.optional(S.String),
           cellId: S.optional(S.String),
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           inputVariables: S.optional(S.Unknown),
-          outputVariableNames: S.optional(__S(12, __c3, 0)),
-          spec: S.optional(S.String),
-          sparkConnectorId: S.optional(S.String),
+          outputVariableNames: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          spec: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sparkConnectorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1147,7 +1155,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1164,15 +1172,15 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c4, 0),
-          createdById: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c4, 0).pipe(S.withDecodingDefaultKey({})),
+          createdById: S.String.pipe(S.withDecodingDefaultKey("")),
           settings: S.optional(__S(17, __c4, 1)),
           limits: S.optional(__S(18, __c4, 2)),
-          communityId: S.String,
+          communityId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetProjectResponse" });
   }
@@ -1182,7 +1190,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1195,7 +1203,7 @@ function __c16(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          restrictions: __S(70, __c17, 2),
+          restrictions: __S(70, __c17, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetRestrictionsResponse" });
   }
@@ -1207,10 +1215,10 @@ function __c17(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          boolValue: S.optional(__S(68, __c17, 0)),
-          longValue: S.optional(__S(12, __c3, 0)),
-          stringValue: S.optional(__S(12, __c3, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          boolValue: S.optional(__S(68, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
+          longValue: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          stringValue: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Restriction" });
     case 2:
@@ -1233,8 +1241,8 @@ function __c18(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          valueType: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          valueType: S.String.pipe(S.withDecodingDefaultKey("RESTRICTION_VALUE_TYPE_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "RestrictionMeta" });
     case 2:
@@ -1242,7 +1250,7 @@ function __c18(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          restrictionsMeta: __S(74, __c18, 2),
+          restrictionsMeta: __S(74, __c18, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetRestrictionsMetaResponse" });
   }
@@ -1252,7 +1260,7 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
+          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1275,9 +1283,9 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1290,8 +1298,8 @@ function __c20(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          accessBindings: __S(84, __c21, 0),
-          nextPageToken: S.String,
+          accessBindings: __S(84, __c21, 0).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListAccessBindingsResponse" });
   }
@@ -1307,16 +1315,16 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          type: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Subject" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          roleId: S.optional(S.String),
+          roleId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           subject: S.optional(__S(88, __c22, 0)),
-          celExpression: S.optional(S.String),
+          celExpression: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AccessBinding" });
   }
@@ -1326,11 +1334,13 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          projectNamePattern: S.optional(S.String.pipe(T.Query())),
-          ownedById: S.optional(S.String.pipe(T.Query())),
+          communityId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          projectNamePattern: S.optional(S.String.pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          ownedById: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1345,8 +1355,8 @@ function __c23(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          projects: __S(93, __c23, 1),
-          nextPageToken: S.String,
+          projects: __S(93, __c23, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListProjectsResponse" });
   }

@@ -790,10 +790,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String),
-          mountPath: S.optional(S.String),
-          allowBackgroundCommits: S.optional(S.Boolean),
-          readOnly: S.optional(S.Boolean),
+          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          allowBackgroundCommits: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          readOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           subPath: S.optional(S.String),
         }),
       ).annotate({ identifier: "VolumeMount" });
@@ -802,18 +802,18 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          containerName: S.optional(S.String),
-          imageId: S.optional(S.String),
-          args: S.optional(__S(12, __c3, 0)),
-          env: S.optional(__S(16, __c4, 0)),
-          workdir: S.optional(S.String),
-          secretIds: S.optional(__S(12, __c3, 0)),
-          volumeMounts: S.optional(__S(1, __c0, 1)),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          args: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          env: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
+          workdir: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretIds: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          volumeMounts: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
           networkAccess: S.optional(__S(4, __c1, 0)),
           ptyInfo: S.optional(__S(8, __c2, 0)),
           memoryReserveConsumeMib: S.optional(S.Number),
-          secretSources: S.optional(__S(11, __c2, 3)),
+          secretSources: S.optional(__S(11, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -825,8 +825,8 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          containerId: S.String,
-          containerName: S.String,
+          containerId: S.String.pipe(S.withDecodingDefaultKey("")),
+          containerName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateTaskContainerResponse" });
   }
@@ -836,9 +836,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkAccessType: S.optional(S.String),
-          allowedCidrs: S.optional(__S(12, __c3, 0)),
-          allowedDomains: S.optional(__S(12, __c3, 0)),
+          networkAccessType: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNSPECIFIED")),
+          allowedCidrs: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          allowedDomains: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "NetworkAccess" });
   }
@@ -848,20 +848,20 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          winszRows: S.optional(S.Number),
-          winszCols: S.optional(S.Number),
-          envTerm: S.optional(S.String),
-          envColorterm: S.optional(S.String),
-          envTermProgram: S.optional(S.String),
-          ptyType: S.optional(S.String),
-          noTerminateOnIdleStdin: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          winszRows: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          winszCols: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          envTerm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          envColorterm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          envTermProgram: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ptyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("PTY_TYPE_UNSPECIFIED")),
+          noTerminateOnIdleStdin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "PTYInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          contents: S.optional(__S(16, __c4, 0)),
+          contents: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "StringMap2" });
     case 2:
@@ -892,9 +892,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          containerName: S.optional(S.String),
-          includeTerminated: S.optional(S.Boolean),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          includeTerminated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -916,9 +916,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          containerId: S.String,
-          containerName: S.String,
-          status: S.String,
+          containerId: S.String.pipe(S.withDecodingDefaultKey("")),
+          containerName: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
           result: S.optional(__S(28, __c7, 0)),
         }),
       ).annotate({ identifier: "TaskContainerInfo" });
@@ -929,15 +929,15 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          status: S.String,
-          exception: S.String,
-          exitcode: S.Number,
-          traceback: S.String,
-          serializedTb: S.String,
-          tbLineCache: S.String,
+          status: S.String.pipe(S.withDecodingDefaultKey("GENERIC_STATUS_UNSPECIFIED")),
+          exception: S.String.pipe(S.withDecodingDefaultKey("")),
+          exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          traceback: S.String.pipe(S.withDecodingDefaultKey("")),
+          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
           data: S.optional(S.String),
           dataBlobId: S.optional(S.String),
-          propagationReason: S.String,
+          propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GenericResult" });
   }
@@ -947,10 +947,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          execId: S.optional(S.String),
-          offset: S.optional(S.String),
-          fileDescriptor: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          fileDescriptor: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TASK_EXEC_STDIO_FILE_DESCRIPTOR_STDOUT"),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -962,7 +964,7 @@ function __c8(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.String,
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskExecStdioReadResponse" });
     case 2:
@@ -980,8 +982,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          execId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -997,11 +999,11 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          path: S.optional(S.String),
-          imageId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           customerSuppliedEncryptionKey: S.optional(S.String),
-          containerId: S.optional(S.String),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1017,8 +1019,8 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          containerId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1034,7 +1036,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           networkAccess: S.optional(__S(4, __c1, 0)),
         }).pipe(
           T.Http({
@@ -1051,9 +1053,9 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          domain: S.optional(S.String),
-          secretId: S.optional(S.String),
-          headers: S.optional(__S(16, __c4, 0)),
+          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          headers: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "ExperimentalOutboundPolicyHeaderReplacement" });
     case 1:
@@ -1061,13 +1063,13 @@ function __c13(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          headerReplacements: S.optional(__S(53, __c13, 1)),
+          headerReplacements: S.optional(__S(53, __c13, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ExperimentalOutboundPolicy" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           experimentalOutboundPolicy: S.optional(__S(54, __c13, 2)),
         }).pipe(
           T.Http({
@@ -1084,12 +1086,12 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          path: S.optional(S.String),
-          snapshotId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ttlSeconds: S.optional(S.String),
           customerSuppliedEncryptionKey: S.optional(S.String),
-          containerId: S.optional(S.String),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1105,7 +1107,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String,
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskSnapshotDirectoryResponse" });
   }
@@ -1115,11 +1117,11 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          snapshotId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ttlSeconds: S.optional(S.String),
           customerSuppliedEncryptionKey: S.optional(S.String),
-          containerId: S.optional(S.String),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1135,8 +1137,8 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          idempotencyKey: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          idempotencyKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1148,7 +1150,7 @@ function __c17(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.String,
+          snapshotId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskSnapshotMemoryResponse" });
   }
@@ -1158,9 +1160,9 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          path: S.optional(S.String),
-          containerId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1176,8 +1178,8 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          includeTerminated: S.optional(S.Boolean),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          includeTerminated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1191,7 +1193,7 @@ function __c19(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          containers: __S(77, __c19, 1),
+          containers: __S(77, __c19, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTaskContainerResponse" });
   }
@@ -1201,8 +1203,8 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          containerId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1218,9 +1220,9 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          containerId: S.optional(S.String),
-          timeout: S.optional(S.Number),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1242,10 +1244,10 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          offset: S.optional(S.String),
-          data: S.optional(S.String),
-          eof: S.optional(S.Boolean),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          eof: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1267,9 +1269,11 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          offset: S.optional(S.String),
-          fileDescriptor: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          fileDescriptor: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SANDBOX_STDIO_FILE_DESCRIPTOR_STDOUT"),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1281,8 +1285,8 @@ function __c24(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.String,
-          startingOffset: S.String,
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          startingOffset: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "SandboxStdioReadV2Response" });
     case 2:
@@ -1300,8 +1304,8 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          timeout: S.optional(S.Number),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1313,7 +1317,7 @@ function __c25(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          readyAt: S.Number,
+          readyAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "SandboxWaitUntilReadyResponse" });
   }
@@ -1323,8 +1327,8 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          execId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1342,7 +1346,7 @@ function __c27(j: number): any {
         S.Struct({
           code: S.optional(S.Number),
           signal: S.optional(S.Number),
-          stopReason: S.String,
+          stopReason: S.String.pipe(S.withDecodingDefaultKey("TASK_EXEC_STOP_REASON_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "TaskExecPollResponse" });
   }
@@ -1352,19 +1356,23 @@ function __c28(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          execId: S.optional(S.String),
-          commandArgs: S.optional(__S(12, __c3, 0)),
-          stdoutConfig: S.optional(S.String),
-          stderrConfig: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          commandArgs: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          stdoutConfig: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TASK_EXEC_STDOUT_CONFIG_DEVNULL"),
+          ),
+          stderrConfig: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TASK_EXEC_STDERR_CONFIG_DEVNULL"),
+          ),
           timeoutSecs: S.optional(S.Number),
           workdir: S.optional(S.String),
-          secretIds: S.optional(__S(12, __c3, 0)),
+          secretIds: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           ptyInfo: S.optional(__S(8, __c2, 0)),
-          runtimeDebug: S.optional(S.Boolean),
-          containerId: S.optional(S.String),
-          env: S.optional(__S(16, __c4, 0)),
-          secretSources: S.optional(__S(11, __c2, 3)),
+          runtimeDebug: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          env: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
+          secretSources: S.optional(__S(11, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1380,8 +1388,8 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          execId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1393,8 +1401,8 @@ function __c29(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          numBytesWritten: S.String,
-          closed: S.Boolean,
+          numBytesWritten: S.String.pipe(S.withDecodingDefaultKey("0")),
+          closed: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "TaskExecStdinStatusResponse" });
   }
@@ -1404,11 +1412,11 @@ function __c30(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          execId: S.optional(S.String),
-          offset: S.optional(S.String),
-          data: S.optional(S.String),
-          eof: S.optional(S.Boolean),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          eof: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",

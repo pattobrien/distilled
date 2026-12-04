@@ -379,9 +379,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
-          op: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNKNOWN")),
         }),
       ).annotate({ identifier: "LabelFilterEntry" });
     case 1:
@@ -389,7 +389,7 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          labelFilter: S.optional(__S(1, __c0, 1)),
+          labelFilter: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -401,7 +401,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          objects: __S(24, __c6, 0),
+          objects: __S(24, __c6, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListObjectsResponse" });
   }
@@ -411,9 +411,11 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.optional(S.String),
-          newValue: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          ifVersionMatches: S.optional(S.String),
+          objectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          newValue: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          ifVersionMatches: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -429,10 +431,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          description: S.optional(S.String),
-          value: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          revealable: S.optional(S.Boolean),
-          labels: S.optional(__S(13, __c3, 1)),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(S.withDecodingDefaultKey("")),
+          revealable: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labels: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -448,8 +450,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Label" });
     case 1:
@@ -457,12 +459,12 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.String,
-          description: S.String,
-          version: S.String,
+          objectId: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           deletedAt: S.optional(S.String),
-          labels: __S(13, __c3, 1),
+          labels: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "CreateObjectResponse" });
   }
@@ -472,8 +474,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.optional(S.String),
-          ifVersionMatches: S.optional(S.String),
+          objectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ifVersionMatches: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -491,7 +493,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.optional(S.String),
+          objectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -504,8 +506,8 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           metadata: S.optional(__S(14, __c3, 2)),
-          value: S.String.pipe(T.SensitiveValue({})),
-          previous: __S(24, __c6, 0),
+          value: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          previous: __S(24, __c6, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "DescribeObjectResponse" });
   }

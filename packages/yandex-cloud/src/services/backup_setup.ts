@@ -67,9 +67,11 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          type: S.optional(S.String),
-          policyIds: S.optional(__S(0, __c0, 0)),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AGENT_INSTALL_COMMAND_TYPE_UNSPECIFIED"),
+          ),
+          policyIds: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -82,7 +84,7 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          command: S.String,
+          command: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetAgentInstallCommandResponse" });
   }

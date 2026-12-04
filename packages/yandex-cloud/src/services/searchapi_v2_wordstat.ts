@@ -222,13 +222,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          phrase: S.optional(S.String),
-          period: S.optional(S.String),
+          phrase: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          period: S.optional(S.String).pipe(S.withDecodingDefaultKey("PERIOD_UNSPECIFIED")),
           fromDate: S.optional(S.String),
           toDate: S.optional(S.String),
-          regions: S.optional(__S(8, __c2, 0)),
-          devices: S.optional(__S(4, __c1, 0)),
-          folderId: S.optional(S.String),
+          regions: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          devices: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -242,8 +242,8 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           date: S.optional(S.String),
-          count: S.String,
-          share: S.Number,
+          count: S.String.pipe(S.withDecodingDefaultKey("0")),
+          share: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetDynamicsResponseDynamicsInfo" });
     case 2:
@@ -251,7 +251,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          results: __S(2, __c0, 2),
+          results: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetDynamicsResponse" });
   }
@@ -273,10 +273,10 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          phrase: S.optional(S.String),
-          region: S.optional(S.String),
-          devices: S.optional(__S(4, __c1, 0)),
-          folderId: S.optional(S.String),
+          phrase: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("REGION_UNSPECIFIED")),
+          devices: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -289,10 +289,10 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          region: S.String,
-          count: S.String,
-          share: S.Number,
-          affinityIndex: S.Number,
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
+          count: S.String.pipe(S.withDecodingDefaultKey("0")),
+          share: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          affinityIndex: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetRegionsDistributionResponseRegionInfo" });
     case 2:
@@ -300,7 +300,7 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          results: __S(14, __c3, 2),
+          results: __S(14, __c3, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetRegionsDistributionResponse" });
   }
@@ -310,7 +310,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -323,9 +323,9 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          label: S.String,
-          children: S.suspend(() => __S(18, __c4, 2)),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          label: S.String.pipe(S.withDecodingDefaultKey("")),
+          children: S.suspend(() => __S(18, __c4, 2)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetRegionsTreeResponseRegionInfo" });
     case 2:
@@ -333,7 +333,7 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          regions: __S(18, __c4, 2),
+          regions: __S(18, __c4, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetRegionsTreeResponse" });
   }
@@ -343,11 +343,11 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          phrase: S.optional(S.String),
-          numPhrases: S.optional(S.String),
-          regions: S.optional(__S(8, __c2, 0)),
-          devices: S.optional(__S(4, __c1, 0)),
-          folderId: S.optional(S.String),
+          phrase: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          numPhrases: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          regions: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          devices: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -360,8 +360,8 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          phrase: S.String,
-          count: S.String,
+          phrase: S.String.pipe(S.withDecodingDefaultKey("")),
+          count: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetTopResponsePhraseInfo" });
     case 2:
@@ -369,9 +369,9 @@ function __c5(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          totalCount: S.String,
-          results: __S(22, __c5, 2),
-          associations: __S(22, __c5, 2),
+          totalCount: S.String.pipe(S.withDecodingDefaultKey("0")),
+          results: __S(22, __c5, 2).pipe(S.withDecodingDefaultKey([])),
+          associations: __S(22, __c5, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetTopResponse" });
   }
