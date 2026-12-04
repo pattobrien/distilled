@@ -68,6 +68,40 @@ export class DevboxNotFound
     [{ status: 404, body: { "/code": "not_found" }, message: { includes: "no such devbox" } }],
   ) {}
 
+/** The devbox's last instance did not shut down cleanly, so its volume has no committed snapshot to start from. */
+export class DevboxNotShutdownCleanly
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<DevboxNotShutdownCleanly>()("DevboxNotShutdownCleanly", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError),
+    [
+      {
+        status: 400,
+        body: { "/code": "failed_precondition" },
+        message: { includes: "was not shutdown cleanly" },
+      },
+    ],
+  ) {}
+
+/** The devbox's volume is still attached to the instance a stop is shutting down; it is released once the stop commits its snapshot. */
+export class DevboxStopInProgress
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<DevboxStopInProgress>()("DevboxStopInProgress", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError),
+    [
+      {
+        status: 400,
+        body: { "/code": "failed_precondition" },
+        message: { includes: "is still attached to" },
+      },
+    ],
+  ) {}
+
 export class FailedPrecondition
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<FailedPrecondition>()("FailedPrecondition", {
@@ -1222,6 +1256,8 @@ export type ActivateError =
   | ResourceExhausted
   | DevboxNotFound
   | InstanceDestroyed
+  | DevboxStopInProgress
+  | DevboxNotShutdownCleanly
   | NamespaceLabsOpError;
 export const activate: API.OperationMethod<
   ActivateRequest,
@@ -1241,6 +1277,8 @@ export const activate: API.OperationMethod<
     ResourceExhausted,
     DevboxNotFound,
     InstanceDestroyed,
+    DevboxStopInProgress,
+    DevboxNotShutdownCleanly,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,

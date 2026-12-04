@@ -1,5 +1,5 @@
 {
-  "description": "The devbox operations fail in ways the model only types as the generic Connect codes. (1) Fetch, Activate and Stop of a devbox that does not exist answer `not_found` with `no such devbox \"<name>\"` or `no such devbox with id \"<id>\"` (rid=87po3r14tqtl5r0tuj6h36f5ck, rid=be8jkp4h310e46pkrdkkump5io, rid=8h699ds6kekgthag6vh9hal6f0, rid=9g8bahqtrhendhjk7tbb5ivbuc); Expire of one succeeds with an empty response. (2) Create and CreateFromBlueprint with a name already taken answers `already_exists` with `failed to create devbox: devbox name \"<name>\" already exists` (rid=h6clmdcrie4djkfgd56v6q965k). (3) Create with a malformed name answers `invalid_argument` with `name must contain only letters, digits or '-'` or `name must be at most 63 characters` (rid=gihovogcot3jqqvrlhvfke7f80, rid=kl400ous97i0ftn2lh2pf1ekds). (4) Activate with wait_for_readiness, when the instance it waits on is destroyed, answers `failed_precondition` with `instance \"<instanceId>\" was destroyed before it became ready` (rid=vlor2q87gauhciqtih28847vl8). Observed live on private-api.global.namespaceapis.com, 2026-12-04.",
+  "description": "The devbox operations fail in ways the model only types as the generic Connect codes. (1) Fetch, Activate and Stop of a devbox that does not exist answer `not_found` with `no such devbox \"<name>\"` or `no such devbox with id \"<id>\"` (rid=87po3r14tqtl5r0tuj6h36f5ck, rid=be8jkp4h310e46pkrdkkump5io, rid=8h699ds6kekgthag6vh9hal6f0, rid=9g8bahqtrhendhjk7tbb5ivbuc); Expire of one succeeds with an empty response. (2) Create and CreateFromBlueprint with a name already taken answers `already_exists` with `failed to create devbox: devbox name \"<name>\" already exists` (rid=h6clmdcrie4djkfgd56v6q965k). (3) Create with a malformed name answers `invalid_argument` with `name must contain only letters, digits or '-'` or `name must be at most 63 characters` (rid=gihovogcot3jqqvrlhvfke7f80, rid=kl400ous97i0ftn2lh2pf1ekds). (4) Activate with wait_for_readiness, when the instance it waits on is destroyed, answers `failed_precondition` with `instance \"<instanceId>\" was destroyed before it became ready` (rid=vlor2q87gauhciqtih28847vl8). Observed live on private-api.global.namespaceapis.com, 2026-12-04. (5) Activate while a stop is still committing the volume snapshot answers `failed_precondition` with `failed to create instance: devbox-<id>/<snapshot> is still attached to \"<instanceId>\"` until the commit lands, about 15 s after the instance is destroyed (rid=q5kq9afu2q9qc8jeitr6h55d6s); Activate after a stop whose instance did not shut down cleanly answers `failed_precondition` with `devbox-<id>/<snapshot> was not shutdown cleanly` (rid=95qto24fumpoftppaqij57euts). Observed live 2026-12-04.",
   "patches": [
     {
       "op": "add",
@@ -181,6 +181,82 @@
       "path": "/shapes/so.namespace.private.devbox#CreateFromBlueprint/errors/-",
       "value": {
         "target": "so.namespace.private.devbox#InvalidDevboxName"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#DevboxStopInProgress",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "The devbox's volume is still attached to the instance a stop is shutting down; it is released once the stop commits its snapshot.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 400,
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 400,
+              "body": {
+                "/code": "failed_precondition"
+              },
+              "message": {
+                "includes": "is still attached to"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#DevboxNotShutdownCleanly",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "The devbox's last instance did not shut down cleanly, so its volume has no committed snapshot to start from.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 400,
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 400,
+              "body": {
+                "/code": "failed_precondition"
+              },
+              "message": {
+                "includes": "was not shutdown cleanly"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Activate/errors/-",
+      "value": {
+        "target": "so.namespace.private.devbox#DevboxStopInProgress"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Activate/errors/-",
+      "value": {
+        "target": "so.namespace.private.devbox#DevboxNotShutdownCleanly"
       }
     }
   ]
