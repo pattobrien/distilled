@@ -21,7 +21,8 @@
  * own model and module (`macos`); its typed errors and binary upload body are
  * patches in `patches/macos/`.
  *
- * Private tunnels (`manual-specs/tunnels.openapi.json`) and the token
+ * Private tunnels (`manual-specs/tunnels.openapi.json`), secrets
+ * (`manual-specs/secrets.openapi.json`) and the token
  * service's workload-identity exchange (`manual-specs/sts.openapi.json`) are
  * also undescribed upstream; the exchange shares `POST /v1/access_tokens`
  * with the JSON access-token request, so it cannot live in the mirrored model.
@@ -59,6 +60,17 @@ await runOpenApiConvert({
       options: {
         namespace: "com.limrun.tunnels",
         serviceName: "LimrunTunnels",
+        headerParams: false,
+        statusToErrorClass: {},
+        operationNames: {},
+      },
+    },
+    {
+      name: "secrets",
+      specPath: path.join(root, "manual-specs/secrets.openapi.json"),
+      options: {
+        namespace: "com.limrun.secrets",
+        serviceName: "LimrunSecrets",
         headerParams: false,
         statusToErrorClass: {},
         operationNames: {},

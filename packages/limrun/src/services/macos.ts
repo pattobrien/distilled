@@ -91,6 +91,22 @@ export class InvalidExecRequest
   declare readonly body?: GuestError | string;
 }
 
+/** The guest refused the snapshot request, such as one with neither `key` nor `restoreKeys`, or an empty `key`. */
+export class InvalidSnapshotRequest
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<InvalidSnapshotRequest>()("InvalidSnapshotRequest", {
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError),
+    [{ status: 400 }],
+  )
+{
+  declare readonly body?: GuestError | string;
+}
+
 /** The path is a folder, which downloads only with `archive: "tar"`. */
 export class IsADirectory
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -106,6 +122,17 @@ export class IsADirectory
 {
   declare readonly body?: GuestError | string;
 }
+
+/** No destination tunnel runs under this id. */
+export class TunnelNotActive
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<TunnelNotActive>()("TunnelNotActive", {
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError),
+    [{ status: 404, message: { matches: "^no active tunnel with ID " } }],
+  ) {}
 
 export interface AddTrustedCaCertificateRequest {
   /** One PEM-encoded CA certificate (`-----BEGIN CERTIFICATE-----`). */
@@ -178,6 +205,81 @@ export interface GetFileResponse {
   /** Media type of the body, from the response's `Content-Type` header (e.g. `image/jpeg`). */
   contentType?: string | undefined;
 }
+export interface GetSnapshotStatusRequest {}
+export interface SnapshotRestoreStatus {
+  /** `disabled`, `resolving`, `downloading`, `extracting`, `restored`, `skipped` or `failed`. */
+  phase: string;
+  /** The asset name the restore matched. */
+  key?: string | undefined;
+  /** `exact_hit` or `prefix_hit`. */
+  matchKind?: string | undefined;
+  /** `tag` (the regional accelerator) or `direct` (storage). */
+  source?: string | undefined;
+  bytes?: number | undefined;
+  doneBytes?: number | undefined;
+  reason?: string | undefined;
+  message?: string | undefined;
+}
+export interface SnapshotSaveStatus {
+  /** The save's phase, such as `idle`. */
+  phase: string;
+  key?: string | undefined;
+  reason?: string | undefined;
+  message?: string | undefined;
+}
+export interface SnapshotStatus {
+  restore: SnapshotRestoreStatus;
+  save: SnapshotSaveStatus;
+}
+export interface GetTunnelStatusRequest {}
+export interface TunnelBindReport {
+  address: string;
+  /** `ok`, `conflict` or `error`. */
+  status: string;
+  osCode?: string | undefined;
+}
+export type TunnelSelectorReportBindsList = Array<TunnelBindReport>;
+export interface TunnelSelectorReport {
+  /** `selector-<n>`, the n-th selector of the request. */
+  id: string;
+  /** `route` or `domain`. */
+  kind: string;
+  value: string;
+  binds?: TunnelSelectorReportBindsList | undefined;
+}
+export type ActiveTunnelSelectorsList = Array<TunnelSelectorReport>;
+export interface TunnelInspection {
+  enabled: boolean;
+  captureBodies: boolean;
+  maxBodyBytes: number;
+  persist: boolean;
+  ttlSeconds: number;
+}
+export interface ActiveTunnel {
+  tunnelId: string;
+  /** The private tunnel the session serves; absent for a one-instance tunnel. */
+  name?: string | undefined;
+  /** `starting`, `ready` or `stopping`. */
+  state: string;
+  selectors: ActiveTunnelSelectorsList;
+  inspection: TunnelInspection;
+}
+export interface TunnelFailure {
+  tunnelId: string;
+  code: string;
+}
+export interface TunnelDialFailure {
+  tunnelId: string;
+  connectionId: number;
+  selectorId: string;
+  reason: string;
+  osCode?: string | undefined;
+}
+export interface TunnelStatus {
+  active?: ActiveTunnel | undefined;
+  lastFailure?: TunnelFailure | undefined;
+  lastDialFailure?: TunnelDialFailure | undefined;
+}
 export interface ListFilesRequest {
   /** The folder, absolute, `~/`-prefixed, or relative to the guest user's home. Defaults to the home folder. */
   path?: string | undefined;
@@ -204,6 +306,25 @@ export interface WrittenFile {
   /** The absolute path written. */
   path: string;
 }
+/** Asset names, or name prefixes, to restore from, in order. Defaults to `key`. */
+export type RestoreSnapshotRequestRestoreKeysList = Array<string>;
+/** Guest paths the save under `key` leaves out, absolute or relative to the guest user's home, with `*`, `?`, `[...]` and `**` globs. Up to 100; they need `key`. */
+export type RestoreSnapshotRequestExcludePathsList = Array<string>;
+export interface RestoreSnapshotRequest {
+  /** The asset name the instance saves its changes under when it terminates. Set once. */
+  key?: string | undefined;
+  /** Asset names, or name prefixes, to restore from, in order. Defaults to `key`. */
+  restoreKeys?: RestoreSnapshotRequestRestoreKeysList | undefined;
+  /** A base64 AES-256 key, 32 random bytes, that encrypts the save and decrypts the restore. Limrun stores no copy. */
+  encryptionKey?: string | Redacted.Redacted<string> | undefined;
+  /** Guest paths the save under `key` leaves out, absolute or relative to the guest user's home, with `*`, `?`, `[...]` and `**` globs. Up to 100; they need `key`. */
+  excludePaths?: RestoreSnapshotRequestExcludePathsList | undefined;
+}
+export interface StopTunnelRequest {
+  /** The `tunnelId` the tunnel reported when it was ready (`tun-...`). */
+  tunnelId: string;
+}
+export interface StopTunnelResponse {}
 export interface GuestError {
   reason: string;
   error: boolean;
@@ -216,8 +337,8 @@ export const addTrustedCaCertificate: API.OperationMethod<
   AddTrustedCaCertificateError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c4, 0) as any as S.Schema<AddTrustedCaCertificateRequest>,
-  output: __S(17, __c4, 1) as any as S.Schema<TrustedCaCertificate>,
+  input: __S(192, __c12, 0) as any as S.Schema<AddTrustedCaCertificateRequest>,
+  output: __S(193, __c12, 1) as any as S.Schema<TrustedCaCertificate>,
   errors: [InvalidCaCertificate],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -234,8 +355,8 @@ export const cancelExec: API.OperationMethod<
   CancelExecError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20, __c5, 0) as any as S.Schema<CancelExecRequest>,
-  output: __S(24, __c6, 0) as any as S.Schema<Ok>,
+  input: __S(208, __c13, 0) as any as S.Schema<CancelExecRequest>,
+  output: __S(224, __c14, 0) as any as S.Schema<Ok>,
   errors: [ExecNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -252,8 +373,8 @@ export const createExec: API.OperationMethod<
   CreateExecError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(30, __c7, 2) as any as S.Schema<CreateExecRequest>,
-  output: __S(31, __c7, 3) as any as S.Schema<Exec>,
+  input: __S(241, __c15, 1) as any as S.Schema<CreateExecRequest>,
+  output: __S(242, __c15, 2) as any as S.Schema<Exec>,
   errors: [InvalidExecRequest],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -270,8 +391,8 @@ export const deleteFile: API.OperationMethod<
   DeleteFileError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c8, 0) as any as S.Schema<DeleteFileRequest>,
-  output: __S(24, __c6, 0) as any as S.Schema<Ok>,
+  input: __S(16, __c1, 0) as any as S.Schema<DeleteFileRequest>,
+  output: __S(224, __c14, 0) as any as S.Schema<Ok>,
   errors: [FileNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -288,8 +409,8 @@ export const getExecEvents: API.OperationMethod<
   GetExecEventsError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(36, __c9, 0) as any as S.Schema<GetExecEventsRequest>,
-  output: __S(40, __c10, 0) as any as S.Schema<GetExecEventsResponse>,
+  input: __S(32, __c2, 0) as any as S.Schema<GetExecEventsRequest>,
+  output: __S(48, __c3, 0) as any as S.Schema<GetExecEventsResponse>,
   errors: [ExecNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -306,14 +427,50 @@ export const getFile: API.OperationMethod<
   GetFileError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4, __c1, 0) as any as S.Schema<GetFileRequest>,
-  output: __S(40, __c10, 0) as any as S.Schema<GetFileResponse>,
+  input: __S(64, __c4, 0) as any as S.Schema<GetFileRequest>,
+  output: __S(48, __c3, 0) as any as S.Schema<GetFileResponse>,
   errors: [FileNotFound, IsADirectory],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetFile",
+}));
+
+export type GetSnapshotStatusError = GuestOpError;
+/** Read the disk snapshot restore and the save the instance runs when it terminates. */
+export const getSnapshotStatus: API.OperationMethod<
+  GetSnapshotStatusRequest,
+  SnapshotStatus,
+  GetSnapshotStatusError,
+  GuestOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(80, __c5, 0) as any as S.Schema<GetSnapshotStatusRequest>,
+  output: __S(98, __c6, 2) as any as S.Schema<SnapshotStatus>,
+  errors: [],
+  serviceErrors: GuestServiceErrors,
+  protocol: GuestProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetSnapshotStatus",
+}));
+
+export type GetTunnelStatusError = GuestOpError;
+/** Read the instance's destination tunnel: the one running, and the last tunnel and dial failures. An instance that never ran a tunnel answers `{}`. */
+export const getTunnelStatus: API.OperationMethod<
+  GetTunnelStatusRequest,
+  TunnelStatus,
+  GetTunnelStatusError,
+  GuestOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(112, __c7, 0) as any as S.Schema<GetTunnelStatusRequest>,
+  output: __S(121, __c7, 9) as any as S.Schema<TunnelStatus>,
+  errors: [],
+  serviceErrors: GuestServiceErrors,
+  protocol: GuestProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetTunnelStatus",
 }));
 
 export type ListFilesError = FileNotFound | GuestOpError;
@@ -324,8 +481,8 @@ export const listFiles: API.OperationMethod<
   ListFilesError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c2, 0) as any as S.Schema<ListFilesRequest>,
-  output: __S(11, __c2, 3) as any as S.Schema<FileList>,
+  input: __S(128, __c8, 0) as any as S.Schema<ListFilesRequest>,
+  output: __S(131, __c8, 3) as any as S.Schema<FileList>,
   errors: [FileNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -342,14 +499,50 @@ export const putFile: API.OperationMethod<
   PutFileError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(12, __c3, 0) as any as S.Schema<PutFileRequest>,
-  output: __S(13, __c3, 1) as any as S.Schema<WrittenFile>,
+  input: __S(144, __c9, 0) as any as S.Schema<PutFileRequest>,
+  output: __S(145, __c9, 1) as any as S.Schema<WrittenFile>,
   errors: [],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "PutFile",
+}));
+
+export type RestoreSnapshotError = InvalidSnapshotRequest | GuestOpError;
+/** Restore a disk snapshot into the guest and set the key the instance saves under when it terminates. It answers with the status at once; follow the restore with `getSnapshotStatus`. A snapshot is an asset of kind `MacOSSnapshot`. */
+export const restoreSnapshot: API.OperationMethod<
+  RestoreSnapshotRequest,
+  SnapshotStatus,
+  RestoreSnapshotError,
+  GuestOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(160, __c10, 0) as any as S.Schema<RestoreSnapshotRequest>,
+  output: __S(98, __c6, 2) as any as S.Schema<SnapshotStatus>,
+  errors: [InvalidSnapshotRequest],
+  serviceErrors: GuestServiceErrors,
+  protocol: GuestProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "RestoreSnapshot",
+}));
+
+export type StopTunnelError = TunnelNotActive | GuestOpError;
+/** Stop the destination tunnel running under this id. */
+export const stopTunnel: API.OperationMethod<
+  StopTunnelRequest,
+  StopTunnelResponse,
+  StopTunnelError,
+  GuestOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(176, __c11, 0) as any as S.Schema<StopTunnelRequest>,
+  output: __S(177, __c11, 1) as any as S.Schema<StopTunnelResponse>,
+  errors: [TunnelNotActive],
+  serviceErrors: GuestServiceErrors,
+  protocol: GuestProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "StopTunnel",
 }));
 
 export { streamExecEvents, type ExecEvent, type StreamExecEventsError } from "../exec-events.ts";
@@ -372,12 +565,158 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           path: S.String.pipe(T.Query()),
+        }).pipe(T.Http({ method: "DELETE", uri: "/files", code: 200 })),
+      ).annotate({ identifier: "DeleteFileRequest" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          execId: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "GET", uri: "/exec/{execId}/events", code: 200 })),
+      ).annotate({ identifier: "GetExecEventsRequest" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          body: BinaryStream.pipe(T.RawResponse(), T.BinaryResponse()),
+          contentType: S.optional(S.String.pipe(T.Header("Content-Type"))),
+        }),
+      ).annotate({ identifier: "GetExecEventsResponse" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String.pipe(T.Query()),
           archive: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/files", code: 200 })),
       ).annotate({ identifier: "GetFileRequest" });
   }
 }
-function __c2(j: number): any {
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({}).pipe(T.Http({ method: "GET", uri: "/snapshot", code: 200 })),
+      ).annotate({ identifier: "GetSnapshotStatusRequest" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          phase: S.String,
+          key: S.optional(S.String),
+          matchKind: S.optional(S.String),
+          source: S.optional(S.String),
+          bytes: S.optional(S.Number),
+          doneBytes: S.optional(S.Number),
+          reason: S.optional(S.String),
+          message: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SnapshotRestoreStatus" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          phase: S.String,
+          key: S.optional(S.String),
+          reason: S.optional(S.String),
+          message: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SnapshotSaveStatus" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          restore: __S(96, __c6, 0),
+          save: __S(97, __c6, 1),
+        }),
+      ).annotate({ identifier: "SnapshotStatus" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({}).pipe(T.Http({ method: "GET", uri: "/tunnel/status", code: 200 })),
+      ).annotate({ identifier: "GetTunnelStatusRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          address: S.String,
+          status: S.String,
+          osCode: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "TunnelBindReport" });
+    case 2:
+      return S.Array(__S(113, __c7, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          kind: S.String,
+          value: S.String,
+          binds: S.optional(__S(114, __c7, 2)),
+        }),
+      ).annotate({ identifier: "TunnelSelectorReport" });
+    case 4:
+      return S.Array(__S(115, __c7, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          enabled: S.Boolean,
+          captureBodies: S.Boolean,
+          maxBodyBytes: S.Number,
+          persist: S.Boolean,
+          ttlSeconds: S.Number,
+        }),
+      ).annotate({ identifier: "TunnelInspection" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          tunnelId: S.String,
+          name: S.optional(S.String),
+          state: S.String,
+          selectors: __S(116, __c7, 4),
+          inspection: __S(117, __c7, 5),
+        }),
+      ).annotate({ identifier: "ActiveTunnel" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          tunnelId: S.String,
+          code: S.String,
+        }),
+      ).annotate({ identifier: "TunnelFailure" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          tunnelId: S.String,
+          connectionId: S.Number,
+          selectorId: S.String,
+          reason: S.String,
+          osCode: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "TunnelDialFailure" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          active: S.optional(__S(118, __c7, 6)),
+          lastFailure: S.optional(__S(119, __c7, 7)),
+          lastDialFailure: S.optional(__S(120, __c7, 8)),
+        }),
+      ).annotate({ identifier: "TunnelStatus" });
+  }
+}
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -395,16 +734,16 @@ function __c2(j: number): any {
         }),
       ).annotate({ identifier: "FileEntry" });
     case 2:
-      return S.Array(__S(9, __c2, 1));
+      return S.Array(__S(129, __c8, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(10, __c2, 2),
+          entries: __S(130, __c8, 2),
         }),
       ).annotate({ identifier: "FileList" });
   }
 }
-function __c3(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -428,7 +767,32 @@ function __c3(j: number): any {
       ).annotate({ identifier: "WrittenFile" });
   }
 }
-function __c4(j: number): any {
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          key: S.optional(S.String),
+          restoreKeys: S.optional(__S(256, __c16, 0)),
+          encryptionKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          excludePaths: S.optional(__S(256, __c16, 0)),
+        }).pipe(T.Http({ method: "POST", uri: "/snapshot", code: 200 })),
+      ).annotate({ identifier: "RestoreSnapshotRequest" });
+  }
+}
+function __c11(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tunnelId: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "DELETE", uri: "/tunnel/{tunnelId}", code: 200 })),
+      ).annotate({ identifier: "StopTunnelRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "StopTunnelResponse" });
+  }
+}
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -451,7 +815,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "TrustedCaCertificate" });
   }
 }
-function __c5(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -461,7 +825,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "CancelExecRequest" });
   }
 }
-function __c6(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -471,25 +835,23 @@ function __c6(j: number): any {
       ).annotate({ identifier: "Ok" });
   }
 }
-function __c7(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String);
-    case 1:
       return S.Record(S.String, /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.SensitiveValue({})));
-    case 2:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           command: S.String,
           commandLine: S.String,
           cwd: S.optional(S.String),
-          env: S.optional(__S(28, __c7, 0)),
-          envFromSecret: S.optional(__S(29, __c7, 1)),
-          fileFromSecret: S.optional(__S(29, __c7, 1)),
+          env: S.optional(__S(256, __c16, 0)),
+          envFromSecret: S.optional(__S(240, __c15, 0)),
+          fileFromSecret: S.optional(__S(240, __c15, 0)),
           timeoutSeconds: S.optional(S.Number),
         }).pipe(T.Http({ method: "POST", uri: "/exec", code: 200 })),
       ).annotate({ identifier: "CreateExecRequest" });
-    case 3:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           execId: S.String,
@@ -497,35 +859,10 @@ function __c7(j: number): any {
       ).annotate({ identifier: "Exec" });
   }
 }
-function __c8(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          path: S.String.pipe(T.Query()),
-        }).pipe(T.Http({ method: "DELETE", uri: "/files", code: 200 })),
-      ).annotate({ identifier: "DeleteFileRequest" });
-  }
-}
-function __c9(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          execId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/exec/{execId}/events", code: 200 })),
-      ).annotate({ identifier: "GetExecEventsRequest" });
-  }
-}
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          body: BinaryStream.pipe(T.RawResponse(), T.BinaryResponse()),
-          contentType: S.optional(S.String.pipe(T.Header("Content-Type"))),
-        }),
-      ).annotate({ identifier: "GetExecEventsResponse" });
+      return S.Array(S.String);
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

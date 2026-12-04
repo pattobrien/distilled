@@ -3,7 +3,7 @@
   "info": {
     "title": "Limrun macOS instance guest API",
     "version": "1.0.0",
-    "description": "The API inside a running macOS instance, served at the instance's `status.apiUrl` and authorized with its `status.token` as a bearer token. Limrun publishes no description of it: this one follows the official TypeScript SDK (limrun-inc/typescript-sdk src/exec-client.ts, src/internal/file-transfer.ts, src/internal/trusted-ca.ts, src/resources/macos-instances-helpers.ts) and the live API, probed 2026-12-04."
+    "description": "The API inside a running macOS instance, served at the instance's `status.apiUrl` and authorized with its `status.token` as a bearer token. Limrun publishes no description of it: this one follows the official TypeScript SDK (limrun-inc/typescript-sdk src/exec-client.ts, src/internal/file-transfer.ts, src/internal/trusted-ca.ts, src/internal/destination-tunnel-management.ts, src/internal/daemon-snapshot.ts, src/resources/macos-instances-helpers.ts) and the live API, probed 2026-12-04."
   },
   "paths": {
     "/exec": {
@@ -242,6 +242,96 @@
           }
         }
       }
+    },
+    "/tunnel/status": {
+      "get": {
+        "operationId": "getTunnelStatus",
+        "description": "Read the instance's destination tunnel: the one running, and the last tunnel and dial failures. An instance that never ran a tunnel answers `{}`.",
+        "responses": {
+          "200": {
+            "description": "The tunnel status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TunnelStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tunnel/{tunnelId}": {
+      "delete": {
+        "operationId": "stopTunnel",
+        "description": "Stop the destination tunnel running under this id.",
+        "parameters": [
+          {
+            "name": "tunnelId",
+            "in": "path",
+            "required": true,
+            "description": "The `tunnelId` the tunnel reported when it was ready (`tun-...`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tunnel is stopping."
+          },
+          "404": {
+            "description": "No tunnel runs under this id."
+          }
+        }
+      }
+    },
+    "/snapshot": {
+      "get": {
+        "operationId": "getSnapshotStatus",
+        "description": "Read the disk snapshot restore and the save the instance runs when it terminates.",
+        "responses": {
+          "200": {
+            "description": "The snapshot status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "restoreSnapshot",
+        "description": "Restore a disk snapshot into the guest and set the key the instance saves under when it terminates. It answers with the status at once; follow the restore with `getSnapshotStatus`. A snapshot is an asset of kind `MacOSSnapshot`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnapshotRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request is taken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -403,6 +493,235 @@
           "sha256": {
             "type": "string",
             "description": "The SHA-256 of the certificate's DER encoding, in hex."
+          }
+        }
+      },
+      "TunnelStatus": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "$ref": "#/components/schemas/ActiveTunnel"
+          },
+          "lastFailure": {
+            "$ref": "#/components/schemas/TunnelFailure"
+          },
+          "lastDialFailure": {
+            "$ref": "#/components/schemas/TunnelDialFailure"
+          }
+        }
+      },
+      "ActiveTunnel": {
+        "type": "object",
+        "required": ["tunnelId", "state", "selectors", "inspection"],
+        "properties": {
+          "tunnelId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The private tunnel the session serves; absent for a one-instance tunnel."
+          },
+          "state": {
+            "type": "string",
+            "description": "`starting`, `ready` or `stopping`."
+          },
+          "selectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TunnelSelectorReport"
+            }
+          },
+          "inspection": {
+            "$ref": "#/components/schemas/TunnelInspection"
+          }
+        }
+      },
+      "TunnelSelectorReport": {
+        "type": "object",
+        "required": ["id", "kind", "value"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "`selector-<n>`, the n-th selector of the request."
+          },
+          "kind": {
+            "type": "string",
+            "description": "`route` or `domain`."
+          },
+          "value": {
+            "type": "string"
+          },
+          "binds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TunnelBindReport"
+            }
+          }
+        }
+      },
+      "TunnelBindReport": {
+        "type": "object",
+        "required": ["address", "status"],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "`ok`, `conflict` or `error`."
+          },
+          "osCode": {
+            "type": "string"
+          }
+        }
+      },
+      "TunnelInspection": {
+        "type": "object",
+        "required": ["enabled", "captureBodies", "maxBodyBytes", "persist", "ttlSeconds"],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "captureBodies": {
+            "type": "boolean"
+          },
+          "maxBodyBytes": {
+            "type": "integer"
+          },
+          "persist": {
+            "type": "boolean"
+          },
+          "ttlSeconds": {
+            "type": "integer"
+          }
+        }
+      },
+      "TunnelFailure": {
+        "type": "object",
+        "required": ["tunnelId", "code"],
+        "properties": {
+          "tunnelId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "TunnelDialFailure": {
+        "type": "object",
+        "required": ["tunnelId", "connectionId", "selectorId", "reason"],
+        "properties": {
+          "tunnelId": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "selectorId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "osCode": {
+            "type": "string"
+          }
+        }
+      },
+      "SnapshotRequest": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The asset name the instance saves its changes under when it terminates. Set once."
+          },
+          "restoreKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Asset names, or name prefixes, to restore from, in order. Defaults to `key`."
+          },
+          "encryptionKey": {
+            "type": "string",
+            "x-sensitive": true,
+            "description": "A base64 AES-256 key, 32 random bytes, that encrypts the save and decrypts the restore. Limrun stores no copy."
+          },
+          "excludePaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Guest paths the save under `key` leaves out, absolute or relative to the guest user's home, with `*`, `?`, `[...]` and `**` globs. Up to 100; they need `key`."
+          }
+        }
+      },
+      "SnapshotStatus": {
+        "type": "object",
+        "required": ["restore", "save"],
+        "properties": {
+          "restore": {
+            "$ref": "#/components/schemas/SnapshotRestoreStatus"
+          },
+          "save": {
+            "$ref": "#/components/schemas/SnapshotSaveStatus"
+          }
+        }
+      },
+      "SnapshotRestoreStatus": {
+        "type": "object",
+        "required": ["phase"],
+        "properties": {
+          "phase": {
+            "type": "string",
+            "description": "`disabled`, `resolving`, `downloading`, `extracting`, `restored`, `skipped` or `failed`."
+          },
+          "key": {
+            "type": "string",
+            "description": "The asset name the restore matched."
+          },
+          "matchKind": {
+            "type": "string",
+            "description": "`exact_hit` or `prefix_hit`."
+          },
+          "source": {
+            "type": "string",
+            "description": "`tag` (the regional accelerator) or `direct` (storage)."
+          },
+          "bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "doneBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "SnapshotSaveStatus": {
+        "type": "object",
+        "required": ["phase"],
+        "properties": {
+          "phase": {
+            "type": "string",
+            "description": "The save's phase, such as `idle`."
+          },
+          "key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
           }
         }
       }
