@@ -23,14 +23,15 @@ const program = Effect.gen(function* () {
   const sandbox = yield* Sandboxes.createSandbox({ templateID: "base", timeout: 60 });
 
   // envd calls address one sandbox with its own access token.
-  const output = yield* Process.startProcess({
-    process: { cmd: "echo", args: ["hello from e2b"] },
-  }).pipe(
-    Stream.filter((event) => event._tag === "Stdout"),
-    Stream.map((event) => new TextDecoder().decode(event.data)),
-    Stream.mkString,
-    Effect.provide(E2B.sandboxConnectionFor(sandbox)),
-  );
+  const output = yield* Process.startProcess
+    .stream({ process: { cmd: "echo", args: ["hello from e2b"] } })
+    .pipe(
+      Process.processEvents,
+      Stream.filter((event) => event._tag === "Stdout"),
+      Stream.map((event) => new TextDecoder().decode(event.data)),
+      Stream.mkString,
+      Effect.provide(E2B.sandboxConnectionFor(sandbox)),
+    );
 
   yield* Sandboxes.deleteSandbox({ sandboxID: sandbox.sandboxID });
   return output;
@@ -52,7 +53,10 @@ program.pipe(Effect.provide(Live), Effect.runPromise).then(console.log);
 | `volumeContent` | `https://api.e2b.app/volumecontent` | the volume's token — `volumeConnection(...)` |
 
 `process.startProcess`, `process.connectProcess` and `filesystem.watchDir`
-are envd's server-streaming RPCs, returned as `Stream`s. Every other envd RPC
+are envd's server-streaming RPCs. A plain call collects the messages as
+`{ items }`, and `.stream(input)` returns them as a `Stream`.
+`process.processEvents` and `filesystem.watchDirEvents` turn that stream into
+tagged events (`Stdout`, `End`, `Filesystem`, …). Every other envd RPC
 is a generated unary operation (`process.sendProcessInput`,
 `filesystem.listDir`, …). The data-plane protocols never send the team API key.
 

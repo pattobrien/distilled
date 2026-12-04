@@ -20,9 +20,9 @@
  * Operations whose only security is E2B's operator schemes (`AdminApiKeyAuth`,
  * `AdminJWTAuth`) are E2B-internal and are not converted.
  *
- * Streaming Connect RPCs (`Process.Start`, `Process.Connect`,
- * `Process.StreamInput`, `Filesystem.WatchDir`) are skipped here; the
- * server-streaming ones are hand-written in `src/connect.ts`.
+ * envd's server-streaming Connect RPCs (`Process.Start`, `Process.Connect`,
+ * `Filesystem.WatchDir`) collect their messages as `{ items }` over Connect's
+ * streaming framing. `Process.StreamInput` (client streaming) is skipped.
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -128,6 +128,8 @@ const OPERATION_NAMES: Record<string, string> = {
 /** Connect RPC → operation name. The wire path keeps the RPC's own name. */
 const RPC_NAMES: Record<string, Record<string, string>> = {
   process: {
+    Start: "StartProcess",
+    Connect: "ConnectProcess",
     List: "ListProcesses",
     Update: "UpdateProcess",
     SendInput: "SendProcessInput",
@@ -426,7 +428,7 @@ for (const file of ["process.proto", "filesystem.proto"] as const) {
         `envd's ${service.fullName} Connect service, inside a running sandbox. ` +
         `Each operation is POST /${service.fullName}/<Method> with a proto3 JSON body.`,
       protoService: service.fullName,
-      skipStreaming: true,
+      collectServerStreams: true,
       skipDeprecated: true,
     });
     renameOperations(result.model, RPC_NAMES[slug] ?? {});
@@ -434,7 +436,7 @@ for (const file of ["process.proto", "filesystem.proto"] as const) {
     written++;
     totalOps += result.converted;
     console.log(
-      `   ${slug}: ${result.converted} ops, ${result.skippedStreaming} streaming (hand-written in src/connect.ts)`,
+      `   ${slug}: ${result.converted} ops, ${result.skippedStreaming} client-streaming skipped`,
     );
   }
 }

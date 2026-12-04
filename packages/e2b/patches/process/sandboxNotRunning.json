@@ -70,6 +70,24 @@
           "target": "com.e2b.process#SandboxNotRunning"
         }
       ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.e2b.process#StartProcess/errors",
+      "value": [
+        {
+          "target": "com.e2b.process#SandboxNotRunning"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.e2b.process#ConnectProcess/errors",
+      "value": [
+        {
+          "target": "com.e2b.process#SandboxNotRunning"
+        }
+      ]
     }
   ]
 }

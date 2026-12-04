@@ -97,6 +97,15 @@
           "target": "com.e2b.filesystem#SandboxNotRunning"
         }
       ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.e2b.filesystem#WatchDir/errors",
+      "value": [
+        {
+          "target": "com.e2b.filesystem#SandboxNotRunning"
+        }
+      ]
     }
   ]
 }

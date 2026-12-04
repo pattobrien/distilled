@@ -1,0 +1,16 @@
+{
+  "description": "envd runs a started process as the user in `Authorization: Basic base64(<user>:)`; with no header it uses the template's default user. envd's spec does not model the header. E2B's SDK sends it on Process.Start (packages/js-sdk/src/sandbox/commands/index.ts, `authenticationHeader(this.envdApi.version, opts?.user)`; the header is built in envd/rpc.ts). The member is the user name; EnvdProtocol's mapMemberHeader encodes it.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.e2b.process#StartRequest/members/username",
+      "value": {
+        "target": "smithy.api#String",
+        "traits": {
+          "smithy.api#httpHeader": "Authorization",
+          "smithy.api#documentation": "The Linux user to run the command as; else the `RunAsUser` layer's, else the template's default user."
+        }
+      }
+    }
+  ]
+}
