@@ -1,0 +1,15 @@
+{
+  "description": "The pre-signed URLs carry no sensitive mark: the signed_upload_url CreateArtifact returns and the signed_download_url ResolveArtifact returns each grant access to the artifact's bytes without authentication, the download one for 30 minutes. proto/namespace/cloud/storage/v1beta/artifact.proto. Source: buf.build/namespace/cloud.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.artifacts#CreateArtifactResponse/members/signedUploadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.artifacts#ResolveArtifactResponse/members/signedDownloadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    }
+  ]
+}
