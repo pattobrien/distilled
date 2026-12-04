@@ -65,6 +65,23 @@ export class InstanceDestroyed
     ],
   ) {}
 
+/** The instance does not exist. */
+export class InstanceNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<InstanceNotFound>()("InstanceNotFound", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withNotFoundError),
+    [
+      {
+        status: 404,
+        body: { "/code": "not_found" },
+        message: { matches: "^\\S+: does not exist$" },
+      },
+    ],
+  ) {}
+
 export class InvalidArgument
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<InvalidArgument>()("InvalidArgument", {
@@ -183,6 +200,8 @@ export type RunCommandError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | InstanceNotFound
+  | InstanceDestroyed
   | NamespaceLabsOpError;
 /** Runs a command in a container within a running instance. Stdout and stderr are streamed back as individual responses. The final response includes an ExitStatus with the command's exit code. ### Errors - If the instance does not exist, a `NotFound` status is returned. - If the target container does not exist, a `NotFound` status is returned. */
 export const runCommand: API.StreamingOperationMethod<
@@ -191,8 +210,8 @@ export const runCommand: API.StreamingOperationMethod<
   RunCommandError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<RunCommandRequest>,
-  output: __S(4, __c0, 4) as any as S.Schema<RunCommandStream>,
+  input: __S(8, __c1, 0) as any as S.Schema<RunCommandRequest>,
+  output: __S(12, __c1, 4) as any as S.Schema<RunCommandStream>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -201,6 +220,8 @@ export const runCommand: API.StreamingOperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    InstanceNotFound,
+    InstanceDestroyed,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -219,6 +240,7 @@ export type RunCommandSyncError =
   | AlreadyExists
   | ResourceExhausted
   | InstanceDestroyed
+  | InstanceNotFound
   | NamespaceLabsOpError;
 /** Runs a command in a container within a running instance and waits for it to complete. Stdout and stderr are bundled into a single response, similar to CombinedOutput. ### Errors - If the instance does not exist, a `NotFound` status is returned. - If the target container does not exist, a `NotFound` status is returned. */
 export const runCommandSync: API.OperationMethod<
@@ -227,8 +249,8 @@ export const runCommandSync: API.OperationMethod<
   RunCommandSyncError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c2, 0) as any as S.Schema<RunCommandSyncRequest>,
-  output: __S(17, __c2, 1) as any as S.Schema<RunCommandSyncResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<RunCommandSyncRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<RunCommandSyncResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -238,6 +260,7 @@ export const runCommandSync: API.OperationMethod<
     AlreadyExists,
     ResourceExhausted,
     InstanceDestroyed,
+    InstanceNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -254,7 +277,33 @@ function __c0(j: number): any {
         S.Struct({
           instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           targetContainerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          command: S.optional(__S(11, __c1, 3)),
+          command: S.optional(__S(19, __c2, 3)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.CommandService/RunCommandSync",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "RunCommandSyncRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          stdout: S.String.pipe(S.withDecodingDefaultKey("")),
+          stderr: S.String.pipe(S.withDecodingDefaultKey("")),
+          exitCode: S.Number.pipe(S.withDecodingDefaultKey(0)),
+        }),
+      ).annotate({ identifier: "RunCommandSyncResponse" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          targetContainerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          command: S.optional(__S(19, __c2, 3)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -274,20 +323,20 @@ function __c0(j: number): any {
         S.Struct({
           stream: S.String.pipe(S.withDecodingDefaultKey("STREAM_UNKNOWN")),
           data: S.String.pipe(S.withDecodingDefaultKey("")),
-          exitStatus: S.optional(__S(1, __c0, 1)),
+          exitStatus: S.optional(__S(9, __c1, 1)),
         }),
       ).annotate({ identifier: "RunCommandResponse" });
     case 3:
-      return S.Array(__S(2, __c0, 2));
+      return S.Array(__S(10, __c1, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          items: __S(3, __c0, 3),
+          items: __S(11, __c1, 3),
         }),
       ).annotate({ identifier: "RunCommandStream" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -300,41 +349,15 @@ function __c1(j: number): any {
         }),
       ).annotate({ identifier: "EnvironmentVariable" });
     case 2:
-      return S.Array(__S(9, __c1, 1));
+      return S.Array(__S(17, __c2, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          command: S.optional(__S(8, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          envVars: S.optional(__S(10, __c1, 2)).pipe(S.withDecodingDefaultKey([])),
+          command: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          envVars: S.optional(__S(18, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
           cwd: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Command" });
-  }
-}
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          targetContainerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          command: S.optional(__S(11, __c1, 3)),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.compute.v1beta.CommandService/RunCommandSync",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "RunCommandSyncRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          stdout: S.String.pipe(S.withDecodingDefaultKey("")),
-          stderr: S.String.pipe(S.withDecodingDefaultKey("")),
-          exitCode: S.Number.pipe(S.withDecodingDefaultKey(0)),
-        }),
-      ).annotate({ identifier: "RunCommandSyncResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

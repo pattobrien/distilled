@@ -1,0 +1,38 @@
+{
+  "description": "RunCommandSync and RunCommand against an instance id that does not exist answer Connect `not_found` with the message `<instanceId>: does not exist` (details carry `nsl.clusters.v1.EnvironmentDoesntExist`), which the model only types as the generic NotFound. RunCommandSync answers it as HTTP 404; RunCommand answers HTTP 200 and reports it in the end-of-stream envelope. Observed live on iad3-a.compute.namespaceapis.com, 2026-12-04 (RunCommandSync rid=qukvfce8sf0t8da8l0a4uo01j0, RunCommand rid=uunp8tkt1pua6dj1fbeh8rntb8, rid=58ihtms90uo7qipki46u5b1224).",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.compute.command#InstanceNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": { "target": "smithy.api#String" },
+          "body": { "target": "smithy.api#Document" }
+        },
+        "traits": {
+          "smithy.api#documentation": "The instance does not exist.",
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 404,
+              "body": { "/code": "not_found" },
+              "message": { "matches": "^\\S+: does not exist$" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.compute.command#RunCommandSync/errors/-",
+      "value": { "target": "so.namespace.compute.command#InstanceNotFound" }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.compute.command#RunCommand/errors/-",
+      "value": { "target": "so.namespace.compute.command#InstanceNotFound" }
+    }
+  ]
+}
