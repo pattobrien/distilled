@@ -77,9 +77,9 @@ export const redactParsed = (ast: AST.AST, value: unknown): unknown =>
 /**
  * Walk a decoded (TS-named) value alongside its schema AST, wrapping values
  * marked sensitive (members, map values, list elements) in `Redacted`: a
- * string, or any non-null value of an untyped (`S.Unknown`) schema. A typed
- * struct is walked so its own sensitive members are wrapped and its type
- * stays accurate. Keys the schema doesn't model pass through. A union
+ * string, bytes, or any non-null value of an untyped (`S.Unknown`) schema.
+ * A typed struct is walked so its own sensitive members are wrapped and its
+ * type stays accurate. Keys the schema doesn't model pass through. A union
  * applies every arm in turn; a map arm skips keys a sibling arm names.
  */
 export const wrapSensitive = (
@@ -92,7 +92,9 @@ export const wrapSensitive = (
 const isSecretValue = (type: AST.AST, v: unknown, whole: boolean): boolean =>
   whole
     ? v !== null && v !== undefined
-    : typeof v === "string" || (v !== null && resolveNode(type)._tag === "Unknown");
+    : typeof v === "string" ||
+      v instanceof Uint8Array ||
+      (v !== null && resolveNode(type)._tag === "Unknown");
 
 /** The member names of a union's object arms, once per union. */
 const armNames = /*@__PURE__*/ new WeakMap<AST.AST, ReadonlySet<string>>();

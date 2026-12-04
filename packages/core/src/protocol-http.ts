@@ -15,11 +15,12 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as AST from "effect/SchemaAST";
 import type * as Stream from "effect/Stream";
 import { getAnn, getProps, resolveNode } from "./annotations.ts";
+import { base64ToBytes, bytesToBase64, isBase64 } from "./base64.ts";
 import * as Category from "./category.ts";
 import { ConfigError } from "./config.ts";
 import { isEffectStream, isOpaqueValue } from "./plain-values.ts";
 import { parseServerRetryHint } from "./retry-after.ts";
-import { decodingDefaultOf, hasDecodingDefault } from "./schema-lite-impl.ts";
+import { base64Symbol, decodingDefaultOf, hasDecodingDefault } from "./schema-lite-impl.ts";
 import * as Schema from "./schema-lite-typed.ts";
 import { SdkError } from "./sdk-error.ts";
 import { restoreStack, suppressStack } from "./telemetry.ts";
@@ -118,6 +119,53 @@ export const withResponseHeaders = (
 };
 //#endregion
 
+//#region Proto3 JSON bytes
+
+/** Whether `ast` is bytes that JSON carries as base64 (`S.Uint8ArrayFromBase64`). */
+const isBase64Bytes = (ast: AST.AST): boolean => getAnn(ast, base64Symbol) !== undefined;
+
+/** Bytes as base64 on encode, base64 as bytes on decode; any other value as is. */
+const bytesOnWire = (value: unknown, direction: "encode" | "decode"): unknown => {
+  if (direction === "decode") {
+    return typeof value === "string" && isBase64(value) ? base64ToBytes(value) : value;
+  }
+  if (value instanceof Uint8Array) return bytesToBase64(value);
+  return value instanceof ArrayBuffer ? bytesToBase64(new Uint8Array(value)) : value;
+};
+
+const base64Holders = /*@__PURE__*/ new WeakMap<AST.AST, boolean>();
+
+/**
+ * Whether a value of type `ast` can hold base64 bytes at any depth: a
+ * request member whose value the URL carries needs mapping then.
+ */
+const holdsBase64Bytes = (ast: AST.AST): boolean => {
+  const cached = base64Holders.get(ast);
+  if (cached !== undefined) return cached;
+  const seen = new Set<AST.AST>();
+  const visit = (n: AST.AST): boolean => {
+    if (isBase64Bytes(n)) return true;
+    const node = resolveNode(n);
+    if (seen.has(node)) return false;
+    seen.add(node);
+    switch (node._tag) {
+      case "Union":
+        return node.types.some(visit);
+      case "Arrays":
+        return [...node.elements, ...node.rest].some(visit);
+      case "Objects":
+        return [...node.propertySignatures, ...node.indexSignatures].some((m) => visit(m.type));
+      default:
+        return false;
+    }
+  };
+  const result = visit(ast);
+  base64Holders.set(ast, result);
+  return result;
+};
+
+//#endregion
+
 //#region Recursive wire-name mapping
 
 export { isOpaqueValue };
@@ -209,9 +257,10 @@ const stringEncode = (value: unknown): unknown =>
  * Whether {@link mapKeys} returns every value of `root` unchanged (as a deep
  * copy) in `direction` with no fallback dictionary: no member is renamed,
  * string-encoded (encode) or picked by `T.UnionCases` (decode, or encode for
- * a union whose cases carry member dictionaries), and no
- * `T.KeyDictionary` is in scope anywhere below `root`. Protocols use it to
- * skip the walk. Computed once per schema node and direction.
+ * a union whose cases carry member dictionaries), no
+ * `T.KeyDictionary` is in scope anywhere below `root`, and nothing below it
+ * is base64 bytes. Protocols use it to skip the walk. Computed once per
+ * schema node and direction.
  */
 export const mapsVerbatim = (root: AST.AST, direction: "encode" | "decode"): boolean => {
   const cache = direction === "encode" ? verbatimEncode : verbatimDecode;
@@ -224,7 +273,7 @@ export const mapsVerbatim = (root: AST.AST, direction: "encode" | "decode"): boo
     const ast = stack.pop()!;
     if (seen.has(ast)) continue;
     seen.add(ast);
-    if (getAnn(ast, keyDictionarySymbol) !== undefined) {
+    if (getAnn(ast, keyDictionarySymbol) !== undefined || isBase64Bytes(ast)) {
       result = false;
       break;
     }
@@ -282,6 +331,8 @@ interface NodeFacts {
   /** The keys the members take: TS names (encode) and wire names (decode). */
   readonly tsNames: ReadonlySet<string>;
   readonly wireNames: ReadonlySet<string>;
+  /** The node is base64 bytes. */
+  readonly bytes: boolean;
 }
 const nodeFacts = /*@__PURE__*/ new WeakMap<AST.AST, NodeFacts>();
 const factsOf = (ast: AST.AST): NodeFacts => {
@@ -307,6 +358,7 @@ const factsOf = (ast: AST.AST): NodeFacts => {
       members,
       tsNames: new Set(members.map((m) => m[0])),
       wireNames: new Set(members.map((m) => m[1])),
+      bytes: isBase64Bytes(ast),
     };
     nodeFacts.set(ast, facts);
   }
@@ -335,6 +387,12 @@ const walkKeys = (
   direction: "encode" | "decode",
   fallback?: KeyDictionaryEntries,
 ): unknown => {
+  if (
+    (typeof value === "string" || value instanceof Uint8Array || value instanceof ArrayBuffer) &&
+    factsOf(ast).bytes
+  ) {
+    return bytesOnWire(value, direction);
+  }
   if (value === null || value === undefined || typeof value !== "object" || isOpaqueValue(value)) {
     return value;
   }
@@ -471,7 +529,8 @@ const walkKeys = (
       const v = (value as Record<string, unknown>)[from];
       if (v === undefined) {
         if (direction === "decode" && hasDecodingDefault(type)) {
-          out[to] = decodingDefaultOf(type.decodingDefault);
+          const fallbackValue = decodingDefaultOf(type.decodingDefault);
+          out[to] = factsOf(type).bytes ? bytesOnWire(fallbackValue, direction) : fallbackValue;
         }
         continue;
       }
@@ -638,6 +697,8 @@ interface MemberPlan {
   readonly verbatim: boolean;
   /** A binary raw body (see {@link binaryBodySymbol}). */
   readonly binary: boolean;
+  /** A label, header or query value holds base64 bytes ({@link holdsBase64Bytes}). */
+  readonly base64: boolean;
 }
 
 /** What `buildRequest` reads from an input schema, computed once per schema. */
@@ -704,6 +765,7 @@ const planFor = (inputAst: AST.AST): RequestPlan | SdkError => {
       commaDelimited: hasPropAnn(prop, commaDelimitedSymbol),
       verbatim: rootDict === undefined && mapsVerbatim(prop.type, "encode"),
       binary: hasPropAnn(prop, binaryBodySymbol),
+      base64: bind !== "body" && bind !== "file" && holdsBase64Bytes(prop.type),
     });
   }
   plan = { http, rootDict, members, known, hasBodyMembers };
@@ -963,14 +1025,15 @@ const requestOrInvalid = ({
 
   for (let i = 0; i < members.length; i++) {
     const m = members[i]!;
-    const value = inputObj[m.key];
-    if (value === undefined) {
+    const given = inputObj[m.key];
+    if (given === undefined) {
       // An omitted optional label is an empty segment, the same as `""`.
       if (m.bind === "label" && m.optional) {
         uri = uri.replace(m.greedy ? `{${m.name}+}` : `{${m.name}}`, "");
       }
       continue;
     }
+    const value = m.base64 ? mapKeys(m.type, given, "encode", rootDict) : given;
     switch (m.bind) {
       case "label": {
         const encoded = encodeLabel(m.key, value, m.greedy, m.optional);
