@@ -139,17 +139,17 @@ export interface CreateTenantRequest {
 }
 export interface Tenant {
   /** The ID of the tenant. Tenant IDs should be treated as opaque by clients. Although there's structure to them, that structure may change over time. */
-  id: string;
+  id?: string | undefined;
   /** An opaque value supplied at creation time that represents the identity of the creator of this tenant. This property is deprecated and will not be stored in the future. */
-  creatorId: string;
+  creatorId?: string | undefined;
   /** An opaque value supplied at creation time that represents the identity of the creator of this tenant. There is at most one tenant with a given external ID (within a single partner account). */
-  externalAccountId: string;
+  externalAccountId?: string | undefined;
   /** Timestamp of when this tenant was created. */
   createdAt?: string | undefined;
   /** A human-visible label used as a tenant identifier. E.g. "Foobar (production)". */
-  visibleName: string;
+  visibleName?: string | undefined;
   /** Labels attached to the Tenant. */
-  labels: LabelList;
+  labels?: LabelList | undefined;
 }
 export interface CreateTenantResponse {
   tenant?: Tenant | undefined;
@@ -186,7 +186,7 @@ export interface CreateTrustRelationshipRequest {
   spec?: TrustRelationshipSpec | undefined;
 }
 export interface CreateTrustRelationshipResponse {
-  id: string;
+  id?: string | undefined;
 }
 export interface DeleteTenantGroupRequest {
   /** A canonical name for the Tenant group. Tenant groups are identified by name and scoped per Namespace Partner. */
@@ -201,8 +201,8 @@ export interface DeleteTrustRelationshipRequest {
 export interface DeleteTrustRelationshipResponse {}
 export interface DescribePoliciesRequest {}
 export interface DescribePoliciesResponse {
-  policies: TenantPolicyList;
-  revision: string;
+  policies?: TenantPolicyList | undefined;
+  revision?: string | undefined;
 }
 export interface DescribeTenantGroupRequest {
   /** A canonical name for the Tenant group. Tenant groups are identified by name and scoped per Namespace Partner. */
@@ -217,20 +217,20 @@ export interface TenantGroupPolicy {
 export type TenantGroupPolicyList = Array<TenantGroupPolicy>;
 export interface DescribeTenantGroupResponse {
   /** A canonical name for the Tenant group. Tenant groups are identified by name and scoped per Namespace Partner. */
-  name: string;
+  name?: string | undefined;
   /** A set of policies that apply to every Tenant in this group. */
-  policies: TenantGroupPolicyList;
+  policies?: TenantGroupPolicyList | undefined;
   /** A list of tenants that are enrolled in this group. */
-  enrolledTenantIds: StringList;
+  enrolledTenantIds?: StringList | undefined;
   /** The full history of policy revisions, latest first. Each version entry corresponds to one stored revision of the policy. */
-  versions: TenantGroupPolicyList;
+  versions?: TenantGroupPolicyList | undefined;
 }
 export interface DescribeTrustRelationshipRequest {
   id?: string | undefined;
 }
 export interface DescribeTrustRelationshipResponse {
-  generation: string;
-  id: string;
+  generation?: string | undefined;
+  id?: string | undefined;
   createdAt?: string | undefined;
   spec?: TrustRelationshipSpec | undefined;
 }
@@ -256,7 +256,7 @@ export interface EnsureTenantGroupRequest {
   policies?: TenantGroupPolicyList | undefined;
 }
 export interface EnsureTenantGroupResponse {
-  name: string;
+  name?: string | undefined;
 }
 export interface ExchangeTenantTokenForClientCertRequest {
   /** The public key for which the certificate should be issued. This must contain exactly one PEM "PUBLIC KEY" block. */
@@ -266,7 +266,7 @@ export interface ExchangeTenantTokenForClientCertRequest {
 }
 export interface ExchangeTenantTokenForClientCertResponse {
   /** The PEM-encoded client certificate chain issued for the supplied key. */
-  clientCertificatePem: string;
+  clientCertificatePem?: string | undefined;
 }
 export interface TenantTokenPolicy {
   /** The policy type being set. Consult with the Namespace team on which controls can be applied per tenant token. */
@@ -295,9 +295,9 @@ export interface IssueTenantClientCertificateRequest {
 }
 export interface IssueTenantClientCertificateResponse {
   /** The PEM-encoded client certificate that has been issued. The PEM container will contain one or more PEM "CERTIFICATE" blocks. If multiple certificates are returned, they can be used to build a certificate chain to a server-requested Certification Authority. */
-  clientCertificatePem: string;
+  clientCertificatePem?: string | undefined;
   /** This field is only filled if the request did not contain `public_key_pem`. In that case the API will generate a private key. This field will be a PEM container with exactly one "PRIVATE KEY" block. */
-  privateKeyPem: string | Redacted.Redacted<string>;
+  privateKeyPem?: string | Redacted.Redacted<string> | undefined;
 }
 export interface IssueTenantTokenRequest {
   /** Which tenant credentials should be produced for. */
@@ -313,20 +313,20 @@ export interface IssueTenantTokenRequest {
 }
 export interface IssueTenantTokenResponse {
   /** The tenant Bearer token. Pass this in the `Authorization: Bearer {token}` header when calling Namespace APIs. */
-  bearerToken: string | Redacted.Redacted<string>;
+  bearerToken?: string | Redacted.Redacted<string> | undefined;
 }
 export interface ListTenantGroupsRequest {}
 export interface ListTenantGroupsResponseTenantGroup {
   /** A canonical name for the Tenant group. Tenant groups are identified by name and scoped per Namespace Partner. */
-  name: string;
+  name?: string | undefined;
   /** A set of policies that apply to every Tenant in this group. */
-  policies: TenantGroupPolicyList;
+  policies?: TenantGroupPolicyList | undefined;
   /** The full history of policy revisions, latest first. Each version entry corresponds to one stored revision of the policy. */
-  versions: TenantGroupPolicyList;
+  versions?: TenantGroupPolicyList | undefined;
 }
 export type ListTenantGroupsResponseTenantGroupList = Array<ListTenantGroupsResponseTenantGroup>;
 export interface ListTenantGroupsResponse {
-  tenantGroups: ListTenantGroupsResponseTenantGroupList;
+  tenantGroups?: ListTenantGroupsResponseTenantGroupList | undefined;
 }
 export interface ListTenantsRequest {
   /** If specified, limits the number of returned Tenants to be at most `limit`. The platform may always decide to return fewer Tenants, even if more exist, and the requested limit is higher. */
@@ -340,20 +340,20 @@ export interface ListTenantsRequest {
 }
 export type TenantList = Array<Tenant>;
 export interface ListTenantsResponse {
-  tenants: TenantList;
+  tenants?: TenantList | undefined;
   /** If present, then there are additional tenants that match the original query, but were not returned in this response. Issue a 2nd List call, passing in the cursor, to obtain the next set. */
-  cursor: string;
+  cursor?: string | undefined;
 }
 export interface ListTrustRelationshipsRequest {}
 export interface ListTrustRelationshipsResponseEntry {
-  id: string;
+  id?: string | undefined;
   createdAt?: string | undefined;
   spec?: TrustRelationshipSpec | undefined;
-  generation: string;
+  generation?: string | undefined;
 }
 export type ListTrustRelationshipsResponseEntryList = Array<ListTrustRelationshipsResponseEntry>;
 export interface ListTrustRelationshipsResponse {
-  trustRelationships: ListTrustRelationshipsResponseEntryList;
+  trustRelationships?: ListTrustRelationshipsResponseEntryList | undefined;
 }
 export interface RemoveTenantRequest {
   /** The ID of the Tenant that is the target of a particular call. */
@@ -1157,8 +1157,8 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          policies: __S(86, __c21, 2),
-          revision: S.String,
+          policies: S.optional(__S(86, __c21, 2)),
+          revision: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribePoliciesResponse" });
   }
@@ -1180,10 +1180,10 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          policies: __S(13, __c3, 1),
-          enrolledTenantIds: __S(100, __c25, 0),
-          versions: __S(13, __c3, 1),
+          name: S.optional(S.String),
+          policies: S.optional(__S(13, __c3, 1)),
+          enrolledTenantIds: S.optional(__S(100, __c25, 0)),
+          versions: S.optional(__S(13, __c3, 1)),
         }),
       ).annotate({ identifier: "DescribeTenantGroupResponse" });
   }
@@ -1218,8 +1218,8 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          generation: S.String,
-          id: S.String,
+          generation: S.optional(S.String),
+          id: S.optional(S.String),
           createdAt: S.optional(S.String),
           spec: S.optional(__S(109, __c27, 1)),
         }),
@@ -1264,7 +1264,7 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
+          name: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnsureTenantGroupResponse" });
   }
@@ -1287,7 +1287,7 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientCertificatePem: S.String,
+          clientCertificatePem: S.optional(S.String),
         }),
       ).annotate({ identifier: "ExchangeTenantTokenForClientCertResponse" });
   }
@@ -1314,8 +1314,8 @@ function __c8(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientCertificatePem: S.String,
-          privateKeyPem: S.String.pipe(T.SensitiveValue({})),
+          clientCertificatePem: S.optional(S.String),
+          privateKeyPem: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "IssueTenantClientCertificateResponse" });
   }
@@ -1360,7 +1360,7 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          bearerToken: S.String.pipe(T.SensitiveValue({})),
+          bearerToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "IssueTenantTokenResponse" });
   }
@@ -1380,9 +1380,9 @@ function __c11(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          policies: __S(13, __c3, 1),
-          versions: __S(13, __c3, 1),
+          name: S.optional(S.String),
+          policies: S.optional(__S(13, __c3, 1)),
+          versions: S.optional(__S(13, __c3, 1)),
         }),
       ).annotate({ identifier: "ListTenantGroupsResponseTenantGroup" });
     case 2:
@@ -1390,7 +1390,7 @@ function __c11(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tenantGroups: __S(46, __c11, 2),
+          tenantGroups: S.optional(__S(46, __c11, 2)),
         }),
       ).annotate({ identifier: "ListTenantGroupsResponse" });
   }
@@ -1417,8 +1417,8 @@ function __c12(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          tenants: __S(49, __c12, 1),
-          cursor: S.String,
+          tenants: S.optional(__S(49, __c12, 1)),
+          cursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListTenantsResponse" });
   }
@@ -1438,10 +1438,10 @@ function __c13(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.optional(S.String),
           createdAt: S.optional(S.String),
           spec: S.optional(__S(109, __c27, 1)),
-          generation: S.String,
+          generation: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListTrustRelationshipsResponseEntry" });
     case 2:
@@ -1449,7 +1449,7 @@ function __c13(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          trustRelationships: __S(54, __c13, 2),
+          trustRelationships: S.optional(__S(54, __c13, 2)),
         }),
       ).annotate({ identifier: "ListTrustRelationshipsResponse" });
   }
@@ -1612,12 +1612,12 @@ function __c22(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          creatorId: S.String,
-          externalAccountId: S.String,
+          id: S.optional(S.String),
+          creatorId: S.optional(S.String),
+          externalAccountId: S.optional(S.String),
           createdAt: S.optional(S.String),
-          visibleName: S.String,
-          labels: __S(89, __c22, 1),
+          visibleName: S.optional(S.String),
+          labels: S.optional(__S(89, __c22, 1)),
         }),
       ).annotate({ identifier: "Tenant" });
   }
@@ -1649,7 +1649,7 @@ function __c24(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateTrustRelationshipResponse" });
   }
