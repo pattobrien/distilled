@@ -55,7 +55,7 @@ export interface Feature {
 export type FeatureList = Array<Feature>;
 export interface AnalyzeSpec {
   /** Image content, represented as a stream of bytes. Note: As with all bytes fields, protobuffers use a pure binary representation, whereas JSON representations use base64. */
-  content?: string | undefined;
+  content?: Uint8Array | undefined;
   signature?: string | undefined;
   /** Requested features to use for analysis. Max count of requested features for one file is 8. */
   features?: FeatureList | undefined;
@@ -258,7 +258,7 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          content: S.optional(S.String),
+          content: S.optional(S.Uint8ArrayFromBase64),
           signature: S.optional(S.String),
           features: S.optional(__S(4, __c0, 4)).pipe(S.withDecodingDefaultKey([])),
           mimeType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),

@@ -55,7 +55,7 @@ export interface RecognitionConfig {
   folderId?: string | undefined;
 }
 export interface RecognitionAudio {
-  content?: string | undefined;
+  content?: Uint8Array | undefined;
   uri?: string | undefined;
 }
 export interface LongRunningRecognizeRequest {
@@ -139,7 +139,7 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          content: S.optional(S.String),
+          content: S.optional(S.Uint8ArrayFromBase64),
           uri: S.optional(S.String),
         }),
       ).annotate({ identifier: "RecognitionAudio" });

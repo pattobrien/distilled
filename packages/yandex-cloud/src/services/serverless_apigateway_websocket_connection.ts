@@ -60,7 +60,7 @@ export interface SendToConnectionRequest {
   /** ID of the connection to which send. */
   connectionId: string;
   /** Data to send. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Type of the sending data. */
   type?: SendToConnectionRequestDataType | (string & {}) | undefined;
 }
@@ -183,7 +183,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           type: S.optional(S.String).pipe(S.withDecodingDefaultKey("DATA_TYPE_UNSPECIFIED")),
         }).pipe(
           T.Http({

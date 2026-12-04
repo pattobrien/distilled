@@ -306,7 +306,7 @@ export interface GetStacklandClusterConfigsResponse {
   /** Name of the returned archive. */
   filename: string;
   /** Zip archive with config.yaml and secrets.yaml. */
-  content: string;
+  content: Uint8Array;
 }
 export interface ListStacklandClusterOperationsRequest {
   /** ID of the parent cloud. */
@@ -796,7 +796,7 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           filename: S.String.pipe(S.withDecodingDefaultKey("")),
-          content: S.String.pipe(S.withDecodingDefaultKey("")),
+          content: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetStacklandClusterConfigsResponse" });
   }

@@ -33,9 +33,9 @@ export interface DecryptSymmetricCryptoRequest {
   /** ID of the symmetric KMS key to use for decryption. */
   keyId: string;
   /** Additional authenticated data, must be the same as was provided in the corresponding [SymmetricEncryptRequest]. Should be encoded with base64. */
-  aadContext?: string | undefined;
+  aadContext?: Uint8Array | undefined;
   /** Ciphertext to be decrypted. Should be encoded with base64. */
-  ciphertext?: string | undefined;
+  ciphertext?: Uint8Array | undefined;
 }
 export interface DecryptSymmetricCryptoResponse {
   /** ID of the symmetric KMS key that was used for decryption. */
@@ -43,7 +43,7 @@ export interface DecryptSymmetricCryptoResponse {
   /** ID of the key version that was used for decryption. */
   versionId: string;
   /** Decrypted plaintext. */
-  plaintext: string | Redacted.Redacted<string>;
+  plaintext: Uint8Array | Redacted.Redacted<Uint8Array>;
 }
 export interface EncryptReRequest {
   /** ID of the new key to be used for encryption. */
@@ -51,13 +51,13 @@ export interface EncryptReRequest {
   /** ID of the version of the new key to be used for encryption. Defaults to the primary version if not specified. */
   versionId?: string | undefined;
   /** Additional authenticated data to be required for decryption. Should be encoded with base64. */
-  aadContext?: string | undefined;
+  aadContext?: Uint8Array | undefined;
   /** ID of the key that the ciphertext is currently encrypted with. May be the same as for the new key. */
   sourceKeyId?: string | undefined;
   /** Additional authenticated data provided with the initial encryption request. Should be encoded with base64. */
-  sourceAadContext?: string | undefined;
+  sourceAadContext?: Uint8Array | undefined;
   /** Ciphertext to re-encrypt. Should be encoded with base64. */
-  ciphertext?: string | undefined;
+  ciphertext?: Uint8Array | undefined;
 }
 export interface EncryptReResponse {
   /** ID of the key that the ciphertext is encrypted with now. */
@@ -69,7 +69,7 @@ export interface EncryptReResponse {
   /** ID of the key version that was used to decrypt the re-encrypted ciphertext. */
   sourceVersionId: string;
   /** Resulting re-encrypted ciphertext. */
-  ciphertext: string;
+  ciphertext: Uint8Array;
 }
 export interface EncryptSymmetricCryptoRequest {
   /** ID of the symmetric KMS key to use for encryption. */
@@ -77,9 +77,9 @@ export interface EncryptSymmetricCryptoRequest {
   /** ID of the key version to encrypt plaintext with. Defaults to the primary version if not specified. */
   versionId?: string | undefined;
   /** Additional authenticated data (AAD context), optional. If specified, this data will be required for decryption with the [SymmetricDecryptRequest]. Should be encoded with base64. */
-  aadContext?: string | undefined;
+  aadContext?: Uint8Array | undefined;
   /** Plaintext to be encrypted. Should be encoded with base64. */
-  plaintext?: string | Redacted.Redacted<string> | undefined;
+  plaintext?: Uint8Array | Redacted.Redacted<Uint8Array> | undefined;
 }
 export interface EncryptSymmetricCryptoResponse {
   /** ID of the symmetric KMS key that was used for encryption. */
@@ -87,7 +87,7 @@ export interface EncryptSymmetricCryptoResponse {
   /** ID of the key version that was used for encryption. */
   versionId: string;
   /** Resulting ciphertext. */
-  ciphertext: string;
+  ciphertext: Uint8Array;
 }
 /** Supported symmetric encryption algorithms. */
 export type SymmetricAlgorithm =
@@ -103,7 +103,7 @@ export interface GenerateDataKeyRequest {
   /** ID of the key version to encrypt the generated data key with. Defaults to the primary version if not specified. */
   versionId?: string | undefined;
   /** Additional authenticated data (AAD context), optional. If specified, this data will be required for decryption with the [SymmetricDecryptRequest]. Should be encoded with base64. */
-  aadContext?: string | undefined;
+  aadContext?: Uint8Array | undefined;
   /** Encryption algorithm and key length for the generated data key. */
   dataKeySpec?: SymmetricAlgorithm | (string & {}) | undefined;
   /** If `true`, the method won't return the data key as plaintext. Default value is `false`. */
@@ -115,9 +115,9 @@ export interface GenerateDataKeyResponse {
   /** ID of the key version that was used for encryption. */
   versionId: string;
   /** Generated data key as plaintext. The field is empty, if the [GenerateDataKeyRequest.skip_plaintext] parameter was set to `true`. */
-  dataKeyPlaintext: string;
+  dataKeyPlaintext: Uint8Array;
   /** The encrypted data key. */
-  dataKeyCiphertext: string;
+  dataKeyCiphertext: Uint8Array;
 }
 export type DecryptSymmetricCryptoError = YandexCloudOpError;
 /** Decrypts the given ciphertext with the specified key. */
@@ -198,8 +198,8 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ciphertext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -214,7 +214,9 @@ function __c0(j: number): any {
         S.Struct({
           keyId: S.String.pipe(S.withDecodingDefaultKey("")),
           versionId: S.String.pipe(S.withDecodingDefaultKey("")),
-          plaintext: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          plaintext: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }),
       ).annotate({ identifier: "DecryptSymmetricCryptoResponse" });
   }
@@ -226,10 +228,10 @@ function __c1(j: number): any {
         S.Struct({
           keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           sourceKeyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sourceAadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ciphertext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sourceAadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -246,7 +248,7 @@ function __c1(j: number): any {
           versionId: S.String.pipe(S.withDecodingDefaultKey("")),
           sourceKeyId: S.String.pipe(S.withDecodingDefaultKey("")),
           sourceVersionId: S.String.pipe(S.withDecodingDefaultKey("")),
-          ciphertext: S.String.pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EncryptReResponse" });
   }
@@ -258,8 +260,8 @@ function __c2(j: number): any {
         S.Struct({
           keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          plaintext: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          plaintext: S.optional(S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({}))).pipe(
             S.withDecodingDefaultKey(""),
           ),
         }).pipe(
@@ -276,7 +278,7 @@ function __c2(j: number): any {
         S.Struct({
           keyId: S.String.pipe(S.withDecodingDefaultKey("")),
           versionId: S.String.pipe(S.withDecodingDefaultKey("")),
-          ciphertext: S.String.pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EncryptSymmetricCryptoResponse" });
   }
@@ -288,7 +290,7 @@ function __c3(j: number): any {
         S.Struct({
           keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           dataKeySpec: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("SYMMETRIC_ALGORITHM_UNSPECIFIED"),
           ),
@@ -307,8 +309,8 @@ function __c3(j: number): any {
         S.Struct({
           keyId: S.String.pipe(S.withDecodingDefaultKey("")),
           versionId: S.String.pipe(S.withDecodingDefaultKey("")),
-          dataKeyPlaintext: S.String.pipe(S.withDecodingDefaultKey("")),
-          dataKeyCiphertext: S.String.pipe(S.withDecodingDefaultKey("")),
+          dataKeyPlaintext: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          dataKeyCiphertext: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GenerateDataKeyResponse" });
   }

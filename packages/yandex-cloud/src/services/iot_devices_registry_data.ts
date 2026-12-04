@@ -34,7 +34,7 @@ export interface PublishRegistryDataRequest {
   /** Topic where message should be published */
   topic?: string | undefined;
   /** Content of the message */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
 }
 export interface PublishRegistryDataResponse {}
 export type PublishRegistryDataError = YandexCloudOpError;
@@ -63,7 +63,7 @@ function __c0(j: number): any {
         S.Struct({
           registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           topic: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

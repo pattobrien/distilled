@@ -47,7 +47,7 @@ export interface CreateFileRequest {
   /** MIME type of the file, indicating the file's format (e.g., "application/pdf"). If not specified, will be deduced automatically based on the file content. */
   mimeType?: string | undefined;
   /** Binary content of the file. */
-  content?: string | undefined;
+  content?: Uint8Array | undefined;
   /** Set of key-value pairs to label the file. */
   labels?: StringMap | undefined;
   /** Expiration configuration for the file. */
@@ -331,7 +331,7 @@ function __c0(j: number): any {
           name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           mimeType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          content: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          content: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           labels: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
           expirationConfig: S.optional(__S(5, __c1, 1)),
         }).pipe(

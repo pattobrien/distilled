@@ -181,7 +181,7 @@ export interface SummarizationOptions {
 }
 export interface RecognizeFileRequest {
   /** Bytes with data */
-  content?: string | undefined;
+  content?: Uint8Array | undefined;
   /** S3 data URL */
   uri?: string | undefined;
   /** Configuration for speech recognition model. */
@@ -422,7 +422,7 @@ function __c1(j: number): any {
     case 20:
       return S.suspend(() =>
         S.Struct({
-          content: S.optional(S.String),
+          content: S.optional(S.Uint8ArrayFromBase64),
           uri: S.optional(S.String),
           recognitionModel: S.optional(__S(38, __c1, 6)),
           recognitionClassifier: S.optional(__S(42, __c1, 10)),

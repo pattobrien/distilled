@@ -40,7 +40,7 @@ export interface SearchByImageRequest {
   /** The image url to use for the search. */
   url?: string | undefined;
   /** The image data to use for the search. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** CBIR ID of the image to use for the search. */
   id?: string | undefined;
   /** The number of a requested page with search results. */
@@ -157,7 +157,7 @@ export interface SearchImageSearchRequest {
 }
 export interface SearchImageSearchResponse {
   /** Search results in XML format. */
-  rawData: string;
+  rawData: Uint8Array;
 }
 export type SearchByImageError = YandexCloudOpError;
 export const searchByImage: API.OperationMethod<
@@ -202,7 +202,7 @@ function __c0(j: number): any {
           site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           url: S.optional(S.String),
-          data: S.optional(S.String),
+          data: S.optional(S.Uint8ArrayFromBase64),
           id: S.optional(S.String),
           page: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           familyMode: S.optional(S.String).pipe(
@@ -293,7 +293,7 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          rawData: S.String.pipe(S.withDecodingDefaultKey("")),
+          rawData: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SearchImageSearchResponse" });
   }
