@@ -1,4 +1,5 @@
 import path from "node:path";
+import { dts } from "rolldown-plugin-dts";
 import type { UserConfig } from "vite-plus";
 import type { PackUserConfig } from "vite-plus/pack";
 import { type ExportMap, workspaceExports } from "./published-exports.ts";
@@ -10,7 +11,8 @@ export const sdkPack = (): PackUserConfig => ({
   fixedExtension: false,
   sourcemap: true,
   report: false,
-  dts: { generator: "tsrs" },
+  dts: false,
+  plugins: [dts({ generator: "tsrs" })],
   exports: {
     devExports: true,
     inlinedDependencies: false,
