@@ -229,7 +229,7 @@ catalogs:
       version: 1.9.0
     vitest:
       specifier: ^5.0.4
-      version: 5.1.2
+      version: 5.0.4
     webpack:
       specifier: ^5.112.2
       version: 5.112.2
@@ -716,6 +716,9 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 4.2.0
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.9.0(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.0.2)(yaml@2.9.1)
 
   packages/axiom:
     dependencies:
