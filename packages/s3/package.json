@@ -40,147 +40,244 @@
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "bun": "./src/index.ts",
-      "worker": "./src/index.ts",
-      "default": "./lib/index.js"
+      "default": "./src/index.ts"
     },
     "./Category": {
       "types": "./lib/category.d.ts",
-      "bun": "./src/category.ts",
-      "worker": "./src/category.ts",
-      "default": "./lib/category.js"
+      "default": "./src/category.ts"
     },
     "./Credentials": {
       "types": "./lib/credentials.d.ts",
-      "bun": "./src/credentials.ts",
-      "worker": "./src/credentials.ts",
-      "default": "./lib/credentials.js"
+      "default": "./src/credentials.ts"
     },
     "./Endpoint": {
       "types": "./lib/endpoint.d.ts",
-      "bun": "./src/endpoint.ts",
-      "worker": "./src/endpoint.ts",
-      "default": "./lib/endpoint.js"
+      "default": "./src/endpoint.ts"
     },
     "./ErrorMessage": {
       "types": "./lib/error-message.d.ts",
-      "bun": "./src/error-message.ts",
-      "worker": "./src/error-message.ts",
-      "default": "./lib/error-message.js"
+      "default": "./src/error-message.ts"
     },
     "./Errors": {
       "types": "./lib/errors.d.ts",
-      "bun": "./src/errors.ts",
-      "worker": "./src/errors.ts",
-      "default": "./lib/errors.js"
+      "default": "./src/errors.ts"
     },
     "./Presign": {
       "types": "./lib/presign.d.ts",
-      "bun": "./src/presign.ts",
-      "worker": "./src/presign.ts",
-      "default": "./lib/presign.js"
+      "default": "./src/presign.ts"
     },
     "./Protocol": {
       "types": "./lib/protocol.d.ts",
-      "bun": "./src/protocol.ts",
-      "worker": "./src/protocol.ts",
-      "default": "./lib/protocol.js"
+      "default": "./src/protocol.ts"
     },
     "./Region": {
       "types": "./lib/region.d.ts",
-      "bun": "./src/region.ts",
-      "worker": "./src/region.ts",
-      "default": "./lib/region.js"
+      "default": "./src/region.ts"
     },
     "./Retry": {
       "types": "./lib/retry.d.ts",
-      "bun": "./src/retry.ts",
-      "worker": "./src/retry.ts",
-      "default": "./lib/retry.js"
+      "default": "./src/retry.ts"
     },
     "./Sensitive": {
       "types": "./lib/sensitive.d.ts",
-      "bun": "./src/sensitive.ts",
-      "worker": "./src/sensitive.ts",
-      "default": "./lib/sensitive.js"
+      "default": "./src/sensitive.ts"
     },
     "./SigV4": {
       "types": "./lib/sigv4.d.ts",
-      "bun": "./src/sigv4.ts",
-      "worker": "./src/sigv4.ts",
-      "default": "./lib/sigv4.js"
+      "default": "./src/sigv4.ts"
     },
     "./Signer": {
       "types": "./lib/signer.d.ts",
-      "bun": "./src/signer.ts",
-      "worker": "./src/signer.ts",
-      "default": "./lib/signer.js"
+      "default": "./src/signer.ts"
     },
     "./Traits": {
       "types": "./lib/traits.d.ts",
-      "bun": "./src/traits.ts",
-      "worker": "./src/traits.ts",
-      "default": "./lib/traits.js"
+      "default": "./src/traits.ts"
     },
     "./Upload": {
       "types": "./lib/upload.d.ts",
-      "bun": "./src/upload.ts",
-      "worker": "./src/upload.ts",
-      "default": "./lib/upload.js"
+      "default": "./src/upload.ts"
     },
     "./client/*": {
       "types": "./lib/client/*.d.ts",
-      "bun": "./src/client/*.ts",
-      "worker": "./src/client/*.ts",
-      "default": "./lib/client/*.js"
+      "default": "./src/client/*.ts"
     },
     "./eventstream/*": {
       "types": "./lib/eventstream/*.d.ts",
-      "bun": "./src/eventstream/*.ts",
-      "worker": "./src/eventstream/*.ts",
-      "default": "./lib/eventstream/*.js"
+      "default": "./src/eventstream/*.ts"
     },
     "./hash/*": {
       "types": "./lib/hash/*.d.ts",
-      "bun": "./src/hash/*.ts",
-      "worker": "./src/hash/*.ts",
-      "default": "./lib/hash/*.js"
+      "default": "./src/hash/*.ts"
     },
     "./middleware/*": {
       "types": "./lib/middleware/*.d.ts",
-      "bun": "./src/middleware/*.ts",
-      "worker": "./src/middleware/*.ts",
-      "default": "./lib/middleware/*.js"
+      "default": "./src/middleware/*.ts"
     },
     "./protocols/*": {
       "types": "./lib/protocols/*.d.ts",
-      "bun": "./src/protocols/*.ts",
-      "worker": "./src/protocols/*.ts",
-      "default": "./lib/protocols/*.js"
+      "default": "./src/protocols/*.ts"
     },
     "./rules-engine/*": {
       "types": "./lib/rules-engine/*.d.ts",
-      "bun": "./src/rules-engine/*.ts",
-      "worker": "./src/rules-engine/*.ts",
-      "default": "./lib/rules-engine/*.js"
+      "default": "./src/rules-engine/*.ts"
     },
     "./util/*": {
       "types": "./lib/util/*.d.ts",
-      "bun": "./src/util/*.ts",
-      "worker": "./src/util/*.ts",
-      "default": "./lib/util/*.js"
+      "default": "./src/util/*.ts"
     },
     "./*": {
       "types": "./lib/services/*.d.ts",
-      "bun": "./src/services/*.ts",
-      "worker": "./src/services/*.ts",
-      "default": "./lib/services/*.js"
+      "default": "./src/services/*.ts"
     },
     "./_bundle/*": "./lib/_bundle/*.js"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./lib/index.d.ts",
+        "bun": "./src/index.ts",
+        "worker": "./src/index.ts",
+        "default": "./lib/index.js"
+      },
+      "./Category": {
+        "types": "./lib/category.d.ts",
+        "bun": "./src/category.ts",
+        "worker": "./src/category.ts",
+        "default": "./lib/category.js"
+      },
+      "./Credentials": {
+        "types": "./lib/credentials.d.ts",
+        "bun": "./src/credentials.ts",
+        "worker": "./src/credentials.ts",
+        "default": "./lib/credentials.js"
+      },
+      "./Endpoint": {
+        "types": "./lib/endpoint.d.ts",
+        "bun": "./src/endpoint.ts",
+        "worker": "./src/endpoint.ts",
+        "default": "./lib/endpoint.js"
+      },
+      "./ErrorMessage": {
+        "types": "./lib/error-message.d.ts",
+        "bun": "./src/error-message.ts",
+        "worker": "./src/error-message.ts",
+        "default": "./lib/error-message.js"
+      },
+      "./Errors": {
+        "types": "./lib/errors.d.ts",
+        "bun": "./src/errors.ts",
+        "worker": "./src/errors.ts",
+        "default": "./lib/errors.js"
+      },
+      "./Presign": {
+        "types": "./lib/presign.d.ts",
+        "bun": "./src/presign.ts",
+        "worker": "./src/presign.ts",
+        "default": "./lib/presign.js"
+      },
+      "./Protocol": {
+        "types": "./lib/protocol.d.ts",
+        "bun": "./src/protocol.ts",
+        "worker": "./src/protocol.ts",
+        "default": "./lib/protocol.js"
+      },
+      "./Region": {
+        "types": "./lib/region.d.ts",
+        "bun": "./src/region.ts",
+        "worker": "./src/region.ts",
+        "default": "./lib/region.js"
+      },
+      "./Retry": {
+        "types": "./lib/retry.d.ts",
+        "bun": "./src/retry.ts",
+        "worker": "./src/retry.ts",
+        "default": "./lib/retry.js"
+      },
+      "./Sensitive": {
+        "types": "./lib/sensitive.d.ts",
+        "bun": "./src/sensitive.ts",
+        "worker": "./src/sensitive.ts",
+        "default": "./lib/sensitive.js"
+      },
+      "./SigV4": {
+        "types": "./lib/sigv4.d.ts",
+        "bun": "./src/sigv4.ts",
+        "worker": "./src/sigv4.ts",
+        "default": "./lib/sigv4.js"
+      },
+      "./Signer": {
+        "types": "./lib/signer.d.ts",
+        "bun": "./src/signer.ts",
+        "worker": "./src/signer.ts",
+        "default": "./lib/signer.js"
+      },
+      "./Traits": {
+        "types": "./lib/traits.d.ts",
+        "bun": "./src/traits.ts",
+        "worker": "./src/traits.ts",
+        "default": "./lib/traits.js"
+      },
+      "./Upload": {
+        "types": "./lib/upload.d.ts",
+        "bun": "./src/upload.ts",
+        "worker": "./src/upload.ts",
+        "default": "./lib/upload.js"
+      },
+      "./client/*": {
+        "types": "./lib/client/*.d.ts",
+        "bun": "./src/client/*.ts",
+        "worker": "./src/client/*.ts",
+        "default": "./lib/client/*.js"
+      },
+      "./eventstream/*": {
+        "types": "./lib/eventstream/*.d.ts",
+        "bun": "./src/eventstream/*.ts",
+        "worker": "./src/eventstream/*.ts",
+        "default": "./lib/eventstream/*.js"
+      },
+      "./hash/*": {
+        "types": "./lib/hash/*.d.ts",
+        "bun": "./src/hash/*.ts",
+        "worker": "./src/hash/*.ts",
+        "default": "./lib/hash/*.js"
+      },
+      "./middleware/*": {
+        "types": "./lib/middleware/*.d.ts",
+        "bun": "./src/middleware/*.ts",
+        "worker": "./src/middleware/*.ts",
+        "default": "./lib/middleware/*.js"
+      },
+      "./protocols/*": {
+        "types": "./lib/protocols/*.d.ts",
+        "bun": "./src/protocols/*.ts",
+        "worker": "./src/protocols/*.ts",
+        "default": "./lib/protocols/*.js"
+      },
+      "./rules-engine/*": {
+        "types": "./lib/rules-engine/*.d.ts",
+        "bun": "./src/rules-engine/*.ts",
+        "worker": "./src/rules-engine/*.ts",
+        "default": "./lib/rules-engine/*.js"
+      },
+      "./util/*": {
+        "types": "./lib/util/*.d.ts",
+        "bun": "./src/util/*.ts",
+        "worker": "./src/util/*.ts",
+        "default": "./lib/util/*.js"
+      },
+      "./*": {
+        "types": "./lib/services/*.d.ts",
+        "bun": "./src/services/*.ts",
+        "worker": "./src/services/*.ts",
+        "default": "./lib/services/*.js"
+      },
+      "./_bundle/*": "./lib/_bundle/*.js"
+    }
+  },
   "scripts": {
     "typecheck": "tsrs",
-    "build": "tsrs -b",
+    "build": "vp pack",
     "fmt": "oxfmt --write src",
     "lint": "oxlint --fix src",
     "check": "tsrs && oxlint src && oxfmt --check src"
@@ -190,7 +287,8 @@
     "@distilled.cloud/core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "catalog:"
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "effect": "catalog:"
