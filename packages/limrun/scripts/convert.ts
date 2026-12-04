@@ -13,18 +13,79 @@
  * Header parameters are on because instance updates require `If-Match`,
  * and the `ETag` response header is surfaced on instance gets so a caller
  * has the value to send. The access-token host, pagination and sensitive
- * members are patches in `patches/`.
+ * members are patches in `patches/limrun/`.
+ *
+ * The macOS guest API (exec and files inside a running macOS instance, at
+ * the instance's `status.apiUrl`) has no published description. It is
+ * described by hand in `manual-specs/macos.openapi.json` and converted to its
+ * own model and module (`macos`); its typed errors and binary upload body are
+ * patches in `patches/macos/`.
+ *
+ * Private tunnels (`manual-specs/tunnels.openapi.json`), secrets
+ * (`manual-specs/secrets.openapi.json`) and the token
+ * service's workload-identity exchange (`manual-specs/sts.openapi.json`) are
+ * also undescribed upstream; the exchange shares `POST /v1/access_tokens`
+ * with the JSON access-token request, so it cannot live in the mirrored model.
  */
 import * as path from "node:path";
 import { runOpenApiConvert } from "@distilled.cloud/dev/codegen/openapi-cli";
 import { parse as parseYaml } from "yaml";
 
+const root = path.resolve(import.meta.dirname, "..");
+
 await runOpenApiConvert({
-  root: path.resolve(import.meta.dirname, ".."),
+  root,
   specs: [
     {
       name: "limrun",
       specPath: "specs/spec-mirror-limrun/specs/openapi.yaml",
+    },
+    {
+      name: "macos",
+      specPath: path.join(root, "manual-specs/macos.openapi.json"),
+      options: {
+        namespace: "com.limrun.macos",
+        serviceName: "LimrunMacos",
+        headerParams: false,
+        binaryTypes: true,
+        // Guest errors share one status across causes (404 for a missing
+        // execution, file, or instance); `patches/macos/` types each.
+        statusToErrorClass: {},
+        operationNames: {},
+      },
+    },
+    {
+      name: "tunnels",
+      specPath: path.join(root, "manual-specs/tunnels.openapi.json"),
+      options: {
+        namespace: "com.limrun.tunnels",
+        serviceName: "LimrunTunnels",
+        headerParams: false,
+        statusToErrorClass: {},
+        operationNames: {},
+      },
+    },
+    {
+      name: "secrets",
+      specPath: path.join(root, "manual-specs/secrets.openapi.json"),
+      options: {
+        namespace: "com.limrun.secrets",
+        serviceName: "LimrunSecrets",
+        headerParams: false,
+        statusToErrorClass: {},
+        operationNames: {},
+      },
+    },
+    {
+      name: "sts",
+      specPath: path.join(root, "manual-specs/sts.openapi.json"),
+      options: {
+        namespace: "com.limrun.sts",
+        serviceName: "LimrunSts",
+        headerParams: false,
+        statusToErrorClass: {},
+        operationNames: {},
+      },
     },
   ],
   parse: (text) => parseYaml(text),

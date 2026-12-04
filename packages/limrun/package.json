@@ -58,6 +58,30 @@
       "worker": "./src/traits.ts",
       "default": "./lib/traits.js"
     },
+    "./GuestSocket": {
+      "types": "./lib/guest-socket.d.ts",
+      "bun": "./src/guest-socket.ts",
+      "worker": "./src/guest-socket.ts",
+      "default": "./lib/guest-socket.js"
+    },
+    "./PortForward": {
+      "types": "./lib/port-forward.d.ts",
+      "bun": "./src/port-forward.ts",
+      "worker": "./src/port-forward.ts",
+      "default": "./lib/port-forward.js"
+    },
+    "./Signaling": {
+      "types": "./lib/signaling.d.ts",
+      "bun": "./src/signaling.ts",
+      "worker": "./src/signaling.ts",
+      "default": "./lib/signaling.js"
+    },
+    "./DestinationTunnel": {
+      "types": "./lib/destination-tunnel.d.ts",
+      "bun": "./src/destination-tunnel.ts",
+      "worker": "./src/destination-tunnel.ts",
+      "default": "./lib/destination-tunnel.js"
+    },
     "./*": {
       "types": "./lib/services/*.d.ts",
       "bun": "./src/services/*.ts",
