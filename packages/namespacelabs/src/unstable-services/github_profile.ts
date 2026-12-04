@@ -89,6 +89,24 @@ export class ResourceExhausted
     [{ status: 429 }],
   ) {}
 
+/** No runner profile has this id. */
+export class RunnerProfileNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<RunnerProfileNotFound>()("RunnerProfileNotFound", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError, C.withNotFoundError),
+    [
+      { status: 404, body: { "/code": "not_found" }, message: { includes: "profile not found" } },
+      {
+        status: 404,
+        body: { "/code": "not_found" },
+        message: { includes: "failed to find profile" },
+      },
+    ],
+  ) {}
+
 export class Unauthenticated
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Unauthenticated>()("Unauthenticated", {
@@ -324,8 +342,8 @@ export const createProfile: API.OperationMethod<
   CreateProfileError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<CreateProfileRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<CreateProfileResponse>,
+  input: __S(48, __c3, 0) as any as S.Schema<CreateProfileRequest>,
+  output: __S(96, __c6, 0) as any as S.Schema<CreateProfileResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -350,6 +368,7 @@ export type DeleteProfileError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RunnerProfileNotFound
   | NamespaceLabsOpError;
 /** Deletes a runner profile. Active runners using this profile will continue to run, but no new runners will be created with it. */
 export const deleteProfile: API.OperationMethod<
@@ -358,8 +377,8 @@ export const deleteProfile: API.OperationMethod<
   DeleteProfileError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<DeleteProfileRequest>,
-  output: __S(97, __c6, 1) as any as S.Schema<DeleteProfileResponse>,
+  input: __S(112, __c7, 0) as any as S.Schema<DeleteProfileRequest>,
+  output: __S(113, __c7, 1) as any as S.Schema<DeleteProfileResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -368,6 +387,7 @@ export const deleteProfile: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RunnerProfileNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -392,8 +412,8 @@ export const listProfiles: API.OperationMethod<
   ListProfilesError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<ListProfilesRequest>,
-  output: __S(114, __c7, 2) as any as S.Schema<ListProfilesResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<ListProfilesRequest>,
+  output: __S(2, __c0, 2) as any as S.Schema<ListProfilesResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -418,6 +438,7 @@ export type RebuildProfileImageError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RunnerProfileNotFound
   | NamespaceLabsOpError;
 /** Triggers the rebuild of the custom base image of a runner profile. */
 export const rebuildProfileImage: API.OperationMethod<
@@ -426,8 +447,8 @@ export const rebuildProfileImage: API.OperationMethod<
   RebuildProfileImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<RebuildProfileImageRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<RebuildProfileImageResponse>,
+  input: __S(16, __c1, 0) as any as S.Schema<RebuildProfileImageRequest>,
+  output: __S(17, __c1, 1) as any as S.Schema<RebuildProfileImageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -436,6 +457,7 @@ export const rebuildProfileImage: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RunnerProfileNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -452,6 +474,7 @@ export type UpdateProfileError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RunnerProfileNotFound
   | NamespaceLabsOpError;
 /** Updates an existing runner profile. The update can be conditional based on the current version to prevent concurrent modifications. */
 export const updateProfile: API.OperationMethod<
@@ -460,8 +483,8 @@ export const updateProfile: API.OperationMethod<
   UpdateProfileError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c1, 0) as any as S.Schema<UpdateProfileRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<UpdateProfileResponse>,
+  input: __S(32, __c2, 0) as any as S.Schema<UpdateProfileRequest>,
+  output: __S(96, __c6, 0) as any as S.Schema<UpdateProfileResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -470,6 +493,7 @@ export const updateProfile: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RunnerProfileNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -480,6 +504,28 @@ export const updateProfile: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({}).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.github.v1beta.ProfileService/ListProfiles",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListProfilesRequest" });
+    case 1:
+      return S.Array(__S(89, __c5, 9));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          profiles: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "ListProfilesResponse" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -501,7 +547,7 @@ function __c0(j: number): any {
       ).annotate({ identifier: "RebuildProfileImageResponse" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -519,7 +565,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "UpdateProfileRequest" });
   }
 }
-function __c2(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -533,16 +579,6 @@ function __c2(j: number): any {
           }),
         ),
       ).annotate({ identifier: "CreateProfileRequest" });
-  }
-}
-function __c3(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          profile: S.optional(__S(89, __c5, 9)),
-        }),
-      ).annotate({ identifier: "CreateProfileResponse" });
   }
 }
 function __c4(j: number): any {
@@ -692,6 +728,16 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          profile: S.optional(__S(89, __c5, 9)),
+        }),
+      ).annotate({ identifier: "CreateProfileResponse" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
@@ -703,28 +749,6 @@ function __c6(j: number): any {
       ).annotate({ identifier: "DeleteProfileRequest" });
     case 1:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteProfileResponse" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({}).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.github.v1beta.ProfileService/ListProfiles",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListProfilesRequest" });
-    case 1:
-      return S.Array(__S(89, __c5, 9));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          profiles: __S(113, __c7, 1).pipe(S.withDecodingDefaultKey([])),
-        }),
-      ).annotate({ identifier: "ListProfilesResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

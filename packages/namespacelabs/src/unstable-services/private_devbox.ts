@@ -40,6 +40,23 @@ export class AlreadyExists
     [{ status: 409, body: { "/code": "already_exists" } }],
   ) {}
 
+/** A blueprint with this name already exists. */
+export class BlueprintAlreadyExists
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<BlueprintAlreadyExists>()("BlueprintAlreadyExists", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withConflictError, C.withAlreadyExistsError),
+    [
+      {
+        status: 409,
+        body: { "/code": "already_exists" },
+        message: { matches: "blueprint name .* already exists" },
+      },
+    ],
+  ) {}
+
 /** No blueprint has this name. */
 export class BlueprintNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -1427,6 +1444,7 @@ export type CreateBlueprintError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | BlueprintAlreadyExists
   | NamespaceLabsOpError;
 export const createBlueprint: API.OperationMethod<
   CreateBlueprintRequest,
@@ -1444,6 +1462,7 @@ export const createBlueprint: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    BlueprintAlreadyExists,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,

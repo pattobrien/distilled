@@ -1,5 +1,5 @@
 {
-  "description": "The devbox operations fail in ways the model only types as the generic Connect codes. (1) Fetch, Activate and Stop of a devbox that does not exist answer `not_found` with `no such devbox \"<name>\"` (Fetch rid=87po3r14tqtl5r0tuj6h36f5ck, Activate rid=4tu0kvg7a5ben9cen687d8e6rg and rid=sqva17jnuka1n0jts5003rj8m8, Stop rid=9g8bahqtrhendhjk7tbb5ivbuc); Expire of one succeeds with an empty response. (2) Create and CreateFromBlueprint with a name already taken answer `already_exists` with `failed to create devbox: devbox name \"<name>\" already exists` (Create rid=h6clmdcrie4djkfgd56v6q965k, CreateFromBlueprint rid=v5qt9rqkr6n170eqlc3vt8cggk). (3) Create and CreateFromBlueprint with a malformed name answer `invalid_argument` with `name must contain only letters, digits or '-'` or `name must be at most 63 characters` (Create rid=gihovogcot3jqqvrlhvfke7f80 and rid=kl400ous97i0ftn2lh2pf1ekds, CreateFromBlueprint rid=qg43fmd3lmd5lgf7ho3nt3a57o and rid=th2f8mvi3dlrv77eockc155v34). (4) Activate with wait_for_readiness, when the instance it waits on is destroyed, answers `failed_precondition` with `instance \"<instanceId>\" was destroyed before it became ready` (rid=vlor2q87gauhciqtih28847vl8). Observed live on private-api.global.namespaceapis.com, 2026-12-04. (5) Activate while a stop is still committing the volume snapshot answers `failed_precondition` with `failed to create instance: devbox-<id>/<snapshot> is still attached to \"<instanceId>\"` until the commit lands, about 15 s after the instance is destroyed (rid=q5kq9afu2q9qc8jeitr6h55d6s); Activate after a stop whose instance did not shut down cleanly answers `failed_precondition` with `devbox-<id>/<snapshot> was not shutdown cleanly` (rid=95qto24fumpoftppaqij57euts). Observed live 2026-12-04. (6) CreateFromDevbox of a source that has never been stopped answers `failed_precondition` with `source devbox has no completed snapshot to fork from; stop it once and try again` (rid=smdl9rde8lh4k22l6fdtvdlha8, rid=tul9nbh3eth8148va4gme1nlmo); CreateFromDevbox of a macOS source answers `failed_precondition` with `forking snapshots is only supported for Linux devboxes` (rid=s973lo7ulqemik2deqc9vjgp5c). (7) CreateFromBlueprint and CreateFromDevbox at the account's devbox quota answer HTTP 429 with `failed to create devbox: per-user devbox limit reached (10). Remove unused devboxes or ask your Namespace administrator to increase the limit, then retry` (CreateFromBlueprint rid=pp2dip907k4qjfgmp8vj3g84gg, CreateFromDevbox rid=sk6jds95thje6ca03rr2923t84). It is a quota, not a rate limit: a retry cannot succeed until a devbox is removed, so the error carries the quota category and no status of its own. (8) FetchBlueprint of a name no blueprint has answers `not_found` with `no such devbox template \"<name>\"` (rid=l5ipan8bui3h4n6l6g7v3f3c1g, rid=b9leunsku904kmequ67t3hjo2o, rid=3u43mosoid49t82f7jvi4f9td4). UpdateBlueprint and ExpireBlueprint of an id no blueprint has, or of an expired blueprint's id, answer HTTP 500 `unknown` with `failed to update devbox template` and `failed to expire devbox template` (rid=cknpf7vrhd9l252d0jjvn3ku6g, rid=afj5cntsanu833ob8ppte51k4c), which says nothing about the cause, so they get no typed error. Observed live 2026-12-04.",
+  "description": "The devbox operations fail in ways the model only types as the generic Connect codes. (1) Fetch, Activate and Stop of a devbox that does not exist answer `not_found` with `no such devbox \"<name>\"` (Fetch rid=87po3r14tqtl5r0tuj6h36f5ck, Activate rid=4tu0kvg7a5ben9cen687d8e6rg and rid=sqva17jnuka1n0jts5003rj8m8, Stop rid=9g8bahqtrhendhjk7tbb5ivbuc); Expire of one succeeds with an empty response. (2) Create and CreateFromBlueprint with a name already taken answer `already_exists` with `failed to create devbox: devbox name \"<name>\" already exists` (Create rid=h6clmdcrie4djkfgd56v6q965k, CreateFromBlueprint rid=v5qt9rqkr6n170eqlc3vt8cggk). (3) Create and CreateFromBlueprint with a malformed name answer `invalid_argument` with `name must contain only letters, digits or '-'` or `name must be at most 63 characters` (Create rid=gihovogcot3jqqvrlhvfke7f80 and rid=kl400ous97i0ftn2lh2pf1ekds, CreateFromBlueprint rid=qg43fmd3lmd5lgf7ho3nt3a57o and rid=th2f8mvi3dlrv77eockc155v34). (4) Activate with wait_for_readiness, when the instance it waits on is destroyed, answers `failed_precondition` with `instance \"<instanceId>\" was destroyed before it became ready` (rid=vlor2q87gauhciqtih28847vl8). Observed live on private-api.global.namespaceapis.com, 2026-12-04. (5) Activate while a stop is still committing the volume snapshot answers `failed_precondition` with `failed to create instance: devbox-<id>/<snapshot> is still attached to \"<instanceId>\"` until the commit lands, about 15 s after the instance is destroyed (rid=q5kq9afu2q9qc8jeitr6h55d6s); Activate after a stop whose instance did not shut down cleanly answers `failed_precondition` with `devbox-<id>/<snapshot> was not shutdown cleanly` (rid=95qto24fumpoftppaqij57euts). Observed live 2026-12-04. (6) CreateFromDevbox of a source that has never been stopped answers `failed_precondition` with `source devbox has no completed snapshot to fork from; stop it once and try again` (rid=smdl9rde8lh4k22l6fdtvdlha8, rid=tul9nbh3eth8148va4gme1nlmo); CreateFromDevbox of a macOS source answers `failed_precondition` with `forking snapshots is only supported for Linux devboxes` (rid=s973lo7ulqemik2deqc9vjgp5c). (7) CreateFromBlueprint and CreateFromDevbox at the account's devbox quota answer HTTP 429 with `failed to create devbox: per-user devbox limit reached (10). Remove unused devboxes or ask your Namespace administrator to increase the limit, then retry` (CreateFromBlueprint rid=pp2dip907k4qjfgmp8vj3g84gg, CreateFromDevbox rid=sk6jds95thje6ca03rr2923t84). It is a quota, not a rate limit: a retry cannot succeed until a devbox is removed, so the error carries the quota category and no status of its own. (8) FetchBlueprint of a name no blueprint has answers `not_found` with `no such devbox template \"<name>\"` (rid=l5ipan8bui3h4n6l6g7v3f3c1g, rid=b9leunsku904kmequ67t3hjo2o, rid=3u43mosoid49t82f7jvi4f9td4). UpdateBlueprint and ExpireBlueprint of an id no blueprint has, or of an expired blueprint's id, answer HTTP 500 `unknown` with `failed to update devbox template` and `failed to expire devbox template` (rid=cknpf7vrhd9l252d0jjvn3ku6g, rid=afj5cntsanu833ob8ppte51k4c), which says nothing about the cause, so they get no typed error. Observed live 2026-12-04. (9) CreateBlueprint with a name a blueprint already has answers `already_exists` with `blueprint name \"<name>\" already exists` (rid=bss73gvmvfo6ckf84r2g8e5la8). Observed live 2026-12-04.",
   "patches": [
     {
       "op": "add",
@@ -414,6 +414,45 @@
       "path": "/shapes/so.namespace.private.devbox#FetchBlueprint/errors/-",
       "value": {
         "target": "so.namespace.private.devbox#BlueprintNotFound"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#BlueprintAlreadyExists",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "A blueprint with this name already exists.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 409,
+          "distilled.errors#categories": ["AlreadyExistsError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 409,
+              "body": {
+                "/code": "already_exists"
+              },
+              "message": {
+                "matches": "blueprint name .* already exists"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#CreateBlueprint/errors/-",
+      "value": {
+        "target": "so.namespace.private.devbox#BlueprintAlreadyExists"
       }
     }
   ]
