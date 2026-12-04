@@ -71,9 +71,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          embeddingType: S.optional(S.String),
-          model: S.optional(S.String),
-          text: S.optional(S.String),
+          embeddingType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("EMBEDDING_TYPE_UNSPECIFIED"),
+          ),
+          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          text: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -88,8 +90,8 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          embedding: __S(1, __c0, 1),
-          numTokens: S.String,
+          embedding: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
+          numTokens: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "EmbeddingEmbeddingsResponse" });
   }

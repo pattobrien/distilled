@@ -16,6 +16,7 @@ import {
   ADDITIONAL_PROPERTIES_TRAIT,
   DEFAULT_TRAIT,
   memberBases,
+  PROTO3_PRESENCE_METADATA,
   smithyWireName,
   STREAM_WHEN_TRAIT,
   streamsOutput,
@@ -226,6 +227,8 @@ export interface EmittedMember {
   readonly traits: Record<string, any>;
   /** A binary upload's body: see {@link rawUploadBody}. */
   readonly rawUpload?: boolean;
+  /** The value the member decodes to when the wire leaves it out. */
+  readonly decodingDefault?: { readonly value: unknown };
 }
 
 /**
@@ -619,6 +622,8 @@ export interface SdkSpec {
       readonly type: string;
       readonly from: string;
       readonly member: string;
+      /** Only server-streaming operations take it. */
+      readonly streamingOnly?: boolean;
     };
     /**
      * Extra config lines inserted before the pagination entry (e.g. AWS's
@@ -855,6 +860,10 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         )
       : undefined;
 
+  // A proto3 message leaves a member without presence out at its default, so
+  // each such member carries the default for the decode to fill in.
+  const proto3Presence = model.metadata?.[PROTO3_PRESENCE_METADATA] === true;
+
   const opInputIds = new Set(selected.map((op) => op.def.__input));
   const memberInfos = (d: any, ownerId?: string): EmittedMember[] =>
     memberBases(d, memberName).map((base) => {
@@ -875,6 +884,8 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
               opInputIds.has(ownerId)
             )) ||
           (DEFAULT_TRAIT in traits && ownerId !== undefined && !requestReachable.has(ownerId)),
+        decodingDefault:
+          proto3Presence && DEFAULT_TRAIT in traits ? { value: traits[DEFAULT_TRAIT] } : undefined,
         binding,
         rawUpload:
           binding === "rawBody" &&
@@ -1010,7 +1021,10 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
 
   const emitMember = (info: EmittedMember, selfIdx: number): string => {
     const expr = memberExpr(info, selfIdx);
-    return `  ${q(info.tsName)}: ${info.required ? expr : `S.optional(${expr})`},`;
+    const member = info.required ? expr : `S.optional(${expr})`;
+    return info.decodingDefault === undefined
+      ? `  ${q(info.tsName)}: ${member},`
+      : `  ${q(info.tsName)}: ${member}.pipe(S.withDecodingDefaultKey(${JSON.stringify(info.decodingDefault.value)})),`;
   };
 
   const opIoShapes = new Set<string>();
@@ -1513,6 +1527,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   };
 
   const usedProtocols = new Set<string>();
+  let usesCallInput = false;
   const emitOperation =
     spec.operation ??
     ((ctx: OperationEmit): string => {
@@ -1561,13 +1576,15 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         : streamWhen !== undefined
           ? tsRef(streamWhen.items)
           : undefined;
-      const callInput =
-        decl.callInput !== undefined &&
+      const callInputDecl = decl.callInput;
+      const takesCallInput =
+        callInputDecl !== undefined &&
+        (callInputDecl.streamingOnly !== true || streaming) &&
         !memberInfos(shapes[ctx.op.def.__input] ?? {}).some(
-          (m) => m.tsName === decl.callInput!.member,
-        )
-          ? ` & ${decl.callInput.type}`
-          : "";
+          (m) => m.tsName === callInputDecl.member,
+        );
+      if (takesCallInput) usesCallInput = true;
+      const callInput = takesCallInput ? ` & ${callInputDecl.type}` : "";
       const typeAnnotation =
         overrides?.typeAnnotation ??
         `API.${paginated ? "PaginatedOperationMethod" : streaming ? "StreamingOperationMethod" : "OperationMethod"}<\n` +
@@ -1969,7 +1986,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         ? `import { ${pagImports.join(", ")} } from "../pagination.ts";\n`
         : "") +
       (errorImports.length ? `import { ${errorImports.join(", ")} } from "../errors.ts";\n` : "") +
-      (decl.callInput
+      (decl.callInput && (decl.callInput.streamingOnly !== true || usesCallInput)
         ? `import type { ${decl.callInput.type} } from "${decl.callInput.from}";\n`
         : "") +
       (retryNs ? `import * as ${retryNs} from "../retry.ts";\n\n` : "\n") +

@@ -251,10 +251,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          scoped: S.optional(S.Boolean),
-          expiresInSeconds: S.optional(S.Number),
-          skipToken: S.optional(S.Boolean),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scoped: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          expiresInSeconds: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          skipToken: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ServiceUserCreate", code: 200 }),
         ),
@@ -262,9 +262,9 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String,
-          tokenSecret: S.String.pipe(T.SensitiveValue({})),
-          serviceUserId: S.String,
+          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenSecret: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          serviceUserId: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateServiceUserResponse" });
@@ -275,8 +275,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceUserId: S.optional(S.String),
-          serviceUserName: S.optional(S.String),
+          serviceUserId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serviceUserName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ServiceUserDelete", code: 200 }),
         ),
@@ -298,7 +298,7 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          serviceUsers: __S(17, __c2, 1),
+          serviceUsers: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListServiceUserResponse" });
   }
@@ -314,20 +314,20 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentRoleDefinitionId: S.String,
-          name: S.String,
-          description: S.String,
-          permissions: __S(24, __c3, 0),
-          createdAt: S.Number,
+          environmentRoleDefinitionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          permissions: __S(24, __c3, 0).pipe(S.withDecodingDefaultKey([])),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "EnvironmentRoleDefinition" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.String,
-          role: S.String,
-          environmentName: S.String,
-          roleStr: S.String,
+          environmentId: S.String.pipe(S.withDecodingDefaultKey("")),
+          role: S.String.pipe(S.withDecodingDefaultKey("ENVIRONMENT_ROLE_UNSPECIFIED")),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          roleStr: S.String.pipe(S.withDecodingDefaultKey("")),
           environmentRoleDefinition: S.optional(__S(32, __c4, 0)),
         }),
       ).annotate({ identifier: "ServiceUserEnvironmentRoleEntry" });
@@ -336,7 +336,7 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String,
+          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "ServiceUserTokenMetadata" });
@@ -345,20 +345,20 @@ function __c4(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          tokenId: S.String,
-          createdBy: S.String,
-          createdAt: S.Number,
-          lastUsedAt: S.Number,
-          createdByAvatarUrl: S.String,
-          serviceUserId: S.String,
-          status: S.String,
-          scoped: S.Boolean,
-          environmentRoles: __S(34, __c4, 2),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          lastUsedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          createdByAvatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          serviceUserId: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          scoped: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          environmentRoles: __S(34, __c4, 2).pipe(S.withDecodingDefaultKey([])),
           expiresAt: S.optional(S.Number),
-          tokenless: S.Boolean,
-          boundService: S.String,
-          tokens: __S(36, __c4, 4),
+          tokenless: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          boundService: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokens: __S(36, __c4, 4).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ServiceUser" });
   }
@@ -368,10 +368,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceUserNames: S.optional(__S(24, __c3, 0)),
-          gracePeriodSeconds: S.optional(S.Number),
-          allowMissing: S.optional(S.Boolean),
-          expiresInSeconds: S.optional(S.Number),
+          serviceUserNames: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          gracePeriodSeconds: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          allowMissing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          expiresInSeconds: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ServiceUserRotate", code: 200 }),
         ),
@@ -379,9 +379,9 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          serviceUserName: S.String,
-          tokenId: S.String,
-          tokenSecret: S.String.pipe(T.SensitiveValue({})),
+          serviceUserName: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenSecret: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "RotateServiceUserResponseRotationInfo" });
@@ -390,7 +390,7 @@ function __c5(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          rotated: __S(42, __c5, 2),
+          rotated: __S(42, __c5, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "RotateServiceUserResponse" });
   }
@@ -400,7 +400,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceUserName: S.optional(S.String),
+          serviceUserName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ServiceUserInfo", code: 200 }),
         ),

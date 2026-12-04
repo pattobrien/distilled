@@ -115,8 +115,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          zoneId: S.String.pipe(T.Label()),
-          hardwarePoolId: S.String.pipe(T.Label()),
+          zoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          hardwarePoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -133,8 +133,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          hardwarePoolId: S.String,
-          zoneId: S.String,
+          hardwarePoolId: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetHardwarePoolResponse" });
   }
@@ -144,9 +144,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          zoneId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          zoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -161,8 +161,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          hardwarePools: __S(9, __c2, 1),
-          nextPageToken: S.String,
+          hardwarePools: __S(9, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListHardwarePoolsResponse" });
   }

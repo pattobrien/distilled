@@ -63,8 +63,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          parentPath: S.optional(__S(0, __c0, 0)),
-          unknownCommand: S.optional(S.String),
+          parentPath: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          unknownCommand: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/CliCommandSuggest", code: 200 }),
         ),
@@ -72,8 +72,8 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          message: S.String,
-          appendOriginalCommand: S.Boolean,
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          appendOriginalCommand: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "CliCommandSuggestResponse" });
   }

@@ -469,7 +469,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ruleId: S.String.pipe(T.Label()),
+          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -488,20 +488,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status2" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -514,18 +514,18 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          effect: S.optional(S.String),
-          obligations: S.optional(__S(28, __c3, 4)),
-          subjectsInclude: S.optional(__S(29, __c3, 5)),
-          subjectsExclude: S.optional(__S(29, __c3, 5)),
-          networksInclude: S.optional(__S(29, __c3, 5)),
-          networksExclude: S.optional(__S(29, __c3, 5)),
-          applicationsExclude: S.optional(__S(29, __c3, 5)),
-          applicationsInclude: S.optional(__S(29, __c3, 5)),
-          labels: S.optional(__S(30, __c3, 6)),
+          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          effect: S.optional(S.String).pipe(S.withDecodingDefaultKey("EFFECT_UNSPECIFIED")),
+          obligations: S.optional(__S(28, __c3, 4)).pipe(S.withDecodingDefaultKey([])),
+          subjectsInclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          subjectsExclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          networksInclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          networksExclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          applicationsExclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          applicationsInclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(30, __c3, 6)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "POST",
@@ -542,14 +542,14 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          acrId: S.optional(S.String),
+          acrId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ttl: S.optional(S.String),
         }),
       ).annotate({ identifier: "StepUpRequired" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          requireOnce: S.optional(S.Boolean),
+          requireOnce: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "SkipMfa" });
     case 2:
@@ -579,7 +579,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ruleId: S.String.pipe(T.Label()),
+          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -596,7 +596,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ruleId: S.String.pipe(T.Label()),
+          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -613,7 +613,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ruleId: S.String.pipe(T.Label()),
+          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -630,22 +630,22 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          description: S.String,
-          organizationId: S.String,
-          effect: S.String,
-          obligations: __S(28, __c3, 4),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.String.pipe(S.withDecodingDefaultKey("")),
+          effect: S.String.pipe(S.withDecodingDefaultKey("EFFECT_UNSPECIFIED")),
+          obligations: __S(28, __c3, 4).pipe(S.withDecodingDefaultKey([])),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          subjectsInclude: __S(29, __c3, 5),
-          subjectsExclude: __S(29, __c3, 5),
-          networksInclude: __S(29, __c3, 5),
-          networksExclude: __S(29, __c3, 5),
-          applicationsExclude: __S(29, __c3, 5),
-          applicationsInclude: __S(29, __c3, 5),
-          status: S.String,
-          labels: __S(30, __c3, 6),
+          subjectsInclude: __S(29, __c3, 5).pipe(S.withDecodingDefaultKey([])),
+          subjectsExclude: __S(29, __c3, 5).pipe(S.withDecodingDefaultKey([])),
+          networksInclude: __S(29, __c3, 5).pipe(S.withDecodingDefaultKey([])),
+          networksExclude: __S(29, __c3, 5).pipe(S.withDecodingDefaultKey([])),
+          applicationsExclude: __S(29, __c3, 5).pipe(S.withDecodingDefaultKey([])),
+          applicationsInclude: __S(29, __c3, 5).pipe(S.withDecodingDefaultKey([])),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          labels: __S(30, __c3, 6).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "GetRuleResponse" });
   }
@@ -655,10 +655,10 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -673,8 +673,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          authPolicyRules: __S(65, __c8, 1),
-          nextPageToken: S.String,
+          authPolicyRules: __S(65, __c8, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRulesResponse" });
   }
@@ -684,19 +684,19 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ruleId: S.String.pipe(T.Label()),
+          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          effect: S.optional(S.String),
-          obligations: S.optional(__S(28, __c3, 4)),
-          subjectsInclude: S.optional(__S(29, __c3, 5)),
-          subjectsExclude: S.optional(__S(29, __c3, 5)),
-          networksInclude: S.optional(__S(29, __c3, 5)),
-          networksExclude: S.optional(__S(29, __c3, 5)),
-          applicationsExclude: S.optional(__S(29, __c3, 5)),
-          applicationsInclude: S.optional(__S(29, __c3, 5)),
-          labels: S.optional(__S(30, __c3, 6)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          effect: S.optional(S.String).pipe(S.withDecodingDefaultKey("EFFECT_UNSPECIFIED")),
+          obligations: S.optional(__S(28, __c3, 4)).pipe(S.withDecodingDefaultKey([])),
+          subjectsInclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          subjectsExclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          networksInclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          networksExclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          applicationsExclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          applicationsInclude: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(30, __c3, 6)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",

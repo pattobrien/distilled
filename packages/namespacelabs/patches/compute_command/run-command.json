@@ -1,0 +1,10 @@
+{
+  "description": "RunCommand against a destroyed instance reports Connect `unknown` with the message `\"<instanceId>\" was destroyed while waiting for readiness` in its end-of-stream envelope, as RunCommandSync answers it unary, so it surfaced as core's retryable InternalServerError. Observed live on iad3-a.compute.namespaceapis.com, 2026-12-04 (rid=ug8tuv9c3krvoohcppcgf8vof4, rid=i5194qgdivgt0kqk6krppi6a24).",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.compute.command#RunCommand/errors/-",
+      "value": { "target": "so.namespace.compute.command#InstanceDestroyed" }
+    }
+  ]
+}

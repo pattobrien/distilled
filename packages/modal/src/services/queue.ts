@@ -360,7 +360,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueHeartbeat", code: 200 }),
         ),
@@ -372,15 +372,15 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
-          partitionKey: S.optional(S.String),
-          total: S.optional(S.Boolean),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          total: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueLen", code: 200 })),
       ).annotate({ identifier: "QueueLenRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          len: S.Number,
+          len: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "QueueLenResponse" });
   }
@@ -390,10 +390,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
-          partitionKey: S.optional(S.String),
-          lastEntryId: S.optional(S.String),
-          itemPollTimeout: S.optional(S.Number),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          lastEntryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          itemPollTimeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueNextItems", code: 200 }),
         ),
@@ -401,8 +401,8 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.String,
-          entryId: S.String,
+          value: S.String.pipe(S.withDecodingDefaultKey("")),
+          entryId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "QueueItem" });
     case 2:
@@ -410,7 +410,7 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          items: __S(18, __c2, 2),
+          items: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "QueueNextItemsResponse" });
   }
@@ -420,9 +420,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
-          partitionKey: S.optional(S.String),
-          allPartitions: S.optional(S.Boolean),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          allPartitions: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueClear", code: 200 })),
       ).annotate({ identifier: "ClearQueueRequest" });
   }
@@ -438,7 +438,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueDelete", code: 200 }),
         ),
@@ -450,16 +450,16 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
-          timeout: S.optional(S.Number),
-          nValues: S.optional(S.Number),
-          partitionKey: S.optional(S.String),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          nValues: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueGet", code: 200 })),
       ).annotate({ identifier: "GetQueueRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          values: __S(56, __c7, 0),
+          values: __S(56, __c7, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetQueueResponse" });
   }
@@ -475,26 +475,26 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maxObjects: S.optional(S.Number),
-          createdBefore: S.optional(S.Number),
+          maxObjects: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          createdBefore: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ListPagination" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String),
-          totalSizeLimit: S.optional(S.Number),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          totalSizeLimit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           pagination: S.optional(__S(64, __c8, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueList", code: 200 })),
       ).annotate({ identifier: "ListQueueRequest" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          createdAt: S.Number,
-          numPartitions: S.Number,
-          totalSize: S.Number,
-          queueId: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          numPartitions: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          totalSize: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          queueId: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(73, __c9, 1)),
         }),
       ).annotate({ identifier: "ListQueueResponseQueueInfo" });
@@ -503,8 +503,8 @@ function __c8(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          queues: __S(67, __c8, 3),
-          environmentName: S.String,
+          queues: __S(67, __c8, 3).pipe(S.withDecodingDefaultKey([])),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListQueueResponse" });
   }
@@ -514,14 +514,14 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          createdAt: S.Number,
-          createdBy: S.String,
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreationInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
           creationInfo: S.optional(__S(72, __c9, 0)),
         }),
       ).annotate({ identifier: "QueueMetadata" });
@@ -532,10 +532,10 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
-          values: S.optional(__S(56, __c7, 0)),
-          partitionKey: S.optional(S.String),
-          partitionTtlSeconds: S.optional(S.Number),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          values: S.optional(__S(56, __c7, 0)).pipe(S.withDecodingDefaultKey([])),
+          partitionKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          partitionTtlSeconds: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueuePut", code: 200 })),
       ).annotate({ identifier: "PutQueueRequest" });
   }
@@ -545,7 +545,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.optional(S.String),
+          queueId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueGetById", code: 200 }),
         ),
@@ -557,7 +557,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          queueId: S.String,
+          queueId: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(73, __c9, 1)),
         }),
       ).annotate({ identifier: "QueueGetByIdResponse" });
@@ -568,9 +568,11 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deploymentName: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          objectCreationType: S.optional(S.String),
+          deploymentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          objectCreationType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
+          ),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/QueueGetOrCreate", code: 200 }),
         ),

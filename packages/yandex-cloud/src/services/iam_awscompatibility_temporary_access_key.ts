@@ -72,9 +72,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectId: S.optional(S.String),
-          sessionName: S.optional(S.String),
-          policy: S.optional(S.String),
+          subjectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           duration: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -88,9 +88,9 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          accessKeyId: S.String.pipe(T.SensitiveValue({})),
-          secret: S.String.pipe(T.SensitiveValue({})),
-          sessionToken: S.String.pipe(T.SensitiveValue({})),
+          accessKeyId: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          secret: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          sessionToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateEphemeralResponse" });

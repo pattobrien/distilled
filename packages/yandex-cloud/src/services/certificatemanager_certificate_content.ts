@@ -104,9 +104,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          certificateId: S.String.pipe(T.Label()),
-          versionId: S.optional(S.String.pipe(T.Query())),
-          privateKeyFormat: S.optional(S.String.pipe(T.Query())),
+          certificateId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          privateKeyFormat: S.optional(S.String.pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey("PRIVATE_KEY_FORMAT_UNSPECIFIED"),
+          ),
         }).pipe(
           T.Http({
             method: "GET",
@@ -119,9 +121,9 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          certificateId: S.String,
-          certificateChain: __S(4, __c1, 0),
-          privateKey: S.String.pipe(T.SensitiveValue({})),
+          certificateId: S.String.pipe(S.withDecodingDefaultKey("")),
+          certificateChain: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
+          privateKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetCertificateContentResponse" });
   }
@@ -137,8 +139,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          certificateName: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          certificateName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FolderAndName" });
     case 1:
@@ -146,8 +148,10 @@ function __c2(j: number): any {
         S.Struct({
           certificateId: S.optional(S.String.pipe(T.Query())),
           folderAndName: S.optional(__S(8, __c2, 0).pipe(T.Query())),
-          versionId: S.optional(S.String.pipe(T.Query())),
-          privateKeyFormat: S.optional(S.String.pipe(T.Query())),
+          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          privateKeyFormat: S.optional(S.String.pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey("PRIVATE_KEY_FORMAT_UNSPECIFIED"),
+          ),
         }).pipe(
           T.Http({
             method: "GET",
@@ -160,10 +164,10 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          certificateId: S.String,
-          versionId: S.String,
-          certificateChain: __S(4, __c1, 0),
-          privateKey: S.String.pipe(T.SensitiveValue({})),
+          certificateId: S.String.pipe(S.withDecodingDefaultKey("")),
+          versionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          certificateChain: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
+          privateKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetExResponse" });
   }

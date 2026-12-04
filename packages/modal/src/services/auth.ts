@@ -59,7 +59,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          token: S.String.pipe(T.SensitiveValue({})),
+          token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetAuthTokenResponse" });
   }

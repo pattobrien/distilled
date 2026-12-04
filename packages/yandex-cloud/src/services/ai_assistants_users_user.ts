@@ -294,12 +294,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          source: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expirationConfig: S.optional(__S(4, __c1, 0)),
-          labels: S.optional(__S(5, __c1, 1)),
+          labels: S.optional(__S(5, __c1, 1)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "POST",
@@ -316,8 +316,10 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          expirationPolicy: S.optional(S.String),
-          ttlDays: S.optional(S.String),
+          expirationPolicy: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("EXPIRATION_POLICY_UNSPECIFIED"),
+          ),
+          ttlDays: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "ExpirationConfig" });
     case 1:
@@ -325,18 +327,18 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
-          name: S.String,
-          description: S.String,
-          source: S.String,
-          createdBy: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          source: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          updatedBy: S.String,
+          updatedBy: S.String.pipe(S.withDecodingDefaultKey("")),
           updatedAt: S.optional(S.String),
           expirationConfig: S.optional(__S(4, __c1, 0)),
           expiresAt: S.optional(S.String),
-          labels: __S(5, __c1, 1),
+          labels: __S(5, __c1, 1).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "CreateUserResponse" });
   }
@@ -346,7 +348,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -365,7 +367,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -382,9 +384,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -399,8 +401,8 @@ function __c4(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          users: __S(17, __c4, 1),
-          nextPageToken: S.String,
+          users: __S(17, __c4, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListUsersResponse" });
   }
@@ -410,12 +412,12 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(T.Label()),
+          userId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expirationConfig: S.optional(__S(4, __c1, 0)),
-          labels: S.optional(__S(5, __c1, 1)),
+          labels: S.optional(__S(5, __c1, 1)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",

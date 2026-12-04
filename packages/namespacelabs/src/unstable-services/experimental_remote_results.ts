@@ -498,6 +498,57 @@ export interface PrepareUploadResultResponse {
   /** Upload targets for each snapshot, in the same order as the request. */
   snapshots: SnapshotUploadList;
 }
+export interface StreamLogsRequest {
+  /** The unique identifier for the result whose logs to stream. */
+  resultId?: string | undefined;
+}
+export type LogStream = "LOG_STREAM_UNSPECIFIED" | "LOG_STREAM_STDOUT" | "LOG_STREAM_STDERR";
+export interface LogChunk {
+  /** The content of this chunk. */
+  content: string;
+  /** The stream this chunk belongs to. */
+  stream: LogStream;
+}
+export type LogChunkList = Array<LogChunk>;
+export interface StreamLogsStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: LogChunkList;
+}
+export interface StreamSnapshotEntriesRequest {
+  /** The unique identifier for the result containing the snapshot. */
+  resultId?: string | undefined;
+  /** The key identifying which snapshot to stream entries for. If empty and there is exactly one snapshot, that snapshot is used. */
+  snapshotKey?: string | undefined;
+}
+export type SnapshotEntryType =
+  | "SNAPSHOT_ENTRY_TYPE_UNSPECIFIED"
+  | "SNAPSHOT_ENTRY_TYPE_FILE"
+  | "SNAPSHOT_ENTRY_TYPE_DIRECTORY"
+  | "SNAPSHOT_ENTRY_TYPE_SYMLINK";
+/** A single entry in a snapshot (file, directory, or symlink). */
+export interface SnapshotEntry {
+  /** The path relative to the snapshot root. */
+  path: string;
+  /** The type of this entry. */
+  type: SnapshotEntryType;
+  /** The file mode (permissions) as a POSIX mode_t. */
+  mode: number;
+  /** The size in bytes. Only set for regular files. */
+  size: string;
+  /** The modification time of the entry. */
+  mtime?: string | undefined;
+  /** The status change time of the entry. */
+  ctime?: string | undefined;
+  /** The content digest. Only set for regular files. */
+  digest?: Digest | undefined;
+  /** The symlink target. Only set for symlinks. */
+  linkTarget: string;
+}
+export type SnapshotEntryList = Array<SnapshotEntry>;
+export interface StreamSnapshotEntriesStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: SnapshotEntryList;
+}
 export type DownloadPrepareError =
   | InvalidArgument
   | FailedPrecondition
@@ -514,8 +565,8 @@ export const downloadPrepare: API.OperationMethod<
   DownloadPrepareError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c3, 0) as any as S.Schema<DownloadPrepareRequest>,
-  output: __S(99, __c3, 3) as any as S.Schema<DownloadPrepareResponse>,
+  input: __S(160, __c5, 0) as any as S.Schema<DownloadPrepareRequest>,
+  output: __S(163, __c5, 3) as any as S.Schema<DownloadPrepareResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -548,8 +599,8 @@ export const expireResult: API.OperationMethod<
   ExpireResultError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c4, 0) as any as S.Schema<ExpireResultRequest>,
-  output: __S(129, __c4, 1) as any as S.Schema<ExpireResultResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<ExpireResultRequest>,
+  output: __S(193, __c6, 1) as any as S.Schema<ExpireResultResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -582,8 +633,8 @@ export const fetchResult: API.OperationMethod<
   FetchResultError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c5, 0) as any as S.Schema<FetchResultRequest>,
-  output: __S(161, __c5, 1) as any as S.Schema<FetchResultResponse>,
+  input: __S(224, __c7, 0) as any as S.Schema<FetchResultRequest>,
+  output: __S(225, __c7, 1) as any as S.Schema<FetchResultResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -712,13 +763,85 @@ export const prepareUploadResult: API.OperationMethod<
   span: "PrepareUploadResult",
 }));
 
+export type StreamLogsError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Streams the command output logs for a result. Returns chunks of stdout/stderr as they were captured during command execution. ### Errors - If the result does not exist, a `NotFound` status is returned. - If the result has no command output, an empty stream is returned. */
+export const streamLogs: API.StreamingOperationMethod<
+  StreamLogsRequest,
+  StreamLogsStream,
+  StreamLogsError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(96, __c3, 0) as any as S.Schema<StreamLogsRequest>,
+  output: __S(99, __c3, 3) as any as S.Schema<StreamLogsStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "StreamLogs",
+}));
+
+export type StreamSnapshotEntriesError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Streams the entries of a snapshot. Returns one entry per file, directory, or symlink in the snapshot, including file stats (mode, size, timestamps, etc.). ### Errors - If the result does not exist, a `NotFound` status is returned. - If the snapshot key is invalid, a `NotFound` status is returned. */
+export const streamSnapshotEntries: API.StreamingOperationMethod<
+  StreamSnapshotEntriesRequest,
+  StreamSnapshotEntriesStream,
+  StreamSnapshotEntriesError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(128, __c4, 0) as any as S.Schema<StreamSnapshotEntriesRequest>,
+  output: __S(131, __c4, 3) as any as S.Schema<StreamSnapshotEntriesStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "StreamSnapshotEntries",
+}));
+
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          finalizeToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          finalizeToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -730,7 +853,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.String,
+          resultId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FinalizeUploadResultResponse" });
   }
@@ -740,8 +863,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           notOlderThan: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -754,13 +877,13 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.String,
-          inputs: __S(205, __c6, 13),
+          resultId: S.String.pipe(S.withDecodingDefaultKey("")),
+          inputs: __S(269, __c8, 13).pipe(S.withDecodingDefaultKey([])),
           computedAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          commandOutput: S.optional(__S(206, __c6, 14)),
-          snapshots: __S(212, __c6, 20),
-          origin: S.optional(__S(213, __c6, 21)),
+          commandOutput: S.optional(__S(270, __c8, 14)),
+          snapshots: __S(276, __c8, 20).pipe(S.withDecodingDefaultKey([])),
+          origin: S.optional(__S(277, __c8, 21)),
         }),
       ).annotate({ identifier: "ResultMetadata" });
     case 2:
@@ -768,8 +891,8 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          results: __S(34, __c1, 2),
-          paginationCursor: S.String,
+          results: __S(34, __c1, 2).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListResultsResponse" });
   }
@@ -779,25 +902,25 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          size: S.optional(S.String),
+          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "CommandOutputToUpload" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          kind: S.optional(S.String),
-          size: S.optional(S.String),
-          digest: S.optional(__S(224, __c7, 0)),
+          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("PACKAGE_KIND_UNSPECIFIED")),
+          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          digest: S.optional(__S(288, __c9, 0)),
         }),
       ).annotate({ identifier: "BaseContentsToUpload" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String),
-          size: S.optional(S.String),
-          mode: S.optional(S.Number),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          mode: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           ctime: S.optional(S.String),
-          digest: S.optional(__S(224, __c7, 0)),
+          digest: S.optional(__S(288, __c9, 0)),
           mtime: S.optional(S.String),
         }),
       ).annotate({ identifier: "LargeFileToUpload" });
@@ -806,16 +929,16 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          totalSize: S.optional(S.String),
-          digest: S.optional(__S(224, __c7, 0)),
+          totalSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          digest: S.optional(__S(288, __c9, 0)),
         }),
       ).annotate({ identifier: "PackedSnapshotToUpload" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String),
+          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           baseContents: S.optional(__S(65, __c2, 1)),
-          largeFiles: S.optional(__S(67, __c2, 3)),
+          largeFiles: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
           packed: S.optional(__S(68, __c2, 4)),
         }),
       ).annotate({ identifier: "SnapshotToUpload" });
@@ -824,10 +947,10 @@ function __c2(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          resultReference: S.optional(S.String),
+          resultReference: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           commandOutput: S.optional(__S(64, __c2, 0)),
-          snapshots: S.optional(__S(70, __c2, 6)),
-          annotations: S.optional(__S(256, __c8, 0)),
+          snapshots: S.optional(__S(70, __c2, 6)).pipe(S.withDecodingDefaultKey([])),
+          annotations: S.optional(__S(320, __c10, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -839,14 +962,14 @@ function __c2(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          uploadUrl: S.String,
+          uploadUrl: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CommandOutputUpload" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          uploadUrl: S.String,
+          uploadUrl: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
           uploadedAt: S.optional(S.String),
         }),
@@ -854,8 +977,8 @@ function __c2(j: number): any {
     case 10:
       return S.suspend(() =>
         S.Struct({
-          path: S.String,
-          uploadUrl: S.String,
+          path: S.String.pipe(S.withDecodingDefaultKey("")),
+          uploadUrl: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
           uploadedAt: S.optional(S.String),
         }),
@@ -865,9 +988,9 @@ function __c2(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          offset: S.String,
-          length: S.String,
-          uploadUrl: S.String,
+          offset: S.String.pipe(S.withDecodingDefaultKey("0")),
+          length: S.String.pipe(S.withDecodingDefaultKey("0")),
+          uploadUrl: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PackedSnapshotUploadSlot" });
     case 13:
@@ -875,7 +998,7 @@ function __c2(j: number): any {
     case 14:
       return S.suspend(() =>
         S.Struct({
-          slots: __S(77, __c2, 13),
+          slots: __S(77, __c2, 13).pipe(S.withDecodingDefaultKey([])),
           expiresAt: S.optional(S.String),
           uploadedAt: S.optional(S.String),
         }),
@@ -883,9 +1006,9 @@ function __c2(j: number): any {
     case 15:
       return S.suspend(() =>
         S.Struct({
-          key: S.String,
+          key: S.String.pipe(S.withDecodingDefaultKey("")),
           baseContents: S.optional(__S(73, __c2, 9)),
-          largeFiles: __S(75, __c2, 11),
+          largeFiles: __S(75, __c2, 11).pipe(S.withDecodingDefaultKey([])),
           packed: S.optional(__S(78, __c2, 14)),
         }),
       ).annotate({ identifier: "SnapshotUpload" });
@@ -894,9 +1017,9 @@ function __c2(j: number): any {
     case 17:
       return S.suspend(() =>
         S.Struct({
-          finalizeToken: S.String.pipe(T.SensitiveValue({})),
+          finalizeToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
           commandOutput: S.optional(__S(72, __c2, 8)),
-          snapshots: __S(80, __c2, 16),
+          snapshots: __S(80, __c2, 16).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "PrepareUploadResultResponse" });
   }
@@ -906,7 +1029,76 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          outputId: S.optional(S.String),
+          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.experimental.remote.ResultsService/StreamLogs",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "StreamLogsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          content: S.String.pipe(S.withDecodingDefaultKey("")),
+          stream: S.String.pipe(S.withDecodingDefaultKey("LOG_STREAM_UNSPECIFIED")),
+        }),
+      ).annotate({ identifier: "LogChunk" });
+    case 2:
+      return S.Array(__S(97, __c3, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(98, __c3, 2),
+        }),
+      ).annotate({ identifier: "StreamLogsStream" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          snapshotKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.experimental.remote.ResultsService/StreamSnapshotEntries",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "StreamSnapshotEntriesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String.pipe(S.withDecodingDefaultKey("SNAPSHOT_ENTRY_TYPE_UNSPECIFIED")),
+          mode: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          mtime: S.optional(S.String),
+          ctime: S.optional(S.String),
+          digest: S.optional(__S(288, __c9, 0)),
+          linkTarget: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "SnapshotEntry" });
+    case 2:
+      return S.Array(__S(129, __c4, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(130, __c4, 2),
+        }),
+      ).annotate({ identifier: "StreamSnapshotEntriesStream" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          outputId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -918,31 +1110,31 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          url: S.String,
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "RemoteURL" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          path: S.String,
+          path: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "LocalFile" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          remoteUrl: S.optional(__S(97, __c3, 1)),
-          localFile: S.optional(__S(98, __c3, 2)),
+          remoteUrl: S.optional(__S(161, __c5, 1)),
+          localFile: S.optional(__S(162, __c5, 2)),
         }),
       ).annotate({ identifier: "DownloadPrepareResponse" });
   }
 }
-function __c4(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.optional(S.String),
+          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -959,14 +1151,14 @@ function __c4(j: number): any {
       ).annotate({ identifier: "ExpireResultResponse" });
   }
 }
-function __c5(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          inputs: S.optional(__S(205, __c6, 13)),
-          resultId: S.optional(S.String),
-          includeInputs: S.optional(S.Boolean),
+          inputs: S.optional(__S(269, __c8, 13)).pipe(S.withDecodingDefaultKey([])),
+          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          includeInputs: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -978,178 +1170,178 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          notFound: S.Boolean,
-          resultReference: S.String,
-          resultId: S.String,
-          inputs: __S(205, __c6, 13),
+          notFound: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          resultReference: S.String.pipe(S.withDecodingDefaultKey("")),
+          resultId: S.String.pipe(S.withDecodingDefaultKey("")),
+          inputs: __S(269, __c8, 13).pipe(S.withDecodingDefaultKey([])),
           computedAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          commandOutput: S.optional(__S(206, __c6, 14)),
-          snapshots: __S(212, __c6, 20),
-          annotations: S.optional(__S(256, __c8, 0)),
-          origin: S.optional(__S(213, __c6, 21)),
+          commandOutput: S.optional(__S(270, __c8, 14)),
+          snapshots: __S(276, __c8, 20).pipe(S.withDecodingDefaultKey([])),
+          annotations: S.optional(__S(320, __c10, 0)),
+          origin: S.optional(__S(277, __c8, 21)),
         }),
       ).annotate({ identifier: "FetchResultResponse" });
   }
 }
-function __c6(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          url: S.optional(S.String),
-          digest: S.optional(S.String),
+          url: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GitRepository" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String),
-          digest: S.optional(S.String),
+          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContainerImage" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String),
-          contentType: S.optional(S.String),
-          contentDigest: S.optional(S.String),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          contentType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          contentDigest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContentReference" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          inline: S.optional(S.String),
-          digest: S.optional(S.String),
+          inline: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "StringOrDigest" });
     case 4:
-      return S.Array(__S(195, __c6, 3));
+      return S.Array(__S(259, __c8, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String),
-          value: S.optional(__S(195, __c6, 3)),
+          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(__S(259, __c8, 3)),
         }),
       ).annotate({ identifier: "EnvVar" });
     case 6:
-      return S.Array(__S(197, __c6, 5));
+      return S.Array(__S(261, __c8, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          mountPoint: S.optional(S.String),
-          inputKey: S.optional(S.String),
+          mountPoint: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          inputKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CommandMount" });
     case 8:
-      return S.Array(__S(199, __c6, 7));
+      return S.Array(__S(263, __c8, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          command: S.optional(S.String),
-          args: S.optional(__S(196, __c6, 4)),
-          env: S.optional(__S(198, __c6, 6)),
-          platform: S.optional(S.String),
-          mounts: S.optional(__S(200, __c6, 8)),
+          command: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          args: S.optional(__S(260, __c8, 4)).pipe(S.withDecodingDefaultKey([])),
+          env: S.optional(__S(262, __c8, 6)).pipe(S.withDecodingDefaultKey([])),
+          platform: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mounts: S.optional(__S(264, __c8, 8)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "CommandInvocation" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          version: S.optional(S.String),
+          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Canonical" });
     case 11:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.optional(S.String),
-          snapshotKey: S.optional(S.String),
+          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          snapshotKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SnapshotInput" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String),
-          gitRepository: S.optional(__S(192, __c6, 0)),
-          containerImage: S.optional(__S(193, __c6, 1)),
-          contentReference: S.optional(__S(194, __c6, 2)),
-          commandInvocation: S.optional(__S(201, __c6, 9)),
-          canonical: S.optional(__S(202, __c6, 10)),
-          snapshotInput: S.optional(__S(203, __c6, 11)),
+          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          gitRepository: S.optional(__S(256, __c8, 0)),
+          containerImage: S.optional(__S(257, __c8, 1)),
+          contentReference: S.optional(__S(258, __c8, 2)),
+          commandInvocation: S.optional(__S(265, __c8, 9)),
+          canonical: S.optional(__S(266, __c8, 10)),
+          snapshotInput: S.optional(__S(267, __c8, 11)),
         }),
       ).annotate({ identifier: "Input" });
     case 13:
-      return S.Array(__S(204, __c6, 12));
+      return S.Array(__S(268, __c8, 12));
     case 14:
       return S.suspend(() =>
         S.Struct({
-          outputId: S.String,
-          size: S.String,
+          outputId: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "CommandOutput" });
     case 15:
       return S.suspend(() =>
         S.Struct({
-          kind: S.String,
-          outputId: S.String,
-          size: S.String,
-          digest: S.optional(__S(224, __c7, 0)),
+          kind: S.String.pipe(S.withDecodingDefaultKey("PACKAGE_KIND_UNSPECIFIED")),
+          outputId: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          digest: S.optional(__S(288, __c9, 0)),
         }),
       ).annotate({ identifier: "BaseContents" });
     case 16:
       return S.suspend(() =>
         S.Struct({
-          path: S.String,
-          outputId: S.String,
-          size: S.String,
-          mode: S.Number,
+          path: S.String.pipe(S.withDecodingDefaultKey("")),
+          outputId: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          mode: S.Number.pipe(S.withDecodingDefaultKey(0)),
           ctime: S.optional(S.String),
-          digest: S.optional(__S(224, __c7, 0)),
+          digest: S.optional(__S(288, __c9, 0)),
           mtime: S.optional(S.String),
         }),
       ).annotate({ identifier: "LargeFile" });
     case 17:
-      return S.Array(__S(208, __c6, 16));
+      return S.Array(__S(272, __c8, 16));
     case 18:
       return S.suspend(() =>
         S.Struct({
-          totalSize: S.String,
-          digest: S.optional(__S(224, __c7, 0)),
-          outputId: S.String,
+          totalSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          digest: S.optional(__S(288, __c9, 0)),
+          outputId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PackedSnapshot" });
     case 19:
       return S.suspend(() =>
         S.Struct({
-          key: S.String,
-          digest: S.optional(__S(224, __c7, 0)),
-          baseContents: S.optional(__S(207, __c6, 15)),
-          largeFiles: __S(209, __c6, 17),
-          packed: S.optional(__S(210, __c6, 18)),
+          key: S.String.pipe(S.withDecodingDefaultKey("")),
+          digest: S.optional(__S(288, __c9, 0)),
+          baseContents: S.optional(__S(271, __c8, 15)),
+          largeFiles: __S(273, __c8, 17).pipe(S.withDecodingDefaultKey([])),
+          packed: S.optional(__S(274, __c8, 18)),
         }),
       ).annotate({ identifier: "Snapshot" });
     case 20:
-      return S.Array(__S(211, __c6, 19));
+      return S.Array(__S(275, __c8, 19));
     case 21:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String,
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Origin" });
   }
 }
-function __c7(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          algorithm: S.optional(S.String),
-          value: S.optional(S.String),
+          algorithm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Digest" });
   }
 }
-function __c8(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

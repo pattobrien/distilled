@@ -153,7 +153,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.String.pipe(T.Label()),
+          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -172,18 +172,18 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
-          sourceClusterId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          sourceClusterId: S.String.pipe(S.withDecodingDefaultKey("")),
           startedAt: S.optional(S.String),
           createdAt: S.optional(S.String),
-          indices: __S(4, __c1, 0),
-          opensearchVersion: S.String,
-          sizeBytes: S.String,
-          indicesTotal: S.String,
-          incrementalSizeBytes: S.String,
-          totalSizeBytes: S.String,
-          freeSpaceRequiredBytes: S.String,
+          indices: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
+          opensearchVersion: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          indicesTotal: S.String.pipe(S.withDecodingDefaultKey("0")),
+          incrementalSizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          totalSizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          freeSpaceRequiredBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetBackupResponse" });
   }
@@ -193,9 +193,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -210,8 +210,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          backups: __S(9, __c2, 1),
-          nextPageToken: S.String,
+          backups: __S(9, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBackupsResponse" });
   }

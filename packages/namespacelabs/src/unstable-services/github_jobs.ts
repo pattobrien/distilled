@@ -278,7 +278,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          jobId: S.optional(S.String),
+          jobId: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -300,31 +300,31 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runnerId: S.String,
-          runnerName: S.String,
-          instanceId: S.String,
-          containerName: S.String,
+          runnerId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          runnerName: S.String.pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          containerName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RunnerInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ProfileRef" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.String,
-          jobId: S.String,
-          repository: S.String,
-          runId: S.String,
-          workflowName: S.String,
-          jobName: S.String,
-          conclusion: S.String,
-          jobUrl: S.String,
-          senderLogin: S.String,
-          ref: S.String,
+          tenantId: S.String.pipe(S.withDecodingDefaultKey("")),
+          jobId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          repository: S.String.pipe(S.withDecodingDefaultKey("")),
+          runId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          workflowName: S.String.pipe(S.withDecodingDefaultKey("")),
+          jobName: S.String.pipe(S.withDecodingDefaultKey("")),
+          conclusion: S.String.pipe(S.withDecodingDefaultKey("")),
+          jobUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          senderLogin: S.String.pipe(S.withDecodingDefaultKey("")),
+          ref: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           queuedAt: S.optional(S.String),
           startedAt: S.optional(S.String),
@@ -349,21 +349,21 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(17, __c2, 1)),
-          op: S.optional(S.String),
+          values: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           timeRange: S.optional(__S(16, __c2, 0)),
           conclusion: S.optional(__S(18, __c2, 2)),
           repository: S.optional(__S(18, __c2, 2)),
           senderLogin: S.optional(__S(18, __c2, 2)),
-          hasNotStarted: S.optional(S.Boolean),
-          hasNotFinished: S.optional(S.Boolean),
+          hasNotStarted: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hasNotFinished: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -377,8 +377,8 @@ function __c2(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          jobs: __S(20, __c2, 4),
-          paginationCursor: S.String,
+          jobs: __S(20, __c2, 4).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListJobsResponse" });
   }

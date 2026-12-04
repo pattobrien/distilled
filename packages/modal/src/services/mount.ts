@@ -154,7 +154,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          sha256HexHashes: S.optional(__S(0, __c0, 0)),
+          sha256HexHashes: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -166,7 +166,7 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          missingSha256HexHashes: __S(0, __c0, 0),
+          missingSha256HexHashes: __S(0, __c0, 0).pipe(S.withDecodingDefaultKey([])),
           checkedAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "MountBatchedCheckExistenceResponse" });
@@ -177,8 +177,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          filename: S.optional(S.String),
-          sha256Hex: S.optional(S.String),
+          filename: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sha256Hex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           size: S.optional(S.String),
           mode: S.optional(S.Number),
         }),
@@ -188,12 +188,16 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          deploymentName: S.optional(S.String),
-          namespace: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          objectCreationType: S.optional(S.String),
-          files: S.optional(__S(9, __c1, 1)),
-          appId: S.optional(S.String),
+          deploymentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          namespace: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEPLOYMENT_NAMESPACE_UNSPECIFIED"),
+          ),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          objectCreationType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
+          ),
+          files: S.optional(__S(9, __c1, 1)).pipe(S.withDecodingDefaultKey([])),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           earliestCheckedAt: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/MountGetOrCreate", code: 200 }),
@@ -202,13 +206,13 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          contentChecksumSha256Hex: S.String,
+          contentChecksumSha256Hex: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "MountHandleMetadata" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          mountId: S.String,
+          mountId: S.String.pipe(S.withDecodingDefaultKey("")),
           handleMetadata: S.optional(__S(11, __c1, 3)),
         }),
       ).annotate({ identifier: "MountGetOrCreateResponse" });
@@ -219,7 +223,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sha256Hex: S.optional(S.String),
+          sha256Hex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           data: S.optional(S.String),
           dataBlobId: S.optional(S.String),
         }).pipe(
@@ -229,7 +233,7 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          exists: S.Boolean,
+          exists: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           checkedAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "MountPutFileResponse" });

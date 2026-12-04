@@ -122,7 +122,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()),
+          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -135,8 +135,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          publicKey: S.String,
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          publicKey: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetPublicKeyResponse" });
   }
@@ -146,8 +146,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()),
-          message: S.optional(S.String),
+          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          message: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -164,8 +164,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String,
-          signature: S.String,
+          keyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          signature: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SignAsymmetricSignatureCryptoResponse" });
   }
@@ -175,8 +175,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()),
-          hash: S.optional(S.String),
+          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          hash: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

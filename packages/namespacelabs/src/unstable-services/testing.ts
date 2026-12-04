@@ -169,6 +169,109 @@ export interface GetTestRunResponse {
   summary?: TestRunSummary | undefined;
   metadata: StringMap;
 }
+export type TestStatus =
+  | "TEST_STATUS_UNKNOWN"
+  | "TEST_STATUS_PASSED"
+  | "TEST_STATUS_FAILED"
+  | "TEST_STATUS_SKIPPED"
+  | "TEST_STATUS_ERROR";
+export interface ListTestResultsRequest {
+  /** The run ID to list results for. */
+  runId?: string | undefined;
+  /** Optional: filter by target pattern (supports wildcards). */
+  targetPattern?: string | undefined;
+  /** Optional: filter by status. */
+  status?: TestStatus | (string & {}) | undefined;
+}
+export interface TestCase {
+  /** Name of the test case (e.g., "TestFooBar", "test_user_creation"). */
+  name: string;
+  /** Status of this test case. */
+  status: TestStatus;
+  /** When the test case started execution. */
+  startedAt?: string | undefined;
+  /** When the test case completed execution. */
+  completedAt?: string | undefined;
+  /** Optional error message if the test failed. */
+  errorMessage: string;
+  /** Optional stack trace or detailed failure information. */
+  failureDetails: string;
+  /** Optional user-provided labels (e.g., subtest information, parameters). */
+  labels: LabelList;
+}
+export type TestCaseList = Array<TestCase>;
+export interface TestResult {
+  runId: string;
+  target: string;
+  status: TestStatus;
+  startedAt?: string | undefined;
+  completedAt?: string | undefined;
+  duration?: string | undefined;
+  testCases: TestCaseList;
+  metadata: StringMap;
+}
+export type TestResultList = Array<TestResult>;
+export interface ListTestResultsChunk {
+  results: TestResultList;
+}
+export type ListTestResultsChunkList = Array<ListTestResultsChunk>;
+export interface ListTestResultsStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: ListTestResultsChunkList;
+}
+export interface ListTestRunsRequest {
+  /** Optional: filter by run identifier (e.g., commit SHA). */
+  runIdentifier?: string | undefined;
+  /** Optional: filter by status. */
+  status?: TestRunStatus | (string & {}) | undefined;
+  /** Optional: maximum number of entries to return. */
+  maxEntries?: number | undefined;
+  /** Optional: only return runs created after this time. */
+  createdAfter?: string | undefined;
+  /** Optional: only return runs created before this time. */
+  createdBefore?: string | undefined;
+}
+export interface TestRun {
+  runId: string;
+  runIdentifier: string;
+  status: TestRunStatus;
+  createdAt?: string | undefined;
+  completedAt?: string | undefined;
+  environment?: TestEnvironment | undefined;
+  summary?: TestRunSummary | undefined;
+  metadata: StringMap;
+}
+export type TestRunList = Array<TestRun>;
+export interface ListTestRunsChunk {
+  runs: TestRunList;
+}
+export type ListTestRunsChunkList = Array<ListTestRunsChunk>;
+export interface ListTestRunsStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: ListTestRunsChunkList;
+}
+export interface StreamTestLogsRequest {
+  /** The run ID for this test run. */
+  runId?: string | undefined;
+  /** The test target to retrieve logs for. */
+  target?: string | undefined;
+}
+export interface LogEntry {
+  timestamp?: string | undefined;
+  /** E.g., "stdout", "stderr" */
+  stream: string;
+  /** The log content. */
+  content: string;
+}
+export type LogEntryList = Array<LogEntry>;
+export interface StreamTestLogsChunk {
+  entries: LogEntryList;
+}
+export type StreamTestLogsChunkList = Array<StreamTestLogsChunk>;
+export interface StreamTestLogsStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: StreamTestLogsChunkList;
+}
 export type CompleteTestRunError =
   | InvalidArgument
   | FailedPrecondition
@@ -185,8 +288,8 @@ export const completeTestRun: API.OperationMethod<
   CompleteTestRunError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CompleteTestRunRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<CompleteTestRunResponse>,
+  input: __S(24, __c3, 0) as any as S.Schema<CompleteTestRunRequest>,
+  output: __S(25, __c3, 1) as any as S.Schema<CompleteTestRunResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -219,8 +322,8 @@ export const createTestRun: API.OperationMethod<
   CreateTestRunError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(10, __c2, 2) as any as S.Schema<CreateTestRunRequest>,
-  output: __S(11, __c2, 3) as any as S.Schema<CreateTestRunResponse>,
+  input: __S(40, __c5, 0) as any as S.Schema<CreateTestRunRequest>,
+  output: __S(41, __c5, 1) as any as S.Schema<CreateTestRunResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -253,8 +356,8 @@ export const getTestRun: API.OperationMethod<
   GetTestRunError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c4, 0) as any as S.Schema<GetTestRunRequest>,
-  output: __S(17, __c4, 1) as any as S.Schema<GetTestRunResponse>,
+  input: __S(72, __c9, 0) as any as S.Schema<GetTestRunRequest>,
+  output: __S(80, __c10, 0) as any as S.Schema<GetTestRunResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -271,15 +374,258 @@ export const getTestRun: API.OperationMethod<
   span: "GetTestRun",
 }));
 
+export type ListTestResultsError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Lists test results for a specific test run. */
+export const listTestResults: API.StreamingOperationMethod<
+  ListTestResultsRequest,
+  ListTestResultsStream,
+  ListTestResultsError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(0, __c0, 0) as any as S.Schema<ListTestResultsRequest>,
+  output: __S(7, __c0, 7) as any as S.Schema<ListTestResultsStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "ListTestResults",
+}));
+
+export type ListTestRunsError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Lists test runs with optional filtering. */
+export const listTestRuns: API.StreamingOperationMethod<
+  ListTestRunsRequest,
+  ListTestRunsStream,
+  ListTestRunsError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(8, __c1, 0) as any as S.Schema<ListTestRunsRequest>,
+  output: __S(12, __c1, 4) as any as S.Schema<ListTestRunsStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "ListTestRuns",
+}));
+
+export type StreamTestLogsError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Retrieves logs for a test target. */
+export const streamTestLogs: API.StreamingOperationMethod<
+  StreamTestLogsRequest,
+  StreamTestLogsStream,
+  StreamTestLogsError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(16, __c2, 0) as any as S.Schema<StreamTestLogsRequest>,
+  output: __S(21, __c2, 5) as any as S.Schema<StreamTestLogsStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "StreamTestLogs",
+}));
+
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.optional(S.String),
-          status: S.optional(S.String),
-          summary: S.optional(__S(4, __c1, 0)),
+          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          targetPattern: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("TEST_STATUS_UNKNOWN")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.testing.v1beta.TestResultsService/ListTestResults",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListTestResultsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("TEST_STATUS_UNKNOWN")),
+          startedAt: S.optional(S.String),
+          completedAt: S.optional(S.String),
+          errorMessage: S.String.pipe(S.withDecodingDefaultKey("")),
+          failureDetails: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "TestCase" });
+    case 2:
+      return S.Array(__S(1, __c0, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          runId: S.String.pipe(S.withDecodingDefaultKey("")),
+          target: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("TEST_STATUS_UNKNOWN")),
+          startedAt: S.optional(S.String),
+          completedAt: S.optional(S.String),
+          duration: S.optional(S.String),
+          testCases: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
+          metadata: __S(56, __c7, 0).pipe(S.withDecodingDefaultKey({})),
+        }),
+      ).annotate({ identifier: "TestResult" });
+    case 4:
+      return S.Array(__S(3, __c0, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          results: __S(4, __c0, 4).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "ListTestResultsChunk" });
+    case 6:
+      return S.Array(__S(5, __c0, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(6, __c0, 6),
+        }),
+      ).annotate({ identifier: "ListTestResultsStream" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          runIdentifier: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("TEST_RUN_STATUS_UNKNOWN")),
+          maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          createdAfter: S.optional(S.String),
+          createdBefore: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.testing.v1beta.TestResultsService/ListTestRuns",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListTestRunsRequest" });
+    case 1:
+      return S.Array(__S(80, __c10, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          runs: __S(9, __c1, 1).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "ListTestRunsChunk" });
+    case 3:
+      return S.Array(__S(10, __c1, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(11, __c1, 3),
+        }),
+      ).annotate({ identifier: "ListTestRunsStream" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          target: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.testing.v1beta.TestResultsService/StreamTestLogs",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "StreamTestLogsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          timestamp: S.optional(S.String),
+          stream: S.String.pipe(S.withDecodingDefaultKey("")),
+          content: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "LogEntry" });
+    case 2:
+      return S.Array(__S(17, __c2, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          entries: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "StreamTestLogsChunk" });
+    case 4:
+      return S.Array(__S(19, __c2, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(20, __c2, 4),
+        }),
+      ).annotate({ identifier: "StreamTestLogsStream" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("TEST_RUN_STATUS_UNKNOWN")),
+          summary: S.optional(__S(32, __c4, 0)),
           completedAt: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -293,42 +639,33 @@ function __c0(j: number): any {
       return S.suspend(() => S.Struct({})).annotate({ identifier: "CompleteTestRunResponse" });
   }
 }
-function __c1(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          totalTargets: S.optional(S.Number),
-          passedTargets: S.optional(S.Number),
-          failedTargets: S.optional(S.Number),
-          skippedTargets: S.optional(S.Number),
-          errorTargets: S.optional(S.Number),
-          totalTestCases: S.optional(S.Number),
-          passedTestCases: S.optional(S.Number),
-          failedTestCases: S.optional(S.Number),
-          skippedTestCases: S.optional(S.Number),
+          totalTargets: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          passedTargets: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          failedTargets: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          skippedTargets: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          errorTargets: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          totalTestCases: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          passedTestCases: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          failedTestCases: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          skippedTestCases: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           totalDuration: S.optional(S.String),
         }),
       ).annotate({ identifier: "TestRunSummary" });
   }
 }
-function __c2(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "Label" });
-    case 1:
-      return S.Array(__S(8, __c2, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          runIdentifier: S.optional(S.String),
-          labels: S.optional(__S(9, __c2, 1)),
-          environment: S.optional(__S(13, __c3, 1)),
+          runIdentifier: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(49, __c6, 1)).pipe(S.withDecodingDefaultKey([])),
+          environment: S.optional(__S(64, __c8, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -337,34 +674,51 @@ function __c2(j: number): any {
           }),
         ),
       ).annotate({ identifier: "CreateTestRunRequest" });
-    case 3:
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          runId: S.String,
+          runId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateTestRunResponse" });
   }
 }
-function __c3(j: number): any {
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "Label" });
+    case 1:
+      return S.Array(__S(48, __c6, 0));
+  }
+}
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.String);
-    case 1:
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          platform: S.optional(S.String),
-          runtimeVersion: S.optional(S.String),
-          properties: S.optional(__S(12, __c3, 0)),
+          platform: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          runtimeVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          properties: S.optional(__S(56, __c7, 0)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "TestEnvironment" });
   }
 }
-function __c4(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.optional(S.String),
+          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -373,17 +727,21 @@ function __c4(j: number): any {
           }),
         ),
       ).annotate({ identifier: "GetTestRunRequest" });
-    case 1:
+  }
+}
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.String,
-          runIdentifier: S.String,
-          status: S.String,
+          runId: S.String.pipe(S.withDecodingDefaultKey("")),
+          runIdentifier: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("TEST_RUN_STATUS_UNKNOWN")),
           createdAt: S.optional(S.String),
           completedAt: S.optional(S.String),
-          environment: S.optional(__S(13, __c3, 1)),
-          summary: S.optional(__S(4, __c1, 0)),
-          metadata: __S(12, __c3, 0),
+          environment: S.optional(__S(64, __c8, 0)),
+          summary: S.optional(__S(32, __c4, 0)),
+          metadata: __S(56, __c7, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "GetTestRunResponse" });
   }

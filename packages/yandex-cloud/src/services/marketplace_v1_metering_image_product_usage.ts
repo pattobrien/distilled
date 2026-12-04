@@ -97,9 +97,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          uuid: S.optional(S.String),
-          skuId: S.optional(S.String),
-          quantity: S.optional(S.String),
+          uuid: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          skuId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          quantity: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           timestamp: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsageRecord" });
@@ -108,9 +108,9 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          validateOnly: S.optional(S.Boolean),
-          productId: S.optional(S.String),
-          usageRecords: S.optional(__S(1, __c0, 1)),
+          validateOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          productId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          usageRecords: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -123,7 +123,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          uuid: S.String,
+          uuid: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AcceptedUsageRecord" });
     case 4:
@@ -131,8 +131,8 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          uuid: S.String,
-          reason: S.String,
+          uuid: S.String.pipe(S.withDecodingDefaultKey("")),
+          reason: S.String.pipe(S.withDecodingDefaultKey("REASON_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "RejectedUsageRecord" });
     case 6:
@@ -140,8 +140,8 @@ function __c0(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          accepted: __S(4, __c0, 4),
-          rejected: __S(6, __c0, 6),
+          accepted: __S(4, __c0, 4).pipe(S.withDecodingDefaultKey([])),
+          rejected: __S(6, __c0, 6).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "WriteImageProductUsageResponse" });
   }

@@ -61,9 +61,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          brokerId: S.String.pipe(T.Label()),
-          topic: S.optional(S.String),
-          data: S.optional(S.String),
+          brokerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          topic: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

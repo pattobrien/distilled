@@ -137,11 +137,16 @@ export interface ResourceOptionsRedirectOptions {
   redirectHttpsToHttp?: ResourceOptionsBoolOption | undefined;
 }
 /** A set of the string parameters. */
-export type ResourceOptionsStringOption = ResourceOptionsInt64Option;
+export interface ResourceOptionsStringOption {
+  /** True - the option is enabled and its [value] is applied to the resource. False - the option is disabled and its default value is used for the resource. */
+  enabled?: boolean | undefined;
+  /** Value of the option. */
+  value?: string | undefined;
+}
 /** A set of the host parameters. */
 export interface ResourceOptionsHostOptions {
   /** Custom value for the Host header. Your server must be able to process requests with the chosen header. Default value (if [StringOption.enabled] is `false`) is [Resource.cname]. */
-  host?: ResourceOptionsInt64Option | undefined;
+  host?: ResourceOptionsStringOption | undefined;
   /** Using [BoolOption]. Choose the Forward Host header option if is important to send in the request to the Origin the same Host header as was sent in the request to CDN server. */
   forwardHostHeader?: ResourceOptionsBoolOption | undefined;
 }
@@ -265,7 +270,7 @@ export interface ResourceOptions {
   /** Set up custom headers that CDN servers send in requests to origins. The Header name field can contain letters (A-Z, a-z), numbers (0-9), dashes (-) and underscores (_). The Value field can contain letters (A-Z, a-z), numbers (0-9), dashes (-), underscores (_), slashes (/), colons (:), equal (=), dots (.), and spaces. */
   staticRequestHeaders?: ResourceOptionsStringsMapOption | undefined;
   /** Wildcard additional CNAME. If a resource has a wildcard additional CNAME, you can use your own certificate for content delivery via HTTPS. Read-only. */
-  customServerName?: ResourceOptionsInt64Option | undefined;
+  customServerName?: ResourceOptionsStringOption | undefined;
   /** Using [BoolOption] for ignoring cookie. */
   ignoreCookie?: ResourceOptionsBoolOption | undefined;
   /** Changing or redirecting query paths. */
@@ -675,7 +680,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OriginNamedMeta" });
     case 1:
@@ -690,7 +695,7 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          source: S.optional(S.String),
+          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           meta: S.optional(__S(1, __c0, 1)),
         }),
       ).annotate({ identifier: "ResourceOriginParams" });
@@ -705,17 +710,19 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          cname: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cname: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           origin: S.optional(__S(3, __c0, 3)),
           secondaryHostnames: S.optional(__S(96, __c3, 0)),
-          originProtocol: S.optional(S.String),
+          originProtocol: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ORIGIN_PROTOCOL_UNSPECIFIED"),
+          ),
           active: S.optional(S.Boolean),
-          options: S.optional(__S(86, __c2, 22)),
+          options: S.optional(__S(87, __c2, 23)),
           sslCertificate: S.optional(__S(97, __c3, 1)),
-          labels: S.optional(__S(67, __c2, 3)),
-          providerType: S.optional(S.String),
-          tls: S.optional(__S(88, __c2, 24)),
+          labels: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey({})),
+          providerType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tls: S.optional(__S(89, __c2, 25)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -734,20 +741,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(32, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(32, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(33, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -760,7 +767,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OriginBalancerMeta" });
     case 1:
@@ -768,8 +775,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          value: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          value: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ResourceOptionsBoolOption" });
     case 3:
@@ -777,8 +784,8 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          simpleValue: S.optional(S.String),
-          customValues: S.optional(__S(67, __c2, 3)),
+          simpleValue: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          customValues: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "ResourceOptionsCachingTimes" });
     case 5:
@@ -786,21 +793,21 @@ function __c2(j: number): any {
         S.Struct({
           value: S.optional(__S(68, __c2, 4)),
           defaultValue: S.optional(S.String),
-          enabled: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ResourceOptionsEdgeCacheSettings" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          value: S.optional(S.String),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "ResourceOptionsInt64Option" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          value: S.optional(__S(65, __c2, 1)),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          value: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ResourceOptionsStringsListOption" });
     case 8:
@@ -829,87 +836,98 @@ function __c2(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
-          host: S.optional(__S(70, __c2, 6)),
-          forwardHostHeader: S.optional(__S(66, __c2, 2)),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
-      ).annotate({ identifier: "ResourceOptionsHostOptions" });
+      ).annotate({ identifier: "ResourceOptionsStringOption" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          value: S.optional(__S(67, __c2, 3)),
+          host: S.optional(__S(75, __c2, 11)),
+          forwardHostHeader: S.optional(__S(66, __c2, 2)),
         }),
-      ).annotate({ identifier: "ResourceOptionsStringsMapOption" });
+      ).annotate({ identifier: "ResourceOptionsHostOptions" });
     case 13:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          body: S.optional(S.String),
-          flag: S.optional(S.String),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          value: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey({})),
         }),
-      ).annotate({ identifier: "ResourceOptionsRewriteOption" });
+      ).annotate({ identifier: "ResourceOptionsStringsMapOption" });
     case 14:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          key: S.optional(S.String),
-          type: S.optional(S.String),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          body: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          flag: S.optional(S.String).pipe(S.withDecodingDefaultKey("REWRITE_FLAG_UNSPECIFIED")),
         }),
-      ).annotate({ identifier: "ResourceOptionsSecureKeyOption" });
+      ).annotate({ identifier: "ResourceOptionsRewriteOption" });
     case 15:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          policyType: S.optional(S.String),
-          exceptedValues: S.optional(__S(65, __c2, 1)),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SECURE_KEY_URL_TYPE_UNSPECIFIED"),
+          ),
         }),
-      ).annotate({ identifier: "ResourceOptionsIPAddressACLOption" });
+      ).annotate({ identifier: "ResourceOptionsSecureKeyOption" });
     case 16:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          codes: S.optional(__S(65, __c2, 1)),
-          useCustomHost: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          policyType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("POLICY_TYPE_UNSPECIFIED"),
+          ),
+          exceptedValues: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
-      ).annotate({ identifier: "ResourceOptionsFollowRedirectsOption" });
+      ).annotate({ identifier: "ResourceOptionsIPAddressACLOption" });
     case 17:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          codes: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          useCustomHost: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
-      ).annotate({ identifier: "ResourceOptionsWebsocketsOption" });
+      ).annotate({ identifier: "ResourceOptionsFollowRedirectsOption" });
     case 18:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          headers: S.optional(__S(65, __c2, 1)),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
-      ).annotate({ identifier: "ResourceOptionsHeaderFilterOption" });
+      ).annotate({ identifier: "ResourceOptionsWebsocketsOption" });
     case 19:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          mode: S.optional(S.String),
-          countries: S.optional(__S(65, __c2, 1)),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          headers: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
-      ).annotate({ identifier: "ResourceOptionsGeoACLOption" });
+      ).annotate({ identifier: "ResourceOptionsHeaderFilterOption" });
     case 20:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          mode: S.optional(S.String),
-          referrers: S.optional(__S(65, __c2, 1)),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          mode: S.optional(S.String).pipe(S.withDecodingDefaultKey("MODE_UNSPECIFIED")),
+          countries: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
-      ).annotate({ identifier: "ResourceOptionsReferrerACLOption" });
+      ).annotate({ identifier: "ResourceOptionsGeoACLOption" });
     case 21:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          code: S.optional(S.String),
-          content: S.optional(S.String),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          mode: S.optional(S.String).pipe(S.withDecodingDefaultKey("MODE_UNSPECIFIED")),
+          referrers: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "ResourceOptionsReferrerACLOption" });
+    case 22:
+      return S.suspend(() =>
+        S.Struct({
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          code: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          content: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ResourceOptionsStaticResponseOption" });
-    case 22:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           disableCache: S.optional(__S(66, __c2, 2)),
@@ -920,37 +938,37 @@ function __c2(j: number): any {
           slice: S.optional(__S(66, __c2, 2)),
           compressionOptions: S.optional(__S(73, __c2, 9)),
           redirectOptions: S.optional(__S(74, __c2, 10)),
-          hostOptions: S.optional(__S(75, __c2, 11)),
-          staticHeaders: S.optional(__S(76, __c2, 12)),
+          hostOptions: S.optional(__S(76, __c2, 12)),
+          staticHeaders: S.optional(__S(77, __c2, 13)),
           cors: S.optional(__S(71, __c2, 7)),
           stale: S.optional(__S(71, __c2, 7)),
           allowedHttpMethods: S.optional(__S(71, __c2, 7)),
           proxyCacheMethodsSet: S.optional(__S(66, __c2, 2)),
           disableProxyForceRanges: S.optional(__S(66, __c2, 2)),
-          staticRequestHeaders: S.optional(__S(76, __c2, 12)),
-          customServerName: S.optional(__S(70, __c2, 6)),
+          staticRequestHeaders: S.optional(__S(77, __c2, 13)),
+          customServerName: S.optional(__S(75, __c2, 11)),
           ignoreCookie: S.optional(__S(66, __c2, 2)),
-          rewrite: S.optional(__S(77, __c2, 13)),
-          secureKey: S.optional(__S(78, __c2, 14)),
-          ipAddressAcl: S.optional(__S(79, __c2, 15)),
-          followRedirects: S.optional(__S(80, __c2, 16)),
-          websockets: S.optional(__S(81, __c2, 17)),
-          headerFilter: S.optional(__S(82, __c2, 18)),
-          geoAcl: S.optional(__S(83, __c2, 19)),
-          referrerAcl: S.optional(__S(84, __c2, 20)),
-          staticResponse: S.optional(__S(85, __c2, 21)),
+          rewrite: S.optional(__S(78, __c2, 14)),
+          secureKey: S.optional(__S(79, __c2, 15)),
+          ipAddressAcl: S.optional(__S(80, __c2, 16)),
+          followRedirects: S.optional(__S(81, __c2, 17)),
+          websockets: S.optional(__S(82, __c2, 18)),
+          headerFilter: S.optional(__S(83, __c2, 19)),
+          geoAcl: S.optional(__S(84, __c2, 20)),
+          referrerAcl: S.optional(__S(85, __c2, 21)),
+          staticResponse: S.optional(__S(86, __c2, 22)),
         }),
       ).annotate({ identifier: "ResourceOptions" });
-    case 23:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           cm: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "SSLCertificateData" });
-    case 24:
+    case 25:
       return S.suspend(() =>
         S.Struct({
-          profile: S.optional(S.String),
+          profile: S.optional(S.String).pipe(S.withDecodingDefaultKey("PROFILE_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "TLS" });
   }
@@ -960,14 +978,16 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(65, __c2, 1)),
+          values: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "SecondaryHostnames" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.optional(S.String),
-          data: S.optional(__S(87, __c2, 23)),
+          type: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SSL_CERTIFICATE_TYPE_UNSPECIFIED"),
+          ),
+          data: S.optional(__S(88, __c2, 24)),
         }),
       ).annotate({ identifier: "SSLTargetCertificate" });
   }
@@ -977,7 +997,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -994,7 +1014,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1007,8 +1027,8 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cname: S.String,
-          folderId: S.String,
+          cname: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetProviderCNameResponse" });
   }
@@ -1018,7 +1038,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1035,30 +1055,30 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          status: S.String,
-          data: S.optional(__S(87, __c2, 23)),
+          type: S.String.pipe(S.withDecodingDefaultKey("SSL_CERTIFICATE_TYPE_UNSPECIFIED")),
+          status: S.String.pipe(S.withDecodingDefaultKey("SSL_CERTIFICATE_STATUS_UNSPECIFIED")),
+          data: S.optional(__S(88, __c2, 24)),
         }),
       ).annotate({ identifier: "SSLCertificate" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
-          cname: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          cname: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          active: S.Boolean,
-          options: S.optional(__S(86, __c2, 22)),
-          secondaryHostnames: __S(65, __c2, 1),
-          originGroupId: S.String,
-          originGroupName: S.String,
-          originProtocol: S.String,
+          active: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          options: S.optional(__S(87, __c2, 23)),
+          secondaryHostnames: __S(65, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          originGroupId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          originGroupName: S.String.pipe(S.withDecodingDefaultKey("")),
+          originProtocol: S.String.pipe(S.withDecodingDefaultKey("ORIGIN_PROTOCOL_UNSPECIFIED")),
           sslCertificate: S.optional(__S(224, __c7, 0)),
-          labels: __S(67, __c2, 3),
-          providerType: S.String,
-          providerCname: S.String,
-          tls: S.optional(__S(88, __c2, 24)),
+          labels: __S(67, __c2, 3).pipe(S.withDecodingDefaultKey({})),
+          providerType: S.String.pipe(S.withDecodingDefaultKey("")),
+          providerCname: S.String.pipe(S.withDecodingDefaultKey("")),
+          tls: S.optional(__S(89, __c2, 25)),
         }),
       ).annotate({ identifier: "GetResourceResponse" });
   }
@@ -1068,9 +1088,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1085,8 +1105,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resources: __S(257, __c8, 1),
-          nextPageToken: S.String,
+          resources: __S(257, __c8, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListResourcesResponse" });
   }
@@ -1096,16 +1116,18 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           originGroupId: S.optional(S.String),
           secondaryHostnames: S.optional(__S(96, __c3, 0)),
-          options: S.optional(__S(86, __c2, 22)),
-          originProtocol: S.optional(S.String),
+          options: S.optional(__S(87, __c2, 23)),
+          originProtocol: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ORIGIN_PROTOCOL_UNSPECIFIED"),
+          ),
           active: S.optional(S.Boolean),
           sslCertificate: S.optional(__S(97, __c3, 1)),
-          labels: S.optional(__S(67, __c2, 3)),
-          removeLabels: S.optional(S.Boolean),
-          tls: S.optional(__S(88, __c2, 24)),
+          labels: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey({})),
+          removeLabels: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          tls: S.optional(__S(89, __c2, 25)),
           updateMask: S.optional(S.String),
         }).pipe(
           T.Http({

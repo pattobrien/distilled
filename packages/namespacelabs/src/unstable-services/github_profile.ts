@@ -89,6 +89,24 @@ export class ResourceExhausted
     [{ status: 429 }],
   ) {}
 
+/** No runner profile has this id. */
+export class RunnerProfileNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<RunnerProfileNotFound>()("RunnerProfileNotFound", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError, C.withNotFoundError),
+    [
+      { status: 404, body: { "/code": "not_found" }, message: { includes: "profile not found" } },
+      {
+        status: 404,
+        body: { "/code": "not_found" },
+        message: { includes: "failed to find profile" },
+      },
+    ],
+  ) {}
+
 export class Unauthenticated
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Unauthenticated>()("Unauthenticated", {
@@ -324,8 +342,8 @@ export const createProfile: API.OperationMethod<
   CreateProfileError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<CreateProfileRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<CreateProfileResponse>,
+  input: __S(48, __c3, 0) as any as S.Schema<CreateProfileRequest>,
+  output: __S(96, __c6, 0) as any as S.Schema<CreateProfileResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -350,6 +368,7 @@ export type DeleteProfileError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RunnerProfileNotFound
   | NamespaceLabsOpError;
 /** Deletes a runner profile. Active runners using this profile will continue to run, but no new runners will be created with it. */
 export const deleteProfile: API.OperationMethod<
@@ -358,8 +377,8 @@ export const deleteProfile: API.OperationMethod<
   DeleteProfileError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<DeleteProfileRequest>,
-  output: __S(97, __c6, 1) as any as S.Schema<DeleteProfileResponse>,
+  input: __S(112, __c7, 0) as any as S.Schema<DeleteProfileRequest>,
+  output: __S(113, __c7, 1) as any as S.Schema<DeleteProfileResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -368,6 +387,7 @@ export const deleteProfile: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RunnerProfileNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -392,8 +412,8 @@ export const listProfiles: API.OperationMethod<
   ListProfilesError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<ListProfilesRequest>,
-  output: __S(114, __c7, 2) as any as S.Schema<ListProfilesResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<ListProfilesRequest>,
+  output: __S(2, __c0, 2) as any as S.Schema<ListProfilesResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -418,6 +438,7 @@ export type RebuildProfileImageError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RunnerProfileNotFound
   | NamespaceLabsOpError;
 /** Triggers the rebuild of the custom base image of a runner profile. */
 export const rebuildProfileImage: API.OperationMethod<
@@ -426,8 +447,8 @@ export const rebuildProfileImage: API.OperationMethod<
   RebuildProfileImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<RebuildProfileImageRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<RebuildProfileImageResponse>,
+  input: __S(16, __c1, 0) as any as S.Schema<RebuildProfileImageRequest>,
+  output: __S(17, __c1, 1) as any as S.Schema<RebuildProfileImageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -436,6 +457,7 @@ export const rebuildProfileImage: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RunnerProfileNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -452,6 +474,7 @@ export type UpdateProfileError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RunnerProfileNotFound
   | NamespaceLabsOpError;
 /** Updates an existing runner profile. The update can be conditional based on the current version to prevent concurrent modifications. */
 export const updateProfile: API.OperationMethod<
@@ -460,8 +483,8 @@ export const updateProfile: API.OperationMethod<
   UpdateProfileError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c1, 0) as any as S.Schema<UpdateProfileRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<UpdateProfileResponse>,
+  input: __S(32, __c2, 0) as any as S.Schema<UpdateProfileRequest>,
+  output: __S(96, __c6, 0) as any as S.Schema<UpdateProfileResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -470,6 +493,7 @@ export const updateProfile: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RunnerProfileNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -480,228 +504,6 @@ export const updateProfile: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          profileId: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.github.v1beta.ProfileService/RebuildProfileImage",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "RebuildProfileImageRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          status: S.optional(__S(71, __c4, 7)),
-        }),
-      ).annotate({ identifier: "RebuildProfileImageResponse" });
-  }
-}
-function __c1(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          profileId: S.optional(S.String),
-          spec: S.optional(__S(88, __c5, 8)),
-          updateVersion: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.github.v1beta.ProfileService/UpdateProfile",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "UpdateProfileRequest" });
-  }
-}
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          spec: S.optional(__S(88, __c5, 8)),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.github.v1beta.ProfileService/CreateProfile",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateProfileRequest" });
-  }
-}
-function __c3(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          profile: S.optional(__S(89, __c5, 9)),
-        }),
-      ).annotate({ identifier: "CreateProfileResponse" });
-  }
-}
-function __c4(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          aptPackage: S.optional(__S(64, __c4, 0)),
-        }),
-      ).annotate({ identifier: "UbuntuBaseImageSpec" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          dockerfileContent: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "DockerBaseImageSpec" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          ubuntuSpec: S.optional(__S(65, __c4, 1)),
-          dockerSpec: S.optional(__S(66, __c4, 2)),
-        }),
-      ).annotate({ identifier: "CustomRunnerImageSpec" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          imageRef: S.String,
-          status: S.String,
-          lastBuildError: S.String,
-          startedBuildAt: S.optional(S.String),
-          builtAt: S.optional(S.String),
-          lastErrorAt: S.optional(S.String),
-          buildRef: S.String,
-        }),
-      ).annotate({ identifier: "CustomRunnerImageStatus" });
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          imageSpec: S.optional(__S(67, __c4, 3)),
-          imageStatus: S.optional(__S(68, __c4, 4)),
-        }),
-      ).annotate({ identifier: "CustomRunnerImage" });
-    case 6:
-      return S.Array(__S(69, __c4, 5));
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          customRunnerImage: __S(70, __c4, 6),
-        }),
-      ).annotate({ identifier: "RunnerProfileStatus" });
-  }
-}
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "Label" });
-    case 1:
-      return S.Array(__S(80, __c5, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          virtualCpu: S.optional(S.Number),
-          memoryMegabytes: S.optional(S.Number),
-          machineArch: S.optional(S.String),
-          os: S.optional(S.String),
-          selectors: S.optional(__S(81, __c5, 1)),
-        }),
-      ).annotate({ identifier: "InstanceShape" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          volumeSizeGb: S.optional(S.Number),
-          volumeReservedSizeGb: S.optional(S.Number),
-          bundledContainerCache: S.optional(S.Boolean),
-          bundledBuildkitCache: S.optional(S.Boolean),
-          bundledGitMirror: S.optional(S.Boolean),
-          bundledRunnerToolsCache: S.optional(S.Boolean),
-          bundledRunnerActionsCache: S.optional(S.Boolean),
-          allowCommitFromBranch: S.optional(__S(64, __c4, 0)),
-        }),
-      ).annotate({ identifier: "CacheVolumeSettings" });
-    case 4:
-      return S.Array(__S(83, __c5, 3));
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          egress: S.optional(S.String),
-          egressDomainAllowList: S.optional(__S(64, __c4, 0)),
-          advisory: S.optional(S.Boolean),
-          egressPolicyTag: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "NetworkPolicy" });
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          resourceType: S.optional(S.String),
-          resourceId: S.optional(S.String),
-          actions: S.optional(__S(64, __c4, 0)),
-        }),
-      ).annotate({ identifier: "Permission" });
-    case 7:
-      return S.Array(__S(86, __c5, 6));
-    case 8:
-      return S.suspend(() =>
-        S.Struct({
-          tag: S.optional(S.String),
-          description: S.optional(S.String),
-          os: S.optional(S.String),
-          instanceShape: S.optional(__S(82, __c5, 2)),
-          cacheVolumeSettings: S.optional(__S(84, __c5, 4)),
-          builderMode: S.optional(S.String),
-          experimentalFeatures: S.optional(__S(64, __c4, 0)),
-          emoji: S.optional(S.String),
-          customRunnerImageSpec: S.optional(__S(67, __c4, 3)),
-          networkPolicy: S.optional(__S(85, __c5, 5)),
-          accessLevel: S.optional(S.String),
-          swapSizeMb: S.optional(S.Number),
-          customPermissions: S.optional(__S(87, __c5, 7)),
-        }),
-      ).annotate({ identifier: "RunnerProfileSpec" });
-    case 9:
-      return S.suspend(() =>
-        S.Struct({
-          profileId: S.String,
-          spec: S.optional(__S(88, __c5, 8)),
-          version: S.String,
-          createdAt: S.optional(S.String),
-          updatedAt: S.optional(S.String),
-          status: S.optional(__S(71, __c4, 7)),
-        }),
-      ).annotate({ identifier: "RunnerProfileWithStatus" });
-  }
-}
-function __c6(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          profileId: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.github.v1beta.ProfileService/DeleteProfile",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeleteProfileRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteProfileResponse" });
-  }
-}
-function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -718,9 +520,235 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          profiles: __S(113, __c7, 1),
+          profiles: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListProfilesResponse" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.github.v1beta.ProfileService/RebuildProfileImage",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "RebuildProfileImageRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          status: S.optional(__S(71, __c4, 7)),
+        }),
+      ).annotate({ identifier: "RebuildProfileImageResponse" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          spec: S.optional(__S(88, __c5, 8)),
+          updateVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.github.v1beta.ProfileService/UpdateProfile",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UpdateProfileRequest" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          spec: S.optional(__S(88, __c5, 8)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.github.v1beta.ProfileService/CreateProfile",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateProfileRequest" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          aptPackage: S.optional(__S(64, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "UbuntuBaseImageSpec" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          dockerfileContent: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "DockerBaseImageSpec" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          ubuntuSpec: S.optional(__S(65, __c4, 1)),
+          dockerSpec: S.optional(__S(66, __c4, 2)),
+        }),
+      ).annotate({ identifier: "CustomRunnerImageSpec" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          imageRef: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
+          lastBuildError: S.String.pipe(S.withDecodingDefaultKey("")),
+          startedBuildAt: S.optional(S.String),
+          builtAt: S.optional(S.String),
+          lastErrorAt: S.optional(S.String),
+          buildRef: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "CustomRunnerImageStatus" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          imageSpec: S.optional(__S(67, __c4, 3)),
+          imageStatus: S.optional(__S(68, __c4, 4)),
+        }),
+      ).annotate({ identifier: "CustomRunnerImage" });
+    case 6:
+      return S.Array(__S(69, __c4, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          customRunnerImage: __S(70, __c4, 6).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "RunnerProfileStatus" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "Label" });
+    case 1:
+      return S.Array(__S(80, __c5, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          virtualCpu: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          memoryMegabytes: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          machineArch: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          os: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          selectors: S.optional(__S(81, __c5, 1)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "InstanceShape" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          volumeSizeGb: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          volumeReservedSizeGb: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          bundledContainerCache: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          bundledBuildkitCache: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          bundledGitMirror: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          bundledRunnerToolsCache: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          bundledRunnerActionsCache: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          allowCommitFromBranch: S.optional(__S(64, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "CacheVolumeSettings" });
+    case 4:
+      return S.Array(__S(83, __c5, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          egress: S.optional(S.String).pipe(S.withDecodingDefaultKey("EGRESS_POLICY_UNKNOWN")),
+          egressDomainAllowList: S.optional(__S(64, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+          advisory: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          egressPolicyTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "NetworkPolicy" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          resourceType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actions: S.optional(__S(64, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "Permission" });
+    case 7:
+      return S.Array(__S(86, __c5, 6));
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          os: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceShape: S.optional(__S(82, __c5, 2)),
+          cacheVolumeSettings: S.optional(__S(84, __c5, 4)).pipe(S.withDecodingDefaultKey([])),
+          builderMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BUILDER_MODE_UNSPECIFIED"),
+          ),
+          experimentalFeatures: S.optional(__S(64, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+          emoji: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          customRunnerImageSpec: S.optional(__S(67, __c4, 3)),
+          networkPolicy: S.optional(__S(85, __c5, 5)),
+          accessLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_LEVEL_UNSPECIFIED"),
+          ),
+          swapSizeMb: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          customPermissions: S.optional(__S(87, __c5, 7)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "RunnerProfileSpec" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          profileId: S.String.pipe(S.withDecodingDefaultKey("")),
+          spec: S.optional(__S(88, __c5, 8)),
+          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          createdAt: S.optional(S.String),
+          updatedAt: S.optional(S.String),
+          status: S.optional(__S(71, __c4, 7)),
+        }),
+      ).annotate({ identifier: "RunnerProfileWithStatus" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          profile: S.optional(__S(89, __c5, 9)),
+        }),
+      ).annotate({ identifier: "CreateProfileResponse" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.github.v1beta.ProfileService/DeleteProfile",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeleteProfileRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteProfileResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

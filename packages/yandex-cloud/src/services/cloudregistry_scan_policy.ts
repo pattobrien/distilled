@@ -301,12 +301,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          scanLangPackages: S.optional(S.Boolean),
+          registryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scanLangPackages: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           rules: S.optional(__S(20, __c2, 4)),
-          disabled: S.optional(S.Boolean),
+          disabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -325,20 +325,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -353,17 +353,19 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          paths: S.optional(__S(16, __c2, 0)),
-          disabled: S.optional(S.Boolean),
+          paths: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          disabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "PushRule" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          amount: S.optional(S.String),
-          intervalUnit: S.optional(S.String),
-          paths: S.optional(__S(16, __c2, 0)),
-          disabled: S.optional(S.Boolean),
+          amount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          intervalUnit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("INTERVAL_UNIT_UNSPECIFIED"),
+          ),
+          paths: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          disabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ScheduledRule" });
     case 3:
@@ -372,7 +374,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           pushRule: S.optional(__S(17, __c2, 1)),
-          scheduleRules: S.optional(__S(19, __c2, 3)),
+          scheduleRules: S.optional(__S(19, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ScanRules" });
   }
@@ -382,7 +384,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scanPolicyId: S.String.pipe(T.Label()),
+          scanPolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -399,7 +401,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -416,20 +418,20 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scanLangPackages: S.Boolean,
+          scanLangPackages: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ScanPolicyOptions" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          registryId: S.String,
-          name: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           scanPolicyOptions: S.optional(__S(40, __c5, 0)),
           rules: S.optional(__S(20, __c2, 4)),
           createdAt: S.optional(S.String),
-          disabled: S.Boolean,
+          disabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetByRegistryResponse" });
   }
@@ -439,7 +441,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scanPolicyId: S.String.pipe(T.Label()),
+          scanPolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -456,13 +458,13 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scanPolicyId: S.String.pipe(T.Label()),
+          scanPolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          scanLangPackages: S.optional(S.Boolean),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scanLangPackages: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           rules: S.optional(__S(20, __c2, 4)),
-          disabled: S.optional(S.Boolean),
+          disabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "PATCH",

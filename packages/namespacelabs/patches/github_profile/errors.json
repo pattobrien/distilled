@@ -1,0 +1,67 @@
+{
+  "description": "The runner profile operations answer a profile id that no profile has with the generic Connect `not_found`. DeleteProfile answers HTTP 404 with `profile not found` (rid=bn3g4ieuhhvnthictq2k3brflo). UpdateProfile and RebuildProfileImage answer HTTP 404 with `failed to find profile: nothing matched` (UpdateProfile rid=hir964iqe2bq128e3u60eo8s0o, RebuildProfileImage rid=ff8951lc45it64n6v3fk9icvc0). An id that is not of the form `ghpf_<13 characters>` answers `invalid_argument` with `invalid profile ID: invalid ID format` on all three (rid=vidv16j7a1s1c1pjvseffku5ug), which stays the generic InvalidArgument. Observed live on private-api.global.namespaceapis.com, 2026-12-04.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.github.profile#RunnerProfileNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          },
+          "body": {
+            "target": "smithy.api#Document"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "No runner profile has this id.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 404,
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 404,
+              "body": {
+                "/code": "not_found"
+              },
+              "message": {
+                "includes": "profile not found"
+              }
+            },
+            {
+              "status": 404,
+              "body": {
+                "/code": "not_found"
+              },
+              "message": {
+                "includes": "failed to find profile"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.github.profile#DeleteProfile/errors/-",
+      "value": {
+        "target": "so.namespace.github.profile#RunnerProfileNotFound"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.github.profile#UpdateProfile/errors/-",
+      "value": {
+        "target": "so.namespace.github.profile#RunnerProfileNotFound"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.github.profile#RebuildProfileImage/errors/-",
+      "value": {
+        "target": "so.namespace.github.profile#RunnerProfileNotFound"
+      }
+    }
+  ]
+}

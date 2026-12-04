@@ -822,8 +822,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
-          certificateData: S.optional(S.String),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          certificateData: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -842,20 +842,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -868,8 +868,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -886,7 +888,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -899,9 +901,9 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String,
-          fingerprint: S.String,
-          certificateData: S.String,
+          registryId: S.String.pipe(S.withDecodingDefaultKey("")),
+          fingerprint: S.String.pipe(S.withDecodingDefaultKey("")),
+          certificateData: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "RegistryCertificate" });
@@ -910,7 +912,7 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          certificates: __S(14, __c3, 2),
+          certificates: __S(14, __c3, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListCertificatesResponse" });
   }
@@ -920,9 +922,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -935,9 +937,9 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String,
-          topicPrefix: S.String,
-          alias: S.String,
+          deviceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          topicPrefix: S.String.pipe(S.withDecodingDefaultKey("")),
+          alias: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DeviceAlias" });
     case 2:
@@ -945,8 +947,8 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          aliases: __S(18, __c4, 2),
-          nextPageToken: S.String,
+          aliases: __S(18, __c4, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDeviceTopicAliasesResponse" });
   }
@@ -956,10 +958,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -974,8 +976,8 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(21, __c5, 1),
-          nextPageToken: S.String,
+          operations: __S(21, __c5, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -985,7 +987,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -998,8 +1000,8 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String,
-          id: S.String,
+          registryId: S.String.pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "RegistryPassword" });
@@ -1008,7 +1010,7 @@ function __c6(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          passwords: __S(26, __c6, 2).pipe(T.SensitiveValue({})),
+          passwords: __S(26, __c6, 2).pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListPasswordsResponse" });
   }
@@ -1018,9 +1020,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1035,8 +1037,8 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          registries: __S(29, __c7, 1),
-          nextPageToken: S.String,
+          registries: __S(29, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRegistriesResponse" });
   }
@@ -1046,11 +1048,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(40, __c10, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(40, __c10, 0)).pipe(S.withDecodingDefaultKey({})),
           logOptions: S.optional(__S(41, __c10, 1)),
         }).pipe(
           T.Http({
@@ -1068,7 +1070,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          certificateData: S.optional(S.String),
+          certificateData: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateRegistryRequestCertificate" });
     case 1:
@@ -1076,12 +1078,14 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(40, __c10, 0)),
-          certificates: S.optional(__S(37, __c9, 1)),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(40, __c10, 0)).pipe(S.withDecodingDefaultKey({})),
+          certificates: S.optional(__S(37, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           logOptions: S.optional(__S(41, __c10, 1)),
         }).pipe(
           T.Http({
@@ -1103,8 +1107,8 @@ function __c10(j: number): any {
         S.Struct({
           logGroupId: S.optional(S.String),
           folderId: S.optional(S.String),
-          disabled: S.optional(S.Boolean),
-          minLevel: S.optional(S.String),
+          disabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          minLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("LEVEL_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "LogOptions" });
   }
@@ -1114,8 +1118,8 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
-          fingerprint: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          fingerprint: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1132,8 +1136,10 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
-          passwordId: S.String.pipe(T.Label(), T.SensitiveValue({})),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          passwordId: S.String.pipe(T.Label(), T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1150,7 +1156,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1167,7 +1173,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1184,7 +1190,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1201,8 +1207,8 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          registryName: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          registryName: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1219,14 +1225,14 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(40, __c10, 0),
-          status: S.String,
-          logGroupId: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(40, __c10, 0).pipe(S.withDecodingDefaultKey({})),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          logGroupId: S.String.pipe(S.withDecodingDefaultKey("")),
           logOptions: S.optional(__S(41, __c10, 1)),
         }),
       ).annotate({ identifier: "GetByNameResponse" });
@@ -1237,7 +1243,7 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()),
+          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",

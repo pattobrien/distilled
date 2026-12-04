@@ -306,10 +306,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String),
+          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           startAt: S.optional(S.String),
           endAt: S.optional(S.String),
-          reason: S.optional(S.String),
+          reason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -328,20 +328,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -354,7 +354,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          changeFreezeId: S.String.pipe(T.Label()),
+          changeFreezeId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -371,8 +371,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          type: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Resource" });
     case 1:
@@ -380,16 +380,16 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          resourcePath: __S(13, __c3, 1),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          resourcePath: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
           startAt: S.optional(S.String),
           endAt: S.optional(S.String),
-          durationSeconds: S.String,
-          reason: S.String,
-          createdBy: S.String,
+          durationSeconds: S.String.pipe(S.withDecodingDefaultKey("0")),
+          reason: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          status: S.String,
-          updatedBy: S.String,
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          updatedBy: S.String.pipe(S.withDecodingDefaultKey("")),
           updatedAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetChangeFreezeResponse" });
@@ -400,7 +400,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String.pipe(T.Query())),
+          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -413,19 +413,19 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          yearlyLimitSeconds: S.String,
-          maxPeriodSeconds: S.String,
-          minGapSeconds: S.String,
-          maxAdvanceSeconds: S.String,
+          yearlyLimitSeconds: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxPeriodSeconds: S.String.pipe(S.withDecodingDefaultKey("0")),
+          minGapSeconds: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxAdvanceSeconds: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "ChangeFreezeConstraints" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String,
+          resourceId: S.String.pipe(S.withDecodingDefaultKey("")),
           constraints: S.optional(__S(17, __c4, 1)),
-          usedSecondsThisYear: S.String,
-          remainingSecondsThisYear: S.String,
+          usedSecondsThisYear: S.String.pipe(S.withDecodingDefaultKey("0")),
+          remainingSecondsThisYear: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetLimitsResponse" });
   }
@@ -435,10 +435,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourcePath: S.optional(__S(13, __c3, 1)),
-          pageSize: S.optional(S.String),
-          pageToken: S.optional(S.String),
-          filter: S.optional(S.String),
+          resourcePath: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          pageSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -453,8 +453,8 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          changeFreezes: __S(21, __c5, 1),
-          nextPageToken: S.String,
+          changeFreezes: __S(21, __c5, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListChangeFreezesResponse" });
   }
@@ -464,7 +464,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          changeFreezeId: S.String.pipe(T.Label()),
+          changeFreezeId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

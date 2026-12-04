@@ -199,9 +199,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          q: S.optional(S.String),
-          oldestMs: S.optional(S.String),
-          newestMs: S.optional(S.String),
+          q: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oldestMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          newestMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AuditLogCount", code: 200 }),
         ),
@@ -209,7 +209,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          count: S.String,
+          count: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AuditLogCountResponse" });
   }
@@ -219,10 +219,10 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          q: S.optional(S.String),
-          oldestMs: S.optional(S.String),
-          newestMs: S.optional(S.String),
-          bucketSize: S.optional(S.Number),
+          q: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oldestMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          newestMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          bucketSize: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AuditLogPlan", code: 200 }),
         ),
@@ -232,7 +232,7 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          cursors: __S(9, __c1, 1),
+          cursors: __S(9, __c1, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AuditLogPlanResponse" });
   }
@@ -242,8 +242,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          eventAtDesc: S.optional(S.String),
-          id: S.optional(S.String),
+          eventAtDesc: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AuditLogCursor" });
   }
@@ -263,12 +263,12 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          bucketSize: S.Number,
-          pageSize: S.Number,
-          maxConcurrentRequests: S.Number,
-          maxBufferedBuckets: S.Number,
-          requestTimeoutSecs: S.Number,
-          planTimeoutSecs: S.Number,
+          bucketSize: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          pageSize: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          maxConcurrentRequests: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          maxBufferedBuckets: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          requestTimeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          planTimeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetAuditLogSettingsResponse" });
   }
@@ -278,10 +278,10 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          q: S.optional(S.String),
-          oldestMs: S.optional(S.String),
-          newestMs: S.optional(S.String),
-          limit: S.optional(S.Number),
+          q: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oldestMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          newestMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           oldestCursor: S.optional(__S(16, __c2, 0)),
           newestCursor: S.optional(__S(16, __c2, 0)),
         }).pipe(
@@ -291,17 +291,17 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          id: S.String,
-          name: S.String,
-          email: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          email: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AuditLogActor" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          id: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AuditLogTarget" });
     case 3:
@@ -309,25 +309,25 @@ function __c4(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          workspaceId: S.String,
-          environmentId: S.String,
-          source: S.String,
-          ipAddress: S.String,
-          isModalAdmin: S.Boolean,
-          environmentName: S.String,
+          workspaceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.String.pipe(S.withDecodingDefaultKey("")),
+          source: S.String.pipe(S.withDecodingDefaultKey("")),
+          ipAddress: S.String.pipe(S.withDecodingDefaultKey("")),
+          isModalAdmin: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AuditLogContext" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           actor: S.optional(__S(33, __c4, 1)),
-          action: S.String,
-          targets: __S(35, __c4, 3),
+          action: S.String.pipe(S.withDecodingDefaultKey("")),
+          targets: __S(35, __c4, 3).pipe(S.withDecodingDefaultKey([])),
           context: S.optional(__S(36, __c4, 4)),
-          eventAt: S.String,
-          status: S.String,
-          metadataJson: S.String,
+          eventAt: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("")),
+          metadataJson: S.String.pipe(S.withDecodingDefaultKey("")),
           eventAtTimestamp: S.optional(S.String),
         }),
       ).annotate({ identifier: "AuditLogEntry" });
@@ -336,7 +336,7 @@ function __c4(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          items: __S(38, __c4, 6),
+          items: __S(38, __c4, 6).pipe(S.withDecodingDefaultKey([])),
           nextCursor: S.optional(__S(16, __c2, 0)),
         }),
       ).annotate({ identifier: "ListAuditLogResponse" });

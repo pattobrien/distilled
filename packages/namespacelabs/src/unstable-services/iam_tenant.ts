@@ -1130,8 +1130,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          generation: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          generation: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1157,8 +1157,8 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          policies: __S(86, __c21, 2),
-          revision: S.String,
+          policies: __S(86, __c21, 2).pipe(S.withDecodingDefaultKey([])),
+          revision: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "DescribePoliciesResponse" });
   }
@@ -1168,7 +1168,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1180,10 +1180,10 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          policies: __S(13, __c3, 1),
-          enrolledTenantIds: __S(100, __c25, 0),
-          versions: __S(13, __c3, 1),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          policies: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
+          enrolledTenantIds: __S(100, __c25, 0).pipe(S.withDecodingDefaultKey([])),
+          versions: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "DescribeTenantGroupResponse" });
   }
@@ -1193,8 +1193,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policy: S.optional(S.String),
-          value: S.optional(S.String),
+          policy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TenantGroupPolicy" });
     case 1:
@@ -1206,7 +1206,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1218,8 +1218,8 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          generation: S.String,
-          id: S.String,
+          generation: S.String.pipe(S.withDecodingDefaultKey("0")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           spec: S.optional(__S(109, __c27, 1)),
         }),
@@ -1231,11 +1231,11 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          visibleName: S.optional(S.String),
-          policies: S.optional(__S(86, __c21, 2)),
-          externalAccountId: S.optional(S.String),
-          labels: S.optional(__S(89, __c22, 1)),
-          enrolledGroups: S.optional(__S(100, __c25, 0)),
+          visibleName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policies: S.optional(__S(86, __c21, 2)).pipe(S.withDecodingDefaultKey([])),
+          externalAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(89, __c22, 1)).pipe(S.withDecodingDefaultKey([])),
+          enrolledGroups: S.optional(__S(100, __c25, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1251,8 +1251,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          policies: S.optional(__S(13, __c3, 1)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policies: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1264,7 +1264,7 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EnsureTenantGroupResponse" });
   }
@@ -1274,8 +1274,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicKeyPem: S.optional(S.String),
-          permissions: S.optional(__S(105, __c26, 1)),
+          publicKeyPem: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          permissions: S.optional(__S(105, __c26, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1287,7 +1287,7 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientCertificatePem: S.String,
+          clientCertificatePem: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ExchangeTenantTokenForClientCertResponse" });
   }
@@ -1297,12 +1297,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          actorId: S.optional(S.String),
-          durationSecs: S.optional(S.String),
-          policies: S.optional(__S(37, __c9, 1)),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          durationSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          policies: S.optional(__S(37, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
           access: S.optional(__S(38, __c9, 2)),
-          publicKeyPem: S.optional(S.String),
+          publicKeyPem: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1314,8 +1314,8 @@ function __c8(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientCertificatePem: S.String,
-          privateKeyPem: S.String.pipe(T.SensitiveValue({})),
+          clientCertificatePem: S.String.pipe(S.withDecodingDefaultKey("")),
+          privateKeyPem: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "IssueTenantClientCertificateResponse" });
   }
@@ -1325,8 +1325,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyType: S.optional(S.String),
-          value: S.optional(S.String),
+          policyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TenantTokenPolicy" });
     case 1:
@@ -1334,7 +1334,7 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          grants: S.optional(__S(105, __c26, 1)),
+          grants: S.optional(__S(105, __c26, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AccessPolicy" });
   }
@@ -1344,10 +1344,10 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          actorId: S.optional(S.String),
-          durationSecs: S.optional(S.String),
-          policies: S.optional(__S(37, __c9, 1)),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          durationSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          policies: S.optional(__S(37, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
           access: S.optional(__S(38, __c9, 2)),
         }).pipe(
           T.Http({
@@ -1360,7 +1360,7 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          bearerToken: S.String.pipe(T.SensitiveValue({})),
+          bearerToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "IssueTenantTokenResponse" });
   }
@@ -1380,9 +1380,9 @@ function __c11(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          policies: __S(13, __c3, 1),
-          versions: __S(13, __c3, 1),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          policies: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
+          versions: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTenantGroupsResponseTenantGroup" });
     case 2:
@@ -1390,7 +1390,7 @@ function __c11(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tenantGroups: __S(46, __c11, 2),
+          tenantGroups: __S(46, __c11, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTenantGroupsResponse" });
   }
@@ -1400,10 +1400,10 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          limit: S.optional(S.Number),
-          cursor: S.optional(S.String),
-          creatorId: S.optional(S.String),
-          externalAccountId: S.optional(S.String),
+          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          cursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          creatorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          externalAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1417,8 +1417,8 @@ function __c12(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          tenants: __S(49, __c12, 1),
-          cursor: S.String,
+          tenants: __S(49, __c12, 1).pipe(S.withDecodingDefaultKey([])),
+          cursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTenantsResponse" });
   }
@@ -1438,10 +1438,10 @@ function __c13(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           spec: S.optional(__S(109, __c27, 1)),
-          generation: S.String,
+          generation: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "ListTrustRelationshipsResponseEntry" });
     case 2:
@@ -1449,7 +1449,7 @@ function __c13(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          trustRelationships: __S(54, __c13, 2),
+          trustRelationships: __S(54, __c13, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListTrustRelationshipsResponse" });
   }
@@ -1459,7 +1459,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1475,7 +1475,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1491,7 +1491,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1507,9 +1507,9 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          policies: S.optional(__S(86, __c21, 2)),
-          revision: S.optional(S.String),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policies: S.optional(__S(86, __c21, 2)).pipe(S.withDecodingDefaultKey([])),
+          revision: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1525,10 +1525,10 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          visibleName: S.optional(S.String),
-          policies: S.optional(__S(86, __c21, 2)),
-          labels: S.optional(__S(89, __c22, 1)),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          visibleName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policies: S.optional(__S(86, __c21, 2)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(89, __c22, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1544,8 +1544,8 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          generation: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          generation: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           spec: S.optional(__S(109, __c27, 1)),
         }).pipe(
           T.Http({
@@ -1562,11 +1562,11 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          creatorId: S.optional(S.String),
-          visibleName: S.optional(S.String),
-          policies: S.optional(__S(86, __c21, 2)),
-          externalAccountId: S.optional(S.String),
-          labels: S.optional(__S(89, __c22, 1)),
+          creatorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          visibleName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policies: S.optional(__S(86, __c21, 2)).pipe(S.withDecodingDefaultKey([])),
+          externalAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(89, __c22, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1588,9 +1588,9 @@ function __c21(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          policy: S.optional(S.String),
-          value: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           expirationPolicy: S.optional(__S(84, __c21, 0)),
         }),
       ).annotate({ identifier: "TenantPolicy" });
@@ -1603,8 +1603,8 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          value: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Label" });
     case 1:
@@ -1612,12 +1612,12 @@ function __c22(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          creatorId: S.String,
-          externalAccountId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          creatorId: S.String.pipe(S.withDecodingDefaultKey("")),
+          externalAccountId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          visibleName: S.String,
-          labels: __S(89, __c22, 1),
+          visibleName: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(89, __c22, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Tenant" });
   }
@@ -1649,7 +1649,7 @@ function __c24(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateTrustRelationshipResponse" });
   }
@@ -1665,9 +1665,9 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceType: S.optional(S.String),
-          resourceId: S.optional(S.String),
-          actions: S.optional(__S(100, __c25, 0)),
+          resourceType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actions: S.optional(__S(100, __c25, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Permission" });
     case 1:
@@ -1681,13 +1681,13 @@ function __c27(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          issuer: S.optional(S.String),
-          subjectMatch: S.optional(S.String),
-          audience: S.optional(S.String),
-          defaultPermissions: S.optional(__S(105, __c26, 1)),
+          issuer: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subjectMatch: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          audience: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          defaultPermissions: S.optional(__S(105, __c26, 1)).pipe(S.withDecodingDefaultKey([])),
           defaultTokenDuration: S.optional(S.String),
           maximumTokenDuration: S.optional(S.String),
-          claimMatches: S.optional(__S(108, __c27, 0)),
+          claimMatches: S.optional(__S(108, __c27, 0)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "TrustRelationshipSpec" });
   }
@@ -1697,7 +1697,7 @@ function __c28(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

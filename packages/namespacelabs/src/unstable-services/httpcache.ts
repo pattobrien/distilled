@@ -209,8 +209,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          site: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -222,11 +222,11 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cacheEndpointUrl: S.String,
-          username: S.String,
-          password: S.String.pipe(T.SensitiveValue({})),
+          cacheEndpointUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          username: S.String.pipe(S.withDecodingDefaultKey("")),
+          password: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
           expiresAt: S.optional(S.String),
-          site: S.String,
+          site: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "EnsureHttpCacheResponse" });
   }
@@ -236,7 +236,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -250,9 +250,9 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceType: S.String,
-          resourceId: S.String,
-          actions: __S(9, __c1, 1),
+          resourceType: S.String.pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          actions: __S(9, __c1, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Permission" });
     case 3:
@@ -260,7 +260,7 @@ function __c1(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          requiredPermission: __S(11, __c1, 3),
+          requiredPermission: __S(11, __c1, 3).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetAccessPolicyResponse" });
   }

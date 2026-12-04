@@ -94,8 +94,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          aliasName: S.String.pipe(T.Label()),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          aliasName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           input: S.optional(S.Unknown),
         }).pipe(
           T.Http({
@@ -123,8 +123,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          nodeId: S.String.pipe(T.Label()),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          nodeId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           input: S.optional(S.Unknown),
         }).pipe(
           T.Http({

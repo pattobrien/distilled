@@ -135,7 +135,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.optional(S.String),
+          clusterId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/ClusterGet", code: 200 })),
       ).annotate({ identifier: "GetClusterRequest" });
     case 1:
@@ -153,10 +153,10 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
-          taskIds: __S(8, __c1, 0),
-          clusterId: S.String,
-          startedAt: S.Number,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          taskIds: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
+          clusterId: S.String.pipe(S.withDecodingDefaultKey("")),
+          startedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ClusterStats" });
   }
@@ -166,7 +166,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ClusterList", code: 200 }),
         ),
@@ -176,7 +176,7 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          clusters: __S(17, __c2, 1),
+          clusters: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListClusterResponse" });
   }
@@ -196,10 +196,10 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.String,
-          clusterRank: S.Number,
-          appId: S.String,
-          functionId: S.String,
+          taskId: S.String.pipe(S.withDecodingDefaultKey("")),
+          clusterRank: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          functionId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ClusterReservationTask" });
     case 2:
@@ -207,15 +207,15 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          gpuType: S.String,
-          region: S.String,
-          minReservedWorkers: S.Number,
-          reservedWorkers: S.Number,
-          activeWorkers: S.Number,
-          idleWorkers: S.Number,
-          unfulfilledWorkers: S.Number,
-          tasks: __S(26, __c3, 2),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
+          region: S.String.pipe(S.withDecodingDefaultKey("")),
+          minReservedWorkers: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          reservedWorkers: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          activeWorkers: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          idleWorkers: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          unfulfilledWorkers: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          tasks: __S(26, __c3, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ClusterReservation" });
     case 4:
@@ -223,7 +223,7 @@ function __c3(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          reservations: __S(28, __c3, 4),
+          reservations: __S(28, __c3, 4).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListClusterReservationResponse" });
   }

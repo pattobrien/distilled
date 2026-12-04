@@ -95,7 +95,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -120,7 +120,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           setMask: S.optional(S.String),
           unitBalance: S.optional(S.String),
           maxUnitsPerHour: S.optional(S.String),

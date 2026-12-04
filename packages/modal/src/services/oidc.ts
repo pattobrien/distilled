@@ -60,8 +60,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          oidcTrustId: S.optional(S.String),
-          identityToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          oidcTrustId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          identityToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/OIDCTokenExchange", code: 200 }),
         ),
@@ -69,8 +71,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          accessToken: S.String.pipe(T.SensitiveValue({})),
-          expiresInSeconds: S.Number,
+          accessToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          expiresInSeconds: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "OIDCTokenExchangeResponse" });
   }

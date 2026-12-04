@@ -67,8 +67,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          toolName: S.String.pipe(T.Label()),
-          version: S.optional(S.String),
+          toolName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -81,7 +81,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          reason: S.String,
+          reason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "InitResponseDeprecationWarning" });
     case 2:

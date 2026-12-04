@@ -654,10 +654,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(16, __c2, 0)),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "POST",
@@ -676,20 +676,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -708,7 +708,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -725,7 +725,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -742,13 +742,13 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          defaultSecurityGroupId: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          defaultSecurityGroupId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetNetworkResponse" });
   }
@@ -758,10 +758,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -776,8 +776,8 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          networks: __S(49, __c6, 1),
-          nextPageToken: S.String,
+          networks: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListNetworksResponse" });
   }
@@ -787,9 +787,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -804,8 +804,8 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(57, __c7, 1),
-          nextPageToken: S.String,
+          operations: __S(57, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -815,9 +815,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -833,7 +833,7 @@ function __c8(j: number): any {
           destinationPrefix: S.optional(S.String),
           nextHopAddress: S.optional(S.String),
           gatewayId: S.optional(S.String),
-          labels: __S(16, __c2, 0),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "StaticRoute" });
     case 2:
@@ -841,14 +841,14 @@ function __c8(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          networkId: S.String,
-          staticRoutes: __S(66, __c8, 2),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
+          staticRoutes: __S(66, __c8, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "RouteTable" });
     case 4:
@@ -856,8 +856,8 @@ function __c8(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          routeTables: __S(68, __c8, 4),
-          nextPageToken: S.String,
+          routeTables: __S(68, __c8, 4).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRouteTablesResponse" });
   }
@@ -867,9 +867,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -882,27 +882,27 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          fromPort: S.String,
-          toPort: S.String,
+          fromPort: S.String.pipe(S.withDecodingDefaultKey("0")),
+          toPort: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "PortRange" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          v4CidrBlocks: __S(80, __c10, 0),
-          v6CidrBlocks: __S(80, __c10, 0),
+          v4CidrBlocks: __S(80, __c10, 0).pipe(S.withDecodingDefaultKey([])),
+          v6CidrBlocks: __S(80, __c10, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "CidrBlocks" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          direction: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          direction: S.String.pipe(S.withDecodingDefaultKey("DIRECTION_UNSPECIFIED")),
           ports: S.optional(__S(73, __c9, 1)),
-          protocolName: S.String,
-          protocolNumber: S.String,
+          protocolName: S.String.pipe(S.withDecodingDefaultKey("")),
+          protocolNumber: S.String.pipe(S.withDecodingDefaultKey("0")),
           cidrBlocks: S.optional(__S(74, __c9, 2)),
           securityGroupId: S.optional(S.String),
           predefinedTarget: S.optional(S.String),
@@ -913,16 +913,16 @@ function __c9(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          networkId: S.String,
-          status: S.String,
-          rules: __S(76, __c9, 4),
-          defaultForNetwork: S.Boolean,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          rules: __S(76, __c9, 4).pipe(S.withDecodingDefaultKey([])),
+          defaultForNetwork: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "SecurityGroup" });
     case 6:
@@ -930,8 +930,8 @@ function __c9(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          securityGroups: __S(78, __c9, 6),
-          nextPageToken: S.String,
+          securityGroups: __S(78, __c9, 6).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListSecurityGroupsResponse" });
   }
@@ -947,9 +947,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -962,25 +962,25 @@ function __c11(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          domainNameServers: __S(80, __c10, 0),
-          domainName: S.String,
-          ntpServers: __S(80, __c10, 0),
+          domainNameServers: __S(80, __c10, 0).pipe(S.withDecodingDefaultKey([])),
+          domainName: S.String.pipe(S.withDecodingDefaultKey("")),
+          ntpServers: __S(80, __c10, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "DhcpOptions" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(16, __c2, 0),
-          networkId: S.String,
-          zoneId: S.String,
-          v4CidrBlocks: __S(80, __c10, 0),
-          v6CidrBlocks: __S(80, __c10, 0),
-          routeTableId: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
+          v4CidrBlocks: __S(80, __c10, 0).pipe(S.withDecodingDefaultKey([])),
+          v6CidrBlocks: __S(80, __c10, 0).pipe(S.withDecodingDefaultKey([])),
+          routeTableId: S.String.pipe(S.withDecodingDefaultKey("")),
           dhcpOptions: S.optional(__S(89, __c11, 1)),
         }),
       ).annotate({ identifier: "Subnet" });
@@ -989,8 +989,8 @@ function __c11(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          subnets: __S(91, __c11, 3),
-          nextPageToken: S.String,
+          subnets: __S(91, __c11, 3).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListSubnetsResponse" });
   }
@@ -1000,8 +1000,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
-          destinationFolderId: S.optional(S.String),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1018,11 +1018,11 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()),
+          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(16, __c2, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",

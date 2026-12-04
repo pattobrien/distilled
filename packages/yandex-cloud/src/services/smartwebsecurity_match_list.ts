@@ -268,13 +268,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          labels: S.optional(__S(4, __c1, 0)),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          listType: S.optional(S.String),
-          itemType: S.optional(S.String),
-          items: S.optional(__S(6, __c1, 2)),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          listType: S.optional(S.String).pipe(S.withDecodingDefaultKey("LIST_TYPE_UNSPECIFIED")),
+          itemType: S.optional(S.String).pipe(S.withDecodingDefaultKey("ITEM_TYPE_UNSPECIFIED")),
+          items: S.optional(__S(6, __c1, 2)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -293,8 +293,8 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(S.String),
-          description: S.optional(S.String),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "MatchListItem" });
     case 2:
@@ -308,20 +308,20 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c2, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c2, 1)),
           response: S.optional(S.Unknown),
@@ -334,7 +334,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          listId: S.String.pipe(T.Label()),
+          listId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -351,15 +351,15 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
-          cloudId: S.String,
-          labels: __S(4, __c1, 0),
-          name: S.String,
-          description: S.String,
-          listType: S.String,
-          itemType: S.String,
-          items: __S(6, __c1, 2),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey({})),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          listType: S.String.pipe(S.withDecodingDefaultKey("LIST_TYPE_UNSPECIFIED")),
+          itemType: S.String.pipe(S.withDecodingDefaultKey("ITEM_TYPE_UNSPECIFIED")),
+          items: __S(6, __c1, 2).pipe(S.withDecodingDefaultKey([])),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
         }),
@@ -371,7 +371,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -386,7 +386,7 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          lists: __S(21, __c5, 1),
+          lists: __S(21, __c5, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListMatchListsResponse" });
   }
@@ -396,12 +396,12 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          listId: S.String.pipe(T.Label()),
+          listId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          labels: S.optional(__S(4, __c1, 0)),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          items: S.optional(__S(6, __c1, 2)),
+          labels: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          items: S.optional(__S(6, __c1, 2)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "PATCH",

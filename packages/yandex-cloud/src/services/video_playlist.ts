@@ -388,11 +388,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String),
-          title: S.optional(S.String),
-          description: S.optional(S.String),
-          items: S.optional(__S(9, __c2, 1)),
-          stylePresetId: S.optional(S.String),
+          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          items: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          stylePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -411,20 +411,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -439,7 +439,7 @@ function __c2(j: number): any {
         S.Struct({
           videoId: S.optional(S.String),
           episodeId: S.optional(S.String),
-          position: S.optional(S.String),
+          position: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "PlaylistItem" });
     case 1:
@@ -453,8 +453,8 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String),
-          playlistIds: S.optional(__S(12, __c3, 0)),
+          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          playlistIds: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -471,7 +471,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()),
+          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -488,15 +488,15 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mute: S.optional(S.Boolean),
-          autoplay: S.optional(S.Boolean),
-          hidden: S.optional(S.Boolean),
+          mute: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          autoplay: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hidden: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "PlaylistPlayerParams" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()),
+          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           params: S.optional(__S(20, __c5, 0).pipe(T.Query())),
         }).pipe(
           T.Http({
@@ -510,8 +510,8 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          playerUrl: S.String,
-          html: S.String,
+          playerUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          html: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetPlayerURLResponse" });
   }
@@ -521,7 +521,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()),
+          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -538,12 +538,12 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          channelId: S.String,
-          title: S.String,
-          description: S.String,
-          items: __S(9, __c2, 1),
-          stylePresetId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          channelId: S.String.pipe(S.withDecodingDefaultKey("")),
+          title: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          items: __S(9, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          stylePresetId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
         }),
@@ -555,11 +555,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          channelId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -574,8 +574,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          playlists: __S(33, __c8, 1),
-          nextPageToken: S.String,
+          playlists: __S(33, __c8, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListPlaylistsResponse" });
   }
@@ -585,12 +585,12 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()),
+          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           fieldMask: S.optional(S.String),
-          title: S.optional(S.String),
-          description: S.optional(S.String),
-          items: S.optional(__S(9, __c2, 1)),
-          stylePresetId: S.optional(S.String),
+          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          items: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          stylePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "PATCH",

@@ -1199,9 +1199,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          includeUnindexed: S.optional(S.Boolean),
-          onlyClassFunction: S.optional(S.Boolean),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          includeUnindexed: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          onlyClassFunction: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppGetObjects", code: 200 }),
         ),
@@ -1209,7 +1209,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
           object: S.optional(__S(977, __c30, 17)),
         }),
       ).annotate({ identifier: "AppGetObjectsItem" });
@@ -1218,7 +1218,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          items: __S(2, __c0, 2),
+          items: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AppGetObjectsResponse" });
   }
@@ -1228,9 +1228,11 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appName: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          objectCreationType: S.optional(S.String),
+          appName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          objectCreationType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
+          ),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppGetOrCreate", code: 200 }),
         ),
@@ -1238,7 +1240,7 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
           handleMetadata: S.optional(__S(864, __c27, 0)),
         }),
       ).annotate({ identifier: "AppGetOrCreateResponse" });
@@ -1249,13 +1251,13 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppGetTags", code: 200 })),
       ).annotate({ identifier: "AppGetTagsRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tags: __S(896, __c28, 0),
+          tags: __S(896, __c28, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "AppGetTagsResponse" });
   }
@@ -1265,7 +1267,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           since: S.optional(S.String),
           until: S.optional(S.String),
         }).pipe(
@@ -1279,16 +1281,16 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          total: S.String,
-          succeeded: S.String,
-          failed: S.String,
+          total: S.String.pipe(S.withDecodingDefaultKey("0")),
+          succeeded: S.String.pipe(S.withDecodingDefaultKey("0")),
+          failed: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AppCallCounts" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          containerErrors: S.String,
-          containerActiveCount: S.String,
+          containerErrors: S.String.pipe(S.withDecodingDefaultKey("0")),
+          containerActiveCount: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AppContainerCounts" });
     case 3:
@@ -1301,7 +1303,7 @@ function __c3(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.String,
+          objectId: S.String.pipe(S.withDecodingDefaultKey("")),
           counts: S.optional(__S(99, __c3, 3)),
         }),
       ).annotate({ identifier: "AppFunctionStats" });
@@ -1311,15 +1313,15 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           total: S.optional(__S(99, __c3, 3)),
-          byName: __S(101, __c3, 5),
+          byName: __S(101, __c3, 5).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "AppFunctionStatsGroup" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          total: S.String,
-          ok: S.String,
-          failed: S.String,
+          total: S.String.pipe(S.withDecodingDefaultKey("0")),
+          ok: S.String.pipe(S.withDecodingDefaultKey("0")),
+          failed: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AppRequestCounts" });
     case 8:
@@ -1332,7 +1334,7 @@ function __c3(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.String,
+          objectId: S.String.pipe(S.withDecodingDefaultKey("")),
           counts: S.optional(__S(104, __c3, 8)),
         }),
       ).annotate({ identifier: "AppServerStats" });
@@ -1342,15 +1344,15 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           total: S.optional(__S(104, __c3, 8)),
-          byName: __S(106, __c3, 10),
+          byName: __S(106, __c3, 10).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "AppServerStatsGroup" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          total: S.String,
-          finished: S.String,
-          live: S.String,
+          total: S.String.pipe(S.withDecodingDefaultKey("0")),
+          finished: S.String.pipe(S.withDecodingDefaultKey("0")),
+          live: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AppSandboxCounts" });
     case 13:
@@ -1372,7 +1374,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppHeartbeat", code: 200 }),
         ),
@@ -1390,8 +1392,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          version: S.optional(S.Number),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppRollback", code: 200 }),
         ),
@@ -1403,8 +1405,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          message: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("WARNING_TYPE_UNSPECIFIED")),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Warning" });
     case 1:
@@ -1412,9 +1414,9 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          url: S.String,
-          serverWarnings: __S(225, __c7, 1),
-          deployedAt: S.Number,
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
+          serverWarnings: __S(225, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          deployedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "AppRollbackResponse" });
   }
@@ -1424,7 +1426,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppRollover", code: 200 }),
         ),
@@ -1436,11 +1438,11 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          indexedObjectIds: S.optional(__S(896, __c28, 0)),
-          clientId: S.optional(S.String),
-          unindexedObjectIds: S.optional(__S(992, __c31, 0)),
-          newAppState: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          indexedObjectIds: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey({})),
+          clientId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          unindexedObjectIds: S.optional(__S(992, __c31, 0)).pipe(S.withDecodingDefaultKey([])),
+          newAppState: S.optional(S.String).pipe(S.withDecodingDefaultKey("APP_STATE_UNSPECIFIED")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppSetObjects", code: 200 }),
         ),
@@ -1452,8 +1454,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          tags: S.optional(__S(896, __c28, 0)),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tags: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppSetTags", code: 200 })),
       ).annotate({ identifier: "AppSetTagsRequest" });
   }
@@ -1463,19 +1465,19 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clientId: S.optional(S.String),
-          description: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          appState: S.optional(S.String),
-          tags: S.optional(__S(896, __c28, 0)),
+          clientId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          appState: S.optional(S.String).pipe(S.withDecodingDefaultKey("APP_STATE_UNSPECIFIED")),
+          tags: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppCreate", code: 200 })),
       ).annotate({ identifier: "CreateAppRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
-          appPageUrl: S.String,
-          appLogsUrl: S.String,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          appPageUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          appLogsUrl: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateAppResponse" });
   }
@@ -1485,17 +1487,19 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          taskId: S.optional(S.String),
-          functionId: S.optional(S.String),
-          functionCallId: S.optional(S.String),
-          sandboxId: S.optional(S.String),
-          searchText: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionCallId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sandboxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          searchText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           since: S.optional(S.String),
           until: S.optional(S.String),
-          bucketSecs: S.optional(S.Number),
-          source: S.optional(S.String),
-          parametrizedFunctionId: S.optional(S.String),
+          bucketSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          source: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED"),
+          ),
+          parametrizedFunctionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppCountLogs", code: 200 }),
         ),
@@ -1504,9 +1508,9 @@ function __c12(j: number): any {
       return S.suspend(() =>
         S.Struct({
           bucketStartAt: S.optional(S.String),
-          stdoutLogs: S.String,
-          stderrLogs: S.String,
-          systemLogs: S.String,
+          stdoutLogs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          stderrLogs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          systemLogs: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "AppCountLogsResponseLogBucket" });
     case 2:
@@ -1514,8 +1518,8 @@ function __c12(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
-          buckets: __S(386, __c12, 2),
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          buckets: __S(386, __c12, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AppCountLogsResponse" });
   }
@@ -1525,17 +1529,19 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          name: S.optional(S.String),
-          objectEntity: S.optional(S.String),
-          visibility: S.optional(S.String),
-          tag: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          objectEntity: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          visibility: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("APP_DEPLOY_VISIBILITY_UNSPECIFIED"),
+          ),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppDeploy", code: 200 })),
       ).annotate({ identifier: "DeployAppRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          url: S.String,
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DeployAppResponse" });
   }
@@ -1545,9 +1551,11 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          reason: S.optional(S.String),
-          exception: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          reason: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("APP_DISCONNECT_REASON_UNSPECIFIED"),
+          ),
+          exception: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1563,19 +1571,19 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppList", code: 200 })),
       ).annotate({ identifier: "ListAppRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
-          description: S.String,
-          state: S.String,
-          createdAt: S.Number,
-          stoppedAt: S.Number,
-          nRunningTasks: S.Number,
-          name: S.String,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          state: S.String.pipe(S.withDecodingDefaultKey("APP_STATE_UNSPECIFIED")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          stoppedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          nRunningTasks: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(864, __c27, 0)),
         }),
       ).annotate({ identifier: "ListAppResponseAppListItem" });
@@ -1584,7 +1592,7 @@ function __c15(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          apps: __S(482, __c15, 2),
+          apps: __S(482, __c15, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListAppResponse" });
   }
@@ -1594,14 +1602,14 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appName: S.optional(S.String),
-          environmentName: S.optional(S.String),
+          appName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppLookup", code: 200 })),
       ).annotate({ identifier: "LookupAppRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "LookupAppResponse" });
   }
@@ -1611,8 +1619,8 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          version: S.optional(S.Number),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppPromote", code: 200 })),
       ).annotate({ identifier: "PromoteAppRequest" });
   }
@@ -1622,19 +1630,21 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          name: S.optional(S.String),
-          deploymentTag: S.optional(S.String),
-          appState: S.optional(S.String),
-          functionIds: S.optional(__S(896, __c28, 0)),
-          classIds: S.optional(__S(896, __c28, 0)),
-          definitionIds: S.optional(__S(896, __c28, 0)),
-          rollbackVersion: S.optional(S.Number),
-          clientVersion: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          deploymentTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          appState: S.optional(S.String).pipe(S.withDecodingDefaultKey("APP_STATE_UNSPECIFIED")),
+          functionIds: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey({})),
+          classIds: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey({})),
+          definitionIds: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey({})),
+          rollbackVersion: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          clientVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           commitInfo: S.optional(__S(672, __c21, 0)),
-          tags: S.optional(__S(896, __c28, 0)),
-          staged: S.optional(S.Boolean),
-          deploymentType: S.optional(S.String),
+          tags: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey({})),
+          staged: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          deploymentType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEPLOYMENT_TYPE_UNSPECIFIED"),
+          ),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppPublish", code: 200 })),
       ).annotate({ identifier: "PublishAppRequest" });
   }
@@ -1644,8 +1654,10 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          source: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          source: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("APP_STOP_SOURCE_UNSPECIFIED"),
+          ),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppStop", code: 200 })),
       ).annotate({ identifier: "StopAppRequest" });
   }
@@ -1655,7 +1667,7 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1667,17 +1679,17 @@ function __c20(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
-          version: S.Number,
-          clientVersion: S.String,
-          deployedAt: S.Number,
-          deployedBy: S.String,
-          deployedByAvatarUrl: S.String,
-          tag: S.String,
-          rollbackVersion: S.Number,
-          rollbackAllowed: S.Boolean,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          clientVersion: S.String.pipe(S.withDecodingDefaultKey("")),
+          deployedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          deployedBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          deployedByAvatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
+          rollbackVersion: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          rollbackAllowed: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           commitInfo: S.optional(__S(672, __c21, 0)),
-          deploymentType: S.String,
+          deploymentType: S.String.pipe(S.withDecodingDefaultKey("DEPLOYMENT_TYPE_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "AppDeploymentHistory2" });
     case 2:
@@ -1685,8 +1697,8 @@ function __c20(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          appDeploymentHistories: __S(642, __c20, 2),
-          productionAppVersion: S.Number,
+          appDeploymentHistories: __S(642, __c20, 2).pipe(S.withDecodingDefaultKey([])),
+          productionAppVersion: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "AppDeploymentHistoryResponse" });
   }
@@ -1696,14 +1708,14 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          vcs: S.optional(S.String),
-          branch: S.optional(S.String),
-          commitHash: S.optional(S.String),
-          commitTimestamp: S.optional(S.String),
-          dirty: S.optional(S.Boolean),
-          authorName: S.optional(S.String),
-          authorEmail: S.optional(S.String),
-          repoUrl: S.optional(S.String),
+          vcs: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          branch: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          commitHash: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          commitTimestamp: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          dirty: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          authorName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          authorEmail: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          repoUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CommitInfo" });
   }
@@ -1713,17 +1725,19 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           since: S.optional(S.String),
           until: S.optional(S.String),
-          limit: S.optional(S.Number),
-          source: S.optional(S.String),
-          functionId: S.optional(S.String),
-          functionCallId: S.optional(S.String),
-          taskId: S.optional(S.String),
-          sandboxId: S.optional(S.String),
-          searchText: S.optional(S.String),
-          parametrizedFunctionId: S.optional(S.String),
+          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          source: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED"),
+          ),
+          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionCallId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sandboxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          searchText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          parametrizedFunctionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppFetchLogs", code: 200 }),
         ),
@@ -1731,7 +1745,7 @@ function __c22(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          batches: __S(740, __c23, 4),
+          batches: __S(740, __c23, 4).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "AppFetchLogsResponse" });
   }
@@ -1741,25 +1755,25 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          len: S.String,
-          pos: S.String,
-          progressType: S.String,
-          description: S.String,
+          len: S.String.pipe(S.withDecodingDefaultKey("0")),
+          pos: S.String.pipe(S.withDecodingDefaultKey("0")),
+          progressType: S.String.pipe(S.withDecodingDefaultKey("IMAGE_SNAPSHOT_UPLOAD")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskProgress" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.String,
-          taskState: S.String,
-          timestamp: S.Number,
-          fileDescriptor: S.String,
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          taskState: S.String.pipe(S.withDecodingDefaultKey("TASK_STATE_UNSPECIFIED")),
+          timestamp: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          fileDescriptor: S.String.pipe(S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED")),
           taskProgress: S.optional(__S(736, __c23, 0)),
-          functionCallId: S.String,
-          inputId: S.String,
-          timestampNs: S.String,
-          containerId: S.String,
-          containerName: S.String,
+          functionCallId: S.String.pipe(S.withDecodingDefaultKey("")),
+          inputId: S.String.pipe(S.withDecodingDefaultKey("")),
+          timestampNs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          containerId: S.String.pipe(S.withDecodingDefaultKey("")),
+          containerName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskLogs" });
     case 2:
@@ -1767,18 +1781,18 @@ function __c23(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.String,
-          items: __S(738, __c23, 2),
-          entryId: S.String,
-          appDone: S.Boolean,
-          functionId: S.String,
-          inputId: S.String,
-          imageId: S.String,
-          eof: S.Boolean,
-          ptyExecId: S.String,
-          rootFunctionId: S.String,
-          ttlDays: S.Number,
-          sandboxId: S.String,
+          taskId: S.String.pipe(S.withDecodingDefaultKey("")),
+          items: __S(738, __c23, 2).pipe(S.withDecodingDefaultKey([])),
+          entryId: S.String.pipe(S.withDecodingDefaultKey("")),
+          appDone: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          functionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          inputId: S.String.pipe(S.withDecodingDefaultKey("")),
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
+          eof: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          ptyExecId: S.String.pipe(S.withDecodingDefaultKey("")),
+          rootFunctionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          ttlDays: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskLogsBatch" });
     case 4:
@@ -1790,8 +1804,8 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          environmentName: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1803,9 +1817,9 @@ function __c24(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String,
-          previousAppId: S.String,
-          environmentName: S.String,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          previousAppId: S.String.pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
           lifecycle: S.optional(__S(800, __c25, 0)),
         }),
       ).annotate({ identifier: "AppGetByDeploymentNameResponse" });
@@ -1816,14 +1830,14 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appState: S.String,
-          createdAt: S.Number,
-          createdBy: S.String,
-          deployedAt: S.Number,
-          deployedBy: S.String,
-          version: S.Number,
-          stoppedAt: S.Number,
-          stoppedBy: S.String,
+          appState: S.String.pipe(S.withDecodingDefaultKey("APP_STATE_UNSPECIFIED")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          deployedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          deployedBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          stoppedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          stoppedBy: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AppLifecycle" });
   }
@@ -1833,15 +1847,15 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppGetInfo", code: 200 })),
       ).annotate({ identifier: "AppGetInfoRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          count: S.Number,
-          gpuType: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("GPU_TYPE_UNSPECIFIED")),
+          count: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GPUConfig" });
     case 2:
@@ -1849,20 +1863,20 @@ function __c26(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          cronString: S.String,
-          timezone: S.String,
+          cronString: S.String.pipe(S.withDecodingDefaultKey("")),
+          timezone: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ScheduleCron" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          years: S.Number,
-          months: S.Number,
-          weeks: S.Number,
-          days: S.Number,
-          hours: S.Number,
-          minutes: S.Number,
-          seconds: S.Number,
+          years: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          months: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          weeks: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          days: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          hours: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          minutes: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          seconds: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "SchedulePeriod" });
     case 5:
@@ -1875,11 +1889,11 @@ function __c26(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          gpuConfig: __S(834, __c26, 2),
+          gpuConfig: __S(834, __c26, 2).pipe(S.withDecodingDefaultKey([])),
           schedule: S.optional(__S(837, __c26, 5)),
-          webFunction: S.Boolean,
+          webFunction: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           requiresProxyAuth: S.optional(S.Boolean),
-          isSessioned: S.Boolean,
+          isSessioned: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "AppGetInfoResponseFunctionInfoSummary" });
     case 7:
@@ -1888,7 +1902,7 @@ function __c26(j: number): any {
       return S.suspend(() =>
         S.Struct({
           info: S.optional(__S(864, __c27, 0)),
-          functionInfoSummaries: __S(839, __c26, 7),
+          functionInfoSummaries: __S(839, __c26, 7).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "AppGetInfoResponse" });
   }
@@ -1898,12 +1912,12 @@ function __c27(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          description: S.String,
-          appId: S.String,
-          environmentName: S.String,
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
           lifecycle: S.optional(__S(800, __c25, 0)),
-          functions: __S(896, __c28, 0),
-          servers: __S(896, __c28, 0),
+          functions: __S(896, __c28, 0).pipe(S.withDecodingDefaultKey({})),
+          servers: __S(896, __c28, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "AppHandleMetadata" });
   }
@@ -1919,7 +1933,7 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppGetLayout", code: 200 }),
         ),
@@ -1929,9 +1943,9 @@ function __c29(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          objects: __S(929, __c29, 1),
-          functionIds: __S(896, __c28, 0),
-          classIds: __S(896, __c28, 0),
+          objects: __S(929, __c29, 1).pipe(S.withDecodingDefaultKey([])),
+          functionIds: __S(896, __c28, 0).pipe(S.withDecodingDefaultKey({})),
+          classIds: __S(896, __c28, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "AppLayout" });
     case 3:
@@ -1949,16 +1963,16 @@ function __c30(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          baseType: S.String,
-          subTypes: __S(960, __c30, 0),
+          baseType: S.String.pipe(S.withDecodingDefaultKey("PARAM_TYPE_UNSPECIFIED")),
+          subTypes: __S(960, __c30, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GenericPayloadType" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          type: S.String,
-          hasDefault: S.Boolean,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String.pipe(S.withDecodingDefaultKey("PARAM_TYPE_UNSPECIFIED")),
+          hasDefault: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           stringDefault: S.optional(S.String),
           intDefault: S.optional(S.String),
           pickleDefault: S.optional(S.String),
@@ -1972,8 +1986,8 @@ function __c30(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          format: S.String,
-          schema: __S(963, __c30, 3),
+          format: S.String.pipe(S.withDecodingDefaultKey("PARAM_SERIALIZATION_FORMAT_UNSPECIFIED")),
+          schema: __S(963, __c30, 3).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ClassParameterInfo" });
     case 5:
@@ -1984,8 +1998,8 @@ function __c30(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          schemaType: S.String,
-          arguments: __S(963, __c30, 3),
+          schemaType: S.String.pipe(S.withDecodingDefaultKey("FUNCTION_SCHEMA_UNSPECIFIED")),
+          arguments: __S(963, __c30, 3).pipe(S.withDecodingDefaultKey([])),
           returnType: S.optional(__S(961, __c30, 1)),
         }),
       ).annotate({ identifier: "FunctionSchema" });
@@ -1994,38 +2008,38 @@ function __c30(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          functionName: S.String,
-          functionType: S.String,
-          webUrl: S.String,
-          isMethod: S.Boolean,
-          useMethodName: S.String,
-          definitionId: S.String,
+          functionName: S.String.pipe(S.withDecodingDefaultKey("")),
+          functionType: S.String.pipe(S.withDecodingDefaultKey("FUNCTION_TYPE_UNSPECIFIED")),
+          webUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          isMethod: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          useMethodName: S.String.pipe(S.withDecodingDefaultKey("")),
+          definitionId: S.String.pipe(S.withDecodingDefaultKey("")),
           classParameterInfo: S.optional(__S(964, __c30, 4)),
-          methodHandleMetadata: __S(965, __c30, 5),
+          methodHandleMetadata: __S(965, __c30, 5).pipe(S.withDecodingDefaultKey({})),
           functionSchema: S.optional(__S(966, __c30, 6)),
           inputPlaneUrl: S.optional(S.String),
           inputPlaneRegion: S.optional(S.String),
           maxObjectSizeBytes: S.optional(S.String),
           maxAsyncObjectSizeBytes: S.optional(S.String),
-          ExperimentalFlashUrls: __S(992, __c31, 0),
-          supportedInputFormats: __S(967, __c30, 7),
-          supportedOutputFormats: __S(967, __c30, 7),
-          appId: S.String,
-          baseFunctionId: S.String,
-          regionalBlobsEnabled: S.Boolean,
+          ExperimentalFlashUrls: __S(992, __c31, 0).pipe(S.withDecodingDefaultKey([])),
+          supportedInputFormats: __S(967, __c30, 7).pipe(S.withDecodingDefaultKey([])),
+          supportedOutputFormats: __S(967, __c30, 7).pipe(S.withDecodingDefaultKey([])),
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          baseFunctionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          regionalBlobsEnabled: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "FunctionHandleMetadata" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          contentChecksumSha256Hex: S.String,
+          contentChecksumSha256Hex: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "MountHandleMetadata" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          functionName: S.String,
-          functionId: S.String,
+          functionName: S.String.pipe(S.withDecodingDefaultKey("")),
+          functionId: S.String.pipe(S.withDecodingDefaultKey("")),
           functionHandleMetadata: S.optional(__S(968, __c30, 8)),
         }),
       ).annotate({ identifier: "ClassMethod" });
@@ -2034,51 +2048,51 @@ function __c30(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          methods: __S(971, __c30, 11),
-          classFunctionId: S.String,
+          methods: __S(971, __c30, 11).pipe(S.withDecodingDefaultKey([])),
+          classFunctionId: S.String.pipe(S.withDecodingDefaultKey("")),
           classFunctionMetadata: S.optional(__S(968, __c30, 8)),
         }),
       ).annotate({ identifier: "ClassHandleMetadata" });
     case 13:
       return S.suspend(() =>
         S.Struct({
-          status: S.String,
-          exception: S.String,
-          exitcode: S.Number,
-          traceback: S.String,
-          serializedTb: S.String,
-          tbLineCache: S.String,
+          status: S.String.pipe(S.withDecodingDefaultKey("GENERIC_STATUS_UNSPECIFIED")),
+          exception: S.String.pipe(S.withDecodingDefaultKey("")),
+          exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          traceback: S.String.pipe(S.withDecodingDefaultKey("")),
+          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
           data: S.optional(S.String),
           dataBlobId: S.optional(S.String),
-          propagationReason: S.String,
+          propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GenericResult" });
     case 14:
       return S.suspend(() =>
         S.Struct({
           result: S.optional(__S(973, __c30, 13)),
-          appId: S.String,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SandboxHandleMetadata" });
     case 15:
       return S.suspend(() =>
         S.Struct({
-          createdAt: S.Number,
-          createdBy: S.String,
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreationInfo" });
     case 16:
       return S.suspend(() =>
         S.Struct({
-          version: S.String,
-          name: S.String,
+          version: S.String.pipe(S.withDecodingDefaultKey("VOLUME_FS_VERSION_UNSPECIFIED")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
           creationInfo: S.optional(__S(975, __c30, 15)),
         }),
       ).annotate({ identifier: "VolumeMetadata" });
     case 17:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.String,
+          objectId: S.String.pipe(S.withDecodingDefaultKey("")),
           functionHandleMetadata: S.optional(__S(968, __c30, 8)),
           mountHandleMetadata: S.optional(__S(969, __c30, 9)),
           classHandleMetadata: S.optional(__S(972, __c30, 12)),
@@ -2099,7 +2113,7 @@ function __c32(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppGetLifecycle", code: 200 }),
         ),
@@ -2117,17 +2131,19 @@ function __c33(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
-          timeout: S.optional(S.Number),
-          lastEntryId: S.optional(S.String),
-          functionId: S.optional(S.String),
-          parametrizedFunctionId: S.optional(S.String),
-          inputId: S.optional(S.String),
-          taskId: S.optional(S.String),
-          functionCallId: S.optional(S.String),
-          fileDescriptor: S.optional(S.String),
-          sandboxId: S.optional(S.String),
-          searchText: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          lastEntryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          parametrizedFunctionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          inputId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionCallId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fileDescriptor: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED"),
+          ),
+          sandboxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          searchText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/AppGetLogs", code: 200 })),
       ).annotate({ identifier: "AppGetLogsRequest" });
     case 1:

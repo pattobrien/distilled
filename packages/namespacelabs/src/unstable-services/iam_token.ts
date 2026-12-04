@@ -80,6 +80,23 @@ export class PermissionDenied
     [{ status: 403 }],
   ) {}
 
+/** A requested grant names a resource type or action that revokable tokens may not carry. */
+export class PermissionNotGrantable
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<PermissionNotGrantable>()("PermissionNotGrantable", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError),
+    [
+      {
+        status: 400,
+        body: { "/code": "invalid_argument" },
+        message: { includes: "not allowed in revokable tokens" },
+      },
+    ],
+  ) {}
+
 export class ResourceExhausted
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ResourceExhausted>()("ResourceExhausted", {
@@ -89,6 +106,40 @@ export class ResourceExhausted
       retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withThrottlingError),
     [{ status: 429 }],
+  ) {}
+
+/** The revokable token is past its expiry, so it can no longer be refreshed. */
+export class RevokableTokenExpired
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<RevokableTokenExpired>()("RevokableTokenExpired", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError),
+    [
+      {
+        status: 400,
+        body: { "/code": "failed_precondition" },
+        message: { includes: "token has expired" },
+      },
+    ],
+  ) {}
+
+/** No revokable token has this id, or it was already revoked. */
+export class RevokableTokenNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<RevokableTokenNotFound>()("RevokableTokenNotFound", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withBadRequestError, C.withNotFoundError),
+    [
+      {
+        status: 404,
+        body: { "/code": "not_found" },
+        message: { includes: "token not found or already revoked" },
+      },
+    ],
   ) {}
 
 export class Unauthenticated
@@ -265,8 +316,8 @@ export const batchRevokeRevokableToken: API.OperationMethod<
   BatchRevokeRevokableTokenError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c6, 0) as any as S.Schema<BatchRevokeRevokableTokenRequest>,
-  output: __S(25, __c6, 1) as any as S.Schema<BatchRevokeRevokableTokenResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<BatchRevokeRevokableTokenRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<BatchRevokeRevokableTokenResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -291,6 +342,7 @@ export type CreateRevokableTokenError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | PermissionNotGrantable
   | NamespaceLabsOpError;
 /** Creates a revokable token that returns a bearer token (prefixed with "nsrt_") and metadata (with token_id prefixed with "tok_"). Revokable tokens can be explicitly revoked and have a maximum expiration of 1 year when an expiration is set. Membership-scoped tokens may have no expiration and remain valid until revoked or the user loses tenant membership. ### Authentication Requires a tenant token with the {"token/revokable", "create"} action permission. ### Errors - If expiry is not provided for a tenant-scoped token or exceeds 1 year, an `InvalidArgument` status is returned. - If no policies are defined, an `InvalidArgument` status is returned. */
 export const createRevokableToken: API.OperationMethod<
@@ -299,8 +351,8 @@ export const createRevokableToken: API.OperationMethod<
   CreateRevokableTokenError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c8, 0) as any as S.Schema<CreateRevokableTokenRequest>,
-  output: __S(33, __c8, 1) as any as S.Schema<CreateRevokableTokenResponse>,
+  input: __S(8, __c2, 0) as any as S.Schema<CreateRevokableTokenRequest>,
+  output: __S(9, __c2, 1) as any as S.Schema<CreateRevokableTokenResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -309,6 +361,7 @@ export const createRevokableToken: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    PermissionNotGrantable,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -333,8 +386,8 @@ export const issueIdToken: API.OperationMethod<
   IssueIdTokenError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c12, 0) as any as S.Schema<IssueIdTokenRequest>,
-  output: __S(49, __c12, 1) as any as S.Schema<IssueIdTokenResponse>,
+  input: __S(24, __c6, 0) as any as S.Schema<IssueIdTokenRequest>,
+  output: __S(25, __c6, 1) as any as S.Schema<IssueIdTokenResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -367,8 +420,8 @@ export const issueTenantToken: API.OperationMethod<
   IssueTenantTokenError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<IssueTenantTokenRequest>,
-  output: __S(4, __c1, 0) as any as S.Schema<IssueTenantTokenResponse>,
+  input: __S(28, __c7, 0) as any as S.Schema<IssueTenantTokenRequest>,
+  output: __S(32, __c8, 0) as any as S.Schema<IssueTenantTokenResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -401,8 +454,8 @@ export const issueTenantTokenWithOIDC: API.OperationMethod<
   IssueTenantTokenWithOIDCError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c2, 0) as any as S.Schema<IssueTenantTokenWithOIDCRequest>,
-  output: __S(4, __c1, 0) as any as S.Schema<IssueTenantTokenWithOIDCResponse>,
+  input: __S(36, __c9, 0) as any as S.Schema<IssueTenantTokenWithOIDCRequest>,
+  output: __S(32, __c8, 0) as any as S.Schema<IssueTenantTokenWithOIDCResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -437,8 +490,8 @@ export const listRevokableTokens: API.PaginatedOperationMethod<
   RevokableToken
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(12, __c3, 0) as any as S.Schema<ListRevokableTokensRequest>,
-    output: __S(14, __c3, 2) as any as S.Schema<ListRevokableTokensResponse>,
+    input: __S(40, __c10, 0) as any as S.Schema<ListRevokableTokensRequest>,
+    output: __S(42, __c10, 2) as any as S.Schema<ListRevokableTokensResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -471,6 +524,8 @@ export type RefreshRevokableTokenError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RevokableTokenNotFound
+  | RevokableTokenExpired
   | NamespaceLabsOpError;
 /** Ensures a revokable token has at least the requested remaining lifetime. Refreshing does not return a new bearer token; it updates the existing token's expiry in place. ### Authentication Requires a tenant token with the {"token/revokable", "refresh"} action permission. ### Errors - If `minimum_duration` is missing, non-positive, or exceeds 1 year, an `InvalidArgument` status is returned. - If the token_id is not found or already revoked, a `NotFound` status is returned. - If the token has already expired, a `FailedPrecondition` status is returned. */
 export const refreshRevokableToken: API.OperationMethod<
@@ -479,8 +534,8 @@ export const refreshRevokableToken: API.OperationMethod<
   RefreshRevokableTokenError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c4, 0) as any as S.Schema<RefreshRevokableTokenRequest>,
-  output: __S(17, __c4, 1) as any as S.Schema<RefreshRevokableTokenResponse>,
+  input: __S(44, __c11, 0) as any as S.Schema<RefreshRevokableTokenRequest>,
+  output: __S(45, __c11, 1) as any as S.Schema<RefreshRevokableTokenResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -489,6 +544,8 @@ export const refreshRevokableToken: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RevokableTokenNotFound,
+    RevokableTokenExpired,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -505,6 +562,7 @@ export type RevokeRevokableTokenError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | RevokableTokenNotFound
   | NamespaceLabsOpError;
 /** Revokes a revokable token by its token_id (prefixed with "tok_"), preventing the associated bearer token from being used for authentication. Records who revoked the token and when. ### Authentication Requires a tenant token with the {"token/revokable", "revoke"} action permission. ### Errors - If the token_id is not found or already revoked, a `NotFound` status is returned. */
 export const revokeRevokableToken: API.OperationMethod<
@@ -513,8 +571,8 @@ export const revokeRevokableToken: API.OperationMethod<
   RevokeRevokableTokenError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20, __c5, 0) as any as S.Schema<RevokeRevokableTokenRequest>,
-  output: __S(21, __c5, 1) as any as S.Schema<RevokeRevokableTokenResponse>,
+  input: __S(48, __c12, 0) as any as S.Schema<RevokeRevokableTokenRequest>,
+  output: __S(49, __c12, 1) as any as S.Schema<RevokeRevokableTokenResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -523,6 +581,7 @@ export const revokeRevokableToken: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    RevokableTokenNotFound,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -537,11 +596,145 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          actorId: S.optional(S.String),
-          durationSecs: S.optional(S.String),
-          policies: S.optional(__S(37, __c9, 1)),
-          access: S.optional(__S(38, __c9, 2)),
+          before: S.optional(S.String),
+          createdByActorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.iam.v1beta.TokenService/BatchRevokeRevokableToken",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "BatchRevokeRevokableTokenRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          revokedTokenIds: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "BatchRevokeRevokableTokenResponse" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          expiresAt: S.optional(S.String),
+          policies: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          access: S.optional(__S(14, __c3, 2)),
+          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.iam.v1beta.TokenService/CreateRevokableToken",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateRevokableTokenRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          bearerToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          token: S.optional(__S(20, __c5, 0)),
+        }),
+      ).annotate({ identifier: "CreateRevokableTokenResponse" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          policyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "TenantTokenPolicy" });
+    case 1:
+      return S.Array(__S(12, __c3, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          grants: S.optional(__S(17, __c4, 1)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "AccessPolicy" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          resourceType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actions: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "Permission" });
+    case 1:
+      return S.Array(__S(16, __c4, 0));
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
+          tenantId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.optional(S.String),
+          expiresAt: S.optional(S.String),
+          revokedAt: S.optional(S.String),
+          revokedByActorId: S.String.pipe(S.withDecodingDefaultKey("")),
+          creatorActorId: S.String.pipe(S.withDecodingDefaultKey("")),
+          scope: S.String.pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
+          permissions: __S(17, __c4, 1).pipe(S.withDecodingDefaultKey([])),
+          state: S.String.pipe(S.withDecodingDefaultKey("STATE_UNKNOWN")),
+        }),
+      ).annotate({ identifier: "RevokableToken" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          audience: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.iam.v1beta.TokenService/IssueIdToken",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "IssueIdTokenRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          idToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "IssueIdTokenResponse" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          actorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          durationSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          policies: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          access: S.optional(__S(14, __c3, 2)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -552,23 +745,25 @@ function __c0(j: number): any {
       ).annotate({ identifier: "IssueTenantTokenRequest" });
   }
 }
-function __c1(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          bearerToken: S.String.pipe(T.SensitiveValue({})),
+          bearerToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "IssueTenantTokenResponse" });
   }
 }
-function __c2(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String),
-          oidcToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          oidcToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           duration: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -580,14 +775,14 @@ function __c2(j: number): any {
       ).annotate({ identifier: "IssueTenantTokenWithOIDCRequest" });
   }
 }
-function __c3(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.String),
-          includeRevoked: S.optional(S.Boolean),
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          includeRevoked: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -597,22 +792,22 @@ function __c3(j: number): any {
         ),
       ).annotate({ identifier: "ListRevokableTokensRequest" });
     case 1:
-      return S.Array(__S(44, __c11, 0));
+      return S.Array(__S(20, __c5, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          tokens: __S(13, __c3, 1),
-          paginationCursor: S.String,
+          tokens: __S(41, __c10, 1).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRevokableTokensResponse" });
   }
 }
-function __c4(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String),
+          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           minimumDuration: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -625,17 +820,17 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          token: S.optional(__S(44, __c11, 0)),
+          token: S.optional(__S(20, __c5, 0)),
         }),
       ).annotate({ identifier: "RefreshRevokableTokenResponse" });
   }
 }
-function __c5(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String),
+          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -646,140 +841,6 @@ function __c5(j: number): any {
       ).annotate({ identifier: "RevokeRevokableTokenRequest" });
     case 1:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "RevokeRevokableTokenResponse" });
-  }
-}
-function __c6(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          before: S.optional(S.String),
-          createdByActorId: S.optional(S.String),
-          scope: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.iam.v1beta.TokenService/BatchRevokeRevokableToken",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "BatchRevokeRevokableTokenRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          revokedTokenIds: __S(28, __c7, 0),
-        }),
-      ).annotate({ identifier: "BatchRevokeRevokableTokenResponse" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          expiresAt: S.optional(S.String),
-          policies: S.optional(__S(37, __c9, 1)),
-          access: S.optional(__S(38, __c9, 2)),
-          scope: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.iam.v1beta.TokenService/CreateRevokableToken",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateRevokableTokenRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          bearerToken: S.String.pipe(T.SensitiveValue({})),
-          token: S.optional(__S(44, __c11, 0)),
-        }),
-      ).annotate({ identifier: "CreateRevokableTokenResponse" });
-  }
-}
-function __c9(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          policyType: S.optional(S.String),
-          value: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "TenantTokenPolicy" });
-    case 1:
-      return S.Array(__S(36, __c9, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          grants: S.optional(__S(41, __c10, 1)),
-        }),
-      ).annotate({ identifier: "AccessPolicy" });
-  }
-}
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          resourceType: S.optional(S.String),
-          resourceId: S.optional(S.String),
-          actions: S.optional(__S(28, __c7, 0)),
-        }),
-      ).annotate({ identifier: "Permission" });
-    case 1:
-      return S.Array(__S(40, __c10, 0));
-  }
-}
-function __c11(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          tokenId: S.String,
-          tenantId: S.String,
-          name: S.String,
-          description: S.String,
-          createdAt: S.optional(S.String),
-          expiresAt: S.optional(S.String),
-          revokedAt: S.optional(S.String),
-          revokedByActorId: S.String,
-          creatorActorId: S.String,
-          scope: S.String,
-          permissions: __S(41, __c10, 1),
-          state: S.String,
-        }),
-      ).annotate({ identifier: "RevokableToken" });
-  }
-}
-function __c12(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          audience: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.iam.v1beta.TokenService/IssueIdToken",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "IssueIdTokenRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          idToken: S.String.pipe(T.SensitiveValue({})),
-        }),
-      ).annotate({ identifier: "IssueIdTokenResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

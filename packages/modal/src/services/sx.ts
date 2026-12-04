@@ -562,30 +562,32 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          type: S.optional(S.String),
-          count: S.optional(S.Number),
-          gpuType: S.optional(S.String),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("GPU_TYPE_UNSPECIFIED")),
+          count: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          gpuType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GPUConfig" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          memoryMb: S.optional(S.Number),
-          milliCpu: S.optional(S.Number),
+          memoryMb: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          milliCpu: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           gpuConfig: S.optional(__S(0, __c0, 0)),
-          memoryMbMax: S.optional(S.Number),
-          ephemeralDiskMb: S.optional(S.Number),
-          milliCpuMax: S.optional(S.Number),
-          rdma: S.optional(S.Boolean),
-          skipNumThreadsEnvVars: S.optional(S.Boolean),
+          memoryMbMax: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          ephemeralDiskMb: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          milliCpuMax: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          rdma: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          skipNumThreadsEnvVars: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "Resources" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          mountPath: S.optional(S.String),
-          sharedVolumeId: S.optional(S.String),
-          cloudProvider: S.optional(S.String),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cloudProvider: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CLOUD_PROVIDER_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "SharedVolumeMount" });
     case 3:
@@ -593,10 +595,10 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          bucketName: S.optional(S.String),
-          mountPath: S.optional(S.String),
-          credentialsSecretId: S.optional(S.String),
-          readOnly: S.optional(S.Boolean),
+          bucketName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          credentialsSecretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          readOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "S3Mount" });
     case 5:
@@ -604,16 +606,16 @@ function __c0(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          bucketName: S.optional(S.String),
-          mountPath: S.optional(S.String),
-          credentialsSecretId: S.optional(S.String),
-          readOnly: S.optional(S.Boolean),
-          bucketType: S.optional(S.String),
-          requesterPays: S.optional(S.Boolean),
+          bucketName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          credentialsSecretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          readOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          bucketType: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNSPECIFIED")),
+          requesterPays: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           bucketEndpointUrl: S.optional(S.String),
           keyPrefix: S.optional(S.String),
           oidcAuthRoleArn: S.optional(S.String),
-          forcePathStyle: S.optional(S.Boolean),
+          forcePathStyle: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           metadataTtlType: S.optional(S.String),
           metadataTtlSeconds: S.optional(S.String),
         }),
@@ -623,10 +625,10 @@ function __c0(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String),
-          mountPath: S.optional(S.String),
-          allowBackgroundCommits: S.optional(S.Boolean),
-          readOnly: S.optional(S.Boolean),
+          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          allowBackgroundCommits: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          readOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           subPath: S.optional(S.String),
         }),
       ).annotate({ identifier: "VolumeMount" });
@@ -635,31 +637,31 @@ function __c0(j: number): any {
     case 10:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          winszRows: S.optional(S.Number),
-          winszCols: S.optional(S.Number),
-          envTerm: S.optional(S.String),
-          envColorterm: S.optional(S.String),
-          envTermProgram: S.optional(S.String),
-          ptyType: S.optional(S.String),
-          noTerminateOnIdleStdin: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          winszRows: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          winszCols: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          envTerm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          envColorterm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          envTermProgram: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ptyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("PTY_TYPE_UNSPECIFIED")),
+          noTerminateOnIdleStdin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "PTYInfo" });
     case 11:
       return S.suspend(() =>
         S.Struct({
-          regions: S.optional(__S(64, __c2, 0)),
+          regions: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           Zone: S.optional(S.String),
           Lifecycle: S.optional(S.String),
-          InstanceTypes: S.optional(__S(64, __c2, 0)),
-          nonpreemptible: S.optional(S.Boolean),
+          InstanceTypes: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          nonpreemptible: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "SchedulerPlacement" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          port: S.optional(S.Number),
-          unencrypted: S.optional(S.Boolean),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          unencrypted: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           tunnelType: S.optional(S.String),
         }),
       ).annotate({ identifier: "PortSpec" });
@@ -668,15 +670,15 @@ function __c0(j: number): any {
     case 14:
       return S.suspend(() =>
         S.Struct({
-          ports: S.optional(__S(13, __c0, 13)),
+          ports: S.optional(__S(13, __c0, 13)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "PortSpecs" });
     case 15:
       return S.suspend(() =>
         S.Struct({
-          networkAccessType: S.optional(S.String),
-          allowedCidrs: S.optional(__S(64, __c2, 0)),
-          allowedDomains: S.optional(__S(64, __c2, 0)),
+          networkAccessType: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNSPECIFIED")),
+          allowedCidrs: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          allowedDomains: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "NetworkAccess" });
     case 16:
@@ -686,7 +688,7 @@ function __c0(j: number): any {
     case 18:
       return S.suspend(() =>
         S.Struct({
-          argv: S.optional(__S(64, __c2, 0)),
+          argv: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ProbeExecCommand" });
     case 19:
@@ -700,15 +702,15 @@ function __c0(j: number): any {
     case 20:
       return S.suspend(() =>
         S.Struct({
-          contents: S.optional(__S(17, __c0, 17)),
+          contents: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "StringMap2" });
     case 21:
       return S.suspend(() =>
         S.Struct({
-          domain: S.optional(S.String),
-          secretId: S.optional(S.String),
-          headers: S.optional(__S(17, __c0, 17)),
+          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          headers: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "ExperimentalOutboundPolicyHeaderReplacement" });
     case 22:
@@ -716,20 +718,20 @@ function __c0(j: number): any {
     case 23:
       return S.suspend(() =>
         S.Struct({
-          headerReplacements: S.optional(__S(22, __c0, 22)),
+          headerReplacements: S.optional(__S(22, __c0, 22)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ExperimentalOutboundPolicy" });
     case 24:
       return S.suspend(() =>
         S.Struct({
-          allowed: S.optional(S.Boolean),
+          allowed: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "OutboundPolicyTLSDecryption" });
     case 25:
       return S.suspend(() =>
         S.Struct({
-          start: S.optional(S.Number),
-          end: S.optional(S.Number),
+          start: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          end: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "OutboundPolicyPortRange" });
     case 26:
@@ -739,13 +741,13 @@ function __c0(j: number): any {
     case 28:
       return S.suspend(() =>
         S.Struct({
-          proxyId: S.optional(S.String),
+          proxyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OutboundPolicyRedirectViaProxy" });
     case 29:
       return S.suspend(() =>
         S.Struct({
-          sidecarName: S.optional(S.String),
+          sidecarName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "OutboundPolicyRedirectViaSidecar" });
     case 30:
@@ -759,9 +761,9 @@ function __c0(j: number): any {
     case 31:
       return S.suspend(() =>
         S.Struct({
-          transport: S.optional(S.String),
-          ports: S.optional(__S(26, __c0, 26)),
-          cidrs: S.optional(__S(64, __c2, 0)),
+          transport: S.optional(S.String).pipe(S.withDecodingDefaultKey("TRANSPORT_UNSPECIFIED")),
+          ports: S.optional(__S(26, __c0, 26)).pipe(S.withDecodingDefaultKey([])),
+          cidrs: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           redirect: S.optional(__S(30, __c0, 30)),
         }),
       ).annotate({ identifier: "OutboundPolicyIPRoute" });
@@ -772,17 +774,17 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          transport: S.optional(S.String),
-          ports: S.optional(__S(26, __c0, 26)),
-          domains: S.optional(__S(64, __c2, 0)),
+          transport: S.optional(S.String).pipe(S.withDecodingDefaultKey("TRANSPORT_UNSPECIFIED")),
+          ports: S.optional(__S(26, __c0, 26)).pipe(S.withDecodingDefaultKey([])),
+          domains: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           redirect: S.optional(__S(30, __c0, 30)),
         }),
       ).annotate({ identifier: "OutboundPolicyTLSRoute" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.optional(S.String),
-          headers: S.optional(__S(17, __c0, 17)),
+          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          headers: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "OutboundPolicyHeaderReplacement" });
     case 2:
@@ -790,10 +792,10 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          transport: S.optional(S.String),
-          ports: S.optional(__S(26, __c0, 26)),
-          domains: S.optional(__S(64, __c2, 0)),
-          headerReplacements: S.optional(__S(34, __c1, 2)),
+          transport: S.optional(S.String).pipe(S.withDecodingDefaultKey("TRANSPORT_UNSPECIFIED")),
+          ports: S.optional(__S(26, __c0, 26)).pipe(S.withDecodingDefaultKey([])),
+          domains: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          headerReplacements: S.optional(__S(34, __c1, 2)).pipe(S.withDecodingDefaultKey([])),
           redirect: S.optional(__S(30, __c0, 30)),
         }),
       ).annotate({ identifier: "OutboundPolicyHTTPSRoute" });
@@ -818,7 +820,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           tlsDecryption: S.optional(__S(24, __c0, 24)),
-          routes: S.optional(__S(38, __c1, 6)),
+          routes: S.optional(__S(38, __c1, 6)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "OutboundPolicy" });
     case 8:
@@ -826,57 +828,61 @@ function __c1(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          entrypointArgs: S.optional(__S(64, __c2, 0)),
-          mountIds: S.optional(__S(64, __c2, 0)),
-          imageId: S.optional(S.String),
-          secretIds: S.optional(__S(64, __c2, 0)),
+          entrypointArgs: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          mountIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           resources: S.optional(__S(1, __c0, 1)),
-          cloudProvider: S.optional(S.String),
-          timeoutSecs: S.optional(S.Number),
+          cloudProvider: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CLOUD_PROVIDER_UNSPECIFIED"),
+          ),
+          timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           workdir: S.optional(S.String),
-          nfsMounts: S.optional(__S(3, __c0, 3)),
-          runtimeDebug: S.optional(S.Boolean),
-          blockNetwork: S.optional(S.Boolean),
-          s3Mounts: S.optional(__S(5, __c0, 5)),
-          cloudBucketMounts: S.optional(__S(7, __c0, 7)),
-          volumeMounts: S.optional(__S(9, __c0, 9)),
+          nfsMounts: S.optional(__S(3, __c0, 3)).pipe(S.withDecodingDefaultKey([])),
+          runtimeDebug: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          blockNetwork: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          s3Mounts: S.optional(__S(5, __c0, 5)).pipe(S.withDecodingDefaultKey([])),
+          cloudBucketMounts: S.optional(__S(7, __c0, 7)).pipe(S.withDecodingDefaultKey([])),
+          volumeMounts: S.optional(__S(9, __c0, 9)).pipe(S.withDecodingDefaultKey([])),
           ptyInfo: S.optional(__S(10, __c0, 10)),
           schedulerPlacement: S.optional(__S(11, __c0, 11)),
-          workerId: S.optional(S.String),
+          workerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           openPorts: S.optional(__S(14, __c0, 14)),
-          i6pnEnabled: S.optional(S.Boolean),
+          i6pnEnabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           networkAccess: S.optional(__S(15, __c0, 15)),
           proxyId: S.optional(S.String),
-          enableSnapshot: S.optional(S.Boolean),
+          enableSnapshot: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           snapshotVersion: S.optional(S.Number),
-          cloudProviderStr: S.optional(S.String),
+          cloudProviderStr: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           runscRuntimeVersion: S.optional(S.String),
           runtime: S.optional(S.String),
-          verbose: S.optional(S.Boolean),
+          verbose: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           name: S.optional(S.String),
-          experimentalOptions: S.optional(__S(16, __c0, 16)),
-          experimentalOptionsV2: S.optional(__S(17, __c0, 17)),
-          preloadPathPrefixes: S.optional(__S(64, __c2, 0)),
+          experimentalOptions: S.optional(__S(16, __c0, 16)).pipe(S.withDecodingDefaultKey({})),
+          experimentalOptionsV2: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
+          preloadPathPrefixes: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           idleTimeoutSecs: S.optional(S.Number),
-          directSandboxCommandsEnabled: S.optional(S.Boolean),
-          RestoreInstanceType: S.optional(S.String),
-          customDomain: S.optional(S.String),
-          includeOidcIdentityToken: S.optional(S.Boolean),
+          directSandboxCommandsEnabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          RestoreInstanceType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          customDomain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          includeOidcIdentityToken: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           readinessProbe: S.optional(__S(19, __c0, 19)),
-          inboundCidrAllowlist: S.optional(__S(64, __c2, 0)),
+          inboundCidrAllowlist: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
           environmentVariables: S.optional(__S(20, __c0, 20)),
           experimentalOutboundPolicy: S.optional(__S(23, __c0, 23)),
-          includeX509Svid: S.optional(S.Boolean),
+          includeX509Svid: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           outboundPolicy: S.optional(__S(39, __c1, 7)),
-          oidcSubjectVersion: S.optional(S.String),
+          oidcSubjectVersion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OIDC_SUBJECT_VERSION_LEGACY"),
+          ),
           drainTimeoutSecs: S.optional(S.Number),
-          rankedGpus: S.optional(__S(40, __c1, 8)),
+          rankedGpus: S.optional(__S(40, __c1, 8)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Sandbox" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           definition: S.optional(__S(41, __c1, 9)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SxSandboxCreate", code: 200 }),
@@ -885,8 +891,8 @@ function __c1(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.String,
-          sandboxId: S.String,
+          sxId: S.String.pipe(S.withDecodingDefaultKey("")),
+          sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateSxSandboxResponse" });
   }
@@ -902,9 +908,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appName: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          name: S.optional(S.String),
+          appName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SxSandboxNameLookup" });
     case 1:
@@ -919,8 +925,8 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.Number,
-          isDefault: S.Boolean,
+          value: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          isDefault: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ResourceInfoResourceValue" });
     case 3:
@@ -928,29 +934,29 @@ function __c3(j: number): any {
         S.Struct({
           memoryMb: S.optional(__S(98, __c3, 2)),
           milliCpu: S.optional(__S(98, __c3, 2)),
-          gpuType: S.String,
-          memoryMbMax: S.Number,
-          ephemeralDiskMb: S.Number,
-          milliCpuMax: S.Number,
+          gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
+          memoryMbMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          ephemeralDiskMb: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          milliCpuMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ResourceInfo" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.String,
+          sxId: S.String.pipe(S.withDecodingDefaultKey("")),
           currentSandboxId: S.optional(S.String),
           terminatedAt: S.optional(S.String),
-          appId: S.String,
-          imageId: S.String,
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
           resourceInfo: S.optional(__S(99, __c3, 3)),
-          regions: __S(64, __c2, 0),
-          timeoutSecs: S.Number,
+          regions: __S(64, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          timeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "SxSandboxInfo" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.String,
+          sxId: S.String.pipe(S.withDecodingDefaultKey("")),
           currentSandboxId: S.optional(S.String),
           terminatedAt: S.optional(S.String),
           sandbox: S.optional(__S(100, __c3, 4)),
@@ -963,7 +969,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.optional(S.String),
+          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -975,11 +981,11 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          host: S.String,
-          port: S.Number,
+          host: S.String.pipe(S.withDecodingDefaultKey("")),
+          port: S.Number.pipe(S.withDecodingDefaultKey(0)),
           unencryptedHost: S.optional(S.String),
           unencryptedPort: S.optional(S.Number),
-          containerPort: S.Number,
+          containerPort: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "TunnelData" });
     case 2:
@@ -987,7 +993,7 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tunnels: __S(130, __c4, 2),
+          tunnels: __S(130, __c4, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListSxSandboxTunnelsResponse" });
   }
@@ -997,7 +1003,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.optional(S.String),
+          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           drainTimeoutSecs: S.optional(S.Number),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SxSandboxPause", code: 200 }),
@@ -1016,7 +1022,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.optional(S.String),
+          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SxSandboxResume", code: 200 }),
         ),
@@ -1024,7 +1030,7 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          sandboxId: S.String,
+          sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ResumeSxSandboxResponse" });
   }
@@ -1034,8 +1040,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.optional(S.String),
-          userMetadata: S.optional(S.String),
+          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userMetadata: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           port: S.optional(S.Number),
         }).pipe(
           T.Http({
@@ -1048,8 +1054,8 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          url: S.String,
-          token: S.String.pipe(T.SensitiveValue({})),
+          url: S.String.pipe(S.withDecodingDefaultKey("")),
+          token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SxSandboxCreateConnectTokenResponse" });
   }
@@ -1059,7 +1065,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sxId: S.optional(S.String),
+          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

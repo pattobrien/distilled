@@ -465,7 +465,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          checkpointId: S.optional(S.String),
+          checkpointId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -487,11 +487,13 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          execId: S.optional(S.String),
-          timeout: S.optional(S.Number),
-          lastBatchIndex: S.optional(S.String),
-          fileDescriptor: S.optional(S.String),
-          getRawBytes: S.optional(S.Boolean),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          lastBatchIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          fileDescriptor: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED"),
+          ),
+          getRawBytes: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -503,9 +505,9 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          fileDescriptor: S.String,
-          message: S.String,
-          messageBytes: S.String,
+          fileDescriptor: S.String.pipe(S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED")),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          messageBytes: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RuntimeOutputMessage" });
     case 2:
@@ -513,12 +515,12 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          items: __S(34, __c2, 2),
-          batchIndex: S.String,
+          items: __S(34, __c2, 2).pipe(S.withDecodingDefaultKey([])),
+          batchIndex: S.String.pipe(S.withDecodingDefaultKey("0")),
           exitCode: S.optional(S.Number),
-          stdout: __S(34, __c2, 2),
-          stderr: __S(34, __c2, 2),
-          info: __S(34, __c2, 2),
+          stdout: __S(34, __c2, 2).pipe(S.withDecodingDefaultKey([])),
+          stderr: __S(34, __c2, 2).pipe(S.withDecodingDefaultKey([])),
+          info: __S(34, __c2, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "RuntimeOutputBatch" });
     case 4:
@@ -537,42 +539,42 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           fileDescriptor: S.optional(S.String),
-          path: S.optional(S.String),
-          mode: S.optional(S.String),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContainerFileOpenRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          fileDescriptor: S.optional(S.String),
-          data: S.optional(S.String),
+          fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContainerFileWriteRequest" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          fileDescriptor: S.optional(S.String),
+          fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           n: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ContainerFileReadRequest" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fileDescriptor: S.optional(S.String),
+          fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContainerFileFlushRequest" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          fileDescriptor: S.optional(S.String),
-          offset: S.optional(S.Number),
-          whence: S.optional(S.String),
+          fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          offset: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          whence: S.optional(S.String).pipe(S.withDecodingDefaultKey("SEEK_SET")),
         }),
       ).annotate({ identifier: "ContainerFileSeekRequest" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          fileDescriptor: S.optional(S.String),
+          fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           startInclusive: S.optional(S.Number),
           endExclusive: S.optional(S.Number),
         }),
@@ -580,8 +582,8 @@ function __c3(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          fileDescriptor: S.optional(S.String),
-          data: S.optional(S.String),
+          fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           startInclusive: S.optional(S.Number),
           endExclusive: S.optional(S.Number),
         }),
@@ -589,28 +591,28 @@ function __c3(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContainerFileLsRequest" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String),
-          makeParents: S.optional(S.Boolean),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          makeParents: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ContainerFileMkdirRequest" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String),
-          recursive: S.optional(S.Boolean),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ContainerFileRmRequest" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String),
-          recursive: S.optional(S.Boolean),
+          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           timeoutSecs: S.optional(S.String),
         }),
       ).annotate({ identifier: "ContainerFileWatchRequest" });
@@ -630,7 +632,7 @@ function __c3(j: number): any {
           fileMkdirRequest: S.optional(__S(56, __c3, 8)),
           fileRmRequest: S.optional(__S(57, __c3, 9)),
           fileWatchRequest: S.optional(__S(58, __c3, 10)),
-          taskId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -642,7 +644,7 @@ function __c3(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          execId: S.String,
+          execId: S.String.pipe(S.withDecodingDefaultKey("")),
           fileDescriptor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ExecContainerFilesystemResponse" });
@@ -653,8 +655,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          graceful: S.optional(S.Boolean),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          graceful: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ContainerStop", code: 200 }),
         ),
@@ -666,15 +668,15 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          message: S.optional(S.String),
-          messageIndex: S.optional(S.String),
-          eof: S.optional(S.Boolean),
+          message: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          messageIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          eof: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "RuntimeInputMessage" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          execId: S.optional(S.String),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           input: S.optional(__S(80, __c5, 0)),
         }).pipe(
           T.Http({
@@ -691,8 +693,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          execId: S.optional(S.String),
-          timeout: S.optional(S.Number),
+          execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ContainerExecWait", code: 200 }),
         ),
@@ -701,7 +703,7 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           exitCode: S.optional(S.Number),
-          completed: S.Boolean,
+          completed: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ContainerExecWaitResponse" });
   }
@@ -711,8 +713,10 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          canceledInputsReturnOutputs: S.optional(S.Boolean),
-          canceledInputsReturnOutputsV2: S.optional(S.Boolean),
+          canceledInputsReturnOutputs: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          canceledInputsReturnOutputsV2: S.optional(S.Boolean).pipe(
+            S.withDecodingDefaultKey(false),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -724,9 +728,9 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          inputIds: __S(128, __c8, 0),
-          terminateContainers: S.Boolean,
-          cancellationReason: S.String,
+          inputIds: __S(128, __c8, 0).pipe(S.withDecodingDefaultKey([])),
+          terminateContainers: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          cancellationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CancelInputEvent" });
     case 2:
@@ -758,25 +762,29 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          len: S.optional(S.String),
-          pos: S.optional(S.String),
-          progressType: S.optional(S.String),
-          description: S.optional(S.String),
+          len: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          pos: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          progressType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("IMAGE_SNAPSHOT_UPLOAD"),
+          ),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskProgress" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.optional(S.String),
-          taskState: S.optional(S.String),
-          timestamp: S.optional(S.Number),
-          fileDescriptor: S.optional(S.String),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          taskState: S.optional(S.String).pipe(S.withDecodingDefaultKey("TASK_STATE_UNSPECIFIED")),
+          timestamp: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          fileDescriptor: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED"),
+          ),
           taskProgress: S.optional(__S(160, __c10, 0)),
-          functionCallId: S.optional(S.String),
-          inputId: S.optional(S.String),
-          timestampNs: S.optional(S.String),
-          containerId: S.optional(S.String),
-          containerName: S.optional(S.String),
+          functionCallId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          inputId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timestampNs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          containerName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskLogs" });
     case 2:
@@ -784,7 +792,7 @@ function __c10(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          logs: S.optional(__S(162, __c10, 2)),
+          logs: S.optional(__S(162, __c10, 2)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ContainerLog", code: 200 }),
         ),
@@ -796,7 +804,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -826,29 +834,33 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          winszRows: S.optional(S.Number),
-          winszCols: S.optional(S.Number),
-          envTerm: S.optional(S.String),
-          envColorterm: S.optional(S.String),
-          envTermProgram: S.optional(S.String),
-          ptyType: S.optional(S.String),
-          noTerminateOnIdleStdin: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          winszRows: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          winszCols: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          envTerm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          envColorterm: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          envTermProgram: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ptyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("PTY_TYPE_UNSPECIFIED")),
+          noTerminateOnIdleStdin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "PTYInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String),
-          command: S.optional(__S(128, __c8, 0)),
+          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          command: S.optional(__S(128, __c8, 0)).pipe(S.withDecodingDefaultKey([])),
           ptyInfo: S.optional(__S(208, __c13, 0)),
-          terminateContainerOnExit: S.optional(S.Boolean),
-          runtimeDebug: S.optional(S.Boolean),
-          stdoutOutput: S.optional(S.String),
-          stderrOutput: S.optional(S.String),
-          timeoutSecs: S.optional(S.Number),
+          terminateContainerOnExit: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          runtimeDebug: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          stdoutOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("EXEC_OUTPUT_OPTION_UNSPECIFIED"),
+          ),
+          stderrOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("EXEC_OUTPUT_OPTION_UNSPECIFIED"),
+          ),
+          timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           workdir: S.optional(S.String),
-          secretIds: S.optional(__S(128, __c8, 0)),
+          secretIds: S.optional(__S(128, __c8, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ContainerExec", code: 200 }),
         ),
@@ -856,7 +868,7 @@ function __c13(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          execId: S.String,
+          execId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ExecContainerResponse" });
   }

@@ -69,7 +69,7 @@ function __c0(j: number): any {
           organizationId: S.optional(S.String),
           subjectId: S.optional(S.String),
           osLogin: S.optional(S.String),
-          publicKey: S.optional(S.String),
+          publicKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -82,7 +82,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          signedCertificate: S.String,
+          signedCertificate: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GenerateSshCertificateResponse" });
   }

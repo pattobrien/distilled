@@ -935,8 +935,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          domain: S.optional(S.String),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -955,20 +955,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -981,8 +981,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          nameIds: S.optional(__S(24, __c3, 0)),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          nameIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1005,9 +1005,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1022,8 +1022,8 @@ function __c4(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(33, __c4, 1),
-          nextPageToken: S.String,
+          operations: __S(33, __c4, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -1033,10 +1033,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1049,14 +1049,14 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          login: S.String,
-          defaultEmail: S.String,
+          login: S.String.pipe(S.withDecodingDefaultKey("")),
+          defaultEmail: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "YandexPassportUserAccount" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: __S(24, __c3, 0),
+          value: __S(24, __c3, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "SamlUserAccountAttribute" });
     case 3:
@@ -1064,15 +1064,15 @@ function __c5(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String,
-          nameId: S.String,
-          attributes: __S(43, __c5, 3),
+          federationId: S.String.pipe(S.withDecodingDefaultKey("")),
+          nameId: S.String.pipe(S.withDecodingDefaultKey("")),
+          attributes: __S(43, __c5, 3).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "SamlUserAccount" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           yandexPassportUserAccount: S.optional(__S(41, __c5, 1)),
           samlUserAccount: S.optional(__S(44, __c5, 4)),
         }),
@@ -1082,8 +1082,8 @@ function __c5(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          userAccounts: __S(46, __c5, 6),
-          nextPageToken: S.String,
+          userAccounts: __S(46, __c5, 6).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListUserAccountsResponse" });
   }
@@ -1093,8 +1093,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          subjectIds: S.optional(__S(24, __c3, 0)),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1111,9 +1111,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          subjectIds: S.optional(__S(24, __c3, 0)),
-          reason: S.optional(S.String),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          reason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1130,18 +1130,20 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           cookieMaxAge: S.optional(S.String),
-          autoCreateAccountOnLogin: S.optional(S.Boolean),
-          issuer: S.optional(S.String),
-          ssoBinding: S.optional(S.String),
-          ssoUrl: S.optional(S.String),
+          autoCreateAccountOnLogin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          issuer: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ssoBinding: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BINDING_TYPE_UNSPECIFIED"),
+          ),
+          ssoUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           securitySettings: S.optional(__S(88, __c11, 0)),
-          caseInsensitiveNameIds: S.optional(S.Boolean),
-          labels: S.optional(__S(89, __c11, 1)),
+          caseInsensitiveNameIds: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labels: S.optional(__S(89, __c11, 1)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1158,8 +1160,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          domain: S.String.pipe(T.Label()),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1176,17 +1178,19 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
+          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           cookieMaxAge: S.optional(S.String),
-          autoCreateAccountOnLogin: S.optional(S.Boolean),
-          issuer: S.optional(S.String),
-          ssoBinding: S.optional(S.String),
-          ssoUrl: S.optional(S.String),
+          autoCreateAccountOnLogin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          issuer: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ssoBinding: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BINDING_TYPE_UNSPECIFIED"),
+          ),
+          ssoUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           securitySettings: S.optional(__S(88, __c11, 0)),
-          caseInsensitiveNameIds: S.optional(S.Boolean),
-          labels: S.optional(__S(89, __c11, 1)),
+          caseInsensitiveNameIds: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labels: S.optional(__S(89, __c11, 1)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1203,8 +1207,8 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          encryptedAssertions: S.optional(S.Boolean),
-          forceAuthn: S.optional(S.Boolean),
+          encryptedAssertions: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          forceAuthn: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "FederationSecuritySettings" });
     case 1:
@@ -1216,8 +1220,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          domain: S.String.pipe(T.Label()),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1234,7 +1238,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1251,8 +1255,8 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          subjectIds: S.optional(__S(24, __c3, 0)),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1269,8 +1273,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          domain: S.String.pipe(T.Label()),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1287,9 +1291,9 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          type: S.String,
-          value: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String.pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          value: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DomainChallengeDnsRecord" });
     case 1:
@@ -1297,8 +1301,8 @@ function __c16(j: number): any {
         S.Struct({
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          type: S.String,
-          status: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           dnsChallenge: S.optional(__S(128, __c16, 0)),
         }),
       ).annotate({ identifier: "DomainChallenge" });
@@ -1307,12 +1311,12 @@ function __c16(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          domain: S.String,
-          status: S.String,
-          statusCode: S.String,
+          domain: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          statusCode: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           validatedAt: S.optional(S.String),
-          challenges: __S(130, __c16, 2),
+          challenges: __S(130, __c16, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetDomainResponse" });
   }
@@ -1322,7 +1326,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1339,19 +1343,19 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          organizationId: S.String,
-          name: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           cookieMaxAge: S.optional(S.String),
-          autoCreateAccountOnLogin: S.Boolean,
-          issuer: S.String,
-          ssoBinding: S.String,
-          ssoUrl: S.String,
+          autoCreateAccountOnLogin: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          issuer: S.String.pipe(S.withDecodingDefaultKey("")),
+          ssoBinding: S.String.pipe(S.withDecodingDefaultKey("BINDING_TYPE_UNSPECIFIED")),
+          ssoUrl: S.String.pipe(S.withDecodingDefaultKey("")),
           securitySettings: S.optional(__S(88, __c11, 0)),
-          caseInsensitiveNameIds: S.Boolean,
-          labels: __S(89, __c11, 1),
+          caseInsensitiveNameIds: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          labels: __S(89, __c11, 1).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "GetFederationResponse" });
   }
@@ -1361,10 +1365,10 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1379,8 +1383,8 @@ function __c19(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          domains: __S(153, __c19, 1),
-          nextPageToken: S.String,
+          domains: __S(153, __c19, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDomainsResponse" });
   }
@@ -1390,10 +1394,10 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          organizationId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1408,8 +1412,8 @@ function __c20(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          federations: __S(161, __c20, 1),
-          nextPageToken: S.String,
+          federations: __S(161, __c20, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListFederationsResponse" });
   }

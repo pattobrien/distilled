@@ -1,3 +1,4 @@
+import { Category, ResponseValidation } from "@distilled.cloud/core";
 import { mockHttpClient } from "@distilled.cloud/dev/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -8,7 +9,9 @@ import { fromToken, resolveConfig } from "../src/credentials.ts";
 import { baseUrlFor, hostFor } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
 import * as compute from "../src/unstable-services/compute.ts";
+import * as computeCommand from "../src/unstable-services/compute_command.ts";
 import * as githubProfile from "../src/unstable-services/github_profile.ts";
+import * as devbox from "../src/unstable-services/private_devbox.ts";
 import * as vault from "../src/unstable-services/vault.ts";
 
 const creds = resolveConfig({ token: Redacted.make("test"), region: "eu" });
@@ -184,5 +187,53 @@ describe("pagination", () => {
       "b",
     ]);
     expect(seen.map((r) => JSON.parse(bodyOf(r)))).toEqual([{}, { paginationCursor: "c1" }]);
+  });
+});
+
+describe("quota errors", () => {
+  test("the per-user devbox limit is a quota error and is not retried", async () => {
+    seen.length = 0;
+    const result = await Effect.runPromise(
+      devbox.createFromDevbox({ name: "copy", fromDevbox: "box" }).pipe(
+        Effect.provide(fromToken(Redacted.make("test-token"))),
+        Effect.provide(
+          mockHttpClient((request) => {
+            seen.push(request);
+            return connectError(
+              429,
+              "resource_exhausted",
+              "failed to create devbox: per-user devbox limit reached (10). Remove unused devboxes or ask your Namespace administrator to increase the limit, then retry (rid=sk6jds95thje6ca03rr2923t84)",
+            );
+          }),
+        ),
+        Effect.result,
+      ),
+    );
+    expect(result).toMatchObject({ _tag: "Failure", failure: { _tag: "DevboxLimitReached" } });
+    const failure = (result as { failure: unknown }).failure;
+    expect(Category.isQuotaError(failure)).toBe(true);
+    expect(Category.isThrottlingError(failure)).toBe(false);
+    expect(Category.isTransientError(failure)).toBe(false);
+    expect(seen.length).toBe(1);
+  });
+});
+
+describe("proto3 defaults", () => {
+  test("a field the response leaves out decodes to its default", async () => {
+    const result = await call(computeCommand.runCommandSync({ instanceId: "abc" }), {
+      body: "{}",
+    });
+    expect(result).toMatchObject({
+      _tag: "Success",
+      success: { stdout: "", stderr: "", exitCode: 0 },
+    });
+  });
+
+  test("an omitted list decodes to [] under strict validation", async () => {
+    const result = await call(
+      compute.listIngresses({ instanceId: "abc" }).pipe(Effect.provide(ResponseValidation.strict)),
+      { body: "{}" },
+    );
+    expect(result).toMatchObject({ _tag: "Success", success: { allocatedIngresses: [] } });
   });
 });

@@ -125,7 +125,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()),
+          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -148,7 +148,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()),
+          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -161,15 +161,15 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          sourceIp: S.String,
-          userAgent: S.String,
+          sourceIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          userAgent: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Identity" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          gatewayId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          gatewayId: S.String.pipe(S.withDecodingDefaultKey("")),
           identity: S.optional(__S(9, __c2, 1)),
           connectedAt: S.optional(S.String),
           lastActiveAt: S.optional(S.String),
@@ -182,9 +182,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()),
-          data: S.optional(S.String),
-          type: S.optional(S.String),
+          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("DATA_TYPE_UNSPECIFIED")),
         }).pipe(
           T.Http({
             method: "POST",

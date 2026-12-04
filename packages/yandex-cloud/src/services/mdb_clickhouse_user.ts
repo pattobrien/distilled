@@ -952,21 +952,27 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           generatePassword: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
-          permissions: S.optional(__S(24, __c3, 0)),
+          permissions: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           settings: S.optional(__S(26, __c3, 2)),
-          quotas: S.optional(__S(28, __c3, 4)),
-          authMethod: S.optional(S.String),
+          quotas: S.optional(__S(28, __c3, 4)).pipe(S.withDecodingDefaultKey([])),
+          authMethod: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTH_METHOD_UNSPECIFIED"),
+          ),
           userConnectionManager: S.optional(__S(29, __c3, 5)),
-          deletionProtectionMode: S.optional(S.String),
+          deletionProtectionMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DELETION_PROTECTION_MODE_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "UserSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           userSpec: S.optional(__S(0, __c0, 0)),
         }).pipe(
           T.Http({
@@ -986,20 +992,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -1012,7 +1018,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          databaseName: S.optional(S.String),
+          databaseName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Permission" });
   }
@@ -1048,14 +1054,20 @@ function __c3(j: number): any {
           lightweightDeletesSync: S.optional(S.String),
           maxReplicaDelayForDistributedQueries: S.optional(S.String),
           fallbackToStaleReplicasForDistributedQueries: S.optional(S.Boolean),
-          distributedProductMode: S.optional(S.String),
+          distributedProductMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DISTRIBUTED_PRODUCT_MODE_UNSPECIFIED"),
+          ),
           distributedAggregationMemoryEfficient: S.optional(S.Boolean),
           distributedDdlTaskTimeout: S.optional(S.String),
-          distributedDdlOutputMode: S.optional(S.String),
+          distributedDdlOutputMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DISTRIBUTED_DDL_OUTPUT_MODE_UNSPECIFIED"),
+          ),
           skipUnavailableShards: S.optional(S.Boolean),
           useHedgedRequests: S.optional(S.Boolean),
           hedgedConnectionTimeoutMs: S.optional(S.String),
-          loadBalancing: S.optional(S.String),
+          loadBalancing: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOAD_BALANCING_UNSPECIFIED"),
+          ),
           preferLocalhostReplica: S.optional(S.Boolean),
           compileExpressions: S.optional(S.Boolean),
           minCountToCompileExpression: S.optional(S.String),
@@ -1077,8 +1089,12 @@ function __c3(j: number): any {
           groupByTwoLevelThreshold: S.optional(S.String),
           groupByTwoLevelThresholdBytes: S.optional(S.String),
           deduplicateBlocksInDependentMaterializedViews: S.optional(S.Boolean),
-          localFilesystemReadMethod: S.optional(S.String),
-          remoteFilesystemReadMethod: S.optional(S.String),
+          localFilesystemReadMethod: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOCAL_FILESYSTEM_READ_METHOD_UNSPECIFIED"),
+          ),
+          remoteFilesystemReadMethod: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("REMOTE_FILESYSTEM_READ_METHOD_UNSPECIFIED"),
+          ),
           priority: S.optional(S.String),
           maxThreads: S.optional(S.String),
           maxInsertThreads: S.optional(S.String),
@@ -1099,29 +1115,47 @@ function __c3(j: number): any {
           forcePrimaryKey: S.optional(S.Boolean),
           maxRowsToRead: S.optional(S.String),
           maxBytesToRead: S.optional(S.String),
-          readOverflowMode: S.optional(S.String),
+          readOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxRowsToGroupBy: S.optional(S.String),
-          groupByOverflowMode: S.optional(S.String),
+          groupByOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("GROUP_BY_OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxRowsToSort: S.optional(S.String),
           maxBytesToSort: S.optional(S.String),
-          sortOverflowMode: S.optional(S.String),
+          sortOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxResultRows: S.optional(S.String),
           maxResultBytes: S.optional(S.String),
-          resultOverflowMode: S.optional(S.String),
+          resultOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxRowsInDistinct: S.optional(S.String),
           maxBytesInDistinct: S.optional(S.String),
-          distinctOverflowMode: S.optional(S.String),
+          distinctOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxRowsToTransfer: S.optional(S.String),
           maxBytesToTransfer: S.optional(S.String),
-          transferOverflowMode: S.optional(S.String),
+          transferOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxExecutionTime: S.optional(S.String),
-          timeoutOverflowMode: S.optional(S.String),
+          timeoutOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxRowsInSet: S.optional(S.String),
           maxBytesInSet: S.optional(S.String),
-          setOverflowMode: S.optional(S.String),
+          setOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxRowsInJoin: S.optional(S.String),
           maxBytesInJoin: S.optional(S.String),
-          joinOverflowMode: S.optional(S.String),
+          joinOverflowMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("OVERFLOW_MODE_UNSPECIFIED"),
+          ),
           maxColumnsToRead: S.optional(S.String),
           maxTemporaryColumns: S.optional(S.String),
           maxTemporaryNonConstColumns: S.optional(S.String),
@@ -1143,16 +1177,22 @@ function __c3(j: number): any {
             S.Boolean.pipe(T.Body("outputFormatJsonQuote_64bitIntegers")),
           ),
           outputFormatJsonQuoteDenormals: S.optional(S.Boolean),
-          dateTimeInputFormat: S.optional(S.String),
-          dateTimeOutputFormat: S.optional(S.String),
+          dateTimeInputFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DATE_TIME_INPUT_FORMAT_UNSPECIFIED"),
+          ),
+          dateTimeOutputFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DATE_TIME_OUTPUT_FORMAT_UNSPECIFIED"),
+          ),
           lowCardinalityAllowInNativeFormat: S.optional(S.Boolean),
           emptyResultForAggregationByEmptySet: S.optional(S.Boolean),
-          formatRegexp: S.optional(S.String),
-          formatRegexpEscapingRule: S.optional(S.String),
+          formatRegexp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          formatRegexpEscapingRule: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORMAT_REGEXP_ESCAPING_RULE_UNSPECIFIED"),
+          ),
           formatRegexpSkipUnmatched: S.optional(S.Boolean),
           inputFormatParallelParsing: S.optional(S.Boolean),
           inputFormatImportNestedJson: S.optional(S.Boolean),
-          formatAvroSchemaRegistryUrl: S.optional(S.String),
+          formatAvroSchemaRegistryUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           dataTypeDefaultNullable: S.optional(S.Boolean),
           httpConnectionTimeout: S.optional(S.String),
           httpReceiveTimeout: S.optional(S.String),
@@ -1165,7 +1205,7 @@ function __c3(j: number): any {
           maxHttpGetRedirects: S.optional(S.String),
           httpMaxFieldNameSize: S.optional(S.String),
           httpMaxFieldValueSize: S.optional(S.String),
-          quotaMode: S.optional(S.String),
+          quotaMode: S.optional(S.String).pipe(S.withDecodingDefaultKey("QUOTA_MODE_UNSPECIFIED")),
           asyncInsert: S.optional(S.Boolean),
           waitForAsyncInsert: S.optional(S.Boolean),
           waitForAsyncInsertTimeout: S.optional(S.String),
@@ -1184,16 +1224,22 @@ function __c3(j: number): any {
           queryCacheTtl: S.optional(S.String),
           queryCacheMaxEntries: S.optional(S.String),
           queryCacheMaxSizeInBytes: S.optional(S.String),
-          queryCacheTag: S.optional(S.String),
+          queryCacheTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           queryCacheShareBetweenUsers: S.optional(S.Boolean),
-          queryCacheNondeterministicFunctionHandling: S.optional(S.String),
-          queryCacheSystemTableHandling: S.optional(S.String),
-          countDistinctImplementation: S.optional(S.String),
+          queryCacheNondeterministicFunctionHandling: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("QUERY_CACHE_NONDETERMINISTIC_FUNCTION_HANDLING_UNSPECIFIED"),
+          ),
+          queryCacheSystemTableHandling: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("QUERY_CACHE_SYSTEM_TABLE_HANDLING_UNSPECIFIED"),
+          ),
+          countDistinctImplementation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("COUNT_DISTINCT_IMPLEMENTATION_UNSPECIFIED"),
+          ),
           joinedSubqueryRequiresAlias: S.optional(S.Boolean),
           joinUseNulls: S.optional(S.Boolean),
           transformNullIn: S.optional(S.Boolean),
           insertNullAsDefault: S.optional(S.Boolean),
-          joinAlgorithm: S.optional(__S(25, __c3, 1)),
+          joinAlgorithm: S.optional(__S(25, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
           anyJoinDistinctRightTableKeys: S.optional(S.Boolean),
           allowSuspiciousLowCardinalityTypes: S.optional(S.Boolean),
           flattenNested: S.optional(S.Boolean),
@@ -1234,9 +1280,9 @@ function __c3(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.optional(S.String),
-          connectionFolderId: S.optional(S.String),
-          secretFolderId: S.optional(S.String),
+          connectionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          connectionFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "UserConnectionManager" });
   }
@@ -1246,8 +1292,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1264,8 +1310,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1282,21 +1328,23 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String,
+          connectionId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ConnectionManager" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          clusterId: S.String,
-          permissions: __S(24, __c3, 0),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(S.withDecodingDefaultKey("")),
+          permissions: __S(24, __c3, 0).pipe(S.withDecodingDefaultKey([])),
           settings: S.optional(__S(26, __c3, 2)),
-          quotas: __S(28, __c3, 4),
+          quotas: __S(28, __c3, 4).pipe(S.withDecodingDefaultKey([])),
           connectionManager: S.optional(__S(48, __c6, 0)),
-          authMethod: S.String,
+          authMethod: S.String.pipe(S.withDecodingDefaultKey("AUTH_METHOD_UNSPECIFIED")),
           userConnectionManager: S.optional(__S(29, __c3, 5)),
-          deletionProtectionMode: S.String,
+          deletionProtectionMode: S.String.pipe(
+            S.withDecodingDefaultKey("DELETION_PROTECTION_MODE_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "GetUserResponse" });
   }
@@ -1306,8 +1354,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           permission: S.optional(__S(16, __c2, 0)),
         }).pipe(
           T.Http({
@@ -1325,9 +1373,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1342,8 +1390,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          users: __S(65, __c8, 1),
-          nextPageToken: S.String,
+          users: __S(65, __c8, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListUsersResponse" });
   }
@@ -1353,9 +1401,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
-          databaseName: S.optional(S.String),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          databaseName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1372,17 +1420,23 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          userName: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          permissions: S.optional(__S(24, __c3, 0)),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          permissions: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           settings: S.optional(__S(26, __c3, 2)),
-          quotas: S.optional(__S(28, __c3, 4)),
+          quotas: S.optional(__S(28, __c3, 4)).pipe(S.withDecodingDefaultKey([])),
           generatePassword: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
-          authMethod: S.optional(S.String),
+          authMethod: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTH_METHOD_UNSPECIFIED"),
+          ),
           userConnectionManager: S.optional(__S(29, __c3, 5)),
-          deletionProtectionMode: S.optional(S.String),
+          deletionProtectionMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DELETION_PROTECTION_MODE_UNSPECIFIED"),
+          ),
         }).pipe(
           T.Http({
             method: "PATCH",

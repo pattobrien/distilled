@@ -4,12 +4,14 @@ import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientError from "effect/http/HttpClientError";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as Predicate from "effect/Predicate";
 import type * as Schema from "effect/Schema";
 import type * as AST from "effect/SchemaAST";
 import type * as Stream from "effect/Stream";
 import { rawResponseRootSymbol, resolveNode } from "./annotations.ts";
 import * as API from "./api.ts";
 import { HTTP_STATUS_MAP, InternalServerError } from "./errors.ts";
+import * as MaxMessageBytes from "./max-message-bytes.ts";
 import { recordPageHeaders } from "./pagination.ts";
 import { isEffectStream, unwrapRedactedDeep } from "./plain-values.ts";
 import {
@@ -18,6 +20,7 @@ import {
   getAnn,
   getProps,
   hasPropAnn,
+  InvalidInput,
   mapKeys,
   mapsVerbatim,
   matchTypedError,
@@ -25,7 +28,6 @@ import {
   responseHeaderMembers,
   unsendable,
   withResponseHeaders,
-  type InvalidInput,
   type ResponseHeaderMember,
 } from "./protocol-http.ts";
 import type {
@@ -344,6 +346,9 @@ export interface FramedBody<Failure> {
   readonly item: (json: unknown, text: string) => Effect.Effect<unknown, Failure>;
   /** The SDK's parse error for a frame that is not JSON. */
   readonly invalid: (text: string) => Failure;
+  readonly malformed: (cause: string) => Failure;
+  readonly error: (status: number, body: unknown) => Failure;
+  readonly limit: number;
 }
 
 /** A plain call's framed body, read whole: the output JSON, or not JSON. */
@@ -359,11 +364,17 @@ export interface CollectedBody {
  * with `SdkError`, see `API.cannotStream`).
  */
 export interface StreamFraming {
+  readonly request?: (
+    request: HttpClientRequest.HttpClientRequest,
+  ) => Effect.Effect<HttpClientRequest.HttpClientRequest, SdkError>;
   /**
    * A plain call's whole body as `{ items }`, or `undefined` when the
    * response's `Content-Type` is not this framing (decoded as usual).
    */
-  readonly collect: (text: string, contentType: string | undefined) => CollectedBody | undefined;
+  readonly collect?: (text: string, contentType: string | undefined) => CollectedBody | undefined;
+  readonly call?: <Failure, Requirements>(
+    open: Effect.Effect<FramedBody<Failure>, Failure, Requirements>,
+  ) => Effect.Effect<unknown, Failure, Requirements>;
   /**
    * Each frame as it arrives, through `item`. `open` sends the request and
    * fails with the operation's typed error on a failed status.
@@ -727,7 +738,7 @@ export const restProtocolMethods = <
 
     // A framed (streamed) body that a plain call collects: its frames are
     // the output's `items`.
-    const collected = framing?.collect(text, headers["content-type"]);
+    const collected = framing?.collect?.(text, headers["content-type"]);
     return collected === undefined
       ? decodeSuccess(context, headers, text, json, nonJson, outputAst)
       : decodeSuccess(context, headers, text, collected.json, collected.nonJson, outputAst);
@@ -811,10 +822,14 @@ export const restProtocolMethods = <
       const context = fiber.context as Context.Context<any>;
       return withCredentials(context, (creds) => {
         const client = Context.get(context, HttpClient.HttpClient);
-        return Effect.flatMap(requestFor(creds, input, op.inputAst), (request) =>
-          Effect.flatMap(Send.send(context, client, request), (response) =>
-            receive(context, response),
-          ),
+        const framed = (op.config.framing as StreamFraming | undefined)?.request;
+        const request = requestFor(creds, input, op.inputAst);
+        return Effect.flatMap(
+          framed === undefined ? request : Effect.flatMap(request, framed),
+          (request) =>
+            Effect.flatMap(Send.send(context, client, request), (response) =>
+              receive(context, response),
+            ),
         );
       });
     });
@@ -836,7 +851,7 @@ export const restProtocolMethods = <
    * status fails with the operation's typed error, as a plain call does.
    */
   const openFramed =
-    (op: Operation) =>
+    (op: Operation, limit: number) =>
     (
       context: Context.Context<any>,
       response: HttpClientResponse.HttpClientResponse,
@@ -880,7 +895,43 @@ export const restProtocolMethods = <
                 body: hasSensitiveMember(op.outputAst) ? "[REDACTED]" : text,
                 cause: "Invalid JSON frame",
               }),
+            malformed: (cause) => options.parseError({ body: undefined, cause }),
+            error: (status, body) => {
+              const decoded = decodeText(
+                context,
+                status,
+                response.headers as Record<string, string | undefined>,
+                JSON.stringify(body) ?? "",
+                op.outputAst,
+                op.errors,
+                undefined,
+              );
+              return decoded.ok
+                ? new SdkError({ message: `HTTP ${status} decoded as a success` })
+                : decoded.error;
+            },
+            limit,
           });
+
+  const modelsMaxMessageBytes = new WeakMap<AST.AST, boolean>();
+
+  const sendFramed = (op: Operation, input: unknown) =>
+    Effect.withFiber((fiber) => {
+      let modeled = modelsMaxMessageBytes.get(op.inputAst);
+      if (modeled === undefined) {
+        modeled = getProps(op.inputAst).some((prop) => prop.name === "maxMessageBytes");
+        modelsMaxMessageBytes.set(op.inputAst, modeled);
+      }
+      const limit = MaxMessageBytes.resolve(fiber.context, modeled ? undefined : input);
+      if (typeof limit !== "number") {
+        return Effect.fail(new InvalidInput({ member: "maxMessageBytes", message: limit.invalid }));
+      }
+      if (modeled || !Predicate.hasProperty(input, "maxMessageBytes")) {
+        return send(op, input, openFramed(op, limit));
+      }
+      const { maxMessageBytes: _, ...sent } = input;
+      return send(op, sent, openFramed(op, limit));
+    });
 
   return {
     // The credentials are resolved on the calling fiber (see
@@ -901,12 +952,15 @@ export const restProtocolMethods = <
           config.framing as StreamFraming | undefined,
         ),
       ),
-    call: (op, input) => send(op, input, decodeCall(op)),
+    call: (op, input) => {
+      const framing = op.config.framing as StreamFraming | undefined;
+      return framing?.call === undefined
+        ? send(op, input, decodeCall(op))
+        : framing.call(sendFramed(op, input));
+    },
     stream: (op, input) => {
       const framing = op.config.framing as StreamFraming | undefined;
-      return framing === undefined
-        ? API.cannotStream(op)
-        : framing.stream(send(op, input, openFramed(op)));
+      return framing === undefined ? API.cannotStream(op) : framing.stream(sendFramed(op, input));
     },
   };
 };

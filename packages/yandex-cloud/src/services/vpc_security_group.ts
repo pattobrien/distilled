@@ -571,12 +571,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(8, __c2, 0)),
-          networkId: S.optional(S.String),
-          ruleSpecs: S.optional(__S(17, __c4, 1)),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ruleSpecs: S.optional(__S(17, __c4, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -595,20 +595,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -627,8 +627,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fromPort: S.optional(S.String),
-          toPort: S.optional(S.String),
+          fromPort: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          toPort: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "PortRange" });
     case 1:
@@ -636,8 +636,8 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          v4CidrBlocks: S.optional(__S(13, __c3, 1)),
-          v6CidrBlocks: S.optional(__S(13, __c3, 1)),
+          v4CidrBlocks: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          v6CidrBlocks: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "CidrBlocks" });
   }
@@ -647,9 +647,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          description: S.optional(S.String),
-          labels: S.optional(__S(8, __c2, 0)),
-          direction: S.optional(S.String),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          direction: S.optional(S.String).pipe(S.withDecodingDefaultKey("DIRECTION_UNSPECIFIED")),
           ports: S.optional(__S(12, __c3, 0)),
           protocolName: S.optional(S.String),
           protocolNumber: S.optional(S.String),
@@ -667,7 +667,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityGroupId: S.String.pipe(T.Label()),
+          securityGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -684,7 +684,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityGroupId: S.String.pipe(T.Label()),
+          securityGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -701,13 +701,13 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
-          labels: __S(8, __c2, 0),
-          direction: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          direction: S.String.pipe(S.withDecodingDefaultKey("DIRECTION_UNSPECIFIED")),
           ports: S.optional(__S(12, __c3, 0)),
-          protocolName: S.String,
-          protocolNumber: S.String,
+          protocolName: S.String.pipe(S.withDecodingDefaultKey("")),
+          protocolNumber: S.String.pipe(S.withDecodingDefaultKey("0")),
           cidrBlocks: S.optional(__S(14, __c3, 2)),
           securityGroupId: S.optional(S.String),
           predefinedTarget: S.optional(S.String),
@@ -718,16 +718,16 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(8, __c2, 0),
-          networkId: S.String,
-          status: S.String,
-          rules: __S(29, __c7, 1),
-          defaultForNetwork: S.Boolean,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          rules: __S(29, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          defaultForNetwork: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetSecurityGroupResponse" });
   }
@@ -737,9 +737,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityGroupId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          securityGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -754,8 +754,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(33, __c8, 1),
-          nextPageToken: S.String,
+          operations: __S(33, __c8, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -765,10 +765,10 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -783,8 +783,8 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          securityGroups: __S(37, __c9, 1),
-          nextPageToken: S.String,
+          securityGroups: __S(37, __c9, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListSecurityGroupsResponse" });
   }
@@ -794,8 +794,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityGroupId: S.String.pipe(T.Label()),
-          destinationFolderId: S.optional(S.String),
+          securityGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -812,11 +812,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityGroupId: S.String.pipe(T.Label()),
-          ruleId: S.String.pipe(T.Label()),
+          securityGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(8, __c2, 0)),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -833,9 +833,9 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityGroupId: S.String.pipe(T.Label()),
-          deletionRuleIds: S.optional(__S(13, __c3, 1)),
-          additionRuleSpecs: S.optional(__S(17, __c4, 1)),
+          securityGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          deletionRuleIds: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          additionRuleSpecs: S.optional(__S(17, __c4, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -852,12 +852,12 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityGroupId: S.String.pipe(T.Label()),
+          securityGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(8, __c2, 0)),
-          ruleSpecs: S.optional(__S(17, __c4, 1)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          ruleSpecs: S.optional(__S(17, __c4, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "PATCH",

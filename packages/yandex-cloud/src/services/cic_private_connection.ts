@@ -551,14 +551,14 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          folderId: S.optional(S.String),
-          trunkConnectionId: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          trunkConnectionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           vlanId: S.optional(S.String),
           ipv4Peering: S.optional(__S(16, __c4, 0)),
-          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)),
-          labels: S.optional(__S(12, __c3, 0)),
+          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "POST",
@@ -577,20 +577,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -603,7 +603,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          prefix: S.optional(S.String),
+          prefix: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PrivateConnectionStaticRoute" });
     case 1:
@@ -621,11 +621,11 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          peeringSubnet: S.optional(S.String),
-          peerIp: S.optional(S.String),
-          cloudIp: S.optional(S.String),
-          peerBgpAsn: S.optional(S.String),
-          peerBgpMd5Key: S.optional(S.String),
+          peeringSubnet: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          peerIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cloudIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          peerBgpAsn: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          peerBgpMd5Key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PeeringRequest" });
   }
@@ -635,7 +635,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateConnectionId: S.String.pipe(T.Label()),
+          privateConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -652,7 +652,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateConnectionId: S.String.pipe(T.Label()),
+          privateConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -669,27 +669,27 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          peeringSubnet: S.String,
-          peerIp: S.String,
-          cloudIp: S.String,
-          peerBgpAsn: S.String,
-          cloudBgpAsn: S.String,
-          peerBgpMd5Key: S.String,
+          peeringSubnet: S.String.pipe(S.withDecodingDefaultKey("")),
+          peerIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          cloudIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          peerBgpAsn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cloudBgpAsn: S.String.pipe(S.withDecodingDefaultKey("0")),
+          peerBgpMd5Key: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Peering" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          description: S.String,
-          folderId: S.String,
-          trunkConnectionId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          trunkConnectionId: S.String.pipe(S.withDecodingDefaultKey("")),
           vlanId: S.optional(S.String),
           ipv4Peering: S.optional(__S(28, __c7, 0)),
-          ipv4StaticRoutes: __S(9, __c2, 1),
-          labels: __S(12, __c3, 0),
-          status: S.String,
+          ipv4StaticRoutes: __S(9, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          labels: __S(12, __c3, 0).pipe(S.withDecodingDefaultKey({})),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetPrivateConnectionResponse" });
@@ -700,9 +700,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateConnectionId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          privateConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -717,8 +717,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(33, __c8, 1),
-          nextPageToken: S.String,
+          operations: __S(33, __c8, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -728,10 +728,10 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -746,8 +746,8 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          privateConnections: __S(37, __c9, 1),
-          nextPageToken: S.String,
+          privateConnections: __S(37, __c9, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListPrivateConnectionsResponse" });
   }
@@ -757,8 +757,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateConnectionId: S.String.pipe(T.Label()),
-          destinationFolderId: S.optional(S.String),
+          privateConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -775,8 +775,8 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateConnectionId: S.String.pipe(T.Label()),
-          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)),
+          privateConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -793,15 +793,15 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateConnectionId: S.String.pipe(T.Label()),
+          privateConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          trunkConnectionId: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          trunkConnectionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           vlanId: S.optional(S.String),
           ipv4Peering: S.optional(__S(16, __c4, 0)),
-          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)),
-          labels: S.optional(__S(12, __c3, 0)),
+          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -818,8 +818,8 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateConnectionId: S.String.pipe(T.Label()),
-          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)),
+          privateConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          ipv4StaticRoutes: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",

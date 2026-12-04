@@ -1,0 +1,33 @@
+{
+  "description": "RunCommandSync against an instance that was destroyed (a stopped devbox's old instance) answers HTTP 500 with Connect code `unknown` and the message `\"<instanceId>\" was destroyed while waiting for readiness`, which the model does not declare, so it surfaced as core's untyped InternalServerError. It is not a server fault and must not be retried. Observed live on the us compute host, 2026-12-04 (rid=58mqmeseihopibo10evtd966o0, rid=81k4n7v06las3m6hpiepn72m4o).",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.compute.command#InstanceDestroyed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": { "target": "smithy.api#String" },
+          "body": { "target": "smithy.api#Document" }
+        },
+        "traits": {
+          "smithy.api#documentation": "The instance was destroyed before the command could run.",
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 500,
+              "body": { "/code": "unknown" },
+              "message": { "includes": "destroyed while waiting for readiness" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.compute.command#RunCommandSync/errors/-",
+      "value": { "target": "so.namespace.compute.command#InstanceDestroyed" }
+    }
+  ]
+}

@@ -684,8 +684,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
-          certificateData: S.optional(S.String),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          certificateData: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -704,20 +704,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(4, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(4, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(5, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -730,8 +730,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "POST",
@@ -748,10 +750,10 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -766,8 +768,8 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(13, __c3, 1),
-          nextPageToken: S.String,
+          operations: __S(13, __c3, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -777,7 +779,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -790,8 +792,8 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String,
-          id: S.String,
+          deviceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "DevicePassword" });
@@ -800,7 +802,7 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          passwords: __S(18, __c4, 2).pipe(T.SensitiveValue({})),
+          passwords: __S(18, __c4, 2).pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListPasswordsResponse" });
   }
@@ -810,12 +812,12 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          topicAliases: S.optional(__S(28, __c7, 0)),
-          labels: S.optional(__S(28, __c7, 0)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          topicAliases: S.optional(__S(28, __c7, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(28, __c7, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -832,7 +834,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          certificateData: S.optional(S.String),
+          certificateData: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreateDeviceRequestCertificate" });
     case 1:
@@ -840,13 +842,15 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          certificates: S.optional(__S(25, __c6, 1)),
-          topicAliases: S.optional(__S(28, __c7, 0)),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          labels: S.optional(__S(28, __c7, 0)),
+          registryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          certificates: S.optional(__S(25, __c6, 1)).pipe(S.withDecodingDefaultKey([])),
+          topicAliases: S.optional(__S(28, __c7, 0)).pipe(S.withDecodingDefaultKey({})),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          labels: S.optional(__S(28, __c7, 0)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "POST",
@@ -869,8 +873,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
-          fingerprint: S.String.pipe(T.Label()),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          fingerprint: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -887,7 +891,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -904,8 +908,10 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
-          passwordId: S.String.pipe(T.Label(), T.SensitiveValue({})),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          passwordId: S.String.pipe(T.Label(), T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -922,9 +928,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.optional(S.String.pipe(T.Query())),
-          deviceName: S.optional(S.String.pipe(T.Query())),
-          deviceView: S.optional(S.String.pipe(T.Query())),
+          registryId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          deviceName: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          deviceView: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("BASIC")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -941,7 +947,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lastAuthIp: S.String,
+          lastAuthIp: S.String.pipe(S.withDecodingDefaultKey("")),
           lastAuthTime: S.optional(S.String),
           lastPubActivityTime: S.optional(S.String),
           lastSubActivityTime: S.optional(S.String),
@@ -952,15 +958,15 @@ function __c12(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          registryId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          topicAliases: __S(28, __c7, 0),
-          status: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          topicAliases: __S(28, __c7, 0).pipe(S.withDecodingDefaultKey({})),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
           monitoringData: S.optional(__S(48, __c12, 0)),
-          labels: __S(28, __c7, 0),
+          labels: __S(28, __c7, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "GetByNameResponse" });
   }
@@ -970,8 +976,8 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
-          deviceView: S.optional(S.String.pipe(T.Query())),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          deviceView: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("BASIC")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -988,7 +994,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String.pipe(T.Label()),
+          deviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1001,9 +1007,9 @@ function __c14(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          deviceId: S.String,
-          fingerprint: S.String,
-          certificateData: S.String,
+          deviceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          fingerprint: S.String.pipe(S.withDecodingDefaultKey("")),
+          certificateData: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeviceCertificate" });
@@ -1012,7 +1018,7 @@ function __c14(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          certificates: __S(58, __c14, 2),
+          certificates: __S(58, __c14, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListCertificatesResponse" });
   }
@@ -1024,9 +1030,9 @@ function __c15(j: number): any {
         S.Struct({
           registryId: S.optional(S.String.pipe(T.Query())),
           folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          deviceView: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          deviceView: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("BASIC")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1041,8 +1047,8 @@ function __c15(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          devices: __S(61, __c15, 1),
-          nextPageToken: S.String,
+          devices: __S(61, __c15, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListDevicesResponse" });
   }

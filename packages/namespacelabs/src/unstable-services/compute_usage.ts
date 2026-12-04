@@ -99,6 +99,107 @@ export class Unauthenticated
     [{ status: 401 }],
   ) {}
 
+export type StringList = Array<string>;
+export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT";
+export interface StringMatcher {
+  values?: StringList | undefined;
+  op?: StringMatcherOperator | (string & {}) | undefined;
+}
+export interface GetUsageTimeSeriesRequestUsageFilter {
+  platform?: StringMatcher | undefined;
+  shape?: StringMatcher | undefined;
+  purpose?: StringMatcher | undefined;
+  githubRepository?: StringMatcher | undefined;
+  githubBranch?: StringMatcher | undefined;
+  githubWorkflowName?: StringMatcher | undefined;
+  githubJobName?: StringMatcher | undefined;
+  githubProfile?: StringMatcher | undefined;
+  githubJobConclusion?: StringMatcher | undefined;
+  buildkiteOrgId?: StringMatcher | undefined;
+  buildkitePipelineId?: StringMatcher | undefined;
+  buildkitePipelineSlug?: StringMatcher | undefined;
+  buildkiteRepository?: StringMatcher | undefined;
+  buildkiteBranch?: StringMatcher | undefined;
+  buildkiteJobName?: StringMatcher | undefined;
+  buildkiteJobState?: StringMatcher | undefined;
+}
+export interface GenerateReportRequest {
+  /** Required: Start of the time range (inclusive). Only instances created within [start_time, end_time) will be included in the report. */
+  startTime?: string | undefined;
+  /** Required: End of the time range (exclusive). */
+  endTime?: string | undefined;
+  /** Optional: Filter the report. */
+  filter?: GetUsageTimeSeriesRequestUsageFilter | undefined;
+}
+export interface InstanceReportEntryGitHubJob {
+  jobId: string;
+  jobName: string;
+  workflowName: string;
+  runId: string;
+  runAttempt: string;
+  jobCreatedAt?: string | undefined;
+  jobStartedAt?: string | undefined;
+  jobCompletedAt?: string | undefined;
+  profile: string;
+  repository: string;
+  branch: string;
+  /** e.g. "success", "failure", "cancelled", "skipped". */
+  conclusion: string;
+  senderLogin: string;
+}
+export interface InstanceReportEntryVolume {
+  tag: string;
+  mountPoint: string;
+  sizeMb: string;
+  usedMb: string;
+  cacheHit: boolean;
+}
+export type InstanceReportEntryVolumeList = Array<InstanceReportEntryVolume>;
+export interface InstanceReportEntryBuildkiteJob {
+  jobId: string;
+  jobName: string;
+  pipelineSlug: string;
+  pipelineId: string;
+  buildId: string;
+  buildNumber: string;
+  jobCreatedAt?: string | undefined;
+  jobRunnableAt?: string | undefined;
+  jobStartedAt?: string | undefined;
+  jobFinishedAt?: string | undefined;
+  orgId: string;
+  repository: string;
+  branch: string;
+  /** e.g. "passed", "failed", "canceled", "timed_out", "skipped", "broken" */
+  jobState: string;
+}
+export interface InstanceReportEntry {
+  instanceId: string;
+  createdAt?: string | undefined;
+  startedAt?: string | undefined;
+  destroyedAt?: string | undefined;
+  resourcesCpu: number;
+  resourcesRamGb: number;
+  /** Maximum observed CPU utilization, expressed as a ratio in [0.0, 1.0] of a single vCPU (e.g. 1.0 means at least one vCPU was fully utilized). */
+  resourcesCpuActualMax: number;
+  /** Maximum observed RAM utilization, expressed as a ratio in [0.0, 1.0] of the instance's allocated memory. */
+  resourcesRamGbActualMaxPercent: number;
+  /** Set when the instance backed a GitHub Actions job. */
+  githubJob?: InstanceReportEntryGitHubJob | undefined;
+  /** Metadata about all volumes attached to this instance. */
+  volumes: InstanceReportEntryVolumeList;
+  /** Set when the instance backed a Buildkite job. */
+  buildkiteJob?: InstanceReportEntryBuildkiteJob | undefined;
+}
+export type InstanceReportEntryList = Array<InstanceReportEntry>;
+export interface GenerateReportResponse {
+  /** A batch of report entries. The server may emit any number of entries per streamed message; clients should concatenate entries across messages. */
+  entries: InstanceReportEntryList;
+}
+export type GenerateReportResponseList = Array<GenerateReportResponse>;
+export interface GenerateReportStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: GenerateReportResponseList;
+}
 export interface GetUsageRequestDate {
   /** e.g. 2023 */
   year?: number | undefined;
@@ -139,7 +240,6 @@ export interface GetArtifactUsageResponse {
   products: GetArtifactUsageResponseProductUsageList;
 }
 export interface GetConcurrencyRequest {}
-export type StringList = Array<string>;
 export interface UsagePolicyConcurrencyLimits {
   maxCpu: string;
   maxMemoryMb: string;
@@ -162,11 +262,6 @@ export type PlatformConcurrencyList = Array<PlatformConcurrency>;
 export interface GetConcurrencyResponse {
   /** Current usage and limits for each concurrency pool. */
   concurrency: PlatformConcurrencyList;
-}
-export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT";
-export interface StringMatcher {
-  values?: StringList | undefined;
-  op?: StringMatcherOperator | (string & {}) | undefined;
 }
 export interface GetUsageRequest {
   /** Optional: If no start date is provided, then return the compute usage starting from first day of the current month. Period start is inclusive. */
@@ -215,24 +310,6 @@ export interface GetUsageResponse {
   total?: UsageRecordUsage | undefined;
   /** Detailed usage summary for the current billing period, broken down per day. */
   perDay: UsageRecordList;
-}
-export interface GetUsageTimeSeriesRequestUsageFilter {
-  platform?: StringMatcher | undefined;
-  shape?: StringMatcher | undefined;
-  purpose?: StringMatcher | undefined;
-  githubRepository?: StringMatcher | undefined;
-  githubBranch?: StringMatcher | undefined;
-  githubWorkflowName?: StringMatcher | undefined;
-  githubJobName?: StringMatcher | undefined;
-  githubProfile?: StringMatcher | undefined;
-  githubJobConclusion?: StringMatcher | undefined;
-  buildkiteOrgId?: StringMatcher | undefined;
-  buildkitePipelineId?: StringMatcher | undefined;
-  buildkitePipelineSlug?: StringMatcher | undefined;
-  buildkiteRepository?: StringMatcher | undefined;
-  buildkiteBranch?: StringMatcher | undefined;
-  buildkiteJobName?: StringMatcher | undefined;
-  buildkiteJobState?: StringMatcher | undefined;
 }
 export interface GetUsageTimeSeriesRequest {
   /** Required: Start of the time range (inclusive). */
@@ -284,6 +361,41 @@ export interface GetVolumeUsageResponse {
   /** Cumulated volume usage for the requested period. */
   total?: GetVolumeUsageResponseVolumeUsage | undefined;
 }
+export type GenerateReportError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Generates a detailed report listing every compute instance created within the specified time period. Results are streamed in batches for efficiency. Execution is constrained to 30 seconds, but supports downloading any number of records within that window. */
+export const generateReport: API.StreamingOperationMethod<
+  GenerateReportRequest,
+  GenerateReportStream,
+  GenerateReportError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(48, __c3, 0) as any as S.Schema<GenerateReportRequest>,
+  output: __S(57, __c3, 9) as any as S.Schema<GenerateReportStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "GenerateReport",
+}));
+
 export type GetArtifactUsageError =
   | InvalidArgument
   | FailedPrecondition
@@ -300,8 +412,8 @@ export const getArtifactUsage: API.OperationMethod<
   GetArtifactUsageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(33, __c2, 1) as any as S.Schema<GetArtifactUsageRequest>,
-  output: __S(36, __c2, 4) as any as S.Schema<GetArtifactUsageResponse>,
+  input: __S(113, __c7, 1) as any as S.Schema<GetArtifactUsageRequest>,
+  output: __S(116, __c7, 4) as any as S.Schema<GetArtifactUsageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -334,8 +446,8 @@ export const getConcurrency: API.OperationMethod<
   GetConcurrencyError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<GetConcurrencyRequest>,
-  output: __S(69, __c4, 5) as any as S.Schema<GetConcurrencyResponse>,
+  input: __S(144, __c9, 0) as any as S.Schema<GetConcurrencyRequest>,
+  output: __S(149, __c9, 5) as any as S.Schema<GetConcurrencyResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -368,8 +480,8 @@ export const getUsage: API.OperationMethod<
   GetUsageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<GetUsageRequest>,
-  output: __S(102, __c6, 6) as any as S.Schema<GetUsageResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<GetUsageRequest>,
+  output: __S(6, __c0, 6) as any as S.Schema<GetUsageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -402,8 +514,8 @@ export const getUsageTimeSeries: API.OperationMethod<
   GetUsageTimeSeriesError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1, __c0, 1) as any as S.Schema<GetUsageTimeSeriesRequest>,
-  output: __S(8, __c0, 8) as any as S.Schema<GetUsageTimeSeriesResponse>,
+  input: __S(16, __c1, 0) as any as S.Schema<GetUsageTimeSeriesRequest>,
+  output: __S(23, __c1, 7) as any as S.Schema<GetUsageTimeSeriesResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -436,8 +548,8 @@ export const getVolumeUsage: API.OperationMethod<
   GetVolumeUsageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c1, 0) as any as S.Schema<GetVolumeUsageRequest>,
-  output: __S(18, __c1, 2) as any as S.Schema<GetVolumeUsageResponse>,
+  input: __S(32, __c2, 0) as any as S.Schema<GetVolumeUsageRequest>,
+  output: __S(34, __c2, 2) as any as S.Schema<GetVolumeUsageResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -460,31 +572,71 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          platform: S.optional(__S(112, __c7, 0)),
-          shape: S.optional(__S(112, __c7, 0)),
-          purpose: S.optional(__S(112, __c7, 0)),
-          githubRepository: S.optional(__S(112, __c7, 0)),
-          githubBranch: S.optional(__S(112, __c7, 0)),
-          githubWorkflowName: S.optional(__S(112, __c7, 0)),
-          githubJobName: S.optional(__S(112, __c7, 0)),
-          githubProfile: S.optional(__S(112, __c7, 0)),
-          githubJobConclusion: S.optional(__S(112, __c7, 0)),
-          buildkiteOrgId: S.optional(__S(112, __c7, 0)),
-          buildkitePipelineId: S.optional(__S(112, __c7, 0)),
-          buildkitePipelineSlug: S.optional(__S(112, __c7, 0)),
-          buildkiteRepository: S.optional(__S(112, __c7, 0)),
-          buildkiteBranch: S.optional(__S(112, __c7, 0)),
-          buildkiteJobName: S.optional(__S(112, __c7, 0)),
-          buildkiteJobState: S.optional(__S(112, __c7, 0)),
-        }),
-      ).annotate({ identifier: "GetUsageTimeSeriesRequestUsageFilter" });
+          periodStart: S.optional(__S(128, __c8, 0)),
+          periodEnd: S.optional(__S(128, __c8, 0)),
+          matchPlatform: S.optional(__S(64, __c4, 0)),
+          matchShape: S.optional(__S(64, __c4, 0)),
+          matchGithubProfile: S.optional(__S(64, __c4, 0)),
+          matchGithubRepository: S.optional(__S(64, __c4, 0)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.UsageService/GetUsage",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetUsageRequest" });
     case 1:
+      return S.suspend(() =>
+        S.Struct({
+          unit: S.String.pipe(S.withDecodingDefaultKey("0")),
+          wall: S.String.pipe(S.withDecodingDefaultKey("0")),
+        }),
+      ).annotate({ identifier: "UsageRecordMinutes" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          count: S.String.pipe(S.withDecodingDefaultKey("0")),
+          unitMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          wallMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+        }),
+      ).annotate({ identifier: "UsageRecordBuilds" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          instanceMinutes: S.optional(__S(1, __c0, 1)),
+          builds: S.optional(__S(2, __c0, 2)),
+        }),
+      ).annotate({ identifier: "UsageRecordUsage" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          year: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          month: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          day: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          total: S.optional(__S(3, __c0, 3)),
+        }),
+      ).annotate({ identifier: "UsageRecord" });
+    case 5:
+      return S.Array(__S(4, __c0, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          total: S.optional(__S(3, __c0, 3)),
+          perDay: __S(5, __c0, 5).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "GetUsageResponse" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           startTime: S.optional(S.String),
           endTime: S.optional(S.String),
-          filter: S.optional(__S(0, __c0, 0)),
-          breakdownBy: S.optional(__S(80, __c5, 0)),
+          filter: S.optional(__S(80, __c5, 0)),
+          breakdownBy: S.optional(__S(96, __c6, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -493,48 +645,48 @@ function __c0(j: number): any {
           }),
         ),
       ).annotate({ identifier: "GetUsageTimeSeriesRequest" });
-    case 2:
+    case 1:
       return S.Array(S.Number);
-    case 3:
+    case 2:
       return S.suspend(() =>
         S.Struct({
-          values: __S(2, __c0, 2),
+          values: __S(17, __c1, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TimeSeriesDoubles" });
+    case 3:
+      return S.Record(S.String, __S(18, __c1, 2));
     case 4:
-      return S.Record(S.String, __S(3, __c0, 3));
-    case 5:
       return S.suspend(() =>
         S.Struct({
-          values: __S(80, __c5, 0),
+          values: __S(96, __c6, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TimeSeriesIntegers" });
+    case 5:
+      return S.Record(S.String, __S(20, __c1, 4));
     case 6:
-      return S.Record(S.String, __S(5, __c0, 5));
+      return S.suspend(() =>
+        S.Struct({
+          timestamps: __S(96, __c6, 0).pipe(S.withDecodingDefaultKey([])),
+          doubles: __S(19, __c1, 3).pipe(S.withDecodingDefaultKey({})),
+          integers: __S(21, __c1, 5).pipe(S.withDecodingDefaultKey({})),
+          strings: __S(21, __c1, 5).pipe(S.withDecodingDefaultKey({})),
+        }),
+      ).annotate({ identifier: "TimeSeries" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          timestamps: __S(80, __c5, 0),
-          doubles: __S(4, __c0, 4),
-          integers: __S(6, __c0, 6),
-          strings: __S(6, __c0, 6),
-        }),
-      ).annotate({ identifier: "TimeSeries" });
-    case 8:
-      return S.suspend(() =>
-        S.Struct({
-          timeSeries: S.optional(__S(7, __c0, 7)),
+          timeSeries: S.optional(__S(22, __c1, 6)),
         }),
       ).annotate({ identifier: "GetUsageTimeSeriesResponse" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          periodStart: S.optional(__S(48, __c3, 0)),
-          periodEnd: S.optional(__S(48, __c3, 0)),
+          periodStart: S.optional(__S(128, __c8, 0)),
+          periodEnd: S.optional(__S(128, __c8, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -546,29 +698,170 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cacheSnapshotGbMinutes: S.String,
-          cacheStorageMbMinutes: S.String,
-          persistentVolumeStorageGbMinutes: S.String,
+          cacheSnapshotGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cacheStorageMbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          persistentVolumeStorageGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetVolumeUsageResponseVolumeUsage" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          total: S.optional(__S(17, __c1, 1)),
+          total: S.optional(__S(33, __c2, 1)),
         }),
       ).annotate({ identifier: "GetVolumeUsageResponse" });
   }
 }
-function __c2(j: number): any {
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          startTime: S.optional(S.String),
+          endTime: S.optional(S.String),
+          filter: S.optional(__S(80, __c5, 0)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.UsageService/GenerateReport",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GenerateReportRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          jobId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          jobName: S.String.pipe(S.withDecodingDefaultKey("")),
+          workflowName: S.String.pipe(S.withDecodingDefaultKey("")),
+          runId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          runAttempt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          jobCreatedAt: S.optional(S.String),
+          jobStartedAt: S.optional(S.String),
+          jobCompletedAt: S.optional(S.String),
+          profile: S.String.pipe(S.withDecodingDefaultKey("")),
+          repository: S.String.pipe(S.withDecodingDefaultKey("")),
+          branch: S.String.pipe(S.withDecodingDefaultKey("")),
+          conclusion: S.String.pipe(S.withDecodingDefaultKey("")),
+          senderLogin: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "InstanceReportEntryGitHubJob" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
+          mountPoint: S.String.pipe(S.withDecodingDefaultKey("")),
+          sizeMb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          usedMb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cacheHit: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+        }),
+      ).annotate({ identifier: "InstanceReportEntryVolume" });
+    case 3:
+      return S.Array(__S(50, __c3, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          jobId: S.String.pipe(S.withDecodingDefaultKey("")),
+          jobName: S.String.pipe(S.withDecodingDefaultKey("")),
+          pipelineSlug: S.String.pipe(S.withDecodingDefaultKey("")),
+          pipelineId: S.String.pipe(S.withDecodingDefaultKey("")),
+          buildId: S.String.pipe(S.withDecodingDefaultKey("")),
+          buildNumber: S.String.pipe(S.withDecodingDefaultKey("0")),
+          jobCreatedAt: S.optional(S.String),
+          jobRunnableAt: S.optional(S.String),
+          jobStartedAt: S.optional(S.String),
+          jobFinishedAt: S.optional(S.String),
+          orgId: S.String.pipe(S.withDecodingDefaultKey("")),
+          repository: S.String.pipe(S.withDecodingDefaultKey("")),
+          branch: S.String.pipe(S.withDecodingDefaultKey("")),
+          jobState: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "InstanceReportEntryBuildkiteJob" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.optional(S.String),
+          startedAt: S.optional(S.String),
+          destroyedAt: S.optional(S.String),
+          resourcesCpu: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          resourcesRamGb: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          resourcesCpuActualMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          resourcesRamGbActualMaxPercent: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          githubJob: S.optional(__S(49, __c3, 1)),
+          volumes: __S(51, __c3, 3).pipe(S.withDecodingDefaultKey([])),
+          buildkiteJob: S.optional(__S(52, __c3, 4)),
+        }),
+      ).annotate({ identifier: "InstanceReportEntry" });
+    case 6:
+      return S.Array(__S(53, __c3, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          entries: __S(54, __c3, 6).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "GenerateReportResponse" });
+    case 8:
+      return S.Array(__S(55, __c3, 7));
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(56, __c3, 8),
+        }),
+      ).annotate({ identifier: "GenerateReportStream" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          values: S.optional(__S(96, __c6, 0)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+        }),
+      ).annotate({ identifier: "StringMatcher" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          platform: S.optional(__S(64, __c4, 0)),
+          shape: S.optional(__S(64, __c4, 0)),
+          purpose: S.optional(__S(64, __c4, 0)),
+          githubRepository: S.optional(__S(64, __c4, 0)),
+          githubBranch: S.optional(__S(64, __c4, 0)),
+          githubWorkflowName: S.optional(__S(64, __c4, 0)),
+          githubJobName: S.optional(__S(64, __c4, 0)),
+          githubProfile: S.optional(__S(64, __c4, 0)),
+          githubJobConclusion: S.optional(__S(64, __c4, 0)),
+          buildkiteOrgId: S.optional(__S(64, __c4, 0)),
+          buildkitePipelineId: S.optional(__S(64, __c4, 0)),
+          buildkitePipelineSlug: S.optional(__S(64, __c4, 0)),
+          buildkiteRepository: S.optional(__S(64, __c4, 0)),
+          buildkiteBranch: S.optional(__S(64, __c4, 0)),
+          buildkiteJobName: S.optional(__S(64, __c4, 0)),
+          buildkiteJobState: S.optional(__S(64, __c4, 0)),
+        }),
+      ).annotate({ identifier: "GetUsageTimeSeriesRequestUsageFilter" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
     case 1:
       return S.suspend(() =>
         S.Struct({
-          periodStart: S.optional(__S(48, __c3, 0)),
-          periodEnd: S.optional(__S(48, __c3, 0)),
-          products: S.optional(__S(32, __c2, 0)),
+          periodStart: S.optional(__S(128, __c8, 0)),
+          periodEnd: S.optional(__S(128, __c8, 0)),
+          products: S.optional(__S(112, __c7, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -580,34 +873,34 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          product: S.String,
-          storageGbMinutes: S.String,
-          readsBytes: S.String,
+          product: S.String.pipe(S.withDecodingDefaultKey("ARTIFACT_PRODUCT_UNSPECIFIED")),
+          storageGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          readsBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetArtifactUsageResponseProductUsage" });
     case 3:
-      return S.Array(__S(34, __c2, 2));
+      return S.Array(__S(114, __c7, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          products: __S(35, __c2, 3),
+          products: __S(115, __c7, 3).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetArtifactUsageResponse" });
   }
 }
-function __c3(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          year: S.optional(S.Number),
-          month: S.optional(S.Number),
-          day: S.optional(S.Number),
+          year: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          month: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          day: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "GetUsageRequestDate" });
   }
 }
-function __c4(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -622,114 +915,36 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          maxCpu: S.String,
-          maxMemoryMb: S.String,
-          maxInstanceCount: S.String,
+          maxCpu: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxMemoryMb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxInstanceCount: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsagePolicyConcurrencyLimits" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instanceCount: S.String,
-          cpu: S.String,
-          memoryMb: S.String,
+          instanceCount: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cpu: S.String.pipe(S.withDecodingDefaultKey("0")),
+          memoryMb: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "PlatformConcurrencyActiveConcurrency" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          platforms: __S(80, __c5, 0),
-          limits: S.optional(__S(65, __c4, 1)),
-          activeConcurrency: S.optional(__S(66, __c4, 2)),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          platforms: __S(96, __c6, 0).pipe(S.withDecodingDefaultKey([])),
+          limits: S.optional(__S(145, __c9, 1)),
+          activeConcurrency: S.optional(__S(146, __c9, 2)),
         }),
       ).annotate({ identifier: "PlatformConcurrency" });
     case 4:
-      return S.Array(__S(67, __c4, 3));
+      return S.Array(__S(147, __c9, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          concurrency: __S(68, __c4, 4),
+          concurrency: __S(148, __c9, 4).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetConcurrencyResponse" });
-  }
-}
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c6(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          periodStart: S.optional(__S(48, __c3, 0)),
-          periodEnd: S.optional(__S(48, __c3, 0)),
-          matchPlatform: S.optional(__S(112, __c7, 0)),
-          matchShape: S.optional(__S(112, __c7, 0)),
-          matchGithubProfile: S.optional(__S(112, __c7, 0)),
-          matchGithubRepository: S.optional(__S(112, __c7, 0)),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.compute.v1beta.UsageService/GetUsage",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetUsageRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          unit: S.String,
-          wall: S.String,
-        }),
-      ).annotate({ identifier: "UsageRecordMinutes" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          count: S.String,
-          unitMinutes: S.String,
-          wallMinutes: S.String,
-        }),
-      ).annotate({ identifier: "UsageRecordBuilds" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          instanceMinutes: S.optional(__S(97, __c6, 1)),
-          builds: S.optional(__S(98, __c6, 2)),
-        }),
-      ).annotate({ identifier: "UsageRecordUsage" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          year: S.Number,
-          month: S.Number,
-          day: S.Number,
-          total: S.optional(__S(99, __c6, 3)),
-        }),
-      ).annotate({ identifier: "UsageRecord" });
-    case 5:
-      return S.Array(__S(100, __c6, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          total: S.optional(__S(99, __c6, 3)),
-          perDay: __S(101, __c6, 5),
-        }),
-      ).annotate({ identifier: "GetUsageResponse" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          values: S.optional(__S(80, __c5, 0)),
-          op: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "StringMatcher" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

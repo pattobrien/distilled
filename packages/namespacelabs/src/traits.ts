@@ -34,3 +34,5 @@ export {
   rawResponseSymbol,
   rawResponseRootSymbol,
 } from "@distilled.cloud/core/protocol-rest";
+
+export { connect } from "@distilled.cloud/core/connect";

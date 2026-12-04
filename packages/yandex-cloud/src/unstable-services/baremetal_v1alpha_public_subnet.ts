@@ -439,14 +439,14 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          prefixLength: S.optional(S.String),
+          prefixLength: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "CreatePublicSubnetRequestAutoAllocation" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cidr: S.optional(S.String),
-          publicPrefixPoolId: S.optional(S.String),
+          cidr: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          publicPrefixPoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CreatePublicSubnetRequestManualAllocation" });
     case 2:
@@ -454,12 +454,12 @@ function __c0(j: number): any {
         S.Struct({
           autoAllocation: S.optional(__S(0, __c0, 0)),
           manualAllocation: S.optional(__S(1, __c0, 1)),
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          hardwarePoolIds: S.optional(__S(16, __c2, 0)),
-          prefixLength: S.optional(S.String),
-          labels: S.optional(__S(17, __c2, 1)),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          hardwarePoolIds: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          prefixLength: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          labels: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "POST",
@@ -478,20 +478,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -512,7 +512,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicSubnetId: S.String.pipe(T.Label()),
+          publicSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -529,7 +529,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicSubnetId: S.String.pipe(T.Label()),
+          publicSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -555,36 +555,36 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          servers: __S(41, __c5, 1),
-          domainName: S.String,
+          servers: __S(41, __c5, 1).pipe(S.withDecodingDefaultKey([])),
+          domainName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "DnsOptions" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          startIp: S.String,
-          endIp: S.String,
+          startIp: S.String.pipe(S.withDecodingDefaultKey("")),
+          endIp: S.String.pipe(S.withDecodingDefaultKey("")),
           dnsOptions: S.optional(__S(42, __c5, 2)),
         }),
       ).annotate({ identifier: "DhcpOptions" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          cloudId: S.String,
-          folderId: S.String,
-          name: S.String,
-          description: S.String,
-          zoneId: S.String,
-          hardwarePoolIds: __S(16, __c2, 0),
-          type: S.String,
-          prefixLength: S.String,
-          cidr: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
+          hardwarePoolIds: __S(16, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          type: S.String.pipe(S.withDecodingDefaultKey("PUBLIC_SUBNET_TYPE_UNSPECIFIED")),
+          prefixLength: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cidr: S.String.pipe(S.withDecodingDefaultKey("")),
           dhcpOptions: S.optional(__S(43, __c5, 3)),
-          gatewayIp: S.String,
+          gatewayIp: S.String.pipe(S.withDecodingDefaultKey("")),
           publicPrefixPoolId: S.optional(S.String),
           createdAt: S.optional(S.String),
-          labels: __S(17, __c2, 1),
+          labels: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey({})),
           deletionUnlockedAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetPublicSubnetResponse" });
@@ -595,9 +595,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicSubnetId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          publicSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -612,8 +612,8 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(49, __c6, 1),
-          nextPageToken: S.String,
+          operations: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -623,11 +623,11 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -642,8 +642,8 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          publicSubnets: __S(57, __c7, 1),
-          nextPageToken: S.String,
+          publicSubnets: __S(57, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListPublicSubnetResponse" });
   }
@@ -653,13 +653,15 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicSubnetId: S.String.pipe(T.Label()),
+          publicSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          hardwarePoolIds: S.optional(__S(16, __c2, 0)),
-          type: S.optional(S.String),
-          labels: S.optional(__S(17, __c2, 1)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          hardwarePoolIds: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          type: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PUBLIC_SUBNET_TYPE_UNSPECIFIED"),
+          ),
+          labels: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey({})),
         }).pipe(
           T.Http({
             method: "PATCH",

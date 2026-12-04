@@ -481,8 +481,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.String.pipe(T.Label()),
-          backupId: S.String.pipe(T.Label()),
+          computeInstanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -501,20 +501,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(8, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(8, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(9, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -527,8 +527,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.String.pipe(T.Label()),
-          folderId: S.optional(S.String.pipe(T.Query())),
+          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -545,19 +545,19 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamName: S.String,
-          uri: S.String,
+          streamName: S.String.pipe(S.withDecodingDefaultKey("")),
+          uri: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BackupBackupAttributes" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          freeSpace: S.String,
-          isBootable: S.Boolean,
-          isSystem: S.Boolean,
-          name: S.String,
-          size: S.String,
-          mountStrid: S.String,
+          freeSpace: S.String.pipe(S.withDecodingDefaultKey("0")),
+          isBootable: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          isSystem: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          mountStrid: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Volume" });
     case 2:
@@ -565,10 +565,10 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          deviceModel: S.String,
-          name: S.String,
-          size: S.String,
-          volumes: __S(26, __c3, 2),
+          deviceModel: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          volumes: __S(26, __c3, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Disk" });
     case 4:
@@ -576,22 +576,22 @@ function __c3(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          vaultId: S.String,
-          archiveId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          vaultId: S.String.pipe(S.withDecodingDefaultKey("")),
+          archiveId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
           lastSeenAt: S.optional(S.String),
-          size: S.String,
-          deduplicatedSize: S.String,
-          backedUpDataSize: S.String,
-          originalDataSize: S.String,
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          deduplicatedSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          backedUpDataSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          originalDataSize: S.String.pipe(S.withDecodingDefaultKey("0")),
           attributes: S.optional(__S(24, __c3, 0)),
-          computeInstanceId: S.String,
-          disks: __S(28, __c3, 4),
-          type: S.String,
-          deleted: S.Boolean,
-          policyId: S.String,
-          resourceId: S.String,
+          computeInstanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          disks: __S(28, __c3, 4).pipe(S.withDecodingDefaultKey([])),
+          type: S.String.pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          deleted: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          policyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GetBackupResponse" });
   }
@@ -615,8 +615,8 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          aaib: S.String,
-          uri: S.String,
+          aaib: S.String.pipe(S.withDecodingDefaultKey("")),
+          uri: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ArchiveArchiveAttributes" });
     case 2:
@@ -624,31 +624,35 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
-          vaultId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          vaultId: S.String.pipe(S.withDecodingDefaultKey("")),
           attributes: S.optional(__S(33, __c4, 1)),
-          size: S.String,
-          compressedDataSize: S.String,
-          dataSize: S.String,
-          originalDataSize: S.String,
-          logicalSize: S.String,
-          format: S.String,
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          compressedDataSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          dataSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          originalDataSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          logicalSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          format: S.String.pipe(S.withDecodingDefaultKey("FORMAT_UNSPECIFIED")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
           lastBackupCreatedAt: S.optional(S.String),
           lastSeenAt: S.optional(S.String),
-          protectedByPassword: S.Boolean.pipe(T.SensitiveValue({})),
-          encryptionAlgorithm: S.String,
-          actions: __S(34, __c4, 2),
-          backupPlanId: S.String,
-          backupPlanName: S.String,
-          description: S.String,
-          displayName: S.String,
-          computeInstanceId: S.String,
-          consistent: S.Boolean,
-          deleted: S.Boolean,
-          resourceId: S.String,
+          protectedByPassword: S.Boolean.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(false),
+          ),
+          encryptionAlgorithm: S.String.pipe(
+            S.withDecodingDefaultKey("ENCRYPTION_ALGORITHM_UNSPECIFIED"),
+          ),
+          actions: __S(34, __c4, 2).pipe(S.withDecodingDefaultKey([])),
+          backupPlanId: S.String.pipe(S.withDecodingDefaultKey("")),
+          backupPlanName: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          displayName: S.String.pipe(S.withDecodingDefaultKey("")),
+          computeInstanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          consistent: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          deleted: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          resourceId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Archive" });
     case 4:
@@ -656,7 +660,7 @@ function __c4(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          archives: __S(36, __c4, 4),
+          archives: __S(36, __c4, 4).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListArchivesResponse" });
   }
@@ -666,22 +670,22 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          archiveId: S.optional(S.String),
-          folderId: S.optional(S.String),
+          archiveId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBackupsRequestArchiveParameters" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.optional(S.String),
-          policyId: S.optional(S.String),
+          computeInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBackupsRequestInstancePolicy" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.optional(S.String),
-          folderId: S.optional(S.String),
+          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBackupsRequestBackupParameters" });
     case 3:
@@ -694,11 +698,13 @@ function __c5(j: number): any {
           resourceId: S.optional(S.String.pipe(T.Query())),
           policyId: S.optional(S.String.pipe(T.Query())),
           backup: S.optional(__S(42, __c5, 2).pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          type: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String.pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
+          ),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -713,8 +719,8 @@ function __c5(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          backups: __S(44, __c5, 4),
-          nextPageToken: S.String,
+          backups: __S(44, __c5, 4).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBackupsResponse" });
   }
@@ -724,9 +730,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          backupId: S.String.pipe(T.Label()),
-          sourceId: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          sourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -739,19 +745,19 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          restoreToDisk: S.Boolean,
-          goToLocation: S.Boolean,
+          restoreToDisk: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          goToLocation: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "BackupFileActions" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
           parentId: S.optional(S.String),
-          type: S.String,
-          fullPath: S.String,
-          name: S.String,
-          size: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          fullPath: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
           actions: S.optional(__S(49, __c6, 1)),
           modifiedAt: S.optional(S.String),
         }),
@@ -761,7 +767,7 @@ function __c6(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          files: __S(51, __c6, 3),
+          files: __S(51, __c6, 3).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListFilesResponse" });
   }
@@ -771,8 +777,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.optional(S.String),
-          backupId: S.String.pipe(T.Label()),
+          computeInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

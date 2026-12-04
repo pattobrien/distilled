@@ -171,6 +171,24 @@ export interface ListEntriesResponse {
   paginationCursor: string;
   access?: AuditAccess | undefined;
 }
+export interface StreamListEntriesRequest {
+  /** Filters a new stream. Must be unset when resume_cursor is set. */
+  filter?: EntryFilter | undefined;
+  /** Restarts an interrupted stream after the last received response. */
+  resumeCursor?: string | undefined;
+}
+export interface StreamListEntriesResponse {
+  entries: AuditEntryList;
+  /** Restarts the stream after all entries in this response. */
+  resumeCursor: string;
+  /** Included in the first response, including when there are no matching entries. */
+  access?: AuditAccess | undefined;
+}
+export type StreamListEntriesResponseList = Array<StreamListEntriesResponse>;
+export interface StreamListEntriesStream {
+  /** Every message of the server stream, in order. The stream ends when the server ends it (bound it with the request's timeout). */
+  items: StreamListEntriesResponseList;
+}
 export type ListEntriesError =
   | InvalidArgument
   | FailedPrecondition
@@ -189,8 +207,8 @@ export const listEntries: API.PaginatedOperationMethod<
   AuditEntry
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4, __c0, 4) as any as S.Schema<ListEntriesRequest>,
-    output: __S(11, __c0, 11) as any as S.Schema<ListEntriesResponse>,
+    input: __S(0, __c0, 0) as any as S.Schema<ListEntriesRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<ListEntriesResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -216,8 +234,69 @@ export const listEntries: API.PaginatedOperationMethod<
   paginateCursor,
 ) as any;
 
+export type StreamListEntriesError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Streams a finite, resumable snapshot of matching audit entries, newest first. */
+export const streamListEntries: API.StreamingOperationMethod<
+  StreamListEntriesRequest,
+  StreamListEntriesStream,
+  StreamListEntriesError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.makeStreaming(() => ({
+  input: __S(32, __c2, 0) as any as S.Schema<StreamListEntriesRequest>,
+  output: __S(35, __c2, 3) as any as S.Schema<StreamListEntriesStream>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  framing: T.connect,
+  telemetry: TELEMETRY,
+  span: "StreamListEntries",
+}));
+
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          filter: S.optional(__S(19, __c1, 3)),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.audit.v1beta.AuditService/ListEntries",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListEntriesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          entries: __S(24, __c1, 8).pipe(S.withDecodingDefaultKey([])),
+          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          access: S.optional(__S(25, __c1, 9)),
+        }),
+      ).annotate({ identifier: "ListEntriesResponse" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -231,90 +310,101 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(1, __c0, 1)),
-          op: S.optional(S.String),
+          values: S.optional(__S(17, __c1, 1)).pipe(S.withDecodingDefaultKey([])),
+          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          timeRange: S.optional(__S(0, __c0, 0)),
-          action: S.optional(__S(2, __c0, 2)),
-          actorUserId: S.optional(__S(2, __c0, 2)),
+          timeRange: S.optional(__S(16, __c1, 0)),
+          action: S.optional(__S(18, __c1, 2)),
+          actorUserId: S.optional(__S(18, __c1, 2)),
         }),
       ).annotate({ identifier: "EntryFilter" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String),
-          maxEntries: S.optional(S.Number),
-          filter: S.optional(__S(3, __c0, 3)),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/namespace.cloud.audit.v1beta.AuditService/ListEntries",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListEntriesRequest" });
+          type: S.String.pipe(S.withDecodingDefaultKey("")),
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          email: S.String.pipe(S.withDecodingDefaultKey("")),
+          githubUsername: S.String.pipe(S.withDecodingDefaultKey("")),
+          provider: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "AuditActor" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          userId: S.String,
-          email: S.String,
-          githubUsername: S.String,
-          provider: S.String,
-        }),
-      ).annotate({ identifier: "AuditActor" });
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          instanceId: S.String,
-          userId: S.String,
-          email: S.String,
-          githubUsername: S.String,
-          githubProfileId: S.String,
-          githubInstallationId: S.String,
-          networkSegmentTag: S.String,
-          secretId: S.String,
-          imageRef: S.String,
-          devboxId: S.String,
-          egressPolicyTag: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
+          userId: S.String.pipe(S.withDecodingDefaultKey("")),
+          email: S.String.pipe(S.withDecodingDefaultKey("")),
+          githubUsername: S.String.pipe(S.withDecodingDefaultKey("")),
+          githubProfileId: S.String.pipe(S.withDecodingDefaultKey("")),
+          githubInstallationId: S.String.pipe(S.withDecodingDefaultKey("")),
+          networkSegmentTag: S.String.pipe(S.withDecodingDefaultKey("")),
+          secretId: S.String.pipe(S.withDecodingDefaultKey("")),
+          imageRef: S.String.pipe(S.withDecodingDefaultKey("")),
+          devboxId: S.String.pipe(S.withDecodingDefaultKey("")),
+          egressPolicyTag: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AuditTarget" });
+    case 6:
+      return S.Array(__S(21, __c1, 5));
     case 7:
-      return S.Array(__S(6, __c0, 6));
-    case 8:
       return S.suspend(() =>
         S.Struct({
-          eventId: S.String,
-          tenantId: S.String,
+          eventId: S.String.pipe(S.withDecodingDefaultKey("")),
+          tenantId: S.String.pipe(S.withDecodingDefaultKey("")),
           occurredAt: S.optional(S.String),
-          action: S.String,
-          actor: S.optional(__S(5, __c0, 5)),
-          targets: __S(7, __c0, 7),
+          action: S.String.pipe(S.withDecodingDefaultKey("")),
+          actor: S.optional(__S(20, __c1, 4)),
+          targets: __S(22, __c1, 6).pipe(S.withDecodingDefaultKey([])),
           attributes: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "AuditEntry" });
+    case 8:
+      return S.Array(__S(23, __c1, 7));
     case 9:
-      return S.Array(__S(8, __c0, 8));
-    case 10:
       return S.suspend(() =>
         S.Struct({
-          retentionDays: S.Number,
+          retentionDays: S.Number.pipe(S.withDecodingDefaultKey(0)),
           effectiveAfter: S.optional(S.String),
         }),
       ).annotate({ identifier: "AuditAccess" });
-    case 11:
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(9, __c0, 9),
-          paginationCursor: S.String,
-          access: S.optional(__S(10, __c0, 10)),
+          filter: S.optional(__S(19, __c1, 3)),
+          resumeCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.audit.v1beta.AuditService/StreamListEntries",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "StreamListEntriesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          entries: __S(24, __c1, 8).pipe(S.withDecodingDefaultKey([])),
+          resumeCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          access: S.optional(__S(25, __c1, 9)),
         }),
-      ).annotate({ identifier: "ListEntriesResponse" });
+      ).annotate({ identifier: "StreamListEntriesResponse" });
+    case 2:
+      return S.Array(__S(33, __c2, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(34, __c2, 2),
+        }),
+      ).annotate({ identifier: "StreamListEntriesStream" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

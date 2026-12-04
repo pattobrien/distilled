@@ -563,7 +563,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.optional(S.String),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImageDelete", code: 200 }),
         ),
@@ -581,10 +581,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.optional(S.String),
-          tag: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          allowPublic: S.optional(S.Boolean),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          allowPublic: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImagePublish", code: 200 }),
         ),
@@ -592,8 +592,8 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String,
-          revisionId: S.String,
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
+          revisionId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PublishImageResponse" });
   }
@@ -603,7 +603,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImageNameDelete", code: 200 }),
         ),
@@ -615,7 +615,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.optional(S.String),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -627,11 +627,11 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String,
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
           startedAt: S.optional(S.String),
           finishedAt: S.optional(S.String),
-          builderAppId: S.String,
-          builderTaskId: S.String,
+          builderAppId: S.String.pipe(S.withDecodingDefaultKey("")),
+          builderTaskId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageBuildStep" });
     case 2:
@@ -639,7 +639,7 @@ function __c4(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          buildSteps: __S(66, __c4, 2),
+          buildSteps: __S(66, __c4, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetImageBuildChainResponse" });
   }
@@ -649,7 +649,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.optional(S.String),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImageFromId", code: 200 }),
         ),
@@ -657,7 +657,7 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String,
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(98, __c6, 2)),
         }),
       ).annotate({ identifier: "ImageFromIdResponse" });
@@ -673,12 +673,12 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           pythonVersionInfo: S.optional(S.String),
-          pythonPackages: __S(96, __c6, 0),
+          pythonPackages: __S(96, __c6, 0).pipe(S.withDecodingDefaultKey({})),
           workdir: S.optional(S.String),
           libcVersionInfo: S.optional(S.String),
           imageBuilderVersion: S.optional(S.String),
-          entrypoint: __S(97, __c6, 1),
-          cmd: __S(97, __c6, 1),
+          entrypoint: __S(97, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          cmd: __S(97, __c6, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ImageMetadata" });
   }
@@ -688,8 +688,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String),
-          environmentName: S.optional(S.String),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImageGetByTag", code: 200 }),
         ),
@@ -697,7 +697,7 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String,
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageGetByTagResponse" });
   }
@@ -707,8 +707,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.optional(S.String),
-          dockerTag: S.optional(S.String),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dockerTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BaseImage" });
     case 1:
@@ -716,8 +716,8 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          filename: S.optional(S.String),
-          data: S.optional(S.String),
+          filename: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageContextFile" });
     case 3:
@@ -725,16 +725,18 @@ function __c8(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          type: S.optional(S.String),
-          count: S.optional(S.Number),
-          gpuType: S.optional(S.String),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("GPU_TYPE_UNSPECIFIED")),
+          count: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          gpuType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GPUConfig" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          registryAuthType: S.optional(S.String),
-          secretId: S.optional(S.String),
+          registryAuthType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("REGISTRY_AUTH_TYPE_UNSPECIFIED"),
+          ),
+          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageRegistryConfig" });
     case 6:
@@ -742,26 +744,28 @@ function __c8(j: number): any {
         S.Struct({
           args: S.optional(S.String),
           argsBlobId: S.optional(S.String),
-          finalInput: S.optional(S.Boolean),
-          dataFormat: S.optional(S.String),
+          finalInput: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          dataFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DATA_FORMAT_UNSPECIFIED"),
+          ),
           methodName: S.optional(S.String),
         }),
       ).annotate({ identifier: "FunctionInput" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          definition: S.optional(S.String),
-          globals: S.optional(S.String),
+          definition: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          globals: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           input: S.optional(__S(134, __c8, 6)),
         }),
       ).annotate({ identifier: "BuildFunction" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String),
-          mountPath: S.optional(S.String),
-          allowBackgroundCommits: S.optional(S.Boolean),
-          readOnly: S.optional(S.Boolean),
+          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mountPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          allowBackgroundCommits: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          readOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           subPath: S.optional(S.String),
         }),
       ).annotate({ identifier: "VolumeMount" });
@@ -770,38 +774,40 @@ function __c8(j: number): any {
     case 10:
       return S.suspend(() =>
         S.Struct({
-          baseImages: S.optional(__S(129, __c8, 1)),
-          dockerfileCommands: S.optional(__S(97, __c6, 1)),
-          contextFiles: S.optional(__S(131, __c8, 3)),
-          version: S.optional(S.String),
-          secretIds: S.optional(__S(97, __c6, 1)),
-          contextMountId: S.optional(S.String),
+          baseImages: S.optional(__S(129, __c8, 1)).pipe(S.withDecodingDefaultKey([])),
+          dockerfileCommands: S.optional(__S(97, __c6, 1)).pipe(S.withDecodingDefaultKey([])),
+          contextFiles: S.optional(__S(131, __c8, 3)).pipe(S.withDecodingDefaultKey([])),
+          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretIds: S.optional(__S(97, __c6, 1)).pipe(S.withDecodingDefaultKey([])),
+          contextMountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           gpuConfig: S.optional(__S(132, __c8, 4)),
           imageRegistryConfig: S.optional(__S(133, __c8, 5)),
-          buildFunctionDef: S.optional(S.String),
-          buildFunctionGlobals: S.optional(S.String),
-          runtime: S.optional(S.String),
-          runtimeDebug: S.optional(S.Boolean),
+          buildFunctionDef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          buildFunctionGlobals: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          runtime: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          runtimeDebug: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           buildFunction: S.optional(__S(135, __c8, 7)),
-          buildArgs: S.optional(__S(96, __c6, 0)),
-          volumeMounts: S.optional(__S(137, __c8, 9)),
-          arch: S.optional(S.String),
-          os: S.optional(S.String),
-          platform: S.optional(S.String),
+          buildArgs: S.optional(__S(96, __c6, 0)).pipe(S.withDecodingDefaultKey({})),
+          volumeMounts: S.optional(__S(137, __c8, 9)).pipe(S.withDecodingDefaultKey([])),
+          arch: S.optional(S.String).pipe(S.withDecodingDefaultKey("ARCH_UNSPECIFIED")),
+          os: S.optional(S.String).pipe(S.withDecodingDefaultKey("OS_UNSPECIFIED")),
+          platform: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Image" });
     case 11:
       return S.suspend(() =>
         S.Struct({
           image: S.optional(__S(138, __c8, 10)),
-          appId: S.optional(S.String),
-          existingImageId: S.optional(S.String),
-          buildFunctionId: S.optional(S.String),
-          forceBuild: S.optional(S.Boolean),
-          namespace: S.optional(S.String),
-          builderVersion: S.optional(S.String),
-          allowGlobalDeployment: S.optional(S.Boolean),
-          ignoreCache: S.optional(S.Boolean),
+          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          existingImageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          buildFunctionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          forceBuild: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          namespace: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEPLOYMENT_NAMESPACE_UNSPECIFIED"),
+          ),
+          builderVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          allowGlobalDeployment: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          ignoreCache: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImageGetOrCreate", code: 200 }),
         ),
@@ -809,7 +815,7 @@ function __c8(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String,
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
           result: S.optional(__S(144, __c9, 0)),
           metadata: S.optional(__S(98, __c6, 2)),
         }),
@@ -821,15 +827,15 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          status: S.String,
-          exception: S.String,
-          exitcode: S.Number,
-          traceback: S.String,
-          serializedTb: S.String,
-          tbLineCache: S.String,
+          status: S.String.pipe(S.withDecodingDefaultKey("GENERIC_STATUS_UNSPECIFIED")),
+          exception: S.String.pipe(S.withDecodingDefaultKey("")),
+          exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          traceback: S.String.pipe(S.withDecodingDefaultKey("")),
+          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
           data: S.optional(S.String),
           dataBlobId: S.optional(S.String),
-          propagationReason: S.String,
+          propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "GenericResult" });
   }
@@ -839,10 +845,10 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.optional(S.String),
-          timeout: S.optional(S.Number),
-          lastEntryId: S.optional(S.String),
-          includeLogsForFinished: S.optional(S.Boolean),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          lastEntryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          includeLogsForFinished: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -854,25 +860,25 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          len: S.String,
-          pos: S.String,
-          progressType: S.String,
-          description: S.String,
+          len: S.String.pipe(S.withDecodingDefaultKey("0")),
+          pos: S.String.pipe(S.withDecodingDefaultKey("0")),
+          progressType: S.String.pipe(S.withDecodingDefaultKey("IMAGE_SNAPSHOT_UPLOAD")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskProgress" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: S.String,
-          taskState: S.String,
-          timestamp: S.Number,
-          fileDescriptor: S.String,
+          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          taskState: S.String.pipe(S.withDecodingDefaultKey("TASK_STATE_UNSPECIFIED")),
+          timestamp: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          fileDescriptor: S.String.pipe(S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED")),
           taskProgress: S.optional(__S(161, __c10, 1)),
-          functionCallId: S.String,
-          inputId: S.String,
-          timestampNs: S.String,
-          containerId: S.String,
-          containerName: S.String,
+          functionCallId: S.String.pipe(S.withDecodingDefaultKey("")),
+          inputId: S.String.pipe(S.withDecodingDefaultKey("")),
+          timestampNs: S.String.pipe(S.withDecodingDefaultKey("0")),
+          containerId: S.String.pipe(S.withDecodingDefaultKey("")),
+          containerName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskLogs" });
     case 3:
@@ -881,9 +887,9 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           result: S.optional(__S(144, __c9, 0)),
-          taskLogs: __S(163, __c10, 3),
-          entryId: S.String,
-          eof: S.Boolean,
+          taskLogs: __S(163, __c10, 3).pipe(S.withDecodingDefaultKey([])),
+          entryId: S.String.pipe(S.withDecodingDefaultKey("")),
+          eof: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(__S(98, __c6, 2)),
         }),
       ).annotate({ identifier: "ImageJoinStreamingResponse" });
@@ -902,11 +908,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String),
-          tagPrefix: S.optional(S.String),
-          maxObjects: S.optional(S.Number),
-          pageToken: S.optional(S.String),
-          imageId: S.optional(S.String),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tagPrefix: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxObjects: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          pageToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImageListTags", code: 200 }),
         ),
@@ -914,12 +920,12 @@ function __c11(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
-          imageId: S.String,
-          revisionId: S.String,
-          createdAt: S.Number,
-          updatedAt: S.Number,
-          lastPublishedBy: S.String,
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
+          revisionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          updatedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          lastPublishedBy: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageListTagsItem" });
     case 2:
@@ -927,9 +933,9 @@ function __c11(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          items: __S(178, __c11, 2),
-          nextPageToken: S.String,
-          environmentName: S.String,
+          items: __S(178, __c11, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageListTagsResponse" });
   }
@@ -939,10 +945,10 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String),
-          environmentName: S.optional(S.String),
-          maxObjects: S.optional(S.Number),
-          pageToken: S.optional(S.String),
+          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          maxObjects: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          pageToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ImageTagRevisions", code: 200 }),
         ),
@@ -950,10 +956,10 @@ function __c12(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String,
-          revisionId: S.String,
-          createdAt: S.Number,
-          publishedBy: S.String,
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
+          revisionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          publishedBy: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageTagRevisionsItem" });
     case 2:
@@ -961,10 +967,10 @@ function __c12(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          items: __S(194, __c12, 2),
-          nextPageToken: S.String,
-          tag: S.String,
-          environmentName: S.String,
+          items: __S(194, __c12, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
+          tag: S.String.pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageTagRevisionsResponse" });
   }

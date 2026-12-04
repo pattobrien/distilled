@@ -12058,8 +12058,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          hostSpecs: S.optional(__S(65, __c2, 1)),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          hostSpecs: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -12078,20 +12078,20 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          code: S.Number,
-          message: S.String,
-          details: __S(32, __c1, 0),
+          code: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          details: __S(32, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "Status" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          description: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          createdBy: S.String,
+          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
           modifiedAt: S.optional(S.String),
-          done: S.Boolean,
+          done: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
           metadata: S.optional(S.Unknown),
           error: S.optional(__S(33, __c1, 1)),
           response: S.optional(S.Unknown),
@@ -12104,10 +12104,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          zoneId: S.optional(S.String),
-          subnetId: S.optional(S.String),
-          assignPublicIp: S.optional(S.Boolean),
-          replicationSource: S.optional(S.String),
+          zoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          assignPublicIp: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          replicationSource: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           priority: S.optional(S.String),
           configSpec: S.optional(__S(101, __c3, 5)),
           backupPriority: S.optional(S.String),
@@ -12130,38 +12130,58 @@ function __c3(j: number): any {
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -12186,7 +12206,7 @@ function __c3(j: number): any {
           enableTidscan: S.optional(S.Boolean),
           maxParallelWorkers: S.optional(S.String),
           maxParallelWorkersPerGather: S.optional(S.String),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
         }),
@@ -12202,38 +12222,58 @@ function __c3(j: number): any {
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -12257,7 +12297,7 @@ function __c3(j: number): any {
           enableTidscan: S.optional(S.Boolean),
           maxParallelWorkers: S.optional(S.String),
           maxParallelWorkersPerGather: S.optional(S.String),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
           idleSessionTimeout: S.optional(S.String),
@@ -12274,38 +12314,58 @@ function __c3(j: number): any {
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -12329,7 +12389,7 @@ function __c3(j: number): any {
           enableTidscan: S.optional(S.Boolean),
           maxParallelWorkers: S.optional(S.String),
           maxParallelWorkersPerGather: S.optional(S.String),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
           idleSessionTimeout: S.optional(S.String),
@@ -12345,38 +12405,58 @@ function __c3(j: number): any {
           tempFileLimit: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -12400,7 +12480,7 @@ function __c3(j: number): any {
           enableTidscan: S.optional(S.Boolean),
           maxParallelWorkers: S.optional(S.String),
           maxParallelWorkersPerGather: S.optional(S.String),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
           idleSessionTimeout: S.optional(S.String),
@@ -12416,38 +12496,58 @@ function __c3(j: number): any {
           tempFileLimit: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
           quoteAllIdentifiers: S.optional(S.Boolean),
@@ -12469,7 +12569,7 @@ function __c3(j: number): any {
           enableTidscan: S.optional(S.Boolean),
           maxParallelWorkers: S.optional(S.String),
           maxParallelWorkersPerGather: S.optional(S.String),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
           idleSessionTimeout: S.optional(S.String),
@@ -12517,7 +12617,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -12534,16 +12634,22 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          columnFilter: S.optional(__S(544, __c17, 0).pipe(T.Query())),
-          serviceType: S.optional(S.String.pipe(T.Query())),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          columnFilter: S.optional(__S(544, __c17, 0).pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey([]),
+          ),
+          serviceType: S.optional(S.String.pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey("SERVICE_TYPE_UNSPECIFIED"),
+          ),
           fromTime: S.optional(S.String.pipe(T.Query())),
           toTime: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          alwaysNextPageToken: S.optional(S.Boolean.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          alwaysNextPageToken: S.optional(S.Boolean.pipe(T.Query())).pipe(
+            S.withDecodingDefaultKey(false),
+          ),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -12557,7 +12663,7 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          message: __S(576, __c18, 0),
+          message: __S(576, __c18, 0).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "LogRecord" });
     case 2:
@@ -12565,8 +12671,8 @@ function __c5(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          logs: __S(162, __c5, 2),
-          nextPageToken: S.String,
+          logs: __S(162, __c5, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListLogsResponse" });
   }
@@ -12576,9 +12682,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -12593,8 +12699,8 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(193, __c6, 1),
-          nextPageToken: S.String,
+          operations: __S(193, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
   }
@@ -12604,8 +12710,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          destinationFolderId: S.optional(S.String),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -12622,8 +12728,10 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          rescheduleType: S.optional(S.String),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          rescheduleType: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("RESCHEDULE_TYPE_UNSPECIFIED"),
+          ),
           delayedUntil: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -12641,20 +12749,22 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.optional(S.String),
+          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           time: S.optional(S.String),
-          timeInclusive: S.optional(S.Boolean),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(576, __c18, 0)),
-          environment: S.optional(S.String),
+          timeInclusive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(576, __c18, 0)).pipe(S.withDecodingDefaultKey({})),
+          environment: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ENVIRONMENT_UNSPECIFIED"),
+          ),
           configSpec: S.optional(__S(512, __c16, 0)),
-          hostSpecs: S.optional(__S(65, __c2, 1)),
-          networkId: S.optional(S.String),
-          folderId: S.optional(S.String),
-          securityGroupIds: S.optional(__S(544, __c17, 0)),
-          deletionProtection: S.optional(S.Boolean),
-          hostGroupIds: S.optional(__S(544, __c17, 0)),
+          hostSpecs: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          securityGroupIds: S.optional(__S(544, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
+          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hostGroupIds: S.optional(__S(544, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
           maintenanceWindow: S.optional(__S(634, __c19, 26)),
           diskEncryptionKeyId: S.optional(S.String),
           maintenanceWindows: S.optional(__S(638, __c19, 30)),
@@ -12674,8 +12784,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindings: S.optional(__S(896, __c28, 0)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindings: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -12692,7 +12802,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -12709,8 +12819,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          hostName: S.optional(S.String),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          hostName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -12727,7 +12837,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -12744,7 +12854,9 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String),
+          action: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
+          ),
           accessBinding: S.optional(__S(929, __c29, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -12753,8 +12865,8 @@ function __c14(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          accessBindingDeltas: S.optional(__S(449, __c14, 1)),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          accessBindingDeltas: S.optional(__S(449, __c14, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -12771,8 +12883,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          version: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Extension" });
     case 1:
@@ -12780,12 +12892,12 @@ function __c15(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          owner: S.optional(S.String),
-          lcCollate: S.optional(S.String),
-          lcCtype: S.optional(S.String),
-          extensions: S.optional(__S(481, __c15, 1)),
-          templateDb: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          owner: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          lcCollate: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          lcCtype: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          extensions: S.optional(__S(481, __c15, 1)).pipe(S.withDecodingDefaultKey([])),
+          templateDb: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           deletionProtection: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DatabaseSpec" });
@@ -12794,7 +12906,7 @@ function __c15(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          databaseName: S.optional(S.String),
+          databaseName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Permission" });
     case 5:
@@ -12802,19 +12914,25 @@ function __c15(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          log: S.optional(__S(608, __c19, 0)),
+          log: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "PGAuditSettings" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           lockTimeout: S.optional(S.String),
           logMinDurationStatement: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           tempFileLimit: S.optional(S.String),
-          logStatement: S.optional(S.String),
-          poolMode: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
+          poolMode: S.optional(S.String).pipe(S.withDecodingDefaultKey("POOLING_MODE_UNSPECIFIED")),
           preparedStatementsPooling: S.optional(S.Boolean),
           catchupTimeout: S.optional(S.String),
           walSenderTimeout: S.optional(S.String),
@@ -12827,25 +12945,31 @@ function __c15(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.optional(S.String),
-          connectionFolderId: S.optional(S.String),
-          secretFolderId: S.optional(S.String),
+          connectionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          connectionFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "UserConnectionManager" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          permissions: S.optional(__S(485, __c15, 5)),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
+          permissions: S.optional(__S(485, __c15, 5)).pipe(S.withDecodingDefaultKey([])),
           connLimit: S.optional(S.String),
           settings: S.optional(__S(487, __c15, 7)),
           login: S.optional(S.Boolean),
-          grants: S.optional(__S(544, __c17, 0)),
+          grants: S.optional(__S(544, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
           deletionProtection: S.optional(S.Boolean),
-          userPasswordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          userPasswordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("USER_PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
           generatePassword: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
-          authMethod: S.optional(S.String),
+          authMethod: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTH_METHOD_UNSPECIFIED"),
+          ),
           userConnectionManager: S.optional(__S(488, __c15, 8)),
         }),
       ).annotate({ identifier: "UserSpec" });
@@ -12854,20 +12978,20 @@ function __c15(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
-          minute: S.optional(S.String),
-          hour: S.optional(S.String),
-          dayOfMonth: S.optional(S.String),
-          month: S.optional(S.String),
-          dayOfWeek: S.optional(S.String),
+          minute: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          hour: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dayOfMonth: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          month: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dayOfWeek: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "CronTab" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          policyName: S.optional(S.String),
+          policyName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           cron: S.optional(__S(491, __c15, 11)),
-          retainForDays: S.optional(S.String),
-          description: S.optional(S.String),
+          retainForDays: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "BackupRetentionPolicySpec" });
     case 13:
@@ -12875,21 +12999,23 @@ function __c15(j: number): any {
     case 14:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String),
-          name: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(576, __c18, 0)),
-          environment: S.optional(S.String),
+          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(576, __c18, 0)).pipe(S.withDecodingDefaultKey({})),
+          environment: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("ENVIRONMENT_UNSPECIFIED"),
+          ),
           configSpec: S.optional(__S(512, __c16, 0)),
-          databaseSpecs: S.optional(__S(483, __c15, 3)),
-          userSpecs: S.optional(__S(490, __c15, 10)),
-          hostSpecs: S.optional(__S(65, __c2, 1)),
-          networkId: S.optional(S.String),
-          securityGroupIds: S.optional(__S(544, __c17, 0)),
-          deletionProtection: S.optional(S.Boolean),
-          hostGroupIds: S.optional(__S(544, __c17, 0)),
+          databaseSpecs: S.optional(__S(483, __c15, 3)).pipe(S.withDecodingDefaultKey([])),
+          userSpecs: S.optional(__S(490, __c15, 10)).pipe(S.withDecodingDefaultKey([])),
+          hostSpecs: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          securityGroupIds: S.optional(__S(544, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
+          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hostGroupIds: S.optional(__S(544, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
           maintenanceWindow: S.optional(__S(634, __c19, 26)),
-          retentionPolicies: S.optional(__S(493, __c15, 13)),
+          retentionPolicies: S.optional(__S(493, __c15, 13)).pipe(S.withDecodingDefaultKey([])),
           diskEncryptionKeyId: S.optional(S.String),
           maintenanceWindows: S.optional(__S(638, __c19, 30)),
         }).pipe(
@@ -12908,7 +13034,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          version: S.optional(S.String),
+          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           postgresqlConfig11: S.optional(__S(609, __c19, 1).pipe(T.Body("postgresqlConfig_11"))),
           postgresqlConfig12: S.optional(__S(610, __c19, 2).pipe(T.Body("postgresqlConfig_12"))),
           postgresqlConfig13: S.optional(__S(611, __c19, 3).pipe(T.Body("postgresqlConfig_13"))),
@@ -12948,7 +13074,9 @@ function __c16(j: number): any {
           diskSizeAutoscaling: S.optional(__S(629, __c19, 21)),
           connectionManager: S.optional(__S(630, __c19, 22)),
           managedRepack: S.optional(__S(631, __c19, 23)),
-          clientTlsMode: S.optional(S.String),
+          clientTlsMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CLIENT_TLS_MODE_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "ConfigSpec" });
   }
@@ -12991,8 +13119,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -13000,38 +13130,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -13066,7 +13216,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -13078,7 +13228,7 @@ function __c19(j: number): any {
           vacuumCleanupIndexScaleFactor: S.optional(S.Number),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -13089,8 +13239,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           pgQualstatsEnabled: S.optional(S.Boolean),
           pgQualstatsTrackConstants: S.optional(S.Boolean),
           pgQualstatsMax: S.optional(S.String),
@@ -13111,7 +13265,9 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "PostgresqlConfig11" });
     case 2:
@@ -13136,8 +13292,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -13145,38 +13303,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -13211,7 +13389,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -13222,10 +13400,12 @@ function __c19(j: number): any {
           parallelLeaderParticipation: S.optional(S.Boolean),
           vacuumCleanupIndexScaleFactor: S.optional(S.Number),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -13236,8 +13416,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           pgQualstatsEnabled: S.optional(S.Boolean),
           pgQualstatsTrackConstants: S.optional(S.Boolean),
           pgQualstatsMax: S.optional(S.String),
@@ -13258,7 +13442,9 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "PostgresqlConfig12" });
     case 3:
@@ -13283,8 +13469,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -13292,38 +13480,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -13358,7 +13566,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -13369,10 +13577,12 @@ function __c19(j: number): any {
           parallelLeaderParticipation: S.optional(S.Boolean),
           vacuumCleanupIndexScaleFactor: S.optional(S.Number),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -13383,8 +13593,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -13417,7 +13631,9 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "PostgresqlConfig13" });
     case 4:
@@ -13442,8 +13658,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -13451,38 +13669,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -13518,7 +13756,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -13529,10 +13767,12 @@ function __c19(j: number): any {
           parallelLeaderParticipation: S.optional(S.Boolean),
           vacuumCleanupIndexScaleFactor: S.optional(S.Number),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -13543,8 +13783,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -13577,7 +13821,9 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
         }),
       ).annotate({ identifier: "PostgresqlConfig13_1C" });
     case 5:
@@ -13602,8 +13848,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -13611,38 +13859,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -13676,7 +13944,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -13686,10 +13954,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -13700,8 +13970,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -13741,8 +14015,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           idleSessionTimeout: S.optional(S.String),
           checkpointWarning: S.optional(S.String),
           autovacuumVacuumThreshold: S.optional(S.String),
@@ -13771,8 +14049,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -13780,38 +14060,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -13846,7 +14146,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -13856,10 +14156,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -13870,8 +14172,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -13911,8 +14217,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           idleSessionTimeout: S.optional(S.String),
           checkpointWarning: S.optional(S.String),
           autovacuumVacuumThreshold: S.optional(S.String),
@@ -13941,8 +14251,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -13950,38 +14262,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -14015,7 +14347,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -14025,10 +14357,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -14039,8 +14373,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -14081,8 +14419,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           idleSessionTimeout: S.optional(S.String),
           checkpointWarning: S.optional(S.String),
           pgHintPlanHintsAnywhere: S.optional(S.Boolean),
@@ -14112,8 +14454,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -14121,38 +14465,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          forceParallelMode: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          forceParallelMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("FORCE_PARALLEL_MODE_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -14187,7 +14551,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -14197,10 +14561,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -14211,8 +14577,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -14254,8 +14624,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           idleSessionTimeout: S.optional(S.String),
           checkpointWarning: S.optional(S.String),
           pgHintPlanHintsAnywhere: S.optional(S.Boolean),
@@ -14285,8 +14659,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -14294,38 +14670,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -14359,7 +14755,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -14369,10 +14765,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -14383,8 +14781,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -14425,8 +14827,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           idleSessionTimeout: S.optional(S.String),
           checkpointWarning: S.optional(S.String),
           pgHintPlanHintsAnywhere: S.optional(S.Boolean),
@@ -14456,8 +14862,10 @@ function __c19(j: number): any {
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
           oldSnapshotThreshold: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -14465,38 +14873,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -14531,7 +14959,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -14541,10 +14969,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -14555,8 +14985,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -14598,8 +15032,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           idleSessionTimeout: S.optional(S.String),
           checkpointWarning: S.optional(S.String),
           pgHintPlanHintsAnywhere: S.optional(S.Boolean),
@@ -14628,8 +15066,10 @@ function __c19(j: number): any {
           bgwriterLruMultiplier: S.optional(S.Number),
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -14637,38 +15077,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -14702,7 +15162,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -14712,10 +15172,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -14726,8 +15188,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -14768,8 +15234,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           trackCommitTimestamp: S.optional(S.Boolean),
           maxLogicalReplicationWorkers: S.optional(S.String),
           maxWalSenders: S.optional(S.String),
@@ -14802,8 +15272,10 @@ function __c19(j: number): any {
           bgwriterLruMultiplier: S.optional(S.Number),
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -14811,38 +15283,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -14877,7 +15369,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -14887,10 +15379,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -14901,8 +15395,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -14944,8 +15442,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           trackCommitTimestamp: S.optional(S.Boolean),
           maxLogicalReplicationWorkers: S.optional(S.String),
           maxWalSenders: S.optional(S.String),
@@ -14978,8 +15480,10 @@ function __c19(j: number): any {
           bgwriterLruMultiplier: S.optional(S.Number),
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -14987,38 +15491,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -15052,7 +15576,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -15062,10 +15586,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -15076,8 +15602,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -15118,8 +15648,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           trackCommitTimestamp: S.optional(S.Boolean),
           maxLogicalReplicationWorkers: S.optional(S.String),
           maxWalSenders: S.optional(S.String),
@@ -15154,8 +15688,10 @@ function __c19(j: number): any {
           bgwriterLruMultiplier: S.optional(S.Number),
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -15163,38 +15699,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           escapeStringWarning: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
@@ -15229,7 +15785,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -15239,10 +15795,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -15253,8 +15811,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -15296,8 +15858,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           trackCommitTimestamp: S.optional(S.Boolean),
           maxLogicalReplicationWorkers: S.optional(S.String),
           maxWalSenders: S.optional(S.String),
@@ -15332,8 +15898,10 @@ function __c19(j: number): any {
           bgwriterLruMultiplier: S.optional(S.Number),
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -15341,38 +15909,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
           quoteAllIdentifiers: S.optional(S.Boolean),
@@ -15404,7 +15992,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -15414,10 +16002,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -15428,8 +16018,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -15470,8 +16064,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           trackCommitTimestamp: S.optional(S.Boolean),
           maxLogicalReplicationWorkers: S.optional(S.String),
           maxWalSenders: S.optional(S.String),
@@ -15510,8 +16108,10 @@ function __c19(j: number): any {
           bgwriterLruMultiplier: S.optional(S.Number),
           bgwriterFlushAfter: S.optional(S.String),
           backendFlushAfter: S.optional(S.String),
-          walLevel: S.optional(S.String),
-          synchronousCommit: S.optional(S.String),
+          walLevel: S.optional(S.String).pipe(S.withDecodingDefaultKey("WAL_LEVEL_UNSPECIFIED")),
+          synchronousCommit: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("SYNCHRONOUS_COMMIT_UNSPECIFIED"),
+          ),
           checkpointTimeout: S.optional(S.String),
           checkpointCompletionTarget: S.optional(S.Number),
           checkpointFlushAfter: S.optional(S.String),
@@ -15519,38 +16119,58 @@ function __c19(j: number): any {
           minWalSize: S.optional(S.String),
           maxStandbyStreamingDelay: S.optional(S.String),
           defaultStatisticsTarget: S.optional(S.String),
-          constraintExclusion: S.optional(S.String),
+          constraintExclusion: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("CONSTRAINT_EXCLUSION_UNSPECIFIED"),
+          ),
           cursorTupleFraction: S.optional(S.Number),
           fromCollapseLimit: S.optional(S.String),
           joinCollapseLimit: S.optional(S.String),
-          debugParallelQuery: S.optional(S.String),
-          clientMinMessages: S.optional(S.String),
-          logMinMessages: S.optional(S.String),
-          logMinErrorStatement: S.optional(S.String),
+          debugParallelQuery: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("DEBUG_PARALLEL_QUERY_UNSPECIFIED"),
+          ),
+          clientMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinMessages: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
+          logMinErrorStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           logMinDurationStatement: S.optional(S.String),
           logCheckpoints: S.optional(S.Boolean),
           logConnections: S.optional(S.Boolean),
           logDisconnections: S.optional(S.Boolean),
           logDuration: S.optional(S.Boolean),
-          logErrorVerbosity: S.optional(S.String),
+          logErrorVerbosity: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_ERROR_VERBOSITY_UNSPECIFIED"),
+          ),
           logLockWaits: S.optional(S.Boolean),
-          logStatement: S.optional(S.String),
+          logStatement: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_STATEMENT_UNSPECIFIED"),
+          ),
           logTempFiles: S.optional(S.String),
-          searchPath: S.optional(S.String),
+          searchPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rowSecurity: S.optional(S.Boolean),
-          defaultTransactionIsolation: S.optional(S.String),
+          defaultTransactionIsolation: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("TRANSACTION_ISOLATION_UNSPECIFIED"),
+          ),
           statementTimeout: S.optional(S.String),
           lockTimeout: S.optional(S.String),
           idleInTransactionSessionTimeout: S.optional(S.String),
-          byteaOutput: S.optional(S.String),
-          xmlbinary: S.optional(S.String),
-          xmloption: S.optional(S.String),
+          byteaOutput: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BYTEA_OUTPUT_UNSPECIFIED"),
+          ),
+          xmlbinary: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_BINARY_UNSPECIFIED")),
+          xmloption: S.optional(S.String).pipe(S.withDecodingDefaultKey("XML_OPTION_UNSPECIFIED")),
           ginPendingListLimit: S.optional(S.String),
           deadlockTimeout: S.optional(S.String),
           maxLocksPerTransaction: S.optional(S.String),
           maxPredLocksPerTransaction: S.optional(S.String),
           arrayNulls: S.optional(S.Boolean),
-          backslashQuote: S.optional(S.String),
+          backslashQuote: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("BACKSLASH_QUOTE_UNSPECIFIED"),
+          ),
           defaultWithOids: S.optional(S.Boolean),
           loCompatPrivileges: S.optional(S.Boolean),
           quoteAllIdentifiers: S.optional(S.Boolean),
@@ -15583,7 +16203,7 @@ function __c19(j: number): any {
           autovacuumVacuumScaleFactor: S.optional(S.Number),
           autovacuumAnalyzeScaleFactor: S.optional(S.Number),
           defaultTransactionReadOnly: S.optional(S.Boolean),
-          timezone: S.optional(S.String),
+          timezone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           enableParallelAppend: S.optional(S.Boolean),
           enableParallelHash: S.optional(S.Boolean),
           enablePartitionPruning: S.optional(S.Boolean),
@@ -15593,10 +16213,12 @@ function __c19(j: number): any {
           maxParallelMaintenanceWorkers: S.optional(S.String),
           parallelLeaderParticipation: S.optional(S.Boolean),
           logTransactionSampleRate: S.optional(S.Number),
-          planCacheMode: S.optional(S.String),
+          planCacheMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PLAN_CACHE_MODE_UNSPECIFIED"),
+          ),
           effectiveIoConcurrency: S.optional(S.String),
           effectiveCacheSize: S.optional(S.String),
-          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)),
+          sharedPreloadLibraries: S.optional(__S(608, __c19, 0)).pipe(S.withDecodingDefaultKey([])),
           autoExplainLogMinDuration: S.optional(S.String),
           autoExplainLogAnalyze: S.optional(S.Boolean),
           autoExplainLogBuffers: S.optional(S.Boolean),
@@ -15607,8 +16229,12 @@ function __c19(j: number): any {
           autoExplainSampleRate: S.optional(S.Number),
           pgHintPlanEnableHint: S.optional(S.Boolean),
           pgHintPlanEnableHintTable: S.optional(S.Boolean),
-          pgHintPlanDebugPrint: S.optional(S.String),
-          pgHintPlanMessageLevel: S.optional(S.String),
+          pgHintPlanDebugPrint: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("PG_HINT_PLAN_DEBUG_PRINT_UNSPECIFIED"),
+          ),
+          pgHintPlanMessageLevel: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("LOG_LEVEL_UNSPECIFIED"),
+          ),
           hashMemMultiplier: S.optional(S.Number),
           logicalDecodingWorkMem: S.optional(S.String),
           maintenanceIoConcurrency: S.optional(S.String),
@@ -15650,8 +16276,12 @@ function __c19(j: number): any {
           sessionDurationTimeout: S.optional(S.String),
           logReplicationCommands: S.optional(S.Boolean),
           logAutovacuumMinDuration: S.optional(S.String),
-          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          autoExplainLogFormat: S.optional(S.String),
+          passwordEncryption: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+            S.withDecodingDefaultKey("PASSWORD_ENCRYPTION_UNSPECIFIED"),
+          ),
+          autoExplainLogFormat: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("AUTO_EXPLAIN_LOG_FORMAT_UNSPECIFIED"),
+          ),
           trackCommitTimestamp: S.optional(S.Boolean),
           maxLogicalReplicationWorkers: S.optional(S.String),
           maxWalSenders: S.optional(S.String),
@@ -15672,52 +16302,54 @@ function __c19(j: number): any {
     case 17:
       return S.suspend(() =>
         S.Struct({
-          poolingMode: S.optional(S.String),
+          poolingMode: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("POOLING_MODE_UNSPECIFIED"),
+          ),
           poolDiscard: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ConnectionPoolerConfig" });
     case 18:
       return S.suspend(() =>
         S.Struct({
-          hours: S.optional(S.Number),
-          minutes: S.optional(S.Number),
-          seconds: S.optional(S.Number),
-          nanos: S.optional(S.Number),
+          hours: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          minutes: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          seconds: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          nanos: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "TimeOfDay" });
     case 19:
       return S.suspend(() =>
         S.Struct({
-          dataLens: S.optional(S.Boolean),
-          webSql: S.optional(S.Boolean),
-          serverless: S.optional(S.Boolean),
-          dataTransfer: S.optional(S.Boolean),
-          yandexQuery: S.optional(S.Boolean),
+          dataLens: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          webSql: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          serverless: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          dataTransfer: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          yandexQuery: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "Access" });
     case 20:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean),
-          sessionsSamplingInterval: S.optional(S.String),
-          statementsSamplingInterval: S.optional(S.String),
-          advancedMode: S.optional(S.Boolean),
+          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          sessionsSamplingInterval: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          statementsSamplingInterval: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          advancedMode: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "PerformanceDiagnostics" });
     case 21:
       return S.suspend(() =>
         S.Struct({
-          plannedUsageThreshold: S.optional(S.String),
-          emergencyUsageThreshold: S.optional(S.String),
-          diskSizeLimit: S.optional(S.String),
+          plannedUsageThreshold: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          emergencyUsageThreshold: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          diskSizeLimit: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "DiskSizeAutoscaling" });
     case 22:
       return S.suspend(() =>
         S.Struct({
           enabled: S.optional(S.Boolean),
-          connectionsFolderId: S.optional(S.String),
-          secretsFolderId: S.optional(S.String),
+          connectionsFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretsFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ClusterConnectionManager" });
     case 23:
@@ -15731,8 +16363,8 @@ function __c19(j: number): any {
     case 25:
       return S.suspend(() =>
         S.Struct({
-          day: S.optional(S.String),
-          hour: S.optional(S.String),
+          day: S.optional(S.String).pipe(S.withDecodingDefaultKey("WEEK_DAY_UNSPECIFIED")),
+          hour: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "WeeklyMaintenanceWindow" });
     case 26:
@@ -15745,10 +16377,10 @@ function __c19(j: number): any {
     case 27:
       return S.suspend(() =>
         S.Struct({
-          day: S.optional(S.String),
+          day: S.optional(S.String).pipe(S.withDecodingDefaultKey("DAY_OF_WEEK_UNSPECIFIED")),
           startTime: S.optional(__S(626, __c19, 18)),
           duration: S.optional(S.String),
-          allowTemporaryUnavailability: S.optional(S.Boolean),
+          allowTemporaryUnavailability: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "MaintenanceWindowSlot" });
     case 28:
@@ -15756,7 +16388,7 @@ function __c19(j: number): any {
     case 29:
       return S.suspend(() =>
         S.Struct({
-          slots: S.optional(__S(636, __c19, 28)),
+          slots: S.optional(__S(636, __c19, 28)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "WeeklyMaintenanceSchedule" });
     case 30:
@@ -15773,9 +16405,9 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourcePresetId: S.optional(S.String),
-          diskSize: S.optional(S.String),
-          diskTypeId: S.optional(S.String),
+          resourcePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          diskSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          diskTypeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Resources" });
   }
@@ -15785,16 +16417,16 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
           updateMask: S.optional(S.String),
-          description: S.optional(S.String),
-          labels: S.optional(__S(576, __c18, 0)),
+          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(576, __c18, 0)).pipe(S.withDecodingDefaultKey({})),
           configSpec: S.optional(__S(512, __c16, 0)),
-          name: S.optional(S.String),
+          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           maintenanceWindow: S.optional(__S(634, __c19, 26)),
-          securityGroupIds: S.optional(__S(544, __c17, 0)),
-          deletionProtection: S.optional(S.Boolean),
-          networkId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(544, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
+          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           maintenanceWindows: S.optional(__S(638, __c19, 30)),
         }).pipe(
           T.Http({
@@ -15812,12 +16444,12 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          hostName: S.optional(S.String),
-          replicationSource: S.optional(S.String),
+          hostName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          replicationSource: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           priority: S.optional(S.String),
           configSpec: S.optional(__S(101, __c3, 5)),
           updateMask: S.optional(S.String),
-          assignPublicIp: S.optional(S.Boolean),
+          assignPublicIp: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           backupPriority: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateHostSpec" });
@@ -15826,8 +16458,8 @@ function __c22(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          updateHostSpecs: S.optional(__S(705, __c22, 1)),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          updateHostSpecs: S.optional(__S(705, __c22, 1)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -15844,7 +16476,7 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -15861,8 +16493,8 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          hostNames: S.optional(__S(544, __c17, 0)),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          hostNames: S.optional(__S(544, __c17, 0)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({
             method: "POST",
@@ -15879,7 +16511,7 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -15896,9 +16528,9 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          description: S.String,
-          link: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          link: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Monitoring" });
     case 1:
@@ -16034,7 +16666,7 @@ function __c26(j: number): any {
     case 18:
       return S.suspend(() =>
         S.Struct({
-          version: S.String,
+          version: S.String.pipe(S.withDecodingDefaultKey("")),
           postgresqlConfig11: S.optional(__S(834, __c26, 2).pipe(T.Body("postgresqlConfig_11"))),
           postgresqlConfig12: S.optional(__S(835, __c26, 3).pipe(T.Body("postgresqlConfig_12"))),
           postgresqlConfig13: S.optional(__S(836, __c26, 4).pipe(T.Body("postgresqlConfig_13"))),
@@ -16072,42 +16704,42 @@ function __c26(j: number): any {
           access: S.optional(__S(627, __c19, 19)),
           performanceDiagnostics: S.optional(__S(628, __c19, 20)),
           diskSizeAutoscaling: S.optional(__S(629, __c19, 21)),
-          fullVersion: S.String,
+          fullVersion: S.String.pipe(S.withDecodingDefaultKey("")),
           connectionManager: S.optional(__S(630, __c19, 22)),
           managedRepack: S.optional(__S(631, __c19, 23)),
-          clientTlsMode: S.String,
+          clientTlsMode: S.String.pipe(S.withDecodingDefaultKey("CLIENT_TLS_MODE_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "ClusterConfig" });
     case 19:
       return S.suspend(() =>
         S.Struct({
-          info: S.String,
+          info: S.String.pipe(S.withDecodingDefaultKey("")),
           delayedUntil: S.optional(S.String),
         }),
       ).annotate({ identifier: "MaintenanceOperation" });
     case 20:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          name: S.String,
-          description: S.String,
-          labels: __S(576, __c18, 0),
-          environment: S.String,
-          monitoring: __S(833, __c26, 1),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          labels: __S(576, __c18, 0).pipe(S.withDecodingDefaultKey({})),
+          environment: S.String.pipe(S.withDecodingDefaultKey("ENVIRONMENT_UNSPECIFIED")),
+          monitoring: __S(833, __c26, 1).pipe(S.withDecodingDefaultKey([])),
           config: S.optional(__S(850, __c26, 18)),
-          networkId: S.String,
-          health: S.String,
-          status: S.String,
+          networkId: S.String.pipe(S.withDecodingDefaultKey("")),
+          health: S.String.pipe(S.withDecodingDefaultKey("HEALTH_UNKNOWN")),
+          status: S.String.pipe(S.withDecodingDefaultKey("STATUS_UNKNOWN")),
           maintenanceWindow: S.optional(__S(634, __c19, 26)),
           plannedOperation: S.optional(__S(851, __c26, 19)),
-          securityGroupIds: __S(544, __c17, 0),
-          deletionProtection: S.Boolean,
-          hostGroupIds: __S(544, __c17, 0),
+          securityGroupIds: __S(544, __c17, 0).pipe(S.withDecodingDefaultKey([])),
+          deletionProtection: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          hostGroupIds: __S(544, __c17, 0).pipe(S.withDecodingDefaultKey([])),
           diskEncryptionKeyId: S.optional(S.String),
           maintenanceWindows: S.optional(__S(638, __c19, 30)),
-          isHa: S.Boolean,
+          isHa: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "GetClusterResponse" });
   }
@@ -16117,9 +16749,9 @@ function __c27(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -16132,8 +16764,8 @@ function __c27(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          accessBindings: __S(896, __c28, 0),
-          nextPageToken: S.String,
+          accessBindings: __S(896, __c28, 0).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListAccessBindingsResponse" });
   }
@@ -16149,16 +16781,16 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          type: S.optional(S.String),
+          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "Subject" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          roleId: S.optional(S.String),
+          roleId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           subject: S.optional(__S(928, __c29, 0)),
-          celExpression: S.optional(S.String),
+          celExpression: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "AccessBinding" });
   }
@@ -16168,9 +16800,9 @@ function __c30(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -16183,18 +16815,18 @@ function __c30(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          folderId: S.String,
+          id: S.String.pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          sourceClusterId: S.String,
+          sourceClusterId: S.String.pipe(S.withDecodingDefaultKey("")),
           startedAt: S.optional(S.String),
-          size: S.String,
-          type: S.String,
-          method: S.String,
-          journalSize: S.String,
-          status: S.String,
-          retentionPolicyId: S.String,
-          retentionPolicyName: S.String,
+          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          type: S.String.pipe(S.withDecodingDefaultKey("BACKUP_CREATION_TYPE_UNSPECIFIED")),
+          method: S.String.pipe(S.withDecodingDefaultKey("BACKUP_METHOD_UNSPECIFIED")),
+          journalSize: S.String.pipe(S.withDecodingDefaultKey("0")),
+          status: S.String.pipe(S.withDecodingDefaultKey("BACKUP_STATUS_UNSPECIFIED")),
+          retentionPolicyId: S.String.pipe(S.withDecodingDefaultKey("")),
+          retentionPolicyName: S.String.pipe(S.withDecodingDefaultKey("")),
           retainUntil: S.optional(S.String),
         }),
       ).annotate({ identifier: "Backup" });
@@ -16203,8 +16835,8 @@ function __c30(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          backups: __S(962, __c30, 2),
-          nextPageToken: S.String,
+          backups: __S(962, __c30, 2).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBackupsResponse" });
   }
@@ -16214,10 +16846,10 @@ function __c31(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -16232,8 +16864,8 @@ function __c31(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          clusters: __S(993, __c31, 1),
-          nextPageToken: S.String,
+          clusters: __S(993, __c31, 1).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListClustersResponse" });
   }
@@ -16243,9 +16875,9 @@ function __c32(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()),
-          pageSize: S.optional(S.String.pipe(T.Query())),
-          pageToken: S.optional(S.String.pipe(T.Query())),
+          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "GET",
@@ -16258,8 +16890,8 @@ function __c32(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          health: S.String,
+          type: S.String.pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          health: S.String.pipe(S.withDecodingDefaultKey("HEALTH_UNKNOWN")),
         }),
       ).annotate({ identifier: "Service" });
     case 2:
@@ -16267,19 +16899,19 @@ function __c32(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          clusterId: S.String,
-          zoneId: S.String,
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(S.withDecodingDefaultKey("")),
+          zoneId: S.String.pipe(S.withDecodingDefaultKey("")),
           resources: S.optional(__S(640, __c20, 0)),
-          role: S.String,
-          health: S.String,
-          services: __S(1026, __c32, 2),
-          subnetId: S.String,
-          replicationSource: S.String,
+          role: S.String.pipe(S.withDecodingDefaultKey("ROLE_UNKNOWN")),
+          health: S.String.pipe(S.withDecodingDefaultKey("HEALTH_UNKNOWN")),
+          services: __S(1026, __c32, 2).pipe(S.withDecodingDefaultKey([])),
+          subnetId: S.String.pipe(S.withDecodingDefaultKey("")),
+          replicationSource: S.String.pipe(S.withDecodingDefaultKey("")),
           priority: S.optional(S.String),
           config: S.optional(__S(101, __c3, 5)),
-          assignPublicIp: S.Boolean,
-          replicaType: S.String,
+          assignPublicIp: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          replicaType: S.String.pipe(S.withDecodingDefaultKey("REPLICA_TYPE_UNKNOWN")),
           backupPriority: S.optional(S.String),
         }),
       ).annotate({ identifier: "Host" });
@@ -16288,8 +16920,8 @@ function __c32(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          hosts: __S(1028, __c32, 4),
-          nextPageToken: S.String,
+          hosts: __S(1028, __c32, 4).pipe(S.withDecodingDefaultKey([])),
+          nextPageToken: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListHostsResponse" });
   }

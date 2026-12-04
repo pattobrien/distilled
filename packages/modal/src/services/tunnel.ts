@@ -83,8 +83,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          port: S.optional(S.Number),
-          unencrypted: S.optional(S.Boolean),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          unencrypted: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           tunnelType: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TunnelStart", code: 200 }),
@@ -93,8 +93,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          host: S.String,
-          port: S.Number,
+          host: S.String.pipe(S.withDecodingDefaultKey("")),
+          port: S.Number.pipe(S.withDecodingDefaultKey(0)),
           unencryptedHost: S.optional(S.String),
           unencryptedPort: S.optional(S.Number),
         }),
@@ -106,13 +106,13 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          port: S.optional(S.Number),
+          port: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/TunnelStop", code: 200 })),
       ).annotate({ identifier: "StopTunnelRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          exists: S.Boolean,
+          exists: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "StopTunnelResponse" });
   }
