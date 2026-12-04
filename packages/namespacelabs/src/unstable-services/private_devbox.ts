@@ -1360,6 +1360,8 @@ export type CreateFromBlueprintError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | DevboxAlreadyExists
+  | InvalidDevboxName
   | NamespaceLabsOpError;
 export const createFromBlueprint: API.OperationMethod<
   CreateFromBlueprintRequest,
@@ -1377,6 +1379,8 @@ export const createFromBlueprint: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    DevboxAlreadyExists,
+    InvalidDevboxName,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
