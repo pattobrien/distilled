@@ -16,24 +16,38 @@
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "bun": "./src/index.ts",
-      "worker": "./src/index.ts",
-      "import": "./lib/index.js"
+      "import": "./src/index.ts"
     },
     "./_bundle/*": "./lib/_bundle/*.js",
     "./*": {
       "types": "./lib/*.d.ts",
-      "bun": "./src/*.ts",
-      "worker": "./src/*.ts",
-      "import": "./lib/*.js"
+      "import": "./src/*.ts"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./lib/index.d.ts",
+        "bun": "./src/index.ts",
+        "worker": "./src/index.ts",
+        "import": "./lib/index.js"
+      },
+      "./_bundle/*": "./lib/_bundle/*.js",
+      "./*": {
+        "types": "./lib/*.d.ts",
+        "bun": "./src/*.ts",
+        "worker": "./src/*.ts",
+        "import": "./lib/*.js"
+      }
     }
   },
   "scripts": {
-    "build": "tsrs -b"
+    "build": "vp pack"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "effect": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

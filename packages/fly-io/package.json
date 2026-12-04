@@ -13,90 +13,141 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "module": "src/index.ts",
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "bun": "./src/index.ts",
-      "worker": "./src/index.ts",
-      "default": "./lib/index.js"
+      "default": "./src/index.ts"
     },
     "./Credentials": {
       "types": "./lib/credentials.d.ts",
-      "bun": "./src/credentials.ts",
-      "worker": "./src/credentials.ts",
-      "default": "./lib/credentials.js"
+      "default": "./src/credentials.ts"
     },
     "./Errors": {
       "types": "./lib/errors.d.ts",
-      "bun": "./src/errors.ts",
-      "worker": "./src/errors.ts",
-      "default": "./lib/errors.js"
+      "default": "./src/errors.ts"
     },
     "./Protocol": {
       "types": "./lib/protocol.d.ts",
-      "bun": "./src/protocol.ts",
-      "worker": "./src/protocol.ts",
-      "default": "./lib/protocol.js"
+      "default": "./src/protocol.ts"
     },
     "./Retry": {
       "types": "./lib/retry.d.ts",
-      "bun": "./src/retry.ts",
-      "worker": "./src/retry.ts",
-      "default": "./lib/retry.js"
+      "default": "./src/retry.ts"
     },
     "./Traits": {
       "types": "./lib/traits.d.ts",
-      "bun": "./src/traits.ts",
-      "worker": "./src/traits.ts",
-      "default": "./lib/traits.js"
+      "default": "./src/traits.ts"
     },
     "./Pagination": {
       "types": "./lib/pagination.d.ts",
-      "bun": "./src/pagination.ts",
-      "worker": "./src/pagination.ts",
-      "default": "./lib/pagination.js"
+      "default": "./src/pagination.ts"
     },
     "./machines": {
       "types": "./lib/services/machines.d.ts",
-      "bun": "./src/services/machines.ts",
-      "worker": "./src/services/machines.ts",
-      "distilled-lazy": "./lib/services.lazy/machines.js",
-      "default": "./lib/services/machines.js"
+      "default": "./src/services/machines.ts"
     },
     "./sprites": {
       "types": "./lib/services/sprites.d.ts",
-      "bun": "./src/services/sprites.ts",
-      "worker": "./src/services/sprites.ts",
-      "distilled-lazy": "./lib/services.lazy/sprites.js",
-      "default": "./lib/services/sprites.js"
+      "default": "./src/services/sprites.ts"
     },
     "./mpg": {
       "types": "./lib/services/mpg.d.ts",
-      "bun": "./src/services/mpg.ts",
-      "worker": "./src/services/mpg.ts",
-      "distilled-lazy": "./lib/services.lazy/mpg.js",
-      "default": "./lib/services/mpg.js"
+      "default": "./src/services/mpg.ts"
     },
     "./GraphQL": {
       "types": "./lib/graphql-index.d.ts",
-      "bun": "./src/graphql-index.ts",
-      "worker": "./src/graphql-index.ts",
-      "default": "./lib/graphql-index.js"
+      "default": "./src/graphql-index.ts"
     },
     "./*": {
       "types": "./lib/services/*.d.ts",
-      "bun": "./src/services/*.ts",
-      "worker": "./src/services/*.ts",
-      "distilled-lazy": "./lib/services.lazy/*.js",
-      "default": "./lib/services/*.js"
+      "default": "./src/services/*.ts"
+    }
+  },
+  "publishConfig": {
+    "module": "src/index.ts",
+    "exports": {
+      ".": {
+        "types": "./lib/index.d.ts",
+        "bun": "./src/index.ts",
+        "worker": "./src/index.ts",
+        "default": "./lib/index.js"
+      },
+      "./Credentials": {
+        "types": "./lib/credentials.d.ts",
+        "bun": "./src/credentials.ts",
+        "worker": "./src/credentials.ts",
+        "default": "./lib/credentials.js"
+      },
+      "./Errors": {
+        "types": "./lib/errors.d.ts",
+        "bun": "./src/errors.ts",
+        "worker": "./src/errors.ts",
+        "default": "./lib/errors.js"
+      },
+      "./Protocol": {
+        "types": "./lib/protocol.d.ts",
+        "bun": "./src/protocol.ts",
+        "worker": "./src/protocol.ts",
+        "default": "./lib/protocol.js"
+      },
+      "./Retry": {
+        "types": "./lib/retry.d.ts",
+        "bun": "./src/retry.ts",
+        "worker": "./src/retry.ts",
+        "default": "./lib/retry.js"
+      },
+      "./Traits": {
+        "types": "./lib/traits.d.ts",
+        "bun": "./src/traits.ts",
+        "worker": "./src/traits.ts",
+        "default": "./lib/traits.js"
+      },
+      "./Pagination": {
+        "types": "./lib/pagination.d.ts",
+        "bun": "./src/pagination.ts",
+        "worker": "./src/pagination.ts",
+        "default": "./lib/pagination.js"
+      },
+      "./machines": {
+        "types": "./lib/services/machines.d.ts",
+        "bun": "./src/services/machines.ts",
+        "worker": "./src/services/machines.ts",
+        "distilled-lazy": "./lib/services.lazy/machines.js",
+        "default": "./lib/services/machines.js"
+      },
+      "./sprites": {
+        "types": "./lib/services/sprites.d.ts",
+        "bun": "./src/services/sprites.ts",
+        "worker": "./src/services/sprites.ts",
+        "distilled-lazy": "./lib/services.lazy/sprites.js",
+        "default": "./lib/services/sprites.js"
+      },
+      "./mpg": {
+        "types": "./lib/services/mpg.d.ts",
+        "bun": "./src/services/mpg.ts",
+        "worker": "./src/services/mpg.ts",
+        "distilled-lazy": "./lib/services.lazy/mpg.js",
+        "default": "./lib/services/mpg.js"
+      },
+      "./GraphQL": {
+        "types": "./lib/graphql-index.d.ts",
+        "bun": "./src/graphql-index.ts",
+        "worker": "./src/graphql-index.ts",
+        "default": "./lib/graphql-index.js"
+      },
+      "./*": {
+        "types": "./lib/services/*.d.ts",
+        "bun": "./src/services/*.ts",
+        "worker": "./src/services/*.ts",
+        "distilled-lazy": "./lib/services.lazy/*.js",
+        "default": "./lib/services/*.js"
+      }
     }
   },
   "scripts": {
     "convert": "node --conditions=bun scripts/convert.ts",
-    "generate": "node --conditions=bun scripts/generate.ts",
     "typecheck": "tsrs -p tsconfig.json",
-    "build": "tsrs -b",
+    "build": "vp pack",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-fly-io",
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-fly-io"
   },
@@ -105,7 +156,8 @@
   },
   "devDependencies": {
     "@distilled.cloud/dev": "workspace:*",
-    "@types/node": "catalog:"
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "effect": "catalog:"
