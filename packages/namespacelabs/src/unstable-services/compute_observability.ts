@@ -107,11 +107,11 @@ export interface OOMEvent {
   /** When the out-of-memory kill was detected. */
   timestamp?: string | undefined;
   /** Diagnostic information about the process that was killed. */
-  message: string;
+  message?: string | undefined;
 }
 export type OOMEventList = Array<OOMEvent>;
 export interface FetchInstanceDiagnosticsResponse {
-  outOfMemoryEvents: OOMEventList;
+  outOfMemoryEvents?: OOMEventList | undefined;
 }
 export interface TimestampRange {
   after?: string | undefined;
@@ -129,16 +129,16 @@ export type EgressAction = "ACTION_UNKNOWN" | "ALLOW" | "DENY" | "ADVISORY_DENY"
 export type StringList = Array<string>;
 export interface EgressRecord {
   timestamp?: string | undefined;
-  domain: string;
+  domain?: string | undefined;
   /** What rule matcher (if any) lead to the action */
-  ruleMatch: string;
-  action: EgressAction;
-  answerIps: StringList;
+  ruleMatch?: string | undefined;
+  action?: EgressAction | undefined;
+  answerIps?: StringList | undefined;
 }
 export type EgressRecordList = Array<EgressRecord>;
 export interface FetchInstanceEgressResponse {
-  records: EgressRecordList;
-  paginationCursor: string;
+  records?: EgressRecordList | undefined;
+  paginationCursor?: string | undefined;
 }
 export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT";
 export interface StringMatcher {
@@ -161,18 +161,18 @@ export interface FetchInstanceLogsRequest {
 export type StringMap = { [key: string]: string | undefined };
 export interface LogLine {
   timestamp?: string | undefined;
-  content: string;
+  content?: string | undefined;
   /** E.g. stdout, stderr */
-  stream: string;
-  labels: StringMap;
+  stream?: string | undefined;
+  labels?: StringMap | undefined;
   /** E.g. containers, kubernetes, kmsg. */
-  source: string;
+  source?: string | undefined;
 }
 export type LogLineList = Array<LogLine>;
 export interface FetchInstanceLogsResponse {
-  paginationCursor: string;
-  logLine: LogLineList;
-  retentionDays: number;
+  paginationCursor?: string | undefined;
+  logLine?: LogLineList | undefined;
+  retentionDays?: number | undefined;
 }
 export type FetchInstanceDiagnosticsError =
   | InvalidArgument
@@ -316,7 +316,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          message: S.String,
+          message: S.optional(S.String),
         }),
       ).annotate({ identifier: "OOMEvent" });
     case 2:
@@ -324,7 +324,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          outOfMemoryEvents: __S(2, __c0, 2),
+          outOfMemoryEvents: S.optional(__S(2, __c0, 2)),
         }),
       ).annotate({ identifier: "FetchInstanceDiagnosticsResponse" });
   }
@@ -350,10 +350,10 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          domain: S.String,
-          ruleMatch: S.String,
-          action: S.String,
-          answerIps: __S(17, __c2, 1),
+          domain: S.optional(S.String),
+          ruleMatch: S.optional(S.String),
+          action: S.optional(S.String),
+          answerIps: S.optional(__S(17, __c2, 1)),
         }),
       ).annotate({ identifier: "EgressRecord" });
     case 2:
@@ -361,8 +361,8 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          records: __S(10, __c1, 2),
-          paginationCursor: S.String,
+          records: S.optional(__S(10, __c1, 2)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "FetchInstanceEgressResponse" });
   }
@@ -412,10 +412,10 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          content: S.String,
-          stream: S.String,
-          labels: __S(26, __c3, 2),
-          source: S.String,
+          content: S.optional(S.String),
+          stream: S.optional(S.String),
+          labels: S.optional(__S(26, __c3, 2)),
+          source: S.optional(S.String),
         }),
       ).annotate({ identifier: "LogLine" });
     case 4:
@@ -423,9 +423,9 @@ function __c3(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String,
-          logLine: __S(28, __c3, 4),
-          retentionDays: S.Number,
+          paginationCursor: S.optional(S.String),
+          logLine: S.optional(__S(28, __c3, 4)),
+          retentionDays: S.optional(S.Number),
         }),
       ).annotate({ identifier: "FetchInstanceLogsResponse" });
   }

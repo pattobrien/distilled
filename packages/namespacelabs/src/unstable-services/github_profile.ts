@@ -233,11 +233,11 @@ export type CustomRunnerImageStatusStatus = "STATUS_UNKNOWN" | "BUILDING" | "FAI
 /** CustomRunnerImageStatus contains the build and deployment status of a custom image. */
 export interface CustomRunnerImageStatus {
   /** Full image reference (registry path and tag). */
-  imageRef: string;
+  imageRef?: string | undefined;
   /** Current build status. */
-  status: CustomRunnerImageStatusStatus;
+  status?: CustomRunnerImageStatusStatus | undefined;
   /** Error message from the last build failure, if any. */
-  lastBuildError: string;
+  lastBuildError?: string | undefined;
   /** Timestamp when the build started. */
   startedBuildAt?: string | undefined;
   /** Timestamp when the build completed successfully. */
@@ -245,7 +245,7 @@ export interface CustomRunnerImageStatus {
   /** Timestamp of the last build error. */
   lastErrorAt?: string | undefined;
   /** Build reference identifier. */
-  buildRef: string;
+  buildRef?: string | undefined;
 }
 /** CustomRunnerImage combines custom image spec with its build status. */
 export interface CustomRunnerImage {
@@ -258,16 +258,16 @@ export type CustomRunnerImageList = Array<CustomRunnerImage>;
 /** RunnerProfileStatus contains runtime status information about a profile. */
 export interface RunnerProfileStatus {
   /** Status of all custom runner images, ordered by version (oldest first). */
-  customRunnerImage: CustomRunnerImageList;
+  customRunnerImage?: CustomRunnerImageList | undefined;
 }
 /** RunnerProfileWithStatus combines profile specification with its runtime status. */
 export interface RunnerProfileWithStatus {
   /** Unique stable identifier for the profile. */
-  profileId: string;
+  profileId?: string | undefined;
   /** Profile specification. */
   spec?: RunnerProfileSpec | undefined;
   /** Version number incremented on each update. Used for optimistic concurrency control. */
-  version: string;
+  version?: string | undefined;
   /** Timestamp when the profile was created. */
   createdAt?: string | undefined;
   /** Timestamp when the profile was last updated. */
@@ -288,7 +288,7 @@ export interface ListProfilesRequest {}
 export type RunnerProfileWithStatusList = Array<RunnerProfileWithStatus>;
 export interface ListProfilesResponse {
   /** List of profiles with runtime status. */
-  profiles: RunnerProfileWithStatusList;
+  profiles?: RunnerProfileWithStatusList | undefined;
 }
 export interface RebuildProfileImageRequest {
   profileId?: string | undefined;
@@ -571,13 +571,13 @@ function __c4(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          imageRef: S.String,
-          status: S.String,
-          lastBuildError: S.String,
+          imageRef: S.optional(S.String),
+          status: S.optional(S.String),
+          lastBuildError: S.optional(S.String),
           startedBuildAt: S.optional(S.String),
           builtAt: S.optional(S.String),
           lastErrorAt: S.optional(S.String),
-          buildRef: S.String,
+          buildRef: S.optional(S.String),
         }),
       ).annotate({ identifier: "CustomRunnerImageStatus" });
     case 5:
@@ -592,7 +592,7 @@ function __c4(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          customRunnerImage: __S(70, __c4, 6),
+          customRunnerImage: S.optional(__S(70, __c4, 6)),
         }),
       ).annotate({ identifier: "RunnerProfileStatus" });
   }
@@ -673,9 +673,9 @@ function __c5(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          profileId: S.String,
+          profileId: S.optional(S.String),
           spec: S.optional(__S(88, __c5, 8)),
-          version: S.String,
+          version: S.optional(S.String),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
           status: S.optional(__S(71, __c4, 7)),
@@ -718,7 +718,7 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          profiles: __S(113, __c7, 1),
+          profiles: S.optional(__S(113, __c7, 1)),
         }),
       ).annotate({ identifier: "ListProfilesResponse" });
   }

@@ -108,11 +108,11 @@ export type ExpirationEnforcement =
   | "EXPIRATION_ENFORCEMENT_DO_NOT_ENFORCE";
 export interface GetDefaultPolicyResponse {
   /** The current revision. */
-  revision: string;
+  revision?: string | undefined;
   /** The default expiration duration that is applied to newly created images. After this duration the image becomes inaccessible and the underlying blobs are deleted. Not set means no default policy is configured. Note: In JSON format, the Duration type is encoded as a string rather than an object, where the string ends in the suffix "s" (indicating seconds) and is preceded by the number of seconds, with nanoseconds expressed as fractional seconds. */
   defaultExpiration?: string | undefined;
   /** Controls whether expiration is enforced. */
-  expirationEnforcement: ExpirationEnforcement;
+  expirationEnforcement?: ExpirationEnforcement | undefined;
 }
 export interface GetImageRequest {
   /** The repository containing the image. */
@@ -123,24 +123,24 @@ export interface GetImageRequest {
 export type StringMap = { [key: string]: string | undefined };
 export interface ImageSizes {
   /** Total size of the image in bytes. */
-  total: string;
+  total?: string | undefined;
   /** Size per platform in bytes. Keys are platform identifiers (e.g., "linux/amd64"). */
-  perPlatform: StringMap;
+  perPlatform?: StringMap | undefined;
 }
 /** Labels are key/value pairs attached to entities such as tenants. */
 export interface Label {
   /** A name is an string up to 63 bytes that matches the regular expression `^[a-z]([a-z0-9-.]*[a-z0-9])?$`. */
-  name: string;
+  name?: string | undefined;
   /** Label values are arbitrary values up to 255 bytes. */
-  value: string;
+  value?: string | undefined;
 }
 export type LabelList = Array<Label>;
 export type StringList = Array<string>;
 export interface Image {
   /** The repository containing the image. */
-  repository: string;
+  repository?: string | undefined;
   /** The digest of the image. */
-  digest: string;
+  digest?: string | undefined;
   /** When the image was created. */
   createdAt?: string | undefined;
   /** When the image expires. Not set if the image does not expire. */
@@ -150,9 +150,9 @@ export interface Image {
   /** If the image has been deleted, when it was deleted. */
   deletedAt?: string | undefined;
   /** Labels attached to this image. */
-  labels: LabelList;
+  labels?: LabelList | undefined;
   /** Tags that reference this image. */
-  tags: StringList;
+  tags?: StringList | undefined;
 }
 export interface GetImageResponse {
   image?: Image | undefined;
@@ -163,11 +163,11 @@ export interface GetRepositoryPolicyRequest {
 }
 export interface GetRepositoryPolicyResponse {
   /** The current revision. */
-  revision: string;
+  revision?: string | undefined;
   /** The expiration duration that is applied to newly created images in this repository. Not set means the default policy is used. Note: In JSON format, the Duration type is encoded as a string rather than an object, where the string ends in the suffix "s" (indicating seconds) and is preceded by the number of seconds, with nanoseconds expressed as fractional seconds. */
   expiration?: string | undefined;
   /** Controls whether expiration is enforced for this repository. */
-  expirationEnforcement: ExpirationEnforcement;
+  expirationEnforcement?: ExpirationEnforcement | undefined;
 }
 export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT";
 export interface StringMatcher {
@@ -198,9 +198,9 @@ export interface ListImagesRequest {
 }
 export type ImageList = Array<Image>;
 export interface ListImagesResponse {
-  images: ImageList;
+  images?: ImageList | undefined;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListImages call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export interface ListRepositoriesRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
@@ -210,15 +210,15 @@ export interface ListRepositoriesRequest {
 }
 export interface Repository {
   /** The name of the repository. */
-  name: string;
+  name?: string | undefined;
   /** The timestamp of the last push to this repository. */
   lastPush?: string | undefined;
 }
 export type RepositoryList = Array<Repository>;
 export interface ListRepositoriesResponse {
-  repositories: RepositoryList;
+  repositories?: RepositoryList | undefined;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListRepositories call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export type Visibility = "UNKNOWN_VISIBILITY" | "PUBLIC" | "PARTNER";
 export interface ListSharedImagesRequest {
@@ -228,22 +228,22 @@ export interface ListSharedImagesRequest {
 }
 export interface SharedImage {
   /** The unique identifier of this shared image. */
-  id: string;
+  id?: string | undefined;
   /** The repository that contains the shared image. */
-  sharedRepository: string;
+  sharedRepository?: string | undefined;
   /** The digest of the shared image. */
-  sharedDigest: string;
+  sharedDigest?: string | undefined;
   /** When this shared image expires. */
   expiresAt?: string | undefined;
   /** The image reference used to access the shared image. */
-  imageRef: string;
-  visibility: Visibility;
+  imageRef?: string | undefined;
+  visibility?: Visibility | undefined;
   /** The suffix that was provided when the shared image got created. */
-  suffix: string;
+  suffix?: string | undefined;
 }
 export type SharedImageList = Array<SharedImage>;
 export interface ListSharedImagesResponse {
-  sharedImages: SharedImageList;
+  sharedImages?: SharedImageList | undefined;
 }
 export interface ListTagsRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
@@ -255,7 +255,7 @@ export interface ListTagsRequest {
 }
 export interface Tag {
   /** The tag name. */
-  tag: string;
+  tag?: string | undefined;
   /** The image this tag points to. */
   image?: Image | undefined;
   /** When the tag was created. */
@@ -263,9 +263,9 @@ export interface Tag {
 }
 export type TagList = Array<Tag>;
 export interface ListTagsResponse {
-  tags: TagList;
+  tags?: TagList | undefined;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListTags call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export interface ListTagVersionsRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
@@ -279,9 +279,9 @@ export interface ListTagVersionsRequest {
 }
 export interface ListTagVersionsResponse {
   /** The versions of the tag, ordered from newest to oldest. */
-  versions: TagList;
+  versions?: TagList | undefined;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListTagVersions call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export interface ShareImageRequest {
   /** The repository that contains the image to be shared. */
@@ -297,18 +297,18 @@ export interface ShareImageRequest {
 }
 export interface ShareImageResponse {
   /** The unique identifier of this shared image. */
-  id: string;
+  id?: string | undefined;
   /** The repository that contains the shared image. */
-  sharedRepository: string;
+  sharedRepository?: string | undefined;
   /** The digest of the shared image. */
-  sharedDigest: string;
+  sharedDigest?: string | undefined;
   /** When this shared image expires. */
   expiresAt?: string | undefined;
   /** The image reference used to access the shared image. */
-  imageRef: string;
-  visibility: Visibility;
+  imageRef?: string | undefined;
+  visibility?: Visibility | undefined;
   /** The suffix that was provided when the shared image got created. */
-  suffix: string;
+  suffix?: string | undefined;
 }
 export interface UnshareImageRequest {
   /** The unique identifier of the shared image to unshare. */
@@ -865,8 +865,8 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          images: __S(2, __c0, 2),
-          paginationCursor: S.String,
+          images: S.optional(__S(2, __c0, 2)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListImagesResponse" });
   }
@@ -900,7 +900,7 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
+          name: S.optional(S.String),
           lastPush: S.optional(S.String),
         }),
       ).annotate({ identifier: "Repository" });
@@ -909,8 +909,8 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          repositories: __S(18, __c2, 2),
-          paginationCursor: S.String,
+          repositories: S.optional(__S(18, __c2, 2)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListRepositoriesResponse" });
   }
@@ -935,7 +935,7 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          sharedImages: __S(25, __c3, 1),
+          sharedImages: S.optional(__S(25, __c3, 1)),
         }),
       ).annotate({ identifier: "ListSharedImagesResponse" });
   }
@@ -945,13 +945,13 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          sharedRepository: S.String,
-          sharedDigest: S.String,
+          id: S.optional(S.String),
+          sharedRepository: S.optional(S.String),
+          sharedDigest: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          imageRef: S.String,
-          visibility: S.String,
-          suffix: S.String,
+          imageRef: S.optional(S.String),
+          visibility: S.optional(S.String),
+          suffix: S.optional(S.String),
         }),
       ).annotate({ identifier: "SharedImage" });
   }
@@ -975,8 +975,8 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tags: __S(49, __c6, 1),
-          paginationCursor: S.String,
+          tags: S.optional(__S(49, __c6, 1)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListTagsResponse" });
   }
@@ -986,7 +986,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
+          tag: S.optional(S.String),
           image: S.optional(__S(140, __c17, 4)),
           createdAt: S.optional(S.String),
         }),
@@ -1015,8 +1015,8 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          versions: __S(49, __c6, 1),
-          paginationCursor: S.String,
+          versions: S.optional(__S(49, __c6, 1)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListTagVersionsResponse" });
   }
@@ -1141,9 +1141,9 @@ function __c14(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          revision: S.String,
+          revision: S.optional(S.String),
           defaultExpiration: S.optional(S.String),
-          expirationEnforcement: S.String,
+          expirationEnforcement: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetDefaultPolicyResponse" });
   }
@@ -1184,15 +1184,15 @@ function __c17(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          total: S.String,
-          perPlatform: __S(136, __c17, 0),
+          total: S.optional(S.String),
+          perPlatform: S.optional(__S(136, __c17, 0)),
         }),
       ).annotate({ identifier: "ImageSizes" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          value: S.String,
+          name: S.optional(S.String),
+          value: S.optional(S.String),
         }),
       ).annotate({ identifier: "Label" });
     case 3:
@@ -1200,14 +1200,14 @@ function __c17(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          repository: S.String,
-          digest: S.String,
+          repository: S.optional(S.String),
+          digest: S.optional(S.String),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
           sizes: S.optional(__S(137, __c17, 1)),
           deletedAt: S.optional(S.String),
-          labels: __S(139, __c17, 3),
-          tags: __S(128, __c16, 0),
+          labels: S.optional(__S(139, __c17, 3)),
+          tags: S.optional(__S(128, __c16, 0)),
         }),
       ).annotate({ identifier: "Image" });
   }
@@ -1229,9 +1229,9 @@ function __c18(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          revision: S.String,
+          revision: S.optional(S.String),
           expiration: S.optional(S.String),
-          expirationEnforcement: S.String,
+          expirationEnforcement: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetRepositoryPolicyResponse" });
   }

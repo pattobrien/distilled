@@ -48,6 +48,23 @@ export class FailedPrecondition
     [{ status: 400, body: { "/code": "failed_precondition" } }],
   ) {}
 
+/** The instance was destroyed before the command could run. */
+export class InstanceDestroyed
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<InstanceDestroyed>()("InstanceDestroyed", {
+      message: S.String,
+      body: S.Unknown,
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withNotFoundError),
+    [
+      {
+        status: 500,
+        body: { "/code": "unknown" },
+        message: { includes: "destroyed while waiting for readiness" },
+      },
+    ],
+  ) {}
+
 export class InvalidArgument
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<InvalidArgument>()("InvalidArgument", {
@@ -127,11 +144,11 @@ export interface RunCommandSyncRequest {
 }
 export interface RunCommandSyncResponse {
   /** The combined stdout output. */
-  stdout: string;
+  stdout?: string | undefined;
   /** The combined stderr output. */
-  stderr: string;
+  stderr?: string | undefined;
   /** The exit code of the command. */
-  exitCode: number;
+  exitCode?: number | undefined;
 }
 export type RunCommandSyncError =
   | InvalidArgument
@@ -141,6 +158,7 @@ export type RunCommandSyncError =
   | NotFound
   | AlreadyExists
   | ResourceExhausted
+  | InstanceDestroyed
   | NamespaceLabsOpError;
 /** Runs a command in a container within a running instance and waits for it to complete. Stdout and stderr are bundled into a single response, similar to CombinedOutput. ### Errors - If the instance does not exist, a `NotFound` status is returned. - If the target container does not exist, a `NotFound` status is returned. */
 export const runCommandSync: API.OperationMethod<
@@ -159,6 +177,7 @@ export const runCommandSync: API.OperationMethod<
     NotFound,
     AlreadyExists,
     ResourceExhausted,
+    InstanceDestroyed,
   ],
   serviceErrors: NamespaceLabsServiceErrors,
   protocol: NamespaceLabsProtocol,
@@ -207,9 +226,9 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          stdout: S.String,
-          stderr: S.String,
-          exitCode: S.Number,
+          stdout: S.optional(S.String),
+          stderr: S.optional(S.String),
+          exitCode: S.optional(S.Number),
         }),
       ).annotate({ identifier: "RunCommandSyncResponse" });
   }

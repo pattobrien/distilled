@@ -109,19 +109,19 @@ export type TenantMemberRole =
   | "TENANT_MEMBER_ROLE_ACCOUNTANT";
 export interface TenantMember {
   /** The ID of the user. User IDs should be treated as opaque by clients. */
-  userId: string;
+  userId?: string | undefined;
   /** The user's first name. */
-  firstName: string;
+  firstName?: string | undefined;
   /** The user's last name. */
-  lastName: string;
+  lastName?: string | undefined;
   /** The user's email address. */
-  email: string;
+  email?: string | undefined;
   /** The user's role in the tenant. */
-  role: TenantMemberRole;
+  role?: TenantMemberRole | undefined;
 }
 export type TenantMemberList = Array<TenantMember>;
 export interface ListTenantMembersResponse {
-  members: TenantMemberList;
+  members?: TenantMemberList | undefined;
 }
 export interface RemoveTenantMemberRequest {
   /** The ID of the user to remove. */
@@ -212,11 +212,11 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String,
-          firstName: S.String,
-          lastName: S.String,
-          email: S.String,
-          role: S.String,
+          userId: S.optional(S.String),
+          firstName: S.optional(S.String),
+          lastName: S.optional(S.String),
+          email: S.optional(S.String),
+          role: S.optional(S.String),
         }),
       ).annotate({ identifier: "TenantMember" });
     case 2:
@@ -224,7 +224,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          members: __S(2, __c0, 2),
+          members: S.optional(__S(2, __c0, 2)),
         }),
       ).annotate({ identifier: "ListTenantMembersResponse" });
   }

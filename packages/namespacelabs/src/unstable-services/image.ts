@@ -148,11 +148,11 @@ export type ImageBlueprintState =
 /** Build state for a specific deployment site. */
 export interface ImageBlueprintStatePerSite {
   /** The build state at this site. */
-  state: ImageBlueprintState;
+  state?: ImageBlueprintState | undefined;
   /** The compute instance ID used for the build, if applicable. */
-  instanceId: string;
+  instanceId?: string | undefined;
   /** The built image reference at this site, if available. */
-  imageRef: string;
+  imageRef?: string | undefined;
 }
 export type ImageBlueprintStatePerSiteMap = {
   [key: string]: ImageBlueprintStatePerSite | undefined;
@@ -162,20 +162,20 @@ export interface ImageBlueprintStatus {
   /** Timestamp of the last successful build (in UTC). */
   builtAt?: string | undefined;
   /** The image reference of the last successful build. */
-  imageRef: string;
+  imageRef?: string | undefined;
   /** Timestamp of the last build attempt (in UTC). */
   lastAttemptAt?: string | undefined;
   /** The builder reference used for the last build attempt. */
-  builderRef: string;
+  builderRef?: string | undefined;
   /** Error message from the last failed build attempt. */
-  error: string;
+  error?: string | undefined;
 }
 /** An image blueprint defines a reproducible recipe for building container images. */
 export interface ImageBlueprint {
   /** The unique identifier of this blueprint version. */
-  id: string;
+  id?: string | undefined;
   /** The name of this blueprint. */
-  name: string;
+  name?: string | undefined;
   /** Timestamp of when this blueprint was created (in UTC). */
   createdAt?: string | undefined;
   /** Timestamp of when this blueprint was replaced by a newer version (in UTC). Not set if this is the current version. */
@@ -183,11 +183,11 @@ export interface ImageBlueprint {
   /** The specification that defines how the image is built. */
   spec?: BlueprintSpec | undefined;
   /** The ID of the actor who created this blueprint. */
-  creatorId: string;
+  creatorId?: string | undefined;
   /** Build state per deployment site (e.g. "ord", "iad"). */
-  state: ImageBlueprintStatePerSiteMap;
+  state?: ImageBlueprintStatePerSiteMap | undefined;
   /** Internal metadata version, incremented on each update. */
-  metadataVersion: string;
+  metadataVersion?: string | undefined;
   /** The most recent build status across all sites. */
   status?: ImageBlueprintStatus | undefined;
   /** Timestamp of when the status was last updated (in UTC). */
@@ -197,7 +197,7 @@ export interface BuildResponse {
   /** The updated blueprint with the new build status. */
   blueprint?: ImageBlueprint | undefined;
   /** The image reference of the built image, if the build completed. */
-  imageRef: string;
+  imageRef?: string | undefined;
 }
 export interface CreateBlueprintRequest {
   /** A unique name for the blueprint within the workspace. */
@@ -221,8 +221,8 @@ export interface ListBlueprintsRequest {
 }
 export type ImageBlueprintList = Array<ImageBlueprint>;
 export interface ListBlueprintsResponse {
-  paginationCursor: string;
-  blueprints: ImageBlueprintList;
+  paginationCursor?: string | undefined;
+  blueprints?: ImageBlueprintList | undefined;
 }
 export interface RemoveBlueprintRequest {
   blueprintName?: string | undefined;
@@ -428,8 +428,8 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String,
-          blueprints: __S(1, __c0, 1),
+          paginationCursor: S.optional(S.String),
+          blueprints: S.optional(__S(1, __c0, 1)),
         }),
       ).annotate({ identifier: "ListBlueprintsResponse" });
   }
@@ -472,7 +472,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           blueprint: S.optional(__S(57, __c3, 9)),
-          imageRef: S.String,
+          imageRef: S.optional(S.String),
         }),
       ).annotate({ identifier: "BuildResponse" });
   }
@@ -518,9 +518,9 @@ function __c3(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          state: S.String,
-          instanceId: S.String,
-          imageRef: S.String,
+          state: S.optional(S.String),
+          instanceId: S.optional(S.String),
+          imageRef: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageBlueprintStatePerSite" });
     case 7:
@@ -529,23 +529,23 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           builtAt: S.optional(S.String),
-          imageRef: S.String,
+          imageRef: S.optional(S.String),
           lastAttemptAt: S.optional(S.String),
-          builderRef: S.String,
-          error: S.String,
+          builderRef: S.optional(S.String),
+          error: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageBlueprintStatus" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          name: S.String,
+          id: S.optional(S.String),
+          name: S.optional(S.String),
           createdAt: S.optional(S.String),
           replacedAt: S.optional(S.String),
           spec: S.optional(__S(53, __c3, 5)),
-          creatorId: S.String,
-          state: __S(55, __c3, 7),
-          metadataVersion: S.String,
+          creatorId: S.optional(S.String),
+          state: S.optional(__S(55, __c3, 7)),
+          metadataVersion: S.optional(S.String),
           status: S.optional(__S(56, __c3, 8)),
           statusUpdatedAt: S.optional(S.String),
         }),

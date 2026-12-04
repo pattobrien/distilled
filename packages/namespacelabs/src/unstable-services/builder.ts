@@ -142,13 +142,13 @@ export type Encapsulation = "ENCAPSULATION_UNKNOWN" | "NONE" | "WEBSOCKET_TCPPRO
 export type Authentication = "AUTHENTICATION_UNKNOWN" | "BEARER_TOKEN" | "MTLS";
 export interface EnsureBuildInstanceResponse {
   /** The compute instance ID backing the builder. */
-  instanceId: string;
+  instanceId?: string | undefined;
   /** The BuildKit endpoint to connect to. */
-  endpoint: string;
+  endpoint?: string | undefined;
   /** How the connection to the builder endpoint is encapsulated. */
-  encapsulation: Encapsulation;
+  encapsulation?: Encapsulation | undefined;
   /** Which authentication method the builder endpoint requires. */
-  authentication: Authentication;
+  authentication?: Authentication | undefined;
   /** The deadline of the compute instance backing the builder. */
   deadline?: string | undefined;
 }
@@ -170,9 +170,9 @@ export interface GetBuilderConfigurationRequest {
 }
 export interface BuilderCredentials {
   /** The PEM-encoded client certificate that has been issued. The PEM container will contain one or more PEM "CERTIFICATE" blocks. If multiple certificates are returned, they can be used to build a certificate chain to a server-requested Certification Authority. */
-  clientCertificatePem: string;
+  clientCertificatePem?: string | undefined;
   /** This field will be a PEM container with exactly one "PRIVATE KEY" block. */
-  privateKeyPem: string | Redacted.Redacted<string>;
+  privateKeyPem?: string | Redacted.Redacted<string> | undefined;
   /** Timestamp at which these credentials expire (in UTC). */
   expiresAt?: string | undefined;
 }
@@ -180,13 +180,13 @@ export interface GetBuilderConfigurationResponse {
   /** The instance shape (CPU, memory) of the builder. */
   shape?: InstanceShape | undefined;
   /** The size of the builder's cache volume in megabytes. */
-  cacheSizeMb: string;
+  cacheSizeMb?: string | undefined;
   /** The endpoint to connect to (e.g. for the buildx remote driver). */
-  buildkitEndpoint: string;
+  buildkitEndpoint?: string | undefined;
   /** The endpoint to connect to (e.g. for the buildx remote driver). Including protocol prefix (e.g. tcp:// ) and port (e.g. :443) */
-  fullBuildkitEndpoint: string;
+  fullBuildkitEndpoint?: string | undefined;
   /** The PEM-encoded CA certificate(s) that should be used to verify server certificates of Namespace services that accept the issued client certificate. The PEM container will contain one or more PEM "CERTIFICATE" blocks. */
-  serverCaPem: string;
+  serverCaPem?: string | undefined;
   /** Only set if `return_new_credentials` was true. */
   credentials?: BuilderCredentials | undefined;
 }
@@ -205,9 +205,9 @@ export interface GetBuilderUsageRequest {
   periodEnd?: Date | undefined;
 }
 export interface GetBuilderUsageResponseUsage {
-  buildCount: string;
-  buildWallMinutes: string;
-  buildUnitMinutes: string;
+  buildCount?: string | undefined;
+  buildWallMinutes?: string | undefined;
+  buildUnitMinutes?: string | undefined;
 }
 export interface GetBuilderUsageResponsePerDay {
   date?: Date | undefined;
@@ -217,7 +217,7 @@ export interface GetBuilderUsageResponsePerDay {
 }
 export type GetBuilderUsageResponsePerDayList = Array<GetBuilderUsageResponsePerDay>;
 export interface GetBuilderUsageResponse {
-  perDay: GetBuilderUsageResponsePerDayList;
+  perDay?: GetBuilderUsageResponsePerDayList | undefined;
   total?: GetBuilderUsageResponseUsage | undefined;
   /** Usage which the system is aware of, but which has not been finalized yet. */
   pendingTotal?: GetBuilderUsageResponseUsage | undefined;
@@ -228,21 +228,21 @@ export interface GetBuildRecordRequest {
 export type BuildRecordStatus = "STATUS_UNKNOWN" | "SUCCEEDED" | "FAILED";
 export interface BuildMachine {
   /** The compute instance ID that hosted this build. */
-  instanceId: string;
+  instanceId?: string | undefined;
   /** The instance shape (CPU, memory) used for this build. */
   shape?: InstanceShape | undefined;
   /** If true, the build was executed locally and did not use remote builders. */
-  local: boolean;
+  local?: boolean | undefined;
 }
 export interface GetBuildRecordResponse {
   /** An opaque identifier for this build. */
-  buildRef: string;
+  buildRef?: string | undefined;
   /** Timestamp of when the build started (in UTC). */
   startedAt?: string | undefined;
   /** Timestamp of when the build completed (in UTC). Not set if the build is still in progress. */
   completedAt?: string | undefined;
   /** The outcome of the build. */
-  status: BuildRecordStatus;
+  status?: BuildRecordStatus | undefined;
   /** Details about the machine that executed this build. */
   buildMachine?: BuildMachine | undefined;
 }
@@ -400,18 +400,18 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String,
+          instanceId: S.optional(S.String),
           shape: S.optional(__S(18, __c2, 2)),
-          local: S.Boolean,
+          local: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "BuildMachine" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          buildRef: S.String,
+          buildRef: S.optional(S.String),
           startedAt: S.optional(S.String),
           completedAt: S.optional(S.String),
-          status: S.String,
+          status: S.optional(S.String),
           buildMachine: S.optional(__S(1, __c0, 1)),
         }),
       ).annotate({ identifier: "GetBuildRecordResponse" });
@@ -446,10 +446,10 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String,
-          endpoint: S.String,
-          encapsulation: S.String,
-          authentication: S.String,
+          instanceId: S.optional(S.String),
+          endpoint: S.optional(S.String),
+          encapsulation: S.optional(S.String),
+          authentication: S.optional(S.String),
           deadline: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnsureBuildInstanceResponse" });
@@ -501,8 +501,8 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clientCertificatePem: S.String,
-          privateKeyPem: S.String.pipe(T.SensitiveValue({})),
+          clientCertificatePem: S.optional(S.String),
+          privateKeyPem: S.optional(S.String.pipe(T.SensitiveValue({}))),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "BuilderCredentials" });
@@ -510,10 +510,10 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           shape: S.optional(__S(18, __c2, 2)),
-          cacheSizeMb: S.String,
-          buildkitEndpoint: S.String,
-          fullBuildkitEndpoint: S.String,
-          serverCaPem: S.String,
+          cacheSizeMb: S.optional(S.String),
+          buildkitEndpoint: S.optional(S.String),
+          fullBuildkitEndpoint: S.optional(S.String),
+          serverCaPem: S.optional(S.String),
           credentials: S.optional(__S(25, __c3, 1)),
         }),
       ).annotate({ identifier: "GetBuilderConfigurationResponse" });
@@ -545,9 +545,9 @@ function __c4(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          buildCount: S.String,
-          buildWallMinutes: S.String,
-          buildUnitMinutes: S.String,
+          buildCount: S.optional(S.String),
+          buildWallMinutes: S.optional(S.String),
+          buildUnitMinutes: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetBuilderUsageResponseUsage" });
     case 3:
@@ -563,7 +563,7 @@ function __c4(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          perDay: __S(36, __c4, 4),
+          perDay: S.optional(__S(36, __c4, 4)),
           total: S.optional(__S(34, __c4, 2)),
           pendingTotal: S.optional(__S(34, __c4, 2)),
         }),

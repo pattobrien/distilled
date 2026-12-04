@@ -132,9 +132,9 @@ export interface CreateArtifactRequest {
 }
 export interface CreateArtifactResponse {
   /** A pre-signed URL to upload the artifact data to. Use HTTP PUT to upload. The URL is valid for a limited time. */
-  signedUploadUrl: string;
+  signedUploadUrl?: string | undefined;
   /** The identifier for this upload. Pass this to FinalizeArtifact after the upload is complete. */
-  uploadId: string;
+  uploadId?: string | undefined;
   /** The date at which the artifact expires. */
   expiresAt?: string | undefined;
 }
@@ -172,22 +172,22 @@ export interface FinalizeArtifactRequest {
 export type ArtifactStatus = "STATE_UNKNOWN" | "LIVE" | "EXPIRED";
 export interface Artifact {
   /** The unique identifier of this artifact. */
-  id: string;
+  id?: string | undefined;
   /** The file path for the stored artifact. */
-  path: string;
+  path?: string | undefined;
   /** The namespace that the artifact belongs to. */
-  namespace: string;
+  namespace?: string | undefined;
   /** The date at which the artifact was created. */
   createdAt?: string | undefined;
   /** The date at which the artifact expires. */
   expiresAt?: string | undefined;
-  labels: LabelList;
+  labels?: LabelList | undefined;
   /** The size of the uploaded data in bytes. */
-  size: string;
+  size?: string | undefined;
   /** URL to the dashboard for this artifact. */
-  webUrl: string;
+  webUrl?: string | undefined;
   /** In which state this artifact is. */
-  status: ArtifactStatus;
+  status?: ArtifactStatus | undefined;
 }
 export interface FinalizeArtifactResponse {
   description?: Artifact | undefined;
@@ -231,18 +231,18 @@ export interface ListArtifactsRequest {
 }
 export type ArtifactList = Array<Artifact>;
 export interface ListArtifactsResponse {
-  artifacts: ArtifactList;
+  artifacts?: ArtifactList | undefined;
   /** Pass this to a subsequent ListRequest to obtain additional pages of data. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export interface ListNamespacesRequest {}
 export interface Namespace {
-  name: string;
-  kind: string;
+  name?: string | undefined;
+  kind?: string | undefined;
 }
 export type NamespaceList = Array<Namespace>;
 export interface ListNamespacesResponse {
-  namespaces: NamespaceList;
+  namespaces?: NamespaceList | undefined;
 }
 export interface ResolveArtifactRequest {
   /** The file path for the stored artifact. */
@@ -258,7 +258,7 @@ export interface ResolveArtifactResponse {
   /** Metadata about the requested artifact. */
   description?: Artifact | undefined;
   /** Direct URL to download the artifact without authentication. Valid within 30 minutes from the time of the request. */
-  signedDownloadUrl: string;
+  signedDownloadUrl?: string | undefined;
   /** The date at which the artifact expires. */
   expiresAt?: string | undefined;
 }
@@ -542,15 +542,15 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          path: S.String,
-          namespace: S.String,
+          id: S.optional(S.String),
+          path: S.optional(S.String),
+          namespace: S.optional(S.String),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          labels: __S(49, __c6, 1),
-          size: S.String,
-          webUrl: S.String,
-          status: S.String,
+          labels: S.optional(__S(49, __c6, 1)),
+          size: S.optional(S.String),
+          webUrl: S.optional(S.String),
+          status: S.optional(S.String),
         }),
       ).annotate({ identifier: "Artifact" });
   }
@@ -607,8 +607,8 @@ function __c2(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          artifacts: __S(22, __c2, 6),
-          paginationCursor: S.String,
+          artifacts: S.optional(__S(22, __c2, 6)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListArtifactsResponse" });
   }
@@ -628,8 +628,8 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          kind: S.String,
+          name: S.optional(S.String),
+          kind: S.optional(S.String),
         }),
       ).annotate({ identifier: "Namespace" });
     case 2:
@@ -637,7 +637,7 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          namespaces: __S(26, __c3, 2),
+          namespaces: S.optional(__S(26, __c3, 2)),
         }),
       ).annotate({ identifier: "ListNamespacesResponse" });
   }
@@ -663,7 +663,7 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           description: S.optional(__S(8, __c1, 0)),
-          signedDownloadUrl: S.String,
+          signedDownloadUrl: S.optional(S.String),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResolveArtifactResponse" });
@@ -699,8 +699,8 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          signedUploadUrl: S.String,
-          uploadId: S.String,
+          signedUploadUrl: S.optional(S.String),
+          uploadId: S.optional(S.String),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateArtifactResponse" });

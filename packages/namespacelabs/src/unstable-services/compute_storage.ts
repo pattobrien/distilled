@@ -110,23 +110,23 @@ export interface DescribePersistentVolumeRequest {
 }
 export interface PersistentVolume {
   /** The unique identifier of this persistent volume instance. */
-  id: string;
+  id?: string | undefined;
   /** Which volume tag does this volume belong to? */
-  tag: string;
+  tag?: string | undefined;
   /** The timestamp of when the volume was created (in UTC). */
   createdAt?: string | undefined;
   /** The timestamp of when the volume was destroyed (in UTC). Not set if the volume is still active. */
   destroyedAt?: string | undefined;
   /** The requested size of the volume in megabytes. */
-  sizeMb: number;
+  sizeMb?: number | undefined;
   /** The ID of the compute instance that this volume is attached to. Empty if the volume is not currently attached. */
-  attachedTo: string;
+  attachedTo?: string | undefined;
   /** The timestamp of when the volume was released/detached (in UTC). Not set if the volume is still attached. */
   releasedAt?: string | undefined;
   /** The reason why the volume was released. */
-  releasedReason: string;
+  releasedReason?: string | undefined;
   /** The site/region where this volume is located (e.g. "zrh", "ord", "iad"). */
-  site: string;
+  site?: string | undefined;
 }
 export interface DescribePersistentVolumeResponse {
   volume?: PersistentVolume | undefined;
@@ -141,40 +141,40 @@ export interface DescribePersistentVolumeSnapshotRequest {
 }
 export interface PersistentVolumeSnapshot {
   /** The unique identifier of this snapshot. */
-  id: string;
+  id?: string | undefined;
   /** The timestamp of when the snapshot was created (in UTC). */
   createdAt?: string | undefined;
   /** The total size of the snapshot in bytes (sum of all pages). */
-  usedBytes: string;
+  usedBytes?: string | undefined;
   /** The ID of the snapshot this snapshot was created from. Empty if this is the first snapshot. */
-  snapshotFrom: string;
+  snapshotFrom?: string | undefined;
   /** The completed snapshot ID. Empty if the snapshot is still in progress. */
-  completedSnapshot: string;
+  completedSnapshot?: string | undefined;
   /** The net new bytes added by this snapshot compared to its parent. */
-  netNewUsedBytes: string;
+  netNewUsedBytes?: string | undefined;
   /** The instance ID that this snapshot is attached to. Empty if not attached. */
-  attachedInstanceId: string;
+  attachedInstanceId?: string | undefined;
   /** The timestamp of when the snapshot was released (detached from the instance). */
   releasedAt?: string | undefined;
   /** The reason why the snapshot was released. */
-  releasedReason: string;
+  releasedReason?: string | undefined;
   /** The timestamp of when the snapshot was abandoned (in UTC). Abandoned snapshots are excluded when selecting a base snapshot for new volumes. */
   abandonedAt?: string | undefined;
   /** The metadata version of the snapshot (e.g., "v1", "v2"). */
-  metadataVersion: string;
+  metadataVersion?: string | undefined;
 }
 /** Disk-page usage of an immutable snapshot, not guest filesystem usage or billing usage. Excludes metadata, companion files, base images, and storage replication. */
 export interface PersistentVolumeSnapshotUsage {
-  snapshotBlobId: string;
+  snapshotBlobId?: string | undefined;
   /** Distinct page blobs retained by the snapshot. */
-  pageCount: string;
+  pageCount?: string | undefined;
   /** Sum of those blobs' lengths, including overwritten space within each page. Does not subtract sharing with other snapshots. */
-  pageBytes: string;
+  pageBytes?: string | undefined;
   /** Logical blocks mapped to pages. Holes and blocks supplied by a base image are excluded. */
-  allocatedBlockCount: string;
-  blockSizeBytes: string;
+  allocatedBlockCount?: string | undefined;
+  blockSizeBytes?: string | undefined;
   /** allocated_block_count * block_size_bytes: effective allocated disk bytes. */
-  allocatedBytes: string;
+  allocatedBytes?: string | undefined;
 }
 export interface DescribePersistentVolumeSnapshotResponse {
   snapshot?: PersistentVolumeSnapshot | undefined;
@@ -201,7 +201,7 @@ export interface DestroyPersistentVolumesRequest {
 export type PersistentVolumeList = Array<PersistentVolume>;
 export interface DestroyPersistentVolumesResponse {
   /** Metadata of the volumes that were destroyed. */
-  destroyedVolumes: PersistentVolumeList;
+  destroyedVolumes?: PersistentVolumeList | undefined;
 }
 export interface DestroyPersistentVolumeSnapshotRequest {
   /** The unique identifier of the snapshot (volume ID). */
@@ -235,49 +235,49 @@ export interface VolumeMetadata {
   /** The timestamp of when the volume was destroyed (in UTC). Not set if the volume is still alive. */
   destroyedAt?: string | undefined;
   /** The requested size of the volume in megabytes. */
-  sizeMb: number;
+  sizeMb?: number | undefined;
   /** Which state is this volume in right now? */
-  state: VolumeMetadataState;
+  state?: VolumeMetadataState | undefined;
   /** Why this cache volume generation was started. */
-  generationReason: VolumeMetadataGenerationReason;
+  generationReason?: VolumeMetadataGenerationReason | undefined;
 }
 export interface CachedImage {
   /** The fully qualified image reference (e.g., "docker.io/library/ubuntu:latest"). */
-  imageRef: string;
+  imageRef?: string | undefined;
   /** The namespace that the image belongs to. */
-  namespace: string;
+  namespace?: string | undefined;
   /** The timestamp of when the image was first cached (in UTC). */
   createdAt?: string | undefined;
   /** The timestamp of when the cached image was last updated (in UTC). */
   updatedAt?: string | undefined;
   /** The size of the image in bytes (unpacked, on-disk size). */
-  sizeBytes: string;
+  sizeBytes?: string | undefined;
 }
 export type CachedImageList = Array<CachedImage>;
 export interface ContainerImageCache {
   /** Whether container image caching is enabled for this volume. */
-  enabled: boolean;
+  enabled?: boolean | undefined;
   /** The list of container images currently cached in this volume. */
-  cachedImages: CachedImageList;
+  cachedImages?: CachedImageList | undefined;
   /** The list of container images that were garbage collected from this volume. */
-  garbageCollectedImages: CachedImageList;
+  garbageCollectedImages?: CachedImageList | undefined;
 }
 export interface PathUtilization {
   /** What framework/purpose is this cache path used for? */
-  cacheFramework: string;
+  cacheFramework?: string | undefined;
   /** A series of bind mounts that have been applied to this cache path. */
-  mountTarget: StringList;
+  mountTarget?: StringList | undefined;
   /** Name of the system that configured this cache path usage. */
-  source: string;
+  source?: string | undefined;
   /** The utilization of this path in the Cache Volume in megabytes. */
-  utilizationMb: string;
+  utilizationMb?: string | undefined;
   /** When was this usage recorded. */
   createdAt?: string | undefined;
 }
 export type PathUtilizationMap = { [key: string]: PathUtilization | undefined };
 export interface VolumeAttachment {
   /** The ID of the compute instance that this volume is attached to. A volume can be attached to at most one instance at a time. Empty, if the volume is not attached to any compute instance. */
-  attachedTo: string;
+  attachedTo?: string | undefined;
   /** Deprecated, use `attached_at` instead. */
   lastAttachedAt?: string | undefined;
   /** Deprecated, use `detached_at` instead. */
@@ -285,21 +285,21 @@ export interface VolumeAttachment {
   /** The timestamp of when the volume was attached to the compute instance (in UTC). */
   attachedAt?: string | undefined;
   /** The amount of data already stored on the volume when attaching it in megabytes. */
-  usedMbWhenAttached: number;
+  usedMbWhenAttached?: number | undefined;
   /** The timestamp of when the volume was detached from the compute instance (in UTC). If the volume is still attached to the instance, this field will not be set. */
   detachedAt?: string | undefined;
   /** The amount of data stored on the volume when detaching it in megabytes. If the volume is still attached to the instance, this field will not be set. */
-  usedMbWhenDetached: number;
+  usedMbWhenDetached?: number | undefined;
   /** If unset, Container Image caching is not enabled. */
   containerImageCache?: ContainerImageCache | undefined;
   /** Utilization metadata per path in the cache volume. This data is only populated after the volume is detached. To enable path utilization tracking, provide `CacheMetadata` to Namespace by producing a JSON file inside the Cache Volume at the path `.ns/cache-metadata.json`. */
-  pathUtilization: PathUtilizationMap;
+  pathUtilization?: PathUtilizationMap | undefined;
 }
 export interface CacheVolume {
   /** The unique identifier of this cache volume instance. Within a single cache volume tag, multiple cache volume generations may exist, and each one is uniquely identified by this id. */
-  id: string;
+  id?: string | undefined;
   /** Which volume tag does this volume belong to? */
-  tag: string;
+  tag?: string | undefined;
   /** Metadata includes the lifecycle timestamps of the volume, as well as any other values provided at creation time, e.g. the volume size. */
   metadata?: VolumeMetadata | undefined;
   /** Volumes are attached once to instances. Attachment captures the lifecycle of that relationship, including which compute instance the volume was attached to, when it was attached, and detached. */
@@ -315,15 +315,15 @@ export interface GetVolumeTagSummaryRequest {
 export type CacheVolumeList = Array<CacheVolume>;
 export interface TagSummary {
   /** The name of the tag. */
-  tag: string;
+  tag?: string | undefined;
   /** The requested size of the volume tag in megabytes. */
-  sizeMb: number;
+  sizeMb?: number | undefined;
   /** A series of all active generations at rest that belong to this tag. These generations are candidates to clone new Cache Volumes from. The list is sorted chronologically, starting with the oldest available generation. Deprecated, use `generations` instead. */
-  atRest: CacheVolumeList;
+  atRest?: CacheVolumeList | undefined;
   /** A series of all generations in use that belong to this tag. Once detached, these generations get stored at rest and become candidates to clone new Cache Volumes from. The list is sorted chronologically, starting with the oldest available generation. Deprecated, use `generations` instead. */
-  inUse: CacheVolumeList;
+  inUse?: CacheVolumeList | undefined;
   /** A series of generations that belong to this tag. This list contains - all active generations at rest - all generations in use - the latest expired/abandoned generations (potentially incomplete) The list is sorted chronologically, starting with the oldest available generation. */
-  generations: CacheVolumeList;
+  generations?: CacheVolumeList | undefined;
   /** The timestamp of the first generation (in UTC). Reset when released. Note: this field is not populated yet. */
   createdAt?: string | undefined;
 }
@@ -332,7 +332,7 @@ export interface GetVolumeTagSummaryResponse {
 }
 export interface ListCacheVolumesRequest {}
 export interface ListCacheVolumesResponse {
-  cacheVolume: CacheVolumeList;
+  cacheVolume?: CacheVolumeList | undefined;
 }
 export interface ListPersistentVolumesRequest {
   /** Filter by tag. If not provided, all persistent volumes are returned. */
@@ -345,9 +345,9 @@ export interface ListPersistentVolumesRequest {
   site?: StringMatcher | undefined;
 }
 export interface ListPersistentVolumesResponse {
-  volumes: PersistentVolumeList;
+  volumes?: PersistentVolumeList | undefined;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListPersistentVolumes call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export interface ListPersistentVolumeSnapshotsRequest {
   /** The unique identifier of the persistent volume. */
@@ -359,12 +359,12 @@ export interface ListPersistentVolumeSnapshotsRequest {
 }
 export type PersistentVolumeSnapshotList = Array<PersistentVolumeSnapshot>;
 export interface ListPersistentVolumeSnapshotsResponse {
-  snapshots: PersistentVolumeSnapshotList;
+  snapshots?: PersistentVolumeSnapshotList | undefined;
 }
 export interface ListVolumeTagSummariesRequest {}
 export type TagSummaryList = Array<TagSummary>;
 export interface ListVolumeTagSummariesResponse {
-  summaries: TagSummaryList;
+  summaries?: TagSummaryList | undefined;
 }
 export type DescribePersistentVolumeError =
   | InvalidArgument
@@ -769,7 +769,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          destroyedVolumes: __S(17, __c2, 1),
+          destroyedVolumes: S.optional(__S(17, __c2, 1)),
         }),
       ).annotate({ identifier: "DestroyPersistentVolumesResponse" });
   }
@@ -846,19 +846,19 @@ function __c5(j: number): any {
         S.Struct({
           createdAt: S.optional(S.String),
           destroyedAt: S.optional(S.String),
-          sizeMb: S.Number,
-          state: S.String,
-          generationReason: S.String,
+          sizeMb: S.optional(S.Number),
+          state: S.optional(S.String),
+          generationReason: S.optional(S.String),
         }),
       ).annotate({ identifier: "VolumeMetadata" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          imageRef: S.String,
-          namespace: S.String,
+          imageRef: S.optional(S.String),
+          namespace: S.optional(S.String),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          sizeBytes: S.String,
+          sizeBytes: S.optional(S.String),
         }),
       ).annotate({ identifier: "CachedImage" });
     case 2:
@@ -866,18 +866,18 @@ function __c5(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.Boolean,
-          cachedImages: __S(42, __c5, 2),
-          garbageCollectedImages: __S(42, __c5, 2),
+          enabled: S.optional(S.Boolean),
+          cachedImages: S.optional(__S(42, __c5, 2)),
+          garbageCollectedImages: S.optional(__S(42, __c5, 2)),
         }),
       ).annotate({ identifier: "ContainerImageCache" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          cacheFramework: S.String,
-          mountTarget: __S(8, __c1, 0),
-          source: S.String,
-          utilizationMb: S.String,
+          cacheFramework: S.optional(S.String),
+          mountTarget: S.optional(__S(8, __c1, 0)),
+          source: S.optional(S.String),
+          utilizationMb: S.optional(S.String),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "PathUtilization" });
@@ -886,22 +886,22 @@ function __c5(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          attachedTo: S.String,
+          attachedTo: S.optional(S.String),
           lastAttachedAt: S.optional(S.String),
           lastDetachedAt: S.optional(S.String),
           attachedAt: S.optional(S.String),
-          usedMbWhenAttached: S.Number,
+          usedMbWhenAttached: S.optional(S.Number),
           detachedAt: S.optional(S.String),
-          usedMbWhenDetached: S.Number,
+          usedMbWhenDetached: S.optional(S.Number),
           containerImageCache: S.optional(__S(43, __c5, 3)),
-          pathUtilization: __S(45, __c5, 5),
+          pathUtilization: S.optional(__S(45, __c5, 5)),
         }),
       ).annotate({ identifier: "VolumeAttachment" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          tag: S.String,
+          id: S.optional(S.String),
+          tag: S.optional(S.String),
           metadata: S.optional(__S(40, __c5, 0)),
           attachment: S.optional(__S(46, __c5, 6)),
         }),
@@ -941,11 +941,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
-          sizeMb: S.Number,
-          atRest: __S(56, __c7, 0),
-          inUse: __S(56, __c7, 0),
-          generations: __S(56, __c7, 0),
+          tag: S.optional(S.String),
+          sizeMb: S.optional(S.Number),
+          atRest: S.optional(__S(56, __c7, 0)),
+          inUse: S.optional(__S(56, __c7, 0)),
+          generations: S.optional(__S(56, __c7, 0)),
           createdAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "TagSummary" });
@@ -966,7 +966,7 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cacheVolume: __S(56, __c7, 0),
+          cacheVolume: S.optional(__S(56, __c7, 0)),
         }),
       ).annotate({ identifier: "ListCacheVolumesResponse" });
   }
@@ -991,8 +991,8 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          volumes: __S(17, __c2, 1),
-          paginationCursor: S.String,
+          volumes: S.optional(__S(17, __c2, 1)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListPersistentVolumesResponse" });
   }
@@ -1018,7 +1018,7 @@ function __c11(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          snapshots: __S(89, __c11, 1),
+          snapshots: S.optional(__S(89, __c11, 1)),
         }),
       ).annotate({ identifier: "ListPersistentVolumeSnapshotsResponse" });
   }
@@ -1040,7 +1040,7 @@ function __c12(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          summaries: __S(97, __c12, 1),
+          summaries: S.optional(__S(97, __c12, 1)),
         }),
       ).annotate({ identifier: "ListVolumeTagSummariesResponse" });
   }
@@ -1074,15 +1074,15 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          tag: S.String,
+          id: S.optional(S.String),
+          tag: S.optional(S.String),
           createdAt: S.optional(S.String),
           destroyedAt: S.optional(S.String),
-          sizeMb: S.Number,
-          attachedTo: S.String,
+          sizeMb: S.optional(S.Number),
+          attachedTo: S.optional(S.String),
           releasedAt: S.optional(S.String),
-          releasedReason: S.String,
-          site: S.String,
+          releasedReason: S.optional(S.String),
+          site: S.optional(S.String),
         }),
       ).annotate({ identifier: "PersistentVolume" });
   }
@@ -1106,12 +1106,12 @@ function __c15(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          snapshotBlobId: S.String,
-          pageCount: S.String,
-          pageBytes: S.String,
-          allocatedBlockCount: S.String,
-          blockSizeBytes: S.String,
-          allocatedBytes: S.String,
+          snapshotBlobId: S.optional(S.String),
+          pageCount: S.optional(S.String),
+          pageBytes: S.optional(S.String),
+          allocatedBlockCount: S.optional(S.String),
+          blockSizeBytes: S.optional(S.String),
+          allocatedBytes: S.optional(S.String),
         }),
       ).annotate({ identifier: "PersistentVolumeSnapshotUsage" });
     case 2:
@@ -1128,17 +1128,17 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
+          id: S.optional(S.String),
           createdAt: S.optional(S.String),
-          usedBytes: S.String,
-          snapshotFrom: S.String,
-          completedSnapshot: S.String,
-          netNewUsedBytes: S.String,
-          attachedInstanceId: S.String,
+          usedBytes: S.optional(S.String),
+          snapshotFrom: S.optional(S.String),
+          completedSnapshot: S.optional(S.String),
+          netNewUsedBytes: S.optional(S.String),
+          attachedInstanceId: S.optional(S.String),
           releasedAt: S.optional(S.String),
-          releasedReason: S.String,
+          releasedReason: S.optional(S.String),
           abandonedAt: S.optional(S.String),
-          metadataVersion: S.String,
+          metadataVersion: S.optional(S.String),
         }),
       ).annotate({ identifier: "PersistentVolumeSnapshot" });
   }

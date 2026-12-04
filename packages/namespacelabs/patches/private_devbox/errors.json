@@ -1,0 +1,129 @@
+{
+  "description": "The devbox operations fail in ways the model only types as the generic Connect codes. (1) Fetch, Activate and Stop of a devbox that does not exist answer `not_found` with `no such devbox \"<name>\"` or `no such devbox with id \"<id>\"` (rid=87po3r14tqtl5r0tuj6h36f5ck, rid=be8jkp4h310e46pkrdkkump5io, rid=8h699ds6kekgthag6vh9hal6f0, rid=9g8bahqtrhendhjk7tbb5ivbuc); Expire of one succeeds with an empty response. (2) Create with a name already taken answers `already_exists` with `failed to create devbox: devbox name \"<name>\" already exists` (rid=h6clmdcrie4djkfgd56v6q965k). (3) Create with a malformed name answers `invalid_argument` with `name must contain only letters, digits or '-'` or `name must be at most 63 characters` (rid=gihovogcot3jqqvrlhvfke7f80, rid=kl400ous97i0ftn2lh2pf1ekds). (4) Activate with wait_for_readiness, when the instance it waits on is destroyed, answers `failed_precondition` with `instance \"<instanceId>\" was destroyed before it became ready` (rid=vlor2q87gauhciqtih28847vl8). Observed live on private-api.global.namespaceapis.com, 2026-12-04.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#DevboxNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": { "target": "smithy.api#String" },
+          "body": { "target": "smithy.api#Document" }
+        },
+        "traits": {
+          "smithy.api#documentation": "No devbox has this name or id.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 404,
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 404,
+              "body": { "/code": "not_found" },
+              "message": { "includes": "no such devbox" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#DevboxAlreadyExists",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": { "target": "smithy.api#String" },
+          "body": { "target": "smithy.api#Document" }
+        },
+        "traits": {
+          "smithy.api#documentation": "A devbox with this name already exists.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 409,
+          "distilled.errors#categories": ["AlreadyExistsError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 409,
+              "body": { "/code": "already_exists" },
+              "message": { "matches": "devbox name .* already exists" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#InvalidDevboxName",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": { "target": "smithy.api#String" },
+          "body": { "target": "smithy.api#Document" }
+        },
+        "traits": {
+          "smithy.api#documentation": "The devbox name has characters other than letters, digits and '-', or is longer than 63 characters.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 400,
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 400,
+              "body": { "/code": "invalid_argument" },
+              "message": { "matches": "^name must (contain only|be at most)" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#InstanceDestroyed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": { "target": "smithy.api#String" },
+          "body": { "target": "smithy.api#Document" }
+        },
+        "traits": {
+          "smithy.api#documentation": "The instance the request waited on was destroyed before it became ready.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 400,
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 400,
+              "body": { "/code": "failed_precondition" },
+              "message": { "includes": "was destroyed before it became ready" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Fetch/errors/-",
+      "value": { "target": "so.namespace.private.devbox#DevboxNotFound" }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Activate/errors/-",
+      "value": { "target": "so.namespace.private.devbox#DevboxNotFound" }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Stop/errors/-",
+      "value": { "target": "so.namespace.private.devbox#DevboxNotFound" }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Create/errors/-",
+      "value": { "target": "so.namespace.private.devbox#DevboxAlreadyExists" }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Create/errors/-",
+      "value": { "target": "so.namespace.private.devbox#InvalidDevboxName" }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/so.namespace.private.devbox#Activate/errors/-",
+      "value": { "target": "so.namespace.private.devbox#InstanceDestroyed" }
+    }
+  ]
+}

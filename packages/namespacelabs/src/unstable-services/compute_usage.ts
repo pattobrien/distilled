@@ -127,41 +127,41 @@ export interface GetArtifactUsageRequest {
 }
 export interface GetArtifactUsageResponseProductUsage {
   /** The object storage product. */
-  product: ArtifactProduct;
+  product?: ArtifactProduct | undefined;
   /** At-rest storage, in GB-minutes. Divide by (60 * 24 * 30) for GB-months. */
-  storageGbMinutes: string;
+  storageGbMinutes?: string | undefined;
   /** Reads (bytes sent), in bytes. */
-  readsBytes: string;
+  readsBytes?: string | undefined;
 }
 export type GetArtifactUsageResponseProductUsageList = Array<GetArtifactUsageResponseProductUsage>;
 export interface GetArtifactUsageResponse {
   /** Per-product object storage usage for the requested period. */
-  products: GetArtifactUsageResponseProductUsageList;
+  products?: GetArtifactUsageResponseProductUsageList | undefined;
 }
 export interface GetConcurrencyRequest {}
 export type StringList = Array<string>;
 export interface UsagePolicyConcurrencyLimits {
-  maxCpu: string;
-  maxMemoryMb: string;
-  maxInstanceCount: string;
+  maxCpu?: string | undefined;
+  maxMemoryMb?: string | undefined;
+  maxInstanceCount?: string | undefined;
 }
 export interface PlatformConcurrencyActiveConcurrency {
-  instanceCount: string;
-  cpu: string;
-  memoryMb: string;
+  instanceCount?: string | undefined;
+  cpu?: string | undefined;
+  memoryMb?: string | undefined;
 }
 export interface PlatformConcurrency {
   /** e.g "Linux" */
-  name: string;
+  name?: string | undefined;
   /** Platforms covered by this pool, e.g. "linux/amd64". Empty means all enabled platforms. */
-  platforms: StringList;
+  platforms?: StringList | undefined;
   limits?: UsagePolicyConcurrencyLimits | undefined;
   activeConcurrency?: PlatformConcurrencyActiveConcurrency | undefined;
 }
 export type PlatformConcurrencyList = Array<PlatformConcurrency>;
 export interface GetConcurrencyResponse {
   /** Current usage and limits for each concurrency pool. */
-  concurrency: PlatformConcurrencyList;
+  concurrency?: PlatformConcurrencyList | undefined;
 }
 export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT";
 export interface StringMatcher {
@@ -184,17 +184,17 @@ export interface GetUsageRequest {
 }
 export interface UsageRecordMinutes {
   /** A compute unit represents using 1 vCPU and 2GB of RAM for a minute. E.g. An instance with 4 vCPU and 8GB RAM that runs for two minutes amounts for two wall minutes and eight unit minutes. */
-  unit: string;
+  unit?: string | undefined;
   /** Wall minutes represent the total elapsed time for which instances have been running. */
-  wall: string;
+  wall?: string | undefined;
 }
 export interface UsageRecordBuilds {
   /** The count represents the amount of build requests that were processed in the given period. */
-  count: string;
+  count?: string | undefined;
   /** A build unit represents using a build machine with 1 vCPU and 2GB of RAM for a minute. E.g. An builder with 4 vCPU and 8GB RAM that runs for two minutes amounts for two wall minutes and eight unit minutes. */
-  unitMinutes: string;
+  unitMinutes?: string | undefined;
   /** Wall minutes represent the total elapsed time for which build machines have been running. E.g. A build starts at 12:30 and lasts 5 minutes. Another build starts at 12:32 and lasts 7 minutes, the reported wall time is 9 minutes, as the build machine is used from 12:30 until 12:39. */
-  wallMinutes: string;
+  wallMinutes?: string | undefined;
 }
 export interface UsageRecordUsage {
   instanceMinutes?: UsageRecordMinutes | undefined;
@@ -202,11 +202,11 @@ export interface UsageRecordUsage {
 }
 export interface UsageRecord {
   /** e.g. 2023 */
-  year: number;
+  year?: number | undefined;
   /** 1-12 */
-  month: number;
+  month?: number | undefined;
   /** 1-31 */
-  day: number;
+  day?: number | undefined;
   total?: UsageRecordUsage | undefined;
 }
 export type UsageRecordList = Array<UsageRecord>;
@@ -214,7 +214,7 @@ export interface GetUsageResponse {
   /** Cumulated usage summary for the current billing period. */
   total?: UsageRecordUsage | undefined;
   /** Detailed usage summary for the current billing period, broken down per day. */
-  perDay: UsageRecordList;
+  perDay?: UsageRecordList | undefined;
 }
 export interface GetUsageTimeSeriesRequestUsageFilter {
   platform?: StringMatcher | undefined;
@@ -246,11 +246,11 @@ export interface GetUsageTimeSeriesRequest {
 }
 export type DoubleList = Array<number>;
 export interface TimeSeriesDoubles {
-  values: DoubleList;
+  values?: DoubleList | undefined;
 }
 export type TimeSeriesDoublesMap = { [key: string]: TimeSeriesDoubles | undefined };
 export interface TimeSeriesIntegers {
-  values: StringList;
+  values?: StringList | undefined;
 }
 export type TimeSeriesIntegersMap = { [key: string]: TimeSeriesIntegers | undefined };
 export type TimeSeriesStrings = TimeSeriesIntegers;
@@ -258,10 +258,10 @@ export type TimeSeriesStringsMap = { [key: string]: TimeSeriesIntegers | undefin
 /** Represents a time series of data, associating multiple string-keyed data points to each timestamp. Each data point N has a timestamp stored in timestamps[N]. Data associated with that timestamp is then stored in: - doubles[key].values[N] if the data is represented as a double - integers[key].values[N] if the data is represented as a int64 - strings[key].values[N] if the data is represented as a string The API that returns a TimeSeries describes which keys will be present. */
 export interface TimeSeries {
   /** timestamps are represented as the number of nanoseconds elapsed since January 1, 1970 UTC. */
-  timestamps: StringList;
-  doubles: TimeSeriesDoublesMap;
-  integers: TimeSeriesIntegersMap;
-  strings: TimeSeriesStringsMap;
+  timestamps?: StringList | undefined;
+  doubles?: TimeSeriesDoublesMap | undefined;
+  integers?: TimeSeriesIntegersMap | undefined;
+  strings?: TimeSeriesStringsMap | undefined;
 }
 export interface GetUsageTimeSeriesResponse {
   timeSeries?: TimeSeries | undefined;
@@ -274,11 +274,11 @@ export interface GetVolumeUsageRequest {
 }
 export interface GetVolumeUsageResponseVolumeUsage {
   /** Active cache volume snapshot usage, in GB-minutes. Divide by 60 for GB-hours. */
-  cacheSnapshotGbMinutes: string;
+  cacheSnapshotGbMinutes?: string | undefined;
   /** At-rest cache volume storage, in MB-minutes. Divide by (1024 * 60 * 24) for GB-days. */
-  cacheStorageMbMinutes: string;
+  cacheStorageMbMinutes?: string | undefined;
   /** At-rest persistent (block) volume storage, in GB-minutes. Divide by (60 * 24) for GB-days. */
-  persistentVolumeStorageGbMinutes: string;
+  persistentVolumeStorageGbMinutes?: string | undefined;
 }
 export interface GetVolumeUsageResponse {
   /** Cumulated volume usage for the requested period. */
@@ -498,7 +498,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          values: __S(2, __c0, 2),
+          values: S.optional(__S(2, __c0, 2)),
         }),
       ).annotate({ identifier: "TimeSeriesDoubles" });
     case 4:
@@ -506,7 +506,7 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          values: __S(80, __c5, 0),
+          values: S.optional(__S(80, __c5, 0)),
         }),
       ).annotate({ identifier: "TimeSeriesIntegers" });
     case 6:
@@ -514,10 +514,10 @@ function __c0(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          timestamps: __S(80, __c5, 0),
-          doubles: __S(4, __c0, 4),
-          integers: __S(6, __c0, 6),
-          strings: __S(6, __c0, 6),
+          timestamps: S.optional(__S(80, __c5, 0)),
+          doubles: S.optional(__S(4, __c0, 4)),
+          integers: S.optional(__S(6, __c0, 6)),
+          strings: S.optional(__S(6, __c0, 6)),
         }),
       ).annotate({ identifier: "TimeSeries" });
     case 8:
@@ -546,9 +546,9 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cacheSnapshotGbMinutes: S.String,
-          cacheStorageMbMinutes: S.String,
-          persistentVolumeStorageGbMinutes: S.String,
+          cacheSnapshotGbMinutes: S.optional(S.String),
+          cacheStorageMbMinutes: S.optional(S.String),
+          persistentVolumeStorageGbMinutes: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetVolumeUsageResponseVolumeUsage" });
     case 2:
@@ -580,9 +580,9 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          product: S.String,
-          storageGbMinutes: S.String,
-          readsBytes: S.String,
+          product: S.optional(S.String),
+          storageGbMinutes: S.optional(S.String),
+          readsBytes: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetArtifactUsageResponseProductUsage" });
     case 3:
@@ -590,7 +590,7 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          products: __S(35, __c2, 3),
+          products: S.optional(__S(35, __c2, 3)),
         }),
       ).annotate({ identifier: "GetArtifactUsageResponse" });
   }
@@ -622,24 +622,24 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          maxCpu: S.String,
-          maxMemoryMb: S.String,
-          maxInstanceCount: S.String,
+          maxCpu: S.optional(S.String),
+          maxMemoryMb: S.optional(S.String),
+          maxInstanceCount: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsagePolicyConcurrencyLimits" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instanceCount: S.String,
-          cpu: S.String,
-          memoryMb: S.String,
+          instanceCount: S.optional(S.String),
+          cpu: S.optional(S.String),
+          memoryMb: S.optional(S.String),
         }),
       ).annotate({ identifier: "PlatformConcurrencyActiveConcurrency" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          platforms: __S(80, __c5, 0),
+          name: S.optional(S.String),
+          platforms: S.optional(__S(80, __c5, 0)),
           limits: S.optional(__S(65, __c4, 1)),
           activeConcurrency: S.optional(__S(66, __c4, 2)),
         }),
@@ -649,7 +649,7 @@ function __c4(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          concurrency: __S(68, __c4, 4),
+          concurrency: S.optional(__S(68, __c4, 4)),
         }),
       ).annotate({ identifier: "GetConcurrencyResponse" });
   }
@@ -682,16 +682,16 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          unit: S.String,
-          wall: S.String,
+          unit: S.optional(S.String),
+          wall: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsageRecordMinutes" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          count: S.String,
-          unitMinutes: S.String,
-          wallMinutes: S.String,
+          count: S.optional(S.String),
+          unitMinutes: S.optional(S.String),
+          wallMinutes: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsageRecordBuilds" });
     case 3:
@@ -704,9 +704,9 @@ function __c6(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          year: S.Number,
-          month: S.Number,
-          day: S.Number,
+          year: S.optional(S.Number),
+          month: S.optional(S.Number),
+          day: S.optional(S.Number),
           total: S.optional(__S(99, __c6, 3)),
         }),
       ).annotate({ identifier: "UsageRecord" });
@@ -716,7 +716,7 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           total: S.optional(__S(99, __c6, 3)),
-          perDay: __S(101, __c6, 5),
+          perDay: S.optional(__S(101, __c6, 5)),
         }),
       ).annotate({ identifier: "GetUsageResponse" });
   }

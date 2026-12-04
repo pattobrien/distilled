@@ -115,65 +115,65 @@ export interface ListBaseImagesRequest {
 }
 export interface Package {
   /** E.g. "Xcode", "iOS SDK", aws-cli, Rust, Docker, etc. */
-  name: string;
+  name?: string | undefined;
   /** Type of installation (e.g. system, pre-installed for Ubuntu or simruntime, Xcode for MacOS) */
-  type: string;
+  type?: string | undefined;
   /** E.g. 14.3 */
-  version: string;
+  version?: string | undefined;
   /** Build number, e.g. 16B5100e. */
-  build: string;
+  build?: string | undefined;
   /** Whether this version is the default for the product (e.g. for Xcode). */
-  isDefault: boolean;
+  isDefault?: boolean | undefined;
 }
 export type PackageList = Array<Package>;
 export type DeprecatedReleaseChannel = "CHANNEL_UNKNOWN" | "STABLE" | "EDGE";
 export interface BaseImageCaveat {
-  text: string;
-  linkUrl: string;
+  text?: string | undefined;
+  linkUrl?: string | undefined;
 }
 export type BaseImageCaveatList = Array<BaseImageCaveat>;
 /** BaseImage describes a Namespace-managed image that is used by one of the various applications built on top of the platform. The same schema is used to define base images used by Linux, and by MacOS. */
 export interface BaseImage {
   /** Base Image unique identifier. */
-  id: string;
+  id?: string | undefined;
   /** Deprecated. Use id instead. */
-  ref: string;
+  ref?: string | undefined;
   /** Corresponds to InstanceShape.os ("linux" or "macos"). */
-  os: string;
+  os?: string | undefined;
   /** E.g. Sonoma, Ubuntu LTS */
-  osName: string;
+  osName?: string | undefined;
   /** E.g. 14.4.1 */
-  osVersion: string;
+  osVersion?: string | undefined;
   /** E.g. 23H124 */
-  osBuild: string;
+  osBuild?: string | undefined;
   /** A description used for administration purposes. */
-  description: string;
+  description?: string | undefined;
   /** When the image was last updated. */
   updatedAt?: string | undefined;
   /** The set of software packages that are included; e.g. Docker, Rust, Java, Podman, etc. */
-  packages: PackageList;
+  packages?: PackageList | undefined;
   /** The set of software package versions that are set to be default. */
-  defaultPackages: PackageList;
+  defaultPackages?: PackageList | undefined;
   /** Whether this image includes pre-release software. Whether this is a production image, or an image being canaried. */
-  releaseStage: ReleaseStage;
+  releaseStage?: ReleaseStage | undefined;
   /** Set of features that the image supports. */
-  features: StringList;
-  releaseChannel: DeprecatedReleaseChannel;
-  caveats: BaseImageCaveatList;
+  features?: StringList | undefined;
+  releaseChannel?: DeprecatedReleaseChannel | undefined;
+  caveats?: BaseImageCaveatList | undefined;
 }
 export interface RunnerBaseImage {
   /** runs-on label (e.g., "ubuntu-24.04", "macos-15"). */
-  label: string;
+  label?: string | undefined;
   /** Image reference. */
-  imageRef: string;
+  imageRef?: string | undefined;
   /** The base image specification (OS, packages, etc.) */
   spec?: BaseImage | undefined;
   /** Human-readable title (e.g., "Ubuntu 24.04 LTS"). */
-  title: string;
+  title?: string | undefined;
 }
 export type RunnerBaseImageList = Array<RunnerBaseImage>;
 export interface ListBaseImagesResponse {
-  images: RunnerBaseImageList;
+  images?: RunnerBaseImageList | undefined;
 }
 export type ListBaseImagesError =
   | InvalidArgument
@@ -239,11 +239,11 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          name: S.String,
-          type: S.String,
-          version: S.String,
-          build: S.String,
-          isDefault: S.Boolean,
+          name: S.optional(S.String),
+          type: S.optional(S.String),
+          version: S.optional(S.String),
+          build: S.optional(S.String),
+          isDefault: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "Package" });
     case 5:
@@ -251,8 +251,8 @@ function __c0(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          text: S.String,
-          linkUrl: S.String,
+          text: S.optional(S.String),
+          linkUrl: S.optional(S.String),
         }),
       ).annotate({ identifier: "BaseImageCaveat" });
     case 7:
@@ -260,29 +260,29 @@ function __c0(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          ref: S.String,
-          os: S.String,
-          osName: S.String,
-          osVersion: S.String,
-          osBuild: S.String,
-          description: S.String,
+          id: S.optional(S.String),
+          ref: S.optional(S.String),
+          os: S.optional(S.String),
+          osName: S.optional(S.String),
+          osVersion: S.optional(S.String),
+          osBuild: S.optional(S.String),
+          description: S.optional(S.String),
           updatedAt: S.optional(S.String),
-          packages: __S(5, __c0, 5),
-          defaultPackages: __S(5, __c0, 5),
-          releaseStage: S.String,
-          features: __S(0, __c0, 0),
-          releaseChannel: S.String,
-          caveats: __S(7, __c0, 7),
+          packages: S.optional(__S(5, __c0, 5)),
+          defaultPackages: S.optional(__S(5, __c0, 5)),
+          releaseStage: S.optional(S.String),
+          features: S.optional(__S(0, __c0, 0)),
+          releaseChannel: S.optional(S.String),
+          caveats: S.optional(__S(7, __c0, 7)),
         }),
       ).annotate({ identifier: "BaseImage" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          label: S.String,
-          imageRef: S.String,
+          label: S.optional(S.String),
+          imageRef: S.optional(S.String),
           spec: S.optional(__S(8, __c0, 8)),
-          title: S.String,
+          title: S.optional(S.String),
         }),
       ).annotate({ identifier: "RunnerBaseImage" });
     case 10:
@@ -290,7 +290,7 @@ function __c0(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
-          images: __S(10, __c0, 10),
+          images: S.optional(__S(10, __c0, 10)),
         }),
       ).annotate({ identifier: "ListBaseImagesResponse" });
   }

@@ -107,41 +107,41 @@ export interface DescribeJobRequest {
 /** RunnerInfo contains information about the runner executing the job. */
 export interface RunnerInfo {
   /** Unique identifier for the runner. */
-  runnerId: string;
+  runnerId?: string | undefined;
   /** Name of the runner. */
-  runnerName: string;
+  runnerName?: string | undefined;
   /** Instance ID of the underlying compute instance. */
-  instanceId: string;
+  instanceId?: string | undefined;
   /** Container name within the instance (Linux runners only). */
-  containerName: string;
+  containerName?: string | undefined;
 }
 /** ProfileRef references a runner profile. */
 export interface ProfileRef {
   /** Profile tag as defined in the runner profile configuration. */
-  tag: string;
+  tag?: string | undefined;
 }
 /** Job represents a GitHub Actions workflow job. */
 export interface Job {
   /** Tenant ID that owns this job. */
-  tenantId: string;
+  tenantId?: string | undefined;
   /** Unique identifier for the job. */
-  jobId: string;
+  jobId?: string | undefined;
   /** Repository in "owner/repo" format. */
-  repository: string;
+  repository?: string | undefined;
   /** GitHub workflow run ID. */
-  runId: string;
+  runId?: string | undefined;
   /** Name of the workflow as defined in the workflow file. */
-  workflowName: string;
+  workflowName?: string | undefined;
   /** Name of the job as defined in the workflow file. */
-  jobName: string;
+  jobName?: string | undefined;
   /** Job conclusion (e.g., "success", "failure", "cancelled"). Only set when the job has completed. */
-  conclusion: string;
+  conclusion?: string | undefined;
   /** URL to view the job on GitHub. */
-  jobUrl: string;
+  jobUrl?: string | undefined;
   /** GitHub login of the user who triggered the workflow. */
-  senderLogin: string;
+  senderLogin?: string | undefined;
   /** Branch or tag ref that triggered the workflow. */
-  ref: string;
+  ref?: string | undefined;
   /** When the job was created on GitHub. */
   createdAt?: string | undefined;
   /** When the job was queued for execution. */
@@ -190,9 +190,9 @@ export interface ListJobsRequest {
 export type JobList = Array<Job>;
 export interface ListJobsResponse {
   /** List of jobs matching the filters. */
-  jobs: JobList;
+  jobs?: JobList | undefined;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListJobs call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export type DescribeJobError =
   | InvalidArgument
@@ -300,31 +300,31 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runnerId: S.String,
-          runnerName: S.String,
-          instanceId: S.String,
-          containerName: S.String,
+          runnerId: S.optional(S.String),
+          runnerName: S.optional(S.String),
+          instanceId: S.optional(S.String),
+          containerName: S.optional(S.String),
         }),
       ).annotate({ identifier: "RunnerInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tag: S.String,
+          tag: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProfileRef" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.String,
-          jobId: S.String,
-          repository: S.String,
-          runId: S.String,
-          workflowName: S.String,
-          jobName: S.String,
-          conclusion: S.String,
-          jobUrl: S.String,
-          senderLogin: S.String,
-          ref: S.String,
+          tenantId: S.optional(S.String),
+          jobId: S.optional(S.String),
+          repository: S.optional(S.String),
+          runId: S.optional(S.String),
+          workflowName: S.optional(S.String),
+          jobName: S.optional(S.String),
+          conclusion: S.optional(S.String),
+          jobUrl: S.optional(S.String),
+          senderLogin: S.optional(S.String),
+          ref: S.optional(S.String),
           createdAt: S.optional(S.String),
           queuedAt: S.optional(S.String),
           startedAt: S.optional(S.String),
@@ -377,8 +377,8 @@ function __c2(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          jobs: __S(20, __c2, 4),
-          paginationCursor: S.String,
+          jobs: S.optional(__S(20, __c2, 4)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListJobsResponse" });
   }

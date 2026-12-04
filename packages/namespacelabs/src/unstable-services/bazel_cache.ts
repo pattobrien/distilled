@@ -117,27 +117,27 @@ export interface EnsureBazelCacheRequest {
 export type StringList = Array<string>;
 export interface EnsureBazelCacheResponse {
   /** The gRPC endpoint to connect to (e.g., `bazel build --remote_cache=<endpoint>`). Format: [protocol://]host:port */
-  cacheEndpoint: string;
+  cacheEndpoint?: string | undefined;
   /** An endpoint for HTTPS access to the cache with client certificate authentication. Format: https://host:port */
-  httpsMtlsCacheEndpoint: string;
+  httpsMtlsCacheEndpoint?: string | undefined;
   /** An endpoint for HTTPS access to the cache with header-based authentication. Format: https://host:port */
-  httpsCacheEndpoint: string;
+  httpsCacheEndpoint?: string | undefined;
   /** The PEM-encoded CA certificate(s) that should be used to verify server certificates of Namespace services that accept the issued client certificate. The PEM container will contain one or more PEM "CERTIFICATE" blocks. */
-  serverCaPem: string;
+  serverCaPem?: string | undefined;
   /** The PEM-encoded client certificate that can be used by Bazel to connect to the cache. */
-  clientCertPem: string;
+  clientCertPem?: string | undefined;
   /** The PEM-encoded client key that can be used by Bazel to connect to the cache. */
-  clientKeyPem: string | Redacted.Redacted<string>;
+  clientKeyPem?: string | Redacted.Redacted<string> | undefined;
   /** Until when is the returned cache configuration usable. */
   expiresAt?: string | undefined;
   /** For which domains the credential helper should be enabled. An empty list means that we do not use the credential helper. */
-  credentialHelperDomains: StringList;
+  credentialHelperDomains?: StringList | undefined;
   /** A gRPC endpoint where we can send the build events to (e.g., `bazel build --bes_backend=<endpoint>`). Format: [protocol://]host:port */
-  buildEventEndpoint: string;
+  buildEventEndpoint?: string | undefined;
   /** A remote asset endpoint to use with bazel's `--experimental_remote_downloader`. Format: [protocol://]host:port */
-  remoteAssetEndpoint: string;
+  remoteAssetEndpoint?: string | undefined;
   /** Set to true when the returned cache endpoint expects workload mTLS (i.e. the request set experimental_direct_mtls). */
-  useWorkloadMtls: boolean;
+  useWorkloadMtls?: boolean | undefined;
 }
 export type EnsureBazelCacheError =
   | InvalidArgument
@@ -198,17 +198,17 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          cacheEndpoint: S.String,
-          httpsMtlsCacheEndpoint: S.String,
-          httpsCacheEndpoint: S.String,
-          serverCaPem: S.String,
-          clientCertPem: S.String,
-          clientKeyPem: S.String.pipe(T.SensitiveValue({})),
+          cacheEndpoint: S.optional(S.String),
+          httpsMtlsCacheEndpoint: S.optional(S.String),
+          httpsCacheEndpoint: S.optional(S.String),
+          serverCaPem: S.optional(S.String),
+          clientCertPem: S.optional(S.String),
+          clientKeyPem: S.optional(S.String.pipe(T.SensitiveValue({}))),
           expiresAt: S.optional(S.String),
-          credentialHelperDomains: __S(1, __c0, 1),
-          buildEventEndpoint: S.String,
-          remoteAssetEndpoint: S.String,
-          useWorkloadMtls: S.Boolean,
+          credentialHelperDomains: S.optional(__S(1, __c0, 1)),
+          buildEventEndpoint: S.optional(S.String),
+          remoteAssetEndpoint: S.optional(S.String),
+          useWorkloadMtls: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "EnsureBazelCacheResponse" });
   }

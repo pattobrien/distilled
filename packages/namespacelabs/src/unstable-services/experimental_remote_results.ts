@@ -108,14 +108,14 @@ export interface DownloadPrepareRequest {
 /** A URL-based download location. */
 export interface RemoteURL {
   /** The signed URL for downloading. */
-  url: string;
+  url?: string | undefined;
   /** When this URL expires. */
   expiresAt?: string | undefined;
 }
 /** A local file location (for future use with local caching). */
 export interface LocalFile {
   /** The local file path. */
-  path: string;
+  path?: string | undefined;
 }
 export interface DownloadPrepareResponse {
   /** A URL that can be used to download the content. The URL is time-limited (typically valid for 30 minutes). */
@@ -232,9 +232,9 @@ export interface FetchResultRequest {
 /** Command output metadata for download. */
 export interface CommandOutput {
   /** An opaque identifier used to retrieve the actual content. Pass this to PrepareDownload to get a downloadable URL. */
-  outputId: string;
+  outputId?: string | undefined;
   /** The size of the output stream in bytes. */
-  size: string;
+  size?: string | undefined;
 }
 /** A cryptographic digest of content. */
 export interface Digest {
@@ -251,24 +251,24 @@ export type PackageKind =
 /** Base contents of a snapshot, always rooted at "/". */
 export interface BaseContents {
   /** The package kind used for the base contents. */
-  kind: PackageKind;
+  kind?: PackageKind | undefined;
   /** An opaque identifier used to retrieve the actual content. Pass this to PrepareDownload to get a downloadable URL. */
-  outputId: string;
+  outputId?: string | undefined;
   /** The size of the package in bytes. */
-  size: string;
+  size?: string | undefined;
   /** The content digest of the base contents package. */
   digest?: Digest | undefined;
 }
 /** A large file within a snapshot. Large files cannot be directories or symlinks; those are always represented in the base contents. */
 export interface LargeFile {
   /** The file path relative to the snapshot root. */
-  path: string;
+  path?: string | undefined;
   /** An opaque identifier used to retrieve the actual content. Pass this to PrepareDownload to get a downloadable URL. */
-  outputId: string;
+  outputId?: string | undefined;
   /** The size of the file in bytes. */
-  size: string;
+  size?: string | undefined;
   /** The file mode (permissions) as a POSIX mode_t. */
-  mode: number;
+  mode?: number | undefined;
   /** The status change time of the file (ctime). */
   ctime?: string | undefined;
   /** The content digest of the file. */
@@ -280,22 +280,22 @@ export type LargeFileList = Array<LargeFile>;
 /** A packed snapshot stored as a single packed object. */
 export interface PackedSnapshot {
   /** Total size of the packed snapshot in bytes. */
-  totalSize: string;
+  totalSize?: string | undefined;
   /** Digest of the complete packed snapshot. */
   digest?: Digest | undefined;
   /** Opaque identifier used to retrieve the packed snapshot as a single object. Pass this to PrepareDownload to get a downloadable URL. */
-  outputId: string;
+  outputId?: string | undefined;
 }
 /** A snapshot represents a complete filesystem state composed of base contents and large files applied on top. Snapshots have a well-defined ID based on their contents. */
 export interface Snapshot {
   /** A unique key identifying this snapshot within the result. Required when multiple snapshots exist, optional for a single snapshot. */
-  key: string;
+  key?: string | undefined;
   /** The content-derived digest of this snapshot. Computed as: hash(base_contents.digest, [large_file.digest, ...]) where large files are sorted lexically by path. */
   digest?: Digest | undefined;
   /** The base contents package. The base_dir is always "/" (root of snapshot). Large files appear as empty files in the base contents. */
   baseContents?: BaseContents | undefined;
   /** Large files that are applied on top of the base contents. These replace the empty placeholder files in the base contents. */
-  largeFiles: LargeFileList;
+  largeFiles?: LargeFileList | undefined;
   /** A packed snapshot stored as a single packed object. Mutually exclusive with base_contents/large_files. */
   packed?: PackedSnapshot | undefined;
 }
@@ -308,17 +308,17 @@ export interface CommandAnnotations {
 /** Information about where a result was created. */
 export interface Origin {
   /** The instance ID of the ephemeral machine that produced the result. */
-  instanceId: string;
+  instanceId?: string | undefined;
 }
 export interface FetchResultResponse {
   /** True if no result exists for the given inputs. */
-  notFound: boolean;
+  notFound?: boolean | undefined;
   /** An opaque reference that can be used with PrepareUploadResult to upload a new result for the same inputs. Always set. */
-  resultReference: string;
+  resultReference?: string | undefined;
   /** The unique identifier for this result. Only set if not_found is false. */
-  resultId: string;
+  resultId?: string | undefined;
   /** The inputs that produced this result. Only set if not_found is false. */
-  inputs: InputList;
+  inputs?: InputList | undefined;
   /** When this result was computed. Only set if not_found is false. */
   computedAt?: string | undefined;
   /** When this result expires and may be garbage collected. Only set if not_found is false. */
@@ -326,7 +326,7 @@ export interface FetchResultResponse {
   /** The command output, if captured. Only set if not_found is false. */
   commandOutput?: CommandOutput | undefined;
   /** Snapshots, if any. Only set if not_found is false. */
-  snapshots: SnapshotList;
+  snapshots?: SnapshotList | undefined;
   /** Annotations about the command execution. Only set if not_found is false. */
   annotations?: CommandAnnotations | undefined;
   /** Where this result was created. Only set if not_found is false. */
@@ -338,7 +338,7 @@ export interface FinalizeUploadResultRequest {
 }
 export interface FinalizeUploadResultResponse {
   /** The unique identifier for the newly created result. */
-  resultId: string;
+  resultId?: string | undefined;
 }
 export interface ListResultsRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
@@ -351,9 +351,9 @@ export interface ListResultsRequest {
 /** Metadata about a computed result. */
 export interface ResultMetadata {
   /** The unique identifier for this result. */
-  resultId: string;
+  resultId?: string | undefined;
   /** The inputs that produced this result. */
-  inputs: InputList;
+  inputs?: InputList | undefined;
   /** When this result was computed. */
   computedAt?: string | undefined;
   /** When this result expires and may be garbage collected. */
@@ -361,16 +361,16 @@ export interface ResultMetadata {
   /** The command output, if captured. */
   commandOutput?: CommandOutput | undefined;
   /** Snapshots, if any. */
-  snapshots: SnapshotList;
+  snapshots?: SnapshotList | undefined;
   /** Where this result was created, if known. */
   origin?: Origin | undefined;
 }
 export type ResultMetadataList = Array<ResultMetadata>;
 export interface ListResultsResponse {
   /** The list of results that match the filter. */
-  results: ResultMetadataList;
+  results?: ResultMetadataList | undefined;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListResults call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 /** Describes a command's output stream to be uploaded. The stream contains interleaved stdout and stderr chunks in a reproducible format. */
 export interface CommandOutputToUpload {
@@ -434,14 +434,14 @@ export interface PrepareUploadResultRequest {
 /** Upload information for command output. */
 export interface CommandOutputUpload {
   /** The signed URL to upload the command output to. */
-  uploadUrl: string;
+  uploadUrl?: string | undefined;
   /** When this upload URL expires. */
   expiresAt?: string | undefined;
 }
 /** Upload information for base contents of a snapshot. */
 export interface BaseContentsUpload {
   /** The signed URL to upload the base contents package to. Not set if the content already exists (check uploaded_at instead). */
-  uploadUrl: string;
+  uploadUrl?: string | undefined;
   /** When this upload URL expires. Only set if upload_url is set. */
   expiresAt?: string | undefined;
   /** When the content was previously uploaded. Set instead of upload_url if content with the provided digest already exists. */
@@ -450,9 +450,9 @@ export interface BaseContentsUpload {
 /** Upload information for a large file within a snapshot. */
 export interface LargeFileUpload {
   /** The file path relative to the snapshot root. */
-  path: string;
+  path?: string | undefined;
   /** The signed URL to upload the file content to. Not set if the content already exists (check uploaded_at instead). */
-  uploadUrl: string;
+  uploadUrl?: string | undefined;
   /** When this upload URL expires. Only set if upload_url is set. */
   expiresAt?: string | undefined;
   /** When the content was previously uploaded. Set instead of upload_url if content with the provided digest already exists. */
@@ -462,17 +462,17 @@ export type LargeFileUploadList = Array<LargeFileUpload>;
 /** Upload target for a range within a packed snapshot object. */
 export interface PackedSnapshotUploadSlot {
   /** Byte offset within the packed snapshot object. */
-  offset: string;
+  offset?: string | undefined;
   /** Number of bytes to upload for this slot. */
-  length: string;
+  length?: string | undefined;
   /** The signed URL to upload this slot's content to. */
-  uploadUrl: string;
+  uploadUrl?: string | undefined;
 }
 export type PackedSnapshotUploadSlotList = Array<PackedSnapshotUploadSlot>;
 /** Upload information for a packed snapshot. */
 export interface PackedSnapshotUpload {
   /** Upload slots assigned by the server. Each slot describes the byte range to upload and the signed URL to use. */
-  slots: PackedSnapshotUploadSlotList;
+  slots?: PackedSnapshotUploadSlotList | undefined;
   /** When these upload URLs expire. Only set if slots is non-empty. */
   expiresAt?: string | undefined;
   /** When the packed snapshot was previously uploaded. Set instead of slots if content with the provided digest already exists. */
@@ -481,22 +481,22 @@ export interface PackedSnapshotUpload {
 /** Upload information for a snapshot. */
 export interface SnapshotUpload {
   /** The key identifying this snapshot (matches SnapshotToUpload.key). */
-  key: string;
+  key?: string | undefined;
   /** Upload target for the base contents package. */
   baseContents?: BaseContentsUpload | undefined;
   /** Upload targets for each large file, in the same order as the request. */
-  largeFiles: LargeFileUploadList;
+  largeFiles?: LargeFileUploadList | undefined;
   /** Upload target for a packed snapshot. Set when the snapshot is packed. */
   packed?: PackedSnapshotUpload | undefined;
 }
 export type SnapshotUploadList = Array<SnapshotUpload>;
 export interface PrepareUploadResultResponse {
   /** An opaque token containing all state needed to finalize the upload. Pass this to FinalizeUploadResult after uploading all files. */
-  finalizeToken: string | Redacted.Redacted<string>;
+  finalizeToken?: string | Redacted.Redacted<string> | undefined;
   /** Upload target for the command output, if requested. */
   commandOutput?: CommandOutputUpload | undefined;
   /** Upload targets for each snapshot, in the same order as the request. */
-  snapshots: SnapshotUploadList;
+  snapshots?: SnapshotUploadList | undefined;
 }
 export type DownloadPrepareError =
   | InvalidArgument
@@ -730,7 +730,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.String,
+          resultId: S.optional(S.String),
         }),
       ).annotate({ identifier: "FinalizeUploadResultResponse" });
   }
@@ -754,12 +754,12 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.String,
-          inputs: __S(205, __c6, 13),
+          resultId: S.optional(S.String),
+          inputs: S.optional(__S(205, __c6, 13)),
           computedAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
           commandOutput: S.optional(__S(206, __c6, 14)),
-          snapshots: __S(212, __c6, 20),
+          snapshots: S.optional(__S(212, __c6, 20)),
           origin: S.optional(__S(213, __c6, 21)),
         }),
       ).annotate({ identifier: "ResultMetadata" });
@@ -768,8 +768,8 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          results: __S(34, __c1, 2),
-          paginationCursor: S.String,
+          results: S.optional(__S(34, __c1, 2)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListResultsResponse" });
   }
@@ -839,14 +839,14 @@ function __c2(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          uploadUrl: S.String,
+          uploadUrl: S.optional(S.String),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CommandOutputUpload" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          uploadUrl: S.String,
+          uploadUrl: S.optional(S.String),
           expiresAt: S.optional(S.String),
           uploadedAt: S.optional(S.String),
         }),
@@ -854,8 +854,8 @@ function __c2(j: number): any {
     case 10:
       return S.suspend(() =>
         S.Struct({
-          path: S.String,
-          uploadUrl: S.String,
+          path: S.optional(S.String),
+          uploadUrl: S.optional(S.String),
           expiresAt: S.optional(S.String),
           uploadedAt: S.optional(S.String),
         }),
@@ -865,9 +865,9 @@ function __c2(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          offset: S.String,
-          length: S.String,
-          uploadUrl: S.String,
+          offset: S.optional(S.String),
+          length: S.optional(S.String),
+          uploadUrl: S.optional(S.String),
         }),
       ).annotate({ identifier: "PackedSnapshotUploadSlot" });
     case 13:
@@ -875,7 +875,7 @@ function __c2(j: number): any {
     case 14:
       return S.suspend(() =>
         S.Struct({
-          slots: __S(77, __c2, 13),
+          slots: S.optional(__S(77, __c2, 13)),
           expiresAt: S.optional(S.String),
           uploadedAt: S.optional(S.String),
         }),
@@ -883,9 +883,9 @@ function __c2(j: number): any {
     case 15:
       return S.suspend(() =>
         S.Struct({
-          key: S.String,
+          key: S.optional(S.String),
           baseContents: S.optional(__S(73, __c2, 9)),
-          largeFiles: __S(75, __c2, 11),
+          largeFiles: S.optional(__S(75, __c2, 11)),
           packed: S.optional(__S(78, __c2, 14)),
         }),
       ).annotate({ identifier: "SnapshotUpload" });
@@ -894,9 +894,9 @@ function __c2(j: number): any {
     case 17:
       return S.suspend(() =>
         S.Struct({
-          finalizeToken: S.String.pipe(T.SensitiveValue({})),
+          finalizeToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
           commandOutput: S.optional(__S(72, __c2, 8)),
-          snapshots: __S(80, __c2, 16),
+          snapshots: S.optional(__S(80, __c2, 16)),
         }),
       ).annotate({ identifier: "PrepareUploadResultResponse" });
   }
@@ -918,14 +918,14 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          url: S.String,
+          url: S.optional(S.String),
           expiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "RemoteURL" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          path: S.String,
+          path: S.optional(S.String),
         }),
       ).annotate({ identifier: "LocalFile" });
     case 3:
@@ -978,14 +978,14 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          notFound: S.Boolean,
-          resultReference: S.String,
-          resultId: S.String,
-          inputs: __S(205, __c6, 13),
+          notFound: S.optional(S.Boolean),
+          resultReference: S.optional(S.String),
+          resultId: S.optional(S.String),
+          inputs: S.optional(__S(205, __c6, 13)),
           computedAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
           commandOutput: S.optional(__S(206, __c6, 14)),
-          snapshots: __S(212, __c6, 20),
+          snapshots: S.optional(__S(212, __c6, 20)),
           annotations: S.optional(__S(256, __c8, 0)),
           origin: S.optional(__S(213, __c6, 21)),
         }),
@@ -1083,26 +1083,26 @@ function __c6(j: number): any {
     case 14:
       return S.suspend(() =>
         S.Struct({
-          outputId: S.String,
-          size: S.String,
+          outputId: S.optional(S.String),
+          size: S.optional(S.String),
         }),
       ).annotate({ identifier: "CommandOutput" });
     case 15:
       return S.suspend(() =>
         S.Struct({
-          kind: S.String,
-          outputId: S.String,
-          size: S.String,
+          kind: S.optional(S.String),
+          outputId: S.optional(S.String),
+          size: S.optional(S.String),
           digest: S.optional(__S(224, __c7, 0)),
         }),
       ).annotate({ identifier: "BaseContents" });
     case 16:
       return S.suspend(() =>
         S.Struct({
-          path: S.String,
-          outputId: S.String,
-          size: S.String,
-          mode: S.Number,
+          path: S.optional(S.String),
+          outputId: S.optional(S.String),
+          size: S.optional(S.String),
+          mode: S.optional(S.Number),
           ctime: S.optional(S.String),
           digest: S.optional(__S(224, __c7, 0)),
           mtime: S.optional(S.String),
@@ -1113,18 +1113,18 @@ function __c6(j: number): any {
     case 18:
       return S.suspend(() =>
         S.Struct({
-          totalSize: S.String,
+          totalSize: S.optional(S.String),
           digest: S.optional(__S(224, __c7, 0)),
-          outputId: S.String,
+          outputId: S.optional(S.String),
         }),
       ).annotate({ identifier: "PackedSnapshot" });
     case 19:
       return S.suspend(() =>
         S.Struct({
-          key: S.String,
+          key: S.optional(S.String),
           digest: S.optional(__S(224, __c7, 0)),
           baseContents: S.optional(__S(207, __c6, 15)),
-          largeFiles: __S(209, __c6, 17),
+          largeFiles: S.optional(__S(209, __c6, 17)),
           packed: S.optional(__S(210, __c6, 18)),
         }),
       ).annotate({ identifier: "Snapshot" });
@@ -1133,7 +1133,7 @@ function __c6(j: number): any {
     case 21:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String,
+          instanceId: S.optional(S.String),
         }),
       ).annotate({ identifier: "Origin" });
   }

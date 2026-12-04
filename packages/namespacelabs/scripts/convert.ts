@@ -9,6 +9,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { DEFAULT_TRAIT } from "@distilled.cloud/dev/codegen/members";
 import { clearModels, writeModel } from "@distilled.cloud/dev/codegen/models";
 import { finalizeConvert } from "@distilled.cloud/dev/codegen/patches";
 import {
@@ -138,6 +139,22 @@ const stampPagination = (shapes: Record<string, any>): number => {
   return stamped;
 };
 
+/**
+ * Proto3 JSON leaves a field without presence out when it holds its default
+ * (`""`, `0`, `false`, `[]`, the zero enum), and the Connect-JSON protocol
+ * does not fill it back in. Convert stamps such fields with `@default`, which
+ * generate reads as "always present in a response", so drop it: every
+ * response member is then optional, as on the wire.
+ */
+const dropProto3Defaults = (shapes: Record<string, any>): void => {
+  for (const shape of Object.values(shapes)) {
+    if (shape.type !== "structure") continue;
+    for (const member of Object.values<any>(shape.members ?? {})) {
+      if (member.traits !== undefined) delete member.traits[DEFAULT_TRAIT];
+    }
+  }
+};
+
 const specDir = resolveSpecPath(ROOT, SPEC_DIR);
 if (!fs.existsSync(specDir)) {
   throw new Error(
@@ -188,6 +205,7 @@ for (const file of files) {
       console.log(`   ${slug}: only streaming RPCs, skipped`);
       continue;
     }
+    dropProto3Defaults(result.model.shapes);
     const paginated = stampPagination(result.model.shapes);
     totalPaginated += paginated;
     const unstable = isUnstablePackage(file.package);

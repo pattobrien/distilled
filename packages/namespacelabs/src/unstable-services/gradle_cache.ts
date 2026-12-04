@@ -108,13 +108,13 @@ export interface EnsureGradleCacheRequest {
 }
 export interface EnsureGradleCacheResponse {
   /** The URL endpoint for the Gradle build cache. */
-  cacheEndpointUrl: string;
-  username: string;
-  password: string | Redacted.Redacted<string>;
+  cacheEndpointUrl?: string | undefined;
+  username?: string | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
   /** Until when is the returned cache configuration usable. */
   expiresAt?: string | undefined;
   /** The site where the cache is located (e.g., "iad", "ord"). */
-  site: string;
+  site?: string | undefined;
 }
 export interface GetAccessPolicyRequest {
   /** A name of the cache. */
@@ -124,16 +124,16 @@ export type StringList = Array<string>;
 /** Defines a permission grant on a resource. Permissions are used to restrict what a token is allowed to do. See https://namespace.so/docs/security/permissions for a list of available resource types and actions. */
 export interface Permission {
   /** The type of resource this permission applies to, e.g. "instance", "vault/object", "token/revokable". */
-  resourceType: string;
+  resourceType?: string | undefined;
   /** The specific resource ID, or empty for all resources of this type. */
-  resourceId: string;
+  resourceId?: string | undefined;
   /** The set of actions allowed on the resource, e.g. "create", "list", "describe". */
-  actions: StringList;
+  actions?: StringList | undefined;
 }
 export type PermissionList = Array<Permission>;
 export interface GetAccessPolicyResponse {
   /** The set of permissions that is required to access Gradle caches. */
-  requiredPermission: PermissionList;
+  requiredPermission?: PermissionList | undefined;
 }
 export type EnsureGradleCacheError =
   | InvalidArgument
@@ -222,11 +222,11 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cacheEndpointUrl: S.String,
-          username: S.String,
-          password: S.String.pipe(T.SensitiveValue({})),
+          cacheEndpointUrl: S.optional(S.String),
+          username: S.optional(S.String),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
           expiresAt: S.optional(S.String),
-          site: S.String,
+          site: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnsureGradleCacheResponse" });
   }
@@ -250,9 +250,9 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceType: S.String,
-          resourceId: S.String,
-          actions: __S(9, __c1, 1),
+          resourceType: S.optional(S.String),
+          resourceId: S.optional(S.String),
+          actions: S.optional(__S(9, __c1, 1)),
         }),
       ).annotate({ identifier: "Permission" });
     case 3:
@@ -260,7 +260,7 @@ function __c1(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          requiredPermission: __S(11, __c1, 3),
+          requiredPermission: S.optional(__S(11, __c1, 3)),
         }),
       ).annotate({ identifier: "GetAccessPolicyResponse" });
   }

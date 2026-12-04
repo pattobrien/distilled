@@ -105,26 +105,26 @@ export interface DescribeJobRequest {
 }
 export interface RunnerInfo {
   /** Instance ID of the underlying compute instance. */
-  instanceId: string;
+  instanceId?: string | undefined;
 }
 /** Job represents a Buildkite command job and its associated build, pipeline, and runner. */
 export interface Job {
   /** Unique Buildkite job ID. */
-  jobId: string;
+  jobId?: string | undefined;
   /** Repository associated with the job. */
-  repository: string;
+  repository?: string | undefined;
   /** Unique Buildkite build ID. */
-  buildId: string;
+  buildId?: string | undefined;
   /** Build number within the pipeline. */
-  buildNumber: string;
+  buildNumber?: string | undefined;
   /** Slug of the Buildkite pipeline. */
-  pipelineSlug: string;
+  pipelineSlug?: string | undefined;
   /** Label of the Buildkite job. */
-  jobName: string;
+  jobName?: string | undefined;
   /** e.g. "passed", "failed", "canceled", "timed_out", "skipped", "broken" */
-  jobState: string;
+  jobState?: string | undefined;
   /** URL to view the job in Buildkite. */
-  jobUrl: string;
+  jobUrl?: string | undefined;
   /** When the job was scheduled. */
   scheduledAt?: string | undefined;
   /** When the job started running. */
@@ -134,9 +134,9 @@ export interface Job {
   /** Runner information, if assigned. */
   runner?: RunnerInfo | undefined;
   /** Branch associated with the build. */
-  branch: string;
+  branch?: string | undefined;
   /** Commit SHA associated with the build. */
-  commitSha: string;
+  commitSha?: string | undefined;
 }
 export interface DescribeJobResponse {
   /** The described Buildkite job. */
@@ -194,26 +194,26 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String,
+          instanceId: S.optional(S.String),
         }),
       ).annotate({ identifier: "RunnerInfo" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          jobId: S.String,
-          repository: S.String,
-          buildId: S.String,
-          buildNumber: S.String,
-          pipelineSlug: S.String,
-          jobName: S.String,
-          jobState: S.String,
-          jobUrl: S.String,
+          jobId: S.optional(S.String),
+          repository: S.optional(S.String),
+          buildId: S.optional(S.String),
+          buildNumber: S.optional(S.String),
+          pipelineSlug: S.optional(S.String),
+          jobName: S.optional(S.String),
+          jobState: S.optional(S.String),
+          jobUrl: S.optional(S.String),
           scheduledAt: S.optional(S.String),
           startedAt: S.optional(S.String),
           completedAt: S.optional(S.String),
           runner: S.optional(__S(1, __c0, 1)),
-          branch: S.String,
-          commitSha: S.String,
+          branch: S.optional(S.String),
+          commitSha: S.optional(S.String),
         }),
       ).annotate({ identifier: "Job" });
     case 3:

@@ -167,7 +167,7 @@ export interface CreateEgressPolicyRequest {
 }
 export interface CreateEgressPolicyResponse {
   /** The revision of the created policy. */
-  revision: string;
+  revision?: string | undefined;
 }
 export interface GetEgressPolicyRequest {
   tag?: string | undefined;
@@ -175,18 +175,18 @@ export interface GetEgressPolicyRequest {
 export interface GetEgressPolicyResponse {
   policy?: EgressPolicy | undefined;
   /** The current revision of the policy. */
-  revision: string;
+  revision?: string | undefined;
 }
 export interface ListEgressPoliciesRequest {}
 export interface ListEgressPoliciesResponseEgressPolicyEntry {
   policy?: EgressPolicy | undefined;
   /** The current revision of the policy. */
-  revision: string;
+  revision?: string | undefined;
 }
 export type ListEgressPoliciesResponseEgressPolicyEntryList =
   Array<ListEgressPoliciesResponseEgressPolicyEntry>;
 export interface ListEgressPoliciesResponse {
-  policies: ListEgressPoliciesResponseEgressPolicyEntryList;
+  policies?: ListEgressPoliciesResponseEgressPolicyEntryList | undefined;
 }
 export interface UpdateEgressPolicyRequest {
   policy?: EgressPolicy | undefined;
@@ -195,7 +195,7 @@ export interface UpdateEgressPolicyRequest {
 }
 export interface UpdateEgressPolicyResponse {
   /** The revision of the updated policy. */
-  revision: string;
+  revision?: string | undefined;
 }
 export type CreateEgressPolicyError =
   | InvalidArgument
@@ -372,7 +372,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          revision: S.String,
+          revision: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateEgressPolicyResponse" });
   }
@@ -483,7 +483,7 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           policy: S.optional(__S(60, __c3, 12)),
-          revision: S.String,
+          revision: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetEgressPolicyResponse" });
   }
@@ -505,7 +505,7 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          policies: __S(97, __c6, 1),
+          policies: S.optional(__S(97, __c6, 1)),
         }),
       ).annotate({ identifier: "ListEgressPoliciesResponse" });
   }

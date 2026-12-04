@@ -127,48 +127,48 @@ export interface ListEntriesRequest {
 }
 export interface AuditActor {
   /** Always "user". Retained to identify the actor kind as the API evolves. */
-  type: string;
-  userId: string;
-  email: string;
-  githubUsername: string;
-  provider: string;
+  type?: string | undefined;
+  userId?: string | undefined;
+  email?: string | undefined;
+  githubUsername?: string | undefined;
+  provider?: string | undefined;
 }
 export interface AuditTarget {
-  type: string;
-  instanceId: string;
-  userId: string;
-  email: string;
-  githubUsername: string;
-  githubProfileId: string;
-  githubInstallationId: string;
-  networkSegmentTag: string;
-  secretId: string;
-  imageRef: string;
-  devboxId: string;
-  egressPolicyTag: string;
+  type?: string | undefined;
+  instanceId?: string | undefined;
+  userId?: string | undefined;
+  email?: string | undefined;
+  githubUsername?: string | undefined;
+  githubProfileId?: string | undefined;
+  githubInstallationId?: string | undefined;
+  networkSegmentTag?: string | undefined;
+  secretId?: string | undefined;
+  imageRef?: string | undefined;
+  devboxId?: string | undefined;
+  egressPolicyTag?: string | undefined;
 }
 export type AuditTargetList = Array<AuditTarget>;
 export interface AuditEntry {
-  eventId: string;
-  tenantId: string;
+  eventId?: string | undefined;
+  tenantId?: string | undefined;
   occurredAt?: string | undefined;
   /** A stable public action name such as "instance.destroy". */
-  action: string;
+  action?: string | undefined;
   actor?: AuditActor | undefined;
-  targets: AuditTargetList;
+  targets?: AuditTargetList | undefined;
   /** Action-specific, allowlisted attributes. */
   attributes?: unknown | undefined;
 }
 export type AuditEntryList = Array<AuditEntry>;
 export interface AuditAccess {
-  retentionDays: number;
+  retentionDays?: number | undefined;
   /** The effective inclusive lower bound applied to the request. */
   effectiveAfter?: string | undefined;
 }
 export interface ListEntriesResponse {
-  entries: AuditEntryList;
+  entries?: AuditEntryList | undefined;
   /** If set, there are additional entries. Pass this cursor to the next request. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
   access?: AuditAccess | undefined;
 }
 export type ListEntriesError =
@@ -260,28 +260,28 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          userId: S.String,
-          email: S.String,
-          githubUsername: S.String,
-          provider: S.String,
+          type: S.optional(S.String),
+          userId: S.optional(S.String),
+          email: S.optional(S.String),
+          githubUsername: S.optional(S.String),
+          provider: S.optional(S.String),
         }),
       ).annotate({ identifier: "AuditActor" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          type: S.String,
-          instanceId: S.String,
-          userId: S.String,
-          email: S.String,
-          githubUsername: S.String,
-          githubProfileId: S.String,
-          githubInstallationId: S.String,
-          networkSegmentTag: S.String,
-          secretId: S.String,
-          imageRef: S.String,
-          devboxId: S.String,
-          egressPolicyTag: S.String,
+          type: S.optional(S.String),
+          instanceId: S.optional(S.String),
+          userId: S.optional(S.String),
+          email: S.optional(S.String),
+          githubUsername: S.optional(S.String),
+          githubProfileId: S.optional(S.String),
+          githubInstallationId: S.optional(S.String),
+          networkSegmentTag: S.optional(S.String),
+          secretId: S.optional(S.String),
+          imageRef: S.optional(S.String),
+          devboxId: S.optional(S.String),
+          egressPolicyTag: S.optional(S.String),
         }),
       ).annotate({ identifier: "AuditTarget" });
     case 7:
@@ -289,12 +289,12 @@ function __c0(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          eventId: S.String,
-          tenantId: S.String,
+          eventId: S.optional(S.String),
+          tenantId: S.optional(S.String),
           occurredAt: S.optional(S.String),
-          action: S.String,
+          action: S.optional(S.String),
           actor: S.optional(__S(5, __c0, 5)),
-          targets: __S(7, __c0, 7),
+          targets: S.optional(__S(7, __c0, 7)),
           attributes: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "AuditEntry" });
@@ -303,15 +303,15 @@ function __c0(j: number): any {
     case 10:
       return S.suspend(() =>
         S.Struct({
-          retentionDays: S.Number,
+          retentionDays: S.optional(S.Number),
           effectiveAfter: S.optional(S.String),
         }),
       ).annotate({ identifier: "AuditAccess" });
     case 11:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(9, __c0, 9),
-          paginationCursor: S.String,
+          entries: S.optional(__S(9, __c0, 9)),
+          paginationCursor: S.optional(S.String),
           access: S.optional(__S(10, __c0, 10)),
         }),
       ).annotate({ identifier: "ListEntriesResponse" });

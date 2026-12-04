@@ -20,6 +20,7 @@ const spec: SdkSpec = {
     cursor: {
       strategy: "paginateCursor",
       itemsFallback: "items",
+      itemsMayBeAbsent: true,
     },
   },
 

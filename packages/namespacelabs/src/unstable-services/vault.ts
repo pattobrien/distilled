@@ -120,17 +120,17 @@ export interface CreateObjectRequest {
 }
 export interface CreateObjectResponse {
   /** The unique identifier of this secret object. */
-  objectId: string;
+  objectId?: string | undefined;
   /** A human-readable description of the object. */
-  description: string;
+  description?: string | undefined;
   /** An opaque version identifier for this object. Changes with each update. Can be used with `if_version_matches` for optimistic concurrency control. */
-  version: string;
+  version?: string | undefined;
   /** Timestamp of when this object was created (in UTC). */
   createdAt?: string | undefined;
   /** Timestamp of when this object was deleted (in UTC). Not set if the object is still active. */
   deletedAt?: string | undefined;
   /** Labels attached to this object. Labels are immutable and shared across all versions. */
-  labels: LabelList;
+  labels?: LabelList | undefined;
 }
 export interface DeleteObjectRequest {
   /** The ID of the object to delete. */
@@ -145,26 +145,26 @@ export interface DescribeObjectRequest {
 }
 export interface VaultObjectMetadata {
   /** The unique identifier of this secret object. */
-  objectId: string;
+  objectId?: string | undefined;
   /** A human-readable description of the object. */
-  description: string;
+  description?: string | undefined;
   /** An opaque version identifier for this object. Changes with each update. Can be used with `if_version_matches` for optimistic concurrency control. */
-  version: string;
+  version?: string | undefined;
   /** Timestamp of when this object was created (in UTC). */
   createdAt?: string | undefined;
   /** Timestamp of when this object was deleted (in UTC). Not set if the object is still active. */
   deletedAt?: string | undefined;
   /** Labels attached to this object. Labels are immutable and shared across all versions. */
-  labels: LabelList;
+  labels?: LabelList | undefined;
 }
 export type VaultObjectMetadataList = Array<VaultObjectMetadata>;
 export interface DescribeObjectResponse {
   /** The metadata of the requested object. */
   metadata?: VaultObjectMetadata | undefined;
   /** The decrypted value of the secret. Only set if the object was created with `revealable` set to true. */
-  value: string | Redacted.Redacted<string>;
+  value?: string | Redacted.Redacted<string> | undefined;
   /** A few most recent previous versions of the object, for audit purposes. */
-  previous: VaultObjectMetadataList;
+  previous?: VaultObjectMetadataList | undefined;
 }
 export type LabelFilterEntryLabelFilterOp = "UNKNOWN" | "EQUAL" | "NOT_EQUAL" | "EXIST";
 export interface LabelFilterEntry {
@@ -179,7 +179,7 @@ export interface ListObjectsRequest {
 }
 export interface ListObjectsResponse {
   /** Returns the most recent version of each object that has not been deleted. */
-  objects: VaultObjectMetadataList;
+  objects?: VaultObjectMetadataList | undefined;
 }
 export interface UpdateObjectRequest {
   /** The ID of the object being updated. */
@@ -191,17 +191,17 @@ export interface UpdateObjectRequest {
 }
 export interface UpdateObjectResponse {
   /** The unique identifier of this secret object. */
-  objectId: string;
+  objectId?: string | undefined;
   /** A human-readable description of the object. */
-  description: string;
+  description?: string | undefined;
   /** An opaque version identifier for this object. Changes with each update. Can be used with `if_version_matches` for optimistic concurrency control. */
-  version: string;
+  version?: string | undefined;
   /** Timestamp of when this object was created (in UTC). */
   createdAt?: string | undefined;
   /** Timestamp of when this object was deleted (in UTC). Not set if the object is still active. */
   deletedAt?: string | undefined;
   /** Labels attached to this object. Labels are immutable and shared across all versions. */
-  labels: LabelList;
+  labels?: LabelList | undefined;
 }
 export type CreateObjectError =
   | InvalidArgument
@@ -401,7 +401,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          objects: __S(24, __c6, 0),
+          objects: S.optional(__S(24, __c6, 0)),
         }),
       ).annotate({ identifier: "ListObjectsResponse" });
   }
@@ -457,12 +457,12 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.String,
-          description: S.String,
-          version: S.String,
+          objectId: S.optional(S.String),
+          description: S.optional(S.String),
+          version: S.optional(S.String),
           createdAt: S.optional(S.String),
           deletedAt: S.optional(S.String),
-          labels: __S(13, __c3, 1),
+          labels: S.optional(__S(13, __c3, 1)),
         }),
       ).annotate({ identifier: "CreateObjectResponse" });
   }
@@ -504,8 +504,8 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           metadata: S.optional(__S(14, __c3, 2)),
-          value: S.String.pipe(T.SensitiveValue({})),
-          previous: __S(24, __c6, 0),
+          value: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          previous: S.optional(__S(24, __c6, 0)),
         }),
       ).annotate({ identifier: "DescribeObjectResponse" });
   }

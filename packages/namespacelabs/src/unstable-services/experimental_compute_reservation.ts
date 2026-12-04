@@ -117,20 +117,20 @@ export interface ReserveInstanceResponseReservationMetadata {
 export interface CreationAttempt {
   timestamp?: string | undefined;
   /** Instance that was started on this attempt. If creating an instance failed, error will be set instead. */
-  instanceId: string;
+  instanceId?: string | undefined;
   /** Set if creating an instance failed on this attempt. */
-  error: string;
+  error?: string | undefined;
 }
 export type ReservationStatus = "UNKNOWN" | "PENDING" | "FULFILLED" | "EXPIRED";
 export interface DescribeReservationResponse {
-  reservationId: string;
+  reservationId?: string | undefined;
   reservationMetadata?: ReserveInstanceResponseReservationMetadata | undefined;
   /** If the reservation has been fulfilled, the corresponding instance ID and the time at which the fulfillment occurred */
-  instanceId: string;
+  instanceId?: string | undefined;
   fulfillmentTime?: string | undefined;
   lastAttempt?: CreationAttempt | undefined;
-  status: ReservationStatus;
-  priority: string;
+  status?: ReservationStatus | undefined;
+  priority?: string | undefined;
 }
 export interface ListReservationsRequest {
   /** When filtering for a time range, we return all reservations which were/are active at any point in that time range, meaning at least one of (creation_time, reservation_end) is in the window [period_start, period_end] OR creation_time < period_start < period_end < reservation_end. We consider reservation_end to be the reservation_deadline for reservations that have not been fulfilled, and fulfillment_time for those that have, so a reservation with fulfillment_time < period_start <= reservation_deadline will not be included in the response. */
@@ -143,18 +143,18 @@ export interface ListReservationsRequest {
   excludeFulfilled?: boolean | undefined;
 }
 export interface DescribeReservationResponse2 {
-  reservationId: string;
+  reservationId?: string | undefined;
   reservationMetadata?: ReserveInstanceResponseReservationMetadata | undefined;
   /** If the reservation has been fulfilled, the corresponding instance ID and the time at which the fulfillment occurred */
-  instanceId: string;
+  instanceId?: string | undefined;
   fulfillmentTime?: string | undefined;
   lastAttempt?: CreationAttempt | undefined;
-  status: ReservationStatus;
-  priority: string;
+  status?: ReservationStatus | undefined;
+  priority?: string | undefined;
 }
 export type DescribeReservationResponse2List = Array<DescribeReservationResponse2>;
 export interface ListReservationsResponse {
-  reservations: DescribeReservationResponse2List;
+  reservations?: DescribeReservationResponse2List | undefined;
 }
 /** Labels are key/value pairs attached to entities such as tenants. */
 export interface Label {
@@ -685,7 +685,7 @@ export interface ReserveInstanceRequest {
   priority?: string | undefined;
 }
 export interface ReserveInstanceResponse {
-  reservationId: string;
+  reservationId?: string | undefined;
   metadata?: ReserveInstanceResponseReservationMetadata | undefined;
 }
 export interface UpdateReservationDeadlineRequest {
@@ -1366,7 +1366,7 @@ function __c2(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          reservationId: S.String,
+          reservationId: S.optional(S.String),
           metadata: S.optional(__S(256, __c8, 0)),
         }),
       ).annotate({ identifier: "ReserveInstanceResponse" });
@@ -1437,20 +1437,20 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           timestamp: S.optional(S.String),
-          instanceId: S.String,
-          error: S.String,
+          instanceId: S.optional(S.String),
+          error: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreationAttempt" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          reservationId: S.String,
+          reservationId: S.optional(S.String),
           reservationMetadata: S.optional(__S(256, __c8, 0)),
-          instanceId: S.String,
+          instanceId: S.optional(S.String),
           fulfillmentTime: S.optional(S.String),
           lastAttempt: S.optional(__S(224, __c7, 0)),
-          status: S.String,
-          priority: S.String,
+          status: S.optional(S.String),
+          priority: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeReservationResponse" });
   }
@@ -1488,7 +1488,7 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          reservations: __S(289, __c9, 1),
+          reservations: S.optional(__S(289, __c9, 1)),
         }),
       ).annotate({ identifier: "ListReservationsResponse" });
   }

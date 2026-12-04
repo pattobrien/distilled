@@ -154,20 +154,20 @@ export interface CreateTestRunRequest {
   environment?: TestEnvironment | undefined;
 }
 export interface CreateTestRunResponse {
-  runId: string;
+  runId?: string | undefined;
 }
 export interface GetTestRunRequest {
   runId?: string | undefined;
 }
 export interface GetTestRunResponse {
-  runId: string;
-  runIdentifier: string;
-  status: TestRunStatus;
+  runId?: string | undefined;
+  runIdentifier?: string | undefined;
+  status?: TestRunStatus | undefined;
   createdAt?: string | undefined;
   completedAt?: string | undefined;
   environment?: TestEnvironment | undefined;
   summary?: TestRunSummary | undefined;
-  metadata: StringMap;
+  metadata?: StringMap | undefined;
 }
 export type CompleteTestRunError =
   | InvalidArgument
@@ -340,7 +340,7 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          runId: S.String,
+          runId: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateTestRunResponse" });
   }
@@ -376,14 +376,14 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          runId: S.String,
-          runIdentifier: S.String,
-          status: S.String,
+          runId: S.optional(S.String),
+          runIdentifier: S.optional(S.String),
+          status: S.optional(S.String),
           createdAt: S.optional(S.String),
           completedAt: S.optional(S.String),
           environment: S.optional(__S(13, __c3, 1)),
           summary: S.optional(__S(4, __c1, 0)),
-          metadata: __S(12, __c3, 0),
+          metadata: S.optional(__S(12, __c3, 0)),
         }),
       ).annotate({ identifier: "GetTestRunResponse" });
   }

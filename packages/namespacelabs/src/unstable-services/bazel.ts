@@ -116,25 +116,25 @@ export interface EnsureClusterRequest {
 export type StringList = Array<string>;
 export interface EnsureClusterResponse {
   /** gRPC endpoint clients use to reach the scheduler. Authentication matches the requested auth_mode: an mTLS client certificate (port 444) by default, or a static bearer token against the public endpoint (port 443) when static auth was requested. Empty for storage-only access. Format: [protocol://]host:port */
-  schedulerEndpoint: string;
+  schedulerEndpoint?: string | undefined;
   /** gRPC endpoint clients use to reach the storage instance, with the same authentication semantics as scheduler_endpoint. Format: [protocol://]host:port */
-  storageEndpoint: string;
+  storageEndpoint?: string | undefined;
   /** Recommended value for Bazel's `--jobs` flag. */
-  recommendedBazelJobs: number;
+  recommendedBazelJobs?: number | undefined;
   /** Recommended value for Bazel's `--remote_timeout` flag, in seconds. */
-  recommendedBazelRemoteTimeoutSeconds: number;
+  recommendedBazelRemoteTimeoutSeconds?: number | undefined;
   /** Recommended value for Bazel's `--remote_local_fallback` flag. */
-  recommendedBazelRemoteLocalFallback: boolean;
+  recommendedBazelRemoteLocalFallback?: boolean | undefined;
   /** Recommended value for Bazel's `--remote_download_outputs` flag. */
-  recommendedBazelRemoteDownloadOutputs: string;
+  recommendedBazelRemoteDownloadOutputs?: string | undefined;
   /** A gRPC endpoint where build events can be sent to (e.g. `bazel build --bes_backend=<endpoint>`). Empty when build event ingestion is not enabled for the tenant. Format: [protocol://]host:port */
-  buildEventEndpoint: string;
+  buildEventEndpoint?: string | undefined;
   /** For which domains the credential helper should be enabled. Used to authenticate build event uploads in the default (mTLS) auth mode, where the client certificate cannot authenticate the bearer-only build event endpoint. Empty when build event ingestion is not enabled for the tenant. */
-  credentialHelperDomains: StringList;
+  credentialHelperDomains?: StringList | undefined;
   /** A remote asset endpoint to use with bazel's `--experimental_remote_downloader`. Authentication matches the requested auth_mode, like scheduler_endpoint and storage_endpoint. Only set when the request set enable_remote_asset_api. Format: [protocol://]host:port */
-  remoteAssetEndpoint: string;
+  remoteAssetEndpoint?: string | undefined;
   /** Base URL where Bazel can link to uploaded build event results (e.g. `bazel build --bes_results_url=<url>`). Empty when build event ingestion is not enabled for the tenant. */
-  buildEventResultsUrl: string;
+  buildEventResultsUrl?: string | undefined;
 }
 export type BazelStorageAccessMode =
   | "BAZEL_STORAGE_ACCESS_MODE_UNSPECIFIED"
@@ -152,15 +152,15 @@ export interface EnsureStorageClusterRequest {
 }
 export interface EnsureStorageClusterResponse {
   /** gRPC endpoint clients use to reach the storage instance with the resolved access mode. Format: [protocol://]host:port */
-  storageEndpoint: string;
+  storageEndpoint?: string | undefined;
   /** A remote asset endpoint to use with Bazel's `--experimental_remote_downloader`. Only set for read-write access when the request set enable_remote_asset_api. Format: [protocol://]host:port */
-  remoteAssetEndpoint: string;
+  remoteAssetEndpoint?: string | undefined;
   /** Recommended value for Bazel's `--remote_upload_local_results` flag. */
-  recommendedBazelRemoteUploadLocalResults: boolean;
+  recommendedBazelRemoteUploadLocalResults?: boolean | undefined;
   /** A gRPC endpoint where build events can be sent. */
-  buildEventEndpoint: string;
+  buildEventEndpoint?: string | undefined;
   /** Base URL where Bazel can link to uploaded build event results. */
-  buildEventResultsUrl: string;
+  buildEventResultsUrl?: string | undefined;
 }
 export interface ListInvocationsRequest {
   /** The maximum number of invocations to return. Defaults to 50 and may not exceed 100. */
@@ -174,26 +174,26 @@ export interface ListInvocationsRequest {
 }
 export interface InvocationListEntry {
   /** The Bazel invocation identifier reported to the build event service. */
-  invocationId: string;
+  invocationId?: string | undefined;
   /** The build identifier reported to the build event service. */
-  buildId: string;
+  buildId?: string | undefined;
   /** The project identifier reported to the build event service. */
-  projectId: string;
+  projectId?: string | undefined;
   /** When the invocation started. */
   startedAt?: string | undefined;
   /** When the invocation completed. Unset while it is still running. */
   completedAt?: string | undefined;
   /** The Bazel command that started the invocation (e.g. "build", "test"). */
-  command: string;
+  command?: string | undefined;
   /** The target patterns passed to the invocation (e.g. "//foo:bar"). */
-  targetPatterns: StringList;
+  targetPatterns?: StringList | undefined;
 }
 export type InvocationListEntryList = Array<InvocationListEntry>;
 export interface ListInvocationsResponse {
   /** Invocations matching the request filters, ordered newest first. */
-  invocations: InvocationListEntryList;
+  invocations?: InvocationListEntryList | undefined;
   /** If set, there are additional invocations. Pass this cursor to a subsequent ListInvocations call to continue listing them. */
-  paginationCursor: string;
+  paginationCursor?: string | undefined;
 }
 export type EnsureClusterError =
   | InvalidArgument
@@ -328,16 +328,16 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          schedulerEndpoint: S.String,
-          storageEndpoint: S.String,
-          recommendedBazelJobs: S.Number,
-          recommendedBazelRemoteTimeoutSeconds: S.Number,
-          recommendedBazelRemoteLocalFallback: S.Boolean,
-          recommendedBazelRemoteDownloadOutputs: S.String,
-          buildEventEndpoint: S.String,
-          credentialHelperDomains: __S(4, __c1, 0),
-          remoteAssetEndpoint: S.String,
-          buildEventResultsUrl: S.String,
+          schedulerEndpoint: S.optional(S.String),
+          storageEndpoint: S.optional(S.String),
+          recommendedBazelJobs: S.optional(S.Number),
+          recommendedBazelRemoteTimeoutSeconds: S.optional(S.Number),
+          recommendedBazelRemoteLocalFallback: S.optional(S.Boolean),
+          recommendedBazelRemoteDownloadOutputs: S.optional(S.String),
+          buildEventEndpoint: S.optional(S.String),
+          credentialHelperDomains: S.optional(__S(4, __c1, 0)),
+          remoteAssetEndpoint: S.optional(S.String),
+          buildEventResultsUrl: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnsureClusterResponse" });
   }
@@ -368,11 +368,11 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          storageEndpoint: S.String,
-          remoteAssetEndpoint: S.String,
-          recommendedBazelRemoteUploadLocalResults: S.Boolean,
-          buildEventEndpoint: S.String,
-          buildEventResultsUrl: S.String,
+          storageEndpoint: S.optional(S.String),
+          remoteAssetEndpoint: S.optional(S.String),
+          recommendedBazelRemoteUploadLocalResults: S.optional(S.Boolean),
+          buildEventEndpoint: S.optional(S.String),
+          buildEventResultsUrl: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnsureStorageClusterResponse" });
   }
@@ -397,13 +397,13 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          invocationId: S.String,
-          buildId: S.String,
-          projectId: S.String,
+          invocationId: S.optional(S.String),
+          buildId: S.optional(S.String),
+          projectId: S.optional(S.String),
           startedAt: S.optional(S.String),
           completedAt: S.optional(S.String),
-          command: S.String,
-          targetPatterns: __S(4, __c1, 0),
+          command: S.optional(S.String),
+          targetPatterns: S.optional(__S(4, __c1, 0)),
         }),
       ).annotate({ identifier: "InvocationListEntry" });
     case 2:
@@ -411,8 +411,8 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          invocations: __S(14, __c3, 2),
-          paginationCursor: S.String,
+          invocations: S.optional(__S(14, __c3, 2)),
+          paginationCursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListInvocationsResponse" });
   }

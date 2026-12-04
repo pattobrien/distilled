@@ -103,7 +103,7 @@ export class Unauthenticated
 export interface InvalidateAllSessionsRequest {}
 export type StringList = Array<string>;
 export interface InvalidateAllSessionsResponse {
-  sessionId: StringList;
+  sessionId?: StringList | undefined;
 }
 export interface InvalidateSessionRequest {
   sessionId?: string | undefined;
@@ -113,7 +113,7 @@ export interface IssueTenantTokenFromSessionRequest {
   tokenDuration?: string | undefined;
 }
 export interface IssueTenantTokenFromSessionResponse {
-  tenantToken: string | Redacted.Redacted<string>;
+  tenantToken?: string | Redacted.Redacted<string> | undefined;
 }
 export interface ListSessionsRequest {}
 export type RequestMetadataUaDeviceKind =
@@ -123,27 +123,27 @@ export type RequestMetadataUaDeviceKind =
   | "UA_DEVICE_DESKTOP"
   | "UA_DEVICE_BOT";
 export interface RequestMetadata {
-  requestId: string;
-  userAgent: string;
-  uaName: string;
-  uaVersion: string;
-  uaOs: string;
-  uaOsVersion: string;
-  uaDevice: string;
-  uaDeviceKind: RequestMetadataUaDeviceKind;
-  ipAddress: string;
-  ipCityId: string;
-  ipCityEn: string;
-  ipCountryIso: string;
-  ipCountryEn: string;
+  requestId?: string | undefined;
+  userAgent?: string | undefined;
+  uaName?: string | undefined;
+  uaVersion?: string | undefined;
+  uaOs?: string | undefined;
+  uaOsVersion?: string | undefined;
+  uaDevice?: string | undefined;
+  uaDeviceKind?: RequestMetadataUaDeviceKind | undefined;
+  ipAddress?: string | undefined;
+  ipCityId?: string | undefined;
+  ipCityEn?: string | undefined;
+  ipCountryIso?: string | undefined;
+  ipCountryEn?: string | undefined;
 }
 export interface Session {
   /** sid_... */
-  id: string;
+  id?: string | undefined;
   /** user_... */
-  ownerId: string;
+  ownerId?: string | undefined;
   /** tenant_... */
-  tenantId: string;
+  tenantId?: string | undefined;
   createdAt?: string | undefined;
   expiresAt?: string | undefined;
   invalidatedAt?: string | undefined;
@@ -153,7 +153,7 @@ export interface Session {
 }
 export type SessionList = Array<Session>;
 export interface ListSessionsResponse {
-  session: SessionList;
+  session?: SessionList | undefined;
 }
 export type InvalidateAllSessionsError =
   | InvalidArgument
@@ -303,27 +303,27 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          requestId: S.String,
-          userAgent: S.String,
-          uaName: S.String,
-          uaVersion: S.String,
-          uaOs: S.String,
-          uaOsVersion: S.String,
-          uaDevice: S.String,
-          uaDeviceKind: S.String,
-          ipAddress: S.String,
-          ipCityId: S.String,
-          ipCityEn: S.String,
-          ipCountryIso: S.String,
-          ipCountryEn: S.String,
+          requestId: S.optional(S.String),
+          userAgent: S.optional(S.String),
+          uaName: S.optional(S.String),
+          uaVersion: S.optional(S.String),
+          uaOs: S.optional(S.String),
+          uaOsVersion: S.optional(S.String),
+          uaDevice: S.optional(S.String),
+          uaDeviceKind: S.optional(S.String),
+          ipAddress: S.optional(S.String),
+          ipCityId: S.optional(S.String),
+          ipCityEn: S.optional(S.String),
+          ipCountryIso: S.optional(S.String),
+          ipCountryEn: S.optional(S.String),
         }),
       ).annotate({ identifier: "RequestMetadata" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          ownerId: S.String,
-          tenantId: S.String,
+          id: S.optional(S.String),
+          ownerId: S.optional(S.String),
+          tenantId: S.optional(S.String),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
           invalidatedAt: S.optional(S.String),
@@ -337,7 +337,7 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          session: __S(3, __c0, 3),
+          session: S.optional(__S(3, __c0, 3)),
         }),
       ).annotate({ identifier: "ListSessionsResponse" });
   }
@@ -359,7 +359,7 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          sessionId: __S(9, __c1, 1),
+          sessionId: S.optional(__S(9, __c1, 1)),
         }),
       ).annotate({ identifier: "InvalidateAllSessionsResponse" });
   }
@@ -399,7 +399,7 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tenantToken: S.String.pipe(T.SensitiveValue({})),
+          tenantToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "IssueTenantTokenFromSessionResponse" });
   }

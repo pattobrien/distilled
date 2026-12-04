@@ -265,6 +265,11 @@ export interface PaginationProfile {
   /** Output names accepted even when not modeled (delivered by the protocol). */
   readonly syntheticOutputs?: readonly string[];
   /**
+   * Pages may leave the items member out (proto3 JSON omits an empty list),
+   * so it keeps the model's optionality instead of being made required.
+   */
+  readonly itemsMayBeAbsent?: boolean;
+  /**
    * Extra interface field + struct member appended to paginated outputs
    * that don't already model them (what the protocol delivers beyond the
    * modeled shape — e.g. cloudflare's `resultInfo` from the envelope's
@@ -1253,8 +1258,11 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         return;
       }
 
-      // Paginated outputs always deliver their items member — required.
-      const itemsRoot = paginatedItemsRoot.get(id);
+      // Paginated outputs deliver their items member — required, unless the
+      // profile says a page may omit it.
+      const itemsRoot = outputProfile.get(id)?.itemsMayBeAbsent
+        ? undefined
+        : paginatedItemsRoot.get(id);
       const allInfos = memberInfos(d, id).map((info) =>
         info.tsName === itemsRoot ? { ...info, required: true } : info,
       );
