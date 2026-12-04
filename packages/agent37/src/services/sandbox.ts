@@ -221,7 +221,7 @@ export interface InstancePublicPort {
 /** The instance's public ports. `agent37-hermes` and `agent37-openclaw` instances start with one on `8443`, labelled `telegram`. */
 export type InstancePublicPortsList = Array<InstancePublicPort>;
 /** Your key/value pairs, echoed back. */
-export type InstanceMetadataMap = { [key: string]: string | undefined };
+export type InstanceMetadataMap = { [key: string]: string | null | undefined };
 /** A persistent, isolated sandbox. Timestamps are epoch seconds. */
 export interface Instance {
   /** A bare 10-character lowercase alphanumeric id, no prefix. It doubles as the DNS label in the instance's URL. */
@@ -594,8 +594,8 @@ export interface DeleteWebhookResponse {
   /** Always `true`. */
   deleted: boolean;
 }
-/** Your key/value pairs, up to 4 KB serialized. Replaces the stored object, not merged; `null` or `{}` clears it. */
-export type EditInstanceRequestMetadataMap = { [key: string]: string | undefined };
+/** Key/value pairs to merge into the stored object, up to 4 KB serialized. Unsent keys are kept, and a key sent with `null` is stored as `null`, not removed. `null` or `{}` clears the whole object. */
+export type EditInstanceRequestMetadataMap = { [key: string]: string | null | undefined };
 /** Environment variables to set; a `null` value unsets that variable and unsent keys are left alone. Stored only: values reach the container on its next start, restart, update, or resize, never on a wake. Write-only. */
 export type EditInstanceRequestEnvMap = {
   [key: string]: string | Redacted.Redacted<string> | null | undefined;
@@ -605,7 +605,7 @@ export interface EditInstanceRequest {
   id: string;
   /** A label for the instance, up to 60 characters. `null` or `""` clears it. */
   name?: string | null | undefined;
-  /** Your key/value pairs, up to 4 KB serialized. Replaces the stored object, not merged; `null` or `{}` clears it. */
+  /** Key/value pairs to merge into the stored object, up to 4 KB serialized. Unsent keys are kept, and a key sent with `null` is stored as `null`, not removed. `null` or `{}` clears the whole object. */
   metadata?: EditInstanceRequestMetadataMap | null | undefined;
   /** Environment variables to set; a `null` value unsets that variable and unsent keys are left alone. Stored only: values reach the container on its next start, restart, update, or resize, never on a wake. Write-only. */
   env?: EditInstanceRequestEnvMap | undefined;
@@ -3067,12 +3067,12 @@ function __c17(j: number): any {
         S.Struct({
           id: S.String.pipe(T.Label()),
           name: S.optional(S.NullOr(S.String)),
-          metadata: S.optional(S.NullOr(__S(480, __c30, 0))),
+          metadata: S.optional(S.NullOr(__S(482, __c30, 2))),
           env: S.optional(__S(272, __c17, 0)),
           auto_sleep: S.optional(S.Boolean),
           idle_timeout_seconds: S.optional(S.Number),
           auto_delete_seconds: S.optional(S.NullOr(S.Number)),
-          network: S.optional(__S(482, __c30, 2)),
+          network: S.optional(__S(481, __c30, 1)),
         }).pipe(T.Http({ method: "PATCH", uri: "/v1/instances/{id}", code: 200 })),
       ).annotate({ identifier: "EditInstanceRequest" });
   }
@@ -3127,7 +3127,7 @@ function __c20(j: number): any {
           id: S.String.pipe(T.Label()),
           resources: S.optional(__S(528, __c33, 0)),
           name: S.optional(S.String),
-          metadata: S.optional(__S(480, __c30, 0)),
+          metadata: S.optional(__S(529, __c33, 1)),
           auto_sleep: S.optional(S.Boolean),
           idle_timeout_seconds: S.optional(S.Number),
           auto_delete_seconds: S.optional(S.NullOr(S.Number)),
@@ -3284,14 +3284,14 @@ function __c28(j: number): any {
           type: S.optional(S.String),
           region: S.optional(S.String),
           name: S.optional(S.String),
-          metadata: S.optional(__S(480, __c30, 0)),
+          metadata: S.optional(__S(529, __c33, 1)),
           env: S.optional(__S(560, __c35, 0)),
           budget: S.optional(__S(448, __c28, 0)),
           auto_sleep: S.optional(S.Boolean),
           idle_timeout_seconds: S.optional(S.Number),
           auto_delete_seconds: S.optional(S.NullOr(S.Number)),
           public_ports: S.optional(__S(450, __c28, 2)),
-          network: S.optional(__S(482, __c30, 2)),
+          network: S.optional(__S(481, __c30, 1)),
           mount_path: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/v1/instances", code: 200 })),
       ).annotate({ identifier: "CreateInstanceRequest" });
@@ -3306,15 +3306,15 @@ function __c29(j: number): any {
 function __c30(j: number): any {
   switch (j) {
     case 0:
-      return S.Record(S.String, S.String);
-    case 1:
       return S.suspend(() =>
         S.Struct({
           allow: __S(256, __c16, 0),
         }),
       ).annotate({ identifier: "InstanceNetworkAllowList" });
+    case 1:
+      return S.Union([S.String, __S(480, __c30, 0)]);
     case 2:
-      return S.Union([S.String, __S(481, __c30, 1)]);
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(S.String));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -3333,11 +3333,11 @@ function __c30(j: number): any {
           domain_urls: __S(256, __c16, 0),
           public_ports: __S(464, __c29, 0),
           name: S.NullOr(S.String),
-          metadata: S.NullOr(__S(480, __c30, 0)),
+          metadata: S.NullOr(__S(482, __c30, 2)),
           auto_sleep: S.Boolean,
           idle_timeout_seconds: S.Number,
           auto_delete_seconds: S.NullOr(S.Number),
-          network: __S(482, __c30, 2),
+          network: __S(481, __c30, 1),
           slept_at: S.optional(S.NullOr(S.Number)),
           past_due: S.Boolean,
           created: S.Number,
@@ -3381,6 +3381,8 @@ function __c33(j: number): any {
           disk: S.optional(S.Number),
         }),
       ).annotate({ identifier: "InstanceResourcesRequest" });
+    case 1:
+      return S.Record(S.String, S.String);
   }
 }
 function __c34(j: number): any {
