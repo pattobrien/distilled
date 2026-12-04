@@ -622,6 +622,8 @@ export interface SdkSpec {
       readonly type: string;
       readonly from: string;
       readonly member: string;
+      /** Only server-streaming operations take it. */
+      readonly streamingOnly?: boolean;
     };
     /**
      * Extra config lines inserted before the pagination entry (e.g. AWS's
@@ -1525,6 +1527,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   };
 
   const usedProtocols = new Set<string>();
+  let usesCallInput = false;
   const emitOperation =
     spec.operation ??
     ((ctx: OperationEmit): string => {
@@ -1573,13 +1576,15 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         : streamWhen !== undefined
           ? tsRef(streamWhen.items)
           : undefined;
-      const callInput =
-        decl.callInput !== undefined &&
+      const callInputDecl = decl.callInput;
+      const takesCallInput =
+        callInputDecl !== undefined &&
+        (callInputDecl.streamingOnly !== true || streaming) &&
         !memberInfos(shapes[ctx.op.def.__input] ?? {}).some(
-          (m) => m.tsName === decl.callInput!.member,
-        )
-          ? ` & ${decl.callInput.type}`
-          : "";
+          (m) => m.tsName === callInputDecl.member,
+        );
+      if (takesCallInput) usesCallInput = true;
+      const callInput = takesCallInput ? ` & ${callInputDecl.type}` : "";
       const typeAnnotation =
         overrides?.typeAnnotation ??
         `API.${paginated ? "PaginatedOperationMethod" : streaming ? "StreamingOperationMethod" : "OperationMethod"}<\n` +
@@ -1981,7 +1986,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         ? `import { ${pagImports.join(", ")} } from "../pagination.ts";\n`
         : "") +
       (errorImports.length ? `import { ${errorImports.join(", ")} } from "../errors.ts";\n` : "") +
-      (decl.callInput
+      (decl.callInput && (decl.callInput.streamingOnly !== true || usesCallInput)
         ? `import type { ${decl.callInput.type} } from "${decl.callInput.from}";\n`
         : "") +
       (retryNs ? `import * as ${retryNs} from "../retry.ts";\n\n` : "\n") +
