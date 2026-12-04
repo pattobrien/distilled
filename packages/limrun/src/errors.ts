@@ -8,7 +8,7 @@
  * Limrun error bodies are `{ message, reason? }` (the spec's `APIError`).
  * Observed live on 2026-12-03: `GET /v1/assets/{id}` for a missing asset
  * answers 404 `{"message":"no such asset found"}`, and a malformed instance
- * id answers 400 `{"message":"failed to parse id …"}`. Core's status classes
+ * id answers 400 `{"message":"failed to parse id ..."}`. Core's status classes
  * type both.
  */
 export {
