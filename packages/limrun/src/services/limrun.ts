@@ -591,7 +591,8 @@ export type MacOSSnapshotStatusSavePhase =
   | "published"
   | "skipped"
   | "failed"
-  | "timed_out";
+  | "timed_out"
+  | "quiescing";
 export interface MacOSSnapshotStatusSave {
   phase: MacOSSnapshotStatusSavePhase;
   reason?: string | undefined;

@@ -699,7 +699,8 @@
             "format": "int64"
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "description": "Why the restore was `skipped` or `failed`: `no_match` when no snapshot matches the restore keys (as when the role may not read the one that exists), `transport` when the asset API was unreachable, as for an instance without delegated permissions."
           },
           "message": {
             "type": "string"

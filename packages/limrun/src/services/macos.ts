@@ -123,6 +123,17 @@ export class IsADirectory
   declare readonly body?: GuestError | string;
 }
 
+/** The instance already saves its snapshot under another key, which is set once. */
+export class SnapshotKeyConflict
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<SnapshotKeyConflict>()("SnapshotKeyConflict", {
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withConflictError),
+    [{ status: 409, body: { "/reason": { includes: "already saves to another key" } } }],
+  ) {}
+
 /** No destination tunnel runs under this id. */
 export class TunnelNotActive
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -217,6 +228,7 @@ export interface SnapshotRestoreStatus {
   source?: string | undefined;
   bytes?: number | undefined;
   doneBytes?: number | undefined;
+  /** Why the restore was `skipped` or `failed`: `no_match` when no snapshot matches the restore keys (as when the role may not read the one that exists), `transport` when the asset API was unreachable, as for an instance without delegated permissions. */
   reason?: string | undefined;
   message?: string | undefined;
 }
@@ -337,8 +349,8 @@ export const addTrustedCaCertificate: API.OperationMethod<
   AddTrustedCaCertificateError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<AddTrustedCaCertificateRequest>,
-  output: __S(193, __c12, 1) as any as S.Schema<TrustedCaCertificate>,
+  input: __S(224, __c14, 0) as any as S.Schema<AddTrustedCaCertificateRequest>,
+  output: __S(225, __c14, 1) as any as S.Schema<TrustedCaCertificate>,
   errors: [InvalidCaCertificate],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -355,8 +367,8 @@ export const cancelExec: API.OperationMethod<
   CancelExecError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<CancelExecRequest>,
-  output: __S(224, __c14, 0) as any as S.Schema<Ok>,
+  input: __S(240, __c15, 0) as any as S.Schema<CancelExecRequest>,
+  output: __S(256, __c16, 0) as any as S.Schema<Ok>,
   errors: [ExecNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -373,8 +385,8 @@ export const createExec: API.OperationMethod<
   CreateExecError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(241, __c15, 1) as any as S.Schema<CreateExecRequest>,
-  output: __S(242, __c15, 2) as any as S.Schema<Exec>,
+  input: __S(17, __c1, 1) as any as S.Schema<CreateExecRequest>,
+  output: __S(18, __c1, 2) as any as S.Schema<Exec>,
   errors: [InvalidExecRequest],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -391,8 +403,8 @@ export const deleteFile: API.OperationMethod<
   DeleteFileError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c1, 0) as any as S.Schema<DeleteFileRequest>,
-  output: __S(224, __c14, 0) as any as S.Schema<Ok>,
+  input: __S(48, __c3, 0) as any as S.Schema<DeleteFileRequest>,
+  output: __S(256, __c16, 0) as any as S.Schema<Ok>,
   errors: [FileNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -409,8 +421,8 @@ export const getExecEvents: API.OperationMethod<
   GetExecEventsError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<GetExecEventsRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<GetExecEventsResponse>,
+  input: __S(64, __c4, 0) as any as S.Schema<GetExecEventsRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<GetExecEventsResponse>,
   errors: [ExecNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -427,8 +439,8 @@ export const getFile: API.OperationMethod<
   GetFileError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<GetFileRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<GetFileResponse>,
+  input: __S(96, __c6, 0) as any as S.Schema<GetFileRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<GetFileResponse>,
   errors: [FileNotFound, IsADirectory],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -445,8 +457,8 @@ export const getSnapshotStatus: API.OperationMethod<
   GetSnapshotStatusError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c5, 0) as any as S.Schema<GetSnapshotStatusRequest>,
-  output: __S(98, __c6, 2) as any as S.Schema<SnapshotStatus>,
+  input: __S(112, __c7, 0) as any as S.Schema<GetSnapshotStatusRequest>,
+  output: __S(130, __c8, 2) as any as S.Schema<SnapshotStatus>,
   errors: [],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -463,8 +475,8 @@ export const getTunnelStatus: API.OperationMethod<
   GetTunnelStatusError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<GetTunnelStatusRequest>,
-  output: __S(121, __c7, 9) as any as S.Schema<TunnelStatus>,
+  input: __S(144, __c9, 0) as any as S.Schema<GetTunnelStatusRequest>,
+  output: __S(153, __c9, 9) as any as S.Schema<TunnelStatus>,
   errors: [],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -481,8 +493,8 @@ export const listFiles: API.OperationMethod<
   ListFilesError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<ListFilesRequest>,
-  output: __S(131, __c8, 3) as any as S.Schema<FileList>,
+  input: __S(160, __c10, 0) as any as S.Schema<ListFilesRequest>,
+  output: __S(163, __c10, 3) as any as S.Schema<FileList>,
   errors: [FileNotFound],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -499,8 +511,8 @@ export const putFile: API.OperationMethod<
   PutFileError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<PutFileRequest>,
-  output: __S(145, __c9, 1) as any as S.Schema<WrittenFile>,
+  input: __S(176, __c11, 0) as any as S.Schema<PutFileRequest>,
+  output: __S(177, __c11, 1) as any as S.Schema<WrittenFile>,
   errors: [],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -509,7 +521,7 @@ export const putFile: API.OperationMethod<
   span: "PutFile",
 }));
 
-export type RestoreSnapshotError = InvalidSnapshotRequest | GuestOpError;
+export type RestoreSnapshotError = InvalidSnapshotRequest | SnapshotKeyConflict | GuestOpError;
 /** Restore a disk snapshot into the guest and set the key the instance saves under when it terminates. It answers with the status at once; follow the restore with `getSnapshotStatus`. A snapshot is an asset of kind `MacOSSnapshot`. */
 export const restoreSnapshot: API.OperationMethod<
   RestoreSnapshotRequest,
@@ -517,9 +529,9 @@ export const restoreSnapshot: API.OperationMethod<
   RestoreSnapshotError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<RestoreSnapshotRequest>,
-  output: __S(98, __c6, 2) as any as S.Schema<SnapshotStatus>,
-  errors: [InvalidSnapshotRequest],
+  input: __S(192, __c12, 0) as any as S.Schema<RestoreSnapshotRequest>,
+  output: __S(130, __c8, 2) as any as S.Schema<SnapshotStatus>,
+  errors: [InvalidSnapshotRequest, SnapshotKeyConflict],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
   retry: Retry.Retry,
@@ -535,8 +547,8 @@ export const stopTunnel: API.OperationMethod<
   StopTunnelError,
   GuestOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c11, 0) as any as S.Schema<StopTunnelRequest>,
-  output: __S(177, __c11, 1) as any as S.Schema<StopTunnelResponse>,
+  input: __S(208, __c13, 0) as any as S.Schema<StopTunnelRequest>,
+  output: __S(209, __c13, 1) as any as S.Schema<StopTunnelResponse>,
   errors: [TunnelNotActive],
   serviceErrors: GuestServiceErrors,
   protocol: GuestProtocol,
@@ -562,6 +574,36 @@ function __c0(j: number): any {
 function __c1(j: number): any {
   switch (j) {
     case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.SensitiveValue({})));
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          command: S.String,
+          commandLine: S.String,
+          cwd: S.optional(S.String),
+          env: S.optional(__S(32, __c2, 0)),
+          envFromSecret: S.optional(__S(16, __c1, 0)),
+          fileFromSecret: S.optional(__S(16, __c1, 0)),
+          timeoutSeconds: S.optional(S.Number),
+        }).pipe(T.Http({ method: "POST", uri: "/exec", code: 200 })),
+      ).annotate({ identifier: "CreateExecRequest" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          execId: S.String,
+        }),
+      ).annotate({ identifier: "Exec" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           path: S.String.pipe(T.Query()),
@@ -569,7 +611,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "DeleteFileRequest" });
   }
 }
-function __c2(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -579,7 +621,7 @@ function __c2(j: number): any {
       ).annotate({ identifier: "GetExecEventsRequest" });
   }
 }
-function __c3(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -590,7 +632,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "GetExecEventsResponse" });
   }
 }
-function __c4(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -601,7 +643,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "GetFileRequest" });
   }
 }
-function __c5(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -609,7 +651,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "GetSnapshotStatusRequest" });
   }
 }
-function __c6(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -636,13 +678,13 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          restore: __S(96, __c6, 0),
-          save: __S(97, __c6, 1),
+          restore: __S(128, __c8, 0),
+          save: __S(129, __c8, 1),
         }),
       ).annotate({ identifier: "SnapshotStatus" });
   }
 }
-function __c7(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -657,18 +699,18 @@ function __c7(j: number): any {
         }),
       ).annotate({ identifier: "TunnelBindReport" });
     case 2:
-      return S.Array(__S(113, __c7, 1));
+      return S.Array(__S(145, __c9, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           kind: S.String,
           value: S.String,
-          binds: S.optional(__S(114, __c7, 2)),
+          binds: S.optional(__S(146, __c9, 2)),
         }),
       ).annotate({ identifier: "TunnelSelectorReport" });
     case 4:
-      return S.Array(__S(115, __c7, 3));
+      return S.Array(__S(147, __c9, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -685,8 +727,8 @@ function __c7(j: number): any {
           tunnelId: S.String,
           name: S.optional(S.String),
           state: S.String,
-          selectors: __S(116, __c7, 4),
-          inspection: __S(117, __c7, 5),
+          selectors: __S(148, __c9, 4),
+          inspection: __S(149, __c9, 5),
         }),
       ).annotate({ identifier: "ActiveTunnel" });
     case 7:
@@ -709,14 +751,14 @@ function __c7(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          active: S.optional(__S(118, __c7, 6)),
-          lastFailure: S.optional(__S(119, __c7, 7)),
-          lastDialFailure: S.optional(__S(120, __c7, 8)),
+          active: S.optional(__S(150, __c9, 6)),
+          lastFailure: S.optional(__S(151, __c9, 7)),
+          lastDialFailure: S.optional(__S(152, __c9, 8)),
         }),
       ).annotate({ identifier: "TunnelStatus" });
   }
 }
-function __c8(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -734,16 +776,16 @@ function __c8(j: number): any {
         }),
       ).annotate({ identifier: "FileEntry" });
     case 2:
-      return S.Array(__S(129, __c8, 1));
+      return S.Array(__S(161, __c10, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(130, __c8, 2),
+          entries: __S(162, __c10, 2),
         }),
       ).annotate({ identifier: "FileList" });
   }
 }
-function __c9(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -767,20 +809,20 @@ function __c9(j: number): any {
       ).annotate({ identifier: "WrittenFile" });
   }
 }
-function __c10(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           key: S.optional(S.String),
-          restoreKeys: S.optional(__S(256, __c16, 0)),
+          restoreKeys: S.optional(__S(32, __c2, 0)),
           encryptionKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          excludePaths: S.optional(__S(256, __c16, 0)),
+          excludePaths: S.optional(__S(32, __c2, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/snapshot", code: 200 })),
       ).annotate({ identifier: "RestoreSnapshotRequest" });
   }
 }
-function __c11(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -792,7 +834,7 @@ function __c11(j: number): any {
       return S.suspend(() => S.Struct({})).annotate({ identifier: "StopTunnelResponse" });
   }
 }
-function __c12(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -815,7 +857,7 @@ function __c12(j: number): any {
       ).annotate({ identifier: "TrustedCaCertificate" });
   }
 }
-function __c13(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -825,7 +867,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "CancelExecRequest" });
   }
 }
-function __c14(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -833,36 +875,6 @@ function __c14(j: number): any {
           ok: S.Boolean,
         }),
       ).annotate({ identifier: "Ok" });
-  }
-}
-function __c15(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.SensitiveValue({})));
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          command: S.String,
-          commandLine: S.String,
-          cwd: S.optional(S.String),
-          env: S.optional(__S(256, __c16, 0)),
-          envFromSecret: S.optional(__S(240, __c15, 0)),
-          fileFromSecret: S.optional(__S(240, __c15, 0)),
-          timeoutSeconds: S.optional(S.Number),
-        }).pipe(T.Http({ method: "POST", uri: "/exec", code: 200 })),
-      ).annotate({ identifier: "CreateExecRequest" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          execId: S.String,
-        }),
-      ).annotate({ identifier: "Exec" });
-  }
-}
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.
