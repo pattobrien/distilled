@@ -303,6 +303,25 @@ export const instanceOf = (cls: Function, annotations?: Annotations): Lite =>
       },
     }),
   );
+/** Marks bytes that JSON carries as base64 ({@link Uint8ArrayFromBase64}). */
+export const base64Symbol = /*@__PURE__*/ Symbol.for("@distilled.cloud/core/base64");
+
+/**
+ * Bytes: a `Uint8Array` in values, a base64 string in JSON (proto3 JSON
+ * `bytes`). Request encoding writes the string and response decoding reads
+ * it back (core `protocol-http`); a string that isn't base64 is left as is.
+ */
+export const Uint8ArrayFromBase64: Lite = /*@__PURE__*/ make(
+  node({
+    _tag: "Declaration",
+    typeParameters: [],
+    annotations: {
+      identifier: "Uint8Array",
+      representation: representation("effect/schema/Uint8Array"),
+      [base64Symbol]: true,
+    },
+  }),
+);
 export const declare = (_is: (u: unknown) => boolean, annotations?: Annotations): Lite =>
   make(node({ _tag: "Declaration", typeParameters: [], annotations: { ...annotations } }));
 

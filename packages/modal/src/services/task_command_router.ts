@@ -119,11 +119,11 @@ export interface GenericResult {
   /** String value of the Python traceback. */
   traceback: string;
   /** Pickled traceback object. */
-  serializedTb: string;
+  serializedTb: Uint8Array;
   /** Pickled line cache for traceback object. */
-  tbLineCache: string;
+  tbLineCache: Uint8Array;
   /** Inline data of the result. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Blob ID for large data. */
   dataBlobId?: string | undefined;
   /** (?) */
@@ -150,7 +150,7 @@ export interface ListTaskContainerResponse {
 export interface SandboxStdinWriteV2Request {
   taskId?: string | undefined;
   offset?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   eof?: boolean | undefined;
 }
 export interface SandboxStdinWriteV2Response {}
@@ -163,7 +163,7 @@ export interface SandboxStdioReadV2Request {
   fileDescriptor?: SandboxStdioFileDescriptor | (string & {}) | undefined;
 }
 export interface SandboxStdioReadV2Response {
-  data: string;
+  data: Uint8Array;
   startingOffset: string;
 }
 export type SandboxStdioReadV2ResponseList = Array<SandboxStdioReadV2Response>;
@@ -251,7 +251,7 @@ export interface TaskExecStdinWriteRequest {
   execId?: string | undefined;
   /** The offset to start writing to. This is used to resume writing from the last write position if the connection is closed and reopened. */
   offset?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** If true, close the stdin stream after writing any provided data. This signals EOF to the exec'd process. */
   eof?: boolean | undefined;
 }
@@ -271,7 +271,7 @@ export interface TaskExecStdioReadRequest {
 }
 export interface TaskExecStdioReadResponse {
   /** The data read from the file descriptor. */
-  data: string;
+  data: Uint8Array;
 }
 export type TaskExecStdioReadResponseList = Array<TaskExecStdioReadResponse>;
 export interface TaskExecStdioReadStream {
@@ -294,10 +294,10 @@ export interface TaskExecWaitResponse {
 }
 export interface TaskMountDirectoryRequest {
   taskId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
   imageId?: string | undefined;
   /** Customer-supplied encryption key used to decrypt CSEK-encrypted image metadata keys. This key is not persisted by Modal. */
-  customerSuppliedEncryptionKey?: string | undefined;
+  customerSuppliedEncryptionKey?: Uint8Array | undefined;
   /** Fully qualified target container ID. Empty targets the main container. */
   containerId?: string | undefined;
 }
@@ -337,13 +337,13 @@ export interface TaskSetOutboundPolicyRequest {
 export interface TaskSetOutboundPolicyResponse {}
 export interface TaskSnapshotDirectoryRequest {
   taskId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
   /** A unique ID to ensure idempotency of directory snapshot requests. */
   snapshotId?: string | undefined;
   /** Lifetime for the resulting image, in seconds. When set, the image's expires_at is a hard cutoff: it is fixed at creation time and is not extended on use. When unset, the resulting image gets the legacy retention policy: a 30-day TTL that is bumped forward by 30 days on every use, so active images effectively never expire. Sentinel: -1 means "no expiry" (the image never expires). 0 and other negative values are invalid and rejected by the server. */
   ttlSeconds?: string | undefined;
   /** Customer-supplied encryption key used to encrypt the resulting image's data and tree metadata keys. This key is not persisted by Modal. */
-  customerSuppliedEncryptionKey?: string | undefined;
+  customerSuppliedEncryptionKey?: Uint8Array | undefined;
   /** Fully qualified target container ID. Empty targets the main container. */
   containerId?: string | undefined;
 }
@@ -357,7 +357,7 @@ export interface TaskSnapshotFilesystemRequest {
   /** Lifetime for the resulting image, in seconds. Must be set. When positive, the image expiry is a hard cutoff: it is fixed at creation time and is not extended on use. Sentinel: -1 means "no expiry" (the image never expires). 0 and other negative values are invalid and rejected by the server. */
   ttlSeconds?: string | undefined;
   /** Customer-supplied encryption key used to encrypt the resulting image's data and tree metadata keys. This key is not persisted by Modal. */
-  customerSuppliedEncryptionKey?: string | undefined;
+  customerSuppliedEncryptionKey?: Uint8Array | undefined;
   /** Fully qualified target container ID. Empty targets the main container. */
   containerId?: string | undefined;
 }
@@ -373,7 +373,7 @@ export interface TaskSnapshotMemoryResponse {
 }
 export interface TaskUnmountDirectoryRequest {
   taskId?: string | undefined;
-  path?: string | undefined;
+  path?: Uint8Array | undefined;
   /** Fully qualified target container ID. Empty targets the main container. */
   containerId?: string | undefined;
 }
@@ -933,9 +933,9 @@ function __c7(j: number): any {
           exception: S.String.pipe(S.withDecodingDefaultKey("")),
           exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
           traceback: S.String.pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          serializedTb: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
@@ -964,7 +964,7 @@ function __c8(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          data: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "TaskExecStdioReadResponse" });
     case 2:
@@ -1000,9 +1000,9 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          customerSuppliedEncryptionKey: S.optional(S.String),
+          customerSuppliedEncryptionKey: S.optional(S.Uint8ArrayFromBase64),
           containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
@@ -1087,10 +1087,10 @@ function __c14(j: number): any {
       return S.suspend(() =>
         S.Struct({
           taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ttlSeconds: S.optional(S.String),
-          customerSuppliedEncryptionKey: S.optional(S.String),
+          customerSuppliedEncryptionKey: S.optional(S.Uint8ArrayFromBase64),
           containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
@@ -1120,7 +1120,7 @@ function __c16(j: number): any {
           taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           ttlSeconds: S.optional(S.String),
-          customerSuppliedEncryptionKey: S.optional(S.String),
+          customerSuppliedEncryptionKey: S.optional(S.Uint8ArrayFromBase64),
           containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
@@ -1161,7 +1161,7 @@ function __c18(j: number): any {
       return S.suspend(() =>
         S.Struct({
           taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           containerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
@@ -1246,7 +1246,7 @@ function __c22(j: number): any {
         S.Struct({
           taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           eof: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({
@@ -1285,7 +1285,7 @@ function __c24(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          data: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           startingOffset: S.String.pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "SandboxStdioReadV2Response" });
@@ -1415,7 +1415,7 @@ function __c30(j: number): any {
           taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           execId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           offset: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           eof: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(
           T.Http({

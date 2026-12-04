@@ -55,11 +55,11 @@ export interface GenericResult {
   /** String value of the Python traceback. */
   traceback: string;
   /** Pickled traceback object. */
-  serializedTb: string;
+  serializedTb: Uint8Array;
   /** Pickled line cache for traceback object. */
-  tbLineCache: string;
+  tbLineCache: Uint8Array;
   /** Inline data of the result. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Blob ID for large data. */
   dataBlobId?: string | undefined;
   /** (?) */
@@ -102,7 +102,7 @@ export interface MapCheckInputsResponse {
 }
 export interface FunctionInput {
   /** serialized (args, kwargs). */
-  args?: string | undefined;
+  args?: Uint8Array | undefined;
   argsBlobId?: string | undefined;
   finalInput?: boolean | undefined;
   /** For args_oneof. */
@@ -228,9 +228,9 @@ function __c0(j: number): any {
           exception: S.String.pipe(S.withDecodingDefaultKey("")),
           exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
           traceback: S.String.pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          serializedTb: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
@@ -293,7 +293,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          args: S.optional(S.String),
+          args: S.optional(S.Uint8ArrayFromBase64),
           argsBlobId: S.optional(S.String),
           finalInput: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           dataFormat: S.optional(S.String).pipe(

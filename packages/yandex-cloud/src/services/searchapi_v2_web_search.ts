@@ -122,7 +122,7 @@ export interface SearchWebSearchRequest {
 }
 export interface SearchWebSearchResponse {
   /** Search results, either in XML or HTML format depending on the request settings. */
-  rawData: string;
+  rawData: Uint8Array;
 }
 export type SearchWebSearchError = YandexCloudOpError;
 export const searchWebSearch: API.OperationMethod<
@@ -209,7 +209,7 @@ function __c0(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          rawData: S.String.pipe(S.withDecodingDefaultKey("")),
+          rawData: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SearchWebSearchResponse" });
   }

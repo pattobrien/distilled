@@ -20,6 +20,7 @@ import type * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
+import { bytesToBase64 } from "./base64.ts";
 import { SdkError } from "./sdk-error.ts";
 
 /**
@@ -123,12 +124,24 @@ export const missingPaginationConfig = (message: string): Stream.Stream<never> =
  *
  * APIs mark the terminal page by omitting the output token, returning it
  * as `null`, or -- for several services (e.g. SSM, CloudWatch Logs) -- as an
- * empty string. Treating `""` as a live token re-requests the first page
- * forever (or fails with a ValidationException). Object tokens (e.g.
- * DynamoDB's `LastEvaluatedKey`) are always truthy and unaffected.
+ * empty string (empty bytes for a proto3 `bytes` token). Treating `""` as a
+ * live token re-requests the first page forever (or fails with a
+ * ValidationException). Object tokens (e.g. DynamoDB's `LastEvaluatedKey`)
+ * are always truthy and unaffected.
  */
 export const isTerminalToken = (token: unknown): boolean =>
-  token === undefined || token === null || token === "";
+  token === undefined ||
+  token === null ||
+  token === "" ||
+  (token instanceof Uint8Array && token.length === 0);
+
+/** The key a string or bytes token is remembered by, to spot a repeat. */
+const repeatKey = (token: unknown): string | undefined =>
+  typeof token === "string"
+    ? token
+    : token instanceof Uint8Array
+      ? `bytes:${bytesToBase64(token)}`
+      : undefined;
 
 /**
  * Stream for single-shot list endpoints that still expose the paginated
@@ -212,9 +225,8 @@ export const paginateCursor = <Input extends Record<string, unknown>, Output, E,
   if (!inputToken || !outputToken) {
     return missingPaginationConfig("Cursor pagination requires inputToken and outputToken");
   }
-  type State = { cursor: string | undefined; done: boolean };
-  const startCursor =
-    typeof input[inputToken] === "string" ? (input[inputToken] as string) : undefined;
+  type State = { cursor: unknown; done: boolean };
+  const startCursor = repeatKey(input[inputToken]) === undefined ? undefined : input[inputToken];
 
   return Stream.suspend(() => {
     // Cursor history belongs to this traversal, not to the reusable stream.
@@ -222,7 +234,8 @@ export const paginateCursor = <Input extends Record<string, unknown>, Output, E,
     return Stream.unfold({ cursor: startCursor, done: false } as State, (state) =>
       Effect.gen(function* () {
         if (state.done) return undefined;
-        if (state.cursor !== undefined) requestedCursors.add(state.cursor);
+        const requested = repeatKey(state.cursor);
+        if (requested !== undefined) requestedCursors.add(requested);
 
         const requestPayload = {
           ...input,
@@ -231,12 +244,12 @@ export const paginateCursor = <Input extends Record<string, unknown>, Output, E,
 
         const response = yield* operation(requestPayload);
 
-        const nextCursor = getPath(response, outputToken) as string | null | undefined;
+        const nextCursor = getPath(response, outputToken);
+        const next = repeatKey(nextCursor);
 
         const nextState: State = {
           cursor: nextCursor ?? undefined,
-          done:
-            isTerminalToken(nextCursor) || (nextCursor != null && requestedCursors.has(nextCursor)),
+          done: isTerminalToken(nextCursor) || (next !== undefined && requestedCursors.has(next)),
         };
 
         return [response, nextState] as const;
@@ -271,12 +284,13 @@ export const paginateToken = <Input extends Record<string, unknown>, Output, E, 
 
   return Stream.suspend(() => {
     // Token history belongs to this traversal, not to the reusable stream.
-    // Only string tokens are tracked; object tokens (DynamoDB keys) are not.
+    // Only string and bytes tokens are tracked; object tokens (DynamoDB keys) are not.
     const requestedTokens = new Set<string>();
     return Stream.unfold({ token: startToken, done: false } as State, (state) =>
       Effect.gen(function* () {
         if (state.done) return undefined;
-        if (typeof state.token === "string") requestedTokens.add(state.token);
+        const requested = repeatKey(state.token);
+        if (requested !== undefined) requestedTokens.add(requested);
 
         const requestPayload =
           state.token !== undefined ? ({ ...input, [inputToken]: state.token } as Input) : input;
@@ -284,12 +298,11 @@ export const paginateToken = <Input extends Record<string, unknown>, Output, E, 
         const response = yield* operation(requestPayload);
 
         const nextToken = getPath(response, outputToken);
+        const next = repeatKey(nextToken);
 
         const nextState: State = {
           token: nextToken,
-          done:
-            isTerminalToken(nextToken) ||
-            (typeof nextToken === "string" && requestedTokens.has(nextToken)),
+          done: isTerminalToken(nextToken) || (next !== undefined && requestedTokens.has(next)),
         };
 
         return [response, nextState] as const;
@@ -387,9 +400,8 @@ export const paginateRelay = <Input extends Record<string, unknown>, Output, E, 
     pagination.hasNextPage ??
     `${outputToken.split(".").slice(0, -1).concat("hasNextPage").join(".")}`;
 
-  type State = { cursor: string | undefined; done: boolean };
-  const startCursor =
-    typeof input[inputToken] === "string" ? (input[inputToken] as string) : undefined;
+  type State = { cursor: unknown; done: boolean };
+  const startCursor = repeatKey(input[inputToken]) === undefined ? undefined : input[inputToken];
 
   return Stream.unfold({ cursor: startCursor, done: false } as State, (state) =>
     Effect.gen(function* () {

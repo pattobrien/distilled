@@ -16,6 +16,7 @@ import {
   ADDITIONAL_PROPERTIES_TRAIT,
   DEFAULT_TRAIT,
   memberBases,
+  PROTO3_BYTES_METADATA,
   PROTO3_PRESENCE_METADATA,
   smithyWireName,
   STREAM_WHEN_TRAIT,
@@ -687,8 +688,16 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   const shapes: ShapeMap = model.shapes;
   inheritServiceErrors(shapes);
   const pure = spec.pure ?? PURE;
-  const prelude = spec.prelude ?? JSON_PRELUDE;
-  const tsPrelude = spec.tsPrelude ?? TS_JSON_PRELUDE;
+  // Proto `bytes` are `Uint8Array`, base64 in proto3 JSON.
+  const protoBytes = model.metadata?.[PROTO3_BYTES_METADATA] === true;
+  const prelude: Record<string, string> = {
+    ...(spec.prelude ?? JSON_PRELUDE),
+    ...(protoBytes ? { Blob: "S.Uint8ArrayFromBase64" } : {}),
+  };
+  const tsPrelude: Record<string, string> = {
+    ...(spec.tsPrelude ?? TS_JSON_PRELUDE),
+    ...(protoBytes ? { Blob: "Uint8Array" } : {}),
+  };
   const memberName = spec.memberName ?? ((n: string) => n);
   const opExportName = spec.opExportName ?? lowerFirst;
 

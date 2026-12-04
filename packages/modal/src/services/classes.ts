@@ -70,8 +70,8 @@ export interface ClassParameterSpec {
   /** Default *values* are only registered for class parameters */
   stringDefault?: string | undefined;
   intDefault?: string | undefined;
-  pickleDefault?: string | undefined;
-  bytesDefault?: string | undefined;
+  pickleDefault?: Uint8Array | undefined;
+  bytesDefault?: Uint8Array | undefined;
   boolDefault?: boolean | undefined;
   /** supersedes `type` */
   fullType?: GenericPayloadType | undefined;
@@ -249,8 +249,8 @@ function __c1(j: number): any {
           hasDefault: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           stringDefault: S.optional(S.String),
           intDefault: S.optional(S.String),
-          pickleDefault: S.optional(S.String),
-          bytesDefault: S.optional(S.String),
+          pickleDefault: S.optional(S.Uint8ArrayFromBase64),
+          bytesDefault: S.optional(S.Uint8ArrayFromBase64),
           boolDefault: S.optional(S.Boolean),
           fullType: S.optional(__S(17, __c1, 1)),
         }),

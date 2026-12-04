@@ -645,7 +645,7 @@ export interface ActivateResponseInstanceMetadataSummary {
 export interface ActivateResponse {
   instanceId: string;
   devbox?: DevBox | undefined;
-  privateSshKey: string | Redacted.Redacted<string>;
+  privateSshKey: Uint8Array | Redacted.Redacted<Uint8Array>;
   instanceMetadataSummary?: ActivateResponseInstanceMetadataSummary | undefined;
 }
 export interface ActivateStreamRequest {
@@ -663,7 +663,7 @@ export interface ActivateStreamRequest {
 export interface ActivateResponse2 {
   instanceId: string;
   devbox?: DevBox | undefined;
-  privateSshKey: string;
+  privateSshKey: Uint8Array;
   instanceMetadataSummary?: ActivateResponseInstanceMetadataSummary | undefined;
 }
 export type InstanceMetadataStatus =
@@ -1049,7 +1049,7 @@ export interface FetchRequest {
 }
 export interface FetchResponse {
   devbox?: DevBox | undefined;
-  privateSshKey: string | Redacted.Redacted<string>;
+  privateSshKey: Uint8Array | Redacted.Redacted<Uint8Array>;
   /** Set if `return_activated_instance` is true, and the devbox is currently running. */
   instanceId: string;
 }
@@ -1152,7 +1152,7 @@ export interface ListRequestLabelFilter {
 export type ListRequestLabelFilterList = Array<ListRequestLabelFilter>;
 export interface ListRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** Filter by the devbox creator. */
   matchCreator?: StringMatcher | undefined;
   /** Filter by the resolved image name. */
@@ -1169,7 +1169,7 @@ export interface ListRequest {
 }
 export interface ListResponse {
   /** If set, there are additional results. Pass the same cursor to a subsequent List call (with the same filter arguments) to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
   /** List of Devboxes that match the filter. */
   devboxes: DevBoxList;
 }
@@ -1179,7 +1179,7 @@ export type ListBlueprintsRequestOrderBy =
   | "ORDER_BY_UPDATED_AT";
 export interface ListBlueprintsRequest {
   /** Cursor from a previous response, to continue reading results. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   orderBy?: ListBlueprintsRequestOrderBy | (string & {}) | undefined;
   /** Maximum entries to return. Defaults to 100 if unset (0). */
   maxEntries?: string | undefined;
@@ -1188,7 +1188,7 @@ export type DevboxBlueprintList = Array<DevboxBlueprint>;
 export interface ListBlueprintsResponse {
   blueprints: DevboxBlueprintList;
   /** Set when more results exist; pass it back to fetch the next page. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface ListComposableFeaturesRequest {}
 export interface ComposableFeature {
@@ -1203,11 +1203,11 @@ export interface ListComposableFeaturesResponse {
 }
 export interface ListImagesRequest {
   includeBuiltin?: boolean | undefined;
-  pagionationCursor?: string | undefined;
+  pagionationCursor?: Uint8Array | undefined;
 }
 export type ImageList = Array<Image>;
 export interface ListImagesResponse {
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
   image: ImageList;
 }
 export interface ListIntegrationsRequest {}
@@ -1261,7 +1261,7 @@ export type ListTemplatesRequestOrderBy =
   | "ORDER_BY_UPDATED_AT";
 export interface ListTemplatesRequest {
   /** Cursor from a previous response, to continue reading results. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   orderBy?: ListTemplatesRequestOrderBy | (string & {}) | undefined;
   /** Maximum entries to return. Defaults to 100 if unset (0). */
   maxEntries?: string | undefined;
@@ -1270,7 +1270,7 @@ export type DevboxTemplateList = Array<DevboxBlueprint>;
 export interface ListTemplatesResponse {
   templates: DevboxTemplateList;
   /** Set when more results exist; pass it back to fetch the next page. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface MetadataRequest {}
 export interface MetadataResponseSite {
@@ -3446,7 +3446,9 @@ function __c12(j: number): any {
         S.Struct({
           instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
           devbox: S.optional(__S(148, __c9, 4)),
-          privateSshKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          privateSshKey: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           instanceMetadataSummary: S.optional(__S(208, __c13, 0)),
         }),
       ).annotate({ identifier: "ActivateResponse" });
@@ -3487,7 +3489,7 @@ function __c14(j: number): any {
         S.Struct({
           instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
           devbox: S.optional(__S(148, __c9, 4)),
-          privateSshKey: S.String.pipe(S.withDecodingDefaultKey("")),
+          privateSshKey: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           instanceMetadataSummary: S.optional(__S(208, __c13, 0)),
         }),
       ).annotate({ identifier: "ActivateResponse2" });
@@ -4134,7 +4136,9 @@ function __c42(j: number): any {
       return S.suspend(() =>
         S.Struct({
           devbox: S.optional(__S(148, __c9, 4)),
-          privateSshKey: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          privateSshKey: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           instanceId: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "FetchResponse" });
@@ -4318,7 +4322,7 @@ function __c49(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           matchCreator: S.optional(__S(784, __c49, 0)),
           matchImageName: S.optional(__S(784, __c49, 0)),
           matchImageRef: S.optional(__S(784, __c49, 0)),
@@ -4339,7 +4343,7 @@ function __c49(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           devboxes: __S(608, __c38, 0).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListResponse" });
@@ -4350,7 +4354,7 @@ function __c50(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
@@ -4365,7 +4369,7 @@ function __c50(j: number): any {
       return S.suspend(() =>
         S.Struct({
           blueprints: __S(816, __c51, 0).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListBlueprintsResponse" });
   }
@@ -4417,7 +4421,7 @@ function __c54(j: number): any {
       return S.suspend(() =>
         S.Struct({
           includeBuiltin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          pagionationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          pagionationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4431,7 +4435,7 @@ function __c54(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           image: __S(865, __c54, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListImagesResponse" });
@@ -4514,7 +4518,7 @@ function __c57(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
@@ -4529,7 +4533,7 @@ function __c57(j: number): any {
       return S.suspend(() =>
         S.Struct({
           templates: __S(816, __c51, 0).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTemplatesResponse" });
   }

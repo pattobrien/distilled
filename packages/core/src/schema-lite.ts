@@ -26,6 +26,7 @@ export const encodeKeys: AnyFn = L.encodeKeys;
 export const declare: typeof S.declare = L.declare as unknown as typeof S.declare;
 export const instanceOf: AnyFn = L.instanceOf;
 export const Redacted: AnyFn = L.Redacted;
+export const Uint8ArrayFromBase64: any = L.Uint8ArrayFromBase64;
 
 export const String: any = L.String;
 export const Number: any = L.Number;

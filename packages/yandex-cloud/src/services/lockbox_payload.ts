@@ -37,7 +37,7 @@ export interface GetExRequest {
   folderAndName?: FolderAndName | undefined;
   versionId?: string | undefined;
 }
-export type BlobMap = { [key: string]: string | undefined };
+export type BlobMap = { [key: string]: Uint8Array | undefined };
 export interface GetExResponse {
   secretId: string;
   versionId: string;
@@ -53,7 +53,7 @@ export interface PayloadEntry {
   /** Text value. */
   textValue?: string | undefined;
   /** Binary value. */
-  binaryValue?: string | undefined;
+  binaryValue?: Uint8Array | undefined;
   /** Non-confidential key of the entry. */
   key: string;
 }
@@ -125,7 +125,7 @@ function __c0(j: number): any {
         ),
       ).annotate({ identifier: "GetExRequest" });
     case 2:
-      return S.Record(S.String, S.String);
+      return S.Record(S.String, S.Uint8ArrayFromBase64);
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -156,7 +156,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           textValue: S.optional(S.String),
-          binaryValue: S.optional(S.String),
+          binaryValue: S.optional(S.Uint8ArrayFromBase64),
           key: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PayloadEntry" });

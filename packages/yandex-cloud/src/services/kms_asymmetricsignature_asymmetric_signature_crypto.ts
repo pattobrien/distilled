@@ -42,25 +42,25 @@ export interface SignAsymmetricSignatureCryptoRequest {
   /** ID of the asymmetric KMS key to use for signature. */
   keyId: string;
   /** Message to sign. Should be encoded with base64. */
-  message?: string | undefined;
+  message?: Uint8Array | undefined;
 }
 export interface SignAsymmetricSignatureCryptoResponse {
   /** ID of the asymmetric KMS key that was used for signature. */
   keyId: string;
   /** Value of signature. Signature value is produced in accordance with RFC 8017 for RSA and is a DER-encoded object as defined by ANSI X9.62-2005 and RFC 3279 Section 2.2.3 for ECDSA. */
-  signature: string;
+  signature: Uint8Array;
 }
 export interface SignHashRequest {
   /** ID of the asymmetric KMS key to use for signature. */
   keyId: string;
   /** Hash value to be signed. Should be encoded with base64. */
-  hash?: string | undefined;
+  hash?: Uint8Array | undefined;
 }
 export interface SignHashResponse {
   /** ID of the asymmetric KMS key that was used for signature. */
   keyId: string;
   /** Value of signature. Signature value is produced in accordance with RFC 8017 for RSA and is a DER-encoded object as defined by ANSI X9.62-2005 and RFC 3279 Section 2.2.3 for ECDSA. */
-  signature: string;
+  signature: Uint8Array;
 }
 export type GetPublicKeyError = YandexCloudOpError;
 /** Gets value of public key. */
@@ -147,7 +147,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          message: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          message: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -165,7 +165,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           keyId: S.String.pipe(S.withDecodingDefaultKey("")),
-          signature: S.String.pipe(S.withDecodingDefaultKey("")),
+          signature: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SignAsymmetricSignatureCryptoResponse" });
   }
@@ -176,7 +176,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          hash: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          hash: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",

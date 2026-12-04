@@ -100,7 +100,7 @@ export interface BaseImage {
 export type BaseImageList = Array<BaseImage>;
 export interface ImageContextFile {
   filename?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
 }
 export type ImageContextFileList = Array<ImageContextFile>;
 export type GPUType =
@@ -139,7 +139,7 @@ export type DataFormat =
   | "DATA_FORMAT_CBOR";
 export interface FunctionInput {
   /** serialized (args, kwargs). */
-  args?: string | undefined;
+  args?: Uint8Array | undefined;
   argsBlobId?: string | undefined;
   finalInput?: boolean | undefined;
   /** For args_oneof. */
@@ -149,7 +149,7 @@ export interface FunctionInput {
 }
 export interface BuildFunction {
   definition?: string | undefined;
-  globals?: string | undefined;
+  globals?: Uint8Array | undefined;
   input?: FunctionInput | undefined;
 }
 export interface VolumeMount {
@@ -177,7 +177,7 @@ export interface Image {
   /** deprecated after 0.58.96 */
   buildFunctionDef?: string | undefined;
   /** deprecated after 0.58.96 */
-  buildFunctionGlobals?: string | undefined;
+  buildFunctionGlobals?: Uint8Array | undefined;
   /** If set, overrides the runtime used by the function. Specify either "runc" or "gvisor". */
   runtime?: string | undefined;
   /** Not included in image definition checksum as debug features do not affect built image. */
@@ -235,11 +235,11 @@ export interface GenericResult {
   /** String value of the Python traceback. */
   traceback: string;
   /** Pickled traceback object. */
-  serializedTb: string;
+  serializedTb: Uint8Array;
   /** Pickled line cache for traceback object. */
-  tbLineCache: string;
+  tbLineCache: Uint8Array;
   /** Inline data of the result. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Blob ID for large data. */
   dataBlobId?: string | undefined;
   /** (?) */
@@ -717,7 +717,7 @@ function __c8(j: number): any {
       return S.suspend(() =>
         S.Struct({
           filename: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ImageContextFile" });
     case 3:
@@ -742,7 +742,7 @@ function __c8(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          args: S.optional(S.String),
+          args: S.optional(S.Uint8ArrayFromBase64),
           argsBlobId: S.optional(S.String),
           finalInput: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           dataFormat: S.optional(S.String).pipe(
@@ -755,7 +755,7 @@ function __c8(j: number): any {
       return S.suspend(() =>
         S.Struct({
           definition: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          globals: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          globals: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           input: S.optional(__S(134, __c8, 6)),
         }),
       ).annotate({ identifier: "BuildFunction" });
@@ -783,7 +783,9 @@ function __c8(j: number): any {
           gpuConfig: S.optional(__S(132, __c8, 4)),
           imageRegistryConfig: S.optional(__S(133, __c8, 5)),
           buildFunctionDef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          buildFunctionGlobals: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          buildFunctionGlobals: S.optional(S.Uint8ArrayFromBase64).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           runtime: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           runtimeDebug: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           buildFunction: S.optional(__S(135, __c8, 7)),
@@ -831,9 +833,9 @@ function __c9(j: number): any {
           exception: S.String.pipe(S.withDecodingDefaultKey("")),
           exitcode: S.Number.pipe(S.withDecodingDefaultKey(0)),
           traceback: S.String.pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.String.pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.String.pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          serializedTb: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           propagationReason: S.String.pipe(S.withDecodingDefaultKey("")),
         }),

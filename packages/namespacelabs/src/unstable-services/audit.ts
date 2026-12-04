@@ -120,7 +120,7 @@ export interface EntryFilter {
 }
 export interface ListEntriesRequest {
   /** Continues a previous request. When set, filter must be unset. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** Maximum number of entries to return. Defaults to 100 and may not exceed 1000. */
   maxEntries?: number | undefined;
   filter?: EntryFilter | undefined;
@@ -168,19 +168,19 @@ export interface AuditAccess {
 export interface ListEntriesResponse {
   entries: AuditEntryList;
   /** If set, there are additional entries. Pass this cursor to the next request. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
   access?: AuditAccess | undefined;
 }
 export interface StreamListEntriesRequest {
   /** Filters a new stream. Must be unset when resume_cursor is set. */
   filter?: EntryFilter | undefined;
   /** Restarts an interrupted stream after the last received response. */
-  resumeCursor?: string | undefined;
+  resumeCursor?: Uint8Array | undefined;
 }
 export interface StreamListEntriesResponse {
   entries: AuditEntryList;
   /** Restarts the stream after all entries in this response. */
-  resumeCursor: string;
+  resumeCursor: Uint8Array;
   /** Included in the first response, including when there are no matching entries. */
   access?: AuditAccess | undefined;
 }
@@ -275,7 +275,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           filter: S.optional(__S(19, __c1, 3)),
         }).pipe(
@@ -290,7 +290,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           entries: __S(24, __c1, 8).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           access: S.optional(__S(25, __c1, 9)),
         }),
       ).annotate({ identifier: "ListEntriesResponse" });
@@ -380,7 +380,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           filter: S.optional(__S(19, __c1, 3)),
-          resumeCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resumeCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -393,7 +393,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           entries: __S(24, __c1, 8).pipe(S.withDecodingDefaultKey([])),
-          resumeCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          resumeCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           access: S.optional(__S(25, __c1, 9)),
         }),
       ).annotate({ identifier: "StreamListEntriesResponse" });

@@ -33,13 +33,13 @@ export interface DecryptAsymmetricEncryptionCryptoRequest {
   /** ID of the asymmetric KMS key to use for decryption. */
   keyId: string;
   /** Ciphertext to be decrypted. Should be encoded with base64. */
-  ciphertext?: string | undefined;
+  ciphertext?: Uint8Array | undefined;
 }
 export interface DecryptAsymmetricEncryptionCryptoResponse {
   /** ID of the asymmetric KMS key that was used for decryption. */
   keyId: string;
   /** Decrypted plaintext. */
-  plaintext: string | Redacted.Redacted<string>;
+  plaintext: Uint8Array | Redacted.Redacted<Uint8Array>;
 }
 export interface GetPublicKeyRequest {
   /** ID of the asymmetric KMS key to be used for public key retrieval. */
@@ -94,7 +94,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          ciphertext: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          ciphertext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -108,7 +108,9 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           keyId: S.String.pipe(S.withDecodingDefaultKey("")),
-          plaintext: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          plaintext: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
         }),
       ).annotate({ identifier: "DecryptAsymmetricEncryptionCryptoResponse" });
   }

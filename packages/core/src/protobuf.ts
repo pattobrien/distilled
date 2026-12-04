@@ -16,6 +16,7 @@
  * `optional`, message fields and `oneof` members) are omitted when absent.
  * Enum numbers map back to names, and unknown fields are skipped.
  */
+import { base64ToBytes, bytesToBase64 } from "./base64.ts";
 import { setOwnKey } from "./plain-values.ts";
 
 /** A scalar or composite field kind. */
@@ -414,22 +415,6 @@ const toNumber = (value: unknown, field: string, kind: "float" | "double"): numb
     throw new ProtobufEncodeError(`${field}: ${n} is out of range for float`);
   }
   return n;
-};
-
-const base64ToBytes = (value: string): Uint8Array => {
-  const normal = value.replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(normal);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-};
-
-const bytesToBase64 = (bytes: Uint8Array): string => {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(bin);
 };
 
 const toBytes = (value: unknown, field: string): Uint8Array => {

@@ -171,7 +171,7 @@ export interface StringMatcher {
 }
 export interface ListJobsRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** Filter jobs by time range (based on created_at timestamp). */
@@ -192,7 +192,7 @@ export interface ListJobsResponse {
   /** List of jobs matching the filters. */
   jobs: JobList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListJobs call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export type DescribeJobError =
   | InvalidArgument
@@ -356,7 +356,7 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           timeRange: S.optional(__S(16, __c2, 0)),
           conclusion: S.optional(__S(18, __c2, 2)),
@@ -378,7 +378,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           jobs: __S(20, __c2, 4).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListJobsResponse" });
   }

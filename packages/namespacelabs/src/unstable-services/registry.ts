@@ -184,7 +184,7 @@ export type ListImagesRequestDeletionFilter =
   | "EXCLUDE_DELETED";
 export interface ListImagesRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListImages request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** Filter images by repository name. If not specified, images from all repositories are returned. */
@@ -200,11 +200,11 @@ export type ImageList = Array<Image>;
 export interface ListImagesResponse {
   images: ImageList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListImages call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface ListRepositoriesRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListRepositories request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
 }
@@ -218,7 +218,7 @@ export type RepositoryList = Array<Repository>;
 export interface ListRepositoriesResponse {
   repositories: RepositoryList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListRepositories call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export type Visibility = "UNKNOWN_VISIBILITY" | "PUBLIC" | "PARTNER";
 export interface ListSharedImagesRequest {
@@ -247,7 +247,7 @@ export interface ListSharedImagesResponse {
 }
 export interface ListTagsRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListTags request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** The repository to list tags from. */
@@ -265,11 +265,11 @@ export type TagList = Array<Tag>;
 export interface ListTagsResponse {
   tags: TagList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListTags call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface ListTagVersionsRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListTagVersions request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** The repository containing the tag. */
@@ -281,7 +281,7 @@ export interface ListTagVersionsResponse {
   /** The versions of the tag, ordered from newest to oldest. */
   versions: TagList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListTagVersions call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface ShareImageRequest {
   /** The repository that contains the image to be shared. */
@@ -846,7 +846,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           matchRepository: S.optional(__S(8, __c1, 0)),
           createdAt: S.optional(__S(0, __c0, 0)),
@@ -868,7 +868,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           images: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListImagesResponse" });
   }
@@ -889,7 +889,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
         }).pipe(
           T.Http({
@@ -912,7 +912,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           repositories: __S(18, __c2, 2).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListRepositoriesResponse" });
   }
@@ -965,7 +965,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
@@ -980,7 +980,7 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           tags: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTagsResponse" });
   }
@@ -1004,7 +1004,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
@@ -1020,7 +1020,7 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           versions: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListTagVersionsResponse" });
   }

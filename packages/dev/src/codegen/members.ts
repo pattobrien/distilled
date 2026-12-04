@@ -30,6 +30,13 @@ export const DEFAULT_TRAIT = "smithy.api#default";
 export const PROTO3_PRESENCE_METADATA = "com.distilled.proto#proto3Presence";
 
 /**
+ * Model metadata the proto converter sets: `smithy.api#Blob` is proto
+ * `bytes`, a `Uint8Array` that proto3 JSON writes as base64. The generator
+ * emits it as `S.Uint8ArrayFromBase64`.
+ */
+export const PROTO3_BYTES_METADATA = "com.distilled.proto#proto3Bytes";
+
+/**
  * A server-streaming gRPC operation, whose output collects the stream as
  * `{ items }`; generated as `API.makeStreaming` (see the proto converter).
  */

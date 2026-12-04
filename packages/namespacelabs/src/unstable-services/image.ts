@@ -217,11 +217,11 @@ export interface FetchBlueprintResponse {
   blueprint?: ImageBlueprint | undefined;
 }
 export interface ListBlueprintsRequest {
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
 }
 export type ImageBlueprintList = Array<ImageBlueprint>;
 export interface ListBlueprintsResponse {
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
   blueprints: ImageBlueprintList;
 }
 export interface RemoveBlueprintRequest {
@@ -414,7 +414,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({
             method: "POST",
@@ -428,7 +428,7 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           blueprints: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListBlueprintsResponse" });

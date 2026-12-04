@@ -212,7 +212,7 @@ export interface CreateVersionRequest {
   /** Functions deployment package. */
   package?: Package | undefined;
   /** Content of the deployment package. */
-  content?: string | undefined;
+  content?: Uint8Array | undefined;
   /** ID of the version to be copied from. Source version must belong to the same folder as the created version and the user must have read permissions to the source version. */
   versionId?: string | undefined;
   /** Environment settings for the version. */
@@ -1397,7 +1397,7 @@ function __c3(j: number): any {
           executionTimeout: S.optional(S.String),
           serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           package: S.optional(__S(48, __c3, 0)),
-          content: S.optional(S.String),
+          content: S.optional(S.Uint8ArrayFromBase64),
           versionId: S.optional(S.String),
           environment: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
           namedServiceAccounts: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey({})),

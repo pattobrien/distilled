@@ -54,7 +54,7 @@ export interface SharedVolumeGetFileRequest {
   path?: string | undefined;
 }
 export interface SharedVolumeGetFileResponse {
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   dataBlobId?: string | undefined;
 }
 export type ObjectCreationType =
@@ -116,7 +116,7 @@ export interface SharedVolumePutFileRequest {
   sharedVolumeId?: string | undefined;
   path?: string | undefined;
   sha256Hex?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   dataBlobId?: string | undefined;
   /** remove when required client version >= 47 */
   resumable?: boolean | undefined;
@@ -355,7 +355,7 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: S.optional(S.String),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
         }),
       ).annotate({ identifier: "SharedVolumeGetFileResponse" });
@@ -475,7 +475,7 @@ function __c9(j: number): any {
           sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           sha256Hex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           resumable: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }).pipe(

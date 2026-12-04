@@ -14,7 +14,7 @@
  *   • `oneof` fields flatten onto the parent (proto3 JSON is untagged)
  *   • enums → string enums (proto3 JSON emits the name)
  *   • 64-bit integers → `smithy.api#String` (proto3 JSON encodes them as strings)
- *   • `bytes` → `smithy.api#Blob` (base64 on the JSON wire)
+ *   • `bytes` → `smithy.api#Blob` (`Uint8Array`, base64 on the JSON wire)
  *   • `google.protobuf.Empty` I/O → `smithy.api#Unit`
  *   • streaming RPCs are skipped by default (they are not request/response POSTs)
  *
@@ -22,7 +22,12 @@
  * JSON at the gRPC method path — Connect-JSON / grpc-JSON transcoding shape.
  */
 
-import { DEFAULT_TRAIT, PROTO3_PRESENCE_METADATA, SERVER_STREAMING_TRAIT } from "./members.ts";
+import {
+  DEFAULT_TRAIT,
+  PROTO3_BYTES_METADATA,
+  PROTO3_PRESENCE_METADATA,
+  SERVER_STREAMING_TRAIT,
+} from "./members.ts";
 import {
   ERROR_MATCHERS_TRAIT,
   isSensitiveMemberName,
@@ -1343,6 +1348,7 @@ export const convertProtoToSmithy = (options: ProtoConvertOptions): ProtoConvert
       smithy: "2.0",
       metadata: {
         [PROTO3_PRESENCE_METADATA]: true,
+        [PROTO3_BYTES_METADATA]: true,
         suppressions: [
           { id: "HttpUriConflict", namespace: "*" },
           { id: "HttpMethodSemantics", namespace: "*" },

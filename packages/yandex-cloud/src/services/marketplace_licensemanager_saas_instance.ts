@@ -55,7 +55,7 @@ export interface ExternalLicense {
   /** External license bound to subscription instance. */
   licenseId: string;
   /** License (vendor specific) payload. */
-  payload: string;
+  payload: Uint8Array;
 }
 /** ExternalInstance attachment to external service subscription. */
 export interface ExternalInstance {
@@ -230,7 +230,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           licenseId: S.String.pipe(S.withDecodingDefaultKey("")),
-          payload: S.String.pipe(S.withDecodingDefaultKey("")),
+          payload: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ExternalLicense" });
     case 4:

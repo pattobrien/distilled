@@ -68,7 +68,7 @@ export interface PayloadEntryChange {
   /** Use the field to set a text value. */
   textValue?: string | undefined;
   /** Use the field to set a binary value. */
-  binaryValue?: string | undefined;
+  binaryValue?: Uint8Array | undefined;
   /** Non-confidential key of the entry. */
   key?: string | undefined;
 }
@@ -957,7 +957,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           textValue: S.optional(S.String),
-          binaryValue: S.optional(S.String),
+          binaryValue: S.optional(S.Uint8ArrayFromBase64),
           key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "PayloadEntryChange" });

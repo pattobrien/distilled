@@ -314,7 +314,7 @@ export interface FetchResultResponse {
   /** True if no result exists for the given inputs. */
   notFound: boolean;
   /** An opaque reference that can be used with PrepareUploadResult to upload a new result for the same inputs. Always set. */
-  resultReference: string;
+  resultReference: Uint8Array;
   /** The unique identifier for this result. Only set if not_found is false. */
   resultId: string;
   /** The inputs that produced this result. Only set if not_found is false. */
@@ -334,7 +334,7 @@ export interface FetchResultResponse {
 }
 export interface FinalizeUploadResultRequest {
   /** The opaque token from PrepareUploadResultResponse containing all state needed to finalize the upload. */
-  finalizeToken?: string | Redacted.Redacted<string> | undefined;
+  finalizeToken?: Uint8Array | Redacted.Redacted<Uint8Array> | undefined;
 }
 export interface FinalizeUploadResultResponse {
   /** The unique identifier for the newly created result. */
@@ -342,7 +342,7 @@ export interface FinalizeUploadResultResponse {
 }
 export interface ListResultsRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListResults request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** Don't return results that were computed before the specified timestamp (in UTC). */
@@ -370,7 +370,7 @@ export interface ListResultsResponse {
   /** The list of results that match the filter. */
   results: ResultMetadataList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListResults call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 /** Describes a command's output stream to be uploaded. The stream contains interleaved stdout and stderr chunks in a reproducible format. */
 export interface CommandOutputToUpload {
@@ -423,7 +423,7 @@ export interface SnapshotToUpload {
 export type SnapshotToUploadList = Array<SnapshotToUpload>;
 export interface PrepareUploadResultRequest {
   /** The opaque reference obtained from FetchResultResponse. */
-  resultReference?: string | undefined;
+  resultReference?: Uint8Array | undefined;
   /** Optional command output to upload (combined stdout/stderr stream). */
   commandOutput?: CommandOutputToUpload | undefined;
   /** Optional snapshots to upload. */
@@ -492,7 +492,7 @@ export interface SnapshotUpload {
 export type SnapshotUploadList = Array<SnapshotUpload>;
 export interface PrepareUploadResultResponse {
   /** An opaque token containing all state needed to finalize the upload. Pass this to FinalizeUploadResult after uploading all files. */
-  finalizeToken: string | Redacted.Redacted<string>;
+  finalizeToken: Uint8Array | Redacted.Redacted<Uint8Array>;
   /** Upload target for the command output, if requested. */
   commandOutput?: CommandOutputUpload | undefined;
   /** Upload targets for each snapshot, in the same order as the request. */
@@ -505,7 +505,7 @@ export interface StreamLogsRequest {
 export type LogStream = "LOG_STREAM_UNSPECIFIED" | "LOG_STREAM_STDOUT" | "LOG_STREAM_STDERR";
 export interface LogChunk {
   /** The content of this chunk. */
-  content: string;
+  content: Uint8Array;
   /** The stream this chunk belongs to. */
   stream: LogStream;
 }
@@ -839,7 +839,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          finalizeToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
+          finalizeToken: S.optional(S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({}))).pipe(
             S.withDecodingDefaultKey(""),
           ),
         }).pipe(
@@ -863,7 +863,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           notOlderThan: S.optional(S.String),
         }).pipe(
@@ -892,7 +892,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           results: __S(34, __c1, 2).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListResultsResponse" });
   }
@@ -947,7 +947,7 @@ function __c2(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          resultReference: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resultReference: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           commandOutput: S.optional(__S(64, __c2, 0)),
           snapshots: S.optional(__S(70, __c2, 6)).pipe(S.withDecodingDefaultKey([])),
           annotations: S.optional(__S(320, __c10, 0)),
@@ -1017,7 +1017,9 @@ function __c2(j: number): any {
     case 17:
       return S.suspend(() =>
         S.Struct({
-          finalizeToken: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          finalizeToken: S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({})).pipe(
+            S.withDecodingDefaultKey(""),
+          ),
           commandOutput: S.optional(__S(72, __c2, 8)),
           snapshots: __S(80, __c2, 16).pipe(S.withDecodingDefaultKey([])),
         }),
@@ -1041,7 +1043,7 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          content: S.String.pipe(S.withDecodingDefaultKey("")),
+          content: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           stream: S.String.pipe(S.withDecodingDefaultKey("LOG_STREAM_UNSPECIFIED")),
         }),
       ).annotate({ identifier: "LogChunk" });
@@ -1171,7 +1173,7 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           notFound: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          resultReference: S.String.pipe(S.withDecodingDefaultKey("")),
+          resultReference: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           resultId: S.String.pipe(S.withDecodingDefaultKey("")),
           inputs: __S(269, __c8, 13).pipe(S.withDecodingDefaultKey([])),
           computedAt: S.optional(S.String),

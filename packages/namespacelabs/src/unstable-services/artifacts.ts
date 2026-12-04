@@ -254,7 +254,7 @@ export interface ListArtifactsRequest {
   /** Don't return expired entries. */
   skipExpired?: boolean | undefined;
   /** If provided, produces additional entries based on a previous list. In this case, `namespaces` and `label_filter` are ignored. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   orderBy?: ListArtifactsRequestOrderBy | (string & {}) | undefined;
   /** Filter artifacts by size in bytes. */
   sizeRange?: Int64Range | undefined;
@@ -265,7 +265,7 @@ export type ArtifactList = Array<Artifact>;
 export interface ListArtifactsResponse {
   artifacts: ArtifactList;
   /** Pass this to a subsequent ListRequest to obtain additional pages of data. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface ListNamespacesRequest {}
 export interface Namespace {
@@ -672,7 +672,7 @@ function __c4(j: number): any {
           labelFilter: S.optional(__S(34, __c4, 2)).pipe(S.withDecodingDefaultKey([])),
           maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           skipExpired: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           orderBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("ORDER_BY_UNKNOWN")),
           sizeRange: S.optional(__S(35, __c4, 3)),
           matchPathRegex: S.optional(__S(36, __c4, 4)),
@@ -690,7 +690,7 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           artifacts: __S(38, __c4, 6).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListArtifactsResponse" });
   }

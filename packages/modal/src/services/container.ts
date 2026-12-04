@@ -46,7 +46,7 @@ export interface RuntimeOutputMessage {
   /** only stdout / stderr is used */
   fileDescriptor: FileDescriptor;
   message: string;
-  messageBytes: string;
+  messageBytes: Uint8Array;
 }
 export type RuntimeOutputMessageList = Array<RuntimeOutputMessage>;
 export interface RuntimeOutputBatch {
@@ -64,7 +64,7 @@ export interface ContainerExecGetOutputStream {
   items: RuntimeOutputBatchList;
 }
 export interface RuntimeInputMessage {
-  message?: string | undefined;
+  message?: Uint8Array | undefined;
   messageIndex?: string | undefined;
   eof?: boolean | undefined;
 }
@@ -183,7 +183,7 @@ export interface ContainerFileOpenRequest {
 }
 export interface ContainerFileWriteRequest {
   fileDescriptor?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
 }
 export interface ContainerFileReadRequest {
   fileDescriptor?: string | undefined;
@@ -206,7 +206,7 @@ export interface ContainerFileDeleteBytesRequest {
 }
 export interface ContainerFileWriteReplaceBytesRequest {
   fileDescriptor?: string | undefined;
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   startInclusive?: number | undefined;
   endExclusive?: number | undefined;
 }
@@ -507,7 +507,7 @@ function __c2(j: number): any {
         S.Struct({
           fileDescriptor: S.String.pipe(S.withDecodingDefaultKey("FILE_DESCRIPTOR_UNSPECIFIED")),
           message: S.String.pipe(S.withDecodingDefaultKey("")),
-          messageBytes: S.String.pipe(S.withDecodingDefaultKey("")),
+          messageBytes: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "RuntimeOutputMessage" });
     case 2:
@@ -547,7 +547,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContainerFileWriteRequest" });
     case 2:
@@ -583,7 +583,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           fileDescriptor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           startInclusive: S.optional(S.Number),
           endExclusive: S.optional(S.Number),
         }),
@@ -668,7 +668,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          message: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          message: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           messageIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           eof: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),

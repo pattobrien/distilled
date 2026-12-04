@@ -93,11 +93,11 @@ export interface GenericResult {
   /** String value of the Python traceback. */
   traceback?: string | undefined;
   /** Pickled traceback object. */
-  serializedTb?: string | undefined;
+  serializedTb?: Uint8Array | undefined;
   /** Pickled line cache for traceback object. */
-  tbLineCache?: string | undefined;
+  tbLineCache?: Uint8Array | undefined;
   /** Inline data of the result. */
-  data?: string | undefined;
+  data?: Uint8Array | undefined;
   /** Blob ID for large data. */
   dataBlobId?: string | undefined;
   /** (?) */
@@ -430,9 +430,9 @@ function __c6(j: number): any {
           exception: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           exitcode: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           traceback: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String),
+          serializedTb: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          tbLineCache: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
           propagationReason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),

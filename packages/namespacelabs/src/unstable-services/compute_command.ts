@@ -167,7 +167,7 @@ export interface RunCommandResponse {
   /** The output stream this chunk belongs to. */
   stream: RunCommandResponseStream;
   /** A chunk of output data. */
-  data: string;
+  data: Uint8Array;
   /** If set, the command has exited. This is the last message in the stream. */
   exitStatus?: RunCommandResponseExitStatus | undefined;
 }
@@ -186,9 +186,9 @@ export interface RunCommandSyncRequest {
 }
 export interface RunCommandSyncResponse {
   /** The combined stdout output. */
-  stdout: string;
+  stdout: Uint8Array;
   /** The combined stderr output. */
-  stderr: string;
+  stderr: Uint8Array;
   /** The exit code of the command. */
   exitCode: number;
 }
@@ -289,8 +289,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          stdout: S.String.pipe(S.withDecodingDefaultKey("")),
-          stderr: S.String.pipe(S.withDecodingDefaultKey("")),
+          stdout: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
+          stderr: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           exitCode: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "RunCommandSyncResponse" });
@@ -322,7 +322,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           stream: S.String.pipe(S.withDecodingDefaultKey("STREAM_UNKNOWN")),
-          data: S.String.pipe(S.withDecodingDefaultKey("")),
+          data: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
           exitStatus: S.optional(__S(9, __c1, 1)),
         }),
       ).annotate({ identifier: "RunCommandResponse" });

@@ -591,7 +591,7 @@ export interface SAMLSettings {
   /** Required. The entity ID of your IdP. */
   idpEntityId?: string | undefined;
   /** Required. The SAML 2.0 metadata file of your IdP. */
-  idpMetadataFile?: string | undefined;
+  idpMetadataFile?: Uint8Array | undefined;
   /** Required. The entity ID of the service provider. */
   spEntityId?: string | undefined;
   /** Required. The OpenSearch Dashboards base URL. */
@@ -2287,7 +2287,7 @@ function __c10(j: number): any {
         S.Struct({
           enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           idpEntityId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          idpMetadataFile: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          idpMetadataFile: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           spEntityId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           dashboardsUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           rolesKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),

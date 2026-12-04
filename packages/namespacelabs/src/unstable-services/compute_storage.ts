@@ -338,7 +338,7 @@ export interface ListPersistentVolumesRequest {
   /** Filter by tag. If not provided, all persistent volumes are returned. */
   tag?: string | undefined;
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
-  paginationCursor?: string | undefined;
+  paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListPersistentVolumes request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
   maxEntries?: string | undefined;
   /** Filter by site/region. If not provided, all sites are queried. */
@@ -347,7 +347,7 @@ export interface ListPersistentVolumesRequest {
 export interface ListPersistentVolumesResponse {
   volumes: PersistentVolumeList;
   /** If set, there are additional results. Pass the same cursor to a subsequent ListPersistentVolumes call to continue fetching results. */
-  paginationCursor: string;
+  paginationCursor: Uint8Array;
 }
 export interface ListPersistentVolumeSnapshotsRequest {
   /** The unique identifier of the persistent volume. */
@@ -979,7 +979,7 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          paginationCursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
           maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
           site: S.optional(__S(16, __c2, 0)),
         }).pipe(
@@ -994,7 +994,7 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           volumes: __S(17, __c2, 1).pipe(S.withDecodingDefaultKey([])),
-          paginationCursor: S.String.pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListPersistentVolumesResponse" });
   }
