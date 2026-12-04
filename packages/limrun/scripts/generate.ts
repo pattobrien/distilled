@@ -3,7 +3,12 @@
  * generate — compile the Limrun Smithy model (converted in-process by
  * scripts/convert.ts) into the Limrun Effect SDK.
  *
- * Output: src/services/limrun.ts  +  src/services/index.ts
+ * Output: src/services/limrun.ts  +  src/services/macos.ts  +  src/services/index.ts
+ *
+ * `limrun` is the control plane (LimrunProtocol, the API key). `macos` is the
+ * guest API inside one macOS instance (GuestProtocol, the instance's
+ * connection); its event stream is hand-written in `src/exec-events.ts` and
+ * re-exported from the module.
  *
  * Limrun is bearer-key REST JSON. Instance lists page after the last item's
  * id (`paginateAfterLastItem`), snapshot lists by `offset`/`nextOffset`
@@ -92,10 +97,37 @@ const spec: SdkSpec = {
       : code,
 };
 
+const GUEST_NAMESPACE = "com.limrun.macos";
+
+/** The namespace of a model, read from its first shape id. */
+const namespaceOf = (model: { readonly shapes?: Record<string, unknown> }): string =>
+  (Object.keys(model.shapes ?? {})[0] ?? "").split("#")[0] ?? "";
+
+const GUEST_STREAMING_EXPORTS = [
+  "export {",
+  "  streamExecEvents,",
+  "  type ExecEvent,",
+  "  type StreamExecEventsError,",
+  '} from "../exec-events.ts";',
+].join("\n");
+
+const guestSpec: SdkSpec = {
+  ...spec,
+  sourceNote: ".generated-specs (manual-specs/macos.openapi.json)",
+  operationDecl: {
+    contextType: "GuestOpContext",
+    commonErrorType: "GuestOpError",
+    serviceErrors: "GuestServiceErrors",
+    protocol: "GuestProtocol",
+    retry: "Retry.Retry",
+  },
+  postProcess: (code) => `${spec.postProcess!(code).trimEnd()}\n\n${GUEST_STREAMING_EXPORTS}\n`,
+};
+
 runGeneratorCli({
   description: "Generate the Limrun Effect SDK from the Smithy model",
   convert: () => import("./convert.ts"),
   root: `${import.meta.dirname}/..`,
   patchesDir: false,
-  spec: () => spec,
+  spec: (model) => (namespaceOf(model) === GUEST_NAMESPACE ? guestSpec : spec),
 });

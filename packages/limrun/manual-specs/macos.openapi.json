@@ -1,0 +1,411 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Limrun macOS instance guest API",
+    "version": "1.0.0",
+    "description": "The API inside a running macOS instance, served at the instance's `status.apiUrl` and authorized with its `status.token` as a bearer token. Limrun publishes no description of it: this one follows the official TypeScript SDK (limrun-inc/typescript-sdk src/exec-client.ts, src/internal/file-transfer.ts, src/internal/trusted-ca.ts, src/resources/macos-instances-helpers.ts) and the live API, probed 2026-12-04."
+  },
+  "paths": {
+    "/exec": {
+      "post": {
+        "operationId": "createExec",
+        "description": "Start a command in the instance. It runs in a zsh login shell as the guest user (`limrun`); follow it with `streamExecEvents`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The execution started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exec"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      }
+    },
+    "/exec/{execId}/events": {
+      "get": {
+        "operationId": "getExecEvents",
+        "description": "The execution's events as raw Server-Sent Events, replayed from the start on every request. `streamExecEvents` decodes them.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExecId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`meta`, `command`, then `stdout`/`stderr` lines, then one `exitCode`.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      }
+    },
+    "/exec/{execId}/cancel": {
+      "post": {
+        "operationId": "cancelExec",
+        "description": "Cancel an execution. Its events end with stderr `cancelled` and exit code -1. Cancelling a finished execution succeeds.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExecId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      }
+    },
+    "/files": {
+      "get": {
+        "operationId": "getFile",
+        "description": "Download a file. A folder downloads only as a tar (`archive: \"tar\"`).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Path"
+          },
+          {
+            "name": "archive",
+            "in": "query",
+            "description": "`tar` sends the path, file or folder, as a tar archive.",
+            "schema": {
+              "type": "string",
+              "enum": ["tar"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file's bytes, or a tar of the path.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/x-tar": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/GuestError"
+          },
+          "404": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putFile",
+        "description": "Write a file, creating its parent folders and replacing an existing file.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrittenFile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteFile",
+        "description": "Delete a file, or a folder with everything in it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      }
+    },
+    "/files/list": {
+      "get": {
+        "operationId": "listFiles",
+        "description": "List a folder's entries.",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "description": "The folder, absolute, `~/`-prefixed, or relative to the guest user's home. Defaults to the home folder.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The folder's entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileList"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      }
+    },
+    "/trusted-cas": {
+      "post": {
+        "operationId": "addTrustedCaCertificate",
+        "description": "Add a CA certificate to the instance's trust store, so programs in it trust servers that certificate signed. Adding a certificate the instance already trusts succeeds again.",
+        "responses": {
+          "200": {
+            "description": "The instance trusts the certificate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustedCaCertificate"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/GuestError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ExecId": {
+        "name": "execId",
+        "in": "path",
+        "required": true,
+        "description": "The `execId` `createExec` returned.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Path": {
+        "name": "path",
+        "in": "query",
+        "required": true,
+        "description": "Absolute, `~/`-prefixed, or relative to the guest user's home (`/Users/limrun`).",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "GuestError": {
+        "description": "A refused request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GuestError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ExecRequest": {
+        "type": "object",
+        "required": ["command", "commandLine"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": ["run"],
+            "description": "The kind of execution. macOS instances run shell command lines only."
+          },
+          "commandLine": {
+            "type": "string",
+            "description": "The command line, run by zsh."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Working directory, relative to the guest user's home. A missing folder fails the command with exit code 127."
+          },
+          "env": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "`KEY=VALUE` entries added to the command's environment, in order. Server-managed variables (`PATH`, `HOME`, ...) cannot be overridden."
+          },
+          "envFromSecret": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Environment variables resolved from Limrun secrets, by variable name."
+          },
+          "fileFromSecret": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Files written from Limrun secrets, by path."
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 21600,
+            "description": "Seconds before the command is stopped with exit code 124. Defaults to 3600."
+          }
+        }
+      },
+      "Exec": {
+        "type": "object",
+        "required": ["execId"],
+        "properties": {
+          "execId": {
+            "type": "string"
+          }
+        }
+      },
+      "Ok": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WrittenFile": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The absolute path written."
+          }
+        }
+      },
+      "FileList": {
+        "type": "object",
+        "required": ["entries"],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileEntry"
+            }
+          }
+        }
+      },
+      "FileEntry": {
+        "type": "object",
+        "required": ["name", "path", "isDirectory"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "The listed path joined with `name`."
+          },
+          "isDirectory": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Size in bytes, on regular files only."
+          }
+        }
+      },
+      "GuestError": {
+        "type": "object",
+        "required": ["reason", "error"],
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "error": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TrustedCaCertificate": {
+        "type": "object",
+        "required": ["sha256"],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "description": "The SHA-256 of the certificate's DER encoding, in hex."
+          }
+        }
+      }
+    }
+  }
+}

@@ -6,8 +6,10 @@
  * `specs/spec-mirror-limrun/specs/openapi.yaml`. Everything else in this
  * folder is hand-written.
  *
- * Limrun is one service, so its operations are exported straight off the
- * package root.
+ * The control plane is the main service, so its operations are exported
+ * straight off the package root. The guest API inside one macOS instance
+ * (exec and files) is `@distilled.cloud/limrun/macos`; provide
+ * `instanceConnectionFor(instance)` around its calls.
  *
  * @example
  * ```ts
@@ -17,9 +19,17 @@
  * ```
  */
 export * from "./credentials.ts";
+export * from "./connections.ts";
 export * from "./errors.ts";
 export * as T from "./traits.ts";
-export { LimrunProtocol, type LimrunOpError, type LimrunOpContext } from "./protocol.ts";
+export {
+  GuestProtocol,
+  LimrunProtocol,
+  type GuestOpContext,
+  type GuestOpError,
+  type LimrunOpError,
+  type LimrunOpContext,
+} from "./protocol.ts";
 export { paginateAfterLastItem, paginateCursor } from "./pagination.ts";
 export * as Retry from "./retry.ts";
 export * from "./services/limrun.ts";

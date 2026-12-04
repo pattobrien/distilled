@@ -101,3 +101,52 @@ export const LimrunServiceErrors = [
   ...API_ERRORS,
 ] as const;
 export type LimrunServiceError = InstanceType<(typeof LimrunServiceErrors)[number]>;
+
+/**
+ * The instance no longer runs: once it is deleted or terminated, Limrun's
+ * edge stops routing its guest API and answers every request 404 with the
+ * plain-text body `404 page not found` (observed 2026-12-04).
+ */
+export class InstanceNotRunning
+  extends /*@__PURE__*/ applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<InstanceNotRunning>()("InstanceNotRunning", {
+      message: Schema.String,
+    }).pipe(Category.withNotFoundError),
+    [{ status: 404, message: "404 page not found" }],
+  ) {}
+
+/**
+ * The guest API refused the instance token: it answers 403 with an empty
+ * body to a bearer token it did not issue for this instance (observed
+ * 2026-12-04). A missing token is core's `Unauthorized` (401, plain text).
+ */
+export class InstanceTokenRejected
+  extends /*@__PURE__*/ applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<InstanceTokenRejected>()("InstanceTokenRejected", {
+      message: Schema.String,
+    }).pipe(Category.withAuthError),
+    [{ status: 403 }],
+  ) {}
+
+/**
+ * An execution's event stream ended before its `exitCode` event. The
+ * execution may still run: its events replay from the start on the next
+ * `streamExecEvents`.
+ */
+export class ExecStreamClosed
+  extends /*@__PURE__*/ Schema.TaggedError<ExecStreamClosed>()("ExecStreamClosed", {
+    message: Schema.String,
+    execId: Schema.String,
+  }).pipe(Category.withRetryableError) {}
+
+/**
+ * The errors declared on the guest API of a macOS instance: every generated
+ * `macos` operation lists them as its `serviceErrors`. The instance being
+ * gone or its token refused, then each of core's status classes.
+ */
+export const GuestServiceErrors = [
+  InstanceNotRunning,
+  InstanceTokenRejected,
+  ...API_ERRORS,
+] as const;
+export type GuestServiceError = InstanceType<(typeof GuestServiceErrors)[number]>;

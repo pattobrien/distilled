@@ -14,12 +14,22 @@ import { restProtocol, unknownErrorProps } from "@distilled.cloud/core/protocol-
  *             map to the operation's typed error classes, then the service's
  *             `reason` classes and shared HTTP-status classes, then
  *             {@link UnknownLimrunError}.
+ *
+ * GuestProtocol -- the same REST protocol for the guest API inside one macOS
+ * instance (the generated `macos` module), addressed and authorized by the
+ * {@link InstanceConnection} on the calling fiber; no API key is sent. Guest
+ * failures are `{ reason, error: true }`, or plain text from the edge.
  */
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as Redacted from "effect/Redacted";
-import { type Config, Credentials } from "./credentials.ts";
-import { LimrunParseError, UnknownLimrunError, type LimrunServiceError } from "./errors.ts";
+import { type Config, Credentials, InstanceConnection } from "./credentials.ts";
+import {
+  type GuestServiceError,
+  LimrunParseError,
+  UnknownLimrunError,
+  type LimrunServiceError,
+} from "./errors.ts";
 
 /**
  * What every generated Limrun operation fails with besides its own errors:
@@ -58,6 +68,28 @@ export const LimrunProtocol = /*@__PURE__*/ restProtocol({
   headers: (creds) => ({
     Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
   }),
+  unknownError: (info) => new UnknownLimrunError(unknownErrorProps(info)),
+  parseError: ({ body, cause }) => new LimrunParseError({ body, cause }),
+});
+
+/** What every generated guest (`macos`) operation fails with besides its own errors. */
+export type GuestOpError = GuestServiceError | ErrorOf<typeof GuestProtocol>;
+
+/** Context (requirements) of a guest operation: the instance, not the API key. */
+export type GuestOpContext = InstanceConnection | HttpClient.HttpClient;
+
+const guestErrorEnvelope = (body: unknown) =>
+  body !== null && typeof body === "object" && "reason" in body && typeof body.reason === "string"
+    ? { message: body.reason }
+    : undefined;
+
+export const GuestProtocol = /*@__PURE__*/ restProtocol({
+  credentials: /*@__PURE__*/ Effect.flatten(InstanceConnection),
+  baseUrl: (connection) => connection.apiUrl,
+  headers: (connection) => ({
+    Authorization: `Bearer ${Redacted.value(connection.token)}`,
+  }),
+  errorEnvelope: guestErrorEnvelope,
   unknownError: (info) => new UnknownLimrunError(unknownErrorProps(info)),
   parseError: ({ body, cause }) => new LimrunParseError({ body, cause }),
 });

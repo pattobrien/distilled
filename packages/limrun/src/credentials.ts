@@ -69,6 +69,46 @@ export const CredentialsFromEnv: Layer.Layer<Credentials, ConfigError> = /*@__PU
   ),
 );
 
+// =============================================================================
+// Guest API: one macOS instance
+// =============================================================================
+
+export interface InstanceConnectionConfig {
+  /** The instance's guest API root (`status.apiUrl`), without a trailing slash. */
+  readonly apiUrl: string;
+  /** The instance's control token (`status.token`), sent as `Authorization: Bearer`. */
+  readonly token: Redacted.Redacted<string>;
+}
+
+/**
+ * The macOS instance the guest API (`@distilled.cloud/limrun/macos`)
+ * addresses, resolved per request like {@link Credentials}, so a layer can
+ * hand out a fresh token. Provide it around the calls for one instance.
+ */
+export class InstanceConnection
+  extends /*@__PURE__*/ Context.Service<
+    InstanceConnection,
+    Effect.Effect<InstanceConnectionConfig>
+  >()("LimrunInstanceConnection") {}
+
+const isHttpUrl = (value: string): boolean =>
+  URL.canParse(value) && /^https?:$/.test(new URL(value).protocol);
+
+/**
+ * Addresses the guest API calls below it to one instance. The URL is
+ * checked once, when the layer is built: one that is not an http(s) URL
+ * fails with `ConfigError`.
+ */
+export const instanceConnection = (
+  config: InstanceConnectionConfig,
+): Layer.Layer<InstanceConnection, ConfigError> =>
+  Layer.effect(
+    InstanceConnection,
+    isHttpUrl(config.apiUrl)
+      ? Effect.succeed(Effect.succeed({ apiUrl: trimUrl(config.apiUrl), token: config.token }))
+      : Effect.fail(new ConfigError({ message: "Limrun instance apiUrl must be an http(s) URL" })),
+  );
+
 /** Credentials from a redacted API key and optional base URLs. */
 export const fromApiKey = (config: {
   readonly apiKey: Redacted.Redacted<string>;
