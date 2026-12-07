@@ -11,7 +11,7 @@
  *   task, picks <pkg> (a hand edit under src/services, a patch, a
  *   generator script, a spec-mirror bump);
  * - a changed file in the shared generator (packages/dev/src/codegen/, which
- *   every package's scripts import, or scripts/pack-config.ts) picks every
+ *   every package's scripts import, or packages/vite-configs/) picks every
  *   package.
  *
  * Each package's generator reads only its own spec mirror, so the script
@@ -21,10 +21,9 @@
  * check here: `pnpm format:check` already covers the generated files.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, readdirSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import type { UserConfig } from "vite-plus";
+import { generatedPackages } from "./generated-packages.ts";
 
 const root = join(import.meta.dirname, "..");
 const SHARED = ["packages/dev/src/codegen/", "packages/vite-configs/"];
@@ -47,18 +46,8 @@ const summary = (text: string) => {
   if (file) appendFileSync(file, `${text}\n`);
 };
 
-const hasGenerateTask = async (name: string) => {
-  const config = join(root, "packages", name, "vite.config.ts");
-  if (!existsSync(config)) return false;
-  const module: { default: UserConfig } = await import(pathToFileURL(config).href);
-  return module.default.run?.tasks?.generate !== undefined;
-};
-
 /** packages/<name> directories with a `generate` task. */
-const generated: string[] = [];
-for (const name of readdirSync(join(root, "packages")).sort()) {
-  if (await hasGenerateTask(name)) generated.push(name);
-}
+const generated = await generatedPackages(root);
 
 // A merge-queue checkout has only HEAD. Comparing two trees needs no history.
 if (spawnSync("git", ["cat-file", "-e", `${base}^{commit}`], { cwd: root }).status !== 0) {
