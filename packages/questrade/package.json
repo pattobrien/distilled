@@ -61,7 +61,6 @@
     }
   },
   "scripts": {
-    "build": "vp pack",
     "convert": "node --conditions=bun scripts/convert.ts",
     "typecheck": "tsrs -p tsconfig.json",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-questrade",

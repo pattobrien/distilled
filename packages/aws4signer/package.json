@@ -29,7 +29,6 @@
     }
   },
   "scripts": {
-    "build": "vp pack",
     "typecheck": "tsrs"
   },
   "dependencies": {

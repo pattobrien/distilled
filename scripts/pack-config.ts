@@ -1,4 +1,3 @@
-import { dts } from "rolldown-plugin-dts";
 import type { UserConfig } from "vite-plus";
 import type { PackUserConfig } from "vite-plus/pack";
 
@@ -10,7 +9,14 @@ export const sdkPack = (): PackUserConfig => ({
   sourcemap: true,
   report: false,
   dts: false,
-  plugins: [dts({ generator: "tsrs" })],
+});
+
+export const buildTask = () => ({
+  command: ["vp pack", "tsrs -b --emitDeclarationOnly"],
+  cache: {
+    input: [{ auto: true }, "!lib/**"],
+    output: [{ auto: true }, "lib/**/*.d.ts", "lib/**/*.d.ts.map", "lib/*.tsbuildinfo"],
+  },
 });
 
 export const generateTask = (command: string) => ({
@@ -23,7 +29,10 @@ export const generateTask = (command: string) => ({
 
 export const sdkConfig = (options: { readonly generate?: string } = {}): UserConfig => ({
   pack: sdkPack(),
-  ...(options.generate === undefined
-    ? {}
-    : { run: { tasks: { generate: generateTask(options.generate) } } }),
+  run: {
+    tasks: {
+      build: buildTask(),
+      ...(options.generate === undefined ? {} : { generate: generateTask(options.generate) }),
+    },
+  },
 });

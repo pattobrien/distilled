@@ -65,7 +65,6 @@
     }
   },
   "scripts": {
-    "build": "vp pack",
     "convert": "node --conditions=bun scripts/convert.ts",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-acme",
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-acme",
