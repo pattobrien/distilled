@@ -11,7 +11,6 @@ packages:
 
 allowBuilds:
   msgpackr-extract: true
-  "rolldown-plugin-dts@https://codeload.github.com/pattobrien/rolldown-plugin-dts/tar.gz/06fa8e7f609bb60c87aa85fcf299883b462dcea4": true
   # alchemy pulls in miniflare for the Cloudflare state store.
   workerd: true
   # benches/bundlers: the binary comes from @esbuild/<platform>; its postinstall
@@ -42,7 +41,6 @@ catalog:
   oxfmt: "^0.79.0"
   oxlint: "^1.94.0"
   rolldown: "1.2.13"
-  rolldown-plugin-dts: "github:pattobrien/rolldown-plugin-dts#06fa8e7f609bb60c87aa85fcf299883b462dcea4"
   tsrs: "7.1.0-beta.tsrs3"
   # Only benches/sdks: it measures the consumer typecheck with the compiler SDK users run.
   typescript: "^7.0.2"

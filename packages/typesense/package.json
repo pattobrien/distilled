@@ -67,7 +67,6 @@
     }
   },
   "scripts": {
-    "build": "vp pack",
     "convert": "node --conditions=bun scripts/convert.ts",
     "typecheck": "tsrs -p tsconfig.json",
     "typecheck:strict": "tsrs -p tsconfig.strict.json",

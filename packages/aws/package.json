@@ -148,7 +148,6 @@
   },
   "scripts": {
     "typecheck": "tsrs",
-    "build": "vp pack",
     "fmt": "oxfmt --write src",
     "lint": "oxlint --fix src",
     "check": "tsrs && oxlint src && oxfmt --check src",

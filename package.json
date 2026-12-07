@@ -42,7 +42,6 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "rolldown": "catalog:",
-    "rolldown-plugin-dts": "catalog:",
     "tsrs": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"

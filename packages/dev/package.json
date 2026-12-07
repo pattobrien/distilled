@@ -17,9 +17,6 @@
       "import": "./lib/*.js"
     }
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*",
     "@effect/platform-node": "catalog:",

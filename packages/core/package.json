@@ -28,9 +28,6 @@
       "import": "./lib/*.js"
     }
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "devDependencies": {
     "@types/node": "catalog:",
     "effect": "catalog:",

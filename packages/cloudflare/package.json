@@ -592,7 +592,6 @@
     }
   },
   "scripts": {
-    "build": "vp pack",
     "convert": "node --conditions=bun scripts/spec-to-smithy.ts",
     "spec-to-smithy": "node --conditions=bun scripts/spec-to-smithy.ts",
     "typecheck": "tsrs -p tsconfig.json",
