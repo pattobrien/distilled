@@ -648,22 +648,34 @@ const toLatin1 = (lib: string, output: { type: string; fileName: string; latin1?
 /**
  * Bundle a package's browser entry and one service the way a browser bundler
  * does (the `browser` condition and package.json field): no `node:` import
- * and no missing export may remain.
+ * and no missing export may remain. The browser entry is read from `src/`;
+ * its imports resolve to the `lib/` files this script wrote.
  */
 const checkBrowser = async (plan: Plan, lib: string) => {
+  const entry = join(plan.dir, "src", "index.browser.ts");
   const service = plan.serviceDirs.includes("services")
     ? readdirSync(join(lib, "services")).find((f) => f.endsWith(".js"))
     : undefined;
   const input = [
-    join(lib, "index.browser.js"),
+    ...(existsSync(entry) ? [entry] : []),
     ...(service ? [join(lib, "services", service)] : []),
   ];
+  const entryToLib: Plugin = {
+    name: "distilled-browser-entry",
+    resolveId(id, importer) {
+      if (importer !== entry || !id.startsWith(".")) return undefined;
+      return this.resolve(id.replace(/\.ts$/, ".js"), join(lib, "index.browser.js"), {
+        skipSelf: true,
+      });
+    },
+  };
   const nodeImports = new Set<string>();
   const bundle = await rolldown({
-    input: input.filter((f) => existsSync(f)),
+    input,
     cwd: plan.dir,
     platform: "browser",
     logLevel: "silent",
+    plugins: [entryToLib],
     external: (id: string) => {
       if (id.startsWith("node:")) nodeImports.add(id);
       return id.startsWith("node:") || id === "effect" || id.startsWith("effect/");
