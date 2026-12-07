@@ -24,6 +24,7 @@
     "rolldown": "catalog:"
   },
   "devDependencies": {
+    "@distilled.cloud/vite-configs": "workspace:*",
     "@types/node": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"

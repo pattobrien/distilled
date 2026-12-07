@@ -36,6 +36,7 @@
     "@distilled.cloud/core": "workspace:*"
   },
   "devDependencies": {
+    "@distilled.cloud/vite-configs": "workspace:*",
     "@types/node": "catalog:",
     "aws4fetch": "1.0.20",
     "effect": "catalog:",
