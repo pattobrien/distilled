@@ -22,6 +22,7 @@ export const buildTask = () => ({
 export const generateTask = (command: string) => ({
   command,
   cache: {
+    env: ["DISTILLED_SPECS_LOCAL", "DISTILLED_SKIP_PATCHES"],
     input: [{ auto: true }, "!src/services/**", "!src/unstable-services/**"],
     output: [{ auto: true }, "src/services/**", "src/unstable-services/**"],
   },
