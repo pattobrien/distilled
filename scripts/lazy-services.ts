@@ -39,7 +39,6 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parseAst } from "rolldown/parseAst";
-import { publishedExports, setPublishedExports } from "./published-exports.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 
@@ -782,7 +781,7 @@ export const lazyServices = (
   const defaults = defaultTargets(pkgDir);
   const pkgJson = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
   const selfRef = (dir: string, f: string): string | undefined => {
-    for (const [key, v] of Object.entries<any>(publishedExports(pkgJson) ?? {})) {
+    for (const [key, v] of Object.entries<any>(pkgJson.exports ?? {})) {
       if (key.endsWith("/*") && fullTarget(v) === `./lib/${dir}/*.js`)
         return `${pkgJson.name}/${key.slice(2, -1)}${f.replace(/\.js$/, "")}`;
     }
@@ -826,7 +825,7 @@ const rel = (from: string, to: string) => relative(from, to).split("\\").join("/
 const defaultTargets = (pkgDir: string): Set<string> => {
   const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
   const out = new Set<string>();
-  for (const [key, v] of Object.entries<any>(publishedExports(pkg) ?? {})) {
+  for (const [key, v] of Object.entries<any>(pkg.exports ?? {})) {
     if (key.includes("*")) continue;
     const t = fullTarget(v);
     if (typeof t === "string" && t.startsWith("./lib/")) out.add(t.slice("./lib/".length));
@@ -911,10 +910,9 @@ if (import.meta.main && process.argv[2] === "--exports") {
     const twinsFile = join(ROOT, d, "lib", ".lazy.json");
     if (!existsSync(twinsFile)) continue;
     const { serviceDirs, twins } = JSON.parse(readFileSync(twinsFile, "utf8"));
-    const published = publishedExports(pkg) ?? {};
-    const next = lazyExports(published, serviceDirs, twins);
-    if (JSON.stringify(next) !== JSON.stringify(published)) {
-      setPublishedExports(join(ROOT, d), pkg, next);
+    const next = lazyExports(pkg.exports, serviceDirs, twins);
+    if (JSON.stringify(next) !== JSON.stringify(pkg.exports)) {
+      pkg.exports = next;
       writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
       console.log(`lazy-services: ${d}: exports updated`);
     }

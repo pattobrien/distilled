@@ -66,7 +66,6 @@ import {
 import { parseAst } from "rolldown/parseAst";
 import { datafyOperations } from "../packages/dev/src/codegen/datafy.ts";
 import { lazyExports, lazyServices, stubTargets } from "./lazy-services.ts";
-import { publishedExports } from "./published-exports.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 
@@ -242,9 +241,8 @@ const readFacade = (spec: string): string | undefined => {
   const dir = join(ROOT, "packages", m[1]!.slice("@distilled.cloud/".length));
   if (!existsSync(join(dir, "package.json"))) return undefined;
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-  const exports = publishedExports(pkg);
-  if (!exports?.["./_bundle/*"]) return undefined;
-  const entry: any = exports[`.${m[2] ?? ""}`];
+  if (!pkg.exports?.["./_bundle/*"]) return undefined;
+  const entry = pkg.exports[`.${m[2] ?? ""}`];
   const target: unknown = typeof entry === "string" ? entry : entry?.default;
   const file = typeof target === "string" && target.startsWith("./lib/") && join(dir, target);
   if (!file || !existsSync(file)) return undefined;
@@ -256,12 +254,11 @@ const readFacade = (spec: string): string | undefined => {
 
 const sdkPlan = (dir: string): Plan | undefined => {
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-  const exports = publishedExports(pkg);
-  if (!exports || !existsSync(join(dir, "src"))) return undefined;
+  if (!pkg.exports || !existsSync(join(dir, "src"))) return undefined;
   const src = join(dir, "src");
   const publicMods = new Set<string>();
   const serviceDirs = new Set<string>();
-  for (const [key, value] of Object.entries(exports)) {
+  for (const [key, value] of Object.entries(pkg.exports)) {
     if (key.includes("*")) {
       for (const t of exportTargets(value)) {
         const m = /^\.\/lib\/(.+)\/\*\.js$/.exec(t);
@@ -907,7 +904,7 @@ const buildPackage = async (
   // the file its own build writes, instead of bundling a second copy of it.
   const pkgJson = JSON.parse(readFileSync(join(plan.dir, "package.json"), "utf8"));
   const selfRefs = new Map<string, string>();
-  for (const [k, v] of Object.entries<any>(publishedExports(pkgJson) ?? {}))
+  for (const [k, v] of Object.entries<any>(pkgJson.exports ?? {}))
     if (k.endsWith("/*"))
       for (const t of exportTargets(v)) {
         const d = /^\.\/lib\/(.+)\/\*\.js$/.exec(t)?.[1];
@@ -1201,9 +1198,8 @@ const buildPackage = async (
     );
     written.add(".lazy.json");
     const pkg = JSON.parse(readFileSync(join(plan.dir, "package.json"), "utf8"));
-    const published = publishedExports(pkg) ?? {};
-    const bad = stubTargets(published, r.dirs, r.twins);
-    if (JSON.stringify(lazyExports(published, r.dirs, r.twins)) !== JSON.stringify(published))
+    const bad = stubTargets(pkg.exports, r.dirs, r.twins);
+    if (JSON.stringify(lazyExports(pkg.exports, r.dirs, r.twins)) !== JSON.stringify(pkg.exports))
       staleExports.push(rel(ROOT, plan.dir));
     else if (bad.length)
       throw new Error(

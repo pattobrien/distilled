@@ -13,133 +13,81 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "module": "src/index.ts",
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "default": "./src/index.ts"
+      "bun": "./src/index.ts",
+      "worker": "./src/index.ts",
+      "distilled-lazy": "./lib/index.lazy.js",
+      "default": "./lib/index.js"
     },
     "./Credentials": {
       "types": "./lib/credentials.d.ts",
-      "default": "./src/credentials.ts"
+      "bun": "./src/credentials.ts",
+      "worker": "./src/credentials.ts",
+      "default": "./lib/credentials.js"
     },
     "./Errors": {
       "types": "./lib/errors.d.ts",
-      "default": "./src/errors.ts"
+      "bun": "./src/errors.ts",
+      "worker": "./src/errors.ts",
+      "default": "./lib/errors.js"
     },
     "./Pagination": {
       "types": "./lib/pagination.d.ts",
-      "default": "./src/pagination.ts"
+      "bun": "./src/pagination.ts",
+      "worker": "./src/pagination.ts",
+      "default": "./lib/pagination.js"
     },
     "./Protocol": {
       "types": "./lib/protocol.d.ts",
-      "default": "./src/protocol.ts"
+      "bun": "./src/protocol.ts",
+      "worker": "./src/protocol.ts",
+      "default": "./lib/protocol.js"
     },
     "./Retry": {
       "types": "./lib/retry.d.ts",
-      "default": "./src/retry.ts"
+      "bun": "./src/retry.ts",
+      "worker": "./src/retry.ts",
+      "default": "./lib/retry.js"
     },
     "./Traits": {
       "types": "./lib/traits.d.ts",
-      "default": "./src/traits.ts"
+      "bun": "./src/traits.ts",
+      "worker": "./src/traits.ts",
+      "default": "./lib/traits.js"
     },
     "./GuestSocket": {
       "types": "./lib/guest-socket.d.ts",
-      "default": "./src/guest-socket.ts"
+      "bun": "./src/guest-socket.ts",
+      "worker": "./src/guest-socket.ts",
+      "default": "./lib/guest-socket.js"
     },
     "./PortForward": {
       "types": "./lib/port-forward.d.ts",
-      "default": "./src/port-forward.ts"
+      "bun": "./src/port-forward.ts",
+      "worker": "./src/port-forward.ts",
+      "default": "./lib/port-forward.js"
     },
     "./Signaling": {
       "types": "./lib/signaling.d.ts",
-      "default": "./src/signaling.ts"
+      "bun": "./src/signaling.ts",
+      "worker": "./src/signaling.ts",
+      "default": "./lib/signaling.js"
     },
     "./DestinationTunnel": {
       "types": "./lib/destination-tunnel.d.ts",
-      "default": "./src/destination-tunnel.ts"
+      "bun": "./src/destination-tunnel.ts",
+      "worker": "./src/destination-tunnel.ts",
+      "default": "./lib/destination-tunnel.js"
     },
     "./*": {
       "types": "./lib/services/*.d.ts",
-      "default": "./src/services/*.ts"
-    }
-  },
-  "publishConfig": {
-    "module": "src/index.ts",
-    "exports": {
-      ".": {
-        "types": "./lib/index.d.ts",
-        "bun": "./src/index.ts",
-        "worker": "./src/index.ts",
-        "distilled-lazy": "./lib/index.lazy.js",
-        "default": "./lib/index.js"
-      },
-      "./Credentials": {
-        "types": "./lib/credentials.d.ts",
-        "bun": "./src/credentials.ts",
-        "worker": "./src/credentials.ts",
-        "default": "./lib/credentials.js"
-      },
-      "./Errors": {
-        "types": "./lib/errors.d.ts",
-        "bun": "./src/errors.ts",
-        "worker": "./src/errors.ts",
-        "default": "./lib/errors.js"
-      },
-      "./Pagination": {
-        "types": "./lib/pagination.d.ts",
-        "bun": "./src/pagination.ts",
-        "worker": "./src/pagination.ts",
-        "default": "./lib/pagination.js"
-      },
-      "./Protocol": {
-        "types": "./lib/protocol.d.ts",
-        "bun": "./src/protocol.ts",
-        "worker": "./src/protocol.ts",
-        "default": "./lib/protocol.js"
-      },
-      "./Retry": {
-        "types": "./lib/retry.d.ts",
-        "bun": "./src/retry.ts",
-        "worker": "./src/retry.ts",
-        "default": "./lib/retry.js"
-      },
-      "./Traits": {
-        "types": "./lib/traits.d.ts",
-        "bun": "./src/traits.ts",
-        "worker": "./src/traits.ts",
-        "default": "./lib/traits.js"
-      },
-      "./GuestSocket": {
-        "types": "./lib/guest-socket.d.ts",
-        "bun": "./src/guest-socket.ts",
-        "worker": "./src/guest-socket.ts",
-        "default": "./lib/guest-socket.js"
-      },
-      "./PortForward": {
-        "types": "./lib/port-forward.d.ts",
-        "bun": "./src/port-forward.ts",
-        "worker": "./src/port-forward.ts",
-        "default": "./lib/port-forward.js"
-      },
-      "./Signaling": {
-        "types": "./lib/signaling.d.ts",
-        "bun": "./src/signaling.ts",
-        "worker": "./src/signaling.ts",
-        "default": "./lib/signaling.js"
-      },
-      "./DestinationTunnel": {
-        "types": "./lib/destination-tunnel.d.ts",
-        "bun": "./src/destination-tunnel.ts",
-        "worker": "./src/destination-tunnel.ts",
-        "default": "./lib/destination-tunnel.js"
-      },
-      "./*": {
-        "types": "./lib/services/*.d.ts",
-        "bun": "./src/services/*.ts",
-        "worker": "./src/services/*.ts",
-        "distilled-lazy": "./lib/services.lazy/*.js",
-        "default": "./lib/services/*.js"
-      }
+      "bun": "./src/services/*.ts",
+      "worker": "./src/services/*.ts",
+      "distilled-lazy": "./lib/services.lazy/*.js",
+      "default": "./lib/services/*.js"
     }
   },
   "scripts": {

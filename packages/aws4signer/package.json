@@ -17,27 +17,15 @@
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "default": "./src/index.ts"
+      "bun": "./src/index.ts",
+      "worker": "./src/index.ts",
+      "default": "./lib/index.js"
     },
     "./AwsClient": {
       "types": "./lib/client.d.ts",
-      "default": "./src/client.ts"
-    }
-  },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./lib/index.d.ts",
-        "bun": "./src/index.ts",
-        "worker": "./src/index.ts",
-        "default": "./lib/index.js"
-      },
-      "./AwsClient": {
-        "types": "./lib/client.d.ts",
-        "bun": "./src/client.ts",
-        "worker": "./src/client.ts",
-        "default": "./lib/client.js"
-      }
+      "bun": "./src/client.ts",
+      "worker": "./src/client.ts",
+      "default": "./lib/client.js"
     }
   },
   "scripts": {
