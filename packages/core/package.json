@@ -30,6 +30,7 @@
     }
   },
   "devDependencies": {
+    "@distilled.cloud/vite-configs": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:",
     "vite-plus": "catalog:",
