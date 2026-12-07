@@ -8,7 +8,7 @@
  * It diffs <base-sha> against HEAD and picks the packages to regenerate:
  *
  * - a changed file under packages/<pkg>/, for a package with a `generate`
- *   script, picks <pkg> (a hand edit under src/services, a patch, a
+ *   task, picks <pkg> (a hand edit under src/services, a patch, a
  *   generator script, a spec-mirror bump);
  * - a changed file in the shared generator (packages/dev/src/codegen/, which
  *   every package's scripts import, or scripts/pack-config.ts) picks every
@@ -21,8 +21,10 @@
  * check here: `pnpm format:check` already covers the generated files.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import type { UserConfig } from "vite-plus";
 
 const root = join(import.meta.dirname, "..");
 const SHARED = ["packages/dev/src/codegen/", "scripts/pack-config.ts"];
@@ -45,13 +47,18 @@ const summary = (text: string) => {
   if (file) appendFileSync(file, `${text}\n`);
 };
 
-/** packages/<name> directories with a `generate` script. */
-const generated = readdirSync(join(root, "packages"))
-  .filter((name) => {
-    const pkgJson = join(root, "packages", name, "package.json");
-    return existsSync(pkgJson) && JSON.parse(readFileSync(pkgJson, "utf8")).scripts?.generate;
-  })
-  .sort();
+const hasGenerateTask = async (name: string) => {
+  const config = join(root, "packages", name, "vite.config.ts");
+  if (!existsSync(config)) return false;
+  const module: { default: UserConfig } = await import(pathToFileURL(config).href);
+  return module.default.run?.tasks?.generate !== undefined;
+};
+
+/** packages/<name> directories with a `generate` task. */
+const generated: string[] = [];
+for (const name of readdirSync(join(root, "packages")).sort()) {
+  if (await hasGenerateTask(name)) generated.push(name);
+}
 
 // A merge-queue checkout has only HEAD. Comparing two trees needs no history.
 if (spawnSync("git", ["cat-file", "-e", `${base}^{commit}`], { cwd: root }).status !== 0) {
